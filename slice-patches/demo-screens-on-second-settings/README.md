@@ -1,6 +1,6 @@
 # The demo's own screens, cut again on the second settings release
 
-**31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch (08) and the two checks in CI (10), both ready and held. NOT APPLIED anywhere.** Emulators and made-up people only.
+**31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch (08), ready and held, and the two checks in CI (10), ready. NOT APPLIED anywhere.** Emulators and made-up people only.
 
 With the switch off, the built site is the same as its base, file for file (830 files). With it on, a demo teacher and a demo student see no tool the demo does not have. The current district's people see what they saw.
 
@@ -26,9 +26,9 @@ Take 01 to 06 together: the switch ledger is clean after 06, not after each one.
 | What | Patch | sha256 | Tree after |
 |---|---|---|---|
 | **the switch**, held | `08-turn-the-screens-on.patch` | `9e098ac10dbd52955baaf982a0bd916fc6e8b5fb974838dfc1fa93c6eb0ff486` | on the tree after 06: `4e349d3b3a50`; after 07 and 10: `bf5d380e291a` |
-| **the two checks in CI**, held | `10-the-two-checks-in-ci.patch`, after 07 | `2a2d420893ff6d9a6968061a21381193fd56d14b1ff028600b28e5a845b980b7` | `0ac3811740425b952974640f39b94068855813a5` |
+| **the two checks in CI** | `10-the-two-checks-in-ci.patch`, after 07 | `2a2d420893ff6d9a6968061a21381193fd56d14b1ff028600b28e5a845b980b7` | `0ac3811740425b952974640f39b94068855813a5` |
 
-**The rehearsal, 07 and 10 land together or not at all.** Two of main's tests require that every rehearsal and every browser walk is run by CI. With the rehearsal or 07 and no 10, both tests fail, and they are right to. 10 changes the workflow, so it waits for the owner's yes, asked by number.
+**The rehearsal, 07 and 10 land together or not at all.** Two of main's tests require that every rehearsal and every browser walk is run by CI. With the rehearsal or 07 and no 10, both tests fail, and they are right to. 10 changes the workflow. The owner said yes to the three together on 31 December 2026 (Q904). They wait for the audit and for his merge.
 
 10 adds a step for the rehearsal (limit 10 minutes) and one for the walk (limit 20 minutes), and raises that job's limit from 60 to 80 minutes.
 

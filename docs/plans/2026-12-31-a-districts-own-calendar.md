@@ -1,6 +1,6 @@
-# A district's own calendar (planned; nothing here is built)
+# A district's own calendar (part 1 is built and off; the rest is planned)
 
-**In short.** MathMaster has one school calendar built in: the current district's. Step 1 (its own patch, off) stops it from being used for any other district. This page is step 2: a district's own dates, kept with its record. **Nothing of step 2 is cut until the owner answers.**
+**In short.** MathMaster has one school calendar built in: the current district's. Step 1 (its own patch, off) stops it from being used for any other district. This page is step 2: a district's own dates, kept with its record. **The owner said yes to the direction on 31 December 2026 (Q908).** Part 1 of the three below is cut: `slice-patches/district-own-calendar/`. Each part's merge, and its turning on, come back to him.
 
 One thing must come first: **the yearly cut of answer histories (below) must not use the built-in last day for another district. It deletes attempts.**
 
@@ -73,7 +73,7 @@ The profile's validator (`functions/shared/districtProfile.mjs`) lists every pro
 
 ## The three parts, in order
 
-1. **The yearly cut first.** `functions/shared/studentAnswerHistory.mjs` is handed the district and ignores it. It would ask that district's calendar, and with none it would cut nothing: an unknown year is already never cut. The line that names a new record's school year must be given the district as well; today it is not.
+1. **The yearly cut first.** `functions/shared/studentAnswerHistory.mjs` is handed the district and ignores it on main. With part 1's switch on, no year is known for another district, so nothing of it is cut. The dates of part 2 then give it its own.
 2. **The field, its rules, the closed days and the class-time year**, on server and browser together, behind a switch.
 3. **The late pass's start of the marking period**, from `termStarts`.
 
@@ -81,4 +81,4 @@ The tool that adds a year is a fourth part, needed before a real district's firs
 
 ## Not checked
 
-No code was written or run for this page. It was read from the code on 31 December 2026. Not looked at: how long a list of closed days makes the sign-in's answer, and what the readiness report should say of a district with no calendar.
+Parts 2 and 3 were read from the code on 31 December 2026; no code was written or run for them. Not looked at: how long a list of closed days makes the sign-in's answer, and what the readiness report should say of a district with no calendar.

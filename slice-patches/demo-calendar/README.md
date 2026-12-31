@@ -1,6 +1,6 @@
 # The built-in calendar stops at the current district
 
-**31 December 2026. One change behind a pair of switches, both off, and its checks. NOT APPLIED anywhere.** The owner is asked for the direction by number. Emulators and made-up people only.
+**31 December 2026. One change behind a pair of switches, both off, and its checks. NOT APPLIED anywhere.** The owner said yes to the direction (Q907). Its merge and its turning on come back to him. Emulators and made-up people only.
 
 MathMaster has one school calendar built in: the current district's closed days, and its weekly plan for Algebra I and II. Today every district gets it. A demo teacher read "2026-27 district calendar is active", and the demo's own saved pacing was ignored.
 
