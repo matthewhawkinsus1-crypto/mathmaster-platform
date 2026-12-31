@@ -13,6 +13,7 @@ The lane is on `claude/lane-coordinator-reports-design`.
 | 05, giving the role, `9e83616fd1ff` (replaces `79bdcc80551d`, withdrawn) | on 02, `65252f45a2c6` to `1166082309ce` | **TAKE**, nothing owed. Every change this audit wanted is in |
 | 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | **TAKE**, nothing owed. Not to be applied before the integrator's word on `districtRequest.js` |
 | 06, the administrator's box, `69cbb606e8b1` (replaces `c6109b2e2740`, withdrawn) | on 05, `1166082309ce` to `b0313bd8b32b`; with 03, `4db7df4c4855` | **TAKE**, nothing owed. OWNER-GATED: its words and the switch are the owner's |
+| 03b, records if the base landed first, `e15fa5e3a47b` | on 03 with 05 and 06, `4db7df4c4855` to `441ae736f927` | **TAKE, for one case only:** the line is on `main` before 03 is. Otherwise leave it out |
 
 **Run by this audit on the first base (`ad2e1ba374aa`):**
 
@@ -53,6 +54,16 @@ The lane is on `claude/lane-coordinator-reports-design`.
 - Broken by hand: the screen, 20 of 20 red; the list, 10 of 10 red.
 - Switched off: the built site is the base's byte for byte (746 files), first load change 0 / 0 / 0.
 - Not run: the repository's browser jobs.
+
+**03b, one ledger record file and no code.** Each set as one commit on `d2941fbe7e47`; the ledger's exit code:
+
+| Set | From `23f5bdcca` | From that tree's own commit |
+|---|---|---|
+| 01, 02, 05, 06 | 0 | 0 |
+| with 03 | 0 | 1 |
+| with 03 and 03b | 1 | 0 |
+
+`tests/platform/switchLedger.test.mjs` with 03b: 14 of 14. No other suite was run for it. 01, 02, 03, 05 and 06 keep their bytes. If 03 is cut again, 03b is out of date.
 
 **Before the role's switch goes on (nothing owed by any piece here):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
 
