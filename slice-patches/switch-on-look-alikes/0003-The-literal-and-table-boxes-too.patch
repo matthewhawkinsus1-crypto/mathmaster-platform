@@ -21,12 +21,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  functions/shared/answerEquivalence.mjs        | 10 ++++---
  functions/shared/ordinaryResponseGrading.mjs  | 17 +++++++-----
  .../helpers/lookAlikeFoldVerdicts.mjs         | 10 +++++--
- tests/platform/helpers/zz-diff.mjs            | 16 ++++++++++++
- tests/platform/helpers/zz-one.mjs             | 16 ++++++++++++
  tests/platform/lookAlikeFold.test.mjs         | 26 +++++++++++++++++++
- 8 files changed, 90 insertions(+), 12 deletions(-)
- create mode 100644 tests/platform/helpers/zz-diff.mjs
- create mode 100644 tests/platform/helpers/zz-one.mjs
+ 6 files changed, 58 insertions(+), 12 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 index 90ecc1e422..423f9590c4 100644
@@ -177,50 +173,6 @@ index c741147779..55d979351e 100644
    };
    return { switchOn: FOLD_LOOK_ALIKE_CHARACTERS, verdicts: rows.map(([kind, response, key]) => kinds[kind](response, key)) };
  };
-diff --git a/tests/platform/helpers/zz-diff.mjs b/tests/platform/helpers/zz-diff.mjs
-new file mode 100644
-index 0000000000..31a5c8a8db
---- /dev/null
-+++ b/tests/platform/helpers/zz-diff.mjs
-@@ -0,0 +1,16 @@
-+import { execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs'; import { verdictsFor } from './lookAlikeFoldVerdicts.mjs';
-+import { register } from 'node:module';
-+const [shard,of,out]=process.argv.slice(2).map((x,i)=>i<2?Number(x):x);
-+const seen=new Map(); const visit=(n)=>{ if(Array.isArray(n)) return n.forEach(visit); if(!n||typeof n!=='object') return;
-+ for(const k of ['answer','expected','correctAnswer']){ const v=n[k]; if((typeof v==='string'||typeof v==='number')&&!n.options&&String(v).length<90&&String(v).trim()) { const f={}; for(const q of ['inputProfile','equivalence','gradingMode','answerForm','mixedNumbers','caseSensitive','allowArithmetic','kind','format','answerFormat','units','type','numericTolerance','tolerance']) if(n[q]!==undefined) f[q]=n[q]; seen.set(String(v)+JSON.stringify(f),[String(v),f]); } }
-+ Object.values(n).forEach(visit); };
-+for(const f of execFileSync('git',['ls-files','*.json'],{encoding:'utf8'}).split('\n').filter(Boolean)){ try{visit(JSON.parse(readFileSync(f,'utf8')))}catch{} }
-+const fw=t=>t.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)); const it=t=>t.replace(/(?<![\\A-Za-z])[a-z](?![a-zA-Z])/g,c=>c==='h'?'\u210E':String.fromCodePoint(0x1D44E+c.charCodeAt(0)-97));
-+const D={full:t=>/\\/.test(t)?t.replace(/[^\\A-Za-z{}]/g,fw):fw(t), brackets:t=>t.replace(/[()\[\]]/g,fw), italic:it, digits:t=>t.replace(/\d/g,c=>String.fromCodePoint(0x1D7CE+Number(c))), signs:t=>t.replace(/[-+*/=,.]/g,fw)};
-+const W=k=>[...new Set([k,`${k}+1`,`${k}+`,k.replace(/([-−])\s*(\d+)$/,'(-$2)'),k.replace(/([-−])\s*(\d+)/,'(-$2)'),k.replace(/(\d)(\d\d\d)(?!\d)/,'$1, $2'),k.replace(/^(\d+)$/,'$1*1'),k.replace(/\+/,'-'),k+'.',k.replace(/([A-Za-z])(?![A-Za-z{])/,'($1)')])];
-+const all=[...seen.values()]; const pick=all.filter((_,i)=>i%of===shard).filter((_,i)=>i%Number(process.env.STRIDE||1)===0);
-+let n=0,right=0; const bad=[]; const keys={};
-+for(const [key,field] of pick){ const plains=W(key); const rows=[]; plains.forEach(p=>{rows.push([p,key,field,'plain']); for(const [d,f] of Object.entries(D)){ const q=f(p); if(q!==p) rows.push([q,key,field,d]);}});
-+ let v; try{ v=(await verdictsFor(rows)).verdicts }catch(e){ keys[e.message.slice(0,80)]=(keys[e.message.slice(0,80)]||0)+1; continue; }
-+ let plain; rows.forEach((r,i)=>{ if(r[3]==='plain'){plain=v[i]; if(plain.server??plain===true) right++; return;} n++; if(JSON.stringify(v[i])!==JSON.stringify(plain)) bad.push([r[3],r[0],key,field,plain,v[i]]); }); }
-+writeFileSync(out,JSON.stringify({all:all.length,keys:pick.length,n,right,bad,errors:keys}));
-diff --git a/tests/platform/helpers/zz-one.mjs b/tests/platform/helpers/zz-one.mjs
-new file mode 100644
-index 0000000000..dcf0d04402
---- /dev/null
-+++ b/tests/platform/helpers/zz-one.mjs
-@@ -0,0 +1,16 @@
-+import { execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs'; import { singleVerdictsFor } from './lookAlikeFoldVerdicts.mjs';
-+import { register } from 'node:module';
-+const [shard,of,out]=process.argv.slice(2).map((x,i)=>i<2?Number(x):x);
-+const seen=new Map(); const visit=(n)=>{ if(Array.isArray(n)) return n.forEach(visit); if(!n||typeof n!=='object') return;
-+ for(const k of ['answer','expected','correctAnswer']){ const v=n[k]; if((typeof v==='string'||typeof v==='number')&&!n.options&&String(v).length<90&&String(v).trim()) { const f={}; for(const q of ['inputProfile','equivalence','gradingMode','answerForm','mixedNumbers','caseSensitive','allowArithmetic','kind','format','answerFormat','units','type','numericTolerance','tolerance']) if(n[q]!==undefined) f[q]=n[q]; seen.set(String(v)+JSON.stringify(f),[String(v),f]); } }
-+ Object.values(n).forEach(visit); };
-+for(const f of execFileSync('git',['ls-files','*.json'],{encoding:'utf8'}).split('\n').filter(Boolean)){ try{visit(JSON.parse(readFileSync(f,'utf8')))}catch{} }
-+const fw=t=>t.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)); const it=t=>t.replace(/(?<![\\A-Za-z])[a-z](?![a-zA-Z])/g,c=>c==='h'?'\u210E':String.fromCodePoint(0x1D44E+c.charCodeAt(0)-97));
-+const D={full:t=>/\\/.test(t)?t.replace(/[^\\A-Za-z{}]/g,fw):fw(t), brackets:t=>t.replace(/[()\[\]]/g,fw), italic:it, digits:t=>t.replace(/\d/g,c=>String.fromCodePoint(0x1D7CE+Number(c))), signs:t=>t.replace(/[-+*/=,.]/g,fw)};
-+const W=k=>[...new Set([k,`${k}+1`,`${k}+`,k.replace(/([-−])\s*(\d+)$/,'(-$2)'),k.replace(/([-−])\s*(\d+)/,'(-$2)'),k.replace(/(\d)(\d\d\d)(?!\d)/,'$1, $2'),k.replace(/^(\d+)$/,'$1*1'),k.replace(/\+/,'-'),k+'.',k.replace(/([A-Za-z])(?![A-Za-z{])/,'($1)')])];
-+const all=[...seen.values()]; const pick=all.filter((_,i)=>i%of===shard).filter((_,i)=>i%Number(process.env.STRIDE||1)===0);
-+let n=0,right=0; const bad=[]; const keys={};
-+for(const [key,field] of pick){ const plains=W(key); const rows=[]; plains.forEach(p=>{rows.push([p,key,field,'plain']); for(const [d,f] of Object.entries(D)){ const q=f(p); if(q!==p) rows.push([q,key,field,d]);}});
-+ let v; try{ v=(await singleVerdictsFor(rows.flatMap(r=>['literal','table','fraction','pair','system','form','grouped'].map(m=>[m,r[0],r[1]])))).verdicts; const K=7; v=rows.map((_,i)=>v.slice(i*K,i*K+K)) }catch(e){ keys[e.message.slice(0,80)]=(keys[e.message.slice(0,80)]||0)+1; continue; }
-+ let plain; rows.forEach((r,i)=>{ if(r[3]==='plain'){plain=v[i]; if(plain.some(Boolean)) right++; return;} n++; if(JSON.stringify(v[i])!==JSON.stringify(plain)) bad.push([r[3],r[0],key,field,plain,v[i]]); }); }
-+writeFileSync(out,JSON.stringify({all:all.length,keys:pick.length,n,right,bad,errors:keys}));
 diff --git a/tests/platform/lookAlikeFold.test.mjs b/tests/platform/lookAlikeFold.test.mjs
 index 6712ea202a..e9aa1fcf2c 100644
 --- a/tests/platform/lookAlikeFold.test.mjs
