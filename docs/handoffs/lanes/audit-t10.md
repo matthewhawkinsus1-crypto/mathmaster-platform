@@ -2,6 +2,17 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 08:33 UTC: track 8, the one ledger record for landing A, B and C together, `03318f24002a`: TAKE
+
+`slice-patches/t08-teacher-phone/records-for-one-landing/`, on `claude/lane-t08-teacher-phone` at `8110d5b04`. One record of `phoneLayouts.js`, a whole file to copy in after the join; no app code, no test.
+
+- It is the same record my own join needed, byte for byte: with it the tree without 15 is `dda85bb4b57f`, the one I had made.
+- The ledger in ONE step, exit 0, no hunk without a box, none gone: from `afc3f8d44` to `b0d82998c78a` (with 15) and `dda85bb4b57f` (without), from the line at `50432559f` to `df4f742196ad`, and from its tip `4d25218b4` to `5c1049faeacd`. All of track 8 applies on both without a clash.
+- Its key changed: exit 1. Phone and ledger unit tests on the tip: 155 of 155.
+- **Only for the three lanes in ONE landing,** as its README says; in parts, the record is another. That the ledger fails without it (1 without a box, 7 gone) is the lane's word; I did not run that again.
+
+**Not run on the line's tip with all of track 8:** the whole suites, any browser check. Lane B's whole suites with 15 are in: `b909f1103776`, 25,727 of 25,729, 0 fail, 2 skipped; 2,165 of 2,165.
+
 ## 2026-12-31, 05:56 UTC: track 8, lane B, 15, second cut `9f306264d17f`: TAKE
 
 `141d179822af` is withdrawn. Only the check's one line and its comment differ; the stylesheets are the ones read before.
