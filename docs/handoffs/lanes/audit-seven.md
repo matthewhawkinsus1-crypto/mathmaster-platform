@@ -475,6 +475,7 @@ Raised only; none of these holds a patch.
 | Records lane, pilot patch 9, second cut: the pilot report on for today's district | `14e8bc05f` | `ab30252eb5b6` on `56094417bfb8` | TAKE as code. The same one line. Replaced by the next cut. |
 | Records lane, pilot patch 10, second cut: only a pilot's classes can have a check | `626a59a0f` | `a54df087b340` on `c12a184ed502` | TAKE, one note. The box, making, giving and adding each ask about the classes. |
 | Records lane, pilot patch 9, third cut: the pilot report on for today's district | `626a59a0f` | `b39e96ff1023` on `a54df087b340` | TAKE as code. The same one line. It waits for the owner's yes. |
+| Records lane, pilot patch 10 with one test line mended, and patch 9 on it | `35c06fce9` | `99a54e97913b` on `c12a184ed502`; `754d05d269ab` on it | TAKE, both. The program is the same as in the row above; patch 9 still waits for the owner's yes. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
