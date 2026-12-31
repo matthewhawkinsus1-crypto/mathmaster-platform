@@ -188,7 +188,7 @@ In ONE step from the base, A, B and C together fail the switch ledger (1 without
 - **What:** A 01 to 05; B 06 to 15; C1, C3 to C7, C7B, C7C, C8; the workflow file with 15; the Live room's step; the record for one landing. End tree `5c1049faeacd`. All by `git am -3`; the only clash is `phoneLayouts.js` and its record.
 - **Off:** the build is the tip's, byte for byte, 744 files each. First load 133,811 / 628,899 / 758,412, change 0 / 0 / 0.
 - **The four phone jobs,** sealed rig, two at a time: 4 of 4, 20 of 20 checks. `-grading` 4.5 minutes, `-making` 7.1, `-class` 7.2, `-setup` 6.4. No mathematics font refused.
-- **The whole suite on this tree** is run by the auditor, not here. **Not run:** the other browser jobs, the emulator suites, Firefox, WebKit, a real phone.
+- **The whole suite on this tree,** run by the auditor (09:28 UTC, `docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10`): `tests/platform` 25,903 tests, 25,901 pass, 0 fail, 2 skipped (they need an emulator); `tests/tools` 2,170 of 2,170. **Not run:** the other browser jobs, the emulator suites, Firefox, WebKit, a real phone.
 
 ## Run and not run
 
