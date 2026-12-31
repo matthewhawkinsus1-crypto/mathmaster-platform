@@ -62,7 +62,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **GRADER-FUNCTION-POWERS-IN-FRACTIONS** (audit ten's one find in it): in the simplified-fraction box, `cln(3)^3` was refused even typed as the key. Built on the bracket fix's recut; it only gives marks back; full run clean (22,599 tests, 0 fail); audit ten: take, nothing owed. That box also reads no square root (`2√x` for itself), on main too; no committed key has one.
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
-- **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
+- **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are on the plan page (31 December): 43 of 81 topics suit, 36 in part, 2 not at all.
 - **An unfinished answer uses no try:** the owner said yes (Q374, Q380, Q392, as the lead passed it on). [The design](../../plans/2026-12-24-unfinished-answer-uses-no-try.md) is built; see the claim above. The one list of tools is below.
 - **At the recut:** once BLANK-SUBMIT-SPENDS-NO-TRY is on main, `declareTool` refuses a tool that does not say what blank means. Plane Figures, the Proof Builder, the Unit Circle, piecewise graphs and wave graphs must each bring that rule, in the patch that adds the tool.
 - **Draft, audit eight: TAKE:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, now cut on main `498674247`; full run clean. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
@@ -79,7 +79,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Patches 58 and 59, secant and cosecant graphs, to draw and to read (P.2F, P.2I),** and the round-bracket hint check audit eight asked for. With both sets in, `with-secant/`. The full run's only red is the base's own (`recordsWithoutDistrict`). **Both audits: TAKE, joined too.** Audit eight's two small mends are 62. The words wait for the owner, on the plan page.
 - **Patches 60 to 63, curved pieces in a piecewise graph (P.2F, P.2I),** and audit eight's two ideas. With both sets in, `with-curved-pieces/`. **Ready for audit:** the full run's only red is the base's own (`recordsWithoutDistrict`). The words wait for the owner, on the plan page.
 - **Seen, not touched:** read-aloud says "arcsin x" and "arctan x" as they are written; it says "tangent of x" for tan x.
-- **Next:** audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
+- **Next:** audit findings; held exact answers on a secure Test; the "Mark the Parts" item; calculus answers in the exact-answer box.
 
 ## Facts that differ from the brief
 

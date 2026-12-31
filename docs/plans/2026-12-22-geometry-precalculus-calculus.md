@@ -545,21 +545,116 @@ This is the College Board's copyrighted framework. Unit names, BC-only topic nam
 - **Two unit names differ inside the document itself.** Page 15 calls Unit 2 "Definition and Fundamental Properties" and Unit 5 "Analytical Applications of Differentiation"; page 199 has "Definition and Basic Derivative Rules" and "Applying Derivatives to Analyze Functions". I use page 15's, which the unit pages use too.
 - **The exam change** starts with this school year's exam, as the clarifications say "Fall 2026".
 
-### What the platform would need
+### Topic by topic: what we have today
 
-This is a first look, by unit. The topic-by-topic verdicts, like those for Geometry and Precalculus, come next.
+Written 31 December 2026. All 81 AB topics, judged by the same rule as the Geometry and Precalculus tables. The verb is the one in the College Board's learning objective for that topic; the rest is mine.
 
-| Need | Units | Where it comes from |
-|---|---|---|
-| Reading typed trig, logs, e and roots in any equal form | 2, 3, 4, 6, 7 | Piece E. Almost every typed derivative or integral depends on it |
-| "+ C": an integral that is right up to a constant | 6, 7 | A small addition to E |
-| A graph with holes, jumps and asymptotes to read limits from | 1 | Partly there: the drawing takes open and closed points. To be checked |
-| A tangent line that slides along a curve, and matching f, f′ and f″ | 2, 4, 5 | New screen |
-| Area under a curve, with rectangles the student sets | 6, 8 | New screen, sharing the grid with the tangent line |
-| Slope fields to draw and match | 7 | New screen, small once the arrows of piece G exist |
-| Slices, discs and washers | 8 | Pictures, from piece C |
-| Choosing the reasons for a claim, in order | 1, 5 | Piece B, the proof builder |
+**"Suits" counts the new courses' own pieces as if their switch were on**, above all the exact-answer box (piece E). It means the screen is ready and only questions are needed. There are no calculus questions yet. The answers named below were tried on the checkers themselves.
 
-**What this means for the order.** Nothing changes: A, then B, then C. E comes next, because calculus leans on it most.
+| Unit | Suits | In part | Not at all | Topics |
+|---|---|---|---|---|
+| 1. Limits and Continuity | 10 | 6 | 0 | 16 |
+| 2. Differentiation: Definition and Fundamental Properties | 6 | 4 | 0 | 10 |
+| 3. Differentiation: Composite, Implicit, and Inverse Functions | 3 | 3 | 0 | 6 |
+| 4. Contextual Applications of Differentiation | 7 | 0 | 0 | 7 |
+| 5. Analytical Applications of Differentiation | 2 | 10 | 0 | 12 |
+| 6. Integration and Accumulation of Change | 1 | 10 | 0 | 11 |
+| 7. Differential Equations | 2 | 3 | 2 | 7 |
+| 8. Applications of Integration | 12 | 0 | 0 | 12 |
+| **All of AB** | **43** | **36** | **2** | **81** |
+
+| Topic | The verb | Today | What serves it, and what is missing | Finished by |
+|---|---|---|---|---|
+| 1.1 | interpret | Suits | Average rates typed from a table; choices for what they close in on |  |
+| 1.2 | represent, interpret | **In part** | Choices. A typed limit, such as lim x→2 f(x) = 5, is not read | limit and integral boxes |
+| 1.3 | estimate | **In part** | The number, ∞ or DNE is typed. No question picture draws a curve with a hole or a jump | graph to read |
+| 1.4 | estimate | Suits | A table, and a typed answer |  |
+| 1.5 | determine | Suits | Typed number, ∞, −∞ or DNE |  |
+| 1.6 | determine | Suits | Typed number |  |
+| 1.7 | determine | Suits | Open Sort Board (which method?), then a typed number |  |
+| 1.8 | determine | Suits | Typed number, the two trig limits too |  |
+| 1.9 | determine | **In part** | From an equation or a table, yes. From a graph, no picture | graph to read |
+| 1.10 | justify | **In part** | Choices for the kind of break. No picture of one, and no reasons to put in order | graph to read, reasons |
+| 1.11 | justify | **In part** | Typed left and right limits and the value. The reasons are choices only | reasons |
+| 1.12 | determine | Suits | Number Line and Intervals |  |
+| 1.13 | determine, solve | Suits | Typed value of the parameter |  |
+| 1.14 | interpret | Suits | Typed ∞ or −∞, and the asymptote's equation |  |
+| 1.15 | interpret | Suits | The same |  |
+| 1.16 | explain | **In part** | Intermediate Value Theorem: choices only | reasons |
+| 2.1 | determine, represent | **In part** | The average rate is typed. The derivative as a typed limit is not read | limit and integral boxes |
+| 2.2 | represent, determine | **In part** | The tangent line's equation is read in any equal form. The limit is not read | limit and integral boxes |
+| 2.3 | estimate | **In part** | From a table, yes. From a graph, no picture | graph to read |
+| 2.4 | explain | **In part** | Choices only, and no picture of a corner or a break | graph to read, reasons |
+| 2.5 | calculate | Suits | Typed, any equal form |  |
+| 2.6 | calculate | Suits | Typed, any equal form |  |
+| 2.7 | calculate, interpret | Suits | Typed: sin x, cos x, e^x and ln x are read |  |
+| 2.8 | calculate | Suits | Typed, multiplied out or not |  |
+| 2.9 | calculate | Suits | Typed, one fraction or two |  |
+| 2.10 | calculate | Suits | Typed: sec²x and 1/cos²x are the same |  |
+| 3.1 | calculate | **In part** | sin 3x, e^(2x) and (2x + 1)³ are read. cos(x²), e^(x²) and √(x² + 1) are not | calculus answers |
+| 3.2 | calculate | Suits | Typed in x and y |  |
+| 3.3 | calculate | Suits | Typed value, from a table or a rule |  |
+| 3.4 | calculate | **In part** | 1/(1 + x²) is read. 1/√(1 − x²) and arctan x are not | calculus answers |
+| 3.5 | calculate | **In part** | Open Sort Board for the method. The answers need the same as 3.1 | calculus answers |
+| 3.6 | determine | Suits | Typed, where the answer has none of what 3.1 lacks |  |
+| 4.1 | interpret | Suits | Choices for the meaning, a typed value and its unit |  |
+| 4.2 | calculate | Suits | Typed velocity, speed or acceleration |  |
+| 4.3 | interpret | Suits | Choices and typed values |  |
+| 4.4 | calculate | Suits | Typed |  |
+| 4.5 | interpret | Suits | Typed, with its unit |  |
+| 4.6 | approximate | Suits | Typed; choices for too high or too low |  |
+| 4.7 | determine | Suits | Typed |  |
+| 5.1 | justify | **In part** | Mean Value Theorem: the value of c is typed; the reasons are choices only | reasons |
+| 5.2 | justify | **In part** | Critical points are typed; the reasons are choices only | reasons |
+| 5.3 | justify | **In part** | Number Line and Intervals for where; why is choices only | reasons |
+| 5.4 | justify | **In part** | The same | reasons |
+| 5.5 | justify | **In part** | A table of values is typed; why is choices only | reasons |
+| 5.6 | justify | **In part** | Number Line and Intervals for where; why is choices only | reasons |
+| 5.7 | justify | **In part** | The same | reasons |
+| 5.8 | justify | **In part** | No screen shows f beside f′ and f″ | matching f, f′, f″ |
+| 5.9 | justify | **In part** | The same | matching f, f′, f″ |
+| 5.10 | calculate | Suits | Typed |  |
+| 5.11 | interpret | Suits | Typed value and unit; choices for the meaning |  |
+| 5.12 | determine, justify | **In part** | Points are typed; why is choices only | reasons |
+| 6.1 | interpret | **In part** | Choices and typed units. No picture of the graph of a rate | graph to read |
+| 6.2 | approximate | **In part** | From a table, yes. No rectangles for the student to set | rectangles |
+| 6.3 | interpret, represent | **In part** | Choices. A typed integral counts only in nearly the same characters as the key | limit and integral boxes |
+| 6.4 | represent | **In part** | The same | limit and integral boxes |
+| 6.5 | represent | **In part** | Choices and typed values. No picture of the graph | graph to read |
+| 6.6 | calculate | **In part** | From given values, yes. From the area of shapes in a graph, no picture | graph to read |
+| 6.7 | evaluate | Suits | Typed exact value |  |
+| 6.8 | determine | **In part** | x³/3 + C is read in any order, but not + K, or an answer that differs by a number | calculus answers |
+| 6.9 | determine, evaluate | **In part** | Right answers are marked wrong: sin²x/2 + C for −cos²x/2 + C | calculus answers |
+| 6.10 | determine, evaluate | **In part** | No inverse trig, and the same + C | calculus answers |
+| 6.14 | determine | **In part** | Open Sort Board for the method. The answers need the same as 6.9 | calculus answers |
+| 7.1 | interpret | Suits | A typed equation such as dy/dt = ky |  |
+| 7.2 | verify | **In part** | Each side is typed; showing they agree is choices only | reasons |
+| 7.3 | estimate | **Not at all** | No slope field to draw or to look at | slope field |
+| 7.4 | estimate | **Not at all** | The same | slope field |
+| 7.6 | determine | **In part** | The constant can be written many ways, and the checker knows one | calculus answers |
+| 7.7 | determine | **In part** | 3e^(2x) is read; √(2x + 9) is not | calculus answers |
+| 7.8 | interpret, determine | Suits | Typed model and values |  |
+| 8.1 | determine | Suits | Typed |  |
+| 8.2 | determine | Suits | Typed |  |
+| 8.3 | interpret, determine | Suits | Choices for the meaning, a typed value |  |
+| 8.4–8.6 | calculate | Suits | Typed. A shaded picture would help |  |
+| 8.7–8.8 | calculate | Suits | Typed. A picture of the slices would help |  |
+| 8.9–8.12 | calculate | Suits | Typed. A picture of the discs or washers would help |  |
+
+### What the platform would need, in order
+
+| | What | Topics it finishes | Where it comes from |
+|---|---|---|---|
+| 1 | **Reasons:** the student picks the reasons for a claim and puts them in order, such as "f is continuous on [1, 4]", then "f(1) < 0 < f(4)" | 11: 1.11, 1.16, 5.1 to 5.7, 5.12, 7.2. With the graph to read, 1.10 and 2.4 | The Proof Builder has the screen and the marking. New: its reasons for calculus, each checked by a person |
+| 2 | **Calculus answers:** the exact-answer box also reads cos(x²), √(x² + 1) and arctan x, and an ask of its own for "+ C" | 9: 3.1, 3.4, 3.5, 6.8 to 6.10, 6.14, 7.6, 7.7 | An addition to piece E, answer checking only, no new screen |
+| 3 | **A graph to read:** a curve with holes, jumps and asymptotes, for a limit, a slope or an area | 6: 1.3, 1.9, 2.3, 6.1, 6.5, 6.6. With the reasons, 1.10 and 2.4 | The piecewise graph already draws lines and parabolas with open and filled dots, and reads answers about them. New: asking for a limit, a slope or an area |
+| 4 | **Limit and integral boxes:** separate boxes for what x goes to, the bounds and what is inside | 5: 1.2, 2.1, 2.2, 6.3, 6.4 | Small, once 2 is in |
+| 5 | **Matching f, f′ and f″** | 2: 5.8, 5.9 | New screen, on the same grid |
+| 6 | **Slope fields**, to draw and to match | 2: 7.3, 7.4 | New screen, small once the arrows of piece G exist |
+| 7 | **Rectangles** the student sets under a curve | 1: 6.2 | New screen, on the same grid |
+
+**What this means for the order.** The first look put typed answers first. By count, the reasons come first and typed answers a close second. I would still build typed answers before the reasons, because they need no new screen and no bank of reasons for a teacher to check, and units 3 and 6 cannot be taught well without them. Precalculus comes before all of this.
+
+**One thing to settle when 2 is built.** Today ln x + C is taken for ln |x| + C. Whether a student must write the bars is your decision, not the checker's.
 
 Sources, both College Board: [Course and Exam Description](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf) and [Clarifications and Corrections, Fall 2026](https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-bc-course-and-exam-description-clarifications-effective-fall-2026.pdf).
