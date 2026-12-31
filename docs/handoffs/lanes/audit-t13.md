@@ -1,6 +1,17 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## 31 December, 09:25 UTC: 01 to 24 READY, but for the owner's yes
+## 31 December, 10:50 UTC: READY is taken back. One change is owed in 02, or in a new file on top
+
+**With the switch on, the player is not safe yet.** Another auditor found it, and I had missed it. I looked at the three lessons here, and it is true of them too. The detail is with the lanes lead and the lane.
+
+- **With the switch off nothing is touched:** the built site is the base's, byte for byte. No student can meet it.
+- **The switch must stay off, for every lesson,** until the change is in and read.
+- **The mathematics of the examples, the checker and the counts are not in question.** Each verdict below stands for what it says of them.
+- **The change is one line.** I tried it: it does what is asked in all three lessons, takes away nothing that a student sees today, and leaves the switched-off site the same, 746 files. It needs a test of its own.
+
+**Then:** I read the change, and the whole suite with `tests/tools` runs once more on the end.
+
+## 31 December, 09:25 UTC: 01 to 24, called READY then (taken back above)
 
 **01 to 21 with the CI step, tree `4245bb23514c`: READY, but for the owner's yes for the CI step.** The lane's own run of the whole suite with `tests/tools`: 28,374 tests in 3,006 files, 28,372 pass, 0 fail, 2 skipped; lint 0. I checked the count: 28,326 in its earlier whole run, and 48 more in the test files changed since. None skipped, none removed.
 
