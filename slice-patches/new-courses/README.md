@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 43 patches, in order
+# Geometry and Precalculus: 45 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 43. Applied in order, they give the last tree below.
-- **41 to 43 are new, for both audits** (items 16 to 18 below). 1 to 40 are the same files.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 45. Applied in order, they give the last tree below.
+- **44 and 45 are new, for both audits** (item 19 below). 1 to 43 are the same files.
+- **41 to 43 are with both audits** (items 16 to 18 below).
 - **37 to 40** (items 13 to 15 below). Audits eight and ten: TAKE, with the two in `with-arcsine-graphs/`.
 - **35 and 36** (reading a drawn step or piecewise graph, item 12). Audits eight and ten: TAKE, with the two in `with-read-a-piecewise-graph/`.
 - **31 and 32** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
@@ -57,6 +58,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 41 | Reading a graph: relative maximum and minimum of a piecewise graph, and the zeros of a wave (P.2I) | `d4629aa051c072480cd7b4e7a9687bc59010ca29` | `2bf31d132f412bee3485c19b40ced0c5b7cf3d2d` | `196b697c0afb24f11a4b22bd24623debde7d7a721eaa5a9d4962806258e4ebd4` |
 | 42 | Reading a piecewise graph: the printed key names the square brackets that are right too | `95f8b8371c1e665829837def9e1c82f4f8ca404a` | `4f561fe691653212f73e3b73c6e10798eaa5d350` | `887358ecf7708d76ff36af1b17483a773dd1781fb49d1869058edb818408ae20` |
 | 43 | New courses: the switch ledger with relative maximums and zeros of a wave | `082426c7fd2858425770d0eb3911f56dcd815249` | `b8a1b121df203faa27e807aad5898901db926a2a` | `79c4e3ec582ed3d7b8c4b4c73d6d2e235971eb9538c363b4ad5be5996c207ac7` |
+| 44 | Reading a graph: an arcsine or an arccosine (P.2I) | `e41aa1e5e1b60bfb1c581121414c59fd4e31c724` | `c0641f8238b23822bc0d2958c8e08f2524fb13a4` | `235a07f176baa0c0dfcb673cad73a473a514920ebb48fff5631bcab78c385cf3` |
+| 45 | New courses: the switch ledger with an arcsine or an arccosine to read | `2bca49c5dc20f02b770fc8c5b6ba6f083fff4f0a` | `5cba1b95c5a2e952854db69424f523665b1bfe1d` | `49d508216ab977a213f50ee2cecc761bba430944272b2896bc05ce3c95781ded` |
 
 ## What is not as the audits read it
 
@@ -82,6 +85,10 @@ Everything not named here is the audited code, moved.
 16. **Relative maximum and relative minimum** (41): two more things to ask of a piecewise graph to read, `relativeMaximum` and `relativeMinimum`. The student types the y-values. Classes differ on whether an end of the graph counts, so the list with every such end and the list with none are both right, and one with some of them is not. Not asked of a graph with a level piece. **Its words wait for the owner** (the plan page).
 17. **The zeros of a wave** (41): `zeros` for `describeWave`. The screen names the two edges of the grid, and both count. Asked only when every zero is at a high, low or midline point, and there are six at most. A comma inside a number is read when it can only be that ("2,000"); "2,500" may be two numbers, so it is no answer yet. **Its words wait for the owner.** With it, audit ten's two requests on 37: zeros are not asked when the x-axis is off the grid, and a zero past the right edge has a test.
 18. **The printed key** (42), audit eight's idea: "Decreasing: (−5, 0), or [−5, 0]."
+19. **Reading an arcsine or arccosine graph** (44): the wave graph tool's fourth kind of question, `describeInverse`. It asks for the domain, range, increasing, decreasing, zeros, maximum, minimum and symmetry. Three things in it reach past the new question:
+    - The piecewise graphs' reader and marks are shared, with the number reader handed in, and their panel is `ReadGraph.jsx` (it was `DescribePieces.jsx`, which now holds only its own drawing and words). Two tests that named the old file name the new one.
+    - An interval may hold brackets inside its ends: [−(1/2)π, (1/2)π], and [(−12/2), ∞) for a piecewise graph. Before, that was "not readable", never wrong.
+    - A repair to 38: My Math Path's quality check said an arcsine question had no answer key, because it looked for a wave's field alone.
 
 ## Checks
 
@@ -100,6 +107,11 @@ Everything not named here is the audited code, moved.
 | Patch 41: switches on, built | student Home 651.3 KB, teacher Home 774.6 KB |
 | Patches 41 to 43: switches off, built | the same as the base, file by file |
 | Patches 41 to 43: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
+| Patch 44: planted faults | 39 of 41 red. The other two changed no answer: a value multiplied by zero, and a limit in the bracket pattern that was not needed, now gone |
+| Patch 44: generated test | 660 arcsine and arccosine graphs against `Math.asin` and `Math.acos`: domain, range, which way, greatest, least, symmetry, and the zero found by halving |
+| Patch 44: browser | `inverseReading.mjs` (new), `pieceReading.mjs`, `waveReading.mjs` and `inverseGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 57 questions, student 55 pages, answer key 54, teacher copy 54, nothing cut off |
+| Patches 44 and 45: switch ledger, lint, builds | ledger exit 0 for 44 from the tree under it and over the whole set with 45; lint 0; switches off, built, the same as the base, file by file; switches on, student Home 651.3 KB, teacher Home 774.7 KB |
+| Patches 44 and 45: full platform suite, tool tests, `polish-screens` | the last run is going, on the joined tree |
 | Patch 35: switches off, built | the same as the base, file by file |
 | Patch 35: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as with 34 |
 | Patches 35 and 36: switch ledger | exit 0 for 35 against 34, and over the whole set with 36 |

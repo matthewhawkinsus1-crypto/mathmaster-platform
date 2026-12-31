@@ -49,6 +49,15 @@ On that last tree: full suite 25,872 tests, 25,869 pass, 2 skipped, 1 fails (`re
 
 On that last tree: full suite 25,876 tests, 25,873 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the same one, which fails on the base without these patches too); tools tests 2,165 of 2,165; `unfinishedAnswer --new-courses` 301 ok; the switches-off build is the same as the base's, file by file; CI job `polish-screens`, all 59 checks pass.
 
+**With 44 too** (reading an arcsine or arccosine graph), after those `git am` the two in [`with-reading-arcsine/`](with-reading-arcsine/), not 44 or 45. The first is 44 with one switch-ledger file joined by hand; its code is the same.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | 44, on this tree | `85131188f31c3a1deb0e77859c92ca59033d13f2` | `769a771e2007b5620bf6d223bfff6ed96c74d321` | `3a7e9fb415c00c5e4899d0d6b15d3fa69bca37abc328851e29d459049650c5f6` |
+| 2 | The new boxes are named when missing, and the switch ledger | `905a2a3e2e3763fc1cbe56f95ddff30d8111ca35` | `687bfbf704462d3ba5c038e9b16347ecd9fdd51a` | `f2122aba6dbffca5d8b84750f7f0e73db933af10825a7a37bf456ae4b243a818` |
+
+On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --new-courses` 344 ok; the rest of the last run is going.
+
 Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.

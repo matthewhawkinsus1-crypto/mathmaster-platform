@@ -120,7 +120,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, arcsine, arccosine, step and piecewise graphs with π on the axis. | F |
 | P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine, cosine, arcsine and arccosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: graphing sine and cosine with π on the axis. | F |
-| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, or a step or piecewise graph. | F |
+| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, or an arcsine or arccosine graph. | F |
 | P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
 | P.2K | analyze | Suits | Polynomial Workshop for holes and vertical asymptotes; typed equation for horizontal and oblique ones |  |
 | P.2L | determine, explore | **In part** | Choices for the type of break. Exploring the calculator's limits is not something we can grade | questions |
@@ -330,7 +330,15 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Not readable:* "Check how you wrote Zeros. Use numbers such as 0, π, or none." (Where no π is on the axis: "such as −3, 1, or none".)
   - *Printed:* "Zeros from x = −π to x = 3π". "For a relative maximum or minimum, give the y-value. If there is none, write none." On the key: "Relative minimum: −1, or −1, 1 when the ends of the graph count".
 
-**Still to build for P.2F to P.2I:** reading a drawn arcsine or arccosine graph.
+**Built, not turned on: reading an arcsine or arccosine graph (P.2I).** The graph is drawn. Students type the domain, the range and where the graph is increasing or decreasing. You can also ask for the zeros, the maximum, the minimum and the symmetry.
+
+- **What counts.** π may be typed as π or pi. A decimal for π, such as 3.14, is wrong. For increasing and decreasing, round and square brackets are both right.
+- **Never asked:** a zero that falls between two grid lines, or a relative maximum, because this graph has one only at its ends and classes answer that in two ways.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes. The boxes, hints and messages are the ones on the list for reading a piecewise graph, without the sentence about open dots. New:
+  - *On the screen:* "Write an interval such as (−2, 3]. If there is none, write none. For π, press the π button or type pi." "The middle point and both ends are where two grid lines meet."
+  - *After the button:* "Not yet. Start with the two ends of the graph."
+
+**Not built for P.2F to P.2I:** tangent and arctangent graphs, and curved pieces in a piecewise graph.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

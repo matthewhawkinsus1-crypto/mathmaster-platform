@@ -1,0 +1,2035 @@
+From 85131188f31c3a1deb0e77859c92ca59033d13f2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 05:44:45 +0000
+Subject: [PATCH] Reading a graph: an arcsine or an arccosine (P.2I)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |   3 +
+ .../new-courses/teacher-import/README.md      |   1 +
+ ...Reading_an_Arcsine_or_Arccosine_Graph.json | 153 +++++++++++
+ .../toolMath/pieceGraph/pieceReading.mjs.json |   3 +-
+ .../notes/precalculus-f4-waves.md             |   2 +
+ functions/shared/pathQuestionQuality.mjs      |   2 +-
+ functions/shared/pathWaveGraphGrading.mjs     |  10 +-
+ .../serverGrading/declarations/waveGraph.mjs  |   3 +-
+ .../shared/serverGrading/tools/waveGraph.mjs  |  10 +-
+ .../toolMath/pieceGraph/pieceReading.mjs      |  96 +++----
+ .../shared/toolMath/waveGraph/inverseMath.mjs |  48 +++-
+ .../toolMath/waveGraph/inverseReading.mjs     |  44 ++++
+ .../shared/toolMath/waveGraph/markWave.mjs    |   9 +
+ .../shared/toolMath/waveGraph/waveMath.mjs    |  11 +-
+ scripts/lib/ciAreas.mjs                       |   1 +
+ src/platform/contract/semanticValidation.js   |   2 +
+ src/platform/contract/waveGraphIntent.js      |   9 +-
+ src/platform/resources/newCourseWorksheet.js  |  12 +-
+ src/tools/pieceGraph/DescribePieces.jsx       | 189 +++-----------
+ src/tools/pieceGraph/ReadGraph.jsx            | 159 ++++++++++++
+ src/tools/toolStatePersistence.js             |   4 +-
+ src/tools/waveGraph/DescribeInverse.jsx       |  50 ++++
+ src/tools/waveGraph/WaveGraph.jsx             |   4 +-
+ tests/browser/inverseReading.mjs              | 180 +++++++++++++
+ tests/browser/newCourseWorksheet.mjs          |  13 +-
+ tests/browser/newCourseWorksheetMain.jsx      |   4 +-
+ tests/browser/planeFiguresMain.jsx            |   6 +-
+ tests/browser/waveGraphItems.mjs              |  13 +
+ .../fixtures/capturedInverseReading.json      |  47 ++++
+ tests/platform/fixtures/toolDraftScenes.mjs   |   4 +-
+ .../platform/forcedColorsStylesheet.test.mjs  |   6 +-
+ tests/platform/inverseReading.test.mjs        | 240 ++++++++++++++++++
+ tests/platform/newCourseWorksheet.test.mjs    |  26 +-
+ tests/platform/newCoursesBrowserCi.test.mjs   |   5 +
+ tests/platform/pieceGraph.test.mjs            |  11 +-
+ tests/platform/pieceReading.test.mjs          |   2 +-
+ 36 files changed, 1135 insertions(+), 247 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/Reading_an_Arcsine_or_Arccosine_Graph.json
+ create mode 100644 functions/shared/toolMath/waveGraph/inverseReading.mjs
+ create mode 100644 functions/shared/toolMath/waveGraph/markWave.mjs
+ create mode 100644 src/tools/pieceGraph/ReadGraph.jsx
+ create mode 100644 src/tools/waveGraph/DescribeInverse.jsx
+ create mode 100644 tests/browser/inverseReading.mjs
+ create mode 100644 tests/platform/fixtures/capturedInverseReading.json
+ create mode 100644 tests/platform/inverseReading.test.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index fdb69e6416ebeeb2522e289c2cd0496f34d1101b..eacc4adca189cca6f8a22077c181abc811d6b834 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -69,6 +69,9 @@ jobs:
+       - name: Reading a wave
+         if: ${{ !cancelled() }}
+         run: node tests/browser/waveReading.mjs
++      - name: Reading an arcsine or arccosine graph
++        if: ${{ !cancelled() }}
++        run: node tests/browser/inverseReading.mjs
+ 
+   new-courses-pictures:
+     runs-on: ubuntu-24.04
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index b51bd6630b381b8c6f799d0073890de4557ac860..9e62516829ced5c3ffd85d4d7c27241d0e1d7e60 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -8,6 +8,7 @@
+ - `Reading_a_Piecewise_Graph.json`: eight Precalculus questions, two for Classwork and six for Practice: read the domain, range, where the graph goes up, down or stays level, zeros, greatest and least values, relative maximums and minimums, and symmetry. Marked by `tests/platform/pieceReading.test.mjs`.
+ - `Sine_and_Cosine_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a wave from its equation, from a description, or from a Ferris wheel. Marked by `tests/platform/waveGraph.test.mjs`.
+ - `Arcsine_and_Arccosine_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph an arcsine or an arccosine from its equation. Marked by `tests/platform/inverseGraph.test.mjs`.
++- `Reading_an_Arcsine_or_Arccosine_Graph.json`: six Precalculus questions, two for Classwork and four for Practice: read the domain, range, where the graph goes up or down, zeros, greatest and least values, and symmetry. Marked by `tests/platform/inverseReading.test.mjs`.
+ - `Reading_a_Wave.json`: eight Precalculus questions, two for Classwork and six for Practice: read the highest and lowest values, midline, amplitude, period, zeros, and where the wave goes up or down. Marked by `tests/platform/waveReading.test.mjs`.
+ 
+ They are examples and need a teacher's review before a class sees them. For the proofs, check the names of the reasons, and that every way you would accept is stored.
+diff --git a/docs/plans/new-courses/teacher-import/Reading_an_Arcsine_or_Arccosine_Graph.json b/docs/plans/new-courses/teacher-import/Reading_an_Arcsine_or_Arccosine_Graph.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cefd29c59c1213d2db95ddff33d6b78ef170421a
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Reading_an_Arcsine_or_Arccosine_Graph.json
+@@ -0,0 +1,153 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — Reading an arcsine or arccosine graph",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Reading an arcsine or arccosine graph",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "ig-01",
++          "studentActions": [
++            "describeInverse"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. Describe it.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "inverse": {
++            "fn": "arcsin"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "ig-02",
++          "studentActions": [
++            "describeInverse"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. Find its domain and range, and its greatest and least values.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "inverse": {
++            "fn": "arccos"
++          },
++          "asks": [
++            "domain",
++            "range",
++            "maximum",
++            "minimum"
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "ig-03",
++          "studentActions": [
++            "describeInverse"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. Describe it.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "inverse": {
++            "fn": "arcsin",
++            "stretch": 2,
++            "shift": 1
++          },
++          "asks": [
++            "domain",
++            "range",
++            "increasing",
++            "decreasing",
++            "zeros"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "ig-04",
++          "studentActions": [
++            "describeInverse"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. What kind of symmetry does it have, and where does it meet the x-axis?",
++          "dok": 2,
++          "difficultyBand": 2,
++          "inverse": {
++            "fn": "arcsin",
++            "stretch": -3,
++            "rate": "1/2"
++          },
++          "asks": [
++            "symmetry",
++            "zeros",
++            "decreasing"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "ig-05",
++          "studentActions": [
++            "describeInverse"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. Describe it.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "inverse": {
++            "fn": "arccos",
++            "stretch": -2,
++            "up": "π/2"
++          },
++          "asks": [
++            "domain",
++            "range",
++            "increasing",
++            "decreasing",
++            "minimum"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "ig-06",
++          "studentActions": [
++            "describeInverse"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. Look for its zeros, then its least value.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "inverse": {
++            "fn": "arccos",
++            "up": "π/2"
++          },
++          "asks": [
++            "zeros",
++            "minimum",
++            "symmetry"
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index 776d512816069117a727179d363e8cdab347764c..4c6fe12fc6c181359efcc63eaa7f2e73db37c2d0 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"eec544fb23531e87","at":"+1,233 (added)","box":"b","what":"The Geometry and Precalculus tools and the unfinished-answer rules, behind NEW_COURSES, SHAPES_TOOL and UNFINISHED_ANSWER_USES_NO_TRY"}
++{"key":"eec544fb23531e87","at":"+1,233 (added)","box":"b","what":"The Geometry and Precalculus tools and the unfinished-answer rules, behind NEW_COURSES, SHAPES_TOOL and UNFINISHED_ANSWER_USES_NO_TRY"},
++{"key":"efdcfd8e1f2d4265","at":"+156,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/precalculus-f4-waves.md b/docs/plans/switch-ledger/notes/precalculus-f4-waves.md
+index d1bd72965d06ac7e0ac2eaac152ec9c700ce60fc..66c90f84b1bc92b2f3fd6d9a699d7f341303e6fc 100644
+--- a/docs/plans/switch-ledger/notes/precalculus-f4-waves.md
++++ b/docs/plans/switch-ledger/notes/precalculus-f4-waves.md
+@@ -7,3 +7,5 @@ Every hunk is box **(b)**: sine and cosine graphs, behind `NEW_COURSES`, off as
+ **Arcsine and arccosine graphs** (`drawInverse`), also box **(b)**, behind the same switch: the student places the middle point and one end. The lengths with π in them moved from `waveMath.mjs` to `waveLengths.mjs`, unchanged, so both kinds of graph read them.
+ 
+ **The zeros of a drawn wave** (`zeros`, P.2I), box **(b)**, same switch: every zero on the grid, edge to edge, typed as a list. Not asked when the x-axis is off the grid.
++
++**Reading an arcsine or arccosine graph** (`describeInverse`, P.2I), box **(b)**, same switch: the graph is on the grid and the student types its domain, range, where it goes up or down, its zero, its greatest and least values, and chooses its symmetry. It is read and marked by the piecewise graphs' rules, in the same panel (`ReadGraph.jsx`, which `DescribePieces.jsx` was). An interval may now hold brackets inside its ends, as in [−(1/2)π, (1/2)π]. My Math Path's quality check knows the platform works out the answer of an arcsine, which it did not when one was first drawn.
+diff --git a/functions/shared/pathQuestionQuality.mjs b/functions/shared/pathQuestionQuality.mjs
+index 805d1ddf5f18a27b0933ee9cc64f7a813d9b78ec..d5f848bc497692e3a64b4ad45023ceea2e3095bb 100644
+--- a/functions/shared/pathQuestionQuality.mjs
++++ b/functions/shared/pathQuestionQuality.mjs
+@@ -98,7 +98,7 @@ const newCourseToolAnswer = (tool, question) => (tool === 'planeFigures' && list
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'proofBuilder' && list(question.statements).length > 0)
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'unitCircle' && Boolean(question.angle || question.where))
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'pieceGraph' && Boolean(question.pieces))
+-  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'waveGraph' && Boolean(question.wave));
++  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'waveGraph' && Boolean(question.wave || question.inverse));
+ 
+ const hasExpectedAnswer = (question = {}) => {
+   // Points placed on a number line: where each belongs is the key.
+diff --git a/functions/shared/pathWaveGraphGrading.mjs b/functions/shared/pathWaveGraphGrading.mjs
+index 2b6dcceb7ce31f2062e861da7bc76132c4530424..542dd98bd69349fe9096b1f215c660b2efc851bb 100644
+--- a/functions/shared/pathWaveGraphGrading.mjs
++++ b/functions/shared/pathWaveGraphGrading.mjs
+@@ -2,19 +2,19 @@
+  * SINE AND COSINE GRAPHS, ISSUED BY THE SERVER: the Path Tool Contract
+  * (pathToolContracts.mjs), behind NEW_COURSES (newCoursesSwitch.mjs).
+  *
+- * The browser gets issuedWave's named fields: the prompt and the grid, and of a wave to
++ * The browser gets issuedWave's named fields: the prompt and the grid, and of a graph to
+  * describe what is drawn and what is asked. The server keeps the wave (or the arcsine), and marks with the marks every other screen uses.
+  */
+ import { ASKED_FIELDS, issuedWave, readWave } from './toolMath/waveGraph/waveMath.mjs';
+-import { waveParts } from './toolMath/waveGraph/waveMarks.mjs';
+-import { readingParts } from './toolMath/waveGraph/waveReading.mjs';
++import { INVERSE_ASKS } from './toolMath/waveGraph/inverseMath.mjs';
++import { partsOfWave } from './toolMath/waveGraph/markWave.mjs';
+ import { marksOf } from './toolMath/partMarks.mjs';
+ 
+ const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'wave', 'inverse', 'grid', 'asks']);
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ const isPlace = (place) => place === null || (isObject(place) && Number.isInteger(place.x) && Number.isInteger(place.y));
+ 
+-const FIELDS = /* @__PURE__ */ Object.values(ASKED_FIELDS).flat();
++const FIELDS = /* @__PURE__ */ Object.values(ASKED_FIELDS).flat().concat(INVERSE_ASKS);
+ const ANSWER_MOST = 60;
+ const areAnswers = (answers) => isObject(answers) && Object.entries(answers).every(([field, typed]) => FIELDS.includes(field) && typeof typed === 'string' && typed.length <= ANSWER_MOST);
+ 
+@@ -31,7 +31,7 @@ export const waveGraphContract = /* @__PURE__ */ Object.freeze({
+   gradeStudentResponse: (definition, raw) => {
+     const read = readWave(definition);
+     if (!read.ok) return { isCorrect: false, score: 0, parts: [] };
+-    const { isCorrect, score, parts } = marksOf((read.mode === 'describeWave' ? readingParts : waveParts)(read, raw));
++    const { isCorrect, score, parts } = marksOf(partsOfWave(read, raw));
+     return { isCorrect, score, parts };
+   },
+ });
+diff --git a/functions/shared/serverGrading/declarations/waveGraph.mjs b/functions/shared/serverGrading/declarations/waveGraph.mjs
+index d60e1f29d12039906f1b7cad4e31e7510958948f..9113da63a219132da02baf292b25ea00c591c173 100644
+--- a/functions/shared/serverGrading/declarations/waveGraph.mjs
++++ b/functions/shared/serverGrading/declarations/waveGraph.mjs
+@@ -18,9 +18,10 @@ export const waveGraphDeclaration = () => {
+       //   drawWave      { middle: { x: 0, y: 1 }, turn: { x: 2, y: 3 } }    in grid steps from the origin, each null until placed
+       //   describeWave  { answers: { maximum: '3', increasingFrom: '-π/2' } }    as typed (toolMath/waveGraph/waveReading.mjs)
+       //   drawInverse   as drawWave: `middle` is the graph's middle, `turn` one of its two ends (toolMath/waveGraph/inverseMath.mjs)
++      //   describeInverse  { answers: { domain: '[-1, 1]', range: '[-π/2, π/2]' } }    as typed (toolMath/waveGraph/inverseReading.mjs)
+       contractVersion: 1,
+       defaultMode: 'drawWave',
+-      modes: { drawWave: SHARED, describeWave: SHARED, drawInverse: SHARED },
++      modes: { drawWave: SHARED, describeWave: SHARED, drawInverse: SHARED, describeInverse: SHARED },
+     });
+   }
+   return built;
+diff --git a/functions/shared/serverGrading/tools/waveGraph.mjs b/functions/shared/serverGrading/tools/waveGraph.mjs
+index a5728a214fc37e02a62696656bbca6760e3d462c..4ca6cf132e103952d5292ef6d6d94500a82883ac 100644
+--- a/functions/shared/serverGrading/tools/waveGraph.mjs
++++ b/functions/shared/serverGrading/tools/waveGraph.mjs
+@@ -4,7 +4,8 @@
+  * the authority. See ../toolGraderDefinition.mjs.
+  *
+  * What is right, part by part: toolMath/waveGraph/waveMarks.mjs for a wave the student
+- * draws, waveReading.mjs for one the student reads.
++ * draws, waveReading.mjs for one the student reads, inverseReading.mjs for an arcsine or an
++ * arccosine to read (markWave.mjs chooses).
+  *
+  * While NEW_COURSES is off nothing is graded ('new-courses-off').
+  */
+@@ -13,13 +14,12 @@ import { bindToolGrader } from '../toolGraderBinding.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+ import { newCoursesOn } from '../../newCoursesSwitch.mjs';
+ import { readWave } from '../../toolMath/waveGraph/waveMath.mjs';
+-import { waveParts } from '../../toolMath/waveGraph/waveMarks.mjs';
+-import { readingParts } from '../../toolMath/waveGraph/waveReading.mjs';
++import { partsOfWave } from '../../toolMath/waveGraph/markWave.mjs';
+ 
+ const marked = (question, work) => {
+   if (!newCoursesOn()) return ungradedResult('new-courses-off');
+   const read = readWave(question);
+-  return read.ok ? gradedResult({ parts: (read.mode === 'describeWave' ? readingParts : waveParts)(read, work) }) : ungradedResult('invalid-question', { detail: read.reason });
++  return read.ok ? gradedResult({ parts: partsOfWave(read, work) }) : ungradedResult('invalid-question', { detail: read.reason });
+ };
+ 
+ /*
+@@ -28,6 +28,6 @@ const marked = (question, work) => {
+  */
+ let bound = null;
+ export const waveGraphGrader = () => {
+-  if (!bound) bound = bindToolGrader(waveGraphDeclaration(), 'waveGraph', { drawWave: marked, describeWave: marked, drawInverse: marked });
++  if (!bound) bound = bindToolGrader(waveGraphDeclaration(), 'waveGraph', { drawWave: marked, describeWave: marked, drawInverse: marked, describeInverse: marked });
+   return bound;
+ };
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 330d7c4eb4b867e22466d29e8355a824ceede768..60af993bfa50cce8ecd36c7639ad17cec168d0af 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -26,8 +26,9 @@
+  * a relative maximum or minimum where a piece is level.
+  *
+  * Every number is a whole grid step or a fraction in lowest terms, so two that are equal are
+- * the same number in JavaScript. Pure: run by the tool, My Math Path's contract, the printed
+- * key and the server's grader.
++ * the same number in JavaScript. An arcsine or arccosine graph is read by the same rules, with
++ * numbers of its own (waveGraph/inverseReading.mjs). Pure: run by the tool, My Math Path's
++ * contract, the printed key and the server's grader.
+  */
+ import { readTyped, splitNumbers } from '../waveGraph/waveReading.mjs';
+ 
+@@ -145,43 +146,45 @@ export const asksOf = (asks, read) => {
+ 
+ /* ---------- what the student typed ---------- */
+ const NONE = /^(none|no|∅|\{\})$/i;
++/** One number as typed, or null. Every reader below takes the number reader of its question; this is the piecewise graphs'. */
+ const numberOf = (text) => { const found = readTyped(text); return found && !found.pi ? worth(found) : null; };
+-const endOf = (text) => {
++const endOf = (text, toNumber) => {
+   const said = /^([-+]?)∞$/.exec(text.replace(/\s+/g, ''));
+-  return said ? (said[1] === '-' ? -Infinity : Infinity) : numberOf(text);
++  return said ? (said[1] === '-' ? -Infinity : Infinity) : toNumber(text);
+ };
+-const intervalOf = (text) => {
+-  const [, open, inside, shut] = /^([[(])([^()[\]{}]*)([)\]])$/.exec(text.trim()) || [];
++const intervalOf = (text, toNumber) => {
++  // An end may hold brackets of its own: [−(1/2)π, (1/2)π].
++  const [, open, inside, shut] = /^([[(])((?:[^()[\]{}]|\([^()[\]{}]*\))*)([)\]])$/.exec(text.trim()) || [];
+   const said = open ? inside.split(',') : [];
+   if (said.length !== 2) return null;
+-  const [lo, hi] = said.map((end) => endOf(end.trim()));
++  const [lo, hi] = said.map((end) => endOf(end.trim(), toNumber));
+   const [loIn, hiIn] = [open === '[', shut === ']'];
+   // No interval holds ∞, and (3, 3] holds nothing.
+   if (lo === null || hi === null || (loIn && lo === -Infinity) || (hiIn && hi === Infinity) || lo === Infinity || hi === -Infinity) return null;
+   return lo < hi || (lo === hi && loIn && hiIn) ? { lo, hi, loIn, hiIn } : null;
+ };
+-const listOf = (parts, named) => { const found = parts?.map((part) => numberOf(part.trim().replace(named, ''))) ?? [null]; return found.includes(null) ? null : [...new Set(found)].sort((a, b) => a - b); };
+-const pointsOf = (text) => {
++const listOf = (parts, named, toNumber) => { const found = parts?.map((part) => toNumber(part.trim().replace(named, ''))) ?? [null]; return found.includes(null) ? null : [...new Set(found)].sort((a, b) => a - b); };
++const pointsOf = (text, toNumber) => {
+   const [, inside] = /^\{([^{}]*)\}$/.exec(text.trim()) || [];
+-  return inside === undefined ? null : listOf(inside.split(','), '')?.map((at) => ({ lo: at, hi: at, loIn: true, hiIn: true })) ?? null;
++  return inside === undefined ? null : listOf(inside.split(','), '', toNumber)?.map((at) => ({ lo: at, hi: at, loIn: true, hiIn: true })) ?? null;
+ };
+-const partsOf = (text, split) => {
+-  const found = text.split(split).map((part) => { const one = intervalOf(part); return one ? [one] : pointsOf(part); });
++const partsOf = (text, toNumber) => {
++  const found = text.split('∪').map((part) => { const one = intervalOf(part, toNumber); return one ? [one] : pointsOf(part, toNumber); });
+   return found.includes(null) ? null : found.flat();
+ };
+ 
+ /** What was typed for `ask`: a set, a list of stretches or of numbers, a choice; or null when it is not an answer yet. */
+-export const readPieceAnswer = (ask, value) => {
++export const readPieceAnswer = (ask, value, toNumber = numberOf) => {
+   if (typeof value !== 'string' || !value.trim() || value.length > 80) return null;
+   const kind = kindOf(ask);
+   if (kind === 'choice') return Object.hasOwn(SYMMETRIES, value) ? value : null;
+   const said = value.replace(/[−–—]/g, '-').replace(/\\?infinity|\\?infty|\binf\b/gi, '∞').replace(/\\cup/g, '∪').replace(/([)\]}])\s*u\s*(?=[([{])/gi, '$1∪').trim();
+   if ((kind === 'set' || kind === 'stretches') && /^all real numbers$/i.test(said)) return [{ lo: -Infinity, hi: Infinity, loIn: false, hiIn: false }];
+-  if (kind === 'set') { const parts = partsOf(said, '∪'); return parts && joined(parts); }
++  if (kind === 'set') { const parts = partsOf(said, toNumber); return parts && joined(parts); }
+   if (NONE.test(said)) return [];
+-  if (kind === 'list') return listOf(splitNumbers(said), isRelative(ask) ? /^y\s*=\s*/i : /^x\s*=\s*/i);
+-  if (kind === 'number') { const found = numberOf(said.replace(/^y\s*=\s*/i, '')); return found === null ? null : [found]; }
+-  const parts = partsOf(said.replace(/([)\]])\s*(?:,\s*(?:and\s*)?|and\s*)(?=[([])/gi, '$1∪'), '∪');
++  if (kind === 'list') return listOf(splitNumbers(said), isRelative(ask) ? /^y\s*=\s*/i : /^x\s*=\s*/i, toNumber);
++  if (kind === 'number') { const found = toNumber(said.replace(/^y\s*=\s*/i, '')); return found === null ? null : [found]; }
++  const parts = partsOf(said.replace(/([)\]])\s*(?:,\s*(?:and\s*)?|and\s*)(?=[([])/gi, '$1∪'), toNumber);
+   return parts && [...parts].sort((a, b) => a.lo - b.lo || a.hi - b.hi);
+ };
+ 
+@@ -193,41 +196,42 @@ const isRight = (ask, found, wanted) => ({
+   stretches: () => found.length === wanted.length && found.every((part, index) => { const { lo, hi, loIn, hiIn } = wanted[index]; return part.lo === lo && part.hi === hi && (!part.loIn || loIn) && (!part.hiIn || hiIn); }),
+ }[kindOf(ask)]());
+ 
+-export const pieceReadingParts = (read, work) => {
++/** Each answer marked: `features` as featuresOf gives them, `numbersFor(ask)` the reader of its numbers. */
++export const answerParts = (asks, features, work, numbersFor = () => numberOf) => {
+   const answers = work?.answers && typeof work.answers === 'object' ? work.answers : {};
+-  const features = featuresOf(read);
+-  return read.asks.map((ask) => {
++  return asks.map((ask) => {
+     const typed = Object.hasOwn(answers, ask) && typeof answers[ask] === 'string' ? answers[ask] : '';
+-    const found = readPieceAnswer(ask, typed);
++    const found = readPieceAnswer(ask, typed, numbersFor(ask));
+     return { id: ask, label: LABELS[ask], isComplete: found !== null, isCorrect: found !== null && isRight(ask, found, features[ask]), response: kindOf(ask) === 'choice' ? SYMMETRIES[found] || '' : typed.trim() };
+   });
+ };
++export const pieceReadingParts = (read, work) => answerParts(read.asks, featuresOf(read), work);
+ 
+ /* ---------- the answers in words, for a printed key ---------- */
+-const says = (value) => (value === Infinity ? '∞' : value === -Infinity ? '−∞' : String(value).replace('-', '−'));
+-const intervalText = ({ lo, hi, loIn, hiIn }) => `${loIn ? '[' : '('}${says(lo)}, ${says(hi)}${hiIn ? ']' : ')'}`;
+-const setText = (set) => {
++const numberSays = (value) => (value === Infinity ? '∞' : value === -Infinity ? '−∞' : String(value).replace('-', '−'));
++const intervalText = (says) => ({ lo, hi, loIn, hiIn }) => `${loIn ? '[' : '('}${says(lo)}, ${says(hi)}${hiIn ? ']' : ')'}`;
++const setText = (set, says) => {
+   const [points, wide] = [set.filter(({ lo, hi }) => lo === hi), set.filter(({ lo, hi }) => lo !== hi)];
+-  return [...wide.map(intervalText), ...(points.length ? [`{${points.map(({ lo }) => says(lo)).join(', ')}}`] : [])].join(' ∪ ');
+-};
+-export const pieceReadingAnswers = (read) => {
+-  const features = featuresOf(read);
+-  return read.asks.map((ask) => {
+-    const answer = features[ask];
+-    const text = {
+-      choice: () => SYMMETRIES[answer].toLowerCase(),
+-      set: () => setText(answer),
+-      list: () => {
+-        const [counted, withEnds] = [answer.counted ?? answer, answer.withEnds ?? answer].map((list) => list.map(says).join(', ') || 'none');
+-        return counted === withEnds ? counted : `${counted}, or ${withEnds} when the ends of the graph count`;
+-      },
+-      number: () => answer.map(says).join() || 'none',
+-      // As classes write it, and with every square bracket that is right too, for a teacher who marks paper.
+-      stretches: () => {
+-        const [round, square] = [answer.map((part) => ({ ...part, loIn: false, hiIn: false })), answer].map((list) => list.map(intervalText).join(' and ') || 'none');
+-        return round === square ? round : `${round}, or ${square}`;
+-      },
+-    }[kindOf(ask)]();
+-    return `${LABELS[ask]}: ${text}`;
+-  });
++  return [...wide.map(intervalText(says)), ...(points.length ? [`{${points.map(({ lo }) => says(lo)).join(', ')}}`] : [])].join(' ∪ ');
+ };
++/** `saysFor(ask)` writes one of its numbers. */
++export const answersInWords = (asks, features, saysFor) => asks.map((ask) => {
++  const answer = features[ask];
++  const says = saysFor(ask);
++  const text = {
++    choice: () => SYMMETRIES[answer].toLowerCase(),
++    set: () => setText(answer, says),
++    list: () => {
++      const [counted, withEnds] = [answer.counted ?? answer, answer.withEnds ?? answer].map((list) => list.map(says).join(', ') || 'none');
++      return counted === withEnds ? counted : `${counted}, or ${withEnds} when the ends of the graph count`;
++    },
++    number: () => answer.map(says).join() || 'none',
++    // As classes write it, and with every square bracket that is right too, for a teacher who marks paper.
++    stretches: () => {
++      const [round, square] = [answer.map((part) => ({ ...part, loIn: false, hiIn: false })), answer].map((list) => list.map(intervalText(says)).join(' and ') || 'none');
++      return round === square ? round : `${round}, or ${square}`;
++    },
++  }[kindOf(ask)]();
++  return `${LABELS[ask]}: ${text}`;
++});
++export const pieceReadingAnswers = (read) => answersInWords(read.asks, featuresOf(read), () => numberSays);
+diff --git a/functions/shared/toolMath/waveGraph/inverseMath.mjs b/functions/shared/toolMath/waveGraph/inverseMath.mjs
+index 97aeeb2b147ae5e0bcfaca47892a42d543a97895..6681af3a8af4c64a98ea113bbb21b738b8d69a99 100644
+--- a/functions/shared/toolMath/waveGraph/inverseMath.mjs
++++ b/functions/shared/toolMath/waveGraph/inverseMath.mjs
+@@ -1,6 +1,6 @@
+ /*
+- * ARCSINE AND ARCCOSINE GRAPHS: THE MATHEMATICS (waveGraph's `drawInverse`: P.2F, P.2G),
+- * behind NEW_COURSES.
++ * ARCSINE AND ARCCOSINE GRAPHS: THE MATHEMATICS (waveGraph's `drawInverse`, P.2F, P.2G, and
++ * `describeInverse`, P.2I), behind NEW_COURSES.
+  *
+  * The graph is one S-shaped curve with two ends, and it looks the same after a half turn
+  * about its middle. So the middle and either end draw all of it. The grid is 16 steps wide
+@@ -16,11 +16,19 @@
+  * middle, how far each end is from it across and up, and 1 when the graph goes up to the
+  * right or −1 when it goes down. Exact: two graphs are the same or they are not.
+  *
++ * `describeInverse` draws the graph for the student, who types what `asks` names
++ * (inverseReading.mjs).
++ *
+  * Pure: run by the browser tool, the question checks and the server's grader.
+  */
+ import { inSteps, lengthText, lowest, readLength, times } from './waveLengths.mjs';
+ 
+ export const INVERSE_MODE = 'drawInverse';
++export const INVERSE_READING_MODE = 'describeInverse';
++export const isInverseMode = (mode) => mode === INVERSE_MODE || mode === INVERSE_READING_MODE;
++/** What `describeInverse` can ask. A relative maximum is left out: the graph has none but at its ends, which classes answer in two ways. */
++export const INVERSE_ASKS = /* @__PURE__ */ Object.freeze(['domain', 'range', 'increasing', 'decreasing', 'zeros', 'maximum', 'minimum', 'symmetry']);
++const USUAL_INVERSE_ASKS = /* @__PURE__ */ Object.freeze(['domain', 'range', 'increasing', 'decreasing']);
+ const [COLUMNS, ROWS] = [16, 12];
+ const LABEL_MOST = 30;
+ const NUMBER_LETTERS = 5; // "−3π/4": a longer number does not fit beside the y-axis
+@@ -40,11 +48,36 @@ const readGrid = (grid) => {
+   return { xStep: across, yStep: up, left, bottom, xLabel, yLabel };
+ };
+ 
++/**
++ * Where the graph meets the x-axis, in grid steps: [], [x], or null when that is not a place
++ * where two lines of the grid cross. Between its middle and an end the height is an angle, and
++ * the sine of a fraction of a right angle is a fraction only at 0, a third and the whole of it.
++ */
++export const inverseZero = ({ x, y, wide, tall, goes }) => {
++  if (Math.abs(y) > tall) return [];
++  const across = y === 0 ? 0 : Math.abs(y) === tall ? wide : 3 * Math.abs(y) === tall && wide % 2 === 0 ? wide / 2 : null;
++  return across === null ? null : [x - Math.sign(y) * goes * across + 0];
++};
++const readAsks = (asks, { bottom }, key) => {
++  if (asks === undefined) return [...USUAL_INVERSE_ASKS];
++  if (!Array.isArray(asks) || !asks.length || new Set(asks).size !== asks.length || !asks.every((ask) => INVERSE_ASKS.includes(ask))) return `has \`asks\` that is not a list of different ones of ${INVERSE_ASKS.join(', ')}`;
++  if (asks.includes('zeros') && (bottom > 0 || bottom < -ROWS)) return 'asks for the zeros, and the x-axis is not on its grid. Change yFrom, or leave zeros out of `asks`';
++  if (asks.includes('zeros') && !inverseZero(key)) return 'asks for the zeros, and the graph meets the x-axis between two lines of the grid. Change `up` or xStep, or leave zeros out of `asks`';
++  return [...asks];
++};
++const isKey = (key) => isObject(key) && ['x', 'y', 'wide', 'tall'].every((name) => Number.isInteger(key[name])) && key.wide > 0 && key.tall > 0 && Math.abs(key.goes) === 1;
++
+ /** The question as the tool, the checks and the grader read it, or the first thing wrong with it. `issued` is as in waveMath.mjs's readWave. */
+ export const readInverse = (question = {}, { issued = false } = {}) => {
+   const fail = (reason) => ({ ok: false, reason });
++  const mode = question.mode === INVERSE_READING_MODE ? INVERSE_READING_MODE : INVERSE_MODE;
+   const grid = readGrid(question.grid);
+-  if (issued && question.inverse === undefined) return typeof grid === 'string' || !isObject(question.grid) ? fail('did not arrive whole') : { ok: true, mode: INVERSE_MODE, grid };
++  if (issued && question.inverse === undefined) {
++    if (typeof grid === 'string' || !isObject(question.grid)) return fail('did not arrive whole');
++    if (mode === INVERSE_MODE) return { ok: true, mode, grid };
++    const asks = isKey(question.curve) ? readAsks(question.asks, grid, question.curve) : 'did not arrive whole';
++    return typeof asks === 'string' ? fail('did not arrive whole') : { ok: true, mode, grid, asks, curve: question.curve };
++  }
+   const { inverse } = question;
+   if (!isObject(inverse)) return fail('needs `inverse`: its fn, stretch, rate, shift and up');
+   if (typeof grid === 'string') return fail(grid);
+@@ -64,15 +97,18 @@ export const readInverse = (question = {}, { issued = false } = {}) => {
+   if ([x, y, wide, tall].some((steps) => !Number.isInteger(steps))) return fail('has a middle or an end that is not where two lines of the grid cross. Change the grid\'s xStep or yStep');
+   const key = { x, y, wide, tall: Math.abs(tall), goes: Math.sign(tall) * (fn === 'arcsin' ? 1 : -1) };
+   if (x - wide < grid.left || x + wide > grid.left + COLUMNS || y - key.tall < grid.bottom || y + key.tall > grid.bottom + ROWS) return fail('has a graph that goes off its grid. Change its steps, xFrom or yFrom');
+-  return { ok: true, mode: INVERSE_MODE, grid, key, inverse: { fn, stretch, rate, shift, up } };
++  const read = { ok: true, mode, grid, key, inverse: { fn, stretch, rate, shift, up } };
++  if (mode === INVERSE_MODE) return read;
++  const asks = readAsks(question.asks, grid, key);
++  return typeof asks === 'string' ? fail(asks) : { ...read, asks, curve: key };
+ };
+ 
+-/** What the server sends of a question, by name: the prompt and the grid, never the function. */
++/** What the server sends of a question, by name: the prompt and the grid, never the function; of a graph to read, what is drawn and what is asked as well. */
+ export const issuedInverse = (question = {}) => {
+   const read = readInverse(question);
+   if (!read.ok) return {};
+   const { xStep, yStep, left, bottom, xLabel, yLabel } = read.grid;
+-  return { prompt: String(question.prompt || ''), mode: read.mode, grid: { xStep: lengthText(xStep), xFrom: lengthText(times(xStep, left)), yStep: lengthText(yStep), yFrom: lengthText(times(yStep, bottom)), xLabel, yLabel } };
++  return { prompt: String(question.prompt || ''), mode: read.mode, grid: { xStep: lengthText(xStep), xFrom: lengthText(times(xStep, left)), yStep: lengthText(yStep), yFrom: lengthText(times(yStep, bottom)), xLabel, yLabel }, ...(read.mode === INVERSE_READING_MODE ? { asks: read.asks, curve: read.curve } : {}) };
+ };
+ 
+ const isPlace = (place) => isObject(place) && Number.isInteger(place.x) && Number.isInteger(place.y);
+diff --git a/functions/shared/toolMath/waveGraph/inverseReading.mjs b/functions/shared/toolMath/waveGraph/inverseReading.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7bd7381e87e8cdddadb2aca5932c4dc44760064
+--- /dev/null
++++ b/functions/shared/toolMath/waveGraph/inverseReading.mjs
+@@ -0,0 +1,44 @@
++/*
++ * READING A DRAWN ARCSINE OR ARCCOSINE GRAPH (waveGraph's `describeInverse`: P.2I), behind
++ * NEW_COURSES: the graph is on the grid, and the student types its domain and range, where it
++ * goes up and where it goes down, its zeros, its greatest and least values, and chooses its
++ * symmetry. Intervals, "none" and square brackets are read and marked by the piecewise graphs'
++ * rules (pieceGraph/pieceReading.mjs).
++ *
++ * Every number is counted in steps of its own axis: along x a step has no π, and up the side it
++ * has one, so 3.14 for π, or a π along x, is a number that is not right. The work is
++ * { answers: { domain: '[-1, 1]', range: '[-π/2, π/2]', … } }, as typed.
++ *
++ * Pure: run by the tool, My Math Path's contract, the printed key and the server's grader.
++ */
++import { answerParts, answersInWords, readPieceAnswer } from '../pieceGraph/pieceReading.mjs';
++import { inSteps, lengthText, times } from './waveLengths.mjs';
++import { inverseZero } from './inverseMath.mjs';
++import { readTyped } from './waveReading.mjs';
++
++/** The answers that are heights, with π in them. The others are x-values. */
++export const isHeight = (ask) => ask === 'range' || ask === 'maximum' || ask === 'minimum';
++const stepOf = ({ grid }, ask) => (isHeight(ask) ? grid.yStep : grid.xStep);
++const worth = ({ top, under, pi }) => (top / under) * (pi ? Math.PI : 1);
++/** One number as typed, in steps of the axis `ask` is read along: exact on a line of the grid, and never a whole number off one. */
++const numbersFor = (read) => (ask) => (text) => {
++  const found = readTyped(text);
++  return found && (inSteps(found, stepOf(read, ask)) ?? worth(found) / worth(stepOf(read, ask)));
++};
++
++const featuresOf = (key) => {
++  const { x, y, wide, tall, goes } = key;
++  const across = [{ lo: x - wide, hi: x + wide, loIn: true, hiIn: true }];
++  return {
++    domain: across, range: [{ lo: y - tall, hi: y + tall, loIn: true, hiIn: true }],
++    increasing: goes > 0 ? across : [], decreasing: goes < 0 ? across : [],
++    zeros: inverseZero(key), maximum: [y + tall], minimum: [y - tall],
++    symmetry: x === 0 && y === 0 ? 'origin' : 'neither',
++  };
++};
++
++/** What was typed for `ask`, or null when it is not an answer yet. */
++export const readInverseAnswer = (read, ask, value) => readPieceAnswer(ask, value, numbersFor(read)(ask));
++export const inverseReadingParts = (read, work) => answerParts(read.asks, featuresOf(read.key), work, numbersFor(read));
++/** The answers in words, for a printed key. */
++export const inverseReadingAnswers = (read) => answersInWords(read.asks, featuresOf(read.key), (ask) => (steps) => lengthText(times(stepOf(read, ask), steps)));
+diff --git a/functions/shared/toolMath/waveGraph/markWave.mjs b/functions/shared/toolMath/waveGraph/markWave.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..115ae106822ad907838a69ce92a857ccfed9960e
+--- /dev/null
++++ b/functions/shared/toolMath/waveGraph/markWave.mjs
+@@ -0,0 +1,9 @@
++/*
++ * WHICH MARKS GO WITH WHICH WAVE QUESTION: one list, for the registry grader
++ * (serverGrading/tools/waveGraph.mjs) and My Math Path's contract (pathWaveGraphGrading.mjs).
++ */
++import { inverseReadingParts } from './inverseReading.mjs';
++import { waveParts } from './waveMarks.mjs';
++import { readingParts } from './waveReading.mjs';
++
++export const partsOfWave = (read, work) => ({ describeWave: readingParts, describeInverse: inverseReadingParts }[read.mode] || waveParts)(read, work);
+diff --git a/functions/shared/toolMath/waveGraph/waveMath.mjs b/functions/shared/toolMath/waveGraph/waveMath.mjs
+index bd49a6118abf77f1c28f89bccce9f96b4b4f2e69..b15dd1c7a44704221e1bbaa6b708589854dceb51 100644
+--- a/functions/shared/toolMath/waveGraph/waveMath.mjs
++++ b/functions/shared/toolMath/waveGraph/waveMath.mjs
+@@ -11,7 +11,8 @@
+  *
+  *   mode  `drawWave`, or `describeWave`: the wave is drawn for the student, who types what
+  *         `asks` names (waveReading.mjs). `drawInverse` is an arcsine or an arccosine to draw
+- *         from two points in the same way, with its own `inverse` (inverseMath.mjs).
++ *         from two points in the same way, with its own `inverse` (inverseMath.mjs), and
++ *         `describeInverse` one to read (inverseReading.mjs).
+  *
+  * Every place is a whole number of grid steps from the origin, never a decimal, so two waves
+  * are the same or they are not: a student who starts one cycle along draws the same wave.
+@@ -19,11 +20,11 @@
+  * Pure: run by the browser tool, the question checks and the server's grader.
+  * The lists are marked __PURE__ so a build with NEW_COURSES off drops this file whole.
+  */
+-import { INVERSE_MODE, issuedInverse, readInverse } from './inverseMath.mjs';
++import { isInverseMode, issuedInverse, readInverse } from './inverseMath.mjs';
+ import { gcd, inSteps, lengthText, lowest, readLength, times } from './waveLengths.mjs';
+ 
+ export { inSteps, lengthText, lowest, readLength } from './waveLengths.mjs';
+-export const WAVE_MODES = /* @__PURE__ */ Object.freeze(['drawWave', 'describeWave', 'drawInverse']);
++export const WAVE_MODES = /* @__PURE__ */ Object.freeze(['drawWave', 'describeWave', 'drawInverse', 'describeInverse']);
+ /** What `describeWave` can ask, and the boxes each is typed in. */
+ export const ASKED_FIELDS = /* @__PURE__ */ Object.freeze({
+   maximum: ['maximum'], minimum: ['minimum'], midline: ['midline'], amplitude: ['amplitude'], period: ['period'],
+@@ -97,7 +98,7 @@ const isCurve = (curve) => isObject(curve) && ['midline', 'height', 'quarter', '
+  * copy holds `curve`, what is drawn, and still not `wave`. Only the tool's screen asks for that, so such a copy is never marked.
+  */
+ export const readWave = (question = {}, { issued = false } = {}) => {
+-  if (question.mode === INVERSE_MODE) return readInverse(question, { issued });
++  if (isInverseMode(question.mode)) return readInverse(question, { issued });
+   const fail = (reason) => ({ ok: false, reason });
+   const mode = question.mode === 'describeWave' ? 'describeWave' : 'drawWave';
+   if (issued && question.wave === undefined) {
+@@ -167,7 +168,7 @@ export const waveText = (wave) => `${equationText(wave)}. Amplitude ${Math.abs(w
+ 
+ /** What the server sends of a question, by name: the prompt and the grid, never the wave; of one to describe, what is drawn and what is asked as well. */
+ export const issuedWave = (question = {}) => {
+-  if (question.mode === INVERSE_MODE) return issuedInverse(question);
++  if (isInverseMode(question.mode)) return issuedInverse(question);
+   const read = readWave(question);
+   if (!read.ok) return {};
+   const { xStep, yStep, left, bottom, xLabel, yLabel } = read.grid;
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index ee2af7f08ff925f75b900bbac62450369c187471..2fa4563106e670f2ed0ee6f7964ac4f2da3f595f 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -234,6 +234,7 @@ export const CI_AREAS = {
+     'tests/browser/waveGraph*',
+     'tests/browser/pieceReading*',
+     'tests/browser/inverseGraph*',
++    'tests/browser/inverseReading*',
+     'tests/browser/waveReading*',
+     'tests/browser/support/touchEmulation*',
+     'tests/browser/exactAnswers*',
+diff --git a/src/platform/contract/semanticValidation.js b/src/platform/contract/semanticValidation.js
+index d28e001b2dd5f888d7d47dec6222f8171cd87196..fa11c23f53b440c885f20bf58a4aa958835e09c4 100644
+--- a/src/platform/contract/semanticValidation.js
++++ b/src/platform/contract/semanticValidation.js
+@@ -230,6 +230,8 @@ const VISUAL_PROMISES = [
+       || graphing2HasGraph(question)
+       // Sine and Cosine Graphs draws the wave it asks a student to read.
+       || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && String(question.toolId || question.type) === 'waveGraph' && question.mode === 'describeWave' && isObject(question.wave))
++      // and the arcsine or arccosine.
++      || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && String(question.toolId || question.type) === 'waveGraph' && question.mode === 'describeInverse' && isObject(question.inverse))
+       // Step and Piecewise Graphs draws the graph it asks a student to read.
+       || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && String(question.toolId || question.type) === 'pieceGraph' && question.mode === 'describePieces' && nonEmptyArray(question.pieces))
+       || composedHasStage(composed, ['functionGraph', 'coordinatePlot', 'graphFeatureSelect'])
+diff --git a/src/platform/contract/waveGraphIntent.js b/src/platform/contract/waveGraphIntent.js
+index 1d1e90cfc8c543c7ef823b0431530f2c623d143c..e8691ffc2ca80d0576d5833681293d3cc65aeca0 100644
+--- a/src/platform/contract/waveGraphIntent.js
++++ b/src/platform/contract/waveGraphIntent.js
+@@ -3,23 +3,24 @@
+  * piece F): the studentActions for the `waveGraph` tool, and the lines the teacher's AI is
+  * told. Used only through newCourseIntents.js.
+  */
+-const ACTIONS = ['drawWave', 'describeWave', 'drawInverse'];
++const ACTIONS = ['drawWave', 'describeWave', 'drawInverse', 'describeInverse'];
+ export const waveActions = () => ACTIONS;
+ export const waveModeFor = (actions = []) => ACTIONS.find((action) => actions.includes(action)) || null;
+ 
+ /** The question's own fields, as the tool reads them (waveMath.mjs readWave). */
+ export const waveFields = (q, actions) => {
+   const mode = q.mode || waveModeFor(actions) || 'drawWave';
+-  return { type: 'waveGraph', toolId: 'waveGraph', mode, ...(mode === 'drawInverse' ? { inverse: q.inverse } : { wave: q.wave }), grid: q.grid, ...(mode === 'describeWave' ? { asks: q.asks } : {}) };
++  return { type: 'waveGraph', toolId: 'waveGraph', mode, ...(mode === 'drawInverse' || mode === 'describeInverse' ? { inverse: q.inverse } : { wave: q.wave }), grid: q.grid, ...(mode === 'describeWave' || mode === 'describeInverse' ? { asks: q.asks } : {}) };
+ };
+ 
+ export const waveContractLines = () => [
+-  '## Sine and Cosine Graphs (Precalculus P.2F, P.2G, P.2I — the student draws a wave, or reads one, or draws an arcsine or arccosine graph)',
++  '## Sine and Cosine Graphs (Precalculus P.2F, P.2G, P.2I — the student draws a wave, or reads one, or draws or reads an arcsine or arccosine graph)',
+   '- `drawWave`: the student places one point on the midline and the high or low point next to it, and the wave is drawn through them. Any right pair of points on the wave is right.',
+   '- `"wave": { "fn": "sin", "amplitude": 2, "period": "π", "shift": "π/4", "midline": 1 }` is y = 2 sin(2(x − π/4)) + 1. A negative amplitude flips the wave. `shift` and `midline` may be left out: they are 0.',
+   '- `describeWave` (P.2I): the wave is drawn, and the student types what they read off it. Same `wave` and `grid`. `"asks": ["maximum", "minimum", "midline", "amplitude", "period", "increasing", "decreasing"]`, any of them in any order; the first five when left out. The last two ask for one whole stretch, from x = to x = , and take any one on the wave. Never write the equation or the values in the prompt.',
+   '- `drawInverse` (P.2F, P.2G): the student places the middle point of an arcsine or arccosine graph and one of its two ends, and the graph is drawn through them. `"inverse": { "fn": "arcsin", "stretch": 2, "rate": "1/2", "shift": 1, "up": "π/2" }` is y = 2 arcsin((1/2)(x − 1)) + π/2; `fn` is "arcsin" or "arccos". All but `fn` may be left out. A negative `stretch` flips the graph; `rate` is above 0.',
+-  '- The `grid` of `drawInverse` is optional and has π up its side: `"xStep"` (default "1/2"), `"xFrom"` (default −8 steps), `"yStep"` (default "π/4") and `"yFrom"` (default −6 steps). The middle and both ends must be where two lines of the grid cross. The prompt must give the equation.',
++  '- The `grid` of an arcsine or arccosine graph is optional and has π up its side: `"xStep"` (default "1/2"), `"xFrom"` (default −8 steps), `"yStep"` (default "π/4") and `"yFrom"` (default −6 steps). The middle and both ends must be where two lines of the grid cross. For `drawInverse` the prompt must give the equation.',
++  '- `describeInverse` (P.2I): the arcsine or arccosine graph is drawn, and the student types what they read off it. Same `inverse` and `grid`. `"asks": ["domain", "range", "increasing", "decreasing", "zeros", "maximum", "minimum", "symmetry"]`, any of them in any order; the first four when left out. Answers are intervals such as [−1, 1], numbers, or none; symmetry is a choice (y-axis, origin, neither). A zero must be where a line of the grid meets the x-axis. Never write the equation or the answers in the prompt.',
+   '- For `drawWave` the screen never says the equation, so the prompt must: give the equation, or describe the wave ("amplitude 3, period π, midline y = −1, starting at the midline and going up at x = 0").',
+   '- `grid` is optional. It is 16 steps wide and 12 tall: `"xStep"` (default "π/4", or 1 when the period has no π), `"xFrom"`, `"yStep"` (default 1) and `"yFrom"` (default −6 steps). A quarter of the period must be a whole number of x-steps, a whole cycle must fit, and the wave must stay on the grid.',
+   '- A real-world wave: a period without π, and axis labels. A Ferris wheel: `"wave": { "fn": "cos", "amplitude": -25, "period": 12, "midline": 30 }, "grid": { "yStep": 5, "yFrom": 0, "xLabel": "Minutes", "yLabel": "Height (feet)" }`.',
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 74095c49da0b70d4c9f2c465d32400faf50a8452..fce555503f656ad543362592d0a53eaa24aa472a 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -15,6 +15,7 @@ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/p
+ import { angleText, circleLabels, readUnitCircle, turnText } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ import { inverseText } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
+ import { COLUMNS, readWave, waveText, xText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
++import { inverseReadingAnswers } from '../../../functions/shared/toolMath/waveGraph/inverseReading.mjs';
+ import { askedBoxes, askLabel, readingAnswers } from '../../../functions/shared/toolMath/waveGraph/waveReading.mjs';
+ import { numberText, pointText, readPlaneFigure, ruleOf } from '../../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
+ import { readPieces, ruleTexts } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+@@ -51,6 +52,8 @@ const table = (columns, rows, rowHeight = 26) => ({ kind: 'table', table: { rowH
+ 
+ /* Under a graph to read: a row for each answer, tall enough to write in. */
+ const answerTable = (rows) => ({ kind: 'table', table: { rowHeight: WRITING_ROW, columns: [{ key: 'c1', label: 'Read the graph', width: '40%' }, { key: 'c2', label: 'Your answer', width: 'auto' }], rows } });
++/** The rows of a piecewise graph to read, or an arcsine or an arccosine. */
++const pieceAnswerTable = (asks) => answerTable(asks.map((ask) => (ask === 'symmetry' ? [`${pieceAskLabel(ask)} (circle one)`, Object.values(SYMMETRIES).map((name) => name.toLowerCase()).join(' / ')] : [pieceAskLabel(ask), ' '])));
+ 
+ // Labels stay over 11 px at this size.
+ const scaleFor = (statements) => (statements.length > 8 ? 0.75 : 1);
+@@ -164,7 +167,7 @@ export const pieceWorksheet = (question, { includeAnswers = false } = {}) => {
+   if (read.mode === 'describePieces') {
+     return {
+       givens: read.asks.some((ask) => !['set', 'choice'].includes(kindOf(ask))) ? [`${read.asks.some(isRelative) ? 'For a relative maximum or minimum, give the y-value. ' : ''}If there is none, write none.`] : [],
+-      visuals: [{ kind: 'pieceGrid', grid: read.grid, key: read.key }, ...(includeAnswers ? [] : [answerTable(read.asks.map((ask) => (ask === 'symmetry' ? [`${pieceAskLabel(ask)} (circle one)`, Object.values(SYMMETRIES).map((name) => name.toLowerCase()).join(' / ')] : [pieceAskLabel(ask), ' '])))])],
++      visuals: [{ kind: 'pieceGrid', grid: read.grid, key: read.key }, ...(includeAnswers ? [] : [pieceAnswerTable(read.asks)])],
+       answerLines: pieceReadingAnswers(read).map((line) => `${line}.`),
+     };
+   }
+@@ -187,6 +190,13 @@ export const waveWorksheet = (question, { includeAnswers = false } = {}) => {
+       answerLines: [inverseText(read)],
+     };
+   }
++  if (read.mode === 'describeInverse') {
++    return {
++      givens: read.asks.some((ask) => !['set', 'choice'].includes(kindOf(ask))) ? ['If there is none, write none.'] : [],
++      visuals: [{ kind: 'waveGrid', grid, inverse: key }, ...(includeAnswers ? [] : [pieceAnswerTable(read.asks)])],
++      answerLines: inverseReadingAnswers(read).map((line) => `${line}.`),
++    };
++  }
+   if (read.mode === 'describeWave') {
+     const LINE = '_____________';
+     return {
+diff --git a/src/tools/pieceGraph/DescribePieces.jsx b/src/tools/pieceGraph/DescribePieces.jsx
+index 230670e06cb02c8bafa7fd5e01a0a651ea6bd5c7..e892c2e96c80ff0856c758ded68840bf9f57075e 100644
+--- a/src/tools/pieceGraph/DescribePieces.jsx
++++ b/src/tools/pieceGraph/DescribePieces.jsx
+@@ -1,56 +1,17 @@
+-import React, { useId, useRef, useState } from 'react';
+-import usePersistentToolState from '../shared/usePersistentToolState.js';
+-import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+-import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
+-import useToolSubmission from '../shared/useToolSubmission';
+-import useReportToolWork from '../shared/useReportToolWork.js';
+-import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+-import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+-import { SubmitText } from '../shared/ToolRuntimeContext';
++import React from 'react';
+ import { pieceGraphGrader } from '../../../functions/shared/serverGrading/tools/pieceGraph.mjs';
+ import { xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+-import { PIECE_ASKS, SYMMETRIES, askLabel, isRelative, kindOf, readPieceAnswer } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
+-import { HEIGHT, WIDTH, gridParts, pieceOf, pieceShape } from './pieceDrawing.js';
++import { isRelative, kindOf, readPieceAnswer } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
++import { gridParts, pieceOf, pieceShape } from './pieceDrawing.js';
+ import PieceLines, { PieceDot, PieceInk } from './PieceLines.jsx';
+-import useGridText from './useGridText.js';
++import ReadGraph, { isInterval } from './ReadGraph.jsx';
+ 
+ /*
+- * READING A STEP OR PIECEWISE GRAPH (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
+- * piece F): the graph is on the grid, and the student types its domain, range, where it goes
+- * up, down or stays level, its zeros and its greatest and least values, and chooses its
+- * symmetry. The ∞ and ∪ buttons write in the box last used; "inf" and "U" are read as well.
+- *
+- * Every verdict is the shared grader's, the one the server runs.
++ * READING A STEP OR PIECEWISE GRAPH: the drawing and the words; the boxes and the buttons are
++ * ReadGraph.jsx's. The ∞ and ∪ buttons write where intervals go; "inf" and "U" are read as well.
+  */
+-const MOST = 80;
+-const typed = s.text({ max: MOST });
+-const normalizeAnswers = draftNormalizer(s.record(Object.fromEntries(PIECE_ASKS.map((ask) => [ask, typed]))));
+-
+-const box = { flex: '1 1 0', width: 0, minWidth: 0, maxWidth: 300, minHeight: 44, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box', background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontSize: 'calc(16 * var(--mm-px))' };
+-const button = { minHeight: 44, minWidth: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
+-const chosen = { ...button, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+-const checkButton = { ...button, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+-const SYMBOLS = { '∞': 'infinity', '∪': 'the union sign' };
+-const HINTS = {
+-  domain: 'The domain is every x-value the graph covers. Go from left to right.',
+-  range: 'The range is every y-value the graph reaches. Go from bottom to top.',
+-  increasing: 'The graph is increasing where it goes up from left to right. Give the x-values.',
+-  decreasing: 'The graph is decreasing where it goes down from left to right. Give the x-values.',
+-  constant: 'The graph is constant where it is level. Give the x-values.',
+-  zeros: 'A zero is an x-value where the graph meets the x-axis. An open dot is not on the graph.',
+-  maximum: 'The maximum is the greatest y-value on the graph. An open dot is not on the graph.',
+-  minimum: 'The minimum is the least y-value on the graph. An open dot is not on the graph.',
+-  relativeMaximum: 'A relative maximum is the y-value of a point that is higher than the graph just to its left and just to its right.',
+-  relativeMinimum: 'A relative minimum is the y-value of a point that is lower than the graph just to its left and just to its right.',
+-  symmetry: 'Fold the graph along the y-axis: do the two sides match? Give it a half turn about the origin: is it the same graph?',
+-};
+-const BRACKETS = 'A filled dot takes a square bracket, and an open dot takes a round one. ∞ always takes a round one.';
+-/** How to write an answer that could not be read. */
+-const WRITTEN = { set: 'intervals such as (−2, 3]', stretches: 'intervals such as (−2, 3)', list: 'numbers such as −3, 1', number: 'one number' };
+-const joined = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]);
+-
+-/** The drawing in words: each piece with its ends, which is what the picture shows and not what is asked. */
+-const drawingInWords = (read) => `A graph on a grid. ${read.curve.map((span, index) => {
++/** Each piece with its ends. */
++const inWords = (read) => `A graph on a grid. ${read.curve.map((span, index) => {
+   const { a, b } = pieceOf(span);
+   const says = ({ x, y, end }) => (end === 'arrow' ? '' : `(${xText(read, x)}, ${yText(read, y)}), ${end === 'open' ? 'open' : 'filled'} dot`);
+   const place = ({ x, y }) => `(${xText(read, x)}, ${yText(read, y)})`;
+@@ -60,108 +21,38 @@ const drawingInWords = (read) => `A graph on a grid. ${read.curve.map((span, ind
+   return `Piece ${index + 1} ${where}.`;
+ }).join(' ')}`;
+ 
+-export default function DescribePieces({ questionData, read, onAction }) {
+-  const { grid, curve, asks } = read;
+-  const [answers, setAnswers] = usePersistentToolState('answers', {}, { normalize: normalizeAnswers });
+-  const [lastBox, setLastBox] = useState(null);
+-  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
+-  const work = { answers };
+-  useReportToolWork(work);
+-  useFieldUndoHistory({ questionData, fields: { answers: [answers, setAnswers] }, onRestore: clearFeedback });
+-  const gridRef = useRef(null);
+-  const boxes = useRef({});
+-  const relativeId = useId();
+-  const parts = gridParts(read);
+-  const numbers = useGridText(gridRef, parts);
+-  const shapes = curve.map((span) => pieceShape(grid, pieceOf(span)));
+-  const write = (ask, text) => { clearFeedback(); setAnswers({ ...answers, [ask]: text.slice(0, MOST) }); };
+-  const intervals = asks.filter((ask) => ['set', 'stretches'].includes(kindOf(ask)));
+-  // The buttons write where intervals go: in the box last used, or the first still empty.
+-  const target = intervals.includes(lastBox) ? lastBox : intervals.find((ask) => !answers[ask]) || intervals[0];
+-  const put = (symbol) => {
+-    const node = boxes.current[target];
+-    const text = answers[target] || '';
+-    const [from, to] = [node?.selectionStart ?? text.length, node?.selectionEnd ?? text.length];
+-    write(target, `${text.slice(0, from)}${symbol}${text.slice(to)}`);
+-    // The box takes its new text first; then the cursor goes after the symbol.
+-    requestAnimationFrame(() => { node?.focus(); node?.setSelectionRange(from + 1, from + 1); });
+-  };
+-
+-  const check = () => {
+-    const result = gradeToolCheck(pieceGraphGrader(), questionData, work);
+-    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode: read.mode, parts: result.parts, isComplete: result.isComplete });
+-  };
+-  const wrong = ({ metadata }) => {
+-    if (!metadata?.isComplete) {
+-      const unread = asks.filter((ask) => readPieceAnswer(ask, answers[ask]) === null);
+-      if (unread.some((ask) => !(answers[ask] || '').trim())) return `Answer every part first. Still to do: ${joined(unread.filter((ask) => !(answers[ask] || '').trim()).map(askLabel))}.`;
+-      const kinds = [...new Set(unread.map(kindOf))];
+-      return `Check how you wrote ${joined(unread.map(askLabel))}. Use ${joined(kinds.map((kind) => WRITTEN[kind]))}${kinds.every((kind) => kind === 'set') ? '' : ', or none'}.`;
+-    }
+-    const list = metadata.parts || [];
+-    const off = list.filter((part) => !part.isCorrect).map((part) => askLabel(part.id));
+-    return off.length === list.length ? 'Not yet. Take one piece at a time, from left to right.' : `Check: ${joined(off)}. The rest is right.`;
+-  };
+-
++function Drawing({ read, parts, numbers }) {
++  const shapes = read.curve.map((span) => pieceShape(read.grid, pieceOf(span)));
+   return (
+-    <ToolShell title="Step and Piecewise Graphs" subtitle="Read the graph.">
+-      <TaskCard
+-        question={questionData}
+-        task="Read each answer off the graph."
+-        steps={[
+-          ...(intervals.length ? ['Write intervals, such as (−2, 3]. Join two with ∪.'] : []),
+-          ...(asks.some((ask) => !['set', 'choice'].includes(kindOf(ask))) ? ['If there is none, write none.'] : []),
+-          ...(asks.includes('zeros') ? ['Put a comma between two zeros.'] : []),
+-        ]}
+-      />
+-      <ToolSplit>
+-        <div data-piece-frame="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
+-          {grid.yLabel ? <p style={{ margin: '0 0 4px', textAlign: 'left', fontWeight: 700 }}>{grid.yLabel}</p> : null}
+-          <svg
+-            ref={gridRef}
+-            role="img"
+-            aria-label={drawingInWords(read)}
+-            viewBox={`${-numbers.room} 0 ${WIDTH + numbers.room} ${HEIGHT + numbers.foot}`}
+-            style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)' }}
+-            data-piece-grid=""
+-            data-mm-drawing=""
+-          >
+-            <g aria-hidden="true">
+-              <PieceLines parts={parts} numbers={numbers} />
+-              <PieceInk shapes={shapes} />
+-              {/* Filled dots are drawn over open ones, as the point is then on the graph. */}
+-              {[true, false].map((hollow) => shapes.map(({ dots }, at) => dots.filter(({ open }) => open === hollow).map((dot, which) => <PieceDot key={`${at}-${which}`} at={dot.at} open={hollow} name={`${at + 1}`} />)))}
+-            </g>
+-          </svg>
+-          {grid.xLabel ? <p style={{ margin: '4px 0 0', textAlign: 'right', fontWeight: 700 }}>{grid.xLabel}</p> : null}
+-        </div>
+-        <Panel title="What the graph shows">
+-          <div style={{ textAlign: 'left', display: 'grid', gap: 8 }}>
+-            {intervals.length ? (
+-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+-                {Object.entries(SYMBOLS).map(([symbol, name]) => <button key={symbol} type="button" aria-label={`Type ${name} in ${askLabel(target)}`} data-piece-symbol={symbol} onClick={() => put(symbol)} style={button}>{symbol}</button>)}
+-              </div>
+-            ) : null}
+-            {asks.some(isRelative) ? <p id={relativeId} style={{ margin: 0 }}>For a relative maximum or minimum, give the y-value. Put a comma between two. If there is none, write none.</p> : null}
+-            {asks.map((ask) => (kindOf(ask) === 'choice' ? (
+-              <div key={ask} role="group" aria-label={askLabel(ask)} data-piece-ask={ask}>
+-                <p style={{ margin: '4px 0 6px', fontWeight: 700 }}>{askLabel(ask)}</p>
+-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+-                  {Object.entries(SYMMETRIES).map(([value, name]) => <button key={value} type="button" aria-pressed={answers[ask] === value} data-piece-choice={value} onClick={() => write(ask, value)} style={answers[ask] === value ? chosen : button}>{name}</button>)}
+-                </div>
+-              </div>
+-            ) : (
+-              <label key={ask} data-piece-ask={ask} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+-                <span style={{ flex: '0 0 auto', width: 100, fontWeight: 700 }}>{askLabel(ask)}</span>
+-                <input ref={(node) => { boxes.current[ask] = node; }} data-piece-box={ask} aria-describedby={isRelative(ask) ? relativeId : undefined} value={answers[ask] || ''} onFocus={() => setLastBox(ask)} onChange={(event) => write(ask, event.target.value)} inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} style={box} />
+-              </label>
+-            )))}
+-          </div>
+-          <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
+-          {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'You read the graph.' : wrong(feedback)}</ResultPill></div> : null}
+-          <HintPanel hints={[...asks.map((ask) => HINTS[ask]), ...(intervals.length ? [BRACKETS] : [])]} onHintUsed={() => onAction?.('HINT_USED')} />
+-        </Panel>
+-      </ToolSplit>
+-    </ToolShell>
++    <>
++      <PieceLines parts={parts} numbers={numbers} />
++      <PieceInk shapes={shapes} />
++      {/* Filled dots are drawn over open ones, as the point is then on the graph. */}
++      {[true, false].map((hollow) => shapes.map(({ dots }, at) => dots.filter(({ open }) => open === hollow).map((dot, which) => <PieceDot key={`${at}-${which}`} at={dot.at} open={hollow} name={`${at + 1}`} />)))}
++    </>
+   );
+ }
++
++const DOT = 'An open dot is not on the graph.';
++const PIECES = {
++  title: 'Step and Piecewise Graphs', grader: pieceGraphGrader, mark: 'piece', most: 80, inWords, parts: gridParts, Drawing,
++  symbols: { '∞': 'infinity', '∪': 'the union sign' }, takes: isInterval,
++  readAnswer: (read, ask, text) => readPieceAnswer(ask, text),
++  steps: (asks) => [
++    ...(asks.some(isInterval) ? ['Write intervals, such as (−2, 3]. Join two with ∪.'] : []),
++    ...(asks.some((ask) => !['set', 'choice'].includes(kindOf(ask))) ? ['If there is none, write none.'] : []),
++    ...(asks.includes('zeros') ? ['Put a comma between two zeros.'] : []),
++  ],
++  rule: (asks) => (asks.some(isRelative) ? 'For a relative maximum or minimum, give the y-value. Put a comma between two. If there is none, write none.' : ''),
++  ruled: isRelative,
++  hints: {
++    zeros: `A zero is an x-value where the graph meets the x-axis. ${DOT}`,
++    maximum: `The maximum is the greatest y-value on the graph. ${DOT}`,
++    minimum: `The minimum is the least y-value on the graph. ${DOT}`,
++  },
++  different: 'Not yet. Take one piece at a time, from left to right.',
++};
++
++export default function DescribePieces(props) {
++  return <ReadGraph {...props} kind={PIECES} />;
++}
+diff --git a/src/tools/pieceGraph/ReadGraph.jsx b/src/tools/pieceGraph/ReadGraph.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e670e03287d0b077da3e7a9e2b23058c6c87248e
+--- /dev/null
++++ b/src/tools/pieceGraph/ReadGraph.jsx
+@@ -0,0 +1,159 @@
++import React, { useId, useRef, useState } from 'react';
++import usePersistentToolState from '../shared/usePersistentToolState.js';
++import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
++import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
++import useToolSubmission from '../shared/useToolSubmission';
++import useReportToolWork from '../shared/useReportToolWork.js';
++import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
++import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { SubmitText } from '../shared/ToolRuntimeContext';
++import { PIECE_ASKS, SYMMETRIES, askLabel, kindOf } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
++import { HEIGHT, WIDTH } from './pieceDrawing.js';
++import useGridText from './useGridText.js';
++
++/*
++ * READING A DRAWN GRAPH (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece F):
++ * the graph is on the grid, and the student types its domain, range, where it goes up, down
++ * or stays level, its zeros and its greatest and least values, and chooses its symmetry.
++ * DescribePieces.jsx draws a step or piecewise graph in it, and waveGraph/DescribeInverse.jsx
++ * an arcsine or an arccosine: each says how in its `kind`.
++ *
++ *   title, grader          the tool's own
++ *   mark                   'piece' or 'wave', in the names the browser tests look for
++ *   inWords(read)          the drawing in words, which is what the picture shows and not what is asked
++ *   parts(read), Drawing   the lines of the grid, and what is drawn on it
++ *   symbols, takes(ask)    the buttons that write in a box, and which boxes take them
++ *   readAnswer(read, ask, text)   null when it is not an answer yet
++ *   most                   the longest answer the server takes
++ *   steps(asks), rule(asks), hints, different   its words; the rule stands by the boxes,
++ *                          because a page may fold the steps away, and `ruled` boxes are described by it
++ *
++ * Every verdict is the shared grader's, the one the server runs.
++ */
++const MOST = 80;
++const typed = s.text({ max: MOST });
++const normalizeAnswers = draftNormalizer(s.record(Object.fromEntries(PIECE_ASKS.map((ask) => [ask, typed]))));
++
++const box = { flex: '1 1 0', width: 0, minWidth: 0, maxWidth: 300, minHeight: 44, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box', background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontSize: 'calc(16 * var(--mm-px))' };
++const button = { minHeight: 44, minWidth: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
++const chosen = { ...button, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
++const checkButton = { ...button, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
++/** Is this answer written as intervals? */
++export const isInterval = (ask) => ['set', 'stretches'].includes(kindOf(ask));
++const HINTS = {
++  domain: 'The domain is every x-value the graph covers. Go from left to right.',
++  range: 'The range is every y-value the graph reaches. Go from bottom to top.',
++  increasing: 'The graph is increasing where it goes up from left to right. Give the x-values.',
++  decreasing: 'The graph is decreasing where it goes down from left to right. Give the x-values.',
++  constant: 'The graph is constant where it is level. Give the x-values.',
++  zeros: 'A zero is an x-value where the graph meets the x-axis.',
++  maximum: 'The maximum is the greatest y-value on the graph.',
++  minimum: 'The minimum is the least y-value on the graph.',
++  relativeMaximum: 'A relative maximum is the y-value of a point that is higher than the graph just to its left and just to its right.',
++  relativeMinimum: 'A relative minimum is the y-value of a point that is lower than the graph just to its left and just to its right.',
++  symmetry: 'Fold the graph along the y-axis: do the two sides match? Give it a half turn about the origin: is it the same graph?',
++};
++const BRACKETS = 'A filled dot takes a square bracket, and an open dot takes a round one. ∞ always takes a round one.';
++/** How to write an answer that could not be read. */
++const WRITTEN = { set: 'intervals such as (−2, 3]', stretches: 'intervals such as (−2, 3)', list: 'numbers such as −3, 1', number: 'one number' };
++const joined = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]);
++
++export default function ReadGraph({ questionData, read, onAction, kind }) {
++  const { grid, asks } = read;
++  const { mark, symbols, Drawing } = kind;
++  const [answers, setAnswers] = usePersistentToolState('answers', {}, { normalize: normalizeAnswers });
++  const [lastBox, setLastBox] = useState(null);
++  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  const work = { answers };
++  useReportToolWork(work);
++  useFieldUndoHistory({ questionData, fields: { answers: [answers, setAnswers] }, onRestore: clearFeedback });
++  const gridRef = useRef(null);
++  const boxes = useRef({});
++  const ruleId = useId();
++  const parts = kind.parts(read);
++  const numbers = useGridText(gridRef, parts);
++  const write = (ask, text) => { clearFeedback(); setAnswers({ ...answers, [ask]: text.slice(0, kind.most) }); };
++  const intervals = asks.filter(isInterval);
++  // The buttons write in the box last used that takes them, or the first still empty.
++  const taking = asks.filter(kind.takes);
++  const target = taking.includes(lastBox) ? lastBox : taking.find((ask) => !answers[ask]) || taking[0];
++  const put = (symbol) => {
++    const node = boxes.current[target];
++    const text = answers[target] || '';
++    const [from, to] = [node?.selectionStart ?? text.length, node?.selectionEnd ?? text.length];
++    write(target, `${text.slice(0, from)}${symbol}${text.slice(to)}`);
++    // The box takes its new text first; then the cursor goes after the symbol.
++    requestAnimationFrame(() => { node?.focus(); node?.setSelectionRange(from + 1, from + 1); });
++  };
++
++  const check = () => {
++    const result = gradeToolCheck(kind.grader(), questionData, work);
++    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode: read.mode, parts: result.parts, isComplete: result.isComplete });
++  };
++  const wrong = ({ metadata }) => {
++    if (!metadata?.isComplete) {
++      const unread = asks.filter((ask) => kind.readAnswer(read, ask, answers[ask]) === null);
++      if (unread.some((ask) => !(answers[ask] || '').trim())) return `Answer every part first. Still to do: ${joined(unread.filter((ask) => !(answers[ask] || '').trim()).map(askLabel))}.`;
++      const kinds = [...new Set(unread.map(kindOf))];
++      return `Check how you wrote ${joined(unread.map(askLabel))}. Use ${joined(kinds.map((kind) => WRITTEN[kind]))}${kinds.every((kind) => kind === 'set') ? '' : ', or none'}.`;
++    }
++    const list = metadata.parts || [];
++    const off = list.filter((part) => !part.isCorrect).map((part) => askLabel(part.id));
++    return off.length === list.length ? kind.different : `Check: ${joined(off)}. The rest is right.`;
++  };
++
++  return (
++    <ToolShell title={kind.title} subtitle="Read the graph.">
++      <TaskCard
++        question={questionData}
++        task="Read each answer off the graph."
++        steps={kind.steps(asks)}
++      />
++      <ToolSplit>
++        <div {...{ [`data-${mark}-frame`]: '' }} style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
++          {grid.yLabel ? <p style={{ margin: '0 0 4px', textAlign: 'left', fontWeight: 700 }}>{grid.yLabel}</p> : null}
++          <svg
++            ref={gridRef}
++            role="img"
++            aria-label={kind.inWords(read)}
++            viewBox={`${-numbers.room} 0 ${WIDTH + numbers.room} ${HEIGHT + numbers.foot}`}
++            style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)' }}
++            {...{ [`data-${mark}-grid`]: '' }}
++            data-mm-drawing=""
++          >
++            <g aria-hidden="true">
++              <Drawing read={read} parts={parts} numbers={numbers} />
++            </g>
++          </svg>
++          {grid.xLabel ? <p style={{ margin: '4px 0 0', textAlign: 'right', fontWeight: 700 }}>{grid.xLabel}</p> : null}
++        </div>
++        <Panel title="What the graph shows">
++          <div style={{ textAlign: 'left', display: 'grid', gap: 8 }}>
++            {taking.length ? (
++              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
++                {Object.entries(symbols).map(([symbol, name]) => <button key={symbol} type="button" aria-label={`Type ${name} in ${askLabel(target)}`} data-piece-symbol={symbol} onClick={() => put(symbol)} style={button}>{symbol}</button>)}
++              </div>
++            ) : null}
++            {kind.rule(asks) ? <p id={ruleId} style={{ margin: 0 }}>{kind.rule(asks)}</p> : null}
++            {asks.map((ask) => (kindOf(ask) === 'choice' ? (
++              <div key={ask} role="group" aria-label={askLabel(ask)} data-piece-ask={ask}>
++                <p style={{ margin: '4px 0 6px', fontWeight: 700 }}>{askLabel(ask)}</p>
++                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
++                  {Object.entries(SYMMETRIES).map(([value, name]) => <button key={value} type="button" aria-pressed={answers[ask] === value} data-piece-choice={value} onClick={() => write(ask, value)} style={answers[ask] === value ? chosen : button}>{name}</button>)}
++                </div>
++              </div>
++            ) : (
++              <label key={ask} data-piece-ask={ask} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
++                <span style={{ flex: '0 0 auto', width: 100, fontWeight: 700 }}>{askLabel(ask)}</span>
++                <input ref={(node) => { boxes.current[ask] = node; }} data-piece-box={ask} aria-describedby={kind.ruled(ask) ? ruleId : undefined} value={answers[ask] || ''} onFocus={() => setLastBox(ask)} onChange={(event) => write(ask, event.target.value)} inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} style={box} />
++              </label>
++            )))}
++          </div>
++          <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
++          {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'You read the graph.' : wrong(feedback)}</ResultPill></div> : null}
++          <HintPanel hints={[...asks.map((ask) => kind.hints[ask] || HINTS[ask]), ...(intervals.length ? [BRACKETS] : [])]} onHintUsed={() => onAction?.('HINT_USED')} />
++        </Panel>
++      </ToolSplit>
++    </ToolShell>
++  );
++}
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 1b2d1ddbc777e7b05987ff8f2fd9f2aec3dbd76c..c7fb60bcc7a36dadc49f3dde37549a9d4e384a4a 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -224,13 +224,13 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+     cursor: 'Which mark on the circle the arrow keys are on. Focus, not an answer; the marked angles are draft-backed.',
+   }) } : null),
+   // Step and piecewise graphs (only in a build with the switch on).
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { pieceGraph: entry(['pieceGraph/PieceGraph.jsx', 'pieceGraph/DescribePieces.jsx'], {
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { pieceGraph: entry(['pieceGraph/PieceGraph.jsx', 'pieceGraph/DescribePieces.jsx', 'pieceGraph/ReadGraph.jsx'], {
+     lastBox: 'Which box the ∞ and ∪ buttons write in. Focus, not an answer; every box is draft-backed.',
+     holding: 'Which end of which piece the next press or arrow key moves. Selection, not an answer; every placed end is draft-backed.',
+     nextKind: 'How the next end will look once placed (filled, open, arrow). A placed end keeps its own, which is draft-backed.',
+   }) } : null),
+   // Sine and cosine graphs (only in a build with the switch on).
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { waveGraph: entry(['waveGraph/WaveGraph.jsx', 'waveGraph/DescribeWave.jsx'], {
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { waveGraph: entry(['waveGraph/WaveGraph.jsx', 'waveGraph/DescribeWave.jsx', 'waveGraph/DescribeInverse.jsx'], {
+     holding: 'Which of the two points the next press or arrow key moves. Selection, not an answer; both points are draft-backed.',
+   }) } : null),
+   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
+diff --git a/src/tools/waveGraph/DescribeInverse.jsx b/src/tools/waveGraph/DescribeInverse.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3ca992089b2607778d19ac7fc2ce4e5ae8a8e11
+--- /dev/null
++++ b/src/tools/waveGraph/DescribeInverse.jsx
+@@ -0,0 +1,50 @@
++import React, { useId } from 'react';
++import { waveGraphGrader } from '../../../functions/shared/serverGrading/tools/waveGraph.mjs';
++import { inverseEnds } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
++import { isHeight, readInverseAnswer } from '../../../functions/shared/toolMath/waveGraph/inverseReading.mjs';
++import { kindOf } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
++import { xText, yText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
++import ReadGraph, { isInterval } from '../pieceGraph/ReadGraph.jsx';
++import { BOTTOM, LEFT, RIGHT, TOP, waveGridParts } from './waveDrawing.js';
++import WaveLines, { InverseCurve } from './WaveLines.jsx';
++
++/*
++ * READING AN ARCSINE OR ARCCOSINE GRAPH (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
++ * piece F): the drawing and the words; the boxes and the buttons are the piecewise graphs'
++ * (ReadGraph.jsx). The π button writes in the boxes that take heights; "pi" is read as well.
++ */
++const inWords = (read) => {
++  const [from, middle, to] = [inverseEnds(read.curve)[0], read.curve, inverseEnds(read.curve)[1]].map(({ x, y }) => `(${xText(read, x)}, ${yText(read, y)})`);
++  return `A curve on a grid. It goes from ${from}, filled dot, through ${middle}, to ${to}, filled dot.`;
++};
++
++function Drawing({ read, parts, numbers }) {
++  const clipId = `mm-inverse-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
++  return (
++    <>
++      <clipPath id={clipId}><rect x={LEFT} y={TOP} width={RIGHT - LEFT} height={BOTTOM - TOP} /></clipPath>
++      <WaveLines parts={parts} numbers={numbers} />
++      <InverseCurve grid={read.grid} graph={read.curve} clipId={clipId} />
++    </>
++  );
++}
++
++const isTyped = (ask) => kindOf(ask) !== 'choice';
++const INVERSE = {
++  title: 'Arcsine and Arccosine Graphs', grader: waveGraphGrader, mark: 'wave', most: 60, inWords, parts: waveGridParts, Drawing,
++  symbols: { π: 'pi' }, takes: isHeight,
++  readAnswer: readInverseAnswer,
++  steps: () => ['The middle point and both ends are where two grid lines meet.'],
++  rule: (asks) => [
++    ...(asks.some(isInterval) ? ['Write an interval such as (−2, 3].'] : []),
++    ...(asks.some((ask) => isTyped(ask) && kindOf(ask) !== 'set') ? ['If there is none, write none.'] : []),
++    ...(asks.some(isHeight) ? ['For π, press the π button or type pi.'] : []),
++  ].join(' '),
++  ruled: isTyped,
++  hints: {},
++  different: 'Not yet. Start with the two ends of the graph.',
++};
++
++export default function DescribeInverse(props) {
++  return <ReadGraph {...props} kind={INVERSE} />;
++}
+diff --git a/src/tools/waveGraph/WaveGraph.jsx b/src/tools/waveGraph/WaveGraph.jsx
+index 261aa6edcf02a38c99d5403e6caa127f55193880..04f1b3467fc93491356f800bc4949279d725c0fb 100644
+--- a/src/tools/waveGraph/WaveGraph.jsx
++++ b/src/tools/waveGraph/WaveGraph.jsx
+@@ -12,6 +12,7 @@ import { COLUMNS, ROWS, readWave, waveThrough, xText, yText } from '../../../fun
+ import { inverseThrough } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
+ import { BOTTOM, CELL, HEIGHT, LEFT, RIGHT, TOP, WIDTH, placeAt, waveGridParts } from './waveDrawing.js';
+ import WaveLines, { InverseCurve, WaveCurve } from './WaveLines.jsx';
++import DescribeInverse from './DescribeInverse.jsx';
+ import DescribeWave from './DescribeWave.jsx';
+ import useGridText from '../pieceGraph/useGridText.js';
+ 
+@@ -20,7 +21,7 @@ import useGridText from '../pieceGraph/useGridText.js';
+  * piece F). The student places a point on the midline and the high or low point next to
+  * it; the wave is drawn through them, across the whole grid. An arcsine or arccosine graph
+  * is drawn the same way, from its middle and one end (KINDS). A wave to read instead is
+- * DescribeWave.jsx.
++ * DescribeWave.jsx, and an arcsine or arccosine to read DescribeInverse.jsx.
+  *
+  * Every verdict is the shared grader's, the one the server runs.
+  */
+@@ -59,6 +60,7 @@ export default function WaveGraph({ questionData = {}, onAction }) {
+     return <ToolShell title="Sine and Cosine Graphs"><p role="alert">This question cannot be shown: it {read.reason}. Tell your teacher.</p></ToolShell>;
+   }
+   if (read.mode === 'describeWave') return <DescribeWave questionData={questionData} read={read} onAction={onAction} />;
++  if (read.mode === 'describeInverse') return <DescribeInverse questionData={questionData} read={read} onAction={onAction} />;
+   return <DrawWave questionData={questionData} read={read} onAction={onAction} />;
+ }
+ 
+diff --git a/tests/browser/inverseReading.mjs b/tests/browser/inverseReading.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e73f52fa9311724fac0fb8d3e9aecbc944c64b9
+--- /dev/null
++++ b/tests/browser/inverseReading.mjs
+@@ -0,0 +1,180 @@
++/*
++ * READING AN ARCSINE OR ARCCOSINE GRAPH, IN A REAL BROWSER, WITH THE SWITCH ON (waveGraph's describeInverse,
++ * docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece F). Real Chromium at 1366x768,
++ * 390x844 and 320x640, each question mounted through QuestionEngine.
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/inverseReading.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ * The curve drawn is compared with Math.asin and Math.acos, and its two dots with where they
++ * stop, measured by the numbers on the axes; answers are typed from the keyboard and with the π
++ * button; then all of it as My Math Path sends the question. CAPTURE=<file> writes the last raw
++ * work of each, which tests/platform/inverseReading.test.mjs marks.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++const GRID = '[data-wave-grid]';
++const box = (page, ask) => page.locator(`[data-piece-box="${ask}"]`);
++const number = (says) => { const [, minus, top, pi, under] = /^(−?)(\d*(?:\.\d+)?)(π?)(?:\/(\d+))?$/.exec(says); return ((minus ? -1 : 1) * Number(top || 1) * (pi ? Math.PI : 1)) / Number(under || 1); };
++const check = async (page, count) => {
++  // Submit opens a moment after the first entry (ToolRuntimeContext.jsx); this is faster than a hand.
++  await page.waitForFunction(() => !document.querySelector('[data-mm-enter-action="submit"]').hasAttribute('data-mm-blank-submit'));
++  await page.locator('[data-mm-enter-action="submit"]').click();
++  await page.waitForFunction((wanted) => window.__mmGraded.length === wanted, count, { timeout: 10000 });
++  return page.evaluate(() => window.__mmGraded.at(-1));
++};
++/** The curve and its dots, in the units along the axes. */
++const matches = async (page, { f, from, to }, where) => {
++  const { numbers, curve, dots } = await page.locator(GRID).evaluate((svg) => {
++    const mid = (node) => { const { left, top, width, height } = node.getBoundingClientRect(); return [left + width / 2, top + height / 2]; };
++    const line = svg.querySelector('[data-wave-curve]');
++    const scale = line.getScreenCTM();
++    return {
++      numbers: [...svg.querySelectorAll('[data-wave-number]')].map((node) => ({ says: node.textContent, at: mid(node), up: node.getAttribute('text-anchor') === 'end' })),
++      curve: [...line.points].map((point) => { const { x, y } = point.matrixTransform(scale); return [x, y]; }),
++      dots: [...svg.querySelectorAll('[data-wave-end]')].map(mid),
++    };
++  });
++  const along = (up) => { const list = numbers.filter((entry) => entry.up === up); const [first, last] = [list[0], list.at(-1)]; const axis = Number(up); return (place) => number(first.says) + ((place[axis] - first.at[axis]) * (number(last.says) - number(first.says))) / (last.at[axis] - first.at[axis]); };
++  const [x, y] = [along(false), along(true)];
++  assert.equal(dots.length, 2, where);
++  dots.forEach((dot, index) => { const end = [from, to][index]; assert.ok(Math.abs(x(dot) - end) < 0.05 && Math.abs(y(dot) - f(end)) < 0.12, `${where}: dot ${index + 1} is at (${x(dot).toFixed(2)}, ${y(dot).toFixed(2)})`); });
++  assert.ok(curve.length > 60, where);
++  // Near its ends the curve stands upright, so a place is held to the function within 0.03 of it across.
++  curve.forEach((place) => {
++    const [a, b] = [-0.03, 0.03].map((nudge) => f(Math.min(to, Math.max(from, x(place) + nudge)))).sort((one, two) => one - two);
++    assert.ok(y(place) > a - 0.08 && y(place) < b + 0.08, `${where}: the curve is at (${x(place).toFixed(2)}, ${y(place).toFixed(2)})`);
++  });
++};
++
++const captured = {};
++for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true], [320, 640, 'small', false]]) {
++  const where = `${width}x${height}${issued ? ', issued by the server' : ''}`;
++  const open = async (item) => {
++    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: device !== 'laptop' });
++    const errors = [];
++    // A worktree whose node_modules is a link serves the math fonts from outside its root (403); the app does not.
++    page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++    page.on('console', (message) => { if (message.type() === 'error' && !/favicon\.ico$|\/@fs\/.*\.woff2$/.test(message.location().url || '')) errors.push(`${message.text()} ${message.location().url || ''}`); });
++    await page.goto(`${origin}/tests/browser/waveGraph.html?item=angle-${item}${issued ? '&issued=1' : ''}`, { waitUntil: 'networkidle' });
++    await page.locator(GRID).waitFor();
++    // Every box and button can be pressed with a finger, and has a name of its own.
++    const controls = await page.locator('[data-piece-box], [data-piece-symbol], [data-piece-choice]').evaluateAll((nodes) => nodes.map((node) => { const { width: w, height: h } = node.getBoundingClientRect(); return { w, h, name: node.getAttribute('aria-label') || node.closest('label')?.innerText.trim() || node.textContent }; }));
++    controls.forEach(({ w, h, name }) => assert.ok(w >= 43.5 && h >= 43.5, `${where} ${item}: ${name} is ${w}x${h}`));
++    assert.ok(controls.length > 0 && controls.every(({ name }) => name) && new Set(controls.map(({ name }) => name)).size === controls.length, `${where} ${item}: each has a name of its own`);
++    return { page, errors, item, shot: async (name) => { if (shots) await screenshotKeepingTouch(page, { path: path.join(shots, `angle-${name}-${device}${issued ? '-issued' : ''}.png`), fullPage: device !== 'laptop' }); } };
++  };
++  const close = async ({ page, errors, item }) => {
++    if (issued) {
++      const sent = await page.evaluate(() => window.__mmIssued.tool);
++      assert.deepEqual(Object.keys(sent).sort(), ['asks', 'curve', 'grid', 'mode', 'prompt'], `${where} ${item}: only the named fields travel`);
++      captured[item] = { pathToolId: 'waveGraph', rawWork: await page.evaluate(() => window.__mmGraded.at(-1).raw) };
++    }
++    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++    assert.ok(wide <= 0, `${where} ${item}: the page scrolls sideways by ${wide}px`);
++    assert.deepEqual(errors, [], `${where} ${item}: errors`);
++    await page.close();
++  };
++  const says = async (page, words) => { if (!issued) await page.getByText(words).first().waitFor({ timeout: 5000 }); };
++
++  // y = arcsin x, from the keyboard alone: one box empty, one that cannot be read, a slip, then right.
++  {
++    const view = await open('basic'); const { page } = view;
++    await matches(page, { f: Math.asin, from: -1, to: 1 }, where);
++    assert.equal(await page.locator(GRID).getAttribute('aria-label'), 'A curve on a grid. It goes from (−1, −π/2), filled dot, through (0, 0), to (1, π/2), filled dot.');
++    // The rule stands by the boxes, and each box is described by it.
++    const rule = page.getByText('Write an interval such as (−2, 3]. If there is none, write none. For π, press the π button or type pi.');
++    await rule.waitFor();
++    assert.equal(await box(page, 'range').getAttribute('aria-describedby'), await rule.getAttribute('id'), where);
++    await box(page, 'domain').focus();
++    for (const typed of ['[-1, 1]', '-pi/2, pi/2', '(-1, 1)']) { await page.keyboard.type(typed); await page.keyboard.press('Tab'); }
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Answer every part first. Still to do: Decreasing.');
++    await box(page, 'decreasing').fill('none');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
++    await says(page, 'Check how you wrote Range. Use intervals such as (−2, 3].');
++    await box(page, 'range').fill('[-1.57, 1.57]');
++    assert.equal((await check(page, 3)).isCorrect, false, where);
++    await says(page, 'Check: Range. The rest is right.');
++    await view.shot('basic-slip');
++    await box(page, 'range').fill('[-pi/2, pi/2]');
++    assert.equal((await check(page, 4)).isCorrect, true, where);
++    await says(page, 'You read the graph.');
++    await view.shot('basic-right');
++    await page.emulateMedia({ forcedColors: 'active' });
++    const [ink, paper] = await page.locator('[data-wave-curve]').evaluate((node) => [getComputedStyle(node).stroke, getComputedStyle(node.ownerSVGElement).backgroundColor]);
++    assert.notEqual(ink, paper, `${where}: the graph is seen in a contrast theme`);
++    await close(view);
++  }
++
++  // Everything that can be asked. The π button writes at the cursor, in the box of heights last used.
++  {
++    const view = await open('every'); const { page } = view;
++    await matches(page, { f: (x) => -2 * Math.asin(x - 1), from: 0, to: 2 }, where);
++    const pi = page.locator('[data-piece-symbol]');
++    assert.deepEqual([await pi.count(), await pi.getAttribute('aria-label')], [1, 'Type pi in Range'], where);
++    await box(page, 'domain').fill('[0, 2]');
++    assert.equal(await pi.getAttribute('aria-label'), 'Type pi in Range', `${where}: the domain takes no π`);
++    await box(page, 'range').fill('[-, ]');
++    await box(page, 'range').evaluate((node) => node.setSelectionRange(2, 2));
++    const press = async (ask, at) => { await pi[device === 'laptop' ? 'click' : 'tap'](); await page.waitForFunction(([name, place]) => document.activeElement?.dataset.pieceBox === name && document.activeElement.selectionStart === place, [ask, at]); };
++    await press('range', 3);
++    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
++    await press('range', 6);
++    assert.equal(await box(page, 'range').inputValue(), '[-π, π]', where);
++    await box(page, 'maximum').focus();
++    await press('maximum', 1);
++    for (const [ask, typed] of Object.entries({ increasing: '(0, 2)', decreasing: 'none', zeros: 'x = 1', minimum: '-pi' })) await box(page, ask).fill(typed);
++    await page.locator('[data-piece-choice="origin"]').click();
++    assert.equal(await page.evaluate(() => window.__mmGraded.length), 0);
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Check: Increasing, Decreasing and Symmetry. The rest is right.');
++    await box(page, 'increasing').fill('none');
++    await box(page, 'decreasing').fill('[0, 2]');
++    await page.locator('[data-piece-choice="neither"]').click();
++    assert.equal((await check(page, 2)).isCorrect, true, where);
++    await view.shot('every-right');
++    await close(view);
++  }
++
++  // Both axes named, and a graph that never meets the x-axis.
++  {
++    const view = await open('above'); const { page } = view;
++    await matches(page, { f: (x) => Math.acos((x + 1) / 2) + Math.PI / 4, from: -3, to: 1 }, where);
++    await page.getByText('Angle (radians)', { exact: true }).waitFor();
++    await page.getByText('Position', { exact: true }).waitFor();
++    for (const [ask, typed] of Object.entries({ zeros: '0', minimum: '0', range: '[0, π]' })) await box(page, ask).fill(typed);
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Not yet. Start with the two ends of the graph.');
++    for (const [ask, typed] of Object.entries({ zeros: 'none', minimum: 'y = π/4', range: '[π/4, 5π/4]' })) await box(page, ask).fill(typed);
++    assert.equal((await check(page, 2)).isCorrect, true, where);
++    await view.shot('above-right');
++    await close(view);
++  }
++
++  // A zero between the middle and an end.
++  {
++    const view = await open('third'); const { page } = view;
++    await matches(page, { f: (x) => 3 * Math.asin(x / 2) + Math.PI / 2, from: -2, to: 2 }, where);
++    assert.equal(await page.locator('[data-piece-symbol]').count(), 0, `${where}: no box takes a height, so no π`);
++    await box(page, 'zeros').fill('-1');
++    await page.locator('[data-piece-choice="neither"]').click();
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await close(view);
++  }
++  console.log(`${where}: arcsine and arccosine graphs read by keyboard, finger and the π button: pass`);
++}
++await browser.close();
++if (process.env.CAPTURE) writeFileSync(process.env.CAPTURE, `${JSON.stringify(captured, null, 2)}\n`);
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 45f0c9d2c4926443f210a3429ff366d861c180d1..0d08f31cadecaa161fabc25c9bd23b046665b86d 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -74,6 +74,13 @@ const INVERSES = {
+   'Graph y = −arccos(': [(x) => -Math.acos((x - 1) / 2) + Math.PI, -1, 3],
+   'Graph y = 3 arcsin(2x).': [(x) => 3 * Math.asin(2 * x), -0.5, 0.5],
+ };
++// Drawn on every copy: the student reads it.
++const INVERSES_READ = {
++  'The graph of y = f(x) is shown. Describe it.': [Math.asin, -1, 1],
++  'Read the graph of y = f(x).': [(x) => -2 * Math.asin(x - 1), 0, 2],
++  'The graph shows an angle for each position.': [(x) => Math.acos((x + 1) / 2) + Math.PI / 4, -3, 1],
++  'Where is f(x) = 0 on this graph?': [(x) => 3 * Math.asin(x / 2) + Math.PI / 2, -2, 2],
++};
+ /** A number as it is written along the axis: −3π/4. */
+ const numberOf = (says) => { const [, minus, top, pi, under] = /^(−?)(\d*)(π?)(?:\/(\d+))?$/.exec(says); return ((minus ? -1 : 1) * Number(top || 1) * (pi ? Math.PI : 1)) / Number(under || 1); };
+ 
+@@ -87,7 +94,7 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+   assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
+   // Every circle and piecewise graph, found by its question's own words.
+-  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length, `${mode}: a drawing for each question`);
++  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length + Object.keys(INVERSES_READ).length, `${mode}: a drawing for each question`);
+   const showing = (prompt) => { const found = drawings.filter(({ says }) => says.includes(prompt)); assert.equal(found.length, 1, `${mode}: ${prompt}`); return found[0]; };
+   drawings.forEach(({ says, width, lines }) => { assert.ok(width >= 300, `${mode}: ${width}px wide: ${says}`); assert.equal(lines, 0, `${mode}: the drawing is the place to answer, with no empty box under it: ${says}`); });
+   for (const [prompt, { turn, marks }] of Object.entries(CIRCLES)) {
+@@ -112,9 +119,9 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+     assert.ok(wave.length >= 8, prompt);
+     wave.forEach(([x, height]) => assert.ok(Math.abs(height - f(numberOf(x))) < 0.02 * Math.max(1, Math.abs(f(numberOf(x)))), `${mode}: at x = ${x} the wave is drawn at ${height}, not ${f(numberOf(x))}: ${prompt}`));
+   }
+-  for (const [prompt, [f, from, to]] of Object.entries(INVERSES)) {
++  for (const [prompt, [f, from, to]] of Object.entries({ ...INVERSES, ...INVERSES_READ })) {
+     const { wave, curve = null, ends = null } = showing(prompt);
+-    if (mode === 'student') { assert.deepEqual([wave, curve, ends], [null, null, null], `a student's grid is empty: ${prompt}`); continue; }
++    if (mode === 'student' && !INVERSES_READ[prompt]) { assert.deepEqual([wave, curve, ends], [null, null, null], `a student's grid is empty: ${prompt}`); continue; }
+     const at = ([first, last, part]) => numberOf(first) + part * (numberOf(last) - numberOf(first));
+     [curve[0], curve.at(-1), ...ends].forEach(({ x, y }, index) => { const end = [from, to][index % 2]; assert.ok(Math.abs(at(x) - end) < 0.01 && Math.abs(at(y) - f(end)) < 0.01, `${mode}: an end at (${at(x)}, ${at(y)}): ${prompt}`); });
+     assert.ok(curve.length > 60 && curve.slice(1, -1).every(({ x, y }) => [-0.002, 0, 0.002].some((by) => Math.abs(f(Math.max(from, Math.min(to, at(x) + by))) - at(y)) < 0.02) || Math.min(at(x) - from, to - at(x)) < 0.01), `${mode}: the curve is the function: ${prompt}`);
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index 071b9cbd230473f753939556434ea92b4a1cc6a9..465a232d12002019fef65d2c0ae2ba0f030eb294 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -8,7 +8,7 @@ import examples from '../../docs/plans/new-courses/teacher-import/Proof_Builder.
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+-import { INVERSE_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import { INVERSE_ITEMS, INVERSE_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import '../../src/index.css';
+ 
+@@ -19,7 +19,7 @@ const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text:
+ const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
+ // Figures that reach far from the origin: the paper's grid is wider than the screen's.
+ const reaching = (far) => ({ ...PLANE_FIGURE_ITEMS.rule, questionId: `far-${far}`, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
+-const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), ...Object.values(INVERSE_READING_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
+ 
+ (async () => {
+   const model = await buildAssignmentWorksheetModel({
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 1b357bf6b4741303e2790e22c60777d07feedd71..2cc570434abef11be0eccf9ba1e455c61e85eeca 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -1,6 +1,6 @@
+ // THE NEW COURSES' TOOLS (Shapes on the Plane, the Proof Builder, the Unit Circle, step and piecewise graphs, sine and cosine graphs), mounted through the real QuestionEngine the way App.jsx
+ // mounts a student's question, in a dev server whose build constant has
+-// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs and waveReading.mjs.
++// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs, waveReading.mjs and inverseReading.mjs.
+ //
+ //   ?setting=1  Pre-Flight's setting for written proofs, on its own
+ //   ?item=image|preimage|moves|rule|write|free|order|link|turn|back|wheel|side|sine|reference|piece-rays|piece-three|piece-parking|piece-corner|describe-usual|describe-vee|describe-rays|describe-parking|inverse-arcsine|inverse-arccosine|inverse-moved|inverse-steep|wave-sine|wave-moved|wave-told|wave-ferris|read-usual|read-stretch|read-tide    which question; ex-01 to ex-10 are Exact_Answers.json, ex-theta is ex-05 in θ
+@@ -19,7 +19,7 @@ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS, freeOf } from './proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+-import { INVERSE_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import { INVERSE_ITEMS, INVERSE_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import EXACT_SET from '../../docs/plans/new-courses/teacher-import/Exact_Answers.json';
+ import PathResponseFields from '../../src/components/student/PathResponseFields.jsx';
+ import { withQuestionWords } from '../../src/platform/interaction/exactAnswerKeys.js';
+@@ -47,7 +47,7 @@ function Setting() {
+ }
+ const params = new URLSearchParams(window.location.search);
+ const item = params.get('item') || 'image';
+-const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
++const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
+ const issued = params.get('issued') === '1' ? buildPublicToolPayload(authored) : null;
+ window.__mmGraded = [];
+ window.__mmIssued = issued;
+diff --git a/tests/browser/waveGraphItems.mjs b/tests/browser/waveGraphItems.mjs
+index e3973a249aa1634c93fdcdbaf5fd9953dcd1f02b..54786f067893e7bf2fbb87158f070e27da98d725 100644
+--- a/tests/browser/waveGraphItems.mjs
++++ b/tests/browser/waveGraphItems.mjs
+@@ -40,3 +40,16 @@ export const INVERSE_ITEMS = {
+   // One step to each side and the whole height of the grid; thirds of π would not do.
+   steep: { ...inverse, questionId: 'iv-steep', inverse: { fn: 'arcsin', stretch: 3, rate: 2 }, grid: { xLabel: 'x', yLabel: 'Angle (radians)' }, prompt: 'Graph y = 3 arcsin(2x).' },
+ };
++
++/* Arcsine and arccosine graphs to read: for inverseReading.mjs and tests/platform/inverseReading.test.mjs. */
++const readInverse = { ...inverse, mode: 'describeInverse' };
++export const INVERSE_READING_ITEMS = {
++  // y = arcsin x, and the four usual readings.
++  basic: { ...readInverse, questionId: 'ir-basic', inverse: { fn: 'arcsin' }, prompt: 'The graph of y = f(x) is shown. Describe it.' },
++  // y = −2 arcsin(x − 1): down from (0, π) to (2, −π), a half turn about (1, 0) and not the origin.
++  every: { ...readInverse, questionId: 'ir-every', inverse: { fn: 'arcsin', stretch: -2, shift: 1 }, asks: ['domain', 'range', 'increasing', 'decreasing', 'zeros', 'maximum', 'minimum', 'symmetry'], prompt: 'Read the graph of y = f(x).' },
++  // y = arccos((1/2)(x + 1)) + π/4, on a grid with names: it stays above the x-axis.
++  above: { ...readInverse, questionId: 'ir-above', inverse: { fn: 'arccos', rate: '1/2', shift: -1, up: 'π/4' }, grid: { xLabel: 'Position', yLabel: 'Angle (radians)', yFrom: '-π' }, asks: ['zeros', 'minimum', 'range'], prompt: 'The graph shows an angle for each position.' },
++  // y = 3 arcsin(x/2) + π/2: the zero is a third of the way down, at −1.
++  third: { ...readInverse, questionId: 'ir-third', inverse: { fn: 'arcsin', stretch: 3, rate: '1/2', up: 'π/2' }, grid: { yStep: 'π/2' }, asks: ['zeros', 'symmetry'], prompt: 'Where is f(x) = 0 on this graph?' },
++};
+diff --git a/tests/platform/fixtures/capturedInverseReading.json b/tests/platform/fixtures/capturedInverseReading.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e35483cf3e5706e85639377021ca730855835875
+--- /dev/null
++++ b/tests/platform/fixtures/capturedInverseReading.json
+@@ -0,0 +1,47 @@
++{
++  "basic": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "domain": "[-1, 1]",
++        "range": "[-pi/2, pi/2]",
++        "increasing": "(-1, 1)",
++        "decreasing": "none"
++      }
++    }
++  },
++  "every": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "domain": "[0, 2]",
++        "range": "[-π, π]",
++        "maximum": "π",
++        "increasing": "none",
++        "decreasing": "[0, 2]",
++        "zeros": "x = 1",
++        "minimum": "-pi",
++        "symmetry": "neither"
++      }
++    }
++  },
++  "above": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "zeros": "none",
++        "minimum": "y = π/4",
++        "range": "[π/4, 5π/4]"
++      }
++    }
++  },
++  "third": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "zeros": "-1",
++        "symmetry": "neither"
++      }
++    }
++  }
++}
+diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
+index 26a5a93fae7025cbff5691e391d7ed843fb5a7f8..04cd687e45547053efa7c2b483f531a759a3e347 100644
+--- a/tests/platform/fixtures/toolDraftScenes.mjs
++++ b/tests/platform/fixtures/toolDraftScenes.mjs
+@@ -17,7 +17,7 @@ import { PLANE_FIGURE_ITEMS } from '../../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../../browser/pieceGraphItems.mjs';
+-import { INVERSE_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../../browser/waveGraphItems.mjs';
++import { INVERSE_ITEMS, INVERSE_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../../browser/waveGraphItems.mjs';
+ 
+ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
+   { id: 'systemsWorkspace-algebraic', type: 'systemsWorkspace', mode: 'algebraic' },
+@@ -106,7 +106,7 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   // Step and piecewise graphs: the ends placed, or what is typed.
+   ...Object.entries({ ...PIECE_ITEMS, ...PIECE_READING_ITEMS }).map(([id, question]) => ({ id: `pieceGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
+   // Sine and cosine graphs: the two points.
+-  ...Object.entries({ ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS }).map(([id, question]) => ({ id: `waveGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
++  ...Object.entries({ ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS }).map(([id, question]) => ({ id: `waveGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
+ ].map((question) => Object.freeze(question)));
+ 
+ /*
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 3bf6806d864e9326e3e40ccd2dfe4be59d2ace9f..cb7ba90c6f775d56cd045726101c20e9f67c4e7f 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -441,8 +441,8 @@ const NOT_A_BOARD = {
+   'src/components/liveChallenge/LineGridLayer.jsx': 'the grid under Graph the Line\'s planes, drawn inside their boards',
+   'src/tools/systemsWorkspace/InequalityBuildPanels.jsx': 'the Systems Workspace\'s marks, drawn inside the shared plane',
+   'src/tools/pieceGraph/PieceGraph.jsx': 'the grid a piecewise graph is drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
+-  'src/tools/pieceGraph/PieceLines.jsx': 'the grid and the pieces, inside the drawings of PieceGraph.jsx and DescribePieces.jsx (DRAWINGS, below)',
+-  'src/tools/pieceGraph/DescribePieces.jsx': 'the grid a piecewise graph to read is drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
++  'src/tools/pieceGraph/PieceLines.jsx': 'the grid and the pieces, inside the drawings of PieceGraph.jsx and ReadGraph.jsx (DRAWINGS, below)',
++  'src/tools/pieceGraph/ReadGraph.jsx': 'the grid a piecewise graph, an arcsine or an arccosine to read is drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
+   'src/tools/waveGraph/WaveLines.jsx': 'the grid a wave is drawn on, marked in π, inside the drawings of WaveGraph.jsx and DescribeWave.jsx (DRAWINGS, below)',
+   'src/tools/unitCircle/UnitCircle.jsx': 'the unit circle and its axes, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+   'src/components/liveChallenge/InequalityNumberLine.jsx': 'a number line, not a plane: one of the other drawings (DRAWINGS, below)',
+@@ -489,7 +489,7 @@ const DRAWINGS = [
+   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
+   ['src/tools/unitCircle/UnitCircle.jsx', 'svg', 'data-unit-circle=""', ''],
+   ['src/tools/pieceGraph/PieceGraph.jsx', 'svg', 'data-piece-grid=""', ''],
+-  ['src/tools/pieceGraph/DescribePieces.jsx', 'svg', 'data-piece-grid=""', ''],
++  ['src/tools/pieceGraph/ReadGraph.jsx', 'svg', "{...{ [`data-${mark}-grid`]: '' }}", ''],
+   ['src/tools/waveGraph/WaveGraph.jsx', 'svg', 'data-wave-grid=""', ''],
+   ['src/tools/waveGraph/DescribeWave.jsx', 'svg', 'data-wave-grid=""', ''],
+   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+diff --git a/tests/platform/inverseReading.test.mjs b/tests/platform/inverseReading.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..794d74c5abe7882e4e6643c6c4dd008acc0e17aa
+--- /dev/null
++++ b/tests/platform/inverseReading.test.mjs
+@@ -0,0 +1,240 @@
++/*
++ * READING A DRAWN ARCSINE OR ARCCOSINE GRAPH (waveGraph's describeInverse, P.2I), WITH
++ * NEW_COURSES ON: read, marked, issued by the server, assigned and printed. The build constant is
++ * set before anything is imported (this file is its own process). What is right is worked out
++ * here with Math.asin and Math.acos from the numbers in the question, never from the tool's code.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++const { INVERSE_ITEMS, INVERSE_READING_ITEMS: ITEMS, WAVE_READING_ITEMS } = await import('../browser/waveGraphItems.mjs');
++const { readWave, waveQuestionProblems } = await import('../../functions/shared/toolMath/waveGraph/waveMath.mjs');
++const { inverseReadingAnswers } = await import('../../functions/shared/toolMath/waveGraph/inverseReading.mjs');
++const { waveGraphGrader } = await import('../../functions/shared/serverGrading/tools/waveGraph.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse } = await import('../../functions/shared/pathToolContracts.mjs');
++const { auditPathQuestionQuality } = await import('../../functions/shared/pathQuestionQuality.mjs');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++
++const IMPORT = readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Reading_an_Arcsine_or_Arccosine_Graph.json', import.meta.url), 'utf8');
++const mark = (question, answers) => {
++  const work = { answers };
++  const browser = waveGraphGrader().grade(question, work);
++  const server = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'waveGraph', work: structuredClone(work) }) });
++  const path = gradePathResponse({ privateGrading: JSON.parse(JSON.stringify(buildPrivateToolGrading(question))), raw: work });
++  assert.deepEqual([server.isComplete, server.isCorrect, server.score], [browser.isComplete, browser.isCorrect, browser.score], 'browser and server agree');
++  assert.deepEqual([path.isCorrect, path.score], [browser.isCorrect, browser.score], 'and My Math Path');
++  return browser;
++};
++/** true, false, or null when what was typed is not an answer yet. */
++const one = (question, ask, typed) => { const [part] = mark({ ...question, asks: [ask] }, { [ask]: typed }).parts; return part.isComplete ? part.isCorrect : null; };
++const all = (question, ask, wanted, list) => list.forEach((typed) => assert.equal(one(question, ask, typed), wanted, `${question.questionId} ${ask}: ${typed}`));
++
++const RIGHT = {
++  basic: { domain: '[-1, 1]', range: '[-π/2, π/2]', increasing: '(-1, 1)', decreasing: 'none' },
++  every: { domain: '[0, 2]', range: '[-π, π]', increasing: 'none', decreasing: '(0, 2)', zeros: '1', maximum: 'π', minimum: '-π', symmetry: 'neither' },
++  above: { zeros: 'none', minimum: 'π/4', range: '[π/4, 5π/4]' },
++  third: { zeros: '-1', symmetry: 'neither' },
++};
++
++test('each reading is marked by itself, and all of them make a right answer', () => {
++  Object.entries(RIGHT).forEach(([name, answers]) => {
++    const { isComplete, isCorrect, score, parts } = mark(ITEMS[name], answers);
++    assert.deepEqual([isComplete, isCorrect, score, parts.map(({ id }) => id)], [true, true, 1, readWave(ITEMS[name]).asks], name);
++    // One wrong value costs its own part and no other.
++    Object.keys(answers).forEach((ask) => {
++      const off = mark(ITEMS[name], { ...answers, [ask]: { symmetry: 'y-axis', zeros: '7' }[ask] || (/m$/.test(ask) ? '7π' : '[-7, 7]') }).parts.filter((part) => !part.isCorrect).map(({ id }) => id);
++      assert.deepEqual(off, [ask], `${name} ${ask}`);
++    });
++  });
++});
++
++test('an answer is read however a student writes it: π any way, square or round where both are right, and never a decimal for π', () => {
++  const { basic, every } = ITEMS;
++  all(basic, 'domain', true, ['[-1, 1]', '[−1,1]', ' [ -1 , 1 ] ', '[-2/2, 1.0]', '[-1, 0] U [0, 1]']);
++  all(basic, 'domain', false, ['(-1, 1)', '[-1, 1)', '(-1, 1]', '[-π/2, π/2]', '[-π, π]', '(-∞, ∞)', 'all real numbers', '{-1, 1}', '[-1, 2]', '[-1/2, 1/2]']);
++  all(basic, 'range', true, ['[-π/2, π/2]', '[-pi/2, pi/2]', '[−π/2, 0.5π]', '[-(1/2)π, (1/2)pi]', '[-\\pi/2, 2π/4]', '[-π/2,0] ∪ [0,π/2]']);
++  all(basic, 'range', false, ['(-π/2, π/2)', '[-1.57, 1.57]', '[-1.5708, 1.5708]', '[-1/2, 1/2]', '[-1, 1]', '[-90, 90]', '[0, π]', '[-π/2, π]', '{-π/2, π/2}']);
++  // Some classes count the two ends and some do not.
++  all(basic, 'increasing', true, ['(-1, 1)', '[-1, 1]', '[-1, 1)', '(-1, 1]']);
++  all(basic, 'increasing', false, ['none', '(-π/2, π/2)', '(-1, 0)', '(-1, 0) and (0, 1)', '(-∞, ∞)', '(-2, 1)']);
++  all(basic, 'decreasing', true, ['none', 'None', '∅', 'no']);
++  all(basic, 'decreasing', false, ['(-1, 1)', '[-1, 1]']);
++  all(every, 'decreasing', true, ['(0, 2)', '[0, 2]']);
++  all(every, 'zeros', true, ['1', 'x = 1', '1.0', '1, 1']);
++  all(every, 'zeros', false, ['0', '0, 1', 'none', 'π', '1π', '-1']);
++  all(every, 'maximum', true, ['π', 'pi', 'y = π', '2π/2', '1π']);
++  all(every, 'maximum', false, ['3.14', '3.1416', '355/113', '180', '-π', 'none', '0', '2π', '2']);
++  all(every, 'minimum', true, ['-π', '−pi', '-(π)']);
++  all(every, 'symmetry', false, ['origin', 'y-axis']);
++  // The axis itself is 0 with π or without.
++  const up = { ...every, inverse: { fn: 'arccos' } };
++  all(up, 'minimum', true, ['0', '0π', 'y = 0']);
++  all(up, 'range', true, ['[0, π]', '[0π, π]']);
++});
++
++test('an empty box, or one that cannot be read, is not an answer yet, and is never marked wrong', () => {
++  const { basic, every } = ITEMS;
++  all(basic, 'domain', null, ['', '  ', '-1, 1', '-1 to 1', '[-1, 1', '[1, -1]', '-1 ≤ x ≤ 1', 'none', '(-1, 0)(0, 1)', '((-1, 1))', '[(-1), 1)]', '(-1, (0, 1))', '[-∞, 1]', '1'.repeat(60)]);
++  all(basic, 'range', null, ['π/2', '[-π/2; π/2]', '[-π/2, π/2, π]', '[-π/0, π]']);
++  all(every, 'maximum', null, ['π, 2', '(2, π)', 'x = π', 'π rad']);
++  all(every, 'zeros', null, ['(1, 0)', 'y = 1', '1 2']);
++  all(every, 'symmetry', null, ['', 'Origin', 'both', 'constructor']);
++  const { isComplete, isCorrect, parts } = mark(basic, { ...RIGHT.basic, range: 'π/2' });
++  assert.deepEqual([isComplete, isCorrect, parts.map((part) => part.isComplete)], [false, false, [true, false, true, true]]);
++  assert.deepEqual(mark(every, RIGHT.every).parts.map(({ label, response }) => [label, response]), [['Domain', '[0, 2]'], ['Range', '[-π, π]'], ['Increasing', 'none'], ['Decreasing', '(0, 2)'], ['Zeros', '1'], ['Maximum', 'π'], ['Minimum', '-π'], ['Symmetry', 'Neither']]);
++});
++
++/* ---------- what is right, from the function itself ---------- */
++const number = (value) => {
++  const [, minus, top, pi, under] = /^(-?)([\d.]*)(π?)(?:\/(\d+))?$/.exec(String(value).replace(/−/g, '-'));
++  return ((minus ? -1 : 1) * Number(top || 1) * (pi ? Math.PI : 1)) / Number(under || 1);
++};
++const near = (a, b) => Math.abs(a - b) < 1e-9;
++const functionOf = ({ fn, stretch = 1, rate = 1, shift = 0, up = 0 }) => {
++  const [a, b, h, k] = [stretch, rate, shift, up].map(number);
++  const clamp = (inside) => Math.max(-1, Math.min(1, inside));
++  return { f: (x) => a * (fn === 'arcsin' ? Math.asin : Math.acos)(clamp(b * (x - h))) + k, from: h - 1 / b, to: h + 1 / b };
++};
++const halves = (x) => (Number.isInteger(x) ? String(x) : `${Math.round(x * 2)}/2`);
++const quarters = (y) => { const count = Math.round(y / (Math.PI / 4)); return count === 0 ? '0' : `${count}π/4`; };
++
++test('GENERATED: domain, range, where it goes up and down, greatest, least, symmetry and zeros are the function\'s own', () => {
++  const seen = { zero: 0, third: 0, none: 0, refused: 0, origin: 0, up: 0, down: 0 };
++  for (const fn of ['arcsin', 'arccos']) for (const stretch of [1, -1, 2, '-3/2', 3, '3/2']) for (const rate of [1, 2, '1/2', '1/3']) for (const shift of [0, 1, -2, '1/2']) for (const up of [0, 'π/4', 'π/2', '-π/2', 'π', '-π']) {
++    const question = { ...ITEMS.every, inverse: { fn, stretch, rate, shift, up } };
++    const where = JSON.stringify(question.inverse);
++    if (waveQuestionProblems({ ...question, asks: ['domain'] }).length) continue; // off its grid
++    const { f, from, to } = functionOf(question.inverse);
++    const xs = Array.from({ length: 4001 }, (_, index) => from + ((to - from) * index) / 4000);
++    const ys = xs.map(f);
++    const [low, high] = [Math.min(...ys), Math.max(...ys)];
++    const rises = ys.every((y, index) => index === 0 || y > ys[index - 1]);
++    assert.ok(rises || ys.every((y, index) => index === 0 || y < ys[index - 1]), where);
++    const [domain, range] = [`[${halves(from)}, ${halves(to)}]`, `[${quarters(low)}, ${quarters(high)}]`];
++    const odd = xs.every((x) => (-x >= from - 1e-9 && -x <= to + 1e-9) && Math.abs(f(-x) + f(x)) < 1e-6);
++    const right = { domain, range, increasing: rises ? domain : 'none', decreasing: rises ? 'none' : domain, maximum: quarters(high), minimum: quarters(low), symmetry: odd ? 'origin' : 'neither' };
++    const { parts } = waveGraphGrader().grade({ ...question, asks: Object.keys(right) }, { answers: right });
++    assert.ok(parts.every((part) => part.isCorrect), `${where} ${JSON.stringify(right)} ${parts.filter((part) => !part.isCorrect).map(({ id }) => id)}`);
++    assert.equal(one(question, 'increasing', rises ? 'none' : domain), false, where);
++    seen[rises ? 'up' : 'down'] += 1; seen.origin += Number(odd);
++    // The zero: where the sign changes, found by halving, or an end that is on the axis.
++    const zero = [from, to].find((end) => near(f(end), 0)) ?? (() => {
++      if (Math.sign(f(from)) === Math.sign(f(to))) return null;
++      let [a, b] = [from, to];
++      for (let turn = 0; turn < 100; turn += 1) { const mid = (a + b) / 2; if (Math.sign(f(mid)) === Math.sign(f(a))) a = mid; else b = mid; }
++      return (a + b) / 2;
++    })();
++    const said = waveQuestionProblems({ ...question, asks: ['zeros'] }).join();
++    if (zero !== null && !Number.isInteger(Math.round(zero * 2 * 1e6) / 1e6)) { assert.match(said, /between two lines of the grid/, where); seen.refused += 1; continue; }
++    assert.equal(said, '', where);
++    const typed = zero === null ? 'none' : halves(Math.round(zero * 2) / 2);
++    assert.equal(one(question, 'zeros', typed), true, `${where}: ${typed}`);
++    assert.equal(one(question, 'zeros', zero === null ? halves(from) : 'none'), false, where);
++    if (zero !== null) assert.equal(one(question, 'zeros', halves(Math.round(zero * 2) / 2 + 0.5)), false, where);
++    const middle = zero !== null && !near(zero, from) && !near(zero, to) && !near(zero, (from + to) / 2);
++    seen[zero === null ? 'none' : middle ? 'third' : 'zero'] += 1;
++  }
++  assert.ok(Object.values(seen).every((count) => count > 5), JSON.stringify(seen));
++});
++
++test('a question that cannot be asked is refused, with the reason', () => {
++  Object.values(ITEMS).forEach((item) => assert.deepEqual(waveQuestionProblems(item), []));
++  const wrong = (change, reason) => assert.match(waveQuestionProblems({ ...ITEMS.basic, ...change }).join(' '), reason, JSON.stringify(change));
++  [[], 'domain', ['domain', 'domain'], ['constant'], ['relativeMaximum'], ['period'], [3], ['constructor'], {}, null].forEach((asks) => wrong({ asks }, /`asks` that is not a list of different ones of domain, range/));
++  const high = (yFrom, up) => ({ inverse: { fn: 'arcsin', up }, grid: { yFrom }, asks: ['zeros'] });
++  wrong(high('π/4', 'π'), /the x-axis is not on its grid. Change yFrom/);
++  wrong(high('-13π/4', '-π'), /the x-axis is not on its grid/);
++  [[0, 'π'], ['-3π', '-π']].forEach((at) => assert.deepEqual(waveQuestionProblems({ ...ITEMS.basic, ...high(...at) }), []));
++  wrong({ inverse: { fn: 'arcsin', up: 'π/4' }, asks: ['zeros'] }, /meets the x-axis between two lines/);
++  assert.deepEqual(waveQuestionProblems({ ...ITEMS.basic, inverse: { fn: 'arcsin', up: 'π/4' } }), []);
++  wrong({ inverse: undefined }, /needs `inverse`/);
++  wrong({ inverse: { fn: 'arcsin', stretch: 4 } }, /goes off its grid/);
++  assert.deepEqual(readWave(ITEMS.basic).asks, ['domain', 'range', 'increasing', 'decreasing']);
++});
++
++test('work of the wrong shape is refused by the server, and never right; work for one mode never answers another', () => {
++  const refused = (raw) => gradePathResponse({ privateGrading: buildPrivateToolGrading(ITEMS.basic), raw }).rejected;
++  [null, 3, [], { answers: null }, { answers: [] }, { answers: { domain: 4 } }, { answers: { ...RIGHT.basic, extra: '1' } }, { answers: { ...RIGHT.basic, domain: '1'.repeat(61) } }].forEach((raw) => assert.equal(refused(raw), true, JSON.stringify(raw)?.slice(0, 80)));
++  assert.notEqual(refused({ answers: RIGHT.basic }), true);
++  const points = { middle: { x: 0, y: 0 }, turn: { x: 2, y: 2 } };
++  assert.notEqual(waveGraphGrader().grade(ITEMS.basic, points).isCorrect, true);
++  assert.notEqual(waveGraphGrader().grade({ ...INVERSE_ITEMS.arcsine }, { answers: RIGHT.basic }).isCorrect, true);
++  assert.notEqual(waveGraphGrader().grade(WAVE_READING_ITEMS.usual, { answers: RIGHT.every }).isCorrect, true);
++  assert.notEqual(waveGraphGrader().grade(ITEMS.basic, { answers: { ...RIGHT.basic, range: '[0, π]' }, isCorrect: true, score: 1 }).isCorrect, true);
++  assert.notEqual(waveGraphGrader().grade(ITEMS.basic, { answers: Object.create(RIGHT.basic) }).isCorrect, true);
++});
++
++test('issued: what is drawn and what is asked travel; the function and any key do not; a copy is never marked', () => {
++  Object.entries(ITEMS).forEach(([name, item]) => {
++    const { tool } = buildPublicToolPayload({ ...item, answer: 'SECRET', explanation: 'SECRET', grid: { ...item.grid, note: 'SECRET' }, inverse: { ...item.inverse, note: 'SECRET' } });
++    assert.doesNotMatch(JSON.stringify(tool), /SECRET|"inverse"|"fn"|"stretch"/, name);
++    assert.deepEqual(Object.keys(tool).sort(), ['asks', 'curve', 'grid', 'mode', 'prompt'], name);
++    const [seen, own] = [readWave(tool, { issued: true }), readWave(item)];
++    assert.deepEqual([seen.ok, seen.mode, seen.grid, seen.asks, seen.curve, seen.key], [true, 'describeInverse', own.grid, own.asks, own.key, undefined], name);
++    assert.equal(waveGraphGrader().grade({ type: 'waveGraph', ...tool }, { answers: RIGHT[name] }).reason, 'invalid-question', name);
++    [{ curve: undefined }, { curve: { ...tool.curve, wide: 0 } }, { curve: { ...tool.curve, tall: '3' } }, { curve: { ...tool.curve, goes: 0 } }, { asks: ['slope'] }, { grid: undefined }].forEach((change) => assert.equal(readWave({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
++  });
++});
++
++test('My Math Path\'s own check knows the platform works out the answer of an arcsine, drawn or read', () => {
++  const lacks = (question) => auditPathQuestionQuality({ standard: 'P.2I', ...question }).issues.some(({ code }) => code === 'missing-grading');
++  [...Object.values(ITEMS), ...Object.values(INVERSE_ITEMS)].forEach((question) => assert.equal(lacks(question), false, question.questionId));
++  assert.equal(lacks({ ...ITEMS.basic, inverse: undefined }), true);
++});
++
++test('the printed key says answers the grader takes', () => {
++  Object.values(ITEMS).forEach((question) => {
++    const read = readWave(question);
++    const lines = inverseReadingAnswers(read).map((line) => line.replace(/^[^:]+: /, ''));
++    [0, 1].forEach((which) => {
++      const answers = Object.fromEntries(read.asks.map((ask, index) => [ask, ask === 'symmetry' ? lines[index].replace(/^about the /, '') : lines[index].split(', or ').at(-which)]));
++      assert.equal(mark(question, answers).isCorrect, true, JSON.stringify(answers));
++    });
++  });
++  assert.deepEqual(inverseReadingAnswers(readWave(ITEMS.basic)), ['Domain: [−1, 1]', 'Range: [−π/2, π/2]', 'Increasing: (−1, 1), or [−1, 1]', 'Decreasing: none']);
++  assert.deepEqual(inverseReadingAnswers(readWave(ITEMS.every)), ['Domain: [0, 2]', 'Range: [−π, π]', 'Increasing: none', 'Decreasing: (0, 2), or [0, 2]', 'Zeros: 1', 'Maximum: π', 'Minimum: −π', 'Symmetry: neither']);
++  assert.deepEqual(inverseReadingAnswers(readWave(ITEMS.above)), ['Zeros: none', 'Minimum: π/4', 'Range: [π/4, 5π/4]']);
++  assert.deepEqual(inverseReadingAnswers(readWave({ ...ITEMS.third, inverse: { fn: 'arcsin', stretch: 3 } })), ['Zeros: 0', 'Symmetry: about the origin']);
++});
++
++test('raw work captured from a real browser is marked as the student was told', () => {
++  const captured = JSON.parse(readFileSync(new URL('./fixtures/capturedInverseReading.json', import.meta.url), 'utf8'));
++  assert.deepEqual(Object.keys(captured).sort(), Object.keys(ITEMS).sort());
++  Object.entries(captured).forEach(([name, { rawWork }]) => assert.equal(mark(ITEMS[name], rawWork.answers).isCorrect, true, name));
++});
++
++test('assigned: six questions import with no error, and the server marks each; the answers are read by hand', () => {
++  const { model, questions, semantic } = compileTeacherImport(IMPORT);
++  assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
++  const HAND = {
++    'ig-01': RIGHT.basic, 'ig-02': { domain: '[-1, 1]', range: '[0, π]', maximum: 'π', minimum: '0' },
++    'ig-03': { domain: '[0, 2]', range: '[-π, π]', increasing: '(0, 2)', decreasing: 'none', zeros: '1' }, 'ig-04': { symmetry: 'origin', zeros: '0', decreasing: '(-2, 2)' },
++    'ig-05': { domain: '[-1, 1]', range: '[-3π/2, π/2]', increasing: '(-1, 1)', decreasing: 'none', minimum: '-3π/2' }, 'ig-06': { zeros: 'none', minimum: 'π/2', symmetry: 'neither' },
++  };
++  assert.deepEqual(questions.map((question) => question.questionId), Object.keys(HAND));
++  const authored = JSON.parse(IMPORT).sections.flatMap((section) => section.questions);
++  questions.forEach((question, index) => {
++    assert.deepEqual([question.type, question.mode, question.inverse, question.asks], ['waveGraph', 'describeInverse', authored[index].inverse, authored[index].asks], question.questionId);
++    assert.equal(mark(question, HAND[question.questionId]).isCorrect, true, question.questionId);
++  });
++  const edited = (edit) => { const set = JSON.parse(IMPORT); edit(set.sections[0].questions[0], set); return compileTeacherImport(JSON.stringify(set)).model.errors.join('\n'); };
++  assert.match(edited((q) => { q.asks = ['slope']; }), /`asks` that is not a list/);
++  assert.match(edited((q, set) => { set.sections[0].role = 'dol'; }), /is a Sine and Cosine Graphs question on a DOL/);
++});
++
++test('what the student has typed is reported as they work, so the close can mark it', async () => {
++  const { openToolDraftRenderer } = await import('./helpers/toolDraftRender.mjs');
++  const renderer = await openToolDraftRenderer({ cacheName: 'inverse-reading' });
++  try {
++    const answers = { domain: '[-1, 1]', range: '[-π' };
++    const { works, errors } = await renderer.open({ id: 'inverse-reading-reports', prompt: 'Describe it.', switchOn: 'NEW_COURSES', ...ITEMS.basic }, { record: { answers } });
++    assert.deepEqual(errors, []);
++    assert.deepEqual(works.at(-1)?.answers, answers);
++  } finally {
++    await renderer.close();
++  }
++});
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 84e2d6dc87a2b1edf57163a82264e805a4bc21cb..6ed9d30ab1ee242c847b0e249f494c5a64ed11d4 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -18,7 +18,7 @@ const run = (switches, body) => {
+     const { PLANE_FIGURE_ITEMS: F } = await import('${new URL('tests/browser/planeFiguresItems.mjs', root)}');
+     const { UNIT_CIRCLE_ITEMS: C } = await import('${new URL('tests/browser/unitCircleItems.mjs', root)}');
+     const { PIECE_ITEMS: G, PIECE_READING_ITEMS: D } = await import('${new URL('tests/browser/pieceGraphItems.mjs', root)}');
+-    const { WAVE_ITEMS: V, WAVE_READING_ITEMS: R, INVERSE_ITEMS: I } = await import('${new URL('tests/browser/waveGraphItems.mjs', root)}');
++    const { WAVE_ITEMS: V, WAVE_READING_ITEMS: R, INVERSE_ITEMS: I, INVERSE_READING_ITEMS: A } = await import('${new URL('tests/browser/waveGraphItems.mjs', root)}');
+     const { compileTeacherImport } = await import('${new URL('scripts/check-teacher-import.mjs', root)}');
+     const { readFileSync } = await import('node:fs');
+     const student = (q) => printableQuestionFromResolved(q);
+@@ -312,3 +312,27 @@ test('zeros of a wave, and relative maximums and minimums: paper says how far to
+   assert.deepEqual(graphKey.answerLines, ['Relative maximum: 4, 5.', 'Relative minimum: −1, or −1, 1 when the ends of the graph count.']);
+   assert.equal('answerLines' in wave || 'answerLines' in graph, false);
+ });
++
++test('an arcsine or an arccosine to read: every copy draws it, the student\'s has a row to write each answer in and no answer, and the key says them', () => {
++  const found = run(ON, 'return ["every", "basic", "third"].map((name) => [student(A[name]), key(A[name])]);');
++  const asked = [
++    [...['Domain', 'Range', 'Increasing', 'Decreasing', 'Zeros', 'Maximum', 'Minimum'].map((name) => [name, ' ']), ['Symmetry (circle one)', 'about the y-axis / about the origin / neither']],
++    ['Domain', 'Range', 'Increasing', 'Decreasing'].map((name) => [name, ' ']),
++    [['Zeros', ' '], ['Symmetry (circle one)', 'about the y-axis / about the origin / neither']],
++  ];
++  const says = [
++    ['Domain: [0, 2].', 'Range: [−π, π].', 'Increasing: none.', 'Decreasing: (0, 2), or [0, 2].', 'Zeros: 1.', 'Maximum: π.', 'Minimum: −π.', 'Symmetry: neither.'],
++    ['Domain: [−1, 1].', 'Range: [−π/2, π/2].', 'Increasing: (−1, 1), or [−1, 1].', 'Decreasing: none.'],
++    ['Zeros: −1.', 'Symmetry: neither.'],
++  ];
++  found.forEach(([paper, full], index) => {
++    assert.deepEqual([paper.givens, paper.visuals[1].table.rows], [['If there is none, write none.'], asked[index]]);
++    assert.ok(paper.visuals[1].table.rowHeight >= 34, 'room to write');
++    assert.equal('answerLines' in paper, false);
++    assert.deepEqual([paper.visuals.length, Object.keys(paper.visuals[0]).sort(), Object.keys(paper.visuals[0].inverse).sort()], [2, ['grid', 'inverse', 'kind'], ['goes', 'tall', 'wide', 'x', 'y']]);
++    assert.deepEqual(full.visuals, [paper.visuals[0]]);
++    assert.deepEqual(full.answerLines, says[index]);
++  });
++  const [range] = run(ON, 'return [student({ ...A.basic, asks: ["domain", "range"] })];');
++  assert.deepEqual(range.givens, [], 'none is not an answer to these');
++});
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+index 3345b1ebfa0347cb8ef0fd6ce397a98c93dd39f1..99e2fcccf3ab64eac8e54ef125bbd6d4e2915e73 100644
+--- a/tests/platform/newCoursesBrowserCi.test.mjs
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -52,6 +52,11 @@ test('a change to one of the tools runs it; a change elsewhere in the app waits
+     'functions/shared/toolMath/waveGraph/inverseMath.mjs',
+     'functions/shared/toolMath/waveGraph/waveLengths.mjs',
+     'tests/browser/inverseGraph.mjs',
++    'src/tools/pieceGraph/ReadGraph.jsx',
++    'src/tools/waveGraph/DescribeInverse.jsx',
++    'functions/shared/toolMath/waveGraph/inverseReading.mjs',
++    'functions/shared/toolMath/waveGraph/markWave.mjs',
++    'tests/browser/inverseReading.mjs',
+     'functions/shared/toolMath/waveGraph/waveMath.mjs',
+     'functions/shared/pathWaveGraphGrading.mjs',
+     'functions/shared/serverGrading/declarations/waveGraph.mjs',
+diff --git a/tests/platform/pieceGraph.test.mjs b/tests/platform/pieceGraph.test.mjs
+index 22418cd2237a2f698095e066f928f449625d0888..a4b66d47b2dd979639b80d3c290f00eba9956175 100644
+--- a/tests/platform/pieceGraph.test.mjs
++++ b/tests/platform/pieceGraph.test.mjs
+@@ -340,11 +340,12 @@ test('in every registry, for Precalculus, held to the gates every tool is held t
+   assert.deepEqual([...TOOL_GRADERS.pieceGraph.problems], []);
+   assert.equal(TOOL_GRADERS.pieceGraph.declaration, GRADING_MANIFEST.pieceGraph);
+   assert.ok(Object.values(GRADING_MANIFEST.pieceGraph.modes).every((mode) => mode.authority === 'shared-server-authoritative'));
+-  const [source, reading] = ['PieceGraph', 'DescribePieces'].map((name) => readFileSync(new URL(`../../src/tools/pieceGraph/${name}.jsx`, import.meta.url), 'utf8'));
++  const [source, reading] = ['PieceGraph', 'ReadGraph'].map((name) => readFileSync(new URL(`../../src/tools/pieceGraph/${name}.jsx`, import.meta.url), 'utf8'));
+   const transient = [...`${reading}${source}`.matchAll(/const \[(\w+), \w+\] = useState\(/g)].map((match) => match[1]);
+   assert.deepEqual(transient, Object.keys(TOOL_STATE_PERSISTENCE.pieceGraph.transientState));
+-  for (const text of [source, reading]) {
+-    assert.match(text, /gradeToolCheck\(pieceGraphGrader\(\), questionData, work\)/);
+-    assert.match(text, /useReportToolWork\(work\)/);
+-  }
++  assert.match(source, /gradeToolCheck\(pieceGraphGrader\(\), questionData, work\)/);
++  // The screen that reads a graph is shared: each kind names the grader of its own tool.
++  assert.match(reading, /gradeToolCheck\(kind\.grader\(\), questionData, work\)/);
++  for (const [file, grader] of [['pieceGraph/DescribePieces', 'pieceGraphGrader'], ['waveGraph/DescribeInverse', 'waveGraphGrader']]) assert.match(readFileSync(new URL(`../../src/tools/${file}.jsx`, import.meta.url), 'utf8'), new RegExp(` grader: ${grader},`));
++  for (const text of [source, reading]) assert.match(text, /useReportToolWork\(work\)/);
+ });
+diff --git a/tests/platform/pieceReading.test.mjs b/tests/platform/pieceReading.test.mjs
+index b624533b034bbe2afef1170f194474246e1aa6dc..495770add96cefb9d5af0b6887c3b8a636ca0dcd 100644
+--- a/tests/platform/pieceReading.test.mjs
++++ b/tests/platform/pieceReading.test.mjs
+@@ -98,7 +98,7 @@ test('what is right agrees with the rule, tried at a thousand values of x', () =
+ 
+ test('a set of numbers is right however it is split or written; one wrong bracket or end is wrong', () => {
+   const says = (ask, list, wanted, item = ITEMS.usual) => list.forEach((said) => assert.equal(one(item, ask, said), wanted, `${ask}: ${said}`));
+-  says('domain', ['[-6,∞)', '[−6, ∞)', '[ -6 , infinity )', '[-6, +∞)', '[-6, 0) ∪ [0, ∞)', '[-6, 3] U (2, ∞)', '[-6,1]u(1,∞)', '[-12/2, ∞)', '[-6, \\infty)', '[-6,1]\\cup(1,∞)'], true);
++  says('domain', ['[-6,∞)', '[−6, ∞)', '[ -6 , infinity )', '[-6, +∞)', '[-6, 0) ∪ [0, ∞)', '[-6, 3] U (2, ∞)', '[-6,1]u(1,∞)', '[-12/2, ∞)', '[-6, \\infty)', '[-6,1]\\cup(1,∞)', '[-(6), ∞)', '[(-12/2), ∞)'], true);
+   says('domain', ['(-6, ∞)', '[-6, 8]', '[-6, 0) ∪ (0, ∞)', '[-5, ∞)', '(-∞, ∞)', 'all real numbers', '{-6}'], false);
+   says('range', ['(-∞, 2) ∪ {4}', '{4} ∪ (-∞, 2)', '(-∞,2)U[4,4]', '(-∞, 0] ∪ (-1, 2) ∪ {4}'], true);
+   says('range', ['(-∞, 2)', '(-∞, 2] ∪ {4}', '(-∞, 4]', '(-∞, 4)', '(-∞, 2) ∪ {3, 4}'], false);
+-- 
+2.43.0
+
