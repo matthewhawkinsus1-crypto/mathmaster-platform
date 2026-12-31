@@ -1591,6 +1591,20 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Raised only: the fifth fault, dropping `margin-left: auto`, is seen by no test (the button would sit at the left of its own row); and no workflow runs `exampleHeaderLargeText.mjs`, so in CI only the stylesheet's text is held.
 - Not run by me: the full suite, and Safari or Firefox.
 
+## For main: the language tools keep their place, main-8 (31 December): TAKE
+
+`main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch`, `96c1c337190a`: trees `4b5f75cb343e` after main-7, `ac7ae5b9bf62` after main-6, `43882095bcf5` on `39c9edb0c258` alone. All three rebuilt. One component, `StudentSupportTools.jsx`; nothing about answers, grades or what is recorded. It has no switch, so it needs the owner's yes.
+
+- **The lane's check on my own builds, twice each:** without the patch it fails 6 (the work moves 44px, or 70px with two tools at 320 wide, and the tap is lost); with it, all pass.
+- **My Math Path, which the lane had not opened:** on the real page, with the row's file held back, the answers move 98px at 320 and 390 wide and 52px on a laptop without the patch, and 0 with it. This is the larger gain: in practice there every student has the row, not only those with a plan.
+- **Translate:** its own file comes later still, and the work does not move then either (0 at five widths).
+- **My own sweep:** 11 sets of tools and questions, 5 widths, text at 100%, 150% and 200%. For the tools the patch counts, the work moves 0 at 100% and 150%. At 200% it moves up to 2px for each line of the row, because the held names have 1px less above and below than a button with its border; before the patch it was 47 to 164px there.
+- **What it costs:** one question can keep an empty line, or part of one, when a tool it counted does not apply. The next question has none.
+- **Still moves, as the lane says:** Break it down and Help me say it. With Break it down the move is large, 150 to 420px in my sweep. Those tools moved the work before the patch too.
+- **Numbers:** ledger 0, lint 0, near tests 170 pass, no test name removed. First load: sign-in the same, student Home and teacher Home 1,408 bytes more before compression, inside the first-load budget. `readAloudTranslate` and `taskGivesRoomPhone` pass with and without. Six of eight planted faults red.
+- Raised only: `padding: '8px 13px'` on the held names would end the 2px; no test sees the held row losing its height, or being held on every question instead of the first (the browser check sees the height, but no workflow runs it); and a place for Break it down is worth a thought later.
+- Not run by me: the full suite, a real slow phone, Safari or Firefox.
+
 ## For main: the example closes on the heading, and the task gives its space (31 December): TAKE, both
 
 `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (`58c6b0df342a`), then `main-6-TASK-GIVES-ITS-SPACE.patch` (`9a1aebf5e880`), on main `39c9edb0c258` after the set to `main-4`: trees `6aea94e12d16` and `144e43b89bcf`. Both match. No switch. They carry the owner's decisions Q905 and Q911, which reached me through the lane; each still needs the owner's own yes to merge.
