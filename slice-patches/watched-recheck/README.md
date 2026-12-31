@@ -4,7 +4,7 @@ Built to section 8 of `docs/plans/integrity-signals-think-tank.md` (branch `clau
 
 **Everything is behind switches that are off. With them off, nothing a current user sees changes.** Turning a switch on is its own question.
 
-The five patches apply together, in order, on main `666581f983f9`. After the first four the tree is `8d8a05369393c6fa7deec7909af79af5fb20a8dc`, as audit ten took it; after all five it is `3f4595905d74f4b0818ce315d8ec7c924e9d6f37`. Patches 1 to 4 are unchanged; patch 5 is the only new one. (This branch itself still stands on `23f5bdcca7c9`; it holds only this folder.)
+The five patches apply together, in order, on main `666581f983f9`. After the first four the tree is `8d8a05369393c6fa7deec7909af79af5fb20a8dc`, as audit ten took it; after all five it is `983097ee0a5bcaf4be6d054859307833d367ad3a`. Patches 1 to 4 are unchanged; patch 5 is the only new one. (This branch itself still stands on `23f5bdcca7c9`; it holds only this folder.)
 
 | File | sha256 |
 |---|---|
@@ -12,7 +12,7 @@ The five patches apply together, in order, on main `666581f983f9`. After the fir
 | `patch-2-screens-behind-the-build-switch.patch` | `9b01af1a1619f6cb7430c3fd3b89b881e551509fad4079f2f4c686a8136183ab` |
 | `patch-3-browser-journey.patch` | `52b98ebd8e83b5c3730fe96927d3bd4486fce61532ff340b22d0a9d00fb6c149` |
 | `patch-4-switch-ledger.patch` | `f20988c925696c0dc51ec77984bcb3a133d354b16581a4d21f0ffb41203e3ab8` |
-| `patch-5-the-students-way-out.patch` | `241ef6b45c104aa4eab74ef685afe47a2c6323f1a816d70178e9842c6e9c9614` |
+| `patch-5-the-students-way-out.patch` | `53a3a747d1b136f837acb0aa9443e6f635470959f71446d4ae876dc77edd9ff2` |
 
 ## What it does, with every switch on
 
@@ -66,7 +66,12 @@ Two existing files gain code that only the re-check reaches:
 - It is never checked: for the teacher and in the result record it reads as neither match nor mismatch.
 - It goes through the same door as a typed answer: the student's own open question, once. "I did not watch" keeps nothing of it.
 - It adds nothing to the first load, with the build switch off or on: the button is in the question's own file, fetched only when a re-check is on the screen. The table below is unchanged by it.
-- On a phone-size screen the button is below the question and is reached by scrolling.
+- On a phone-size screen the button is below the question and is reached by scrolling. Audit ten raised that a stuck student may not find it there; it is not changed here.
+
+Audit ten read patch 5 at `551e175bf1a3` and asked for two changes, both in this cut of it:
+
+- A question that could not be shown no longer offers the button: the student never saw a question. That screen has "Back to my work", which closes the prompt and records nothing. A unit test and journey steps S4 and T8 reach it.
+- Once the button is pressed, the teacher's card no longer says the question is on the student's screen.
 
 Three deliberate breaks of it were each caught on the emulator: the button kept as typed words; counted as a mismatch; any value but `true` accepted.
 
@@ -93,11 +98,11 @@ Measured with `slice-patches/first-load-bytes/measure.mjs` (from `claude/lane-af
 | patched, build switch on, as written | 434425 | 2034532 | 2395737 |
 | main, as downloaded (gzip) | 137745 | 667380 | 788057 |
 | patched, switches off, as downloaded | 137745 | 667381 | 788058 |
-| patched, build switch on, as downloaded | 137745 | 667489 | 788166 |
+| patched, build switch on, as downloaded | 137746 | 667491 | 788167 |
 
 - **Switches off:** every one of the 231 first-load files is the same as on main, byte for byte as written, once the random letters in chunk names are set aside. No file grows by a byte.
 - **The +1 as downloaded with the switches off** is in the student app chunk, whose text is the same. It comes from the stand-in name the tool gives another chunk, not from anything added.
-- **Build switch on:** +367 bytes as written on Student Home and on Teacher Home, none on sign-in. As downloaded the tool reads +0 / +109 / +109 with all five patches (it read +1 / +111 / +110 on the same text one build earlier: the stand-in names move it by a byte or two). That is for the owner's yes by number when the switch is turned on.
+- **Build switch on:** +367 bytes as written on Student Home and on Teacher Home, none on sign-in. As downloaded the tool reads +1 / +111 / +110 (it has also read +0 / +109 / +109 for the same first-load text: the stand-in names move it by a byte or two). That is for the owner's yes by number when the switch is turned on.
 
 ## Tests
 
@@ -105,13 +110,13 @@ All results are with all five patches applied.
 
 | Check | Result |
 |---|---|
-| `tests/platform/watchedRecheck.test.mjs` | 21 of 21 |
+| `tests/platform/watchedRecheck.test.mjs` | 22 of 22 |
 | `tests/integration/watchedRecheck.test.mjs` (emulator, the real callables) | 15 of 15 |
 | `npm run test:challenge-finish` (every emulator integration test) | 884 of 884 |
 | `npm run test:rules` | 590 of 590 |
 | `npm run test:callable-isolation:emulator` | 5 of 5 |
-| Browser journey, 1366x768 and 390x844 | 84 of 84 checks |
-| `npm run test:platform` | 25086 of 25088 pass, 2 skipped (as on main), 0 fail |
+| Browser journey, 1366x768 and 390x844 | 96 of 96 checks |
+| `npm run test:platform` | 25087 of 25089 pass, 2 skipped (as on main), 0 fail |
 | `npm run lint`, `npm run build`, `npm run build:firebase`, `npm run check:first-load`, `npm run ledger:switches` | pass |
 
 Deliberate breaks, each caught by a test: the build switch on; the district check removed from one function; the student's words changed; a class's setting on by default; "I did not watch" keeping the answer; the settings store not carrying the choices over; the taken-down line never shown; and the eleven in the next section.

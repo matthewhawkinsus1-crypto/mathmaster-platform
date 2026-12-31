@@ -30,31 +30,31 @@ index 1594c9472..da17f91ab 100644
  
  **The two hunks in box c** are React import lines that gain `Suspense` and `lazy`.
 diff --git a/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json b/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json
-index 8dd37e30b..fa83245e7 100644
+index 8dd37e30b..90626a711 100644
 --- a/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"cc50e2900ccbad50","at":"+1,76 (added)","box":"b","what":"The student's Quick check prompt. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
-+{"key":"4873c7a4e5278c1f","at":"+1,78 (added)","box":"b","what":"The student's Quick check prompt. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
++{"key":"377329225e4d2bda","at":"+1,78 (added)","box":"b","what":"The student's Quick check prompt. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json b/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
-index c0bbb1d43..808bcc9ea 100644
+index c0bbb1d43..55c1692ea 100644
 --- a/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"05bd3d9bda601c0b","at":"+1,66 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
-+{"key":"65f005157c9b49de","at":"+1,97 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
++{"key":"21bf46bb06e8ec7b","at":"+1,115 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json b/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
-index 5bc18829a..5ddfdf960 100644
+index 5bc18829a..f7f0c7e8d 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"3b3ccb1816f9d5af","at":"+1,264 (added)","box":"b","what":"The teacher's watched re-check button and dialog. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
-+{"key":"0161e348e972a425","at":"+1,269 (added)","box":"b","what":"The teacher's watched re-check button and dialog. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
++{"key":"1599cba958e474ee","at":"+1,269 (added)","box":"b","what":"The teacher's watched re-check button and dialog. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json b/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json
 index a7713fc35..26d1423db 100644
@@ -129,7 +129,7 @@ index 9b6e6c0f6..12d6315ad 100644
          response: JSON.stringify(response),
          at: new Date(nowMs).toISOString(),
 diff --git a/src/components/student/WatchedRecheckPrompt.jsx b/src/components/student/WatchedRecheckPrompt.jsx
-index ac64ad944..921b69479 100644
+index ac64ad944..cdcd5f54b 100644
 --- a/src/components/student/WatchedRecheckPrompt.jsx
 +++ b/src/components/student/WatchedRecheckPrompt.jsx
 @@ -20,7 +20,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
@@ -150,8 +150,17 @@ index ac64ad944..921b69479 100644
    const answered = dealt.answered === true;
    return (
      <div role="presentation" style={overlayStyle} data-watched-recheck-prompt>
+@@ -67,7 +69,7 @@ export default function WatchedRecheckPrompt({ studentId, studentProfile = null
+           </div>
+         ) : (
+           <Suspense fallback={<div role="status">Loading your question…</div>}>
+-            <WatchedRecheckQuestion key={dealt.recheckId} studentId={studentId} dealt={dealt} studentProfile={studentProfile} />
++            <WatchedRecheckQuestion key={dealt.recheckId} studentId={studentId} dealt={dealt} studentProfile={studentProfile} onClose={() => setDoneId(dealt.recheckId)} />
+           </Suspense>
+         )}
+       </Dialog>
 diff --git a/src/components/student/WatchedRecheckQuestion.jsx b/src/components/student/WatchedRecheckQuestion.jsx
-index 719b90fd8..c31be4429 100644
+index 719b90fd8..1ac02280a 100644
 --- a/src/components/student/WatchedRecheckQuestion.jsx
 +++ b/src/components/student/WatchedRecheckQuestion.jsx
 @@ -12,9 +12,11 @@ import QuestionEngine from '../../QuestionEngine.jsx';
@@ -167,7 +176,14 @@ index 719b90fd8..c31be4429 100644
  const NOT_SAVED = 'Your answer was not saved. Check the connection and press Submit again.';
  
  /** The typed answer as a line a teacher can read beside the paper. */
-@@ -31,6 +33,32 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+@@ -25,12 +27,38 @@ const answerLine = (parts, responseKey) => {
+   return (typed.length ? typed.join('; ') : String(responseKey ?? '').trim()).slice(0, 300);
+ };
+ 
+-export default function WatchedRecheckQuestion({ studentId, dealt, studentProfile = null }) {
++export default function WatchedRecheckQuestion({ studentId, dealt, studentProfile = null, onClose = null }) {
+   const pin = useMemo(() => normalizeDeliveryPin(dealt.pin), [dealt.pin]);
+   const assignmentId = `watched-recheck-${dealt.recheckId}`;
    const familyContext = useMemo(() => ({ assignmentId, storageIndex: 0, variant: pin?.variant ?? 0, pin, requirePin: true }), [assignmentId, pin]);
    const rendered = useRef(null);
    const [unavailable, setUnavailable] = useState(!pin);
@@ -200,18 +216,36 @@ index 719b90fd8..c31be4429 100644
  
    const handleGrade = useCallback(async (unusedVerdict, unusedDetails, parts, unusedSupport, responseKey, attemptMetadata = {}) => {
      if (!rendered.current) return { blocked: true, message: 'This question is still loading. Try Submit again in a moment.' };
-@@ -43,8 +71,9 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+@@ -43,8 +71,27 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
      }
    }, [dealt.recheckId]);
  
 -  if (unavailable) return <p role="alert" data-watched-recheck-unavailable>{UNAVAILABLE}</p>;
-+  if (unavailable) return <><p role="alert" data-watched-recheck-unavailable>{UNAVAILABLE}</p>{wayOutButton}</>;
++  // A question that could not be shown was never seen: there is nothing to say "I don't know" about.
++  // The way out here records nothing; the student goes back to their work and tells the teacher.
++  if (unavailable) {
++    return (
++      <>
++        <p role="alert" data-watched-recheck-unavailable>{UNAVAILABLE}</p>
++        {onClose && (
++          <button
++            type="button"
++            data-watched-recheck-unavailable-close
++            onClick={onClose}
++            style={{ padding: '10px 16px', borderRadius: 9, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' }}
++          >
++            Back to my work
++          </button>
++        )}
++      </>
++    );
++  }
    return (
 +    <>
      <QuestionEngine
        key={pin.fingerprint}
        question={dealt.question}
-@@ -62,5 +91,7 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+@@ -62,5 +109,7 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
        assignmentId={assignmentId}
        showStandardBadge={false}
      />
@@ -220,7 +254,7 @@ index 719b90fd8..c31be4429 100644
    );
  }
 diff --git a/src/components/teacher/watchedRecheck/WatchedRecheck.jsx b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
-index f2a8dd338..1d1874d55 100644
+index f2a8dd338..26ac0c66c 100644
 --- a/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
 +++ b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
 @@ -22,7 +22,7 @@ import Dialog from '../../../ui/Dialog.jsx';
@@ -232,11 +266,13 @@ index f2a8dd338..1d1874d55 100644
  } from '../../../../functions/shared/watchedRecheck.mjs';
  import {
    askWatchedRecheck, openWatchedRecheck, recordWatchedRecheckResult, saveWatchedRecheckSetting, startWatchedRecheck,
-@@ -110,7 +110,12 @@ function Recheck({ entry, studentName, busy, onStart, onRecord }) {
+@@ -109,8 +109,13 @@ function Recheck({ entry, studentName, busy, onStart, onRecord }) {
+           <button type="button" className="tw-btn" disabled={busy} onClick={() => onRecord(entry.recheckId, WATCHED_RECHECK_RESULT.DID_NOT_WATCH, '')}>Not today</button>
          </div>
        )}
-       {started && <div className="tw-small" role="status">The question is on the student's screen now. There is no timer.</div>}
+-      {started && <div className="tw-small" role="status">The question is on the student's screen now. There is no timer.</div>}
 -      {started && entry.answer && (
++      {started && entry.answer?.dontKnow !== true && <div className="tw-small" role="status">The question is on the student's screen now. There is no timer.</div>}
 +      {started && entry.answer?.dontKnow === true && (
 +        <div className="tw-small" data-watched-recheck-answer="dontKnow">
 +          <strong>{WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER}</strong> It is not counted as a match or a mismatch. What you saw on the paper is the result.
@@ -302,7 +338,7 @@ index 346342d57..775d4781c 100644
      return { recheckId, saved: true };
    },
 diff --git a/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
-index 92b014429..73232d9a1 100644
+index 92b014429..f0d93ecc9 100644
 --- a/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
 @@ -25,6 +25,8 @@
@@ -323,7 +359,7 @@ index 92b014429..73232d9a1 100644
  } from '../../../functions/shared/watchedRecheck.mjs';
  
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -249,6 +251,51 @@ for (const viewport of VIEWPORTS) {
+@@ -249,6 +251,94 @@ for (const viewport of VIEWPORTS) {
    check(everything === await page.evaluate(() => window.__mmHarnessStore.paths('').filter((at) => /^(integrity|familyMessages|parentContacts|gradeHolds)/.test(at)).length), `T5 ${tag} no hold, review or family record was made`);
    const unimplemented = await page.evaluate(() => (window.__mmHarness.unimplementedCalls || []).filter((name) => /watchedRecheck/i.test(name)));
    check(unimplemented.length === 0, `T5 ${tag} every re-check call was answered by the harness`, unimplemented.join(', '));
@@ -365,6 +401,7 @@ index 92b014429..73232d9a1 100644
 +  const toldWords = await told.innerText().catch(() => '');
 +  check((await told.count()) === 1 && toldWords.includes(WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER) && /not counted as a match or a mismatch/.test(toldWords), `T7 ${tag} the teacher's card says it plainly`, await dialog.innerText());
 +  check(!/\(matches the answer\)|\(does not match the answer\)|The student typed/.test(await card3.innerText()), `T7 ${tag} with no match and no mismatch beside it`, await card3.innerText());
++  check(!/on the student's screen now/.test(await card3.innerText()), `T7 ${tag} and the card no longer says the question is on the screen`, await card3.innerText());
 +  await shot(page, 't7-dont-know');
 +  await card3.getByRole('button', { name: 'Could not show it' }).click();
 +  await dialog.locator('[data-watched-recheck-card="recorded"]').first().waitFor({ timeout: 10000 }).catch(() => {});
@@ -372,6 +409,48 @@ index 92b014429..73232d9a1 100644
 +  const third3 = events.filter((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT).find((event) => event.evidence?.answer?.dontKnow === true);
 +  check(events.length === 6 && third3?.evidence?.result === 'couldNotShow' && third3.evidence.answer.matches === null && third3.evidence.answer.text === null, `T7 ${tag} the result record holds it, neither match nor mismatch`, JSON.stringify(third3?.evidence));
 +  check((await stored(page, 'grade', STUDENT)) === gradeBefore, `T7 ${tag} the grade record is still what it was`);
++
++  /* ---- T8 / S4: a question that cannot be shown: a way out that records nothing */
++  const askFourth = dialog.locator('[data-watched-recheck-ask]');
++  await askFourth.waitFor({ timeout: 10000 }).catch(() => {});
++  await askFourth.locator('select').first().selectOption({ label: LESSON });
++  await askFourth.locator('select').nth(1).selectOption('A.3A');
++  await askFourth.getByRole('button', { name: 'Ask a watched re-check' }).click();
++  const fourth = dialog.locator('[data-watched-recheck-card="ready"]');
++  await fourth.waitFor({ timeout: 10000 }).catch(() => {});
++  await fourth.getByRole('button', { name: 'Start — I am watching' }).click();
++  await dialog.locator('[data-watched-recheck-card="started"]').waitFor({ timeout: 10000 }).catch(() => {});
++  // The question's pin is damaged, so the student's screen cannot draw it.
++  await page.evaluate((studentId) => {
++    const at = `studentPathInterventions/${studentId}`;
++    const held = window.__mmHarnessStore.get(at);
++    window.__mmHarnessStore.set(at, { ...held, watchedRecheck: { ...held.watchedRecheck, pin: { damaged: true } } });
++  }, STUDENT);
++  await page.close();
++
++  page = await open(`as=student&studentId=${STUDENT}&questions=family`);
++  const prompt4 = page.locator('[data-watched-recheck-prompt]');
++  await prompt4.waitFor({ timeout: 120000 }).catch(() => {});
++  const notShown = prompt4.locator('[data-watched-recheck-unavailable]');
++  await notShown.waitFor({ timeout: 60000 }).catch(() => {});
++  check((await notShown.count()) === 1 && /could not be shown\. Tell your teacher\./.test(await notShown.innerText().catch(() => '')), `S4 ${tag} a question that notShown be drawn says so`, await prompt4.innerText().catch(() => 'no prompt'));
++  check((await prompt4.locator('[data-watched-recheck-dont-know]').count()) === 0, `S4 ${tag} "I don't know how to do this" is not offered for a question the student never saw`, await prompt4.innerText().catch(() => ''));
++  await shot(page, 's4-unavailable');
++  await prompt4.locator('[data-watched-recheck-unavailable-close]').click();
++  await page.waitForFunction(() => !document.querySelector('[data-watched-recheck-prompt]'), null, { timeout: 5000 }).catch(() => {});
++  const untouched = (await stored(page, 'screen', STUDENT))?.watchedRecheck;
++  check((await prompt4.count()) === 0 && untouched?.answered === false && !untouched.answer, `S4 ${tag} "Back to my work" closes it and records nothing`, JSON.stringify(untouched));
++  await page.close();
++
++  page = await teacherPage();
++  dialog = await openDialog(page);
++  const card4 = dialog.locator('[data-watched-recheck-card="started"]');
++  await card4.waitFor({ timeout: 10000 }).catch(() => {});
++  check((await card4.locator('[data-watched-recheck-answer]').count()) === 0, `T8 ${tag} the teacher's card shows no answer for it`, await card4.innerText().catch(() => ''));
++  await card4.getByRole('button', { name: 'I did not watch' }).click();
++  await page.waitForFunction(() => !document.querySelector('[data-watched-recheck-card="started"]'), null, { timeout: 10000 }).catch(() => {});
++  events = await recheckEvents(page);
++  check(events.length === 8 && !(await stored(page, 'screen', STUDENT))?.watchedRecheck, `T8 ${tag} recorded as not watched, and off the student's screen`, String(events.length));
    await page.close();
  
    /* --------------------------------------------- S2: nothing more to see */
@@ -421,7 +500,7 @@ index 8d8cf8719..086cf7a94 100644
 +  assert.equal((await eventsOf(other)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT).evidence.answer, null);
 +});
 diff --git a/tests/platform/watchedRecheck.test.mjs b/tests/platform/watchedRecheck.test.mjs
-index 0e66e88d6..5c52fe3a7 100644
+index 0e66e88d6..60240b856 100644
 --- a/tests/platform/watchedRecheck.test.mjs
 +++ b/tests/platform/watchedRecheck.test.mjs
 @@ -16,6 +16,7 @@ import {
@@ -441,7 +520,7 @@ index 0e66e88d6..5c52fe3a7 100644
  });
  
  test('"I did not watch" keeps nothing about the student, and a result is recorded once', () => {
-@@ -385,3 +386,34 @@ test('what an audit found: the student is never told whether it matched, a Test
+@@ -385,3 +386,46 @@ test('what an audit found: the student is never told whether it matched, a Test
      assert.match(executableSource(read('src/platform/teacher/watchedRecheck/watchedRecheckClient.js')), /\.filter\(\(assignment\) => !watchedRecheckWorkIsTest\(assignment\)\)/);
    }
  });
@@ -475,4 +554,16 @@ index 0e66e88d6..5c52fe3a7 100644
 +  const card = executableSource(read('src/components/teacher/watchedRecheck/WatchedRecheck.jsx'));
 +  assert.match(card, /entry\.answer\?\.dontKnow === true && \(\s*<div className="tw-small" data-watched-recheck-answer="dontKnow">\s*<strong>\{WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER\}<\/strong> It is not counted as a match or a mismatch\./);
 +  assert.match(card, /\{started && entry\.answer && entry\.answer\.dontKnow !== true && \(/);
++});
++
++test('audit ten on patch 5: a question that could not be shown has a way out that records nothing, and the card stops saying it is on the screen', () => {
++  const question = executableSource(read('src/components/student/WatchedRecheckQuestion.jsx'));
++  const unavailable = region(question, 'if (unavailable) {', '\n  }\n');
++  // The student never saw a question, so "I don't know how to do this" is not offered and nothing is sent.
++  assert.doesNotMatch(unavailable, /wayOutButton|answerWatchedRecheck|dontKnow/);
++  assert.match(unavailable, /data-watched-recheck-unavailable-close\s*onClick=\{onClose\}/);
++  assert.equal(question.match(/\{wayOutButton\}/g).length, 1, 'the button is drawn once, under a question that is shown');
++  assert.match(executableSource(read('src/components/student/WatchedRecheckPrompt.jsx')), /onClose=\{\(\) => setDoneId\(dealt\.recheckId\)\}/);
++  const card = executableSource(read('src/components/teacher/watchedRecheck/WatchedRecheck.jsx'));
++  assert.match(card, /\{started && entry\.answer\?\.dontKnow !== true && <div className="tw-small" role="status">The question is on the student's screen now\. There is no timer\.<\/div>\}/);
 +});
