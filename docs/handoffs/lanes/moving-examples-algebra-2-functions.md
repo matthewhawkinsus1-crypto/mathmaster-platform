@@ -17,10 +17,10 @@
 
 | | sha256 | Tree after | Examples | Questions | Auditor |
 | --- | --- | --- | --- | --- | --- |
-| 01 | `a2110591cc16` | `c78d6cf3c082` | 34 | 41 | Right in its last cut; one example changed since. **To be seen again.** |
-| 02 | `839554c7120c` | `7a959d576915` | 35 | 42 | Right in its last cut; one example changed since. **To be seen again.** |
-| 03 | `03a80a2246e0` | `e7025b5cb008` | 59 | 49 | TAKE WITH CHANGES; the changes are made. **To be seen again.** |
-| 04 | `9461bc9c4c7a` | `cad4d9b85174` | 71 | 68 | TAKE WITH CHANGES; the change is made. **To be seen again.** |
+| 01 | `86abeb32e726` | `3f35a2030bf2` | 34 | 41 | Right in the cut it saw; examples changed since. **To be seen again.** |
+| 02 | `59eae53c76a3` | `6597e21ae569` | 35 | 42 | Right in the cut it saw; examples changed since. **To be seen again.** |
+| 03 | `904c4d15d0d3` | `621b97292c6b` | 59 | 49 | TAKE WITH CHANGES; the changes are made. **To be seen again.** |
+| 04 | `9461bc9c4c7a` | `b4795df276dd` | 71 | 68 | TAKE WITH CHANGES; the change is made. **To be seen again.** |
 
 199 examples, 200 questions. The start is the tree `6dfb800e415c`. Every cut before these is withdrawn.
 

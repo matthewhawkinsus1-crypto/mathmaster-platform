@@ -18,21 +18,21 @@ index 000000000..240158efa
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 new file mode 100644
-index 000000000..fb06a1842
+index 000000000..57f3eee28
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"be8767141e514c24","at":"+1,233 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"13577bac17165fac","at":"+1,233 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
 new file mode 100644
-index 000000000..9506ef460
+index 000000000..4e1b079a8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0e679472033317f2","at":"+1,163 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"f2a4bdeddfd524bf","at":"+1,163 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
 new file mode 100644
@@ -235,7 +235,7 @@ index 000000000..692f6a275
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
 new file mode 100644
-index 000000000..ecf3225e7
+index 000000000..aefd30c84
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
 @@ -0,0 +1,233 @@
@@ -250,18 +250,18 @@ index 000000000..ecf3225e7
 +    {
 +      id: 'swap-a-pair-and-evaluate',
 +      covers: ['h:q_warmup-1_1_1'],
-+      problem: 'A relation has the pair $(8, -5)$. Swap it. Then find $g(6)$ for $g(x) = 4x - 9$.',
-+      es: { problem: 'Una relación tiene el par $(8, -5)$. Intercámbialo. Luego halla $g(6)$ para $g(x) = 4x - 9$.', answer: 'El par intercambiado es $(-5, 8)$, y $g(6) = 15$.' },
-+      start: '4x - 9',
++      problem: 'A relation has the pair $(8, -5)$. Swap it. Then find $g(4)$ for $g(x) = 6x - 11$.',
++      es: { problem: 'Una relación tiene el par $(8, -5)$. Intercámbialo. Luego halla $g(4)$ para $g(x) = 6x - 11$.', answer: 'El par intercambiado es $(-5, 8)$, y $g(4) = 13$.' },
++      start: '6x - 11',
 +      steps: [
 +        { line: { from: '(8, -5)', doing: '8 \\leftrightarrow -5', gives: '(-5, 8)' }, keeps: 'words', because: 'the two numbers of the pair trade places and keep their signs', ...w('Trade the places of the two numbers.', 'Each number moves with its own sign. No sign changes.', 'Cambia de lugar los dos números.', 'Cada número se mueve con su propio signo. Ningún signo cambia.') },
-+        { line: { from: '4x - 9', doing: '4(6) - 9', gives: '24 - 9' }, keeps: 'value', with: { x: 6 }, ...w('Put 6 in for x in the rule.', 'The number inside the parentheses is the input.', 'Pon 6 en lugar de x en la regla.', 'El número entre paréntesis es la entrada.') },
-+        { line: { from: '24 - 9', doing: '24 - 9 = 15', gives: 'g(6) = 15' }, keeps: 'words', because: '4 times 6 is 24, and 24 - 9 is 15', ...w('Subtract last.', 'Multiply first, then subtract.', 'Resta al final.', 'Primero se multiplica y luego se resta.') },
++        { line: { from: '6x - 11', doing: '6(4) - 11', gives: '24 - 11' }, keeps: 'value', with: { x: 4 }, ...w('Put 4 in for x in the rule.', 'The number inside the parentheses is the input.', 'Pon 4 en lugar de x en la regla.', 'El número entre paréntesis es la entrada.') },
++        { line: { from: '24 - 11', doing: '24 - 11 = 13', gives: 'g(4) = 13' }, keeps: 'words', because: '6 times 4 is 24, and 24 - 11 is 13', ...w('Subtract last.', 'Multiply first, then subtract.', 'Resta al final.', 'Primero se multiplica y luego se resta.') },
 +      ],
 +      proof: 'words',
-+      because: '(8, -5) turned around is (-5, 8), and 4(6) - 9 = 15',
-+      answer: '(-5, 8) and 15',
-+      answerSays: 'The swapped pair is $(-5, 8)$, and $g(6) = 15$.',
++      because: '(8, -5) turned around is (-5, 8), and 6(4) - 11 = 13',
++      answer: '(-5, 8) and 13',
++      answerSays: 'The swapped pair is $(-5, 8)$, and $g(4) = 13$.',
 +    },
 +    {
 +      id: 'a-line-with-two-ends',
@@ -474,7 +474,7 @@ index 000000000..ecf3225e7
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js
 new file mode 100644
-index 000000000..2171e551d
+index 000000000..b9040ffd8
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js
 @@ -0,0 +1,163 @@
@@ -578,34 +578,34 @@ index 000000000..2171e551d
 +    {
 +      id: 'two-machines-both-orders',
 +      covers: ['h:q_classwork-2_2_5', 'h:q_practice-3_3_4'],
-+      problem: 'Let $f(x) = 4x + 1$ and $g(x) = x + 11$. Send $-3$ through both machines, in each order.',
-+      es: { problem: 'Sean $f(x) = 4x + 1$ y $g(x) = x + 11$. Pasa $-3$ por las dos máquinas, en cada orden.', answer: '$f(g(-3)) = 33$ y $g(f(-3)) = 0$.' },
-+      start: '4x + 1',
++      problem: 'Let $f(x) = 4x + 2$ and $g(x) = x + 11$. Send $-3$ through both machines, in each order.',
++      es: { problem: 'Sean $f(x) = 4x + 2$ y $g(x) = x + 11$. Pasa $-3$ por las dos máquinas, en cada orden.', answer: '$f(g(-3)) = 34$ y $g(f(-3)) = 1$.' },
++      start: '4x + 2',
 +      steps: [
 +        { line: { from: 'x + 11', doing: '-3 + 11', gives: '8' }, keeps: 'value', with: { x: -3 }, ...w('First order, $f(g(-3))$: send $-3$ through g.', 'The machine written inside goes first.', 'Primer orden, $f(g(-3))$: pasa $-3$ por g.', 'La máquina escrita adentro va primero.') },
-+        { line: { from: '4x + 1', doing: '4(8) + 1', gives: '33' }, keeps: 'value', with: { x: 8 }, ...w('Send that 8 through f.', 'What comes out of g goes into f.', 'Pasa ese 8 por f.', 'Lo que sale de g entra en f.') },
-+        { line: { from: '4x + 1', doing: '4(-3) + 1', gives: '-11' }, keeps: 'value', with: { x: -3 }, ...w('Other order, $g(f(-3))$: send $-3$ through f.', 'Now f is inside.', 'El otro orden, $g(f(-3))$: pasa $-3$ por f.', 'Ahora f está adentro.') },
-+        { line: { from: 'x + 11', doing: '-11 + 11', gives: '0' }, keeps: 'value', with: { x: -11 }, ...w('Send that $-11$ through g.', 'Now compare the two last outputs.', 'Pasa ese $-11$ por g.', 'Ahora compara las dos últimas salidas.') },
++        { line: { from: '4x + 2', doing: '4(8) + 2', gives: '34' }, keeps: 'value', with: { x: 8 }, ...w('Send that 8 through f.', 'What comes out of g goes into f.', 'Pasa ese 8 por f.', 'Lo que sale de g entra en f.') },
++        { line: { from: '4x + 2', doing: '4(-3) + 2', gives: '-10' }, keeps: 'value', with: { x: -3 }, ...w('Other order, $g(f(-3))$: send $-3$ through f.', 'Now f is inside.', 'El otro orden, $g(f(-3))$: pasa $-3$ por f.', 'Ahora f está adentro.') },
++        { line: { from: 'x + 11', doing: '-10 + 11', gives: '1' }, keeps: 'value', with: { x: -10 }, ...w('Send that $-10$ through g.', 'Now compare the two last outputs.', 'Pasa ese $-10$ por g.', 'Ahora compara las dos últimas salidas.') },
 +      ],
 +      proof: 'words',
-+      because: 'g(-3) = 8 and f(8) = 33; f(-3) = -11 and g(-11) = 0',
-+      answer: '33 and 0',
-+      answerSays: '$f(g(-3)) = 33$ and $g(f(-3)) = 0$.',
++      because: 'g(-3) = 8 and f(8) = 34; f(-3) = -10 and g(-10) = 1',
++      answer: '34 and 1',
++      answerSays: '$f(g(-3)) = 34$ and $g(f(-3)) = 1$.',
 +    },
 +    {
 +      id: 'put-one-rule-into-the-other',
 +      covers: ['h:q_classwork-2_2_6', 'h:q_practice-3_3_5'],
-+      problem: 'Let $f(x) = x^{2} + 3x - 2$ and $g(x) = 4x + 1$. Find $f(g(x))$ and $g(f(x))$.',
-+      es: { problem: 'Sean $f(x) = x^{2} + 3x - 2$ y $g(x) = 4x + 1$. Halla $f(g(x))$ y $g(f(x))$.', answer: '$f(g(x)) = 16x^{2} + 20x + 2$ y $g(f(x)) = 4x^{2} + 12x - 7$.' },
-+      start: '(4x + 1)^{2} + 3(4x + 1) - 2',
++      problem: 'Let $f(x) = x^{2} + 3x - 2$ and $g(x) = 5x + 1$. Find $f(g(x))$ and $g(f(x))$.',
++      es: { problem: 'Sean $f(x) = x^{2} + 3x - 2$ y $g(x) = 5x + 1$. Halla $f(g(x))$ y $g(f(x))$.', answer: '$f(g(x)) = 25x^{2} + 25x + 2$ y $g(f(x)) = 5x^{2} + 15x - 9$.' },
++      start: '(5x + 1)^{2} + 3(5x + 1) - 2',
 +      steps: [
-+        { line: { from: 'f(g(x))', doing: 'f(4x + 1)', gives: '(4x + 1)^{2} + 3(4x + 1) - 2' }, keeps: 'words', because: 'every x in x^2 + 3x - 2 is replaced by 4x + 1', ...w('Put $4x + 1$ in for every x of f.', 'The squared x changes too.', 'Pon $4x + 1$ en lugar de cada x de f.', 'La x al cuadrado también cambia.') },
-+        { line: { doing: '16x^{2} + 8x + 1 + 12x + 3 - 2', gives: '16x^{2} + 20x + 2' }, keeps: 'value', ...w('Multiply out. Then join like terms.', '$(4x + 1)^{2}$ has a middle term, 8x.', 'Multiplica. Luego junta los términos semejantes.', '$(4x + 1)^{2}$ tiene un término del medio, 8x.') },
-+        { line: { from: 'g(f(x))', doing: 'g(x^{2} + 3x - 2)', gives: '4(x^{2} + 3x - 2) + 1' }, keeps: 'words', because: 'the x in 4x + 1 is replaced by x^2 + 3x - 2', ...w('Other order: put all of f in for the x of g.', 'g multiplies its whole input by 4.', 'El otro orden: pon toda f en lugar de la x de g.', 'g multiplica toda su entrada por 4.') },
-+        { line: { doing: '4x^{2} + 12x - 8 + 1', gives: '4x^{2} + 12x - 7' }, keeps: 'value', ...w('Multiply out. Then add 1.', 'The 4 reaches all three terms.', 'Multiplica. Luego suma 1.', 'El 4 llega a los tres términos.') },
++        { line: { from: 'f(g(x))', doing: 'f(5x + 1)', gives: '(5x + 1)^{2} + 3(5x + 1) - 2' }, keeps: 'words', because: 'every x in x^2 + 3x - 2 is replaced by 5x + 1', ...w('Put $5x + 1$ in for every x of f.', 'The squared x changes too.', 'Pon $5x + 1$ en lugar de cada x de f.', 'La x al cuadrado también cambia.') },
++        { line: { doing: '25x^{2} + 10x + 1 + 15x + 3 - 2', gives: '25x^{2} + 25x + 2' }, keeps: 'value', ...w('Multiply out. Then join like terms.', '$(5x + 1)^{2}$ has a middle term, 10x.', 'Multiplica. Luego junta los términos semejantes.', '$(5x + 1)^{2}$ tiene un término del medio, 10x.') },
++        { line: { from: 'g(f(x))', doing: 'g(x^{2} + 3x - 2)', gives: '5(x^{2} + 3x - 2) + 1' }, keeps: 'words', because: 'the x in 5x + 1 is replaced by x^2 + 3x - 2', ...w('Other order: put all of f in for the x of g.', 'g multiplies its whole input by 5.', 'El otro orden: pon toda f en lugar de la x de g.', 'g multiplica toda su entrada por 5.') },
++        { line: { doing: '5x^{2} + 15x - 10 + 1', gives: '5x^{2} + 15x - 9' }, keeps: 'value', ...w('Multiply out. Then add 1.', 'The 5 reaches all three terms.', 'Multiplica. Luego suma 1.', 'El 5 llega a los tres términos.') },
 +      ],
-+      answer: '16x^{2} + 20x + 2',
-+      answerSays: '$f(g(x)) = 16x^{2} + 20x + 2$ and $g(f(x)) = 4x^{2} + 12x - 7$.',
++      answer: '25x^{2} + 25x + 2',
++      answerSays: '$f(g(x)) = 25x^{2} + 25x + 2$ and $g(f(x)) = 5x^{2} + 15x - 9$.',
 +    },
 +    {
 +      id: 'coupon-and-tip-in-two-orders',

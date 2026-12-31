@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
 new file mode 100644
-index 000000000..efe59df4a
+index 000000000..c47fbd67c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f37b9872f65f544b","at":"+1,672 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"9292cdc17cde635c","at":"+1,672 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-bridge.js.json
 new file mode 100644
@@ -18,7 +18,7 @@ index 000000000..3e44a4a34
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js
 new file mode 100644
-index 000000000..c76348ee3
+index 000000000..b4987d103
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/dol2.js
 @@ -0,0 +1,672 @@
@@ -335,19 +335,19 @@ index 000000000..c76348ee3
 +    {
 +      id: 'farther-than-a-distance',
 +      covers: ['h:dol2r-cw-8', 'h:dol2r-pr-10'],
-+      problem: 'Solve $|2x - 8| - 3 \\ge 11$. Write the answer in interval notation.',
-+      es: { problem: 'Resuelve $|2x - 8| - 3 \\ge 11$. Escribe la respuesta en notación de intervalo.', answer: '$x \\le -3$ o $x \\ge 11$, que es $\\left(-\\infty, -3\\right] \\cup \\left[11, \\infty\\right)$' },
-+      start: `${abs('2x - 8')} - 3 \\ge 11`,
++      problem: 'Solve $|2x + 9| - 2 \\ge 21$. Write the answer in interval notation.',
++      es: { problem: 'Resuelve $|2x + 9| - 2 \\ge 21$. Escribe la respuesta en notación de intervalo.', answer: '$x \\le -16$ o $x \\ge 7$, que es $\\left(-\\infty, -16\\right] \\cup \\left[7, \\infty\\right)$' },
++      start: `${abs('2x + 9')} - 2 \\ge 21`,
 +      steps: [
-+        { line: { doing: `${abs('2x - 8')} \\ge 11 + 3`, gives: `${abs('2x - 8')} \\ge 14` }, keeps: 'solutions', ...w('Add 3 to both sides.', 'Get the bars alone first.', 'Suma 3 a los dos lados.', 'Primero deja solas las barras.') },
-+        { line: { doing: '2x - 8 \\le -14 \\text{ or } 2x - 8 \\ge 14', gives: '2x - 8 \\le -14 \\text{ or } 2x - 8 \\ge 14' }, keeps: 'solutions', ...w('14 or more away from zero: far down or far up.', 'No number is in both parts, so join them with “or”.', 'A 14 o más del cero: muy abajo o muy arriba.', 'Ningún número está en las dos partes, así que únelas con “o”.') },
-+        { line: { doing: '2x \\le -6 \\text{ or } 2x \\ge 22', gives: 'x \\le -3 \\text{ or } x \\ge 11' }, keeps: 'solutions', ...w('Add 8 in each. Then divide by 2.', '2 is positive, so the signs stay as they are.', 'Suma 8 en cada una. Luego divide entre 2.', '2 es positivo, así que los signos se quedan igual.') },
-+        { line: { doing: '\\left(-\\infty, -3\\right], \\quad \\left[11, \\infty\\right)', gives: '\\left(-\\infty, -3\\right] \\cup \\left[11, \\infty\\right)' }, keeps: 'words', because: 'x at most -3 is one ray, x at least 11 is the other, and both ends are included', ...w('Write each part as an interval. Join them with $\\cup$.', '$\\ge$ keeps the end: closed circle, bracket. Shade outward.', 'Escribe cada parte como intervalo. Únelas con $\\cup$.', '$\\ge$ incluye el extremo: círculo cerrado, corchete. Sombrea hacia afuera.') },
++        { line: { doing: `${abs('2x + 9')} \\ge 21 + 2`, gives: `${abs('2x + 9')} \\ge 23` }, keeps: 'solutions', ...w('Add 2 to both sides.', 'Get the bars alone first.', 'Suma 2 a los dos lados.', 'Primero deja solas las barras.') },
++        { line: { doing: '2x + 9 \\le -23 \\text{ or } 2x + 9 \\ge 23', gives: '2x + 9 \\le -23 \\text{ or } 2x + 9 \\ge 23' }, keeps: 'solutions', ...w('23 or more away from zero: far down or far up.', 'No number is in both parts, so join them with “or”.', 'A 23 o más del cero: muy abajo o muy arriba.', 'Ningún número está en las dos partes, así que únelas con “o”.') },
++        { line: { doing: '2x \\le -32 \\text{ or } 2x \\ge 14', gives: 'x \\le -16 \\text{ or } x \\ge 7' }, keeps: 'solutions', ...w('Subtract 9 in each. Then divide by 2.', '2 is positive, so the signs stay as they are.', 'Resta 9 en cada una. Luego divide entre 2.', '2 es positivo, así que los signos se quedan igual.') },
++        { line: { doing: '\\left(-\\infty, -16\\right], \\quad \\left[7, \\infty\\right)', gives: '\\left(-\\infty, -16\\right] \\cup \\left[7, \\infty\\right)' }, keeps: 'words', because: 'x at most -16 is one ray, x at least 7 is the other, and both ends are included', ...w('Write each part as an interval. Join them with $\\cup$.', '$\\ge$ keeps the end: closed circle, bracket. Shade outward.', 'Escribe cada parte como intervalo. Únelas con $\\cup$.', '$\\ge$ incluye el extremo: círculo cerrado, corchete. Sombrea hacia afuera.') },
 +      ],
 +      proof: 'words',
-+      because: 'the lines before are checked by the program; the two rays are x at most -3 and x at least 11, ends included',
-+      answer: 'x <= -3 or x >= 11',
-+      answerSays: '$x \\le -3$ or $x \\ge 11$, which is $\\left(-\\infty, -3\\right] \\cup \\left[11, \\infty\\right)$',
++      because: 'the lines before are checked by the program; the two rays are x at most -16 and x at least 7, ends included',
++      answer: 'x <= -16 or x >= 7',
++      answerSays: '$x \\le -16$ or $x \\ge 7$, which is $\\left(-\\infty, -16\\right] \\cup \\left[7, \\infty\\right)$',
 +    },
 +    {
 +      id: 'seats-money-and-a-comparison',

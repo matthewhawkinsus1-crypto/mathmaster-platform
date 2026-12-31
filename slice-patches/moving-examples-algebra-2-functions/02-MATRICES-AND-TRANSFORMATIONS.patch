@@ -18,12 +18,12 @@ index 000000000..5fe79aeb0
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
 new file mode 100644
-index 000000000..9ca183d62
+index 000000000..11a908576
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3890a2bdb8684a92","at":"+1,308 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"caec5dda2925ba25","at":"+1,308 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day1.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day1.js
 new file mode 100644
@@ -342,7 +342,7 @@ index 000000000..94806a80f
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js
 new file mode 100644
-index 000000000..de954f059
+index 000000000..6d18faf8d
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js
 @@ -0,0 +1,308 @@
@@ -622,19 +622,19 @@ index 000000000..de954f059
 +    {
 +      id: 'write-a-third-equation',
 +      covers: ['h:l3m-pr-9'],
-+      problem: 'Two equations of a system are $2x + y - z = 3$ and $x - 4y + z = 5$. Write a third that leaves no solution, and one that leaves infinitely many.',
-+      es: { problem: 'Dos ecuaciones de un sistema son $2x + y - z = 3$ y $x - 4y + z = 5$. Escribe una tercera que no deje solución, y otra que deje infinitas.', answer: 'Por ejemplo, $6x + 3y - 3z = 10$ no deja ninguna, y $6x + 3y - 3z = 9$ deja infinitas.' },
-+      start: ['2x + y - z = 3', 'x - 4y + z = 5'],
++      problem: 'Two equations of a system are $2x + 5y - z = 3$ and $x - 4y + z = 5$. Write a third that leaves no solution, and one that leaves infinitely many.',
++      es: { problem: 'Dos ecuaciones de un sistema son $2x + 5y - z = 3$ y $x - 4y + z = 5$. Escribe una tercera que no deje solución, y otra que deje infinitas.', answer: 'Por ejemplo, $6x + 15y - 3z = 10$ no deja ninguna, y $6x + 15y - 3z = 9$ deja infinitas.' },
++      start: ['2x + 5y - z = 3', 'x - 4y + z = 5'],
 +      steps: [
-+        { line: { from: '2x + y - z = 3', doing: '3(2x + y - z) = 3 \\cdot 3', gives: '6x + 3y - 3z = 9' }, keeps: 'solutions', ...w('Multiply all of equation 1 by a number. Here it is 3.', 'A multiple of an equation says the same thing again.', 'Multiplica toda la ecuación 1 por un número. Aquí es 3.', 'Un múltiplo de una ecuación dice otra vez lo mismo.') },
-+        { line: { from: '6x + 3y - 3z = 9', doing: '2x + y - z = 3', gives: '6x + 3y - 3z = 9' }, keeps: 'solutions', ...w('Use it as the third equation. It adds nothing new.', 'Two different equations are left for three letters: infinitely many.', 'Úsala como tercera ecuación. No añade nada nuevo.', 'Quedan dos ecuaciones diferentes para tres letras: infinitas.') },
-+        { line: { from: '6x + 3y - 3z = 9', doing: '6x + 3y - 3z = 9 + 1', gives: '6x + 3y - 3z = 10' }, keeps: 'words', because: 'changing only the right side makes an equation that contradicts the multiple of equation 1', ...w('Now change only the right side.', 'The same left side cannot be 9 and 10 at once: no solution.', 'Ahora cambia solo el lado derecho.', 'El mismo lado izquierdo no puede ser 9 y 10 a la vez: ninguna solución.') },
-+        { line: { from: ['2x + y - z', '6x + 3y - 3z'], doing: `A \\colon \\; ${m([2, 1, -1], [1, -4, 1], [6, 3, -3])}`, gives: '\\text{no } A^{-1}' }, keeps: 'words', because: 'row 3 of A is 3 times row 1 in both systems', ...w('Test both on a calculator.', 'Both give an error, because row 3 is 3 times row 1. The right sides decide.', 'Prueba los dos en una calculadora.', 'Los dos dan error, porque la fila 3 es 3 veces la fila 1. Deciden los lados derechos.') },
++        { line: { from: '2x + 5y - z = 3', doing: '3(2x + 5y - z) = 3 \\cdot 3', gives: '6x + 15y - 3z = 9' }, keeps: 'solutions', ...w('Multiply all of equation 1 by a number. Here it is 3.', 'A multiple of an equation says the same thing again.', 'Multiplica toda la ecuación 1 por un número. Aquí es 3.', 'Un múltiplo de una ecuación dice otra vez lo mismo.') },
++        { line: { from: '6x + 15y - 3z = 9', doing: '2x + 5y - z = 3', gives: '6x + 15y - 3z = 9' }, keeps: 'solutions', ...w('Use it as the third equation. It adds nothing new.', 'Two different equations are left for three letters: infinitely many.', 'Úsala como tercera ecuación. No añade nada nuevo.', 'Quedan dos ecuaciones diferentes para tres letras: infinitas.') },
++        { line: { from: '6x + 15y - 3z = 9', doing: '6x + 15y - 3z = 9 + 1', gives: '6x + 15y - 3z = 10' }, keeps: 'words', because: 'changing only the right side makes an equation that contradicts the multiple of equation 1', ...w('Now change only the right side.', 'The same left side cannot be 9 and 10 at once: no solution.', 'Ahora cambia solo el lado derecho.', 'El mismo lado izquierdo no puede ser 9 y 10 a la vez: ninguna solución.') },
++        { line: { from: ['2x + 5y - z', '6x + 15y - 3z'], doing: `A \\colon \\; ${m([2, 5, -1], [1, -4, 1], [6, 15, -3])}`, gives: '\\text{no } A^{-1}' }, keeps: 'words', because: 'row 3 of A is 3 times row 1 in both systems', ...w('Test both on a calculator.', 'Both give an error, because row 3 is 3 times row 1. The right sides decide.', 'Prueba los dos en una calculadora.', 'Los dos dan error, porque la fila 3 es 3 veces la fila 1. Deciden los lados derechos.') },
 +      ],
 +      proof: 'words',
-+      because: '6x + 3y - 3z = 9 is 3 times equation 1; with 10 on the right it contradicts equation 1',
++      because: '6x + 15y - 3z = 9 is 3 times equation 1; with 10 on the right it contradicts equation 1',
 +      answer: '10 and 9',
-+      answerSays: 'For example, $6x + 3y - 3z = 10$ leaves none, and $6x + 3y - 3z = 9$ leaves infinitely many.',
++      answerSays: 'For example, $6x + 15y - 3z = 10$ leaves none, and $6x + 15y - 3z = 9$ leaves infinitely many.',
 +    },
 +    {
 +      id: 'three-facts-three-equations',
