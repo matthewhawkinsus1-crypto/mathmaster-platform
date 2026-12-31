@@ -295,6 +295,41 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Arctangent graphs, to draw and to read (new courses lane, 56 and 57, at `98829dcb08`): TAKE
+
+Patches 1 to 55 are the files I took before. Every tree matches, `f5e3f1bf37d6` at the end of the set and `cebe95e1c6de` at the end of the join.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**The new screens (56).** To draw, the student places the middle point and the point where what is inside is 1 or −1; the graph and its two level asymptotes are drawn. To read, they type domain, range, horizontal asymptotes and the rest. A square bracket at an asymptote is wrong, "none" is the right greatest and least value, and an asymptote on the x-axis is not taken for a zero. The copy sent to the student says only that the graph is an arctangent, which its prompt says too; never the function.
+
+**The older screens are as they were.** I compared the whole page before and after, at 1366 and 390: 83 states of wave, arcsine and tangent questions and 60 of the piecewise reading screen, all the same, character for character.
+
+**Seen, not asked for:**
+
+- When only the zeros box cannot be read, the screen says "Use numbers such as 0, π, or none". An arctangent's zeros are x-values, and its x-axis has no π. Nothing is marked by it.
+- The print check takes about three and a half minutes a copy here, near 11 minutes for the three. Its job in the workflow has 20 minutes, with two more checks after it. It fits, with less room each time questions are added.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 56 on 55, the set to 57, the join's first patch, the whole join | 0, all four |
+| Lint, on 57 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 57 | 496 files, 5,672 tests: 5,670 pass, 2 fail |
+| The same on the join | 500 files, 5,717 tests: 5,715 pass, the same 2 fail |
+| `arctanGraph.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `tangentGraph`, `tangentReading`, `waveGraph`, `waveReading`, `inverseGraph`, `inverseReading`, `pieceReading`, `pieceGraph` | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 516 of 516 |
+| Printed worksheet, run by itself | 70 questions on 68, 67 and 67 pages, nothing cut off; I looked at the five new questions and their key |
+| Dark, 1366 and 390 wide | clear, nothing sideways; a dashed line on the x-axis shows as dashed |
+| Faults I planted | 16 of 17 red: 12 in the tests, 3 in `arctanGraph.mjs`, 1 in the print check |
+| The workflow | the same two jobs, one more step |
+
+The two red tests are red on the base too.
+
+**The fault nothing caught:** this screen's own hint about brackets, the same gap as on 54. The lane says its next patch holds both.
+
+**Not run:** the whole suite, the tool tests and `polish-screens`; the lane ran them on this join. The new words wait for the owner.
+
 ### Reading a tangent or cotangent graph (new courses lane, 54 and 55, at `9d57f0dbf6`): TAKE
 
 Patches 1 to 53 are the files I took before. Every tree matches, `ed074186afac` at the end of the set and `5ff63dfe7c95` at the end of the join.
