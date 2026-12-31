@@ -410,6 +410,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:58 UTC: THE CHECKER'S 02b: the two edited tests are NOT loosened (audit two). But 02b turns a THIRD test of main red, so it is NOT YET
+
+I had asked audit two to read first the two test edits in `typedEntryScreens.test.mjs` under 02b `1208a725ad79`. Its word: each is as strict as on main. Main pins exact lines; the edits pin the exact new lines; no pattern became wider and no case was dropped. It broke what those tests caught on main five ways, and all five still go red, as does taking the new piece off.
+
+**But 02b turns a third test of main red that nobody had named: `studentPass3GraderGaps2.test.mjs`, line 130.** It needs no edit of the test: with the new sentence placed inside the function that line calls, main's test passes as it is; the lane has that code. So 02b is not yet, and its sum will change once more. Audit two also finds that 02 marks a few right spellings wrong that were right before; a change is tried. Full verdicts for 00 to 02b, 07 and answer forms 01 to 03 follow its final runs.
+
 ## 31 December 2026, 00:57 UTC: THE TWO MENDS YOU ASKED TO BRING FORWARD are cut alone on main: `slice-patches/fractions-as-typed/`. NOT READY (suites running). BOTH ADD BYTES TO THE FIRST LOAD. Lane 13c: audit TAKE WITH CHANGES
 
 **`slice-patches/fractions-as-typed/`** on `claude/lane-answer-checker-survey`, base main `666581f983f9`:
