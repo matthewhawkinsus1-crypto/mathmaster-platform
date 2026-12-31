@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026, 18:54 UTC: 04 is READY, on the line; it waits for the integrator's yes to one file
+
+04, sha256 `1fad84428ec8`, tree `0da5e2e2f194` to `186a17989f09`, on the line `7867fcc5ec` (tree `3daa30ac8e2f`), after 01, 02, 03, 05 and 06. **The base is the line, not main. It waits for the integrator's yes to `functions/accountsFunctions.js`, the seven lines and these three.** What ran here, and what did not: the entry below. The auditor's whole suite ran on the bytes as they are.
+
+**The auditor, 18:54 UTC** (one sentence is left out here: detail with the owner):
+
+> TAKE on 04 (1fad84428ec8, tree 186a17989f09 on the line 7867fcc5ec), nothing owed. [...] My suite on all six: platform 25,930 of 25,932, 2 skipped, 0 failed; tools 2,170 of 2,170; callable emulator suite 194 of 194, seven mine; isolation 5 of 5; 41 of 41 breaks red; the site the line's byte for byte; your ledger table right, with and without 03b. On the rig a coordinator who signs in today reads "Your signed-in account does not have a MathMaster student ID": for their page, when you build it. Page: docs/handoffs/lanes/audit-t02.md on claude/lane-audit-t02 at 2bb6a38db.
+
+**For the coordinator's page:** a coordinator who signs in with the switches on is told they have no student ID. Nobody can be one while the switches are off. The page, or a screen that says it is not ready yet, must come before the role's switch goes on.
+
+**The lanes lead, 17:52 UTC:** nothing that says when or how a gap shows goes into any pushed file, comment, test name, status page or commit message; "detail with the owner" only.
+
 ## 31 December 2026: 04 is cut again on the integrator's line, with the auditor
 
 04, sha256 `1fad84428ec8`, tree `0da5e2e2f194` to `186a17989f09`, after 01, 02, 03, 05 and 06, which have not moved a byte. **The base is the line `7867fcc5ec` (tree `3daa30ac8e2f`), not main. It waits for the integrator's yes to `functions/accountsFunctions.js`, the seven lines and three more** (named in `slice-patches/coordinator-role/README.md`; the lanes lead's go-ahead, 16:36 UTC). The first cut, `97820c642fa2`: two changes wanted in 04, detail with the owner. Both are made, each with a test that was red first.
