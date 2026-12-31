@@ -10,17 +10,16 @@
 {"key":"4850e1e34a4cf919","at":"+396,2","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
 {"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
 {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+{"key":"55e6b7325e3ea923","at":"+1,2","box":"b","what":"Two imports on neighbouring lines. One: the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md. Two: what a class chose, behind CLASS_RULES, off; notes/class-rules.md"},
 {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 {"key":"714e3d84b0fa3f0c","at":"+298","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
 {"key":"980a040c5f195933","at":"+513,4","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
 {"key":"bb3d724506519b0c","at":"+28","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
 {"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-{"key":"c7b077ac4d0e91de","at":"+2","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
 {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 {"key":"d9159d5868e8c523","at":"+31,5","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
 {"key":"eac017abace2c8b3","at":"+548","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
 {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 {"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
-{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-{"key":"fe069801c0b3f98d","at":"+1","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
+{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
 ]
