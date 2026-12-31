@@ -2,7 +2,7 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: 01 and 02 are TAKE; 05 and 03 wait for a new cut (30 December 2026)
+## State: 01, 02 and 05 are TAKE; 03 is being finished (31 December 2026)
 
 The lane is on `claude/lane-coordinator-reports-design`.
 
@@ -10,8 +10,8 @@ The lane is on `claude/lane-coordinator-reports-design`.
 |---|---|---|
 | 01, the role as rules, `4f23ef395543` | `d2941fbe7e47` to `432fa0334435` | **TAKE**, nothing owed |
 | 02, a sign-in held to a short list, `44cd0db079d8` | to `65252f45a2c6` | **TAKE**, nothing owed |
-| 05, giving the role, `79bdcc80551d` | on the first base, `a1bb25f9e97b` to `92b355c33f7d` | **Changes wanted, detail with the owner.** Withdrawn by the lane; the next cut is awaited |
-| 03, the hook, `46f839286ec2` | on the first base, to `84d152cac5a9` | Read whole. **One change wanted:** its switch ledger is not 0 in one step from `9c9f13f819e7` (2 hunks with no box, 4 gone). Still waits for the integrator's word on `districtRequest.js` |
+| 05, giving the role, `9e83616fd1ff` (replaces `79bdcc80551d`, withdrawn) | on 02, `65252f45a2c6` to `1166082309ce` | **TAKE**, nothing owed. Every change this audit wanted is in |
+| 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | Read whole; the ledger is mended. Whole suite running. Still waits for the integrator's word on `districtRequest.js` |
 
 **Run by this audit on the first base (`ad2e1ba374aa`):**
 
@@ -28,7 +28,15 @@ The lane is on `claude/lane-coordinator-reports-design`.
 - Every one of the 294 deployed functions is defined as before. No product code loads either file.
 - `release:path:verify`, `validate:authoring-v5`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `audit:theme-colors` and `audit:answer-acceptance`: each exit 0.
 
-**Before the role's switch goes on (nothing owed by 01 or 02):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
+**Run on the new base, 01, 02 and 05:**
+
+- `tests/platform` 26,199 of 26,201, 2 skipped, 0 failed; `tests/tools` 2,175 of 2,175; the callable isolation suite 5 of 5; lint 0; ledger 0 in one step from `23f5bdcca`.
+- The built site is the base's byte for byte (746 files). First load change 0 / 0 / 0.
+- With 03 as well: the callable emulator suite 231 of 231, nine of them this audit's own, with real sign-ins; lint 0; ledger 0 in one step.
+- 05 broken by hand: 26 of 26 red.
+- 05 adds one server function, `setCoordinator`. With the switch off it refuses everyone, and no page calls it.
+
+**Before the role's switch goes on (nothing owed by 01, 02 or 05):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
 
 **Not run:** the rules suite, the other emulator suites, any browser job, the seed and release `--check` scripts of `full-platform-suite.yml`. No file under `src/` and no rule changes, so there is nothing a person would see to drive on the sealed rig.
 
