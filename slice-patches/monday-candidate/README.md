@@ -86,7 +86,7 @@ Apply each with `git apply -3 --index`, in this order. Apply `0012` only where t
 
 - First load against main, sign-in / student Home / teacher Home: **+340 / +1,840 / -27,753** bytes, compressed.
 - On `ff3247690ee7`: platform 25,217 passed, 2 skipped, 0 failed; tools 2,165 passed; database rules, lint and ledger clean.
-- Every platform, tool, rules, emulator and browser check that CI has: **running now.** The four browser jobs that were red on the first pass run first. The browser jobs run on `67103424fd19`, which has the cut of 0011b before the last; it differs in two browser checks only (`stepAlgebraReplayMoving.mjs`, `planeReplayMoving.mjs`), so `student-replays` runs again on the end tree. 
+- Browser jobs of CI: 33 finished so far, 28 green, among them all 24 for accessibility. Red: `step-algebra-operand` (the lost press, below), and one step in each of the four forced-colours jobs, `forcedColorsSelfTest.mjs`. That self-test fails in the same way on main on this machine, and the forced-colours walks themselves are green. The other jobs are running.
 
 ## What the first pass found
 
