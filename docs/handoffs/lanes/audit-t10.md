@@ -2,6 +2,16 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 03:01 UTC: track 8: the whole suites on lanes A, B and C together: green
+
+Tree `0d5011483c4a`, on `afc3f8d442e6`: lane A's 01 to 05; lane B's 06 to 12, 12b, 12c and 13; lane C's C1, C3 to C7 and C7B. Ledger 0. My own run, alone on the machine but for short unit tests at its start.
+
+- **`tests/platform/`: 25,718 tests, 25,716 pass, 0 fail, 2 skipped,** 16 parts, each exit 0. The two skipped need the Firestore emulator and skip on the base too.
+- **`tests/tools/`: 2,165 of 2,165,** with the guard against outside connections that CI loads.
+- `functions/` installed afresh for it; the tree clean at the end.
+
+**Not in it:** C8 and what goes with it (lane A runs that), lane B's 14, the workflow files, the clock cure. **Not run:** these suites on the line's tip, where the three lanes have not been joined by me; the emulator suites.
+
 ## 2026-12-31, 02:29 UTC: C7C `4b80bf07282d`: my TAKE is WITHDRAWN, by the lanes lead's ruling of 02:29 UTC
 
 It asks less in one place: a time or a count of minutes that is wrong on the phone alone is no longer seen. The owner's rule is that no check asks less, and I was wrong to call that acceptable; the line was mine. Lane C cuts it again with the laptop's and the phone's page on one fixed clock, so that the comparison stays exact. **WORKFLOW-07 waits for that new cut.** Asked of it: red at a forced change of minute without it, green with it, and a wrong time planted on the phone alone still red. Lane C's auditor gives the verdict; I read second.
