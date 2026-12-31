@@ -119,6 +119,10 @@ The trees between were not run whole.
 - **Read by lane C's auditor: TAKE** (`claude/lane-ll-audit-student-polish` at `39f492568b`), on a true join with lanes A and C and C8: 4 of 4, phone unit tests 12 of 12, 11 breaks 11 red.
 - **The lanes lead's ruling, 31 December, 02:17 UTC:** of two cuts of this cure this one lands, after 13, with the ten. Lane A's `3f27672cdb00` is withdrawn: three of the auditor's breaks slip past it. For some minutes before that this file was off the branch; it is the very same file.
 
+## The mathematics fonts (the integrator's note, 31 December, 04:55 UTC)
+
+`node_modules` was never a link where a browser was used: a fresh `npm ci`, and hard-link copies of it. "outside of Vite" counts 0 in every log kept, and 0 in a new run. All 20 font faces load from this server. The seven checks were run again that way, 251 parts, no finding, and **not one of them asked for a mathematics font: none of their screens draws mathematics.** So no width here was measured in a stand-in font, and **the review and the editor on a phone, with a lesson whose questions show mathematics, have not been measured at all.** To be seen before the switch is turned on.
+
 ## Owner questions
 
 **Answered: the owner's yes to PH3 and PH7 to PH12** (his Q855 to Q861), read in `docs/handoffs/priority-list.md` on `claude/district-platform-phase2` at `6f7699136`. In the integrator's words, "a yes to the direction, for a phone's width only; each piece still needs its audit's TAKE and its runs." It does not turn the switch on. PH1, whether the phone layout is for the new teacher view only, is still open and is lane A's. A change to what a teacher sees after this is asked again.
