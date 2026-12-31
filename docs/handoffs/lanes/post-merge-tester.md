@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 55: main `666581f98` (#1039: a grader gives up)
+
+Contains #1039: the shared algebra simplifier stops on an expression that never settles and refuses the move; the step board takes a refused move's placements back off. Previous round: `4c57c407a` (its CI has since passed).
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Fifteen ordinary expressions (expanding, fractions, powers, radicals, nested signs) all simplify with no refusal, each in under 0.1 s. Not seen: the refusal itself on screen. Main's CI on this commit is green.
+
 ## Round 54: main `4c57c407a` (#1038: CI set after R7)
 
 Contains #1038: tests only (the Work View matrix waits for the step; the real-rules journeys wait for the second save). No product file changed. Previous round: `23f5bdcca`.
