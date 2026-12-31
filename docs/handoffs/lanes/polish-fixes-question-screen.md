@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-## 31 December, 00:35 UTC: the keypad defect shown in a built site; the four-function calculator looked at; my own end's five jobs
+## 31 December, 00:14 UTC: the keypad defect shown in a built site; the four-function calculator looked at; my own end's five jobs
 
 - **Keypad:** `af28d6324600` to `9e91f66743f4` on `d2941fbe7e47`, now with a unit test. In a built site a 768 by 1024 tablet that is turned and turned back loses the keypad; a phone does not. `slice-patches/phone-keypad-mark/README.md`.
 - **Four-function calculator (0103 with 57z), on track 3's end, 1366 wide, at 768, 681, 633, 600 and 560:** every key whole, both student views, with the text at 125% too. Pictures looked at: both views at 768 and 560. The check had to be given another student: the one it signs in as has a scientific calculator as an accommodation, which wins over the question.
