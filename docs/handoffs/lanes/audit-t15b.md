@@ -316,6 +316,12 @@ All sums and trees are the same as the lane's. 199 examples for 200 questions of
 
 **Not run by me:** the whole suite, Safari and Firefox. No Spanish-speaking teacher has read the Spanish.
 
+### TAKE, each of the four (31 December 2026, 01:08 UTC)
+
+01 `86abeb32e726`, 02 `59eae53c76a3`, 03 `904c4d15d0d3`, 04 `9461bc9c4c7a`: **TAKE**, behind the switch, off. The lane's whole suite on `b4795df276dd`, by its own word: 26,153 tests, 26,151 passed, 0 failed, 2 skipped; `tests/tools` 2,174 of 2,174. The files on its branch are still the ones I read.
+
+**This is a word on the patches, not on showing them to students.** For that are still owed: the owner's own yes, a Spanish-speaking teacher's read, and Safari and Firefox. If track 13's 01 to 10 change again, these four are applied and played on the new end once more.
+
 ## Track 13's own Algebra I lesson, by value: NOTHING GIVEN AWAY (31 December 2026)
 
 Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my own rebuild: tree `24137b721f5d` after 05 and `bbfc6333b9b3` after 10, both as the lane says. 360 made-up students over 120 assignments, 23,760 looks on each tree.
