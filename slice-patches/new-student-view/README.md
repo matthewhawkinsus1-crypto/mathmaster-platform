@@ -1,5 +1,7 @@
 # The new student view, groups 5 to 9, for the launch line
 
+**For the release of Monday 4 January 2027, cut on main: [on-main/](on-main/README.md).**
+
 Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a39c`, 30 December 2026. The switch `NEW_STUDENT_VIEW` stays **off**: no school sees any of this. Plain `git apply --index`, in this order.
 
 | Order | Patch | What | sha256 | Tree after |

@@ -1,0 +1,383 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 0c823c3711550f5aecc3383aa769969fac469436..c113711cf04fea5bb39c60a2e7a28918898669bd 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -163,7 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | on (R4: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R3) | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is on as shipped (R4)", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+-| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | on | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | on | for every signed-in student, unless `?classic=1` was opened on the device (a setting on the device; `?studentView=new` gives the new view back), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
+diff --git a/docs/plans/switch-ledger/notes/new-student-view-for-everyone.md b/docs/plans/switch-ledger/notes/new-student-view-for-everyone.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ba5b2cfae8c2e5d2a087a0f4d7a06111da1190d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-student-view-for-everyone.md
+@@ -0,0 +1,12 @@
++# The new student view, for every student
++
++Box **a**: the owner's yes is Q926 (31 December 2026), for the release of Monday 4 January 2027, only if neither this lane nor the audit finds that it stops a student working, loses work or makes a grade wrong.
++
++With the switch on, a device had to be opened once with `?studentView=new`. With this, every student has the new view from the next time the page loads. `?classic=1` in the address gives a student today's view on that device, and it stays until `?studentView=new` is opened there. Before, "never asked" and "sent back" were the same; now both choices are written down on the device.
++
++- A crash in the new view's frame sends that student back to today's view on that device, as before. A file that did not download does not.
++- A device on which storage is blocked draws the new view.
++- A teacher's computer never downloads the new view early. A student's does from the second time.
++- A teacher's preview of a student is today's view, as before.
++
++Tests that hold the old default, and now the new one: `newStudentViewOptIn`, `newStudentViewGrades`, `studentFrameSlot`, `studentHomeOnDemand`, `studentNextScreens`, `studentNextTimeToHome`.
+diff --git a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+index 23daaa44e60ab7583e7b0795fa36649ec2908af6..80e6e5901b40c4c680c1422c40b9327e3ebaf58e 100644
+--- a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"05661239f56a14ee","at":"+16","box":"a","what":"The new student view is switched on. The owner's yes: Q925, for the release of Monday 4 January 2027."},
++{"key":"126bee68fa4af54c","at":"+11,2","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
+ {"key":"5f228d788c4b79ba","at":"+18","box":"a","what":"The new student view is switched on. The owner's yes: Q925, for the release of Monday 4 January 2027."},
+ {"key":"8670bb0c2ae1b3ab","at":"+4","box":"a","what":"The new student view is switched on. The owner's yes: Q925, for the release of Monday 4 January 2027."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+index 06471ca6c165e06d4fce39395b85b31ff456c446..8c5e901a2b0f217ec5b576d5bc62154c389dc7a4 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+@@ -1,3 +1,13 @@
+ [
+-{"key":"5b9c3a39e9943f61","at":"+109,11","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"0a35dfa94b9c2ba0","at":"+47","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"2502cf862a9851cc","at":"+107,15","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"30de1f5450769105","at":"+58","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"4f285a92bed268e4","at":"+2","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"561be7b0a0da943e","at":"+18,3","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"6009b976c37baaa8","at":"+23","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"6a4a41cb2009b9a9","at":"+49","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"7bedb4d2102efa30","at":"+16","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"80eb48b41ec54e71","at":"+53","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"83b9e1767bb11c0b","at":"+13,2","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."},
++{"key":"f5b87342b1c7bf7e","at":"+42","box":"a","what":"The new student view is where every student starts; ?classic=1 is the way back. The owner's yes: Q926, if no blocker is found."}
+ ]
+diff --git a/src/platform/student/newStudentViewSwitch.js b/src/platform/student/newStudentViewSwitch.js
+index d07c3b8982371fceaa11b2c13874f0a20e0463a6..91fe8aebdaa754967040294a20802d078c99d862 100644
+--- a/src/platform/student/newStudentViewSwitch.js
++++ b/src/platform/student/newStudentViewSwitch.js
+@@ -8,8 +8,8 @@
+  * new view existed. In node, where nothing defines it, it reads undefined:
+  * off as well.
+  *
+- * On, the new view still shows only on a device opted in
+- * (src/platform/student/nextView/studentViewPreference.js), and never in a
++ * On, every student has the new view, unless `?classic=1` was opened on the
++ * device (src/platform/student/nextView/studentViewPreference.js), and never in a
+  * teacher's preview. Turning it on in a release puts the new view's code in
+  * front of every student in every district, so it is the owner's decision:
+  * docs/plans/2026-12-19-student-view-build-design-check.md, section 2.
+diff --git a/src/platform/student/nextView/studentViewPreference.js b/src/platform/student/nextView/studentViewPreference.js
+index f573592619a42bc1e363a178039703d217dbb979..ec3e9f76ed0a372790f458367da3e502aa6c51f3 100644
+--- a/src/platform/student/nextView/studentViewPreference.js
++++ b/src/platform/student/nextView/studentViewPreference.js
+@@ -1,5 +1,5 @@
+ /*
+- * THIS DEVICE IS OPTED IN TO THE NEW STUDENT VIEW.
++ * EVERY STUDENT HAS THE NEW STUDENT VIEW, UNLESS IT WAS TURNED OFF ON THIS DEVICE.
+  *
+  * Read only while the build's switch is on (globalThis.__NEW_STUDENT_VIEW__,
+  * src/platform/student/newStudentViewSwitch.js): the student shell's one
+@@ -10,16 +10,17 @@
+  * It is the teacher view's pattern (teacherViewPreference.js): remembered per
+  * student on this device, in localStorage, because that needs no Firestore
+  * rule and no function. The key carries the student's id, so a second student
+- * on the same Chromebook starts on today's view. Blocked or full storage reads
+- * as "not opted in".
++ * on the same Chromebook is not taken back to today's view by the first one's
++ * choice. Blocked or full storage reads as "on", as for a new device.
+  *
+- * It is set by a person who has the link, not chosen by the student:
++ * It is changed by a person who has the link, not chosen by the student:
+  *
+- *   ?studentView=new   opts this device in, for the student who signs in;
+- *   ?classic=1         opts it out (and wins when both are there).
++ *   ?classic=1         gives this student today's view on this device (and
++ *                      wins when both are there);
++ *   ?studentView=new   gives the new view back.
+  *
+  * The link is read on the load it is opened on, by the first load's own code:
+- * a device that is not opted in never fetches the new view's later files, so
++ * a device on today's view never fetches the new view's later files, so
+  * the link cannot be read there. Once applied for a known student, the
+  * parameter is taken out of the address, so a reload reads the saved value.
+  */
+@@ -38,24 +39,23 @@ const defaultStorage = () => {
+   }
+ };
+ 
+-/** True only when this device was opted in for this student. */
++/** True unless this device was sent back to today's view for this student. */
+ export const readNewStudentView = (studentId, storage = defaultStorage()) => {
+   const key = newStudentViewStorageKey(studentId);
+   if (!key) return false;
+   try {
+-    return storage?.getItem(key) === 'on';
++    return storage?.getItem(key) !== 'off';
+   } catch {
+-    return false;
++    return true;
+   }
+ };
+ 
+-/** Opt in (on) or out. Out removes the key, so "never opted in" and "out" are the same. */
++/** The new view (on), or back to today's. Both are written: no key means a device that has not opened it yet. */
+ export const saveNewStudentView = (studentId, on, storage = defaultStorage()) => {
+   const key = newStudentViewStorageKey(studentId);
+   if (!key) return false;
+   try {
+-    if (on === true) storage?.setItem(key, 'on');
+-    else storage?.removeItem(key);
++    storage?.setItem(key, on === true ? 'on' : 'off');
+     return true;
+   } catch {
+     return false;
+@@ -104,15 +104,18 @@ export const startingNewStudentView = (studentId, { search = currentSearch(), st
+   if (asked && saveNewStudentView(studentId, asked === 'on', storage)) replace(withoutStudentViewLink(search));
+   if (asked === 'off') return false;
+   if (asked === 'on' && newStudentViewStorageKey(studentId)) return true;
+-  return readNewStudentView(studentId, storage);
++  const on = readNewStudentView(studentId, storage);
++  // Written the first time, so that this device asks for the files early from now on (studentViewMayOpen).
++  if (on) saveNewStudentView(studentId, true, storage);
++  return on;
+ };
+ 
+-/** Whether this device may be about to open the new view, before anyone's sign-in is read: the link asks, or a student here opted in. */
++/** Whether this device may be about to open the new view, before anyone's sign-in is read: the link asks, or a student here has had it. A teacher's own computer never asks. */
+ export const studentViewMayOpen = ({ search = currentSearch(), storage = defaultStorage() } = {}) => {
+   const asked = studentViewLinkRequest(search);
+   if (asked) return asked === 'on';
+   try {
+-    return Array.from({ length: storage?.length || 0 }, (_, index) => storage.key(index)).some((key) => key?.startsWith(NEW_STUDENT_VIEW_STORAGE_PREFIX));
++    return Array.from({ length: storage?.length || 0 }, (_, index) => storage.key(index)).some((key) => key?.startsWith(NEW_STUDENT_VIEW_STORAGE_PREFIX) && storage.getItem?.(key) !== 'off');
+   } catch {
+     return false;
+   }
+diff --git a/tests/platform/newStudentViewGrades.test.mjs b/tests/platform/newStudentViewGrades.test.mjs
+index 1d401de299c633cf01a85e5954e565af46396997..efb301ed79310c80b921e3c1610a94a3ad0ce3c4 100644
+--- a/tests/platform/newStudentViewGrades.test.mjs
++++ b/tests/platform/newStudentViewGrades.test.mjs
+@@ -345,6 +345,8 @@ test('one Grades is drawn: the new one where the frame is, today\'s on a page wi
+     assert.ok(one(container, 'data-grades-tab', 'all'), 'the new Grades');
+     assert.equal(todays, 0, 'a hidden copy of today\'s would ask for the TEAMS grades a second time');
+     delete document.documentElement.dataset.studentView;
++    const { studentViewOptedIn } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++    assert.equal(studentViewOptedIn('s1', { search: '?classic=1', storage: { setItem() {} }, replace() {} }), false, 'sent back to today\'s view');
+     await draw(screen('plain'));
+     await settle();
+     assert.equal(words(container), 'today');
+diff --git a/tests/platform/newStudentViewOptIn.test.mjs b/tests/platform/newStudentViewOptIn.test.mjs
+index 26b0f4e1b05715e53a5ca81833ee67ee136aaacf..941165f2c437e546ec45c686c6a0ebab723b4c41 100644
+--- a/tests/platform/newStudentViewOptIn.test.mjs
++++ b/tests/platform/newStudentViewOptIn.test.mjs
+@@ -37,30 +37,30 @@ let loads = 0;
+ /** A new page load: a fresh instance of the shell's helper, so nothing is decided yet. */
+ const freshPage = () => import(`../../src/app/student/next/studentFrameSlot.js?load=${loads += 1}`);
+ 
+-test('the key carries the student, so a second student on the same Chromebook starts on today\'s view', () => {
++test('the key carries the student, so a second student on the same Chromebook keeps their own choice', () => {
+   assert.equal(NEW_STUDENT_VIEW_STORAGE_PREFIX, 'mathmaster:newStudentView:');
+   assert.equal(newStudentViewStorageKey('910004'), 'mathmaster:newStudentView:910004');
+   assert.equal(newStudentViewStorageKey(''), null);
+   assert.equal(newStudentViewStorageKey(undefined), null);
+-  const storage = memoryStorage({ 'mathmaster:newStudentView:910004': 'on' });
+-  assert.equal(readNewStudentView('910004', storage), true);
+-  assert.equal(readNewStudentView('910005', storage), false, 'another student\'s opt-in is not this one\'s');
++  const storage = memoryStorage({ 'mathmaster:newStudentView:910004': 'off' });
++  assert.equal(readNewStudentView('910004', storage), false);
++  assert.equal(readNewStudentView('910005', storage), true, 'another student\'s choice is not this one\'s');
+ });
+ 
+-test('not opted in reads off: no key, another value, blocked storage, no student', () => {
+-  assert.equal(readNewStudentView('910004', memoryStorage()), false);
+-  assert.equal(readNewStudentView('910004', memoryStorage({ 'mathmaster:newStudentView:910004': 'true' })), false, 'only exactly "on"');
+-  assert.equal(readNewStudentView('910004', blockedStorage()), false);
+-  assert.equal(readNewStudentView('910004', null), false);
++test('only a saved "off" is today\'s view: no key, another value and blocked storage are the new one; no student is neither', () => {
++  assert.equal(readNewStudentView('910004', memoryStorage()), true);
++  assert.equal(readNewStudentView('910004', memoryStorage({ 'mathmaster:newStudentView:910004': 'true' })), true, 'only exactly "off"');
++  assert.equal(readNewStudentView('910004', blockedStorage()), true);
++  assert.equal(readNewStudentView('910004', null), true);
+   assert.equal(readNewStudentView(null, memoryStorage({ 'mathmaster:newStudentView:': 'on' })), false);
+ });
+ 
+-test('opting out removes the key, so "never opted in" and "out" are the same', () => {
++test('both choices are written, so "sent back to today\'s view" is not "never opened"', () => {
+   const storage = memoryStorage();
+   assert.equal(saveNewStudentView('910004', true, storage), true);
+   assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'on');
+   assert.equal(saveNewStudentView('910004', false, storage), true);
+-  assert.equal(storage.values.has('mathmaster:newStudentView:910004'), false);
++  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'off');
+   assert.equal(saveNewStudentView('910004', true, blockedStorage()), false, 'blocked storage loses the choice, and says so');
+ });
+ 
+@@ -80,6 +80,13 @@ test('the link: ?studentView=new opts in, ?classic=1 opts out and wins, anything
+   assert.equal(withoutStudentViewLink('?a=1'), '?a=1');
+ });
+ 
++test('with no link and nothing saved a student has the new view, and the device remembers it had it', () => {
++  const storage = memoryStorage();
++  assert.equal(startingNewStudentView('910004', { search: '', storage }), true);
++  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'on');
++  assert.equal(startingNewStudentView('', { search: '', storage }), false, 'no student, no view');
++});
++
+ test('the link is applied for a known student, saved, and taken out of the address', () => {
+   const storage = memoryStorage();
+   const replaced = [];
+@@ -89,7 +96,8 @@ test('the link is applied for a known student, saved, and taken out of the addre
+ 
+   replaced.length = 0;
+   assert.equal(startingNewStudentView('910004', { search: '?classic=1', storage, replace: (search) => replaced.push(search) }), false);
+-  assert.equal(storage.values.has('mathmaster:newStudentView:910004'), false);
++  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'off');
++  assert.equal(startingNewStudentView('910004', { search: '', storage }), false, 'and today\'s view stays until the other link is opened');
+   assert.deepEqual(replaced, ['']);
+ 
+   replaced.length = 0;
+@@ -103,19 +111,22 @@ test('the link is applied for a known student, saved, and taken out of the addre
+   assert.deepEqual(replaced, [], 'and stays in the address, since nothing was saved');
+ });
+ 
+-test('not opted in, opens the link, is opted in on the next load (and the reverse with ?classic=1)', async () => {
++test('the new view from the first load; ?classic=1 sends this student back on the next loads too, and the other link gives it again', async () => {
+   const storage = memoryStorage();
+   const keep = () => {};
+ 
+   const first = await freshPage();
+-  assert.equal(first.studentViewOptedIn('910004', { search: '', storage, replace: keep }), false, 'a device not opted in');
++  assert.equal(first.studentViewOptedIn('910004', { search: '', storage, replace: keep }), true, 'a device that never opened it');
++
++  const back = await freshPage();
++  assert.equal(back.studentViewOptedIn('910004', { search: '?classic=1', storage, replace: keep }), false);
+ 
+   const linkLoad = await freshPage();
+   assert.equal(linkLoad.studentViewOptedIn('910004', { search: '?studentView=new', storage, replace: keep }), true, 'the load the link is opened on');
+ 
+   const next = await freshPage();
+   assert.equal(next.studentViewOptedIn('910004', { search: '', storage, replace: keep }), true, 'the next load, with the link gone from the address');
+-  assert.equal(next.studentViewOptedIn('910005', { search: '', storage, replace: keep }), false, 'another student on the same device');
++  assert.equal(next.studentViewOptedIn('910005', { search: '', storage, replace: keep }), true, 'another student on the same device');
+ 
+   const classic = await freshPage();
+   assert.equal(classic.studentViewOptedIn('910004', { search: '?classic=1', storage, replace: keep }), false);
+diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
+index 30c61291f9de8c82c14847e17b188b4427424528..a868052d8e3e298ceaa84577243a56134ec65421 100644
+--- a/tests/platform/studentFrameSlot.test.mjs
++++ b/tests/platform/studentFrameSlot.test.mjs
+@@ -159,7 +159,7 @@ test('the chrome\'s file fails to load: today\'s screen is untouched and the dev
+   }
+ });
+ 
+-test('the chrome throws while drawing: today\'s screen is untouched and the device\'s opt-in is cleared', async () => {
++test('the chrome throws while drawing: today\'s screen is untouched and the device goes back to today\'s view', async () => {
+   const page = await openSlot();
+   try {
+     const broken = () => { throw new Error('the rail could not be drawn'); };
+@@ -171,7 +171,7 @@ test('the chrome throws while drawing: today\'s screen is untouched and the devi
+     assert.equal(after.focused, page.field);
+     assert.deepEqual(after.mounts, ['mount']);
+     assert.equal(after.screens, 1);
+-    assert.equal(page.localStorage.getItem(OPT_IN), null, 'a chrome that crashes would crash every reload: the next load is today\'s view');
++    assert.equal(page.localStorage.getItem(OPT_IN), 'off', 'a chrome that crashes would crash every reload: the next load is today\'s view');
+     assert.deepEqual(after.notes.map((note) => [note.kind, note.source]), [['render-error', 'student-frame']]);
+   } finally {
+     await page.close();
+diff --git a/tests/platform/studentHomeOnDemand.test.mjs b/tests/platform/studentHomeOnDemand.test.mjs
+index ff300eadbd980ab3c3ce4e262119e519cd95a640..e7274db3c946b4991cacbf079c7e671b1d9700d7 100644
+--- a/tests/platform/studentHomeOnDemand.test.mjs
++++ b/tests/platform/studentHomeOnDemand.test.mjs
+@@ -92,14 +92,14 @@ test.after(async () => { restoreDom?.(); await server?.close(); delete globalThi
+ const settle = () => React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)); });
+ 
+ for (const [what, optedIn, frame, expected] of [
+-  ['a device not opted in is given today\'s Home, and never fetches the new one', false, false, 'StudentDashboardView'],
+-  ['a device opted in is given the new Home, and never fetches today\'s', true, true, 'StudentNextHome'],
++  ['a device sent back to today\'s view is given today\'s Home, and never fetches the new one', false, false, 'StudentDashboardView'],
++  ['any other device is given the new Home, and never fetches today\'s', true, true, 'StudentNextHome'],
+ ]) {
+   test(`${what}; its code is asked for before Home is drawn`, async () => {
+     server.moduleGraph.invalidateAll();
+     asked.length = 0;
+     const studentId = `student-${optedIn}`;
+-    if (optedIn) saved.set(newStudentViewStorageKey(studentId), 'on');
++    if (!optedIn) saved.set(newStudentViewStorageKey(studentId), 'off');
+     if (frame) document.documentElement.dataset.studentView = 'new'; else delete document.documentElement.dataset.studentView;
+     const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
+     assert.deepEqual(asked, [], 'importing it loads neither');
+@@ -156,7 +156,7 @@ test('a Home that could not load does not offer the way to Home; another screen
+   ]) {
+     server.moduleGraph.invalidateAll();
+     missing.add(file);
+-    if (studentId === 'lost-new') { saved.set(newStudentViewStorageKey(studentId), 'on'); document.documentElement.dataset.studentView = 'new'; } else delete document.documentElement.dataset.studentView;
++    if (studentId === 'lost-new') { saved.set(newStudentViewStorageKey(studentId), 'on'); document.documentElement.dataset.studentView = 'new'; } else { saved.set(newStudentViewStorageKey(studentId), 'off'); delete document.documentElement.dataset.studentView; }
+     const { StudentAssignmentsCenter } = await server.ssrLoadModule('/src/app/lazyScreens.js');
+     const container = document.createElement('div');
+     document.body.appendChild(container);
+diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
+index 39995080fd21e606192d52d3500d3db2a4aa78a0..6b17f4edc766639d2e939f2ebbadf62538a993e2 100644
+--- a/tests/platform/studentNextScreens.test.mjs
++++ b/tests/platform/studentNextScreens.test.mjs
+@@ -364,6 +364,7 @@ test('the new screen is drawn only while the frame is on the page; without it th
+   const html = document.documentElement;
+   html.dataset ||= {};
+   delete html.dataset.studentView;
++  assert.equal(studentViewOptedIn('not-in', { search: '?classic=1', storage: { setItem() {} }, replace() {} }), false, 'sent back to today\'s view');
+   await mounted(async ({ container, draw }) => {
+     await draw(screen('not-in'));
+     assert.equal(container.textContent, 'today');
+diff --git a/tests/platform/studentNextTimeToHome.test.mjs b/tests/platform/studentNextTimeToHome.test.mjs
+index cbbd3860723dbc698d60941c03a8b80e413f853c..863215e8d66c3cc2e454f84b4ec1e8e38699f1e3 100644
+--- a/tests/platform/studentNextTimeToHome.test.mjs
++++ b/tests/platform/studentNextTimeToHome.test.mjs
+@@ -100,22 +100,23 @@ test('sign-in\'s wait covers the Home this student will have, and the frame only
+   let ready = false;
+   const waiting = pair.prefetchFor(ID).then(() => { ready = true; });
+   await new Promise((resolve) => { setTimeout(resolve, 20); });
+-  assert.deepEqual([asked, ready], [['new'], false], 'opted in: waits for the new Home');
++  assert.deepEqual([asked, ready], [['new'], false], 'waits for the new Home');
+   arrive();
+   await waiting;
+   assert.equal(ready, true);
+   values.set(`mathmaster:newStudentView:${ID}`, 'on');
+   pair.prefetchEarly();
+-  assert.deepEqual(asked, ['new', 'new'], 'this device has opted in: asked for before sign-in is read');
++  assert.deepEqual(asked, ['new', 'new'], 'this device has had it: asked for before sign-in is read');
+   asked.pop();
+   const held = [...values];
+   values.clear();
+   pair.prefetchEarly();
+-  assert.deepEqual(asked, ['new'], 'a device nobody opted in on fetches nothing early');
++  assert.deepEqual(asked, ['new'], 'a device no student has opened it on fetches nothing early');
+   held.forEach(([key, value]) => values.set(key, value));
+   assert.equal(pair.prefetchFor(ID), null, 'a second sign-in on the page has nothing to wait for');
++  values.set('mathmaster:newStudentView:910005', 'off');
+   await pair.prefetchFor('910005');
+-  assert.deepEqual(asked, ['new', 'today'], 'not opted in: today\'s, and only that');
++  assert.deepEqual(asked, ['new', 'today'], 'sent back to today\'s view: today\'s Home, and only that');
+ });
+ 
+ test('what only today\'s Home reads is worked out when it is drawn, and never for the new one', async () => {
+@@ -151,11 +152,12 @@ test('sign-in waits for the new view\'s code, and never longer than its limit',
+ 
+ test('a device asks for the new view\'s files early only when it may open it', () => {
+   const holding = (...keys) => ({ length: keys.length, key: (index) => keys[index] });
+-  assert.equal(studentViewMayOpen({ search: '', storage: holding('mathmaster:theme') }), false, 'every device today');
++  assert.equal(studentViewMayOpen({ search: '', storage: holding('mathmaster:theme') }), false, 'a device no student has opened it on, a teacher\'s own among them');
+   assert.equal(studentViewMayOpen({ search: '', storage: holding() }), false);
+   assert.equal(studentViewMayOpen({ search: '', storage: holding('mathmaster:theme', `mathmaster:newStudentView:${ID}`) }), true);
+   assert.equal(studentViewMayOpen({ search: '?studentView=new', storage: holding() }), true);
+   assert.equal(studentViewMayOpen({ search: '?classic=1', storage: holding(`mathmaster:newStudentView:${ID}`) }), false);
++  assert.equal(studentViewMayOpen({ search: '', storage: { ...holding(`mathmaster:newStudentView:${ID}`), getItem: () => 'off' } }), false, 'sent back to today\'s view');
+   assert.equal(studentViewMayOpen({ search: '', storage: null }), false);
+   assert.equal(studentViewMayOpen({ search: '', storage: { length: 1, key: () => { throw new Error('blocked'); } } }), false);
+ });

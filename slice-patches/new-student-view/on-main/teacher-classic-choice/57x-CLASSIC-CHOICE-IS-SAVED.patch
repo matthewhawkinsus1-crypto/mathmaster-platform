@@ -1,0 +1,105 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 3a14a81571b7feb4289c9c13c648377ce6d814a6..a929c292226491d1485d185cdc5bf84c84e4abe7 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -229,3 +229,13 @@ or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
+ Tools Lab and the path simulator. They now say the same with no name, in both
+ views, so no district check is needed. The walk of a district with every
+ feature off keeps no list of exceptions any more.
++
++## Before the switch: the classic view is saved as a choice
++
++Nothing visible changes. Choosing the classic view used to remove the saved
++choice, so a teacher who went back to it looked the same as one who never
++chose. It is now saved as 'off', which reads as the classic view as before.
++
++If the new view later becomes the standard, a teacher who chose the classic
++view AFTER this change keeps it. One who went back before it left no mark, on
++the device or on the server, and cannot be told apart from one who never chose.
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..63772b0c841e512b3344f1c7fd8b4748fcaacbc2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"44b554af9267e283","at":"+40,4","box":"c","what":"A comment"},
++{"key":"b312fde6df83aaee","at":"+71","box":"c","what":"A comment"},
++{"key":"d7178b233a71abae","at":"+48,8","box":"a","what":"The owner's yes: Q770 and Q927. Nothing a teacher sees: the classic view is saved as a choice ('off'), which reads as before"}
++]
+diff --git a/src/platform/teacher/nextView/teacherViewPreference.js b/src/platform/teacher/nextView/teacherViewPreference.js
+index e8e08b134449dd9fe2fa2bb3fd825cfeeb05ee8f..9c16d725375c70e0a5a437748a540adabe4467b8 100644
+--- a/src/platform/teacher/nextView/teacherViewPreference.js
++++ b/src/platform/teacher/nextView/teacherViewPreference.js
+@@ -37,13 +37,22 @@ export const readNewTeacherView = (teacherUid, storage = defaultStorage()) => {
+   }
+ };
+ 
+-/** Remember the choice. Off removes the key, so "never chosen" and "off" are the same. */
++/**
++ * Remember the choice, the classic view's too ('off'): it reads as before, and
++ * is told apart from "never chosen" if the new view becomes the standard.
++ */
+ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) => {
+   const key = newTeacherViewStorageKey(teacherUid);
+   if (!key) return false;
+   try {
+-    if (on === true) storage?.setItem(key, 'on');
+-    else storage?.removeItem(key);
++    storage?.setItem(key, on === true ? 'on' : 'off');
++    return true;
++  } catch {
++    if (on === true) return false;
++  }
++  // A full storage may refuse 'off' and still let the key go: the classic view either way.
++  try {
++    storage?.removeItem(key);
+     return true;
+   } catch {
+     return false;
+@@ -59,7 +68,7 @@ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) =
+  *   ?classic=1   in the address turns the new view off for this teacher on
+  *                this device, before anything of it is drawn;
+  *   the new view's error boundary (app/teacher/NewViewBoundary.js) offers
+- *                "Back to the classic view", which clears the saved choice.
++ *                "Back to the classic view", which saves that choice.
+  *
+  * The boundary is fetched with the new view's screens, so it reaches the
+  * workspace's switch through here: the switch says how to turn itself off
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index 8f917f600621f993c382f1e2dd9c73d5dd6925f1..e2aeadaa19f521e9f2cdc45c41d0fe1ad8f85361 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -56,7 +56,9 @@ test('the switch is off until this teacher turns it on, and is kept per teacher'
+   assert.equal(readNewTeacherView('teacher-b', storage), false, 'another teacher on the same device starts on the classic view');
+   assert.equal(newTeacherViewStorageKey('teacher-a'), `${NEW_TEACHER_VIEW_STORAGE_PREFIX}teacher-a`);
+   saveNewTeacherView('teacher-a', false, storage);
+-  assert.equal(storage.map.size, 0, 'off leaves nothing behind');
++  assert.equal(readNewTeacherView('teacher-a', storage), false, 'the classic view again');
++  assert.equal(storage.getItem(newTeacherViewStorageKey('teacher-a')), 'off', 'and it is known to be a choice');
++  assert.equal(storage.getItem(newTeacherViewStorageKey('teacher-b')), null, 'nothing is written for a teacher who never chose');
+   assert.equal(readNewTeacherView('', storage), false, 'no teacher, no new view');
+   assert.equal(saveNewTeacherView('', true, storage), false);
+ });
+@@ -66,6 +68,12 @@ test('a storage that throws only loses the remembered choice', () => {
+   assert.equal(readNewTeacherView('teacher-a', broken), false);
+   assert.equal(saveNewTeacherView('teacher-a', true, broken), false);
+   assert.equal(readNewTeacherView('teacher-a', null), false);
++  // Full: 'off' is refused, and the classic view still comes back after a reload.
++  const storage = memoryStorage();
++  saveNewTeacherView('teacher-a', true, storage);
++  const full = { ...storage, setItem: () => { throw new Error('full'); } };
++  assert.equal(saveNewTeacherView('teacher-a', false, full), true);
++  assert.equal(readNewTeacherView('teacher-a', full), false);
+ });
+ 
+ test('the new view reaches every screen the classic view has, each exactly once, in eight places', () => {
+@@ -329,7 +337,7 @@ test('finding E: ?classic=1 turns the new view off and clears the saved choice',
+   assert.equal(startingNewTeacherView('teacher-a', { search: '', storage }), true);
+   assert.equal(startingNewTeacherView('teacher-a', { search: '?tab=grades', storage }), true);
+   assert.equal(startingNewTeacherView('teacher-a', { search: '?classic=1', storage }), false);
+-  assert.equal(storage.map.size, 0, 'the saved choice is cleared, so the next plain reload is classic too');
++  assert.equal(startingNewTeacherView('teacher-a', { search: '', storage }), false, 'the next plain reload is classic too');
+   assert.deepEqual(['?classic', '?classic=1', 'classic=true&x=1', '?classic=0', '?classic=off', '?x=classic', ''].map(classicViewRequested), [true, true, true, false, false, false, false]);
+   const hook = executableSource(read('src/app/teacher/useNewTeacherView.js'));
+   assert.match(hook, /useState\(\(\) => startingNewTeacherView\(teacherUid\)\)/);

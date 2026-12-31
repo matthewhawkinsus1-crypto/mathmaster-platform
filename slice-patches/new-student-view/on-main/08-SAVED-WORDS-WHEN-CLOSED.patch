@@ -1,0 +1,66 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 75a0aa0776da6502a0d4dd2acf1c7e02c9c1dd74..f05622e410c56e72b1e0b07b2f1aad4a8a9abfcc 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -28,6 +28,7 @@
+ {"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+ {"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
++{"key":"e44134ae81641cd6","at":"+1469","box":"b","what":"05-K: in full screen, once a section has closed, the new view's strip leaves off \"You may keep working.\", as the line under the question does. Inside the frame's fold. tests/browser/newStudentViewQuestion.mjs, a section closed while a draft is being saved. NEW_STUDENT_VIEW is false: it is not in the build."},
+ {"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
+ {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"},
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 9101637bad8574386ef4f8d4072d13ff965955eb..dddd5cb4377b2b8216aad17b5d8f6a83f1acd4d4 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1457,7 +1457,7 @@ export function createAssignmentWorkspaceView(
+                 title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
+                 backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
+                 previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
+-                collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
++                collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: (currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine) || '', studentId: user?.id,
+                 // What only the lesson's header says, which this layout does not draw.
+                 statusOpen: assignmentStatusOpen, late: lifecycle.isLate, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
+                 classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 8a585b579f76b63fe52c476517bd6e64f4741aa9..f98ee24a1f40be9d92aa0ad8324200f746cada13 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -799,6 +799,36 @@ const frame = () => [
+       check(large.words && large.cut <= 1 && plain.cut <= 1, `frame: on ${name}, the strip's status is whole`, JSON.stringify([plain, large]));
+     }));
+   }],
++  ['frame: a section closed while a draft is being saved', async () => {
++    // The strip's save line, which only full screen shows, says what the line under the question says, and never "You
++    // may keep working." in a section that has closed (saveStatusModel.js, saveLineWhenClosed). The teacher closes
++    // Classwork at the moment the draft is on the device and on its way.
++    const { page, errors, close } = await openQuestion('classwork/1', { lesson: 'questions=real', prepare: (target) => target.addInitScript(() => {
++      window.__saveLines = [];
++      const words = (selector) => document.querySelector(selector)?.textContent.trim() || '';
++      new MutationObserver(() => {
++        const now = [words('[data-save-line]'), words('.sv-q-saved')];
++        if (window.__saveLines.at(-1)?.join() !== now.join()) window.__saveLines.push(now);
++        if (!window.__closeOnDraft || !/ You may keep working\.$/.test(now[1])) return;
++        const classId = window.__closeOnDraft; window.__closeOnDraft = null;
++        window.__mmHarnessStore.update('assignments/a-today', { sectionAccess: { classwork: { overridesByClassId: { [classId]: { state: 'closed', changedAt: new Date().toISOString() } } } } });
++      }).observe(document, { subtree: true, childList: true, characterData: true });
++    }) });
++    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
++    await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
++    // The save waits until the closed section has been drawn, however slow the machine.
++    await page.evaluate(() => { window.__closeOnDraft = window.__mmHarnessStore.get('grades/910004').classId; window.__mmHarnessStore.holdWrites(true); });
++    await typeIn(page, '.mathmaster-question-stage math-field', '8');
++    const DRAFT = 'Draft saved on this device.';
++    await page.waitForFunction((line) => window.__saveLines.some(([, strip]) => strip === line), DRAFT, { timeout: 15_000 }).catch(() => {});
++    const lines = await page.evaluate(() => window.__saveLines);
++    await page.evaluate(() => { window.__mmHarnessStore.holdWrites(false); });
++    const strip = lines.map(([, words]) => words);
++    const open = strip.indexOf(`${DRAFT} You may keep working.`);
++    check(open >= 0 && strip.indexOf(DRAFT) > open, 'frame: in full screen, a section that closes no longer says to keep working', JSON.stringify(lines));
++    check(lines.every(([under, above]) => under === above) && errors.length === 0, 'frame: in full screen, the strip and the line under the question say the same', JSON.stringify([lines, errors]));
++    await close();
++  }],
+   ['frame: a long status in full screen', async () => {
+     // The longest real one, a reopened lesson's (myTeamsGrades.js, describeReopenedWork), written into the chip.
+     await Promise.all([[1366, '910005'], [1200, '910005'], [1200, '910004']].map(async ([width, student]) => {

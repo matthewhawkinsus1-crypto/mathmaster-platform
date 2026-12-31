@@ -1,0 +1,114 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index 828c7b705633a15e7057bba263ae45a6d9fd3f23..9dbdfe3b21a3c78baf0139ca9aaea5afcf07f45a 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"0d06976ea28473a7","at":"+27","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."},
+ {"key":"1851e68b257cec05","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"33ce72907d81586d","at":"+326","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"b0dadb50c7edbe3f","at":"+200","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json b/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
+index d9188f54a4fffe68aaef4528af2fdd52ce207575..0009e52ca4e7ee19c3a865156380fa8ef9775ad9 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"62e3d2a13ddcc9e5","at":"+7","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."},
+ {"key":"7947eb13bb1952e9","at":"+1,42 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
+index 416ed838ecad136f3a68761a6bd7aa9d5fdd63d8..2df5682dbe96a3e01d2ebca6b43a8f8441d6c149 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"860313fa1b24f1c0","at":"+1,75 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"860313fa1b24f1c0","at":"+1,75 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"887fffc3128027d9","at":"+17,3","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."},
++{"key":"bb31ec164e152586","at":"+60,0","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."},
++{"key":"f721f969bc74387a","at":"+35,0","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."}
+ ]
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index 9de5ae7a4bebc5e1b84c76baafdd5e3a8e767021..906891ac17850300859a66d53ce0372a6bd144c4 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -24,7 +24,7 @@ import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/studen
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { StudentLogOut } from './StudentFrameParts.jsx';
+ import { useStudentFrameAccount } from './studentFrameAccount.js';
+-import { setCalculatorRoom } from './questionCalculatorPlace.js';
++import { calculatorPlace, setCalculatorRoom } from './questionCalculatorPlace.js';
+ import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
+ import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
+ import '../../../components/student/next/studentQuestion.css';
+@@ -197,6 +197,7 @@ const opensInView = () => {
+ };
+ 
+ export default function StudentQuestionFrame({ host, touched }) {
++  globalThis.mathmasterCalculatorPlace = calculatorPlace;
+   const columns = useMedia(COLUMNS_QUERY);
+   const phone = useMedia(PHONE_QUERY);
+   const short = useMedia(SHORT_QUERY);
+diff --git a/src/app/student/next/questionCalculatorPlace.js b/src/app/student/next/questionCalculatorPlace.js
+index b19c65276d72c38ead437338973d3e9e6d7653d9..7521356ded08b9c1c8370903597625b2d69edd81 100644
+--- a/src/app/student/next/questionCalculatorPlace.js
++++ b/src/app/student/next/questionCalculatorPlace.js
+@@ -4,7 +4,7 @@
+  * Beside the work and never over it (the lead's ruling of 2026-12-22): on a
+  * laptop it takes the left column, the task goes above the work while it is
+  * open, and the tools stay where they are (studentQuestion.css). Both
+- * calculators ask here, on globalThis (studentQuestionSlot.js), so neither
++ * calculators ask here, on globalThis (StudentQuestionFrame.jsx), so neither
+  * imports a file of the frame. A student who has moved it finds it there on
+  * the next question, until the page is loaded again. Everywhere but in the
+  * frame's columns every answer is "none", and the calculator is today's.
+diff --git a/src/app/student/next/studentQuestionSlot.js b/src/app/student/next/studentQuestionSlot.js
+index 7a5cb9da709389af0ad3310b15d0f14ce2de85b3..ba9cdd01329934c76301c22ba17c2ad753b8716e 100644
+--- a/src/app/student/next/studentQuestionSlot.js
++++ b/src/app/student/next/studentQuestionSlot.js
+@@ -14,8 +14,9 @@
+  *   later files and the slot in App's, so an import either way moves a file
+  *   of the build, and with the switch off the build is not main's (`diff -r`).
+  *
+- * - both calculators ask calculatorPlace (questionCalculatorPlace.js), left on
+- *   globalThis the same way, where to open.
++ * - both calculators ask calculatorPlace (questionCalculatorPlace.js) where to
++ *   open. The frame's own file leaves it on globalThis, so none of it is in the
++ *   first load; until then, and with no frame, the calculator is today's.
+  *
+  * What it guarantees:
+  * - The question itself is not touched and is not handed over: it is drawn
+@@ -32,7 +33,6 @@
+  */
+ import { Fragment, Suspense, createElement, lazy, useEffect, useRef } from 'react';
+ import { StudentFrameBoundary } from './studentFrameSlot.js';
+-import { calculatorPlace } from './questionCalculatorPlace.js';
+ import { useQuestionFrame } from './questionFrameStore.js';
+ 
+ const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
+@@ -58,7 +58,6 @@ function useStudentTouched(question) {
+ export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
+   // Before the question after this draws its bar; the same component every time.
+   globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
+-  globalThis.mathmasterCalculatorPlace = calculatorPlace;
+   const touched = useStudentTouched(`${host.sectionLabel} ${host.number}`);
+   return createElement(
+     Fragment,
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index fcfa651e6314f42e835254c7b03f103392a479ef..c781b71cf97fd26b6137cfc83a2139f9e1841d07 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -79,7 +79,7 @@ test('no file of today\'s imports the frame but the workspace: a second importer
+ });
+ 
+ test('the slot and its store leave nothing behind with the switch off', () => {
+-  const imports = { 'studentQuestionSlot.js': ['./questionCalculatorPlace.js', './questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
++  const imports = { 'studentQuestionSlot.js': ['./questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
+   for (const [file, expected] of Object.entries(imports)) {
+     const source = raw(NEXT + file);
+     const ast = astOf(NEXT + file);
