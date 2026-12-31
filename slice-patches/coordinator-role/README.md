@@ -10,7 +10,7 @@ Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248
 | `02-A-SIGN-IN-HELD-TO-A-SHORT-LIST` | `44cd0db079d8` (same bytes) | `65252f45a2c6` |
 | `05-GIVING-THE-ROLE` | `9e83616fd1ff` | on 02: `1166082309ce` |
 | `06-THE-ADMINISTRATORS-BOX` | `c6109b2e2740` | on 05: `c9f30b0bf6ef`. **Withdrawn, do not apply: its audit wants one change; a new cut follows** |
-| `03-THE-HOOK` | `d51ac31927b0` | on 02: `46323561170a`. **Not before the integrator's word** on `functions/lib/districtRequest.js` |
+| `03-THE-HOOK` | `d51ac31927b0` | on 02: `46323561170a`. **HELD by the integrator, do not apply:** it is cut again later on a newer `main` |
 
 05 goes on with or without 03 (with 03 under it, the tree after is `9113d4a022cd`). 03's ledger record is joined for one step from `main`: `--base 23f5bdcca` is 0; from its own parent alone it is not. 04, the sign-in, is not here: it waits for the integrator on `functions/accountsFunctions.js` and is not cut on this base yet.
 

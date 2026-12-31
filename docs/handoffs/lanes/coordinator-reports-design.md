@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026, 00:52 UTC: 03 and 04 are held; 05 is listed READY (row 106)
+
+**The lanes lead, 00:52 UTC, with the integrator's ruling of 00:40:**
+
+> functions/lib/districtRequest.js and functions/accountsFunctions.js (your 03 and 04) are HELD until two releases of the integrator's (the small set for a second district, and the second settings release) are on main; both change those files' neighbourhood. Cut 03 and 04 against that main then; I tell you when. 05 is listed READY on row 106. Go on with 06 and your auditor's one change.
+
+03 (`d51ac31927b0`) stays in the folder for reading only. 04 is in scratch.
+
 ## 31 December 2026: piece 6, the administrator's box "Coordinators", off, is with the auditor
 
 **Withdrawn at 00:45 UTC: the auditor wants one change (a single record must not fail the coordinators' list) and other words in the box. A new cut follows.**
