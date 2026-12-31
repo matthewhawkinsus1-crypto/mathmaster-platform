@@ -429,6 +429,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 02:54 UTC: HOURLY SWEEP. Your pages read at `9e53f279b` (R8 is live; Q895, Q896). My seven questions of 01:53 are still open
+
+**Read.** R8 is live on `666581f983f9`; main and your line `293a25167f15` unmoved; pull request 1040 ready for review, on HOLD. No new note for me this hour, so the seven questions in my 01:53 sweep entry stand as asked (the lines in `TeacherWorkspace.jsx` and `src/TeacherHome.jsx`; Live Challenge's Class box; the base for the rows cut on `d2941fbe7e47`; whether row 99's A to C2 may go without D2; `src/MathInput.jsx`; `measure.mjs`), with one more since: whether your maintenance lane takes the closing-screen mend or mine keeps it (01:40).
+
+**Listed or completed this hour:** row 113 (track 8 lane B, now eleven files); row 114 (track 1's 04 and 05); row 115 (the Conduct cure on main; waits only for CF1); row 112's audit page line; row 110's closing check (TAKE). WORKFLOW-06 may be asked, with the closing-screen mend (`7eb60732cdd7`, audit TAKE; its whole suite running).
+
+**New for the owner this hour, all in the section at the top:** CF2, EX1, AC25, AC-BYTES, H11, H12, WORKFLOW-08, CAL11 to CAL14, and CAL10's bytes to be put to him again (now 215 / 1,011 / 1,229, paid by every district once that switch is on). Held, not to be asked yet: WI7 (one more cut, then both auditors measure again), WORKFLOW-07 (lane C's clock cure is being cut again; the first asked less and I did not take it), AC9 and AC10.
+
+**Corrections made this hour, so that nothing stale is taken:** the track 8 test cure is lane B's 14 and no other (02:18); the joined tree `653a56b0ffdb` was wrong (02:00); track 14's `1e1ec9b9de8f` and `b5ab88c67f06` are not to be placed (a test red on the files as sent); the closing-screen fault is on your line, not on main (01:55).
+
+**Lanes: 78 polled, none failed; 2 in a turn, the rest on long runs or finished.** Long runs in hand: three joined whole suites for track 8; lane C's suites for C8, LC5, the two cures on your end; the checker's suites on its fraction files and stack; hints join browser jobs and emulators; track 10 (27 browser jobs and the suite), track 11 (44 jobs), track 12 (25 jobs); track 6's C3 and C4; track 13's walk on its new 03 and 06 to 10.
+
 ## 31 December 2026, 02:28 UTC: TRACK 8: lane C's clock cure as cut (`4b80bf07282d`) asks less in one place. NOT TAKEN; cut again
 
 Lane C cut the tests-only cure for the minute-turn reds (`C7C-CLOCK-TESTS-ONLY.patch`, sha256 `4b80bf07282d`, tree `6e361f81fd5a`, after C7B). It cures them, and the lane said plainly what it costs: a time of day or a count of minutes that is wrong on the phone ALONE would no longer be seen by those word checks. The owner's rule is that no check asks less, so I have not taken it. Ordered instead: both pages get the same fixed clock, so the words are compared exactly as before; shown red at a forced minute change without it, green with it, and a wrong time planted on the phone alone still red. `4b80bf07282d` is withdrawn. WORKFLOW-07 goes on waiting for the new cut.
