@@ -1,6 +1,6 @@
-From c42665cf48b94c398aabcf68ce0bd276e25d03e2 Mon Sep 17 00:00:00 2001
+From d9672fe14c844b7548f273ec7375117707b9816e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:28:13 +0000
+Date: Thu, 31 Dec 2026 01:21:27 +0000
 Subject: [PATCH] Arcsine and arccosine graphs, drawn from two points (P.2F,
  P.2G)
 
@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../resources/newCourseWorksheet.js.json      |   4 +-
  .../src/tools/waveGraph/WaveGraph.jsx.json    |  15 +-
  .../src/tools/waveGraph/WaveLines.jsx.json    |   4 +-
- .../src/tools/waveGraph/waveDrawing.js.json   |   3 +-
+ .../src/tools/waveGraph/waveDrawing.js.json   |   4 +-
  functions/shared/pathWaveGraphGrading.mjs     |   4 +-
  .../serverGrading/declarations/waveGraph.mjs  |   6 +-
  .../shared/serverGrading/tools/waveGraph.mjs  |   2 +-
@@ -32,11 +32,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../shared/toolMath/waveGraph/waveMath.mjs    |  46 +---
  scripts/lib/ciAreas.mjs                       |   1 +
  src/platform/contract/waveGraphIntent.js      |   8 +-
- .../resources/assignmentWorksheetVisuals.js   |  17 +-
+ .../resources/assignmentWorksheetVisuals.js   |  16 +-
  src/platform/resources/newCourseWorksheet.js  |   8 +
  src/tools/waveGraph/WaveGraph.jsx             |  53 +++--
  src/tools/waveGraph/WaveLines.jsx             |  14 +-
- src/tools/waveGraph/waveDrawing.js            |   6 +
+ src/tools/waveGraph/waveDrawing.js            |   7 +
  tests/browser/inverseGraph.mjs                | 206 ++++++++++++++++++
  tests/browser/newCourseWorksheet.mjs          |  16 +-
  tests/browser/newCourseWorksheetMain.jsx      |  12 +-
@@ -47,7 +47,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  tests/platform/inverseGraph.test.mjs          | 177 +++++++++++++++
  tests/platform/newCourseWorksheet.test.mjs    |  11 +-
  tests/platform/newCoursesBrowserCi.test.mjs   |   3 +
- 41 files changed, 941 insertions(+), 87 deletions(-)
+ 41 files changed, 942 insertions(+), 87 deletions(-)
  create mode 100644 docs/plans/new-courses/teacher-import/Arcsine_and_Arccosine_Graphs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json
@@ -318,10 +318,18 @@ index b9294a3d8333c6af230b3c93a502b4a65987641b..a7091777c8d123c5cf63bec63f5700c9
 +{"key":"ed5c10bb5218d126","at":"+17","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-index 518be42aaf9f9c358cb563e5b87bca3ff45be026..66118102e137e8eb85ee79732136b851d7bd0f5e 100644
+index 518be42aaf9f9c358cb563e5b87bca3ff45be026..c9a7453986ca566aeac66724767639d7d2aff10d 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-@@ -19,6 +19,7 @@
+@@ -3,6 +3,7 @@
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"0f20c2537aa8cf54","at":"+771,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"1817f6bd222dde18","at":"+17","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1da135eca3f81f28","at":"+485","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1e544f7a9be48251","at":"+5,2","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+@@ -19,6 +20,7 @@
  {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
  {"key":"4dae078381031106","at":"+19","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
  {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
@@ -329,17 +337,14 @@ index 518be42aaf9f9c358cb563e5b87bca3ff45be026..66118102e137e8eb85ee79732136b851
  {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
  {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-@@ -45,8 +46,10 @@
+@@ -45,6 +47,7 @@
  {"key":"ac0f8e29ed8d4b42","at":"+688,72","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
  {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
 +{"key":"b87180fe47fe3d1a","at":"+755,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
  {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
-+{"key":"c2a7f29f5f469a6a","at":"+17,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
  {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
- {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
- {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
 @@ -60,5 +63,6 @@
  {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
  {"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
@@ -393,13 +398,14 @@ index 627840a4ded636d7ff3dfd143e824347ef23a126..d3264bd5b86d25e9db592dde1c9383e7
 +{"key":"e003918919c82677","at":"+30,11","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
-index f0cc57dfb1b2921eb2e434f644f0f353fb01535e..06d740ed183ea295a18998932fa90ad869240bba 100644
+index f0cc57dfb1b2921eb2e434f644f0f353fb01535e..ce2e2c6bd9a0d06c2416292269f95b7b5a43e784 100644
 --- a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
 +++ b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
  [
 -{"key":"712ba470ecd3aede","at":"+1,17 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"}
 +{"key":"712ba470ecd3aede","at":"+1,17 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"a14acaee24be15ea","at":"+9","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 +{"key":"caf58f17393937f7","at":"+13,6","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
  ]
 diff --git a/functions/shared/pathWaveGraphGrading.mjs b/functions/shared/pathWaveGraphGrading.mjs
@@ -778,16 +784,15 @@ index 7b6a19e3a7f70c7003b855d1d873f96c49525e67..1d1e90cfc8c543c7ef823b0431530f2c
    '- `grid` is optional. It is 16 steps wide and 12 tall: `"xStep"` (default "π/4", or 1 when the period has no π), `"xFrom"`, `"yStep"` (default 1) and `"yFrom"` (default −6 steps). A quarter of the period must be a whole number of x-steps, a whole cycle must fit, and the wave must stay on the grid.',
    '- A real-world wave: a period without π, and axis labels. A Ferris wheel: `"wave": { "fn": "cos", "amplitude": -25, "period": 12, "midline": 30 }, "grid": { "yStep": 5, "yFrom": 0, "xLabel": "Minutes", "yLabel": "Height (feet)" }`.',
 diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
-index 4866ba822c80d3c67c34a655e5195f99f5ae393b..94242729e6c0b529dbc137ce57dbf2ec21db9c38 100644
+index 4866ba822c80d3c67c34a655e5195f99f5ae393b..05c573c4686558f5672f82ad5c27b4b40a7abd7f 100644
 --- a/src/platform/resources/assignmentWorksheetVisuals.js
 +++ b/src/platform/resources/assignmentWorksheetVisuals.js
-@@ -14,10 +14,11 @@ import { placePointLabels } from '../../tools/shared/planePointLabels.js';
+@@ -14,10 +14,10 @@ import { placePointLabels } from '../../tools/shared/planePointLabels.js';
  import { continuationFunctionEndpoints, readVerticalLines, restrictedFunctionEndpoints, verticalLineEndpoints } from '../graph/staticGraphEnds.js';
  import { cellWords, tableSetting } from './worksheetLongContent.js';
  import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
 -import { waveGridParts, wavePoints } from '../../tools/waveGraph/waveDrawing.js';
-+import { inverseEnds } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
-+import { inversePoints, waveGridParts, wavePoints } from '../../tools/waveGraph/waveDrawing.js';
++import { inverseEnds, inversePoints, waveGridParts, wavePoints } from '../../tools/waveGraph/waveDrawing.js';
  import { MIDDLE, RADIUS, SIZE, at, labelPlace, turnPath } from '../../tools/unitCircle/circleDrawing.js';
  import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
 -import { BOTTOM, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, gridParts, pieceOf, pieceShape } from '../../tools/pieceGraph/pieceDrawing.js';
@@ -795,7 +800,7 @@ index 4866ba822c80d3c67c34a655e5195f99f5ae393b..94242729e6c0b529dbc137ce57dbf2ec
  
  // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
  const PRINT_DASH = '7 4';
-@@ -751,10 +752,16 @@ const pieceGridVisual = ({ grid, key }) => drawingGrid({
+@@ -751,10 +751,16 @@ const pieceGridVisual = ({ grid, key }) => drawingGrid({
    },
  });
  
@@ -992,10 +997,15 @@ index d88efc51b6b67505b0dbfd88b0971eb795d287e3..afc5e15cbc4e9256bd804d4d77f54e1d
 +  );
 +}
 diff --git a/src/tools/waveGraph/waveDrawing.js b/src/tools/waveGraph/waveDrawing.js
-index 3cf52645bafa8e9375ea76b06470cccece0a90dc..a6a2aa6895ce3b93c6a019f83c29abce138a570b 100644
+index 3cf52645bafa8e9375ea76b06470cccece0a90dc..12f9c60a90c4808ecf700498361c83daf0073f5d 100644
 --- a/src/tools/waveGraph/waveDrawing.js
 +++ b/src/tools/waveGraph/waveDrawing.js
-@@ -10,6 +10,12 @@ export { BOTTOM, CELL, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, placeAt } fr
+@@ -6,10 +6,17 @@
+ import { COLUMNS, heightAt, xText, yText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
+ import { gridParts, placeAt } from '../pieceGraph/pieceDrawing.js';
+ 
++export { inverseEnds } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
+ export { BOTTOM, CELL, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, placeAt } from '../pieceGraph/pieceDrawing.js';
  
  export const waveGridParts = (read) => gridParts(read, { xSays: xText, ySays: yText });
  

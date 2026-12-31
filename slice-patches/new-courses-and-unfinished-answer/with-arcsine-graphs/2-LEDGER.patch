@@ -1,6 +1,6 @@
-From 0386f8d7e0878c73c4c1acffce59e2f6319c44b5 Mon Sep 17 00:00:00 2001
+From 782e51e0910438d8715e11c864666d6303d436cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:30:38 +0000
+Date: Thu, 31 Dec 2026 01:36:40 +0000
 Subject: [PATCH] Both sets: the switch ledger with arcsine and arccosine
  graphs
 
@@ -10,19 +10,19 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../serverGrading/declarations/waveGraph.mjs.json |  5 +----
  .../shared/serverGrading/tools/waveGraph.mjs.json |  3 +--
  .../serverGrading/unfinishedNewCourses.mjs.json   |  4 +---
- .../toolMath/pieceGraph/pieceReading.mjs.json     |  5 +----
+ .../toolMath/pieceGraph/pieceReading.mjs.json     |  9 +--------
  .../shared/toolMath/waveGraph/waveMarks.mjs.json  |  5 +----
  .../shared/toolMath/waveGraph/waveMath.mjs.json   |  9 +--------
  .../src/platform/contract/waveGraphIntent.js.json |  6 +-----
  .../resources/assignmentWorksheetVisuals.js.json  | 12 ++++--------
- .../platform/resources/newCourseWorksheet.js.json |  4 +---
+ .../platform/resources/newCourseWorksheet.js.json | 10 +---------
  .../src/tools/waveGraph/WaveGraph.jsx.json        | 15 +--------------
  .../src/tools/waveGraph/WaveLines.jsx.json        |  4 +---
- .../src/tools/waveGraph/waveDrawing.js.json       |  3 +--
- 13 files changed, 16 insertions(+), 63 deletions(-)
+ .../src/tools/waveGraph/waveDrawing.js.json       |  4 +---
+ 13 files changed, 16 insertions(+), 74 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
-index 1a4dc74212dae5bf9cde4e90773ae24fe55e9a6b..14e9eb7f282117774b40ec5f7cb32171b4f9c160 100644
+index 1a4dc74212dae5bf9cde4e90773ae24fe55e9a6b..c01aba55b6cd9442239fdb8a98aee5117b6b3311 100644
 --- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
 @@ -1,5 +1,3 @@
@@ -30,10 +30,10 @@ index 1a4dc74212dae5bf9cde4e90773ae24fe55e9a6b..14e9eb7f282117774b40ec5f7cb32171
 -{"key":"4a2c3f40761d7871","at":"+13","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"ae1e0db25632b8c0","at":"+1,37 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"},
 -{"key":"b2081ba3a3f9409d","at":"+6","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"999b85df9c5ac6bd","at":"+1,37 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"999b85df9c5ac6bd","at":"+1,37 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
-index 96f58a4f7a8106110f6fae7d098058e69727dcbd..5632c3e0a9161eeede677ebb81bde6e09a4b02c3 100644
+index 96f58a4f7a8106110f6fae7d098058e69727dcbd..29744da6b6db1923b7feee3793ef949c90e2b429 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
 @@ -1,6 +1,3 @@
@@ -42,20 +42,20 @@ index 96f58a4f7a8106110f6fae7d098058e69727dcbd..5632c3e0a9161eeede677ebb81bde6e0
 -{"key":"63e99778ae213254","at":"+20","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"7c9f7be119fe2a4b","at":"+23","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"a41ee63a824a6df8","at":"+2,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"f5a83fd4822967e0","at":"+1,27 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"f5a83fd4822967e0","at":"+1,27 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
-index b7447071111a01f89f37d7fbd6ee162af7040915..12430763455a3b70d79ee4c89987632dab0eae41 100644
+index b7447071111a01f89f37d7fbd6ee162af7040915..1dd7f5f516cc72843b562d4426970850212550c3 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
 @@ -1,4 +1,3 @@
  [
 -{"key":"317c201cdedab8d3","at":"+1,33 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"},
 -{"key":"641d8f6ccac73895","at":"+31","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"eb51e2e414a1ffef","at":"+1,33 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"eb51e2e414a1ffef","at":"+1,33 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
-index aa212e8828f82a197417cde0d71afb7b223785bc..fd87e3c0a8eea4c0a41b732d857887abcfb87e59 100644
+index aa212e8828f82a197417cde0d71afb7b223785bc..db1ebf46c76bdff741c0e94eb1ffb7dcf7ba3c80 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
 @@ -1,5 +1,3 @@
@@ -63,22 +63,26 @@ index aa212e8828f82a197417cde0d71afb7b223785bc..fd87e3c0a8eea4c0a41b732d857887ab
 -{"key":"4292fb98907272e2","at":"+1,87 (added)","box":"b","what":"an unfinished answer uses no try, for a piecewise graph to read (P.2I), behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES, both off; notes/precalculus-f5-piecewise.md"},
 -{"key":"647487e3e858b410","at":"+76","box":"b","what":"what is missing from an arcsine or arccosine graph, behind both switches, off; notes/precalculus-f4-waves.md"},
 -{"key":"6e8b3afc85ffae59","at":"+85,3","box":"b","what":"what is missing from an arcsine or arccosine graph, behind both switches, off; notes/precalculus-f4-waves.md"}
-+{"key":"610480c1014f6c9e","at":"+1,89 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"610480c1014f6c9e","at":"+1,89 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
-index ed9d9ec00a67a6552f57f2298b46a3af7c13717a..26a50ea1b382243fc7c3544ab780ac580d417bbf 100644
+index 6bc8b405f679a8430539d04153470bf39d508d7e..15bf1ec8ab68bdfb44057a0370f07f1d5c9eae9f 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
-@@ -1,6 +1,3 @@
+@@ -1,10 +1,3 @@
  [
+-{"key":"709c9e3c0559ddf8","at":"+64,3","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"7670df4b134945c7","at":"+71,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
 -{"key":"af18eaf07be1ad8a","at":"+1,194 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
 -{"key":"b8c793a95c18633b","at":"+97,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
 -{"key":"c8d3ea64c2141bc3","at":"+111","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"ce7c8faa009faf3b","at":"+74","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"e3ebaace16330abc","at":"+9,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
 -{"key":"e6575218928c7a40","at":"+54","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
-+{"key":"49530a05ca1dba86","at":"+1,197 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"c94add7c9414e53f","at":"+1,201 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
-index 65960f2602a4aa10ed659906e2079646c20633ca..02f47f39f99aa28d08ad11c634bb2f6c3a4d6ba5 100644
+index 65960f2602a4aa10ed659906e2079646c20633ca..269a12739ce1fe4fea94c30f7bc85a0d7e5d236e 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
 @@ -1,6 +1,3 @@
@@ -87,10 +91,10 @@ index 65960f2602a4aa10ed659906e2079646c20633ca..02f47f39f99aa28d08ad11c634bb2f6c
 -{"key":"62b2d67c29b208a8","at":"+13,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"b3ed035aee550b79","at":"+20","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"e192385300eb64bb","at":"+16","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"2c32735c85cf15aa","at":"+1,35 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"2c32735c85cf15aa","at":"+1,35 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
-index 4227c020ac1a1ba19b39574bedb7b1bcf3c011bf..7a147c2da1166968f2ce31610b95c3f86c45d01b 100644
+index 4227c020ac1a1ba19b39574bedb7b1bcf3c011bf..55c7d3000a96da6083b1aed34b0cf43b185ad8ae 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
 @@ -1,10 +1,3 @@
@@ -103,10 +107,10 @@ index 4227c020ac1a1ba19b39574bedb7b1bcf3c011bf..7a147c2da1166968f2ce31610b95c3f8
 -{"key":"ac85a7d37e94e833","at":"+38,0","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"e706c5f25aa53445","at":"+22,5","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"ef21ddcf1cef313f","at":"+152","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"4cc13b59a62ed1ad","at":"+1,167 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"4cc13b59a62ed1ad","at":"+1,167 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
-index a7091777c8d123c5cf63bec63f5700c9e7c66c19..e5365afd8702d1f0d555b9587771100638f3ed60 100644
+index a7091777c8d123c5cf63bec63f5700c9e7c66c19..d4878bd44480a9a842f5ce7b5f2b4e6344b20a81 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
 @@ -1,7 +1,3 @@
@@ -116,13 +120,21 @@ index a7091777c8d123c5cf63bec63f5700c9e7c66c19..e5365afd8702d1f0d555b95877711006
 -{"key":"b6cba90168c08ea8","at":"+21,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"ecfc9c1ed3f1b5be","at":"+13","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"ed5c10bb5218d126","at":"+17","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"1247ca3205321b87","at":"+1,28 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"1247ca3205321b87","at":"+1,28 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-index 66118102e137e8eb85ee79732136b851d7bd0f5e..71d2fc921229caacc3c6c605504c0e61a280eae3 100644
+index c9a7453986ca566aeac66724767639d7d2aff10d..f82a650719f8fa0a6685cc11f5a9a07fe9f5903d 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-@@ -17,10 +17,9 @@
+@@ -3,7 +3,6 @@
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"0f20c2537aa8cf54","at":"+771,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"1817f6bd222dde18","at":"+17","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1da135eca3f81f28","at":"+485","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1e544f7a9be48251","at":"+5,2","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+@@ -18,9 +17,7 @@
  {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
  {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
@@ -130,19 +142,22 @@ index 66118102e137e8eb85ee79732136b851d7bd0f5e..71d2fc921229caacc3c6c605504c0e61
  {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
 -{"key":"51695ef68bbf9e1b","at":"+21","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
  {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
-+{"key":"5b9939c22dff91c2","at":"+16,4","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
  {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
- {"key":"6e06ebe033a8bb70","at":"+518,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
-@@ -31,6 +30,7 @@
+@@ -32,10 +29,12 @@
  {"key":"7e05452ddd6f3f69","at":"+411,2","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
  {"key":"7e35d58ba724a871","at":"+385","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
  {"key":"7fbd19c217822e8c","at":"+489,5","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"809d07317fb172bd","at":"+21","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
++{"key":"809d07317fb172bd","at":"+20","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
  {"key":"8569b882e95214ab","at":"+510","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
  {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
-@@ -43,18 +43,15 @@
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"994d70e07f30ef5e","at":"+16,3","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
+ {"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9fe66ed91e909846","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -44,17 +43,15 @@
  {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
  {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
@@ -152,13 +167,12 @@ index 66118102e137e8eb85ee79732136b851d7bd0f5e..71d2fc921229caacc3c6c605504c0e61
 -{"key":"b87180fe47fe3d1a","at":"+755,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
  {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
--{"key":"c2a7f29f5f469a6a","at":"+17,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
  {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
  {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 -{"key":"d4b79c9a4fefb77b","at":"+16,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
-+{"key":"d2eab7f93c8ab209","at":"+689,78","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
++{"key":"d2eab7f93c8ab209","at":"+688,78","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
  {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
  {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
@@ -171,18 +185,24 @@ index 66118102e137e8eb85ee79732136b851d7bd0f5e..71d2fc921229caacc3c6c605504c0e61
 +{"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
-index 635b263facb9373e8cb22a97972f133e4a29398a..d52f531e957460ac0b712705ff9532f14aa10a4f 100644
+index cd0a0830ae68d3c4925224c84c2477b1ac7cbe5f..cc10eb36081efbe7d9959c4e255002ad01910967 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
-@@ -1,5 +1,3 @@
+@@ -1,11 +1,3 @@
  [
+-{"key":"11bee7e91b0ecf8b","at":"+178","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"2699f354982da8d1","at":"+160","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"3fcb022577314024","at":"+52,3","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"48655e5197694d57","at":"+191","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
 -{"key":"543002529f547c05","at":"+1,192 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"b991dbc27e732b9d","at":"+166,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"bde2f881ef91242f","at":"+193,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
 -{"key":"cdbe4f1a0324fece","at":"+16","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"e049a1373f23c064","at":"+180,7","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"88fc9c128c535bdc","at":"+1,200 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"5aef2672cf90d27e","at":"+1,203 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
-index 0481496e130090bfc503793390a2722a2385ee4f..ac2a4fbf04ee54ecb1d16fa3e3296eefae0306fe 100644
+index 0481496e130090bfc503793390a2722a2385ee4f..4accee38c69f11f070337128b4fc16f427b253e3 100644
 --- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
 @@ -1,16 +1,3 @@
@@ -201,10 +221,10 @@ index 0481496e130090bfc503793390a2722a2385ee4f..ac2a4fbf04ee54ecb1d16fa3e3296eef
 -{"key":"b6a73c9c51487a6d","at":"+69,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"c6ecd9761fde71ae","at":"+12","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"cd63fe2302d74887","at":"+21,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"05fc452360276778","at":"+1,188 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"05fc452360276778","at":"+1,188 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
-index d3264bd5b86d25e9db592dde1c9383e7c36b1e93..1e5bb0b17070a0649773f261193b8f7f32cc8c17 100644
+index d3264bd5b86d25e9db592dde1c9383e7c36b1e93..9e8817269b5e61307c2f537e58267d0c5a4491f3 100644
 --- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
 @@ -1,5 +1,3 @@
@@ -212,17 +232,18 @@ index d3264bd5b86d25e9db592dde1c9383e7c36b1e93..1e5bb0b17070a0649773f261193b8f7f
 -{"key":"ab3d7e051d8529b2","at":"+1,28 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"b03873c2a43d871e","at":"+2,2","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"e003918919c82677","at":"+30,11","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"3c54e784f306869a","at":"+1,40 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"3c54e784f306869a","at":"+1,40 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
-index 06d740ed183ea295a18998932fa90ad869240bba..e1027a188a42cd055026299de7617694d8eb1659 100644
+index ce2e2c6bd9a0d06c2416292269f95b7b5a43e784..cee407f9712672a820cc7dc010cd6bee0ccd6357 100644
 --- a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
 +++ b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
-@@ -1,4 +1,3 @@
+@@ -1,5 +1,3 @@
  [
 -{"key":"712ba470ecd3aede","at":"+1,17 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+-{"key":"a14acaee24be15ea","at":"+9","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
 -{"key":"caf58f17393937f7","at":"+13,6","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"e68ce76c1a3042fa","at":"+1,23 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn piecewise graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
++{"key":"1b1c2c352c6f1535","at":"+1,24 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
  ]
 -- 
 2.43.0

@@ -1,0 +1,272 @@
+From d8b12e9eb41a3d067a527c5cb652368e28df5143 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 01:33:51 +0000
+Subject: [PATCH] Reading a graph: a calculus bracket at a jump is right, and
+ paper has room to write
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../toolMath/pieceGraph/pieceReading.mjs.json |  4 ++
+ .../notes/precalculus-f5-piecewise.md         |  2 +
+ .../resources/newCourseWorksheet.js.json      |  6 +++
+ .../toolMath/pieceGraph/pieceReading.mjs      | 12 ++++--
+ src/platform/resources/newCourseWorksheet.js  | 17 ++++----
+ tests/platform/newCourseWorksheet.test.mjs    | 31 +++++++-------
+ tests/platform/pieceReading.test.mjs          | 42 ++++++++++++++++++-
+ 7 files changed, 86 insertions(+), 28 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index ed9d9ec00a67a6552f57f2298b46a3af7c13717a..6bc8b405f679a8430539d04153470bf39d508d7e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,6 +1,10 @@
+ [
++{"key":"709c9e3c0559ddf8","at":"+64,3","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"7670df4b134945c7","at":"+71,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+ {"key":"af18eaf07be1ad8a","at":"+1,194 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+ {"key":"b8c793a95c18633b","at":"+97,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+ {"key":"c8d3ea64c2141bc3","at":"+111","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"ce7c8faa009faf3b","at":"+74","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"e3ebaace16330abc","at":"+9,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+ {"key":"e6575218928c7a40","at":"+54","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md b/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
+index d1b15c880f33adb9b83abb2cf186a269b1961611..43efa9dde3a234ef52405bb287ea40b3ab09bb29 100644
+--- a/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
++++ b/docs/plans/switch-ledger/notes/precalculus-f5-piecewise.md
+@@ -5,3 +5,5 @@ Every hunk is box **(b)**: step and piecewise graphs, behind `NEW_COURSES`, off
+ ## Reading a drawn piecewise graph (`describePieces`, P.2I and P.2D)
+ 
+ Every hunk is box **(b)**, behind `NEW_COURSES`, off as shipped: the mode, its marking, its screen, its printed page and its import. `PieceLines.jsx` is the grid and the pieces taken out of `PieceGraph.jsx`, so both screens draw them the same.
++
++**Two repairs from audit eight,** box **(b)**, same switch: a square bracket on a stretch is right wherever the graph, with its point there, still only rises, falls or stays level; and a graph to read, stepped or a wave, prints a table to write the answers in.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 635b263facb9373e8cb22a97972f133e4a29398a..cd0a0830ae68d3c4925224c84c2477b1ac7cbe5f 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,5 +1,11 @@
+ [
++{"key":"11bee7e91b0ecf8b","at":"+178","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"2699f354982da8d1","at":"+160","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"3fcb022577314024","at":"+52,3","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"48655e5197694d57","at":"+191","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+ {"key":"543002529f547c05","at":"+1,192 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"b991dbc27e732b9d","at":"+166,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"bde2f881ef91242f","at":"+193,2","box":"b","what":"reading a drawn piecewise graph or wave, on screen and on paper, behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+ {"key":"cdbe4f1a0324fece","at":"+16","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+ {"key":"e049a1373f23c064","at":"+180,7","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 25a5d44513817bbbddb4950d94cf9856f9d824f2..773828044c03e0121bbc073ffad0e33eae359548 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -6,7 +6,8 @@
+  *   domain, range                     a set of numbers: (−2, 3] ∪ [5, ∞), or {4, 6, 8}
+  *   increasing, decreasing, constant  the stretches of x where the graph does that. Classes
+  *                                     write (1, 4), and calculus [1, 4]: a square bracket is
+- *                                     right where that end is on the stretch. "and" or a comma
++ *                                     right wherever the graph, with its point at that end,
++ *                                     still only rises, falls or stays level, even at a jump. "and" or a comma
+  *                                     may join two, as everywhere else (pathToolContracts.mjs).
+  *   zeros                             every x where the graph meets the x-axis: −3, 1
+  *   maximum, minimum                  the greatest and the least y on the whole graph
+@@ -60,14 +61,17 @@ export const featuresOf = ({ grid: { xStep, yStep, left }, key }) => {
+     return way(span) > 0 ? { lo: low, hi: high, loIn: span.loFilled, hiIn: span.hiFilled } : { lo: high, hi: low, loIn: span.hiFilled, hiIn: span.loFilled };
+   });
+   const range = joined(heights);
++  const valueAt = (x) => { const span = key.find(({ lo, hi, loFilled, hiFilled }) => (lo === null || x > lo || (x === lo && loFilled)) && (hi === null || x < hi || (x === hi && hiFilled))); return span ? heightAt(span, x) : null; };
++  /** Does the graph's own point at `x` carry a stretch on to its end? `height` is where the stretch comes to there, and `by` is 1 at its right end, −1 at its left. */
++  const holds = (sign, x, height, by) => { const value = Number.isFinite(x) ? valueAt(x) : null; return value !== null && (sign === 0 ? value === height : (value - height) * sign * by >= 0); };
+   // Two spans that meet are one stretch when they go the same way.
+   const stretches = (sign) => key.filter((span) => way(span) === sign).reduce((list, span) => {
+     const [from, to] = ends(span);
+     const last = list.at(-1);
+-    if (sign !== 0 && last && last.hi === from * xStep && last.hiIn && span.loFilled && last.top === heightAt(span, from)) Object.assign(last, { hi: to * xStep, hiIn: span.hiFilled, top: Number.isFinite(to) ? heightAt(span, to) : null });
+-    else list.push({ lo: from * xStep, hi: to * xStep, loIn: span.loFilled, hiIn: span.hiFilled, top: Number.isFinite(to) ? heightAt(span, to) : null });
++    if (sign !== 0 && last && last.hi === from && last.hiIn && span.loFilled && last.top === heightAt(span, from)) Object.assign(last, { hi: to, hiIn: span.hiFilled, top: Number.isFinite(to) ? heightAt(span, to) : null });
++    else list.push({ lo: from, hi: to, hiIn: span.hiFilled, first: Number.isFinite(from) ? heightAt(span, from) : null, top: Number.isFinite(to) ? heightAt(span, to) : null });
+     return list;
+-  }, []).map(({ top: _top, ...stretch }) => stretch);
++  }, []).map(({ lo, hi, first, top }) => ({ lo: lo * xStep, hi: hi * xStep, loIn: holds(sign, lo, first, -1), hiIn: holds(sign, hi, top, 1) }));
+   const crossings = key.filter((span) => way(span) !== 0).map((span) => [span, worth({ top: -span.rise.top * span.slope.under * Math.sign(span.slope.top), under: span.rise.under * Math.abs(span.slope.top) })])
+     .filter(([{ lo, hi, loFilled, hiFilled }, x]) => (lo === null || x > lo || (x === lo && loFilled)) && (hi === null || x < hi || (x === hi && hiFilled))).map(([, x]) => x);
+   const isOn = (span) => [span.lo, span.hi, span.loFilled, span.hiFilled, worth(span.slope), worth(span.rise)].join();
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 58ec9a48fcafe0aedfdd12fda8d69f7458133836..ca45a1a488d40fc655935469b1dabb1c962a6ac0 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -49,6 +49,9 @@ const WRITING_ROW = 34;
+ /* A proof's table: one with words to read is tighter than one with lines to write on. */
+ const table = (columns, rows, rowHeight = 26) => ({ kind: 'table', table: { rowHeight, columns: columns.map((label, index) => ({ key: `c${index + 1}`, label, width: WIDTHS[label] || 'auto' })), rows } });
+ 
++/* Under a graph to read: a row for each answer, tall enough to write in. */
++const answerTable = (rows) => ({ kind: 'table', table: { rowHeight: WRITING_ROW, columns: [{ key: 'c1', label: 'Read the graph', width: '40%' }, { key: 'c2', label: 'Your answer', width: 'auto' }], rows } });
++
+ // Labels stay over 11 px at this size.
+ const scaleFor = (statements) => (statements.length > 8 ? 0.75 : 1);
+ 
+@@ -154,14 +157,14 @@ export const circleWorksheet = (question, { includeAnswers = false } = {}) => {
+   };
+ };
+ 
+-/** What a step or piecewise graph prints: its empty grid, and on a key the graph, drawn and in words. One to read has its graph drawn on every copy, and a line to write each answer on. */
++/** What a step or piecewise graph prints: its empty grid, and on a key the graph, drawn and in words. One to read has its graph drawn on every copy, and a student's has a table to write the answers in. */
+ export const pieceWorksheet = (question, { includeAnswers = false } = {}) => {
+   const read = readPieces(question);
+   if (!read.ok) return NOTHING;
+   if (read.mode === 'describePieces') {
+     return {
+-      givens: read.asks.map((ask) => (ask === 'symmetry' ? `${pieceAskLabel(ask)} (circle one): ${Object.values(SYMMETRIES).map((name) => name.toLowerCase()).join('     ')}` : `${pieceAskLabel(ask)}: ${kindOf(ask) === 'number' ? '____________' : '________________________'}`)),
+-      visuals: [{ kind: 'pieceGrid', grid: read.grid, key: read.key }],
++      givens: read.asks.some((ask) => !['set', 'choice'].includes(kindOf(ask))) ? ['If there is none, write none.'] : [],
++      visuals: [{ kind: 'pieceGrid', grid: read.grid, key: read.key }, ...(includeAnswers ? [] : [answerTable(read.asks.map((ask) => (ask === 'symmetry' ? [`${pieceAskLabel(ask)} (circle one)`, Object.values(SYMMETRIES).map((name) => name.toLowerCase()).join(' / ')] : [pieceAskLabel(ask), ' '])))])],
+       answerLines: pieceReadingAnswers(read).map((line) => `${line}.`),
+     };
+   }
+@@ -172,7 +175,7 @@ export const pieceWorksheet = (question, { includeAnswers = false } = {}) => {
+   };
+ };
+ 
+-/** What a sine or cosine graph question prints: its empty grid, and on a key the wave, drawn and in words. One to read has its wave drawn on every copy, and a line to write each answer on. */
++/** What a sine or cosine graph question prints: its empty grid, and on a key the wave, drawn and in words. One to read has its wave drawn on every copy, and a student's has a table to write the answers in. */
+ export const waveWorksheet = (question, { includeAnswers = false } = {}) => {
+   const read = readWave(question);
+   if (!read.ok) return NOTHING;
+@@ -185,10 +188,10 @@ export const waveWorksheet = (question, { includeAnswers = false } = {}) => {
+     };
+   }
+   if (read.mode === 'describeWave') {
+-    const LINE = '____________';
++    const LINE = '_____________';
+     return {
+-      givens: askedBoxes(read).map(({ ask, fields }) => (fields.length === 2 ? `${askLabel(ask)} on one whole stretch: from x = ${LINE} to x = ${LINE}` : `${askLabel(ask)}: ${ask === 'midline' ? 'y = ' : ''}${LINE}`)),
+-      visuals: [{ kind: 'waveGrid', grid, key }],
++      givens: [],
++      visuals: [{ kind: 'waveGrid', grid, key }, ...(includeAnswers ? [] : [answerTable(askedBoxes(read).map(({ ask, fields }) => (fields.length === 2 ? [`${askLabel(ask)} on one whole stretch`, `from x = ${LINE} to x = ${LINE}`] : [askLabel(ask), ask === 'midline' ? 'y = ' : ' '])))])],
+       answerLines: readingAnswers(read).map((line) => `${line}.`),
+     };
+   }
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 7ca4c8efd30b324df786d44e19e3a541ee4ac61a..f4bf67f42212fa0f8e5c89add2ccaa1700b77252 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -261,13 +261,13 @@ test('an arcsine or arccosine graph: a student\'s copy has the empty grid and no
+   });
+ });
+ 
+-test('a wave to read: every copy draws it, the student\'s has a line for each answer and no answer, and the key says them', () => {
++test('a wave to read: every copy draws it, the student\'s has a row to write each answer in and no answer, and the key says them', () => {
+   const found = run(ON, 'return ["usual", "stretch", "tide"].map((name) => [student(R[name]), key(R[name])]);');
+-  const LINE = '____________';
++  const LINE = '_____________';
+   const asked = [
+-    [`Maximum: ${LINE}`, `Minimum: ${LINE}`, `Midline: y = ${LINE}`, `Amplitude: ${LINE}`, `Period: ${LINE}`],
+-    [`Period: ${LINE}`, ...['Increasing', 'Decreasing'].map((word) => `${word} on one whole stretch: from x = ${LINE} to x = ${LINE}`)],
+-    [`Maximum: ${LINE}`, `Minimum: ${LINE}`, `Amplitude: ${LINE}`, `Period: ${LINE}`, `Decreasing on one whole stretch: from x = ${LINE} to x = ${LINE}`],
++    [['Maximum', ' '], ['Minimum', ' '], ['Midline', 'y = '], ['Amplitude', ' '], ['Period', ' ']],
++    [['Period', ' '], ...['Increasing', 'Decreasing'].map((word) => [`${word} on one whole stretch`, `from x = ${LINE} to x = ${LINE}`])],
++    [['Maximum', ' '], ['Minimum', ' '], ['Amplitude', ' '], ['Period', ' '], ['Decreasing on one whole stretch', `from x = ${LINE} to x = ${LINE}`]],
+   ];
+   const says = [
+     ['Maximum: 4.', 'Minimum: −2.', 'Midline: y = 1.', 'Amplitude: 3.', 'Period: π.'],
+@@ -275,30 +275,31 @@ test('a wave to read: every copy draws it, the student\'s has a line for each an
+     ['Maximum: 4.', 'Minimum: 1.', 'Amplitude: 3/2.', 'Period: 12.', 'Decreasing: from x = 6 to x = 12, or any other whole stretch like it.'],
+   ];
+   found.forEach(([paper, full], index) => {
+-    assert.deepEqual(paper.givens, asked[index]);
++    assert.deepEqual([paper.givens, paper.visuals[1].table.rows], [[], asked[index]]);
++    assert.ok(paper.visuals[1].table.rowHeight >= 34, 'room to write');
+     assert.equal('answerLines' in paper, false);
+-    assert.deepEqual([paper.visuals.length, Object.keys(paper.visuals[0].key).sort()], [1, ['height', 'midline', 'quarter', 'rising']]);
+-    assert.deepEqual(full.visuals, paper.visuals);
++    assert.deepEqual([paper.visuals.length, Object.keys(paper.visuals[0].key).sort()], [2, ['height', 'midline', 'quarter', 'rising']]);
++    assert.deepEqual(full.visuals, [paper.visuals[0]]);
+     assert.deepEqual(full.answerLines, says[index]);
+   });
+ });
+ 
+-test('a piecewise graph to read: every copy draws it, the student\'s has a line for each answer and no answer, and the key says them', () => {
++test('a piecewise graph to read: every copy draws it, the student\'s has a row to write each answer in and no answer, and the key says them', () => {
+   const found = run(ON, 'return ["usual", "vee"].map((name) => [student(D[name]), key(D[name])]);');
+-  const [LONG, SHORT] = ['_'.repeat(24), '_'.repeat(12)];
+   const asked = [
+-    ['Domain', 'Range', 'Increasing', 'Decreasing', 'Constant'].map((name) => `${name}: ${LONG}`),
+-    [`Decreasing: ${LONG}`, `Zeros: ${LONG}`, `Maximum: ${SHORT}`, `Minimum: ${SHORT}`, 'Symmetry (circle one): about the y-axis     about the origin     neither'],
++    ['Domain', 'Range', 'Increasing', 'Decreasing', 'Constant'].map((name) => [name, ' ']),
++    [['Decreasing', ' '], ['Zeros', ' '], ['Maximum', ' '], ['Minimum', ' '], ['Symmetry (circle one)', 'about the y-axis / about the origin / neither']],
+   ];
+   const says = [
+     ['Domain: [−6, ∞).', 'Range: (−∞, 2) ∪ {4}.', 'Increasing: (−6, −1).', 'Decreasing: (2, ∞).', 'Constant: (−1, 2).'],
+     ['Decreasing: (−5, 0).', 'Zeros: −3, 3.', 'Maximum: 2.', 'Minimum: −3.', 'Symmetry: about the y-axis.'],
+   ];
+   found.forEach(([paper, full], index) => {
+-    assert.deepEqual(paper.givens, asked[index]);
++    assert.deepEqual([paper.givens, paper.visuals[1].table.rows], [['If there is none, write none.'], asked[index]]);
++    assert.ok(paper.visuals[1].table.rowHeight >= 34, 'room to write');
+     assert.equal('answerLines' in paper, false);
+-    assert.deepEqual([paper.visuals.length, paper.visuals[0].key.length], [1, [3, 2][index]]);
+-    assert.deepEqual(full.visuals, paper.visuals);
++    assert.deepEqual([paper.visuals.length, paper.visuals[0].key.length], [2, [3, 2][index]]);
++    assert.deepEqual(full.visuals, [paper.visuals[0]]);
+     assert.deepEqual(full.answerLines, says[index]);
+   });
+ });
+diff --git a/tests/platform/pieceReading.test.mjs b/tests/platform/pieceReading.test.mjs
+index eb3b65270f459ddb6ed54de80c66fc666ed08cad..885c6a3811ca862e9572ab4ac7dc2ee6e8637672 100644
+--- a/tests/platform/pieceReading.test.mjs
++++ b/tests/platform/pieceReading.test.mjs
+@@ -108,11 +108,49 @@ test('a set of numbers is right however it is split or written; one wrong bracke
+   says('domain', ['all real numbers', '(-∞,∞)', '(-∞, -2) ∪ [-2, ∞)'], true, { ...ITEMS.usual, pieces: PIECE_ITEMS.corner.pieces });
+ });
+ 
++test('GENERATED: a square bracket is right exactly where the graph, with its point there, still only rises, falls or stays level', () => {
++  let seed = 7;
++  const pick = (count) => { seed = (seed * 48271) % 2147483647; return seed % count; };
++  const seen = { right: 0, wrong: 0 };
++  for (let round = 0; round < 600; round += 1) {
++    // Two or three pieces, side by side, each end filled or open; no two values where they meet.
++    const cuts = [-6, -2, 1, 5].slice(0, 3 + pick(2));
++    const pieces = cuts.slice(1).map((to, index) => ({ slope: pick(3) - 1, height: pick(3) - 1, from: cuts[index], to, left: pick(2) === 1, right: pick(2) === 1 }));
++    pieces.slice(1).forEach((piece, index) => { if (pieces[index].right) piece.left = false; });
++    const authored = pieces.map(({ slope, height, from, to, left, right: end }) => ({ slope, intercept: height - slope * from, from, to, ...(left && end ? {} : { open: left ? 'to' : end ? 'from' : 'both' }) }));
++    const f = (x) => { const on = pieces.find(({ from, to, left, right: end }) => (x > from || (x === from && left)) && (x < to || (x === to && end))); return on ? on.height + on.slope * (x - on.from) : null; };
++    pieces.forEach(({ slope, from, to }, index) => {
++      const ask = ['decreasing', 'constant', 'increasing'][slope + 1];
++      const question = { ...ITEMS.usual, questionId: 'made', pieces: authored, grid: {}, asks: [ask] };
++      if (pieces.filter((piece) => piece.slope === slope).length > 1 || pieceQuestionProblems(question).length) return;
++      const inside = [0.25, 0.5, 0.75].map((part) => from + part * (to - from));
++      const still = (xs) => xs.every((x) => f(x) !== null) && xs.slice(1).every((x, at) => Math.sign(f(x) - f(xs[at])) === slope);
++      // Right up against the end, where a jump the wrong way shows.
++      const [atLeft, atRight] = [still([from, from + 1e-6, ...inside]), still([...inside, to - 1e-6, to])];
++      [[true, false, atLeft], [false, true, atRight], [true, true, atLeft && atRight], [false, false, true]].forEach(([left, end, wanted]) => {
++        const said = `${left ? '[' : '('}${from}, ${to}${end ? ']' : ')'}`;
++        assert.equal(one(question, ask, said), wanted, `piece ${index + 1}, ${ask} ${said}: ${JSON.stringify(authored)}`);
++        seen[wanted ? 'right' : 'wrong'] += 1;
++      });
++    });
++  }
++  assert.ok(seen.right > 500 && seen.wrong > 200, JSON.stringify(seen));
++});
++
+ test('a stretch may have square brackets where its end is on it, and stretches may be joined by "and" or a comma', () => {
+   const says = (ask, list, wanted, item) => list.forEach((said) => assert.equal(one(item, ask, said), wanted, `${ask}: ${said}`));
+   // Its left end is a filled dot, its right end an open one.
+-  says('increasing', ['(-6, -1)', '[-6, -1)'], true, ITEMS.usual);
+-  says('increasing', ['(-6, -1]', '[-6, -1]', '(-6, 2)', '(-3, 2)', 'none', '(-6, -3) ∪ (-3, -1)', '(-6, -1) ∪ (-6, -1)'], false, ITEMS.usual);
++  // At −1 it jumps up to 4, so with that point it still only rises; at 2 it falls from 4.
++  says('increasing', ['(-6, -1)', '[-6, -1)', '(-6, -1]', '[-6, -1]'], true, ITEMS.usual);
++  says('decreasing', ['(2, ∞)', '[2, ∞)'], true, ITEMS.usual);
++  says('increasing', ['(-6, 2)', '(-3, 2)', 'none', '(-6, -3) ∪ (-3, -1)', '(-6, -1) ∪ (-6, -1)'], false, ITEMS.usual);
++  // y = x from −2 to 2, both ends open, with a level piece on each side: `before` is the height at −2 and `after` at 2.
++  const between = (before, after) => ({ ...ITEMS.usual, pieces: [{ intercept: before, from: -6, to: -2 }, { slope: 1, intercept: 0, from: -2, to: 2, open: 'both' }, { intercept: after, from: 2, to: 6 }] });
++  says('increasing', ['(-2, 2)', '[-2, 2)', '(-2, 2]', '[-2, 2]'], true, between(-4, 4));
++  says('increasing', ['[-2, 2)', '[-2, 2]'], false, between(1, 4));
++  says('increasing', ['(-2, 2]', '[-2, 2]'], false, between(-4, -1));
++  says('increasing', ['(-2, 2)', '(-2, 2]'], true, between(1, 4));
++  says('increasing', ['(-2, 2)', '[-2, 2)'], true, between(-4, -1));
+   says('constant', ['(-1, 2)', '[-1, 2]', '[-1, 2)'], true, ITEMS.usual);
+   // The turn belongs to both sides of it.
+   says('decreasing', ['(-5, 0)', '[-5, 0]'], true, ITEMS.vee);
+-- 
+2.43.0
+
