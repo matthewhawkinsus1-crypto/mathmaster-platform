@@ -6,6 +6,7 @@
 - **Count:** 386 questions, as the brief says; 366 have an example, 20 are left out. 303 examples. The Honors copies are mostly harder questions, so an example is shared by skill, not question by question.
 - **The check at 400 made-up students** (the lanes lead's new rule): 0 faults in all eight.
 - **Waiting for:** the owner's yes, and a Spanish-speaking teacher.
+- **Opens by itself where nothing does today (asked by the lanes lead, 13:36 UTC; the switch on):** 4 questions, one in each of 4 lesson files: `2-remainder-and-factor` (the lesson, and its Honors copy), `4-rational-exponents` (the lesson), `honors-l3-rational-exponents`. None in the other ten lesson files. Counted with the app's own rules for 30 made-up students, the same for all 30; not opened in a browser. Track 13's file 26 mends it for every lesson; nothing changes here.
 - **Owner questions:** none.
 - **The owner's answer ME1,** as the lanes lead passed it on: written examples wait for their audit, the owner's own yes and a Spanish-speaking teacher's read.
 
