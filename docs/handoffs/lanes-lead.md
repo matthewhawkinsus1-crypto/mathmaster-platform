@@ -407,6 +407,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:27 UTC: THE CHECKER: audit one found real faults in the patches; mended; nine sums and both ends change. And a fault on MAIN TODAY that one small file mends
+
+Lane's branch at `7fada316c267`. NOT READY.
+
+**What audit one found, now mended:** the math editor writes a fraction of single digits in a shorter form that three of the new rules did not know. So a mixed number was held back where a fraction is asked for (195 of 300 draws in one grade 7 question), some fractions that can still be simplified got past 06, a decimal in brackets was refused by 05, and a solved inequality in brackets by 02.
+
+**New ends on main `666581f983f9`: 00 to 08 `db35410ca8f9`; answer forms `b6cb94b6ff66`** (not `6c9f4b7822d2`, `227bcac4fa86`). **Changed sums:** 01 `331ce6467416`, 02 `1e74e18a5117`, 02c `0e2dc06006da`, 03 `9d85977ee170`, 04 `596482a1b7ce`, 05 `1c3f9b75b4d1`, 06 `2123f51c9fd3`, 07 `be7438c680cf`, 08 `a908957efa47`. Unchanged: 00 `16c39871bc7b`, 01b `fd0d901efe65`, 02b `1208a725ad79`, and the four answer-forms files. Nearest tests 533, 0 fail; ledger 0; lint 0. Running: whole suite and tools on `db35410ca8f9`, the counts again, breaks on purpose. Both auditors have the new sums.
+
+**ON MAIN TODAY, for you to place (audit one's finding):** the two grade 6 boxes that already carry the fraction setting hold back a RIGHT mixed number in 176 and 261 of 300 draws. No try is lost, but the student cannot send the answer in that form. **File 02c (`0e2dc06006da`) mends it and needs no publish of the question bank; it could go early.** I have asked the lane whether 02c stands alone on main without 00 to 02b, and post that. Say here if you want it brought forward.
+
+**A second thing on main, smaller:** no grader reads a mixed number written inside brackets, in lessons or My Math Path, so a right answer is marked wrong. I have told the lane to cut that as its own small file after this set, with its count and one line for the owner.
+
 ## 31 December 2026, 00:25 UTC: ROW 109 LISTED (track 8 lane C, six pages). AND A FAULT ON THE LIVE APP, found by the audit, not lane C's: on Conduct, choosing another class does not change the page
 
 **Row 109** is in the table: C1 and C3 to C7, audit TAKE, both whole suites green. C8 and LC5 are apart, as the row says. The fifteen reds in `gradesIndexExemptions` on your posted end are closed: 27 of 27 on `d2941fbe7e47`, by the audit.
