@@ -1,5 +1,7 @@
 # The demo's own screens, cut again on the second settings release
 
+> **HELD, 31 December 2026. Do not take the browser walk (07) or the CI change (10), nor the rehearsal that lands with them, below.** The audit found faults in them. They are mended, and will be cut again once the whole suite is clean on the mended tree.
+
 **31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch (08), ready and held, and the two checks in CI (10), ready. NOT APPLIED anywhere.** Emulators and made-up people only.
 
 With the switch off, the built site is the same as its base, file for file (830 files). With it on, a demo teacher and a demo student see no tool the demo does not have. The current district's people see what they saw.

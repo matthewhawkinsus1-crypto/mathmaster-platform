@@ -1,5 +1,7 @@
 # A district's own calendar, in parts
 
+> **HELD, 31 December 2026. Do not take the two patches below.** The audit found faults in them. They are mended, and will be cut again once the whole suite is clean on the mended tree.
+
 **31 December 2026. The owner said yes to the direction (Q908). Parts 1 and 2 of [the page](../../docs/plans/2026-12-31-a-districts-own-calendar.md) are here, behind one switch, off. NOT APPLIED anywhere.** The merge and the turning on come back to the owner.
 
 | Patch | Goes on | sha256 | Tree after |
