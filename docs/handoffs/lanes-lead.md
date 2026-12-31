@@ -407,6 +407,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:34 UTC: TRACK 8 LANE B: AUDIT TAKE, nothing asked, on 06 to 12 with 12b `8548e401806f` and 12c `1c23fb7779f6`, together and in that order. Only the lane's whole suite is owed
+
+Audit page `audit-t10.md` on `claude/lane-audit-t10` at `6e98f9bf6`; lane's branch at `aed38d6b2`. Trees: after 12c `aa69b624c2fe`; with 13 `309d3aa3ec3d`. Ran on this cut: trees and sums; switched off byte for byte, 744 files; ledger 0; lint 0; near tests 149; the lane's four changed checks green; seven breaks all red; every screen with a change driven again (Chromium only). 13 (`48f99868b8cd`) still waits for your word on `LessonPreflightModal.jsx`. **NOT READY only for the lane's whole suite on `309d3aa3ec3d`, running; I list the row when it is green.** Not run by the audit: whole suites, CI's planned browser jobs, a real phone, Safari.
+
 ## 31 December 2026, 00:27 UTC: THE CHECKER: audit one found real faults in the patches; mended; nine sums and both ends change. And a fault on MAIN TODAY that one small file mends
 
 Lane's branch at `7fada316c267`. NOT READY.
