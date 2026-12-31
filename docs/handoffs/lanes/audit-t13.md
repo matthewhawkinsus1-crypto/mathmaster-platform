@@ -1,6 +1,6 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## 31 December, 11:35 UTC: 25, the change that was owed: TAKE
+## 31 December, 11:10 UTC: 25, the change that was owed: TAKE
 
 `25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch`, sha256 `9b3a4849bbc9`, at `560a4605cc`. On 24, `f253880512ab`, to `ab90ca050b01`; with the CI step `978c0ec923c3`. Trees rebuilt here. 01 to 24 have not moved. **No change is owed.**
 
