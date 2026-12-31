@@ -1,0 +1,103 @@
+From 819b1a91d03600cb5c2d61d853618050219924f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:14:56 +0000
+Subject: [PATCH] A number box keeps its keypad mark when the phone frame is
+ set up again
+
+A small tablet turned to its side and back is a phone's screen twice. The
+frame took "use MathMaster's keypad" off every box when it let go, also off
+boxes that brought the mark. The tools' number boxes are text boxes since row
+556 and are known by that mark alone, so the keypad no longer opened on them.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../student/MobileViewportContainer.jsx.json  |  3 ++
+ .../student/MobileViewportContainer.jsx       |  7 ++--
+ tests/platform/numberEntry.test.mjs           | 32 +++++++++++++++++++
+ 3 files changed, 39 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+index 7d9ebe6b19..32b9628a1d 100644
+--- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"316710f69abdcc3c","at":"+260","box":"a","what":"a tool's number box still opens MathMaster's keypad after a small tablet is turned and turned back; numberEntry.test.mjs and tests/browser/teacherWorkflow/resizeLoopJourneys.mjs"},
+ {"key":"50534c82ca67e9a0","at":"+309,3","box":"a","what":"The verdict stays in sight when a question closes, and a touch on the solution moves nothing, for the owner's yes (notes/verdict-in-sight-on-a-phone.md)"},
+ {"key":"5b02f730fb27365d","at":"+491,2","box":"a","what":"a space key on MathMaster's phone keypad, for a mixed number, only where a fraction is taken"},
++{"key":"661d605db6c7c38f","at":"+264,2","box":"a","what":"a tool's number box still opens MathMaster's keypad after a small tablet is turned and turned back; numberEntry.test.mjs and tests/browser/teacherWorkflow/resizeLoopJourneys.mjs"},
++{"key":"6ea5ee2726a8305e","at":"+248","box":"a","what":"a tool's number box still opens MathMaster's keypad after a small tablet is turned and turned back; numberEntry.test.mjs and tests/browser/teacherWorkflow/resizeLoopJourneys.mjs"},
+ {"key":"9087d976059c805b","at":"+83,3","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"},
+ {"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"d5f2ccb122c2e485","at":"+22","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"}
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index 7b20501322..aec7c4e915 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -245,7 +245,7 @@ export const MobileViewportContainer = ({
+         ...(scope?.querySelectorAll?.(NUMERIC_SELECTOR) || []),
+       ];
+       candidates.forEach((input) => {
+-        if (!originals.has(input)) originals.set(input, input.getAttribute('inputmode'));
++        if (!originals.has(input)) originals.set(input, { inputMode: input.getAttribute('inputmode'), marked: input.hasAttribute('data-mathmaster-mobile-keypad') });
+         input.setAttribute('inputmode', 'none');
+         input.setAttribute('data-mathmaster-mobile-keypad', 'true');
+       });
+@@ -257,11 +257,12 @@ export const MobileViewportContainer = ({
+     observer.observe(root, { childList: true, subtree: true });
+     return () => {
+       observer.disconnect();
+-      originals.forEach((inputMode, input) => {
++      originals.forEach(({ inputMode, marked }, input) => {
+         if (!input?.isConnected) return;
+         if (inputMode === null) input.removeAttribute('inputmode');
+         else input.setAttribute('inputmode', inputMode);
+-        input.removeAttribute('data-mathmaster-mobile-keypad');
++        // A box that came with the mark keeps it (numberEntry.js): it is what the next set-up knows a text box by.
++        if (!marked) input.removeAttribute('data-mathmaster-mobile-keypad');
+       });
+     };
+   }, [isMobile]);
+diff --git a/tests/platform/numberEntry.test.mjs b/tests/platform/numberEntry.test.mjs
+index 0ec80c48cf..6dc8684285 100644
+--- a/tests/platform/numberEntry.test.mjs
++++ b/tests/platform/numberEntry.test.mjs
+@@ -171,3 +171,35 @@ test('a typed stage in a staged Work View scrolls its own step body above the ke
+   scrollFocusedControlVertically(embeddedCell, { root: null, margin: 12, windowObject, documentObject: { querySelector: () => null } });
+   assert.deepEqual(embeddedPage.scrolled, [760 - (700 - 12)]);
+ });
++
++test('a box that brought the keypad mark has it when the phone frame is set up again', () => {
++  // The frame's own effect, as it is written, on made-up boxes: it takes a phone's number boxes, and hands them back when the screen is no phone's.
++  const frame = read('src/components/student/MobileViewportContainer.jsx');
++  const selector = frame.match(/const NUMERIC_SELECTOR = '([^']+)';/)[1];
++  assert.equal(selector, 'input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"], input[data-mathmaster-mobile-keypad="true"]', 'the boxes `found` stands for');
++  const found = (box) => box.getAttribute('type') === 'number' || ['numeric', 'decimal'].includes(box.getAttribute('inputmode')) || box.getAttribute('data-mathmaster-mobile-keypad') === 'true';
++  const from = frame.indexOf('    const originals = new Map();');
++  const effect = frame.slice(from, frame.indexOf('  }, [isMobile]);', from)).replace(/\}\s*$/, '');
++  const setUp = new Function('root', 'MutationObserver', 'NUMERIC_SELECTOR', `${effect}}`.replace(/\}$/, ''));
++
++  const box = (attributes) => {
++    const held = new Map(Object.entries(attributes));
++    return { isConnected: true, held, getAttribute: (name) => held.get(name) ?? null, hasAttribute: (name) => held.has(name), setAttribute: (name, value) => held.set(name, String(value)), removeAttribute: (name) => held.delete(name) };
++  };
++  const boxes = {
++    fraction: box({ type: FRACTION_ENTRY_PROPS.type, inputmode: FRACTION_ENTRY_PROPS.inputMode, 'data-mathmaster-mobile-keypad': FRACTION_ENTRY_PROPS['data-mathmaster-mobile-keypad'] }),
++    number: box({ type: 'number' }),
++    decimal: box({ type: 'text', inputmode: 'decimal' }),
++  };
++  const all = Object.values(boxes);
++  const as = () => all.map(({ held }) => Object.fromEntries(held));
++  const before = as();
++  const root = { matches: () => false, querySelectorAll: () => all.filter(found) };
++  class Observer { observe() {} disconnect() {} }
++  for (let turn = 1; turn <= 2; turn += 1) {
++    const handBack = setUp(root, Observer, selector);
++    Object.entries(boxes).forEach(([name, one]) => assert.deepEqual([one.getAttribute('inputmode'), one.getAttribute('data-mathmaster-mobile-keypad')], ['none', 'true'], `turn ${turn}: MathMaster's keypad for the ${name} box`));
++    handBack();
++    assert.deepEqual(as(), before, `turn ${turn}: each box is what it was`);
++  }
++});
+-- 
+2.43.0
+

@@ -4,7 +4,7 @@
 
 - **File:** `KEEP-THE-KEYPAD-MARK.patch`, sha256 `af28d6324600c980b66dd291e05068b550b1dda79cf0025a50de86b54af21095`. Withdrawn: `fa6c699f3fd8`, the same change with no unit test.
 - **Base:** the launch line's posted end, tree `d2941fbe7e47` (`0efb9ca4b`). **Tree after:** `9e91f66743f4`. Ledger 0 from `23f5bdcca`, main.
-- On track 3's end the source goes on as it is; one ledger record (`MobileViewportContainer.jsx.json`) needs joining.
+- **On track 3's end** (`aba2c5f81edc`): `on-track-3/KEEP-THE-KEYPAD-MARK.patch`, sha256 `b3fa0cc64b9b623a3acefef8177c1a7cbcd079e865ab0ccd698da920be1d922f`, to `a597381fe14b`. The same source and tests; one ledger record joined. Use one or the other, never both.
 - **No switch. No server function.**
 
 **What was wrong.** A phone-sized screen shows MathMaster's own keypad for boxes that carry a mark. When the screen stops being phone-sized, the question's frame took that mark off every box, also off boxes that brought it. The tools' number boxes used to be found again by their type. Trial 57h made them text boxes, which are known by the mark alone, so the keypad did not open on them again.
