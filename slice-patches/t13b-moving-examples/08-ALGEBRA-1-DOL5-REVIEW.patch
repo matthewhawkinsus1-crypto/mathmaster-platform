@@ -1,0 +1,656 @@
+From 5f1a156260019d7510a2eb5110a5e5f5374735c1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:08:13 +0000
+Subject: [PATCH] Moving examples: Algebra 1, the fifth review
+
+51 examples for 53 of the lesson's questions and its Honors copy's. One is
+left out: its graph has an open circle, which the board cannot draw yet.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/dol5-review.js.json              |   3 +
+ .../movingExamples/algebra1/dol5-review.js    | 622 ++++++++++++++++++
+ 2 files changed, 625 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json
+new file mode 100644
+index 000000000..c002e76e2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0e2a60933efb5725","at":"+1,622 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
+new file mode 100644
+index 000000000..ffc49b307
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
+@@ -0,0 +1,622 @@
++// Algebra 1, the fifth review of the year: lines, equations and systems. `a` is the lesson, `h` its Honors copy.
++// Each student has their own numbers here, so the numbers below stand well away from most of them, and some skills have two plans.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { ...(from ? { from } : {}), doing, gives }, keeps, ...words, ...more });
++const both = (...ids) => ids.flatMap((id) => [`a:dol5-review-${id}`, `h:dol5-review-${id}`]);
++const move = (act, by, why, porque) => ({ move: { do: act, by }, ...w(
++  { add: `Add $${by}$ to both sides.`, subtract: `Subtract $${by}$ from both sides.`, divide: `Divide both sides by $${by}$.` }[act], why,
++  { add: `Suma $${by}$ a los dos lados.`, subtract: `Resta $${by}$ de los dos lados.`, divide: `Divide los dos lados entre $${by}$.` }[act], porque) });
++const oneSide = (act, by, letter = 'x') => move(act, by, `Now $${letter}$ is on one side only.`, `Ahora $${letter}$ está en un solo lado.`);
++const termAlone = (act, by, letter = 'x') => move(act, by, `Now the $${letter}$-term is alone.`, `Ahora el término con $${letter}$ está solo.`);
++const alone = (act, by, letter = 'x') => move(act, by, `Now $${letter}$ is alone.`, `Ahora $${letter}$ está sola.`);
++const check = (value, letter = 'x') => ({ check: { put: { [letter]: `${value}` } }, ...w(`Check. Put ${value} in for $${letter}$.`, 'Both sides must come out the same.', `Comprueba. Pon ${value} en lugar de $${letter}$.`, 'Los dos lados deben dar lo mismo.') });
++const FIRST = { xMin: -1, xMax: 11, yMin: -1, yMax: 11 };
++const slopeWords = w('Find the slope from two of the points.', 'The change in $y$ over the change in $x$, in one order.', 'Halla la pendiente con dos de los puntos.', 'El cambio en $y$ entre el cambio en $x$, en un mismo orden.');
++
++export default {
++  lessons: { a: 'algebra1-dol5/Algebra1_DOL5_Review.json', h: 'algebra1-dol5/Algebra1_DOL5_Review_Honors.json' },
++  plans: [
++    {
++      id: 'domain-and-range-as-sets',
++      covers: both('q01'),
++      problem: 'Omar pays back a loan in equal payments. After $0, 1, 2, 3$ payments he owes $150, 100, 50, 0$ dollars. Write the domain and the range as sets.',
++      es: { problem: 'Omar devuelve un préstamo en pagos iguales. Después de $0, 1, 2, 3$ pagos debe $150, 100, 50, 0$ dólares. Escribe el dominio y el rango como conjuntos.', answer: 'Dominio: los pagos, de $0$ a $3$. Rango: $0, 50, 100, 150$.' },
++      steps: [
++        line('150 - 100 = 50', '100 - 50 = 50', '50 - 50 = 0', 'true', w('See what each payment does.', 'It takes 50 off. After the third one nothing is owed, so it stops there.', 'Mira qué hace cada pago.', 'Quita 50. Después del tercero no se debe nada, así que ahí termina.')),
++        line('x', '0, 1, 2, 3', '\\{0, 1, 2, 3\\}', 'words', w('Domain: list every number of payments.', 'He cannot make part of a payment, so nothing goes between them.', 'Dominio: escribe cada número de pagos.', 'No puede hacer parte de un pago, así que no va nada entre ellos.'), { because: 'the inputs are the numbers of payments made' }),
++        line('y', '150, 100, 50, 0', '\\{0, 50, 100, 150\\}', 'words', w('Range: list every amount he owes.', 'Put them in order from least to most.', 'Rango: escribe cada cantidad que debe.', 'Ponlas en orden, de menor a mayor.'), { because: 'the outputs are the amounts owed' }),
++      ],
++      proof: 'words',
++      because: 'inputs 0 to 3, outputs 150, 100, 50 and 0',
++      answer: 'payments 0 to 3; 0, 50, 100, 150',
++      answerSays: 'Domain: the payments, from $0$ to $3$. Range: $0, 50, 100, 150$.',
++    },
++    {
++      id: 'a-function-from-its-table',
++      covers: both('q02'),
++      problem: 'A table for a linear function has $f(-1) = -19$, $f(2) = 5$ and $f(5) = 29$. Write $f(x) = mx + b$.',
++      es: { problem: 'Una tabla de una función lineal tiene $f(-1) = -19$, $f(2) = 5$ y $f(5) = 29$. Escribe $f(x) = mx + b$.', answer: '$f(x) = 8x - 11$' },
++      start: ['3 \\cdot m = 24', '5 = 2m + b'],
++      steps: [
++        line('\\frac{5 - (-19)}{2 - (-1)}', '\\frac{24}{3}', '8', 'value', w('Find the slope from two rows.', 'The change in output over the change in input.', 'Halla la pendiente con dos filas.', 'El cambio en el resultado entre el cambio en la entrada.')),
++        line('\\frac{29 - 5}{5 - 2}', '\\frac{24}{3}', '8', 'value', w('Test another pair of rows.', 'The rate is the same, so the function is linear with this slope.', 'Prueba otro par de filas.', 'La tasa es la misma, así que la función es lineal con esta pendiente.')),
++        line('3 \\cdot m = 24', '\\frac{3m}{3} = \\frac{24}{3}', 'm = 8', 'solutions', w('Write the slope.', 'It goes in front of $x$.', 'Escribe la pendiente.', 'Va delante de $x$.')),
++        line('5 = 8(2) + b', '5 = 16 + b', 'b = -11', 'solutions', w('Put one row in. Find $b$.', 'Any row works. This is input 2 and output 5.', 'Pon una fila. Halla $b$.', 'Cualquier fila sirve. Esta es la entrada 2 y el resultado 5.')),
++      ],
++      answer: 'm = 8, b = -11',
++      answerSays: '$f(x) = 8x - 11$',
++    },
++    {
++      id: 'two-lines-from-two-tables',
++      covers: both('q03'),
++      problem: 'Line P passes through $(0, 9)$ and $(2, -3)$. Line Q passes through $(1, 2)$ and $(3, 16)$. Write both equations.',
++      es: { problem: 'La recta P pasa por $(0, 9)$ y $(2, -3)$. La recta Q pasa por $(1, 2)$ y $(3, 16)$. Escribe las dos ecuaciones.', answer: '$y = -6x + 9$ y $y = 7x - 5$.' },
++      steps: [
++        line('\\frac{-3 - 9}{2 - 0}', '\\frac{-12}{2}', '-6', 'value', w('Find the slope of P.', 'The change in $y$ over the change in $x$.', 'Halla la pendiente de P.', 'El cambio en $y$ entre el cambio en $x$.')),
++        line('y = mx + b', 'y = -6 \\cdot x + 9', 'y = -6x + 9', 'words', w('Look for the row with $x = 0$. It gives $b$.', 'The line meets the $y$-axis there.', 'Busca la fila con $x = 0$. Esa da $b$.', 'Ahí la recta toca el eje $y$.'), { because: 'slope -6 and the point (0, 9)' }),
++        line('\\frac{16 - 2}{3 - 1}', '\\frac{14}{2}', '7', 'value', w('Find the slope of Q.', 'Keep the two lines apart: use only its own points.', 'Halla la pendiente de Q.', 'No mezcles las dos rectas: usa solo sus propios puntos.')),
++        line('2 = 7(1) + b', '2 = 7 + b', 'b = -5', 'solutions', w('Q has no row with $x = 0$, so put a point in.', 'This is $x = 1$ and $y = 2$.', 'Q no tiene fila con $x = 0$, así que pon un punto.', 'Este es $x = 1$ y $y = 2$.')),
++      ],
++      proof: 'words',
++      because: 'P: slope -12/2, b 9; Q: slope 14/2, b = 2 - 7',
++      answer: 'y = -6x + 9 and y = 7x - 5',
++      answerSays: '$y = -6x + 9$ and $y = 7x - 5$.',
++    },
++    {
++      id: 'an-equation-for-each-family',
++      covers: both('q04'),
++      problem: 'One family paid $72$ dollars for $5$ pizzas and $1$ salad. Another paid $87$ dollars for $4$ pizzas and $5$ salads. Let $x$ be the price of a pizza and $y$ of a salad. Write the system.',
++      es: { problem: 'Una familia pagó $72$ dólares por $5$ pizzas y $1$ ensalada. Otra pagó $87$ dólares por $4$ pizzas y $5$ ensaladas. Sea $x$ el precio de una pizza y $y$ el de una ensalada. Escribe el sistema.', answer: '$5x + y = 72$ y $4x + 5y = 87$.' },
++      steps: [
++        line('5x', '5x + 1y', '5x + y = 72', 'words', w('First family: how many of each, times its price.', 'One salad costs $y$. The 1 is not written.', 'Primera familia: cuántos de cada uno, por su precio.', 'Una ensalada cuesta $y$. El 1 no se escribe.'), { because: '5 pizzas at x and 1 salad at y cost 72' }),
++        line('4x', '4x + 5y', '4x + 5y = 87', 'words', w('Second family: the same letters, its own numbers.', 'The prices do not change, so $x$ and $y$ mean the same thing.', 'Segunda familia: las mismas letras, sus propios números.', 'Los precios no cambian, así que $x$ y $y$ significan lo mismo.'), { because: '4 pizzas at x and 5 salads at y cost 87' }),
++        line('5x + y = 72', '5 \\cdot 13 + 7 = 72', '4 \\cdot 13 + 5 \\cdot 7 = 87', 'true', w('Test it with 13 dollars a pizza and 7 dollars a salad.', 'One pair of prices fits both families.', 'Pruébalo con 13 dólares por pizza y 7 dólares por ensalada.', 'Un mismo par de precios sirve para las dos familias.')),
++      ],
++      proof: 'words',
++      because: '65 + 7 = 72 and 52 + 35 = 87',
++      answer: '5x + y = 72 and 4x + 5y = 87',
++      answerSays: '$5x + y = 72$ and $4x + 5y = 87$.',
++    },
++    ...[
++      { id: 'read-both-crossings', b: 9, zero: 7, rule: '-\\frac{9}{7}x + 9' },
++      { id: 'read-both-crossings-two', b: -8, zero: 10, rule: '\\frac{4}{5}x - 8' },
++    ].map(({ id, b, zero, rule }) => ({
++      id,
++      covers: both('q06'),
++      problem: `A line is drawn through $(0, ${b})$ and $(${zero}, 0)$. What is its $y$-intercept? What is the zero of the function?`,
++      es: { problem: `Una recta pasa por $(0, ${b})$ y $(${zero}, 0)$. ¿Cuál es su intersección con el eje $y$? ¿Cuál es el cero de la función?`, answer: `La intersección con el eje $y$ es $${b}$. El cero es $${zero}$.` },
++      steps: [
++        { plane: { points: [[0, b]], on: [`y = ${rule}`], lines: [`y = ${rule}`] }, ...w('Follow the line to the $y$-axis.', `It crosses at ${b}. That is the $y$-intercept.`, 'Sigue la recta hasta el eje $y$.', `Lo cruza en ${b}. Esa es la intersección con el eje $y$.`) },
++        { plane: { points: [[zero, 0]], on: [`y = ${rule}`] }, ...w('Follow the line to the $x$-axis.', `It crosses at ${zero}. The output is 0 there, so this input is the zero.`, 'Sigue la recta hasta el eje $x$.', `Lo cruza en ${zero}. Ahí el resultado es 0, así que esta entrada es el cero.`) },
++      ],
++      proof: 'words',
++      because: `the line passes through (0, ${b}) and (${zero}, 0)`,
++      answer: `${b}; ${zero}`,
++      answerSays: `The $y$-intercept is $${b}$. The zero is $${zero}$.`,
++    })),
++    ...[
++      { id: 'sides-from-a-perimeter', k: 45, m: 2, n: 10, p: 4, x: 25, other: 30 },
++      { id: 'sides-from-a-perimeter-two', k: 31, m: 3, n: 4, p: 5, x: 19, other: 45 },
++    ].map(({ id, k, m, n, p, x, other }) => ({
++      id,
++      covers: both('q07'),
++      problem: `A triangle has sides $x$, $${k}$ and $${m}(x - ${n})$. The distance around it is $${p}x$. Find the two unknown sides.`,
++      es: { problem: `Un triángulo tiene lados de $x$, $${k}$ y $${m}(x - ${n})$. La distancia alrededor es $${p}x$. Halla los dos lados desconocidos.`, answer: `$${x}$ y $${other}$.` },
++      start: `x + ${k} + ${m}(x - ${n}) = ${p}x`,
++      steps: [
++        line('', `x + ${k} + ${m}x - ${m * n} = ${p}x`, `${m + 1}x + ${k - m * n} = ${p}x`, 'solutions', w('Add the three sides. Multiply into the group.', 'Then join the $x$-terms, and join the numbers.', 'Suma los tres lados. Multiplica en el grupo.', 'Luego junta los términos con $x$ y junta los números.')),
++        line('', `${k - m * n} = ${p}x - ${m + 1}x`, `x = ${k - m * n}`, 'solutions', w(`Subtract $${m + 1}x$ from both sides.`, 'One $x$ is left. This is the first side.', `Resta $${m + 1}x$ de los dos lados.`, 'Queda una $x$. Este es el primer lado.')),
++        line(`${m}(x - ${n})`, `${m}(${x} - ${n})`, `${other}`, 'value', w('Put it in to find the other side.', 'Work inside the parentheses first.', 'Ponlo para hallar el otro lado.', 'Primero trabaja dentro de los paréntesis.'), { with: { x } }),
++        line(`x + ${k} + ${m}(x - ${n}) = ${p}x`, `${x} + ${k} + ${other} = ${p} \\cdot ${x}`, `${p * x} = ${p * x}`, 'true', w('Check the distance around.', 'The three sides must add to it.', 'Comprueba la distancia alrededor.', 'Los tres lados deben sumarla.')),
++      ],
++      answer: `x = ${x}`,
++      answerSays: `$${x}$ and $${other}$.`,
++    })),
++    ...[
++      { id: 'a-group-on-both-sides', left: '8(w - 3)', right: '5(w + 12)', spread: '8 \\cdot w - 8 \\cdot 3 = 5 \\cdot w + 5 \\cdot 12', open: '8w - 24 = 5w + 60', gather: '8w - 5w = 60 + 24', short: '3w = 84', by: 3, x: 28, say: ['Take $5w$ from both sides. Add 24 to both sides.', 'Quita $5w$ de los dos lados. Suma 24 a los dos lados.'] },
++      { id: 'a-group-on-both-sides-two', left: '9(w + 3)', right: '7(w - 9)', spread: '9 \\cdot w + 9 \\cdot 3 = 7 \\cdot w - 7 \\cdot 9', open: '9w + 27 = 7w - 63', gather: '9w - 7w = -63 - 27', short: '2w = -90', by: 2, x: -45, say: ['Take $7w$ from both sides. Take 27 from both sides.', 'Quita $7w$ de los dos lados. Quita 27 de los dos lados.'] },
++    ].map(({ id, left, right, spread, open, gather, short, by, x, say }) => ({
++      id,
++      covers: ['a:dol5-review-q08'],
++      problem: `Solve $${left} = ${right}$ for $w$.`,
++      es: { problem: `Resuelve $${left} = ${right}$ para $w$.` },
++      start: `${left} = ${right}`,
++      steps: [
++        line('', spread, open, 'solutions', w('Multiply into each group.', 'The number outside multiplies both parts inside.', 'Multiplica en cada grupo.', 'El número de afuera multiplica las dos partes de adentro.')),
++        line('', gather, short, 'solutions', w(say[0], 'The letters end on one side and the numbers on the other.', say[1], 'Las letras quedan en un lado y los números en el otro.')),
++        line('', `\\frac{${by}w}{${by}} = \\frac{${short.split('= ')[1]}}{${by}}`, `w = ${x}`, 'solutions', w(`Divide both sides by ${by}.`, 'Now $w$ is alone.', `Divide los dos lados entre ${by}.`, 'Ahora $w$ está sola.')),
++        check(x, 'w'),
++      ],
++      answer: `w = ${x}`,
++    })),
++    ...[
++      { id: 'shorten-then-solve', a: 5, n: 1, c: 4, d: -6, e: 152, x: 13 },
++      { id: 'shorten-then-solve-two', a: 7, n: 3, c: 8, d: -1, e: 165, x: 17 },
++    ].map(({ id, a, n, c, d, e, x }) => {
++      const [total, right, step] = [a * n + c, `${d === -1 ? '-' : d}x + ${e}`, `${d === -1 ? '' : -d}x`];
++      return {
++        id,
++        covers: ['h:dol5-honors-q08'],
++        problem: `Solve $${a}(x + ${n}) + ${c} = ${right}$.`,
++        es: { problem: `Resuelve $${a}(x + ${n}) + ${c} = ${right}$.` },
++        start: `${a}(x + ${n}) + ${c} = ${right}`,
++        steps: [
++          line('', `${a}x + ${a * n} + ${c} = ${right}`, `${a}x + ${total} = ${right}`, 'solutions', w('Multiply into the group. Then add the numbers.', 'Make the left side short before you move anything.', 'Multiplica en el grupo. Luego suma los números.', 'Acorta el lado izquierdo antes de mover nada.')),
++          oneSide('add', step), termAlone('subtract', `${total}`), alone('divide', `${a - d}`), check(x),
++        ],
++        answer: `x = ${x}`,
++      };
++    }),
++    ...[
++      { id: 'how-many-adult-tickets', n: 60, c: 8, a: 13, money: 620, y: 28 },
++      { id: 'how-many-adult-tickets-two', n: 90, c: 7, a: 17, money: 1030, y: 40 },
++    ].map(({ id, n, c, a, money, y }) => ({
++      id,
++      covers: both('q09'),
++      problem: `A museum sold $${n}$ tickets for $${money}$ dollars. Child tickets cost $${c}$ dollars and adult tickets $${a}$. How many adult tickets were sold?`,
++      es: { problem: `Un museo vendió $${n}$ boletos por $${money}$ dólares. El de niño cuesta $${c}$ dólares y el de adulto $${a}$. ¿Cuántos boletos de adulto se vendieron?`, answer: `$${y}$ boletos de adulto.` },
++      start: `${c}(${n} - y) + ${a}y = ${money}`,
++      steps: [
++        line(`x + y = ${n}`, `x = ${n} - y`, `${c}(${n} - y) + ${a}y = ${money}`, 'words', w(`Let $y$ be the adult tickets. Then $${n} - y$ are child tickets.`, 'Put that into the money equation. Keep the letter you are asked for.', `Sea $y$ los boletos de adulto. Entonces $${n} - y$ son de niño.`, 'Ponlo en la ecuación del dinero. Conserva la letra que te piden.'), { because: `x + y = ${n} gives x = ${n} - y, and the money is ${c}x + ${a}y = ${money}` }),
++        line('', `${c * n} - ${c}y + ${a}y = ${money}`, `${c * n} + ${a - c}y = ${money}`, 'solutions', w('Multiply into the group. Join the $y$-terms.', `${a} take away ${c} is ${a - c}.`, 'Multiplica en el grupo. Junta los términos con $y$.', `${a} menos ${c} es ${a - c}.`)),
++        line('', `${a - c}y = ${money} - ${c * n}`, `${a - c}y = ${money - c * n}`, 'solutions', w(`Subtract ${c * n} from both sides.`, 'What is left over is what adults paid above the child price.', `Resta ${c * n} de los dos lados.`, 'Lo que sobra es lo que pagaron de más los adultos.')),
++        line('', `\\frac{${a - c}y}{${a - c}} = \\frac{${money - c * n}}{${a - c}}`, `y = ${y}`, 'solutions', w(`Divide both sides by ${a - c}.`, 'This is the number of adult tickets.', `Divide los dos lados entre ${a - c}.`, 'Este es el número de boletos de adulto.')),
++      ],
++      answer: `y = ${y}`,
++      answerSays: `$${y}$ adult tickets.`,
++    })),
++    {
++      id: 'a-system-with-fraction-answers',
++      covers: ['a:dol5-review-q10', 'h:dol5-honors-q10'],
++      problem: 'Solve $6x + 7y = 0$ and $y = x - 12$ by substitution.',
++      es: { problem: 'Resuelve $6x + 7y = 0$ y $y = x - 12$ por sustitución.', answer: '$x = \\frac{84}{13}$ y $y = -\\frac{72}{13}$.' },
++      start: ['6x + 7y = 0', 'y = x - 12'],
++      steps: [
++        line('6x + 7y = 0', 'y = x - 12', '6x + 7(x - 12) = 0', 'words', w('Put $x - 12$ in where $y$ was.', 'Keep the parentheses, so the 7 multiplies both parts.', 'Pon $x - 12$ donde estaba $y$.', 'Conserva los paréntesis, para que el 7 multiplique las dos partes.'), { because: 'y equals x - 12, so it may stand in its place' }),
++        line('', '6x + 7x - 84 = 0', '13x = 84', 'solutions', w('Multiply. Join the $x$-terms. Add 84 to both sides.', 'Now one letter is left.', 'Multiplica. Junta los términos con $x$. Suma 84 a los dos lados.', 'Ahora queda una sola letra.')),
++        line('', '\\frac{13x}{13} = \\frac{84}{13}', 'x = \\frac{84}{13}', 'solutions', w('Divide both sides by 13.', 'It does not come out whole. Leave it as a fraction.', 'Divide los dos lados entre 13.', 'No da un entero. Déjalo como fracción.')),
++        line('y = \\frac{84}{13} - 12', 'y = \\frac{84}{13} - \\frac{156}{13}', 'y = -\\frac{72}{13}', 'solutions', w('Put it in to find $y$. Write 12 as thirteenths.', '12 is 156/13.', 'Ponlo para hallar $y$. Escribe 12 en treceavos.', '12 es 156/13.')),
++      ],
++      answer: 'x = \\frac{84}{13}, y = -\\frac{72}{13}',
++      answerSays: '$x = \\frac{84}{13}$ and $y = -\\frac{72}{13}$.',
++    },
++    {
++      id: 'slope-from-both-letters-on-one-side',
++      covers: both('q11'),
++      problem: 'Find the slope of the line $11x - 4y = 24$.',
++      es: { problem: 'Halla la pendiente de la recta $11x - 4y = 24$.', answer: '$\\frac{11}{4}$' },
++      start: '11x - 4y = 24',
++      steps: [
++        line('', '11x - 4y - 11x = 24 - 11x', '-4y = -11x + 24', 'solutions', w('Subtract $11x$ from both sides.', 'We want $y$ alone, so the $x$-term goes first.', 'Resta $11x$ de los dos lados.', 'Queremos $y$ sola, así que primero se va el término con $x$.')),
++        line('', '\\frac{-4y}{-4} = \\frac{-11x}{-4} + \\frac{24}{-4}', 'y = \\frac{11}{4}x - 6', 'solutions', w('Divide every term by -4.', 'A negative over a negative is positive. The slope is in front of $x$.', 'Divide cada término entre -4.', 'Un negativo entre un negativo es positivo. La pendiente va delante de $x$.')),
++      ],
++      answer: 'y = \\frac{11}{4}x - 6',
++      answerSays: '$\\frac{11}{4}$',
++    },
++    ...[
++      { id: 'side-by-side-or-crossing', p: ['3x - 8', -8], q: ['3x + 7', 7], r: ['-x + 16'], at: [6, 10], put: ['3(6) - 8 = 10', '-6 + 16 = 10'] },
++      { id: 'side-by-side-or-crossing-two', p: ['4x - 9', -9], q: ['4x + 6', 6], r: ['-x + 11'], at: [4, 7], put: ['4(4) - 9 = 7', '-4 + 11 = 7'] },
++    ].map(({ id, p, q, r, at, put }) => ({
++      id,
++      covers: ['a:dol5-review-q12'],
++      problem: `Graph P: $y = ${p[0]}$, Q: $y = ${q[0]}$ and R: $y = ${r[0]}$. Does P meet Q? Does P meet R? Where?`,
++      es: { problem: `Dibuja P: $y = ${p[0]}$, Q: $y = ${q[0]}$ y R: $y = ${r[0]}$. ¿Se encuentra P con Q? ¿Se encuentra P con R? ¿Dónde?`, answer: `P y Q nunca se tocan. P y R se cruzan en $(${at.join(', ')})$.` },
++      steps: [
++        { plane: { points: [[0, p[1]], [0, q[1]]], on: [`y = ${p[0]}`, `y = ${q[0]}`], lines: [`y = ${p[0]}`, `y = ${q[0]}`] }, ...w('Draw P and Q. Start each on the $y$-axis, then use its slope.', `Q is 15 ${q[1] > p[1] ? 'higher' : 'lower'} than P at every $x$, so they never meet.`, 'Dibuja P y Q. Empieza cada una en el eje $y$ y luego usa su pendiente.', `Q está 15 más ${q[1] > p[1] ? 'arriba' : 'abajo'} que P en cada $x$, así que nunca se tocan.`) },
++        { plane: { points: [at], on: [[`y = ${p[0]}`, `y = ${r[0]}`]], lines: [`y = ${r[0]}`] }, ...w('Draw R. Its slope is negative, so it leans the other way.', `It crosses P at $(${at.join(', ')})$.`, 'Dibuja R. Su pendiente es negativa, así que se inclina al otro lado.', `Cruza P en $(${at.join(', ')})$.`) },
++        line(`x = ${at[0]}`, put[0], put[1], 'true', w('Check the crossing in both rules.', 'A point on both lines makes both equations true.', 'Comprueba el cruce en las dos reglas.', 'Un punto de las dos rectas hace verdaderas las dos ecuaciones.')),
++      ],
++      proof: 'words',
++      because: `P and Q have the same slope; P and R both give ${at[1]} at x = ${at[0]}`,
++      answer: `P and R at (${at.join(', ')})`,
++      answerSays: `P and Q never meet. P and R cross at $(${at.join(', ')})$.`,
++    })),
++    ...[
++      { id: 'read-where-two-lines-cross', a: 4, n: 5, x: 5, y: 7.5, half: '7.5' },
++      { id: 'read-where-two-lines-cross-two', a: 1, n: 6, x: 6, y: 9, half: '9' },
++    ].map(({ id, n, x, y, half }) => ({
++      id,
++      covers: both('q13'),
++      problem: `Two bike plans are graphed. One starts at $${n}$ dollars and goes up half a dollar each hour. The other starts at $0$ and goes up $1.5$ each hour. When do they cost the same?`,
++      es: { problem: `Hay dos planes de bicicleta en una gráfica. Uno empieza en $${n}$ dólares y sube medio dólar por hora. El otro empieza en $0$ y sube $1.5$ por hora. ¿Cuándo cuestan lo mismo?`, answer: `Después de $${x}$ horas, los dos cuestan $${half}$ dólares.` },
++      steps: [
++        { plane: { bounds: FIRST, points: [[0, n]], on: [`y = 0.5x + ${n}`], lines: [`y = 0.5x + ${n}`, 'y = 1.5x'] }, ...w('Draw both plans.', 'The one that starts lower climbs faster, so they will meet.', 'Dibuja los dos planes.', 'El que empieza más abajo sube más rápido, así que se encontrarán.') },
++        { plane: { points: [[x, y]], on: [[`y = 0.5x + ${n}`, 'y = 1.5x']], arrows: [[[x, y], [x, 0]], [[x, y], [0, y]]] }, ...w('Go from the crossing to each axis.', 'Down gives the hours. Across gives the cost.', 'Ve desde el cruce hasta cada eje.', 'Hacia abajo da las horas. Hacia el lado da el costo.') },
++        line(`0.5x + ${n} = 1.5x`, `0.5(${x}) + ${n} = 1.5(${x})`, `${half} = ${half}`, 'true', w('Check what you read in both plans.', 'A reading from a graph is close, so test it.', 'Comprueba en los dos planes lo que leíste.', 'Una lectura de una gráfica es aproximada, así que pruébala.')),
++      ],
++      proof: 'words',
++      because: `half of ${x} plus ${n} is ${half}, and 1.5 times ${x} is ${half}`,
++      answer: `(${x}, ${half})`,
++      answerSays: `After $${x}$ hours both cost $${half}$ dollars.`,
++    })),
++    ...[
++      { id: 'from-the-first-point-to-the-last', x: 8, y: 10, rule: '5x + 4y = 40' },
++      { id: 'from-the-first-point-to-the-last-two', x: 10, y: 6, rule: '3x + 5y = 30' },
++    ].map(({ id, x, y, rule }) => ({
++      id,
++      covers: both('q14'),
++      problem: `Ice melts at a steady pace. The graph goes from $(0, ${y})$ to $(${x}, 0)$: hours, then pounds of ice left. Write the domain and the range.`,
++      es: { problem: `Un hielo se derrite a un ritmo constante. La gráfica va de $(0, ${y})$ a $(${x}, 0)$: horas y luego libras de hielo que quedan. Escribe el dominio y el rango.`, answer: `Dominio $0 \\le x \\le ${x}$, rango $0 \\le y \\le ${y}$.` },
++      steps: [
++        { plane: { bounds: FIRST, points: [[0, y], [x, 0]], on: [rule, rule], arrows: [[[0, y], [x, 0]]] }, ...w('Draw the graph from its first point to its last.', 'It stops when the ice is gone.', 'Dibuja la gráfica desde su primer punto hasta el último.', 'Termina cuando ya no hay hielo.') },
++        { plane: { arrows: [[[0, 0], [x, 0]]] }, ...w('Domain: look along the $x$-axis.', `The hours go from 0 to ${x}, so $0 \\le x \\le ${x}$.`, 'Dominio: mira a lo largo del eje $x$.', `Las horas van de 0 a ${x}, así que $0 \\le x \\le ${x}$.`) },
++        { plane: { arrows: [[[0, 0], [0, y]]] }, ...w('Range: look up the $y$-axis, lowest first.', `The pounds go from 0 to ${y}, so $0 \\le y \\le ${y}$.`, 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', `Las libras van de 0 a ${y}, así que $0 \\le y \\le ${y}$.`) },
++      ],
++      proof: 'words',
++      because: `x runs from 0 to ${x}; y runs from 0 to ${y}`,
++      answer: `0 <= x <= ${x}, 0 <= y <= ${y}`,
++      answerSays: `Domain $0 \\le x \\le ${x}$, range $0 \\le y \\le ${y}$.`,
++    })),
++    {
++      id: 'a-fee-and-a-price-per-mile',
++      covers: both('q15'),
++      problem: 'A van costs a flat fee plus a price for each mile. $40$ miles cost $68$ dollars, and $140$ miles cost $133$. Write the cost $y$ of $x$ miles.',
++      es: { problem: 'Una camioneta cuesta una tarifa fija más un precio por milla. $40$ millas cuestan $68$ dólares, y $140$ millas cuestan $133$. Escribe el costo $y$ de $x$ millas.', answer: '$y = 0.65x + 42$' },
++      start: ['100 \\cdot m = 65', '68 = 40m + b'],
++      steps: [
++        line('\\frac{133 - 68}{140 - 40}', '\\frac{65}{100}', '0.65', 'value', w('Find the price of one mile.', '100 more miles cost 65 more dollars.', 'Halla el precio de una milla.', '100 millas más cuestan 65 dólares más.')),
++        line('100 \\cdot m = 65', '\\frac{100m}{100} = \\frac{65}{100}', 'm = 0.65', 'solutions', w('That is the slope.', 'It goes in front of $x$.', 'Esa es la pendiente.', 'Va delante de $x$.')),
++        line('68 = 0.65(40) + b', '68 = 26 + b', 'b = 42', 'solutions', w('Put in the trip of 40 miles. Find the fee, $b$.', 'The miles explain 26 dollars. The rest is the fee.', 'Pon el viaje de 40 millas. Halla la tarifa, $b$.', 'Las millas explican 26 dólares. Lo demás es la tarifa.')),
++        line('y = 0.65x + 42', '133 = 0.65(140) + 42', '133 = 91 + 42', 'true', w('Check with the other trip.', 'Both trips must fit the equation.', 'Comprueba con el otro viaje.', 'Los dos viajes deben cumplir la ecuación.')),
++      ],
++      answer: 'm = 0.65, b = 42',
++      answerSays: '$y = 0.65x + 42$',
++    },
++    {
++      id: 'two-equations-from-one-graph',
++      covers: both('q16'),
++      problem: 'On a graph, line P passes through $(0, -10)$ and $(1, -4)$. Line Q passes through $(0, 10)$ and $(1, 3)$. Write both equations.',
++      es: { problem: 'En una gráfica, la recta P pasa por $(0, -10)$ y $(1, -4)$. La recta Q pasa por $(0, 10)$ y $(1, 3)$. Escribe las dos ecuaciones.', answer: '$y = 6x - 10$ y $y = -7x + 10$.' },
++      steps: [
++        { plane: { bounds: { xMin: -12, xMax: 12, yMin: -12, yMax: 12 }, points: [[0, -10]], on: ['y = 6x - 10'], lines: ['y = 6x - 10'] }, ...w('Line P: find where it meets the $y$-axis.', 'It meets at -10, so $b = -10$.', 'Recta P: busca dónde toca el eje $y$.', 'Lo toca en -10, así que $b = -10$.') },
++        { plane: { points: [[1, -4]], on: ['y = 6x - 10'], arrows: [[[0, -10], [1, -10]], [[1, -10], [1, -4]]] }, ...w('From there go right 1 and up to the line.', 'It is 6 up, so the slope is 6 and P is $y = 6x - 10$.', 'Desde ahí ve 1 a la derecha y sube hasta la recta.', 'Son 6 hacia arriba, así que la pendiente es 6 y P es $y = 6x - 10$.') },
++        { plane: { points: [[0, 10]], on: ['y = -7x + 10'], lines: ['y = -7x + 10'] }, ...w('Line Q: find where it meets the $y$-axis.', 'It meets at 10, so $b = 10$.', 'Recta Q: busca dónde toca el eje $y$.', 'Lo toca en 10, así que $b = 10$.') },
++        { plane: { points: [[1, 3]], on: ['y = -7x + 10'], arrows: [[[0, 10], [1, 10]], [[1, 10], [1, 3]]] }, ...w('From there go right 1 and down to the line.', 'It is 7 down, so the slope is -7 and Q is $y = -7x + 10$.', 'Desde ahí ve 1 a la derecha y baja hasta la recta.', 'Son 7 hacia abajo, así que la pendiente es -7 y Q es $y = -7x + 10$.') },
++      ],
++      proof: 'words',
++      because: 'P goes from -10 to -4 in one step right; Q goes from 10 to 3',
++      answer: 'y = 6x - 10 and y = -7x + 10',
++      answerSays: '$y = 6x - 10$ and $y = -7x + 10$.',
++    },
++    {
++      id: 'count-and-money',
++      covers: both('q17'),
++      problem: 'A fair sold $210$ ride tickets for $1820$ dollars. Small rides cost $5$ dollars and big rides $12$. Let $x$ be the small rides and $y$ the big ones. Write the system.',
++      es: { problem: 'Una feria vendió $210$ boletos de juegos por $1820$ dólares. Los juegos pequeños cuestan $5$ dólares y los grandes $12$. Sea $x$ los pequeños y $y$ los grandes. Escribe el sistema.', answer: '$x + y = 210$ y $5x + 12y = 1820$.' },
++      steps: [
++        line('x', 'x + y', 'x + y = 210', 'words', w('Count the tickets.', 'Each ticket counts as one, whatever it costs.', 'Cuenta los boletos.', 'Cada boleto cuenta como uno, cueste lo que cueste.'), { because: 'small and big rides add to the tickets sold' }),
++        line('5x', '5x + 12y', '5x + 12y = 1820', 'words', w('Count the money: each price times its own kind.', 'The 5 goes with $x$ and the 12 goes with $y$.', 'Cuenta el dinero: cada precio por su propio tipo.', 'El 5 va con $x$ y el 12 va con $y$.'), { because: '5 dollars for each small ride and 12 for each big one add to the money' }),
++        line('x + y = 210', '100 + 110 = 210', '5 \\cdot 100 + 12 \\cdot 110 = 1820', 'true', w('Test the system with 100 small and 110 big rides.', 'One pair makes both true, so the two equations belong together.', 'Prueba el sistema con 100 pequeños y 110 grandes.', 'Un mismo par hace verdaderas las dos, así que las ecuaciones van juntas.')),
++      ],
++      proof: 'words',
++      because: '500 + 1320 = 1820',
++      answer: 'x + y = 210 and 5x + 12y = 1820',
++      answerSays: '$x + y = 210$ and $5x + 12y = 1820$.',
++    },
++    {
++      id: 'where-a-line-meets-each-axis',
++      covers: both('q18'),
++      problem: 'Find the $x$-intercept and the $y$-intercept of $9x + 8y = -72$.',
++      es: { problem: 'Halla la intersección con el eje $x$ y con el eje $y$ de $9x + 8y = -72$.', answer: '$(-8, 0)$ y $(0, -9)$.' },
++      steps: [
++        line('9x + 8 \\cdot 0 = -72', '9x = -72', 'x = -8', 'solutions', w('Put 0 in for $y$. Solve for $x$.', 'On the $x$-axis $y$ is 0, so the point is $(-8, 0)$.', 'Pon 0 en lugar de $y$. Despeja $x$.', 'En el eje $x$, $y$ es 0, así que el punto es $(-8, 0)$.')),
++        line('9 \\cdot 0 + 8y = -72', '8y = -72', 'y = -9', 'solutions', w('Put 0 in for $x$. Solve for $y$.', 'On the $y$-axis $x$ is 0, so the point is $(0, -9)$.', 'Pon 0 en lugar de $x$. Despeja $y$.', 'En el eje $y$, $x$ es 0, así que el punto es $(0, -9)$.')),
++        { plane: { points: [[-8, 0], [0, -9]], on: ['9x + 8y = -72', '9x + 8y = -72'], lines: ['9x + 8y = -72'] }, ...w('Plot both points and draw the line.', 'Each one is on its own axis.', 'Marca los dos puntos y dibuja la recta.', 'Cada uno está en su propio eje.') },
++      ],
++      proof: 'words',
++      because: '9 times -8 is -72, and 8 times -9 is -72',
++      answer: '(-8, 0) and (0, -9)',
++      answerSays: '$(-8, 0)$ and $(0, -9)$.',
++    },
++    {
++      id: 'what-the-intercepts-say',
++      covers: both('q19'),
++      problem: 'A truck unloads sand. The function $y = -60x + 5400$ gives the pounds left after $x$ seconds. How much does it start with, and when is it empty?',
++      es: { problem: 'Un camión descarga arena. La función $y = -60x + 5400$ da las libras que quedan después de $x$ segundos. ¿Con cuánto empieza y cuándo queda vacío?', answer: 'Empieza con $5400$ libras y queda vacío después de $90$ segundos.' },
++      start: '0 = -60x + 5400',
++      steps: [
++        line('-60x + 5400', '-60(0) + 5400', '5400', 'value', w('The start: put 0 in for $x$.', 'No time has passed, so this is the full load.', 'El inicio: pon 0 en lugar de $x$.', 'No ha pasado tiempo, así que esta es la carga completa.'), { with: { x: 0 } }),
++        line('0 = -60x + 5400', '60x = 5400', 'x = 90', 'solutions', w('Empty: put 0 in for $y$. Solve for $x$.', 'Add $60x$ to both sides, then divide by 60.', 'Vacío: pon 0 en lugar de $y$. Despeja $x$.', 'Suma $60x$ a los dos lados y luego divide entre 60.')),
++      ],
++      answer: 'x = 90',
++      answerSays: 'It starts with $5400$ pounds and is empty after $90$ seconds.',
++    },
++    {
++      id: 'what-the-intercepts-say-two',
++      covers: both('q19'),
++      problem: 'A truck unloads sand. The function $y = -70x + 7700$ gives the pounds left after $x$ seconds. How much does it start with, and when is it empty?',
++      es: { problem: 'Un camión descarga arena. La función $y = -70x + 7700$ da las libras que quedan después de $x$ segundos. ¿Con cuánto empieza y cuándo queda vacío?', answer: 'Empieza con $7700$ libras y queda vacío después de $110$ segundos.' },
++      start: '0 = -70x + 7700',
++      steps: [
++        line('-70x + 7700', '-70(0) + 7700', '7700', 'value', w('The start: put 0 in for $x$.', 'No time has passed, so this is the full load.', 'El inicio: pon 0 en lugar de $x$.', 'No ha pasado tiempo, así que esta es la carga completa.'), { with: { x: 0 } }),
++        line('0 = -70x + 7700', '70x = 7700', 'x = 110', 'solutions', w('Empty: put 0 in for $y$. Solve for $x$.', 'Add $70x$ to both sides, then divide by 70.', 'Vacío: pon 0 en lugar de $y$. Despeja $x$.', 'Suma $70x$ a los dos lados y luego divide entre 70.')),
++      ],
++      answer: 'x = 110',
++      answerSays: 'It starts with $7700$ pounds and is empty after $110$ seconds.',
++    },
++    {
++      id: 'clear-the-fraction-first',
++      covers: both('q20'),
++      problem: 'Solve $\\frac{3}{4}x + 2 = 13 - x$. Write the answer as a fraction.',
++      es: { problem: 'Resuelve $\\frac{3}{4}x + 2 = 13 - x$. Escribe la respuesta como fracción.' },
++      start: '\\frac{3}{4}x + 2 = 13 - x',
++      steps: [
++        line('', '4 \\cdot \\frac{3}{4}x + 4 \\cdot 2 = 4 \\cdot 13 - 4 \\cdot x', '3x + 8 = 52 - 4x', 'solutions', w('Multiply every term by 4.', 'This clears the fraction. Do not leave any term out.', 'Multiplica cada término por 4.', 'Esto quita la fracción. No dejes ningún término fuera.')),
++        oneSide('add', '4x'), termAlone('subtract', '8'), alone('divide', '7'),
++      ],
++      answer: 'x = \\frac{44}{7}',
++    },
++    {
++      id: 'clear-the-fraction-first-two',
++      covers: both('q20'),
++      problem: 'Solve $\\frac{5}{6}x + 2 = 9 - x$. Write the answer as a fraction.',
++      es: { problem: 'Resuelve $\\frac{5}{6}x + 2 = 9 - x$. Escribe la respuesta como fracción.' },
++      start: '\\frac{5}{6}x + 2 = 9 - x',
++      steps: [
++        line('', '6 \\cdot \\frac{5}{6}x + 6 \\cdot 2 = 6 \\cdot 9 - 6 \\cdot x', '5x + 12 = 54 - 6x', 'solutions', w('Multiply every term by 6.', 'This clears the fraction. Do not leave any term out.', 'Multiplica cada término por 6.', 'Esto quita la fracción. No dejes ningún término fuera.')),
++        oneSide('add', '6x'), termAlone('subtract', '12'), alone('divide', '11'),
++      ],
++      answer: 'x = \\frac{42}{11}',
++    },
++    {
++      id: 'find-the-slip-then-solve',
++      covers: both('q21'),
++      problem: 'Lea solved $5(x - 11) = 2x + 11$. She wrote $5x - 55 = 2x + 11$, and then $7x - 55 = 11$. Find her mistake. Then solve it.',
++      es: { problem: 'Lea resolvió $5(x - 11) = 2x + 11$. Escribió $5x - 55 = 2x + 11$, y luego $7x - 55 = 11$. Halla su error. Luego resuélvela.', answer: 'Sumó $2x$ en un lado en vez de restarlo de los dos. La respuesta correcta es $x = 22$.' },
++      start: '5(x - 11) = 2x + 11',
++      steps: [
++        line('', '5 \\cdot x - 5 \\cdot 11 = 2x + 11', '5x - 55 = 2x + 11', 'solutions', w('Do each line yourself, next to hers.', 'Her first line is right: the 5 multiplies both parts.', 'Haz tú cada línea, al lado de la suya.', 'Su primera línea está bien: el 5 multiplica las dos partes.')),
++        line('', '5x - 2x - 55 = 2x - 2x + 11', '3x - 55 = 11', 'solutions', w('Take $2x$ from both sides. She wrote $7x$ here.', 'She added $2x$ on the left, where it must be taken away.', 'Quita $2x$ de los dos lados. Ella escribió $7x$ aquí.', 'Sumó $2x$ a la izquierda, donde hay que quitarlo.')),
++        termAlone('add', '55'), alone('divide', '3'), check(22),
++      ],
++      answer: 'x = 22',
++      answerSays: 'She added $2x$ on one side, and did not take it from both. The right answer is $x = 22$.',
++    },
++    {
++      id: 'find-the-slip-then-solve-two',
++      covers: both('q21'),
++      problem: 'Lea solved $6(x - 8) = 2x + 36$. She wrote $6x - 48 = 2x + 36$, and then $8x - 48 = 36$. Find her mistake. Then solve it.',
++      es: { problem: 'Lea resolvió $6(x - 8) = 2x + 36$. Escribió $6x - 48 = 2x + 36$, y luego $8x - 48 = 36$. Halla su error. Luego resuélvela.', answer: 'Sumó $2x$ en un lado en vez de restarlo de los dos. La respuesta correcta es $x = 21$.' },
++      start: '6(x - 8) = 2x + 36',
++      steps: [
++        line('', '6 \\cdot x - 6 \\cdot 8 = 2x + 36', '6x - 48 = 2x + 36', 'solutions', w('Do each line yourself, next to hers.', 'Her first line is right: the 6 multiplies both parts.', 'Haz tú cada línea, al lado de la suya.', 'Su primera línea está bien: el 6 multiplica las dos partes.')),
++        line('', '6x - 2x - 48 = 2x - 2x + 36', '4x - 48 = 36', 'solutions', w('Take $2x$ from both sides. She wrote $8x$ here.', 'She added $2x$ on the left, where it must be taken away.', 'Quita $2x$ de los dos lados. Ella escribió $8x$ aquí.', 'Sumó $2x$ a la izquierda, donde hay que quitarlo.')),
++        termAlone('add', '48'), alone('divide', '4'), check(21),
++      ],
++      answer: 'x = 21',
++      answerSays: 'She added $2x$ on one side, and did not take it from both. The right answer is $x = 21$.',
++    },
++    {
++      id: 'add-to-cancel-a-letter',
++      covers: ['a:dol5-review-q22'],
++      problem: 'Solve the system $11x + 7y = 46$ and $6x - 7y = 90$.',
++      es: { problem: 'Resuelve el sistema $11x + 7y = 46$ y $6x - 7y = 90$.', answer: '$(8, -6)$' },
++      start: ['11x + 7y = 46', '6x - 7y = 90'],
++      steps: [
++        line(['11x + 7y = 46', '6x - 7y = 90'], '(11x + 7y) + (6x - 7y) = 46 + 90', '17x = 136', 'words', w('Add the two equations.', 'One has $7y$ and the other $-7y$, so the $y$-terms cancel.', 'Suma las dos ecuaciones.', 'Una tiene $7y$ y la otra $-7y$, así que los términos con $y$ se cancelan.'), { because: 'equal amounts are added to both sides; 7y and -7y make nothing' }),
++        line('17x = 136', '\\frac{17x}{17} = \\frac{136}{17}', 'x = 8', 'solutions', w('Divide both sides by 17.', 'Half of the pair is found.', 'Divide los dos lados entre 17.', 'Ya se halló la mitad del par.')),
++        line('11(8) + 7y = 46', '88 + 7y = 46', 'y = -6', 'solutions', w('Put 8 in for $x$ in the first equation.', 'Take 88 from both sides, then divide by 7.', 'Pon 8 en lugar de $x$ en la primera ecuación.', 'Quita 88 de los dos lados y luego divide entre 7.')),
++        line('6x - 7y = 90', '6(8) - 7(-6) = 90', '48 + 42 = 90', 'true', w('Check in the second equation.', 'The pair must work in both.', 'Comprueba en la segunda ecuación.', 'El par debe funcionar en las dos.')),
++      ],
++      answer: 'x = 8, y = -6',
++      answerSays: '$(8, -6)$',
++    },
++    {
++      id: 'subtract-to-cancel-a-letter',
++      covers: ['h:dol5-honors-q22'],
++      problem: 'Solve the system $13x + 11y = -340$ and $21x + 11y = 60$.',
++      es: { problem: 'Resuelve el sistema $13x + 11y = -340$ y $21x + 11y = 60$.', answer: '$(50, -90)$' },
++      start: ['13x + 11y = -340', '21x + 11y = 60'],
++      steps: [
++        line(['21x + 11y = 60', '13x + 11y = -340'], '(21x + 11y) - (13x + 11y) = 60 - (-340)', '8x = 400', 'words', w('Subtract the first equation from the second.', 'Both have $11y$, so the $y$-terms cancel.', 'Resta la primera ecuación de la segunda.', 'Las dos tienen $11y$, así que los términos con $y$ se cancelan.'), { because: 'equal amounts are taken from both sides; 11y less 11y is nothing' }),
++        line('8x = 400', '\\frac{8x}{8} = \\frac{400}{8}', 'x = 50', 'solutions', w('Divide both sides by 8.', 'Half of the pair is found.', 'Divide los dos lados entre 8.', 'Ya se halló la mitad del par.')),
++        line('13(50) + 11y = -340', '650 + 11y = -340', 'y = -90', 'solutions', w('Put 50 in for $x$ in the first equation.', 'Take 650 from both sides, then divide by 11.', 'Pon 50 en lugar de $x$ en la primera ecuación.', 'Quita 650 de los dos lados y luego divide entre 11.')),
++        line('21x + 11y = 60', '21(50) + 11(-90) = 60', '1050 - 990 = 60', 'true', w('Check in the other equation.', 'The pair must work in both.', 'Comprueba en la otra ecuación.', 'El par debe funcionar en las dos.')),
++      ],
++      answer: 'x = 50, y = -90',
++      answerSays: '$(50, -90)$',
++    },
++    {
++      id: 'subtract-to-cancel-a-letter-two',
++      covers: ['h:dol5-honors-q22'],
++      problem: 'Solve the system $6x + 9y = -300$ and $9x + 9y = -90$.',
++      es: { problem: 'Resuelve el sistema $6x + 9y = -300$ y $9x + 9y = -90$.', answer: '$(70, -80)$' },
++      start: ['6x + 9y = -300', '9x + 9y = -90'],
++      steps: [
++        line(['9x + 9y = -90', '6x + 9y = -300'], '(9x + 9y) - (6x + 9y) = -90 - (-300)', '3x = 210', 'words', w('Subtract the first equation from the second.', 'Both have $9y$, so the $y$-terms cancel.', 'Resta la primera ecuación de la segunda.', 'Las dos tienen $9y$, así que los términos con $y$ se cancelan.'), { because: 'equal amounts are taken from both sides; 9y less 9y is nothing' }),
++        line('3x = 210', '\\frac{3x}{3} = \\frac{210}{3}', 'x = 70', 'solutions', w('Divide both sides by 3.', 'Half of the pair is found.', 'Divide los dos lados entre 3.', 'Ya se halló la mitad del par.')),
++        line('6(70) + 9y = -300', '420 + 9y = -300', 'y = -80', 'solutions', w('Put 70 in for $x$ in the first equation.', 'Take 420 from both sides, then divide by 9.', 'Pon 70 en lugar de $x$ en la primera ecuación.', 'Quita 420 de los dos lados y luego divide entre 9.')),
++        line('9x + 9y = -90', '9(70) + 9(-80) = -90', '630 - 720 = -90', 'true', w('Check in the other equation.', 'The pair must work in both.', 'Comprueba en la otra ecuación.', 'El par debe funcionar en las dos.')),
++      ],
++      answer: 'x = 70, y = -80',
++      answerSays: '$(70, -80)$',
++    },
++    {
++      id: 'subtract-to-cancel-a-letter-four',
++      covers: ['h:dol5-honors-q22'],
++      problem: 'Solve the system $5x + 3y = -15$ and $9x + 3y = -63$.',
++      es: { problem: 'Resuelve el sistema $5x + 3y = -15$ y $9x + 3y = -63$.', answer: '$(-12, 15)$' },
++      start: ['5x + 3y = -15', '9x + 3y = -63'],
++      steps: [
++        line(['9x + 3y = -63', '5x + 3y = -15'], '(9x + 3y) - (5x + 3y) = -63 - (-15)', '4x = -48', 'words', w('Subtract the first equation from the second.', 'Both have $3y$, so the $y$-terms cancel.', 'Resta la primera ecuación de la segunda.', 'Las dos tienen $3y$, así que los términos con $y$ se cancelan.'), { because: 'equal amounts are taken from both sides; 3y less 3y is nothing' }),
++        line('4x = -48', '\\frac{4x}{4} = \\frac{-48}{4}', 'x = -12', 'solutions', w('Divide both sides by 4.', 'Half of the pair is found.', 'Divide los dos lados entre 4.', 'Ya se halló la mitad del par.')),
++        line('5(-12) + 3y = -15', '-60 + 3y = -15', 'y = 15', 'solutions', w('Put -12 in for $x$ in the first equation.', 'Add 60 to both sides, then divide by 3.', 'Pon -12 en lugar de $x$ en la primera ecuación.', 'Suma 60 a los dos lados y luego divide entre 3.')),
++        line('9x + 3y = -63', '9(-12) + 3(15) = -63', '-108 + 45 = -63', 'true', w('Check in the other equation.', 'The pair must work in both.', 'Comprueba en la otra ecuación.', 'El par debe funcionar en las dos.')),
++      ],
++      answer: 'x = -12, y = 15',
++      answerSays: '$(-12, 15)$',
++    },
++    {
++      id: 'subtract-to-cancel-a-letter-three',
++      covers: ['h:dol5-honors-q22'],
++      problem: 'Solve the system $9x + 8y = 92$ and $11x + 8y = 132$.',
++      es: { problem: 'Resuelve el sistema $9x + 8y = 92$ y $11x + 8y = 132$.', answer: '$(20, -11)$' },
++      start: ['9x + 8y = 92', '11x + 8y = 132'],
++      steps: [
++        line(['11x + 8y = 132', '9x + 8y = 92'], '(11x + 8y) - (9x + 8y) = 132 - 92', '2x = 40', 'words', w('Subtract the first equation from the second.', 'Both have $8y$, so the $y$-terms cancel.', 'Resta la primera ecuación de la segunda.', 'Las dos tienen $8y$, así que los términos con $y$ se cancelan.'), { because: 'equal amounts are taken from both sides; 8y less 8y is nothing' }),
++        line('2x = 40', '\\frac{2x}{2} = \\frac{40}{2}', 'x = 20', 'solutions', w('Divide both sides by 2.', 'Half of the pair is found.', 'Divide los dos lados entre 2.', 'Ya se halló la mitad del par.')),
++        line('9(20) + 8y = 92', '180 + 8y = 92', 'y = -11', 'solutions', w('Put 20 in for $x$ in the first equation.', 'Take 180 from both sides, then divide by 8.', 'Pon 20 en lugar de $x$ en la primera ecuación.', 'Quita 180 de los dos lados y luego divide entre 8.')),
++        line('11x + 8y = 132', '11(20) + 8(-11) = 132', '220 - 88 = 132', 'true', w('Check in the other equation.', 'The pair must work in both.', 'Comprueba en la otra ecuación.', 'El par debe funcionar en las dos.')),
++      ],
++      answer: 'x = 20, y = -11',
++      answerSays: '$(20, -11)$',
++    },
++    {
++      id: 'find-k-from-the-solution',
++      covers: both('q23'),
++      problem: 'The system $kx + 5y = 74$ and $3x - y = 6$ has the solution $(4, 6)$. Find $k$.',
++      es: { problem: 'El sistema $kx + 5y = 74$ y $3x - y = 6$ tiene la solución $(4, 6)$. Halla $k$.' },
++      start: '4k + 5(6) = 74',
++      steps: [
++        line('3x - y = 6', '3(4) - 6 = 6', '6 = 6', 'true', w('Try the pair in the equation without $k$.', 'It works there: 12 take away 6 is 6. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona: 12 menos 6 es 6. Ahora usa la otra.')),
++        line('kx + 5y = 74', 'k(4) + 5(6) = 74', '4k + 30 = 74', 'words', w('Put 4 in for $x$ and 6 for $y$.', 'A solution makes both equations true, so use the one with $k$.', 'Pon 4 en lugar de $x$ y 6 en lugar de $y$.', 'Una solución hace verdaderas las dos ecuaciones, así que usa la que tiene $k$.'), { because: 'x is 4 and y is 6 at the solution' }),
++        line('4k + 30 = 74', '4k = 74 - 30', '4k = 44', 'solutions', w('Subtract 30 from both sides.', 'Now the $k$-term is alone.', 'Resta 30 de los dos lados.', 'Ahora el término con $k$ está solo.')),
++        line('4k = 44', '\\frac{4k}{4} = \\frac{44}{4}', 'k = 11', 'solutions', w('Divide both sides by 4.', 'Now $k$ is alone.', 'Divide los dos lados entre 4.', 'Ahora $k$ está sola.')),
++      ],
++      answer: 'k = 11',
++    },
++    {
++      id: 'find-k-from-the-solution-two',
++      covers: both('q23'),
++      problem: 'The system $kx + 10y = 90$ and $x + y = 5$ has the solution $(8, -3)$. Find $k$.',
++      es: { problem: 'El sistema $kx + 10y = 90$ y $x + y = 5$ tiene la solución $(8, -3)$. Halla $k$.' },
++      start: '8k + 10(-3) = 90',
++      steps: [
++        line('x + y = 5', '8 + (-3) = 5', '5 = 5', 'true', w('Try the pair in the equation without $k$.', 'It works there. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona. Ahora usa la otra.')),
++        line('kx + 10y = 90', 'k(8) + 10(-3) = 90', '8k - 30 = 90', 'words', w('Put 8 in for $x$, and put -3 in for $y$.', 'A solution makes both equations true, so use the one with $k$.', 'Pon 8 en lugar de $x$, y pon -3 en lugar de $y$.', 'Una solución hace verdaderas las dos ecuaciones, así que usa la que tiene $k$.'), { because: 'x is 8 and y is -3 at the solution' }),
++        line('8k - 30 = 90', '8k = 90 + 30', '8k = 120', 'solutions', w('Add 30 to both sides.', 'Now the $k$-term is alone.', 'Suma 30 a los dos lados.', 'Ahora el término con $k$ está solo.')),
++        line('8k = 120', '\\frac{8k}{8} = \\frac{120}{8}', 'k = 15', 'solutions', w('Divide both sides by 8.', 'Now $k$ is alone.', 'Divide los dos lados entre 8.', 'Ahora $k$ está sola.')),
++      ],
++      answer: 'k = 15',
++    },
++    {
++      id: 'slope-from-a-table-of-points',
++      covers: both('q24'),
++      problem: 'A table has the points $(-4, 9)$, $(1, 2)$ and $(6, -5)$ of one line. Find its slope.',
++      es: { problem: 'Una tabla tiene los puntos $(-4, 9)$, $(1, 2)$ y $(6, -5)$ de una recta. Halla su pendiente.' },
++      start: '\\frac{2 - 9}{1 - (-4)}',
++      steps: [
++        line('\\frac{2 - 9}{1 - (-4)}', '\\frac{-7}{5}', '-\\frac{7}{5}', 'value', slopeWords),
++        line('\\frac{-5 - 2}{6 - 1}', '\\frac{-7}{5}', '-\\frac{7}{5}', 'value', w('Test the next pair.', 'The rate is the same, as it must be on a line.', 'Prueba el par siguiente.', 'La tasa es la misma, como debe ser en una recta.')),
++        { plane: { points: [[-4, 9], [1, 2], [6, -5]], on: ['7x + 5y = 17', '7x + 5y = 17', '7x + 5y = 17'], lines: ['7x + 5y = 17'], arrows: [[[-4, 9], [1, 9]], [[1, 9], [1, 2]]] }, ...w('See it: right 5, down 7.', 'The line falls, so the slope is negative.', 'Míralo: 5 a la derecha, 7 hacia abajo.', 'La recta baja, así que la pendiente es negativa.') },
++      ],
++      answer: '-\\frac{7}{5}',
++    },
++    ...[
++      { id: 'when-one-line-is-above', n: 4 }, { id: 'when-one-line-is-above-two', n: 6 },
++    ].map(({ id, n }) => ({
++      id,
++      covers: both('q26'),
++      problem: `Two plants are graphed. Fern starts at $${n}$ inches and grows half an inch each week. Ivy starts at $0$ and grows $1.5$ inches each week. For which weeks $x$ is Ivy taller?`,
++      es: { problem: `Hay dos plantas en una gráfica. Fern empieza en $${n}$ pulgadas y crece media pulgada por semana. Ivy empieza en $0$ y crece $1.5$ pulgadas por semana. ¿En qué semanas $x$ es más alta Ivy?` },
++      start: `1.5x > 0.5x + ${n}`,
++      steps: [
++        { plane: { bounds: FIRST, lines: [`y = 0.5x + ${n}`, 'y = 1.5x'], points: [[n, n * 1.5]], on: [[`y = 0.5x + ${n}`, 'y = 1.5x']] }, ...w('Draw both lines. Find where they cross.', `At week ${n} the two plants are equally tall.`, 'Dibuja las dos rectas. Busca dónde se cruzan.', `En la semana ${n} las dos plantas miden lo mismo.`) },
++        { plane: { arrows: [[[n, 0], [11, 0]]] }, ...w('Look at which side of the crossing has Ivy on top.', 'Ivy grows faster, so its line is higher to the right.', 'Mira en qué lado del cruce Ivy está arriba.', 'Ivy crece más rápido, así que su recta está más alta a la derecha.') },
++        line(`1.5x > 0.5x + ${n}`, `1.5x - 0.5x > ${n}`, `x > ${n}`, 'solutions', w('Write it as an inequality, and check it.', `Week ${n} itself is a tie, so it is not included.`, 'Escríbelo como una desigualdad, y compruébalo.', `La semana ${n} es un empate, así que no se incluye.`)),
++      ],
++      answer: `x > ${n}`,
++    })),
++    ...[
++      { id: 'a-letter-from-the-slope', b: 9, c: 27, m: 6, k: -54 },
++      { id: 'a-letter-from-the-slope-two', b: 7, c: 14, m: -8, k: 56 },
++    ].map(({ id, b, c, m, k }) => ({
++      id,
++      covers: ['h:dol5-honors-q32'],
++      problem: `The line $kx + ${b}y = ${c}$ has slope $${m}$. Find $k$.`,
++      es: { problem: `La recta $kx + ${b}y = ${c}$ tiene pendiente $${m}$. Halla $k$.` },
++      start: `-\\frac{k}{${b}} = ${m}`,
++      steps: [
++        line(`kx + ${b}y = ${c}`, `${b}y = -kx + ${c}`, `y = -\\frac{k}{${b}}x + ${c / b}`, 'solutions', w('Solve the equation for $y$.', `Subtract the $x$-term, then divide every term by ${b}.`, 'Despeja $y$ en la ecuación.', `Resta el término con $x$ y luego divide cada término entre ${b}.`)),
++        line('y = mx + b', `m = -\\frac{k}{${b}}`, `-\\frac{k}{${b}} = ${m}`, 'words', w('The number in front of $x$ is the slope.', 'The problem says what the slope is, so make them equal.', 'El número delante de $x$ es la pendiente.', 'El problema dice cuál es la pendiente, así que iguálalos.'), { because: `the slope of the line is -k/${b}, and it is given as ${m}` }),
++        line(`-\\frac{k}{${b}} = ${m}`, `k = -${b} \\cdot ${m < 0 ? `(${m})` : m}`, `k = ${k}`, 'solutions', w(`Multiply both sides by -${b}.`, 'The minus sign comes from moving the $x$-term. Keep it.', `Multiplica los dos lados por -${b}.`, 'El signo menos viene de mover el término con $x$. Consérvalo.')),
++      ],
++      answer: `k = ${k}`,
++    })),
++    ...[
++      { id: 'when-two-totals-match', a: 25, r: 14, b: 85, t: 9, h: 12 },
++      { id: 'when-two-totals-match-two', a: 30, r: 17, b: 240, t: 7, h: 21 },
++    ].map(({ id, a, r, b, t, h }) => ({
++      id,
++      covers: ['h:dol5-honors-q33'],
++      problem: `Painter A charges $${a}$ dollars plus $${r}$ dollars an hour. Painter B charges $${b}$ plus $${t}$ an hour. For how many hours $h$ do they cost the same?`,
++      es: { problem: `El pintor A cobra $${a}$ dólares más $${r}$ dólares por hora. El pintor B cobra $${b}$ más $${t}$ por hora. ¿Con cuántas horas $h$ cuestan lo mismo?`, answer: `$${h}$ horas.` },
++      start: `${a} + ${r}h = ${b} + ${t}h`,
++      steps: [
++        line(`${a} + ${r}h`, `${b} + ${t}h`, `${a} + ${r}h = ${b} + ${t}h`, 'words', w('Write each whole cost, and make them equal.', 'The hourly price goes with $h$. The fee stands alone.', 'Escribe cada costo completo e iguálalos.', 'El precio por hora va con $h$. La tarifa va sola.'), { because: 'the same cost means the two totals are equal' }),
++        line(`${a} + ${r}h = ${b} + ${t}h`, `${r}h - ${t}h = ${b} - ${a}`, `${r - t}h = ${b - a}`, 'solutions', w(`Take $${t}h$ and ${a} from both sides.`, `B starts ${b - a} higher, and A gains ${r - t} each hour.`, `Quita $${t}h$ y también ${a} de los dos lados.`, `B empieza ${b - a} más arriba, y A gana ${r - t} cada hora.`)),
++        line(`${r - t}h = ${b - a}`, `\\frac{${r - t}h}{${r - t}} = \\frac{${b - a}}{${r - t}}`, `h = ${h}`, 'solutions', w(`Divide both sides by ${r - t}.`, 'That is how long it takes to close the gap.', `Divide los dos lados entre ${r - t}.`, 'Eso es lo que tarda en cerrarse la diferencia.')),
++        line(`${a} + ${r}h = ${b} + ${t}h`, `${a} + ${r}(${h}) = ${b} + ${t}(${h})`, `${a + r * h} = ${b + t * h}`, 'true', w('Check both totals.', 'They come out the same.', 'Comprueba los dos totales.', 'Dan lo mismo.')),
++      ],
++      answer: `h = ${h}`,
++      answerSays: `$${h}$ hours.`,
++    })),
++    {
++      id: 'separate-values-or-every-value',
++      covers: ['h:dol5-honors-q28'],
++      problem: 'Lee orders at least $12$ and at most $15$ uniforms. A tent rope is $30$ feet long, and any length of it can be used. Write a reasonable domain for each.',
++      es: { problem: 'Lee pide al menos $12$ y como mucho $15$ uniformes. Una cuerda mide $30$ pies, y se puede usar cualquier parte de ella. Escribe un dominio razonable para cada caso.', answer: '$\\{12, 13, 14, 15\\}$, y $0 \\le x \\le 30$.' },
++      steps: [
++        line('12', '12, 13, 14, 15', '\\{12, 13, 14, 15\\}', 'words', w('Uniforms: can there be 12 and a half?', 'No. Only whole numbers work, so list each one in a set.', 'Uniformes: ¿puede haber 12 y medio?', 'No. Solo sirven los números enteros, así que escribe cada uno en un conjunto.'), { because: 'uniforms come whole, from 12 to 15' }),
++        line('0 < 30', '0 \\le x, \\; x \\le 30', '0 \\le x \\le 30', 'words', w('Rope: can 10 and a half feet be used?', 'Yes, and every length between. Use an inequality.', 'Cuerda: ¿se pueden usar 10 pies y medio?', 'Sí, y cualquier longitud intermedia. Usa una desigualdad.'), { because: 'any length from none to all 30 feet' }),
++      ],
++      proof: 'words',
++      because: 'uniforms are counted, rope is measured',
++      answer: '12 to 15 whole; 0 <= x <= 30',
++      answerSays: '$\\{12, 13, 14, 15\\}$, and $0 \\le x \\le 30$.',
++    },
++    {
++      id: 'an-equation-from-a-graph',
++      covers: ['h:dol5-honors-q29'],
++      problem: 'A line on a graph passes through $(0, -6)$ and $(5, 1)$. Write its equation.',
++      es: { problem: 'Una recta en una gráfica pasa por $(0, -6)$ y $(5, 1)$. Escribe su ecuación.', answer: '$y = \\frac{7}{5}x - 6$' },
++      steps: [
++        { plane: { points: [[0, -6]], on: ['y = \\frac{7}{5}x - 6'], lines: ['y = \\frac{7}{5}x - 6'] }, ...w('Find where the line meets the $y$-axis.', 'It meets at -6, so $b = -6$.', 'Busca dónde la recta toca el eje $y$.', 'Lo toca en -6, así que $b = -6$.') },
++        { plane: { points: [[5, 1]], on: ['y = \\frac{7}{5}x - 6'], arrows: [[[0, -6], [5, -6]], [[5, -6], [5, 1]]] }, ...w('Go to the next place where the line meets a grid corner.', 'It is right 5 and up 7, so the slope is 7/5.', 'Ve al siguiente lugar donde la recta pasa por una esquina de la cuadrícula.', 'Son 5 a la derecha y 7 hacia arriba, así que la pendiente es 7/5.') },
++        line('y = mx + b', 'y = \\frac{7}{5} \\cdot x + (-6)', 'y = \\frac{7}{5}x - 6', 'words', w('Put both numbers in.', 'The slope goes in front of $x$, and $b$ stands alone.', 'Pon los dos números.', 'La pendiente va delante de $x$, y $b$ va sola.'), { because: 'slope 7/5 and y-intercept -6' }),
++      ],
++      proof: 'words',
++      because: '7/5 times 5 is 7, and 7 - 6 is 1',
++      answer: 'y = 7/5 x - 6',
++      answerSays: '$y = \\frac{7}{5}x - 6$',
++    },
++    {
++      id: 'standard-form-from-a-point',
++      covers: ['h:dol5-honors-q30'],
++      problem: 'A line has slope $-\\frac{11}{4}$ and passes through $(8, 1)$. Write it with both letters on one side and no fractions.',
++      es: { problem: 'Una recta tiene pendiente $-\\frac{11}{4}$ y pasa por $(8, 1)$. Escríbela con las dos letras en un lado y sin fracciones.' },
++      start: 'y - 1 = -\\frac{11}{4}(x - 8)',
++      steps: [
++        line('y - y_1 = m(x - x_1)', 'm = -\\frac{11}{4}', 'y - 1 = -\\frac{11}{4}(x - 8)', 'words', w('Put the slope and the point into point-slope form.', 'The 1 goes with $y$, and the 8 goes with $x$.', 'Pon la pendiente y el punto en la forma punto-pendiente.', 'El 1 va con $y$, y el 8 va con $x$.'), { because: 'the line has slope -11/4 and passes through (8, 1)' }),
++        line('y - 1 = -\\frac{11}{4}(x - 8)', '4(y - 1) = -11(x - 8)', '4y - 4 = -11x + 88', 'solutions', w('Multiply both sides by 4. Then multiply into each group.', 'This clears the fraction.', 'Multiplica los dos lados por 4. Luego multiplica en cada grupo.', 'Esto quita la fracción.')),
++        line('4y - 4 = -11x + 88', '11x + 4y = 88 + 4', '11x + 4y = 92', 'solutions', w('Add $11x$ and add 4 on both sides.', 'Now the $x$-term is first and positive.', 'Suma $11x$ y suma 4 en los dos lados.', 'Ahora el término con $x$ va primero y es positivo.')),
++      ],
++      answer: '11x + 4y = 92',
++    },
++    {
++      id: 'slope-with-negative-coordinates',
++      covers: ['h:dol5-honors-q31'],
++      problem: 'Find the slope of the line through $(-8, -10)$ and $(-5, 26)$.',
++      es: { problem: 'Halla la pendiente de la recta que pasa por $(-8, -10)$ y $(-5, 26)$.' },
++      start: '\\frac{26 - (-10)}{-5 - (-8)}',
++      steps: [
++        line('\\frac{26 - (-10)}{-5 - (-8)}', '\\frac{26 + 10}{-5 + 8}', '\\frac{36}{3}', 'value', w('Subtract in one order: second point, then first.', 'Subtracting a negative is adding.', 'Resta en un mismo orden: el segundo punto y luego el primero.', 'Restar un negativo es sumar.')),
++        line('', '36 \\div 3', '12', 'value', w('Divide.', 'The line climbs 12 for each step to the right.', 'Divide.', 'La recta sube 12 por cada paso a la derecha.')),
++      ],
++      answer: '12',
++    },
++    {
++      id: 'slope-with-negative-coordinates-two',
++      covers: ['h:dol5-honors-q31'],
++      problem: 'Find the slope of the line through $(-20, -31)$ and $(-18, 17)$.',
++      es: { problem: 'Halla la pendiente de la recta que pasa por $(-20, -31)$ y $(-18, 17)$.' },
++      start: '\\frac{17 - (-31)}{-18 - (-20)}',
++      steps: [
++        line('\\frac{17 - (-31)}{-18 - (-20)}', '\\frac{17 + 31}{-18 + 20}', '\\frac{48}{2}', 'value', w('Subtract in one order: second point, then first.', 'Subtracting a negative is adding.', 'Resta en un mismo orden: el segundo punto y luego el primero.', 'Restar un negativo es sumar.')),
++        line('', '48 \\div 2', '24', 'value', w('Divide.', 'The line climbs 24 for each step to the right.', 'Divide.', 'La recta sube 24 por cada paso a la derecha.')),
++      ],
++      answer: '24',
++    },
++  ],
++};
+-- 
+2.43.0
+

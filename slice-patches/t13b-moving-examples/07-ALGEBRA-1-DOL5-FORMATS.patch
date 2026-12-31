@@ -1,0 +1,347 @@
+From 527c49b9733c1e21a30ce270c8577d0082308e76 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:07:57 +0000
+Subject: [PATCH] Moving examples: Algebra 1, the fifth review in the state
+ test's formats
+
+21 examples for all 32 questions of the lesson and its Honors copy.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/dol5-staar-format.js.json        |   3 +
+ .../algebra1/dol5-staar-format.js             | 313 ++++++++++++++++++
+ 2 files changed, 316 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json
+new file mode 100644
+index 000000000..bd0dd320d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"43d2de8c915fdf0a","at":"+1,313 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
+new file mode 100644
+index 000000000..80cbfd7cd
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
+@@ -0,0 +1,313 @@
++// Algebra 1, the fifth review of the year in the state test's formats: lines, equations and systems. `a` is the lesson, `h` its Honors copy.
++// Each student has their own numbers here, so the numbers below stand well away from all of them.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { ...(from ? { from } : {}), doing, gives }, keeps, ...words, ...more });
++const divideLast = (by, letter = 'x') => w(`Divide both sides by ${by}.`, `Now $${letter}$ is alone.`, `Divide los dos lados entre ${by}.`, `Ahora $${letter}$ está sola.`);
++
++export default {
++  lessons: { a: 'algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json', h: 'algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json' },
++  plans: [
++    {
++      id: 'range-while-a-pool-drains',
++      covers: ['a:dol5-staar-q01'],
++      problem: 'A pool holds $700$ gallons and loses $5$ gallons each minute for $120$ minutes. Let $y$ be the gallons left. Write the range.',
++      es: { problem: 'Una piscina tiene $700$ galones y pierde $5$ galones por minuto durante $120$ minutos. Sea $y$ los galones que quedan. Escribe el rango.', answer: '$100 \\le y \\le 700$' },
++      steps: [
++        line('5 \\cdot 120', '5 \\cdot 100 + 5 \\cdot 20', '600', 'value', w('Find how much it loses in all.', '5 gallons each minute, for 120 minutes.', 'Halla cuánto pierde en total.', '5 galones por minuto, durante 120 minutos.')),
++        line('700 - 5 \\cdot 120', '700 - 600', '100', 'value', w('Take that from the start.', 'This is the least water the pool has.', 'Quítalo de la cantidad del inicio.', 'Esta es la menor cantidad de agua que tiene la piscina.')),
++        line('100 < 700', '100 \\le y, \\; y \\le 700', '100 \\le y \\le 700', 'words', w('Write the least amount first and the most last.', 'The range is about $y$, the gallons, and not about the minutes.', 'Escribe primero la menor cantidad y al final la mayor.', 'El rango trata de $y$, los galones, y no de los minutos.'), { because: 'the water goes steadily from 700 down to 100, both reached' }),
++      ],
++      proof: 'words',
++      because: '5 times 120 is 600, and 700 - 600 is 100',
++      answer: '100 <= y <= 700',
++      answerSays: '$100 \\le y \\le 700$',
++    },
++    {
++      id: 'domain-and-range-from-a-late-start',
++      covers: ['h:dol5-staar-q01-honors'],
++      problem: 'A pool holds $700$ gallons. A pump starts $130$ minutes after noon and runs for $120$ minutes, taking out $5$ gallons each minute. Write the domain and range while it runs.',
++      es: { problem: 'Una piscina tiene $700$ galones. Una bomba empieza $130$ minutos después del mediodía y funciona $120$ minutos, sacando $5$ galones por minuto. Escribe el dominio y el rango mientras funciona.', answer: 'Dominio $130 \\le x \\le 250$, rango $100 \\le y \\le 700$.' },
++      steps: [
++        line('130 + 120', '130 + 100 + 20', '250', 'value', w('Find when the pump stops.', 'The time is counted from noon, so it starts at 130, not at 0.', 'Halla cuándo se detiene la bomba.', 'El tiempo se cuenta desde el mediodía, así que empieza en 130, no en 0.')),
++        line('130 < 250', '130 \\le x, \\; x \\le 250', '130 \\le x \\le 250', 'words', w('Write the domain: first time, then last time.', 'The domain is about $x$, the minutes.', 'Escribe el dominio: primero el inicio y luego el final.', 'El dominio trata de $x$, los minutos.'), { because: 'the pump runs from minute 130 to minute 250' }),
++        line('700 - 5 \\cdot 120', '700 - 600', '100', 'value', w('Find how much water is left.', 'It lost 5 gallons in each of the 120 minutes.', 'Halla cuánta agua queda.', 'Perdió 5 galones en cada uno de los 120 minutos.')),
++        line('100 < 700', '100 \\le y, \\; y \\le 700', '100 \\le y \\le 700', 'words', w('Write the range: least, then most.', 'The range is about $y$, the gallons.', 'Escribe el rango: lo menor y luego lo mayor.', 'El rango trata de $y$, los galones.'), { because: 'the water goes steadily from 700 down to 100, both reached' }),
++      ],
++      proof: 'words',
++      because: '130 + 120 = 250; 700 - 600 = 100',
++      answer: '130 <= x <= 250, 100 <= y <= 700',
++      answerSays: 'Domain $130 \\le x \\le 250$, range $100 \\le y \\le 700$.',
++    },
++    {
++      id: 'two-equations-for-one-function',
++      covers: ['a:dol5-staar-q02', 'h:dol5-staar-q02'],
++      problem: 'A linear function has $f(2) = 15$ and $f(5) = 48$. Write it in slope-intercept form and in point-slope form.',
++      es: { problem: 'Una función lineal tiene $f(2) = 15$ y $f(5) = 48$. Escríbela en forma pendiente-intersección y en forma punto-pendiente.', answer: '$f(x) = 11x - 7$ y $f(x) = 11(x - 5) + 48$.' },
++      start: '11(x - 5) + 48',
++      steps: [
++        line('\\frac{48 - 15}{5 - 2}', '\\frac{33}{3}', '11', 'value', w('Find the slope from the two values.', 'The change in output over the change in input.', 'Halla la pendiente con los dos valores.', 'El cambio en el resultado entre el cambio en la entrada.')),
++        line('15 = 11(2) + b', '15 = 22 + b', 'b = -7', 'solutions', w('Put one value in. Find $b$.', 'Use input 2 and output 15.', 'Pon un valor. Halla $b$.', 'Usa la entrada 2 y el resultado 15.')),
++        line('11(x - 5) + 48', '11x - 55 + 48', '11x - 7', 'value', w('Now build it from the point $(5, 48)$, and multiply out.', 'Both forms give one line, so both are right.', 'Ahora constrúyela con el punto $(5, 48)$ y multiplica.', 'Las dos formas dan una misma recta, así que las dos son correctas.')),
++      ],
++      answer: '11x - 7',
++      answerSays: '$f(x) = 11x - 7$ and $f(x) = 11(x - 5) + 48$.',
++    },
++    {
++      id: 'count-and-money-equations',
++      covers: ['a:dol5-staar-q03', 'h:dol5-staar-q03'],
++      problem: 'A zoo sold $240$ tickets for $2790$ dollars. Child tickets cost $9$ dollars and adult tickets $16$. It also sold $35$ maps. Let $x$ be child tickets and $y$ adult tickets. Write the system.',
++      es: { problem: 'Un zoológico vendió $240$ boletos por $2790$ dólares. El de niño cuesta $9$ dólares y el de adulto $16$. También vendió $35$ mapas. Sea $x$ los boletos de niño y $y$ los de adulto. Escribe el sistema.', answer: '$x + y = 240$ y $9x + 16y = 2790$.' },
++      steps: [
++        line('x', 'x + y', 'x + y = 240', 'words', w('Count the tickets.', 'Both kinds together make 240. No price belongs here.', 'Cuenta los boletos.', 'Los dos tipos juntos hacen 240. Aquí no va ningún precio.'), { because: 'child and adult tickets add to the tickets sold' }),
++        line('9x', '9x + 16y', '9x + 16y = 2790', 'words', w('Count the money: each price times its own kind.', 'The maps are not tickets, so 35 is not used.', 'Cuenta el dinero: cada precio por su propio tipo.', 'Los mapas no son boletos, así que 35 no se usa.'), { because: '9 dollars for each child ticket and 16 for each adult ticket add to the money' }),
++        line('x + y = 240', '150 + 90 = 240', '9 \\cdot 150 + 16 \\cdot 90 = 2790', 'true', w('Test the system with 150 child and 90 adult tickets.', 'One pair makes both true, so the two equations belong together.', 'Prueba el sistema con 150 boletos de niño y 90 de adulto.', 'Un mismo par hace verdaderas las dos, así que las ecuaciones van juntas.')),
++      ],
++      proof: 'words',
++      because: 'tickets add to 240 and money to 2790; 150 and 90 fit both',
++      answer: 'x + y = 240 and 9x + 16y = 2790',
++      answerSays: '$x + y = 240$ and $9x + 16y = 2790$.',
++    },
++    ...[
++      { id: 'slope-from-standard-form', covers: ['h:dol5-staar-q04-honors'], sign: '-', other: '', way: ['It is positive, so the line rises.', 'Es positiva, así que la recta sube.'], by: '-5', half: '-5y = -13x + 40', gives: 'y = \\frac{13}{5}x - 8', slope: '\\frac{13}{5}' },
++      { id: 'slope-from-standard-form-plus', covers: ['a:dol5-staar-q04'], sign: '+', other: '-', way: ['It is negative, so the line falls.', 'Es negativa, así que la recta baja.'], by: '5', half: '5y = -13x + 40', gives: 'y = -\\frac{13}{5}x + 8', slope: '-\\frac{13}{5}' },
++    ].map(({ id, covers, sign, way, by, half, gives, slope }) => ({
++      id,
++      covers,
++      problem: `A line has the equation $13x ${sign} 5y = 40$. Find its slope. Does it rise or fall?`,
++      es: { problem: `Una recta tiene la ecuación $13x ${sign} 5y = 40$. Halla su pendiente. ¿Sube o baja?`, answer: `La pendiente es $${slope}$. ${way[1]}` },
++      start: `13x ${sign} 5y = 40`,
++      steps: [
++        line('', `13x ${sign} 5y - 13x = 40 - 13x`, half, 'solutions', w('Subtract $13x$ from both sides.', 'We want $y$ alone on one side.', 'Resta $13x$ de los dos lados.', 'Queremos $y$ sola en un lado.')),
++        line('', `\\frac{${by}y}{${by}} = \\frac{-13x}{${by}} + \\frac{40}{${by}}`, gives, 'solutions', w(`Divide every term by ${by}.`, 'Mind the sign of each part.', `Divide cada término entre ${by}.`, 'Cuida el signo de cada parte.')),
++        line('y = mx + b', gives, `m = ${slope}`, 'words', w('Read the slope: the number in front of $x$.', way[0], 'Lee la pendiente: el número delante de $x$.', way[1]), { because: 'in y = mx + b the slope is m' }),
++      ],
++      answer: gives,
++      answerSays: `The slope is $${slope}$. ${way[0]}`,
++    })),
++    {
++      id: 'test-claims-about-a-function',
++      covers: ['a:dol5-staar-q05', 'h:dol5-staar-q05'],
++      problem: 'For $f(x) = 5x - 60$, someone says the $y$-intercept is $(-60, 0)$ and the zero is $12$. Test each claim.',
++      es: { problem: 'Para $f(x) = 5x - 60$, alguien dice que la intersección con el eje $y$ es $(-60, 0)$ y que el cero es $12$. Prueba cada afirmación.', answer: 'La primera es falsa: el punto es $(0, -60)$. La segunda es verdadera.' },
++      functions: { f: '5x - 60' },
++      steps: [
++        line('f(0)', '5(0) - 60', '-60', 'value', w('For the $y$-intercept, put 0 in for $x$.', 'So the point is $(0, -60)$, and the first claim has its numbers turned around.', 'Para la intersección con el eje $y$, pon 0 en lugar de $x$.', 'Así que el punto es $(0, -60)$, y la primera afirmación tiene los números al revés.')),
++        line('f(12)', '5(12) - 60', '0', 'value', w('For the zero, put 12 in for $x$.', 'The output is 0. That is what a zero is, so the second claim is true.', 'Para el cero, pon 12 en lugar de $x$.', 'El resultado es 0. Eso es un cero, así que la segunda afirmación es verdadera.')),
++      ],
++      proof: 'words',
++      because: 'f(0) = -60 and f(12) = 60 - 60 = 0',
++      answer: 'false, true',
++      answerSays: 'The first is false: the point is $(0, -60)$. The second is true.',
++    },
++    {
++      id: 'both-intercepts-of-a-line',
++      covers: ['a:dol5-staar-q06', 'h:dol5-staar-q06'],
++      problem: 'Find the $x$-intercept and the $y$-intercept of $12x + 15y = 180$.',
++      es: { problem: 'Halla la intersección con el eje $x$ y con el eje $y$ de $12x + 15y = 180$.', answer: '$(15, 0)$ y $(0, 12)$.' },
++      steps: [
++        line('12x + 15 \\cdot 0 = 180', '12x = 180', 'x = 15', 'solutions', w('Put 0 in for $y$. Solve for $x$.', 'On the $x$-axis $y$ is 0, so the point is $(15, 0)$.', 'Pon 0 en lugar de $y$. Despeja $x$.', 'En el eje $x$, $y$ es 0, así que el punto es $(15, 0)$.')),
++        line('12 \\cdot 0 + 15y = 180', '15y = 180', 'y = 12', 'solutions', w('Put 0 in for $x$. Solve for $y$.', 'On the $y$-axis $x$ is 0, so the point is $(0, 12)$.', 'Pon 0 en lugar de $x$. Despeja $y$.', 'En el eje $y$, $x$ es 0, así que el punto es $(0, 12)$.')),
++        { plane: { bounds: { xMin: -2, xMax: 18, yMin: -2, yMax: 18 }, points: [[15, 0], [0, 12]], on: ['12x + 15y = 180', '12x + 15y = 180'], lines: ['12x + 15y = 180'] }, ...w('Plot both points and draw the line.', 'Each intercept sits on its own axis.', 'Marca los dos puntos y dibuja la recta.', 'Cada intersección está en su propio eje.') },
++      ],
++      proof: 'words',
++      because: '12 times 15 is 180, and 15 times 12 is 180',
++      answer: '(15, 0) and (0, 12)',
++      answerSays: '$(15, 0)$ and $(0, 12)$.',
++    },
++    {
++      id: 'a-group-on-each-side',
++      covers: ['a:dol5-staar-q07'],
++      problem: 'Solve $11(x - 5) = 8(x + 10)$.',
++      es: { problem: 'Resuelve $11(x - 5) = 8(x + 10)$.' },
++      start: '11(x - 5) = 8(x + 10)',
++      steps: [
++        line('', '11 \\cdot x - 11 \\cdot 5 = 8 \\cdot x + 8 \\cdot 10', '11x - 55 = 8x + 80', 'solutions', w('Multiply into each group.', 'The number outside multiplies both parts inside.', 'Multiplica en cada grupo.', 'El número de afuera multiplica las dos partes de adentro.')),
++        { move: { do: 'subtract', by: '8x' }, ...w('Subtract $8x$ from both sides.', 'Now $x$ is on one side only.', 'Resta $8x$ de los dos lados.', 'Ahora $x$ está en un solo lado.') },
++        { move: { do: 'add', by: '55' }, ...w('Add 55 to both sides.', 'This undoes the minus 55.', 'Suma 55 a los dos lados.', 'Esto deshace el menos 55.') },
++        { move: { do: 'divide', by: '3' }, ...divideLast('3') },
++        { check: { put: { x: '45' } }, ...w('Check. Put 45 in for $x$.', 'Both sides must come out the same.', 'Comprueba. Pon 45 en lugar de $x$.', 'Los dos lados deben dar lo mismo.') },
++      ],
++      answer: 'x = 45',
++    },
++    {
++      id: 'a-group-on-each-side-negative',
++      covers: ['h:dol5-staar-q07-honors'],
++      problem: 'Solve $2(x - 9) = 5(x + 24)$.',
++      es: { problem: 'Resuelve $2(x - 9) = 5(x + 24)$.' },
++      start: '2(x - 9) = 5(x + 24)',
++      steps: [
++        line('', '2 \\cdot x - 2 \\cdot 9 = 5 \\cdot x + 5 \\cdot 24', '2x - 18 = 5x + 120', 'solutions', w('Multiply into each group.', 'The number outside multiplies both parts inside.', 'Multiplica en cada grupo.', 'El número de afuera multiplica las dos partes de adentro.')),
++        { move: { do: 'subtract', by: '5x' }, ...w('Subtract $5x$ from both sides.', 'The $x$-term that is left is negative. That is fine.', 'Resta $5x$ de los dos lados.', 'El término con $x$ que queda es negativo. Está bien.') },
++        { move: { do: 'add', by: '18' }, ...w('Add 18 to both sides.', 'This undoes the minus 18.', 'Suma 18 a los dos lados.', 'Esto deshace el menos 18.') },
++        { move: { do: 'divide', by: '-3' }, ...divideLast('-3') },
++        { check: { put: { x: '-46' } }, ...w('Check. Put -46 in for $x$.', 'Both sides must come out the same.', 'Comprueba. Pon -46 en lugar de $x$.', 'Los dos lados deben dar lo mismo.') },
++      ],
++      answer: 'x = -46',
++    },
++    {
++      id: 'sides-of-a-fenced-yard',
++      covers: ['a:dol5-staar-q08', 'h:dol5-staar-q08'],
++      problem: 'Two sides of a rectangular yard meet at a corner. One is $x$ feet and the other is $4(x - 10)$ feet. The fence around it is $230$ feet. Find both sides.',
++      es: { problem: 'Dos lados de un patio rectangular se juntan en una esquina. Uno mide $x$ pies y el otro $4(x - 10)$ pies. La cerca de alrededor mide $230$ pies. Halla los dos lados.', answer: '$31$ pies y $84$ pies.' },
++      start: '2x + 2 \\cdot 4(x - 10) = 230',
++      steps: [
++        line('', '2x + 8(x - 10) = 230', '10x - 80 = 230', 'solutions', w('Add all four sides. Each length comes twice.', 'Then multiply into the group and join the $x$-terms.', 'Suma los cuatro lados. Cada longitud aparece dos veces.', 'Luego multiplica en el grupo y junta los términos con $x$.')),
++        { move: { do: 'add', by: '80' }, ...w('Add 80 to both sides.', 'Now the $x$-term is alone.', 'Suma 80 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        { move: { do: 'divide', by: '10' }, ...w('Divide both sides by 10.', 'This is only the first side. One more to find.', 'Divide los dos lados entre 10.', 'Este es solo el primer lado. Falta uno.') },
++        line('4(x - 10)', '4(31 - 10)', '84', 'value', w('Put 31 in to find the other side.', 'Take 10 away first, then multiply by 4.', 'Pon 31 para hallar el otro lado.', 'Primero quita 10 y luego multiplica por 4.'), { with: { x: 31 } }),
++        line('2x + 2 \\cdot 4(x - 10) = 230', '2 \\cdot 31 + 2 \\cdot 84 = 230', '62 + 168 = 230', 'true', w('Check the fence.', 'Two of each side make 230 feet.', 'Comprueba la cerca.', 'Dos de cada lado hacen 230 pies.')),
++      ],
++      answer: 'x = 31',
++      answerSays: '$31$ feet and $84$ feet.',
++    },
++    {
++      id: 'test-pairs-in-a-system',
++      covers: ['a:dol5-staar-q09', 'h:dol5-staar-q09'],
++      problem: 'A system is $y = 2x - 31$ and $x + 3y = 12$. Test the pairs $(16, 1)$ and $(15, -1)$.',
++      es: { problem: 'Un sistema es $y = 2x - 31$ y $x + 3y = 12$. Prueba los pares $(16, 1)$ y $(15, -1)$.', answer: 'Solo $(15, -1)$ hace verdaderas las dos ecuaciones.' },
++      steps: [
++        line('y = 2x - 31', '1 = 2(16) - 31', '1 = 1', 'true', w('Put $(16, 1)$ in the first equation.', 'It works here, but one equation is not enough.', 'Pon $(16, 1)$ en la primera ecuación.', 'Aquí funciona, pero una ecuación no basta.')),
++        line('x + 3y = 12', '16 + 3(1) \\overset{?}{=} 12', '19 \\ne 12', 'true', w('Put $(16, 1)$ in the second equation.', 'It fails here, so this pair is not a solution of the system.', 'Pon $(16, 1)$ en la segunda ecuación.', 'Aquí falla, así que este par no es solución del sistema.')),
++        line('y = 2x - 31', '-1 = 2(15) - 31', '-1 = -1', 'true', w('Now $(15, -1)$ in the first equation.', 'It works. Go on to the second.', 'Ahora $(15, -1)$ en la primera ecuación.', 'Funciona. Sigue con la segunda.')),
++        line('x + 3y = 12', '15 + 3(-1) = 12', '12 = 12', 'true', w('And $(15, -1)$ in the second equation.', 'It works in both, so it is a solution of the system.', 'Y $(15, -1)$ en la segunda ecuación.', 'Funciona en las dos, así que es solución del sistema.')),
++      ],
++      proof: 'words',
++      because: '(16, 1) gives 19 in the second equation; (15, -1) gives -1 = -1 and 12 = 12',
++      answer: '(15, -1) only',
++      answerSays: 'Only $(15, -1)$ makes both equations true.',
++    },
++    {
++      id: 'how-many-of-each-was-sold',
++      covers: ['a:dol5-staar-q10', 'h:dol5-staar-q10'],
++      problem: 'A store sold $100$ pens and markers for $700$ dollars. Each pen costs $4$ dollars and each marker $9$. How many of each?',
++      es: { problem: 'Una tienda vendió $100$ plumas y marcadores por $700$ dólares. Cada pluma cuesta $4$ dólares y cada marcador $9$. ¿Cuántos de cada uno?', answer: '$40$ plumas y $60$ marcadores.' },
++      start: '4x + 9(100 - x) = 700',
++      steps: [
++        line('x + y = 100', 'y = 100 - x', '4x + 9(100 - x) = 700', 'words', w('Let $x$ be the pens. Then the markers are $100 - x$.', 'Put that into the money equation, so only one letter is left.', 'Sea $x$ las plumas. Entonces los marcadores son $100 - x$.', 'Ponlo en la ecuación del dinero, y así queda una sola letra.'), { because: 'x + y = 100 gives y = 100 - x, and the money is 4x + 9y = 700' }),
++        line('', '4x + 900 - 9x = 700', '-5x + 900 = 700', 'solutions', w('Multiply into the group. Join the $x$-terms.', '4 take away 9 is -5.', 'Multiplica en el grupo. Junta los términos con $x$.', '4 menos 9 es -5.')),
++        { move: { do: 'subtract', by: '900' }, ...w('Subtract 900 from both sides.', 'Now the $x$-term is alone.', 'Resta 900 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        { move: { do: 'divide', by: '-5' }, ...w('Divide both sides by -5.', 'There are 40 pens, so there are 60 markers.', 'Divide los dos lados entre -5.', 'Hay 40 plumas, así que hay 60 marcadores.') },
++        line('4x + 9y = 700', '4 \\cdot 40 + 9 \\cdot 60 = 700', '160 + 540 = 700', 'true', w('Check the money.', 'Both the count and the money must fit.', 'Comprueba el dinero.', 'Deben coincidir la cantidad y el dinero.')),
++      ],
++      answer: 'x = 40',
++      answerSays: '$40$ pens and $60$ markers.',
++    },
++    {
++      id: 'one-equation-for-each-buyer',
++      covers: ['a:dol5-staar-q11', 'h:dol5-staar-q11'],
++      problem: 'Mia bought $11$ shirts and $1$ hat for $85$ dollars. Tom bought $10$ shirts and $3$ hats for $117$ dollars. Let $x$ be the price of a shirt and $y$ of a hat. Write the system.',
++      es: { problem: 'Mia compró $11$ camisas y $1$ gorra por $85$ dólares. Tom compró $10$ camisas y $3$ gorras por $117$ dólares. Sea $x$ el precio de una camisa y $y$ el de una gorra. Escribe el sistema.', answer: '$11x + y = 85$ y $10x + 3y = 117$.' },
++      steps: [
++        line('11x', '11x + 1y', '11x + y = 85', 'words', w('Mia: how many of each, times its price.', 'The shirts go with $x$ and the hat with $y$.', 'Mia: cuántos de cada uno, por su precio.', 'Las camisas van con $x$ y la gorra con $y$.'), { because: '11 shirts at x and 1 hat at y cost 85' }),
++        line('10x', '10x + 3y', '10x + 3y = 117', 'words', w('Tom: the same, with his own numbers.', 'Each person gets one equation. Do not mix the two.', 'Tom: lo mismo, con sus propios números.', 'Cada persona tiene una ecuación. No mezcles las dos.'), { because: '10 shirts at x and 3 hats at y cost 117' }),
++        line('11x + y = 85', '11 \\cdot 6 + 19 = 85', '10 \\cdot 6 + 3 \\cdot 19 = 117', 'true', w('Test it with 6 dollars a shirt and 19 dollars a hat.', 'One pair of prices fits both people.', 'Pruébalo con 6 dólares por camisa y 19 dólares por gorra.', 'Un mismo par de precios sirve para las dos personas.')),
++      ],
++      proof: 'words',
++      because: '66 + 19 = 85 and 60 + 57 = 117',
++      answer: '11x + y = 85 and 10x + 3y = 117',
++      answerSays: '$11x + y = 85$ and $10x + 3y = 117$.',
++    },
++    {
++      id: 'compare-lines-three-ways',
++      covers: ['a:dol5-staar-q12', 'h:dol5-staar-q12'],
++      problem: 'How many points does the line $y = 6x + 1$ share with each: $y = -6x + 1$, $12x - 2y = -2$, $y = 6x - 9$?',
++      es: { problem: '¿Cuántos puntos comparte la recta $y = 6x + 1$ con cada una: $y = -6x + 1$, $12x - 2y = -2$, $y = 6x - 9$?', answer: 'Un punto, luego todos los puntos, luego ninguno.' },
++      steps: [
++        { plane: { lines: ['y = 6x + 1', 'y = -6x + 1'], points: [[0, 1]], on: [['y = 6x + 1', 'y = -6x + 1']] }, ...w('First: draw both lines.', 'They meet at $(0, 1)$ and at no other place.', 'Primera: dibuja las dos rectas.', 'Se tocan en $(0, 1)$ y en ningún otro lugar.') },
++        line('12x - 2y = -2', '-2y = -12x - 2', 'y = 6x + 1', 'solutions', w('Second: solve it for $y$ before you compare.', 'It is the very same line, so they share every point.', 'Segunda: despeja $y$ antes de comparar.', 'Es exactamente la misma recta, así que comparten todos los puntos.')),
++        { plane: { lines: ['y = 6x - 9'], points: [[0, -9]], on: ['y = 6x - 9'] }, ...w('Third: draw it beside the first line.', 'It is 10 lower at every $x$, so they share no point.', 'Tercera: dibújala junto a la primera.', 'Está 10 más abajo en cada $x$, así que no comparten ningún punto.') },
++      ],
++      proof: 'words',
++      because: 'slopes 6 and -6 differ; 12x - 2y = -2 is y = 6x + 1; y = 6x - 9 has the same slope and another intercept',
++      answer: 'one, all, none',
++      answerSays: 'One point, then every point, then none.',
++    },
++    {
++      id: 'when-two-plans-cost-the-same',
++      covers: ['a:dol5-staar-q13', 'h:dol5-staar-q13'],
++      problem: 'Gym A costs $300$ dollars to join and $6$ dollars a week. Gym B costs $120$ to join and $15$ a week. Where do their graphs cross, and which costs less after that?',
++      es: { problem: 'El gimnasio A cuesta $300$ dólares por inscribirse y $6$ dólares por semana. El gimnasio B cuesta $120$ por inscribirse y $15$ por semana. ¿Dónde se cruzan sus gráficas y cuál cuesta menos después?', answer: 'En $(20, 420)$. Después, el gimnasio A cuesta menos.' },
++      start: '6x + 300 = 15x + 120',
++      steps: [
++        line('y = 6x + 300', 'y = 15x + 120', '6x + 300 = 15x + 120', 'words', w('Write each cost: the weekly price goes with $x$.', 'Where the graphs cross, the costs are equal.', 'Escribe cada costo: el precio por semana va con $x$.', 'Donde las gráficas se cruzan, los costos son iguales.'), { because: 'at the crossing both y-values are the same' }),
++        line('', '300 - 120 = 15x - 6x', '180 = 9x', 'solutions', w('Compare: B starts 180 lower, but climbs 9 more each week.', 'Collect the $x$-terms on one side and the numbers on the other.', 'Compara: B empieza 180 más abajo, pero sube 9 más cada semana.', 'Junta los términos con $x$ en un lado y los números en el otro.')),
++        line('', '\\frac{180}{9} = \\frac{9x}{9}', 'x = 20', 'solutions', w('Divide both sides by 9.', 'After 20 weeks the costs are equal.', 'Divide los dos lados entre 9.', 'Después de 20 semanas los costos son iguales.')),
++        line('6x + 300', '6(20) + 300', '420', 'value', w('Put 20 in for $x$ to find the cost.', 'After this, A climbs more slowly, so A costs less.', 'Pon 20 en lugar de $x$ para hallar el costo.', 'Después de esto, A sube más despacio, así que A cuesta menos.'), { with: { x: 20 } }),
++      ],
++      answer: 'x = 20',
++      answerSays: 'At $(20, 420)$. After that, Gym A costs less.',
++    },
++    {
++      id: 'slope-between-two-points',
++      covers: ['a:dol5-staar-q14', 'h:dol5-staar-q14'],
++      problem: 'Find the slope of the line through $(-3, -5)$ and $(10, 6)$.',
++      es: { problem: 'Halla la pendiente de la recta que pasa por $(-3, -5)$ y $(10, 6)$.' },
++      start: '\\frac{6 - (-5)}{10 - (-3)}',
++      steps: [
++        { plane: { bounds: { xMin: -6, xMax: 12, yMin: -8, yMax: 10 }, points: [[-3, -5], [10, 6]], on: ['11x - 13y = 32', '11x - 13y = 32'], lines: ['11x - 13y = 32'], arrows: [[[-3, -5], [10, -5]], [[10, -5], [10, 6]]] }, ...w('Go from the first point to the second: right, then up.', 'Slope is the up part over the right part.', 'Ve del primer punto al segundo: a la derecha y luego hacia arriba.', 'La pendiente es la parte de subir entre la parte de la derecha.') },
++        line('\\frac{6 - (-5)}{10 - (-3)}', '\\frac{6 + 5}{10 + 3}', '\\frac{11}{13}', 'value', w('Subtract in one order, top and bottom.', 'Subtracting a negative is adding.', 'Resta en un mismo orden, arriba y abajo.', 'Restar un negativo es sumar.')),
++      ],
++      answer: '\\frac{11}{13}',
++    },
++    {
++      id: 'which-inputs-make-sense',
++      covers: ['h:dol5-staar-q15'],
++      problem: 'A boat holds $75$ people, and each pays $19$ dollars. The function $y = 19x$ gives the money when $x$ people ride. Do $40.5$, $76$ and $74$ belong in its reasonable domain?',
++      es: { problem: 'Un barco lleva $75$ personas, y cada una paga $19$ dólares. La función $y = 19x$ da el dinero cuando suben $x$ personas. ¿Están $40.5$, $76$ y $74$ en su dominio razonable?', answer: 'Solo $74$.' },
++      steps: [
++        line('40.5', '40 < 40.5 < 41', '40.5 \\ne 40', 'true', w('Test 40.5: is it a whole number?', 'People come one at a time. Nobody is half a person, so no.', 'Prueba 40.5: ¿es un número entero?', 'Las personas van de una en una. Nadie es media persona, así que no.')),
++        line('76', '76 = 75 + 1', '76 > 75', 'true', w('Test 76: does it fit in the boat?', 'It is one more than 75, so no.', 'Prueba 76: ¿cabe en el barco?', 'Es uno más que 75, así que no.')),
++        line('74', '0 < 74', '74 \\le 75', 'true', w('Test 74: whole, and no more than 75.', 'Both are right, so yes. The 19 dollars only gives outputs.', 'Prueba 74: entero, y no más de 75.', 'Las dos cosas se cumplen, así que sí. Los 19 dólares solo dan resultados.')),
++      ],
++      proof: 'words',
++      because: 'the domain is the whole numbers from 0 to 75',
++      answer: '74 only',
++      answerSays: 'Only $74$.',
++    },
++    {
++      id: 'a-fee-and-an-hourly-price',
++      covers: ['h:dol5-staar-q16'],
++      problem: 'Renting a boat costs a fixed fee plus a price for each hour. $5$ hours cost $185$ dollars, and $8$ hours cost $260$. Write the cost $y$ of $x$ hours.',
++      es: { problem: 'Alquilar un barco cuesta una tarifa fija más un precio por hora. $5$ horas cuestan $185$ dólares, y $8$ horas cuestan $260$. Escribe el costo $y$ de $x$ horas.', answer: '$y = 25x + 60$' },
++      start: ['3 \\cdot m = 75', '185 = 5m + b'],
++      steps: [
++        line('\\frac{260 - 185}{8 - 5}', '\\frac{75}{3}', '25', 'value', w('Find the price of one hour.', '3 more hours cost 75 more dollars.', 'Halla el precio de una hora.', '3 horas más cuestan 75 dólares más.')),
++        line('3 \\cdot m = 75', '\\frac{3m}{3} = \\frac{75}{3}', 'm = 25', 'solutions', w('That is the slope.', 'Do not divide 185 by 5. The fee is still in it.', 'Esa es la pendiente.', 'No dividas 185 entre 5. La tarifa todavía está ahí.')),
++        line('185 = 25(5) + b', '185 = 125 + b', 'b = 60', 'solutions', w('Put in the rental of 5 hours. Find the fee, $b$.', 'What the hours do not explain is the fee.', 'Pon el alquiler de 5 horas. Halla la tarifa, $b$.', 'Lo que las horas no explican es la tarifa.')),
++        line('y = 25x + 60', '260 = 25(8) + 60', '260 = 200 + 60', 'true', w('Check with the rental of 8 hours.', 'The other fact must fit too.', 'Comprueba con el alquiler de 8 horas.', 'El otro dato también debe coincidir.')),
++      ],
++      answer: 'm = 25, b = 60',
++      answerSays: '$y = 25x + 60$',
++    },
++    {
++      id: 'put-a-group-in-for-y',
++      covers: ['h:dol5-staar-q17'],
++      problem: 'Start solving $3x + 8y = 35$ and $y = 7x - 3$ by substitution. Write the next two equations.',
++      es: { problem: 'Empieza a resolver $3x + 8y = 35$ y $y = 7x - 3$ por sustitución. Escribe las dos ecuaciones siguientes.', answer: '$3x + 8(7x - 3) = 35$, luego $59x - 24 = 35$.' },
++      start: '3x + 8(7x - 3) = 35',
++      steps: [
++        line('3x + 8y = 35', 'y = 7x - 3', '3x + 8(7x - 3) = 35', 'words', w('Put the whole group in where $y$ was.', 'Keep it in parentheses, so the 8 reaches all of it.', 'Pon todo el grupo donde estaba $y$.', 'Déjalo entre paréntesis, para que el 8 llegue a todo.'), { because: 'y equals 7x - 3, so it may stand in its place' }),
++        line('', '3x + 56x - 24 = 35', '59x - 24 = 35', 'solutions', w('Multiply both parts by 8. Join the $x$-terms.', '8 times -3 is -24. It is a mistake to leave it as -3.', 'Multiplica las dos partes por 8. Junta los términos con $x$.', '8 por -3 es -24. Es un error dejarlo como -3.')),
++      ],
++      answer: '59x - 24 = 35',
++      answerSays: '$3x + 8(7x - 3) = 35$, then $59x - 24 = 35$.',
++    },
++    {
++      id: 'two-tanks-with-equal-water',
++      covers: ['h:dol5-staar-q18'],
++      problem: 'Tank P holds $500$ liters and loses $9$ each minute. Tank Q holds $140$ and gains $3$ each minute. When do they hold the same amount, and how much?',
++      es: { problem: 'El tanque P tiene $500$ litros y pierde $9$ por minuto. El tanque Q tiene $140$ y gana $3$ por minuto. ¿Cuándo tienen la misma cantidad, y cuánta?', answer: 'Después de $30$ minutos, con $230$ litros.' },
++      start: '-9x + 500 = 3x + 140',
++      steps: [
++        line('y = -9x + 500', 'y = 3x + 140', '-9x + 500 = 3x + 140', 'words', w('Write each tank. Losing is negative, gaining is positive.', 'The graphs cross where the amounts are equal.', 'Escribe cada tanque. Perder es negativo, ganar es positivo.', 'Las gráficas se cruzan donde las cantidades son iguales.'), { because: 'at the crossing both y-values are the same' }),
++        { move: { do: 'add', by: '9x' }, ...w('Add $9x$ to both sides.', 'The gap closes by 12 liters each minute.', 'Suma $9x$ a los dos lados.', 'La diferencia se cierra 12 litros cada minuto.') },
++        { move: { do: 'subtract', by: '140' }, ...w('Subtract 140 from both sides.', 'This is the gap at the start.', 'Resta 140 de los dos lados.', 'Esta es la diferencia del inicio.') },
++        { move: { do: 'divide', by: '12' }, ...w('Divide both sides by 12.', 'That is how many minutes it takes.', 'Divide los dos lados entre 12.', 'Esos son los minutos que tarda.') },
++        line('3x + 140', '3(30) + 140', '230', 'value', w('Put 30 in for $x$ to find the amount.', 'Tank P gives 500 take away 270, which is 230 too.', 'Pon 30 en lugar de $x$ para hallar la cantidad.', 'El tanque P da 500 menos 270, que también es 230.'), { with: { x: 30 } }),
++      ],
++      answer: 'x = 30',
++      answerSays: 'After $30$ minutes, with $230$ liters.',
++    },
++  ],
++};
+-- 
+2.43.0
+

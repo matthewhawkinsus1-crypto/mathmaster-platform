@@ -1,0 +1,262 @@
+From 7687414d77fe1d8cb59cafdd7507d4fda6d0e8d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 23:19:59 +0000
+Subject: [PATCH] Moving examples: Algebra 1, Module 2, Topic 2, Lesson 2
+
+19 examples, one or more for each of the lesson's 25 questions.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/module2-t2-l2.js.json            |   3 +
+ .../movingExamples/algebra1/module2-t2-l2.js  | 229 ++++++++++++++++++
+ 2 files changed, 232 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json
+new file mode 100644
+index 000000000..e9f704e4e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d429cf82492e646c","at":"+1,229 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
+new file mode 100644
+index 000000000..aa7d6d0fc
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
+@@ -0,0 +1,229 @@
++// Algebra 1, Module 2, Topic 2, Lesson 2: moving and stretching the graph of a linear function.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { from, doing, gives }, keeps, ...words, ...more });
++const of = (...ids) => ids.map((id) => `a:l2-${id}`);
++const point = ([x, y]) => `$(${x}, ${y})$`;
++
++// Two points of f go to two points of g: f and its points, what the rule does to one of them, both arrows, then g.
++const moved = ({ id, covers, f, g, rule, points, images, find, arrows, end }) => ({
++  id,
++  covers,
++  problem: `Let $f(x) = ${f}$. Graph $${rule}$ by moving ${point(points[0])} and ${point(points[1])}.`,
++  es: { problem: `Sea $f(x) = ${f}$. Dibuja $${rule}$ moviendo ${point(points[0])} y ${point(points[1])}.`, answer: `Los puntos caen en ${point(images[0])} y ${point(images[1])}.` },
++  functions: { f },
++  steps: [
++    { plane: { points, on: [`y = ${f}`, `y = ${f}`], lines: [`y = ${f}`] }, ...w('Draw $f$ and mark the two points.', 'Two points are enough to carry a whole line.', 'Dibuja $f$ y marca los dos puntos.', 'Dos puntos bastan para llevar toda la recta.') },
++    find,
++    { plane: { points: images, on: [`y = ${g}`, `y = ${g}`], arrows: points.map((each, index) => [each, images[index]]) }, ...arrows },
++    { plane: { lines: [`y = ${g}`] }, ...end },
++  ],
++  proof: 'words',
++  because: `each new point is on y = ${g}, which is what ${rule} works out to`,
++  answer: `${images.map((each) => `(${each})`).join(' and ')}`,
++  answerSays: `The points land on ${point(images[0])} and ${point(images[1])}.`,
++});
++const through = w('Draw $g$ through the new points.', 'Every other point of the line moves the same way.', 'Dibuja $g$ por los nuevos puntos.', 'Todos los demás puntos de la recta se mueven igual.');
++
++// The slope and both intercepts of one line.
++const reads = ({ id, covers, rule, m, b, zero, doing, how, up }) => ({
++  id,
++  covers,
++  problem: `Find the slope and both intercepts of $p(x) = ${rule}$.`,
++  es: { problem: `Halla la pendiente y las dos intersecciones de $p(x) = ${rule}$.`, answer: `Pendiente $${m}$, intersecciones $(0, ${b})$ y $(${zero}, 0)$.` },
++  start: `0 = ${rule}`,
++  steps: [
++    line(`y = ${rule}`, `y = ${rule.split('x')[0]} \\cdot 0 ${b < 0 ? '-' : '+'} ${Math.abs(b)}`, `y = ${b}`, 'true', w('Put 0 in for $x$. That is where the line meets the $y$-axis.', 'Every point on the $y$-axis has $x = 0$.', 'Pon 0 en lugar de $x$. Ahí la recta toca el eje $y$.', 'Todos los puntos del eje $y$ tienen $x = 0$.'), { with: { x: 0, y: b } }),
++    line(`0 = ${rule}`, doing[0], doing[1], 'solutions', w('Put 0 in for $y$. Get the $x$-term alone.', 'Every point on the $x$-axis has $y = 0$.', 'Pon 0 en lugar de $y$. Deja solo el término con $x$.', 'Todos los puntos del eje $x$ tienen $y = 0$.')),
++    line(doing[1], doing[2], `x = ${zero}`, 'solutions', how),
++    { plane: { points: [[0, b], up.at], on: [`y = ${rule}`, `y = ${rule}`], lines: [`y = ${rule}`], arrows: up.arrows }, ...up.words },
++  ],
++  answer: `x = ${zero}`,
++  answerSays: `Slope $${m}$, intercepts $(0, ${b})$ and $(${zero}, 0)$.`,
++});
++
++// One rule, changed inside and changed outside.
++const insideAndOut = ({ id, covers, sign, n, insideGives, outsideGives, m, b }) => {
++  const [inside, outside] = [`k(x ${sign} ${n})`, `k(x) ${sign} ${n}`];
++  const [way, up, manera, arriba] = sign === '-' ? ['right', 'down', 'a la derecha', 'hacia abajo'] : ['left', 'up', 'a la izquierda', 'hacia arriba'];
++  return {
++    id,
++    covers,
++    problem: `Let $k(x) = ${m}x + ${b}$. Write and simplify the rule for $k$ moved ${way} ${n}, then for $k$ moved ${up} ${n}.`,
++    es: { problem: `Sea $k(x) = ${m}x + ${b}$. Escribe y simplifica la regla de $k$ movida ${manera} ${n}, y luego la de $k$ movida ${arriba} ${n}.`, answer: `$${insideGives}$ y $${outsideGives}$.` },
++    functions: { k: `${m}x + ${b}` },
++    steps: [
++      line(inside, `${m}(x ${sign} ${n}) + ${b}`, `${m}x ${sign} ${m * n} + ${b}`, 'value', w(`Moved ${way} ${n}: the old input is $x ${sign} ${n}$.`, `Put the whole group in for $x$. The ${m} multiplies both parts.`, `Movida ${manera} ${n}: la entrada de antes es $x ${sign} ${n}$.`, `Pon todo el grupo en lugar de $x$. El ${m} multiplica las dos partes.`)),
++      line(`${m}x ${sign} ${m * n} + ${b}`, `${m}x + (${b} ${sign} ${m * n})`, insideGives, 'value', w('Join the plain numbers.', `${b} ${sign} ${m * n} is ${sign === '-' ? b - m * n : b + m * n}.`, 'Junta los números solos.', `${b} ${sign} ${m * n} es ${sign === '-' ? b - m * n : b + m * n}.`)),
++      line(outside, `(${m}x + ${b}) ${sign} ${n}`, outsideGives, 'value', w(`Moved ${up} ${n}: the new output is $k(x) ${sign} ${n}$.`, `Nothing multiplies this ${n}.`, `Movida ${arriba} ${n}: el nuevo resultado es $k(x) ${sign} ${n}$.`, `Nada multiplica este ${n}.`)),
++    ],
++    proof: 'words',
++    because: `${m} times ${n} is ${m * n}; inside, ${b} ${sign} ${m * n}; outside, ${b} ${sign} ${n}`,
++    answer: `${insideGives} and ${outsideGives}`,
++    answerSays: `$${insideGives}$ and $${outsideGives}$.`,
++  };
++};
++
++export default {
++  lessons: { a: 'algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json' },
++  plans: [
++    reads({
++      id: 'slope-and-intercepts-rising', covers: of('wu-2', 'wu-3'), rule: '8x - 2', m: '8', b: -2, zero: '\\frac{1}{4}',
++      doing: ['0 + 2 = 8x - 2 + 2', '2 = 8x', '\\frac{2}{8} = \\frac{8x}{8}'],
++      how: w('Divide both sides by 8.', '2/8 is 1/4. An intercept can be a fraction.', 'Divide los dos lados entre 8.', '2/8 es 1/4. Una intersección puede ser una fracción.'),
++      up: { at: [1, 6], arrows: [[[0, -2], [1, -2]], [[1, -2], [1, 6]]], words: w('Read the slope: right 1, up 8.', 'It is the number in front of $x$.', 'Lee la pendiente: 1 a la derecha, 8 hacia arriba.', 'Es el número delante de $x$.') },
++    }),
++    moved({
++      id: 'added-to-the-input', covers: of('cw-1', 'cw-4', 'pr-1'), f: 'x + 1', g: 'x + 5', rule: 'g(x) = f(x + 4)', points: [[-5, -4], [3, 4]], images: [[-9, -4], [-1, 4]],
++      find: line('x + 4 = 3', 'x = 3 - 4', 'x = -1', 'solutions', w('Which $x$ makes $x + 4$ equal the old input, 3?', 'At that $x$, $g$ gives the output that $f$ had at 3.', '¿Qué $x$ hace que $x + 4$ sea la entrada de antes, 3?', 'En esa $x$, $g$ da el resultado que $f$ tenía en 3.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 3 became -1. The input -5 became -9.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 3 pasó a ser -1. La entrada -5 pasó a ser -9.'), end: through,
++    }),
++    moved({
++      id: 'taken-from-the-input', covers: of('pr-6'), f: '2x', g: '2x - 12', rule: 'g(x) = f(x - 6)', points: [[-1, -2], [3, 6]], images: [[5, -2], [9, 6]],
++      find: line('x - 6 = 3', 'x = 3 + 6', 'x = 9', 'solutions', w('Which $x$ makes $x - 6$ equal the old input, 3?', 'At that $x$, $g$ gives the output that $f$ had at 3.', '¿Qué $x$ hace que $x - 6$ sea la entrada de antes, 3?', 'En esa $x$, $g$ da el resultado que $f$ tenía en 3.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 3 became 9. The input -1 became 5.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 3 pasó a ser 9. La entrada -1 pasó a ser 5.'), end: through,
++    }),
++    moved({
++      id: 'taken-from-the-output', covers: of('cw-2', 'pr-3'), f: '2x + 1', g: '2x - 7', rule: 'g(x) = f(x) - 8', points: [[-1, -1], [3, 7]], images: [[-1, -9], [3, -1]],
++      find: line('f(3) - 8', '7 - 8', '-1', 'value', w('At $x = 3$, $f$ gives 7. Now take 8 away.', 'So the new point is $(3, -1)$.', 'En $x = 3$, $f$ da 7. Ahora quita 8.', 'Así que el nuevo punto es $(3, -1)$.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The output 7 became -1. The output -1 became -9.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'El resultado 7 pasó a ser -1. El resultado -1 pasó a ser -9.'), end: through,
++    }),
++    moved({
++      id: 'added-to-the-output', covers: of('pr-5'), f: '2x + 1', g: '2x + 6', rule: 'g(x) = f(x) + 5', points: [[-1, -1], [1, 3]], images: [[-1, 4], [1, 8]],
++      find: line('f(1) + 5', '3 + 5', '8', 'value', w('At $x = 1$, $f$ gives 3. Now add 5.', 'So the new point is $(1, 8)$.', 'En $x = 1$, $f$ da 3. Ahora suma 5.', 'Así que el nuevo punto es $(1, 8)$.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The output 3 became 8. The output -1 became 4.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'El resultado 3 pasó a ser 8. El resultado -1 pasó a ser 4.'), end: through,
++    }),
++    moved({
++      id: 'outputs-times-a-number', covers: of('cw-7'), f: 'x + 1', g: '4x + 4', rule: 'g(x) = 4f(x)', points: [[-3, -2], [1, 2]], images: [[-3, -8], [1, 8]],
++      find: line('4 \\cdot f(1)', '4 \\cdot 2', '8', 'value', w('At $x = 1$, $f$ gives 2. Now multiply it by 4.', 'So the new point is $(1, 8)$.', 'En $x = 1$, $f$ da 2. Ahora multiplícalo por 4.', 'Así que el nuevo punto es $(1, 8)$.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The output 2 became 8. The output -2 became -8.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'El resultado 2 pasó a ser 8. El resultado -2 pasó a ser -8.'), end: through,
++    }),
++    moved({
++      id: 'outputs-times-five', covers: of('pr-2'), f: 'x - 2', g: '5x - 10', rule: 'g(x) = 5f(x)', points: [[1, -1], [3, 1]], images: [[1, -5], [3, 5]],
++      find: line('5 \\cdot f(3)', '5 \\cdot 1', '5', 'value', w('At $x = 3$, $f$ gives 1. Now multiply it by 5.', 'So the new point is $(3, 5)$.', 'En $x = 3$, $f$ da 1. Ahora multiplícalo por 5.', 'Así que el nuevo punto es $(3, 5)$.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The output 1 became 5. The output -1 became -5.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'El resultado 1 pasó a ser 5. El resultado -1 pasó a ser -5.'), end: through,
++    }),
++    moved({
++      id: 'outputs-times-a-negative', covers: of('pr-9'), f: 'x - 2', g: '-3x + 6', rule: 'g(x) = -3f(x)', points: [[1, -1], [5, 3]], images: [[1, 3], [5, -9]],
++      find: line('-3 \\cdot f(5)', '-3 \\cdot 3', '-9', 'value', w('At $x = 5$, $f$ gives 3. Now multiply it by -3.', 'A negative factor also changes the sign of the output.', 'En $x = 5$, $f$ da 3. Ahora multiplícalo por -3.', 'Un factor negativo también cambia el signo del resultado.')),
++      arrows: w('Each point crosses the $x$-axis and ends 3 times as far.', 'What was above is now below, and what was below is above.', 'Cada punto cruza el eje $x$ y termina 3 veces más lejos.', 'Lo que estaba arriba ahora está abajo, y lo de abajo está arriba.'), end: through,
++    }),
++    moved({
++      id: 'inputs-times-a-number', covers: of('cw-8'), f: 'x + 2', g: '\\frac{1}{3}x + 2', rule: 'g(x) = f(\\frac{1}{3}x)', points: [[-3, -1], [3, 5]], images: [[-9, -1], [9, 5]],
++      find: line('\\frac{1}{3}x = 3', 'x = 3 \\cdot 3', 'x = 9', 'solutions', w('Which $x$ makes a third of $x$ equal the old input, 3?', 'At that $x$, $g$ gives the output that $f$ had at 3.', '¿Qué $x$ hace que un tercio de $x$ sea la entrada de antes, 3?', 'En esa $x$, $g$ da el resultado que $f$ tenía en 3.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 3 became 9. The input -3 became -9.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 3 pasó a ser 9. La entrada -3 pasó a ser -9.'), end: through,
++    }),
++    moved({
++      id: 'a-number-times-the-input', covers: of('pr-4'), f: 'x + 2', g: '5x + 2', rule: 'g(x) = f(5x)', points: [[-5, -3], [5, 7]], images: [[-1, -3], [1, 7]],
++      find: line('5x = 5', '\\frac{5x}{5} = \\frac{5}{5}', 'x = 1', 'solutions', w('Which $x$ makes $5x$ equal the old input, 5?', '$g$ reaches the old output at that $x$.', '¿Qué $x$ hace que $5x$ sea la entrada de antes, 5?', '$g$ llega al resultado de antes en esa $x$.')),
++      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 5 became 1. The input -5 became -1.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 5 pasó a ser 1. La entrada -5 pasó a ser -1.'), end: through,
++    }),
++    insideAndOut({ id: 'inside-and-outside-minus', covers: of('cw-3', 'cw-5', 'pr-13'), sign: '-', n: 6, m: 3, b: 2, insideGives: '3x - 16', outsideGives: '3x - 4' }),
++    insideAndOut({ id: 'inside-and-outside-plus', covers: of('cw-6'), sign: '+', n: 6, m: 3, b: 1, insideGives: '3x + 19', outsideGives: '3x + 7' }),
++    {
++      id: 'one-point-two-changes',
++      covers: of('cw-9'),
++      problem: 'The point $(6, 6)$ is on $f(x) = x$. Multiply its output by $\\frac{2}{3}$. Then, from the start again, multiply its input by $\\frac{3}{2}$.',
++      es: { problem: 'El punto $(6, 6)$ está en $f(x) = x$. Multiplica su resultado por $\\frac{2}{3}$. Luego, otra vez desde el principio, multiplica su entrada por $\\frac{3}{2}$.', answer: 'Primero cae en $(6, 4)$. Luego cae en $(9, 6)$.' },
++      steps: [
++        line('\\frac{2}{3} \\cdot 6', '\\frac{2 \\cdot 6}{3}', '4', 'value', w('Output change: keep the input, multiply the output.', 'The new point has the same input, 6.', 'Cambio en el resultado: conserva la entrada y multiplica el resultado.', 'El nuevo punto tiene la misma entrada, 6.')),
++        line('\\frac{3}{2} \\cdot 6', '\\frac{3 \\cdot 6}{2}', '9', 'value', w('Input change: keep the output, multiply the input.', 'The new point has the same output, 6.', 'Cambio en la entrada: conserva el resultado y multiplica la entrada.', 'El nuevo punto tiene el mismo resultado, 6.')),
++        { plane: { bounds: { xMin: -1, xMax: 11, yMin: -1, yMax: 11 }, points: [[6, 6], [6, 4], [9, 6]], on: ['y = x', 'y = \\frac{2}{3}x', 'y = \\frac{2}{3}x'], lines: ['y = x'], arrows: [[[6, 6], [6, 4]], [[6, 6], [9, 6]]] }, ...w('Plot both new points.', 'One change goes straight down. The other goes straight across.', 'Marca los dos nuevos puntos.', 'Un cambio va directo hacia abajo. El otro va directo hacia un lado.') },
++      ],
++      proof: 'words',
++      because: 'two thirds of 6 is 4; three halves of 6 is 9',
++      answer: '(6, 4) and (9, 6)',
++      answerSays: 'First it lands on $(6, 4)$. Then it lands on $(9, 6)$.',
++    },
++    {
++      id: 'times-outside-and-times-inside',
++      covers: of('cw-10'),
++      problem: 'Let $k(x) = 3x + 7$. Simplify $5k(x)$ and $k(5x)$.',
++      es: { problem: 'Sea $k(x) = 3x + 7$. Simplifica $5k(x)$ y $k(5x)$.', answer: '$15x + 35$ y $15x + 7$.' },
++      functions: { k: '3x + 7' },
++      steps: [
++        line('5 \\cdot k(x)', '5(3x + 7)', '15x + 35', 'value', w('First rule: multiply all of $k(x)$ by 5.', 'It multiplies both parts of the rule.', 'Primera regla: multiplica todo $k(x)$ por 5.', 'Multiplica las dos partes de la regla.')),
++        line('k(5x)', '3(5x) + 7', '15x + 7', 'value', w('Second rule: put $5x$ in for $x$.', 'Then 3 times $5x$ is $15x$.', 'Segunda regla: pon $5x$ en lugar de $x$.', 'Entonces 3 por $5x$ es $15x$.')),
++      ],
++      proof: 'words',
++      because: '5 times 3x + 7 is 15x + 35; 3 times 5x, plus 7, is 15x + 7',
++      answer: '15x + 35 and 15x + 7',
++      answerSays: '$15x + 35$ and $15x + 7$.',
++    },
++    {
++      id: 'follow-one-point',
++      covers: of('pr-7'),
++      problem: 'The point $(36, 8)$ is on some function $f$. Where is it on $f(x + 4)$, on $6f(x)$, and on $f(9x)$?',
++      es: { problem: 'El punto $(36, 8)$ está en una función $f$. ¿Dónde está en $f(x + 4)$, en $6f(x)$ y en $f(9x)$?', answer: '$(32, 8)$, $(36, 48)$ y $(4, 8)$. Compara cada uno con el punto del principio.' },
++      steps: [
++        line('x + 4 = 36', 'x = 36 - 4', 'x = 32', 'solutions', w('First: which $x$ makes $x + 4$ equal 36?', 'The output is still 8, so the point is at $(32, 8)$.', 'Primero: ¿qué $x$ hace que $x + 4$ sea 36?', 'El resultado sigue siendo 8, así que el punto está en $(32, 8)$.')),
++        line('6 \\cdot 8', '8 + 8 + 8 + 8 + 8 + 8', '48', 'value', w('Next: multiply the output, 8, by 6.', 'The input is still 36, so the point is at $(36, 48)$.', 'Después: multiplica el resultado, 8, por 6.', 'La entrada sigue siendo 36, así que el punto está en $(36, 48)$.')),
++        line('9x = 36', '\\frac{9x}{9} = \\frac{36}{9}', 'x = 4', 'solutions', w('Last: which $x$ makes $9x$ equal 36?', 'The output is still 8, so the point is at $(4, 8)$.', 'Por último: ¿qué $x$ hace que $9x$ sea 36?', 'El resultado sigue siendo 8, así que el punto está en $(4, 8)$.')),
++      ],
++      proof: 'words',
++      because: '32 + 4 is 36; 6 times 8 is 48; 9 times 4 is 36',
++      answer: '(32, 8), (36, 48), (4, 8)',
++      answerSays: '$(32, 8)$, $(36, 48)$ and $(4, 8)$. Compare each with the point at the start.',
++    },
++    {
++      id: 'from-a-graph-to-its-rule',
++      covers: of('pr-8'),
++      problem: 'Here $f(x) = x$. One graph passes through $(0, -4)$ and $(6, 2)$. Another passes through $(0, 0)$ and $(3, 9)$. Write each with $f(x)$.',
++      es: { problem: 'Aquí $f(x) = x$. Una gráfica pasa por $(0, -4)$ y $(6, 2)$. Otra pasa por $(0, 0)$ y $(3, 9)$. Escribe cada una con $f(x)$.', answer: '$f(x) - 4$ y $3f(x)$.' },
++      steps: [
++        { plane: { points: [[0, -4], [6, 2]], on: ['y = x - 4', 'y = x - 4'], lines: ['y = x', 'y = x - 4'], arrows: [[[0, 0], [0, -4]], [[6, 6], [6, 2]]] }, ...w('First graph: compare each point with $f$, straight up or down.', 'Both are 4 lower, whatever the input. So take 4 from $f(x)$.', 'Primera gráfica: compara cada punto con $f$, hacia arriba o hacia abajo.', 'Los dos están 4 más abajo, sea cual sea la entrada. Así que quita 4 a $f(x)$.') },
++        { plane: { points: [[0, 0], [3, 9]], on: ['y = 3x', 'y = 3x'], lines: ['y = 3x'], arrows: [[[3, 3], [3, 9]]] }, ...w('Second graph: at 0 nothing moved, but at 3 it did.', 'The output 3 became 9, so it was multiplied by 3.', 'Segunda gráfica: en 0 no se movió nada, pero en 3 sí.', 'El resultado 3 pasó a ser 9, así que se multiplicó por 3.') },
++      ],
++      proof: 'words',
++      because: '0 - 4 is -4 and 6 - 4 is 2; 3 times 0 is 0 and 3 times 3 is 9',
++      answer: 'f(x) - 4 and 3f(x)',
++      answerSays: '$f(x) - 4$ and $3f(x)$.',
++    },
++    {
++      id: 'three-changes-to-one-point',
++      covers: of('pr-10'),
++      problem: 'The point $(3, 3)$ is on $f(x) = x$. Where does it land on $g(x) = 4f(x + 7) - 3$?',
++      es: { problem: 'El punto $(3, 3)$ está en $f(x) = x$. ¿Dónde cae en $g(x) = 4f(x + 7) - 3$?', answer: '$(-4, 9)$' },
++      steps: [
++        line('x + 7 = 3', 'x = 3 - 7', 'x = -4', 'solutions', w('Inside first: which $x$ makes $x + 7$ equal 3?', 'The old input 3 is now reached from -4.', 'Primero adentro: ¿qué $x$ hace que $x + 7$ sea 3?', 'A la entrada 3 de antes se llega ahora desde -4.')),
++        line('4 \\cdot 3 - 3', '12 - 3', '9', 'value', w('Now outside: multiply the output by 4, then take 3.', 'The old output was 3. Multiply before you subtract.', 'Ahora afuera: multiplica el resultado por 4 y luego quita 3.', 'El resultado de antes era 3. Multiplica antes de restar.')),
++        { plane: { points: [[3, 3], [-4, 9]], on: ['y = x', 'y = 4(x + 7) - 3'], lines: ['y = x', 'y = 4(x + 7) - 3'], arrows: [[[3, 3], [-4, 3]], [[-4, 3], [-4, 9]]] }, ...w('Plot it: across by the input, then up by the output.', 'The new point is on the graph of $g$.', 'Márcalo: hacia un lado por la entrada y luego hacia arriba por el resultado.', 'El nuevo punto está en la gráfica de $g$.') },
++      ],
++      proof: 'words',
++      because: 'g(-4) = 4 f(3) - 3 = 12 - 3 = 9',
++      answer: '(-4, 9)',
++      answerSays: '$(-4, 9)$',
++    },
++    {
++      id: 'test-which-way-it-moves',
++      covers: of('pr-11'),
++      problem: 'Ana says $g(x) = f(x - 4)$ moves $f(x) = 2x$ to the right $4$. Test it with the point $(0, 0)$. Then simplify $g$.',
++      es: { problem: 'Ana dice que $g(x) = f(x - 4)$ mueve $f(x) = 2x$ a la derecha $4$. Pruébalo con el punto $(0, 0)$. Luego simplifica $g$.', answer: 'La prueba está de acuerdo con Ana, y $g(x) = 2x - 8$.' },
++      functions: { f: '2x' },
++      steps: [
++        line('x - 4 = 0', 'x = 0 + 4', 'x = 4', 'solutions', w('Which $x$ makes $x - 4$ equal the old input, 0?', 'That is where the old output comes out now.', '¿Qué $x$ hace que $x - 4$ sea la entrada de antes, 0?', 'Ahí es donde sale ahora el resultado de antes.')),
++        line('f(x - 4)', '2(x - 4)', '2x - 8', 'value', w('Simplify: put $x - 4$ in for $x$.', 'The 2 multiplies both parts.', 'Simplifica: pon $x - 4$ en lugar de $x$.', 'El 2 multiplica las dos partes.')),
++        { plane: { points: [[0, 0], [4, 0]], on: ['y = 2x', 'y = 2x - 8'], lines: ['y = 2x', 'y = 2x - 8'], arrows: [[[0, 0], [4, 0]]] }, ...w('Draw both, and follow the point.', 'The output 0 is now at $x = 4$. Ana is right about this one.', 'Dibuja las dos y sigue el punto.', 'El resultado 0 ahora está en $x = 4$. Ana tiene razón en este caso.') },
++      ],
++      proof: 'words',
++      because: 'g(4) = f(0) = 0, and 2(x - 4) = 2x - 8',
++      answer: '2x - 8',
++      answerSays: 'The test agrees with Ana, and $g(x) = 2x - 8$.',
++    },
++    {
++      id: 'words-to-a-rule',
++      covers: of('pr-12'),
++      problem: 'Write each with $f(x)$, then simplify for $f(x) = x$: $f$ moved left $5$ and down $9$; $f$ stretched vertically by $4$, then moved up $7$.',
++      es: { problem: 'Escribe cada una con $f(x)$ y luego simplifica para $f(x) = x$: $f$ movida a la izquierda $5$ y hacia abajo $9$; $f$ estirada verticalmente por $4$ y luego movida hacia arriba $7$.', answer: '$f(x + 5) - 9 = x - 4$ y $4f(x) + 7 = 4x + 7$. Compruébalo con un punto.' },
++      functions: { f: 'x' },
++      steps: [
++        line('f(x + 5) - 9', '(x + 5) - 9', 'x + (5 - 9)', 'value', w('First one: 5 to the left, then 9 down.', 'For 5 to the left, each input is 5 less, so $x + 5$ brings back the old one.', 'La primera: 5 a la izquierda y luego 9 hacia abajo.', 'Para 5 a la izquierda, cada entrada es 5 menos, así que $x + 5$ da la de antes.')),
++        line('4 \\cdot f(x) + 7', '4(x) + 7', '4x + 7', 'value', w('Stretch first: multiply. Then add 7.', 'The 7 comes after, so the 4 does not multiply it.', 'Primero estira: multiplica. Luego suma 7.', 'El 7 viene después, así que el 4 no lo multiplica.')),
++      ],
++      proof: 'words',
++      because: 'f(x + 5) - 9 is x + 5 - 9; 4 times x, plus 7',
++      answer: 'x + 5 - 9 and 4x + 7',
++      answerSays: '$f(x + 5) - 9 = x - 4$ and $4f(x) + 7 = 4x + 7$. Test each with a point.',
++    },
++  ],
++};
+-- 
+2.43.0
+

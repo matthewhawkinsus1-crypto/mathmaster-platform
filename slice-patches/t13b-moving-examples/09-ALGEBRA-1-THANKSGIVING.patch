@@ -1,0 +1,460 @@
+From 2a51fb2110e87fa2818388c55c87b37ca9377140 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 23:21:22 +0000
+Subject: [PATCH] Moving examples: Algebra 1, the Thanksgiving packet
+
+25 examples for 47 of the packet's questions and its Honors copy's, all of
+them the packet's own cards, now moving. Forty questions are left out: most
+show an earlier question's card, which a written example may not replace.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/thanksgiving.js.json             |   3 +
+ .../movingExamples/algebra1/thanksgiving.js   | 425 ++++++++++++++++++
+ 2 files changed, 428 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js.json
+new file mode 100644
+index 000000000..fbe60a674
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"aa25b1749e42e0e2","at":"+1,425 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
+new file mode 100644
+index 000000000..f89852f61
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
+@@ -0,0 +1,425 @@
++// Algebra 1, the Thanksgiving packet: the year so far. `a` is the packet, `h` its Honors copy.
++// A plan with a `card` is the packet's own example, moving. The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { ...(from ? { from } : {}), doing, gives }, keeps, ...words, ...more });
++const both = (...ids) => ids.flatMap((id) => [`a:tg-${id}`, `h:tg-${id}`]);
++const FIRST = { xMin: -1, xMax: 12, yMin: -1, yMax: 12 };
++const WIDE = { xMin: -14, xMax: 14, yMin: -14, yMax: 14 };
++const slopeOf = ['The change in $y$ over the change in $x$, in one order.', 'El cambio en $y$ entre el cambio en $x$, en un mismo orden.'];
++
++export default {
++  lessons: { a: 'thanksgiving-packet/Algebra1_Thanksgiving_Packet.json', h: 'thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json' },
++  plans: [
++    {
++      id: 'one-arrow-from-each-input',
++      card: 'ex-mapping',
++      covers: both('u1-q1'),
++      problem: 'Is the relation $(1, 4), (2, 7), (3, 4), (5, 0)$ a function?',
++      es: { problem: '¿Es una función la relación $(1, 4), (2, 7), (3, 4), (5, 0)$?', answer: 'Pasa la prueba: ninguna entrada sale dos veces.' },
++      steps: [
++        { plane: { points: [[1, 4], [2, 7], [3, 4], [5, 0]], on: ['x = 1', 'x = 2', 'x = 3', 'x = 5'] }, ...w('Plot each pair: the input across, the output up.', 'The first number is the input and the second is the output.', 'Marca cada par: la entrada hacia el lado, el resultado hacia arriba.', 'El primer número es la entrada y el segundo es el resultado.') },
++        { plane: { arrows: [[[1, 0], [1, 4]], [[2, 0], [2, 7]], [[3, 0], [3, 4]]] }, ...w('From each input go up to its output.', 'The inputs 1, 2, 3 and 5 each come once.', 'Desde cada entrada sube hasta su resultado.', 'Las entradas 1, 2, 3 y 5 salen una vez cada una.') },
++        { plane: { arrows: [[[1, 4], [3, 4]]] }, ...w('Inputs 1 and 3 share the output 4. That is allowed.', 'They are two different inputs, side by side.', 'Las entradas 1 y también 3 comparten el resultado 4. Eso se permite.', 'Son dos entradas distintas, una al lado de la otra.') },
++      ],
++      proof: 'words',
++      because: 'the inputs 1, 2, 3 and 5 each come once',
++      answer: 'it passes the test',
++      answerSays: 'It passes the test: no input comes twice.',
++    },
++    {
++      id: 'tables-and-an-upright-line',
++      card: 'ex-function-sort',
++      covers: both('u1-q2'),
++      problem: 'Decide whether each relation is a function. Table P: $x = 1, 2, 3$ with $y = 6, 6, 8$. Table Q: $x = 4, 4, 5$ with $y = 1, 2, 3$. Equation R: $x = 7$.',
++      es: { problem: 'Decide si cada relación es una función. Tabla P: $x = 1, 2, 3$ con $y = 6, 6, 8$. Tabla Q: $x = 4, 4, 5$ con $y = 1, 2, 3$. Ecuación R: $x = 7$.', answer: 'P es una función. Q y R no lo son.' },
++      steps: [
++        { plane: { points: [[1, 6], [2, 6], [3, 8]], on: ['x = 1', 'x = 2', 'x = 3'] }, ...w('Plot Table P. Each input comes once.', 'The output 6 repeats, and that is allowed. P is a function.', 'Marca la tabla P. Cada entrada aparece una vez.', 'El resultado 6 se repite, y eso se permite. P es una función.') },
++        { plane: { points: [[4, 1], [4, 2], [5, 3]], on: ['x = 4', 'x = 4', 'x = 5'], arrows: [[[4, 1], [4, 2]]] }, ...w('Plot Table Q. The input 4 comes twice.', 'It has the outputs 1 and then 2, so Q is not a function.', 'Marca la tabla Q. La entrada 4 aparece dos veces.', 'Tiene los resultados 1 y luego 2, así que Q no es una función.') },
++        { plane: { lines: ['x = 7'] }, ...w('Draw $x = 7$. Every point has the input 7.', 'One input with many outputs, so R is not a function.', 'Dibuja $x = 7$. Todos los puntos tienen la entrada 7.', 'Una entrada con muchos resultados, así que R no es una función.') },
++      ],
++      proof: 'words',
++      because: 'P has different inputs; Q has 4 with outputs 1 and 2; R pairs 7 with every y',
++      answer: 'P only',
++      answerSays: 'P is a function. Q and R are not.',
++    },
++    {
++      id: 'names-for-both-crossings',
++      card: 'ex-intercepts-graph',
++      covers: both('u1-q3'),
++      problem: 'A line crosses the $x$-axis at $-3$ and the $y$-axis at $6$. Name its $x$-intercept, its zero and its $y$-intercept.',
++      es: { problem: 'Una recta cruza el eje $x$ en $-3$ y el eje $y$ en $6$. Nombra su intersección con el eje $x$, su cero y su intersección con el eje $y$.', answer: '$(-3, 0)$, el cero $-3$, y $(0, 6)$.' },
++      steps: [
++        { plane: { points: [[-3, 0]], on: ['y = 2x + 6'], lines: ['y = 2x + 6'] }, ...w('Follow the line to the $x$-axis. It crosses at -3.', 'On this axis $y$ is 0, so the point is $(-3, 0)$.', 'Sigue la recta hasta el eje $x$. Lo cruza en -3.', 'En este eje $y$ es 0, así que el punto es $(-3, 0)$.') },
++        { plane: { arrows: [[[0, 0], [-3, 0]]] }, ...w('The zero is the input there.', 'It is the number -3 alone, not a point.', 'El cero es la entrada de ahí.', 'Es solo el número -3, no un punto.') },
++        { plane: { points: [[0, 6]], on: ['y = 2x + 6'] }, ...w('Follow the line to the $y$-axis. It crosses at 6.', 'On this axis $x$ is 0, so the point is $(0, 6)$.', 'Sigue la recta hasta el eje $y$. Lo cruza en 6.', 'En este eje $x$ es 0, así que el punto es $(0, 6)$.') },
++      ],
++      proof: 'words',
++      because: 'the line through (-3, 0) and (0, 6) is y = 2x + 6',
++      answer: '(-3, 0), -3, (0, 6)',
++      answerSays: '$(-3, 0)$, the zero $-3$, and $(0, 6)$.',
++    },
++    {
++      id: 'domain-and-range-of-a-segment',
++      card: 'ex-domain-range',
++      covers: both('u1-q4'),
++      problem: 'A line segment goes from a closed dot at $(-2, 1)$ to a closed dot at $(4, 7)$. Write its domain and its range as inequalities.',
++      es: { problem: 'Un segmento va de un punto cerrado en $(-2, 1)$ a un punto cerrado en $(4, 7)$. Escribe su dominio y su rango como desigualdades.', answer: 'Dominio $-2 \\le x \\le 4$, rango $1 \\le y \\le 7$.' },
++      steps: [
++        { plane: { points: [[-2, 1], [4, 7]], on: ['y = x + 3', 'y = x + 3'], arrows: [[[-2, 1], [4, 7]]] }, ...w('Draw the segment from dot to dot.', 'Both dots are closed, so both ends belong to it.', 'Dibuja el segmento de punto a punto.', 'Los dos puntos son cerrados, así que los dos extremos le pertenecen.') },
++        { plane: { arrows: [[[-2, 0], [4, 0]]] }, ...w('Domain: read left to right on the $x$-axis.', 'It goes from -2 to 4, so $-2 \\le x \\le 4$.', 'Dominio: lee de izquierda a derecha en el eje $x$.', 'Va de -2 a 4, así que $-2 \\le x \\le 4$.') },
++        { plane: { arrows: [[[0, 1], [0, 7]]] }, ...w('Range: read bottom to top on the $y$-axis.', 'It goes from 1 to 7, so $1 \\le y \\le 7$.', 'Rango: lee de abajo hacia arriba en el eje $y$.', 'Va de 1 a 7, así que $1 \\le y \\le 7$.') },
++      ],
++      proof: 'words',
++      because: 'x runs from -2 to 4 and y from 1 to 7, ends included',
++      answer: '-2 <= x <= 4, 1 <= y <= 7',
++      answerSays: 'Domain $-2 \\le x \\le 4$, range $1 \\le y \\le 7$.',
++    },
++    {
++      id: 'rise-and-run-on-a-graph',
++      card: 'ex-slope-graph',
++      covers: both('u2-q1'),
++      problem: 'A line passes through the grid points $(0, 4)$ and $(3, 13)$. Find its slope and its $y$-intercept.',
++      es: { problem: 'Una recta pasa por los puntos $(0, 4)$ y $(3, 13)$ de la cuadrícula. Halla su pendiente y su intersección con el eje $y$.', answer: 'Pendiente $3$, intersección $(0, 4)$.' },
++      steps: [
++        { plane: { bounds: { xMin: -2, xMax: 14, yMin: -1, yMax: 15 }, points: [[0, 4], [3, 13]], on: ['y = 3x + 4', 'y = 3x + 4'], lines: ['y = 3x + 4'], arrows: [[[0, 4], [3, 4]], [[3, 4], [3, 13]]] }, ...w('Go from one point to the other: the run, then the rise.', 'The run goes across and the rise goes up.', 'Ve de un punto al otro: primero hacia el lado y luego hacia arriba.', 'Un cambio es horizontal y el otro es vertical.') },
++        line('\\frac{13 - 4}{3 - 0}', '\\frac{9}{3}', '3', 'value', w('Slope is rise over run.', slopeOf[0], 'La pendiente es lo que sube entre lo que avanza.', slopeOf[1])),
++        { plane: { arrows: [[[0, 0], [0, 4]]] }, ...w('Find the point where $x = 0$.', 'It is on the $y$-axis, so $(0, 4)$ is the $y$-intercept.', 'Busca el punto donde $x = 0$.', 'Está en el eje $y$, así que $(0, 4)$ es la intersección con el eje $y$.') },
++      ],
++      proof: 'words',
++      because: '9 over 3 is 3, and (0, 4) is on the y-axis',
++      answer: '3, (0, 4)',
++      answerSays: 'Slope $3$, intercept $(0, 4)$.',
++    },
++    {
++      id: 'three-pairs-of-rows',
++      card: 'ex-rate-table',
++      covers: both('u2-q2'),
++      problem: 'A table has the rows $(1, 9)$, $(3, 17)$, $(4, 21)$ and $(8, 37)$. Is the rate of change constant?',
++      es: { problem: 'Una tabla tiene las filas $(1, 9)$, $(3, 17)$, $(4, 21)$ y $(8, 37)$. ¿Es constante la tasa de cambio?', answer: 'Aquí las tres tasas son $4$, así que sí.' },
++      steps: [
++        line('\\frac{17 - 9}{3 - 1}', '\\frac{8}{2}', '4', 'value', w('First pair of rows.', slopeOf[0], 'Primer par de filas.', slopeOf[1])),
++        line('\\frac{21 - 17}{4 - 3}', '\\frac{4}{1}', '4', 'value', w('Second pair of rows.', 'The jump in $x$ is smaller here, so always divide.', 'Segundo par de filas.', 'Aquí el salto en $x$ es menor, así que siempre divide.')),
++        line('\\frac{37 - 21}{8 - 4}', '\\frac{16}{4}', '4', 'value', w('Third pair of rows.', 'All three answers are 4.', 'Tercer par de filas.', 'Los tres resultados son 4.')),
++      ],
++      proof: 'words',
++      because: '8/2, 4/1 and 16/4 are all 4',
++      answer: 'yes: 4',
++      answerSays: 'Here all three rates are $4$, so yes.',
++    },
++    {
++      id: 'a-fee-and-a-price-each',
++      card: 'ex-equation-from-words',
++      covers: both('u2-q4'),
++      problem: 'A fair charges a $5 entry fee plus $2 for each ride. Write an equation for the total cost y of x rides, and graph it.',
++      es: { problem: 'Una feria cobra $5 de entrada más $2 por cada juego. Escribe una ecuación del costo total $y$ de $x$ juegos, y dibuja la gráfica.', answer: '$y = 2x + 5$' },
++      steps: [
++        line('y = mx + b', 'y = 2 \\cdot x + 5', 'y = 2x + 5', 'words', w('What is paid for each ride goes with $x$. The fee stands alone.', 'The rides are counted by $x$. The fee is paid one time.', 'Lo que se paga por cada juego va con $x$. La entrada va sola.', 'Los juegos se cuentan con $x$. La entrada se paga una vez.'), { because: '2 dollars for each of x rides, and 5 once' }),
++        { plane: { bounds: FIRST, points: [[0, 5]], on: ['y = 2x + 5'] }, ...w('Plot the cost with no rides at all.', 'It is only the fee, so start at 5 on the $y$-axis.', 'Marca el costo sin ningún juego.', 'Es solo la entrada, así que empieza en 5 en el eje $y$.') },
++        { plane: { points: [[1, 7]], on: ['y = 2x + 5'], arrows: [[[0, 5], [1, 5]], [[1, 5], [1, 7]]], lines: ['y = 2x + 5'] }, ...w('Go right one ride and up its price. Draw the line.', 'Each ride adds the same amount.', 'Ve un juego a la derecha y sube su precio. Dibuja la recta.', 'Cada juego suma la misma cantidad.') },
++      ],
++      proof: 'words',
++      because: 'no rides cost 5, and each ride adds 2',
++      answer: 'y = 2x + 5',
++      answerSays: '$y = 2x + 5$',
++    },
++    {
++      id: 'equation-from-table-rows',
++      card: 'ex-equation-from-table',
++      covers: both('u2-q5'),
++      problem: 'A table has the rows $(-1, 1)$, $(0, 5)$, $(1, 9)$ and $(5, 25)$. Write its equation in the form $y = mx + b$.',
++      es: { problem: 'Una tabla tiene las filas $(-1, 1)$, $(0, 5)$, $(1, 9)$ y $(5, 25)$. Escribe su ecuación en la forma $y = mx + b$.', answer: '$y = 4x + 5$' },
++      steps: [
++        line('\\frac{5 - 1}{0 - (-1)}', '\\frac{4}{1}', '4', 'value', w('Find the rate from one pair of rows.', slopeOf[0], 'Halla la tasa con un par de filas.', slopeOf[1])),
++        line('\\frac{25 - 9}{5 - 1}', '\\frac{16}{4}', '4', 'value', w('Check another pair.', 'It gives the same rate, so this is the slope.', 'Comprueba otro par.', 'Da la misma tasa, así que esta es la pendiente.')),
++        line('y = mx + b', 'y = 4 \\cdot x + 5', 'y = 4x + 5', 'words', w('Look for the row where $x$ is zero. It gives $b$.', 'The line meets the $y$-axis there.', 'Busca la fila donde $x$ es cero. Esa da $b$.', 'Ahí la recta toca el eje $y$.'), { because: 'slope 4 and the row (0, 5)' }),
++        line('y = 4x + 5', '25 = 4(5) + 5', '25 = 25', 'true', w('Check with the last row.', 'Another row must make the equation true.', 'Comprueba con la última fila.', 'Otra fila debe hacer verdadera la ecuación.')),
++      ],
++      proof: 'words',
++      because: 'the rate is 4 and the row (0, 5) gives b = 5; 4 times 5 plus 5 is 25',
++      answer: 'y = 4x + 5',
++      answerSays: '$y = 4x + 5$',
++    },
++    {
++      id: 'two-forms-from-two-points',
++      card: 'ex-line-two-points',
++      covers: both('u2-q7'),
++      problem: 'A line passes through $(2, 6)$ and $(4, 14)$. Find its slope. Then write its equation in point-slope form and in slope-intercept form.',
++      es: { problem: 'Una recta pasa por $(2, 6)$ y $(4, 14)$. Halla su pendiente. Luego escribe su ecuación en forma punto-pendiente y en forma pendiente-intersección.', answer: '$y - 6 = 4(x - 2)$, luego $y = 4x - 2$.' },
++      start: 'y - 6 = 4(x - 2)',
++      steps: [
++        line('\\frac{14 - 6}{4 - 2}', '\\frac{8}{2}', '4', 'value', w('Find the slope.', slopeOf[0], 'Halla la pendiente.', slopeOf[1])),
++        line('y - y_1 = m(x - x_1)', 'm = 4', 'y - 6 = 4(x - 2)', 'words', w('Put the slope and the first point into point-slope form.', 'The 6 goes with $y$ and the 2 goes with $x$.', 'Pon la pendiente y el primer punto en la forma punto-pendiente.', 'El 6 va con $y$, y el 2 va con $x$.'), { because: 'the line has slope 4 and passes through (2, 6)' }),
++        line('y - 6 = 4(x - 2)', 'y - 6 = 4x - 8', 'y = 4x - 2', 'solutions', w('Multiply into the group. Then add 6 to both sides.', 'Now $y$ is alone. This is slope-intercept form.', 'Multiplica en el grupo. Luego suma 6 a los dos lados.', 'Ahora $y$ está sola. Esta es la forma pendiente-intersección.')),
++        line('y = 4x - 2', '14 = 4(4) - 2', '14 = 14', 'true', w('Check with the other point.', 'Both points must make the equation true.', 'Comprueba con el otro punto.', 'Los dos puntos deben hacer verdadera la ecuación.')),
++      ],
++      answer: 'y = 4x - 2',
++      answerSays: '$y - 6 = 4(x - 2)$, then $y = 4x - 2$.',
++    },
++    {
++      id: 'add-the-same-each-time',
++      card: 'ex-sequence',
++      covers: both('u3-q1'),
++      problem: 'A sequence is given by $f(1) = 9$ and $f(n) = f(n - 1) + 10$. Find the first four terms and the common difference.',
++      es: { problem: 'Una sucesión está dada por $f(1) = 9$ y $f(n) = f(n - 1) + 10$. Halla los cuatro primeros términos y la diferencia común.', answer: '$9$, $19$, $29$, $39$. La diferencia común es $10$.' },
++      functions: { f: '10x - 1' },
++      steps: [
++        line('f(2) = f(1) + 10', 'f(2) = 9 + 10', 'f(2) = 19', 'true', w('Read the rule: take the term before, and add 10.', 'Add to the term, not to its position.', 'Lee la regla: toma el término anterior y suma 10.', 'Suma al término, no a su posición.')),
++        line('f(3) = f(2) + 10', 'f(3) = 19 + 10', 'f(3) = 29', 'true', w('Use the new term. Add 10 again.', 'The rule never changes.', 'Usa el nuevo término. Suma 10 otra vez.', 'La regla nunca cambia.')),
++        line('f(4) = f(3) + 10', 'f(4) = 29 + 10', 'f(4) = 39', 'true', w('And once more.', 'The amount added every time is the common difference, 10.', 'Y una vez más.', 'La cantidad que se suma cada vez es la diferencia común, 10.')),
++      ],
++      proof: 'words',
++      because: '9, 19, 29, 39 go up by 10',
++      answer: '9, 19, 29, 39; 10',
++      answerSays: '$9$, $19$, $29$, $39$. The common difference is $10$.',
++    },
++    {
++      id: 'multiply-by-the-same-each-time',
++      card: 'ex-geometric-sequence',
++      covers: ['h:tg-u3-h1'],
++      problem: 'A sequence is given by $f(1) = 625$ and $f(n) = (1/5)·f(n - 1)$. Find the first four terms. Do they have a common difference or a common ratio?',
++      es: { problem: 'Una sucesión está dada por $f(1) = 625$ y $f(n) = (1/5)·f(n - 1)$. Halla los cuatro primeros términos. ¿Tienen una diferencia común o una razón común?', answer: '$625$, $125$, $25$, $5$. Comparten una razón, $\\frac{1}{5}$.' },
++      steps: [
++        line('\\frac{1}{5} \\cdot 625', '\\frac{625}{5}', '125', 'value', w('Take one fifth of the first term.', 'The rule multiplies the term before it.', 'Toma un quinto del primer término.', 'La regla multiplica el término anterior.')),
++        line('\\frac{1}{5} \\cdot 125', '\\frac{125}{5}', '25', 'value', w('Take one fifth again.', 'And one fifth of this is 5, the fourth term.', 'Toma un quinto otra vez.', 'Y un quinto de esto es 5, el cuarto término.')),
++        line('125 - 625 = -500', '25 - 125 = -100', '-500 \\ne -100', 'true', w('Subtract neighbors. The differences are not equal.', 'So there is no common difference.', 'Resta los vecinos. Las diferencias no son iguales.', 'Así que no hay diferencia común.')),
++        line('\\frac{125}{625} = \\frac{1}{5}', '\\frac{25}{125} = \\frac{1}{5}', '\\frac{5}{25} = \\frac{1}{5}', 'true', w('Divide neighbors. The ratios are all equal.', 'So the terms have a common ratio.', 'Divide los vecinos. Las razones son todas iguales.', 'Así que los términos tienen una razón común.')),
++      ],
++      proof: 'words',
++      because: '625, 125, 25, 5: each is one fifth of the one before',
++      answer: '625, 125, 25, 5; ratio 1/5',
++      answerSays: '$625$, $125$, $25$, $5$. They share a ratio, $\\frac{1}{5}$.',
++    },
++    {
++      id: 'predict-from-a-fitted-line',
++      card: 'ex-best-fit',
++      covers: both('u3-q4'),
++      problem: 'A scatterplot shows hours of practice, x, and points scored, y. Linear regression gives y = 1.5x + 4. Predict the points scored after 6 hours of practice.',
++      es: { problem: 'Un diagrama de dispersión muestra horas de práctica, $x$, y puntos anotados, $y$. La regresión lineal da $y = 1.5x + 4$. Predice los puntos anotados después de 6 horas de práctica.', answer: 'Unos $13$ puntos.' },
++      steps: [
++        { plane: { bounds: { xMin: -1, xMax: 14, yMin: -1, yMax: 14 }, lines: ['y = 1.5x + 4'] }, ...w('Draw the line that regression gives.', 'It follows the trend of all the points, not any single one.', 'Dibuja la recta que da la regresión.', 'Sigue la tendencia de todos los puntos, no de uno solo.') },
++        line('1.5x + 4', '1.5(6) + 4', '9 + 4', 'value', w('Put 6 in for $x$. Multiply first.', 'The hours are the input.', 'Pon 6 en lugar de $x$. Multiplica primero.', 'Las horas son la entrada.'), { with: { x: 6 } }),
++        line('1.5(6) + 4', '9 + 4', '13', 'value', w('Then add.', 'A prediction is an estimate, so say about 13.', 'Luego suma.', 'Una predicción es una estimación, así que di unos 13.')),
++        { plane: { points: [[6, 13]], on: ['y = 1.5x + 4'], arrows: [[[6, 0], [6, 13]], [[6, 13], [0, 13]]] }, ...w('See it on the line: up from 6, then across.', 'The graph and the rule agree.', 'Míralo en la recta: sube desde 6 y luego ve hacia el lado.', 'La gráfica y la regla coinciden.') },
++      ],
++      proof: 'words',
++      because: '1.5 times 6 is 9, and 9 + 4 is 13',
++      answer: '13',
++      answerSays: 'About $13$ points.',
++    },
++    {
++      id: 'move-every-point-down',
++      card: 'ex-translate-vertical',
++      covers: both('u4-q1'),
++      problem: 'The parent function is $f(x) = x$. Find the images of $(-3, -3)$, $(1, 1)$ and $(5, 5)$ under $g(x) = f(x) - 8$.',
++      es: { problem: 'La función madre es $f(x) = x$. Halla las imágenes de $(-3, -3)$, $(1, 1)$ y $(5, 5)$ con $g(x) = f(x) - 8$.', answer: '$(-3, -11)$, $(1, -7)$ y $(5, -3)$.' },
++      steps: [
++        { plane: { bounds: WIDE, points: [[-3, -3], [1, 1], [5, 5]], on: ['y = x', 'y = x', 'y = x'], lines: ['y = x'] }, ...w('Draw $f$ and the three points.', 'The 8 is outside $f(x)$, so it will change the outputs.', 'Dibuja $f$ y los tres puntos.', 'El 8 está afuera de $f(x)$, así que cambiará los resultados.') },
++        { plane: { points: [[-3, -11], [1, -7], [5, -3]], on: ['y = x - 8', 'y = x - 8', 'y = x - 8'], arrows: [[[-3, -3], [-3, -11]], [[1, 1], [1, -7]], [[5, 5], [5, -3]]] }, ...w('Move each point 8 down. Keep its input.', 'Each output is 8 less.', 'Mueve cada punto 8 hacia abajo. Conserva su entrada.', 'Cada resultado es 8 menos.') },
++        { plane: { lines: ['y = x - 8'] }, ...w('Draw $g$ through the new points.', 'The whole line moved by the same amount.', 'Dibuja $g$ por los nuevos puntos.', 'Toda la recta se movió la misma cantidad.') },
++      ],
++      proof: 'words',
++      because: '-3 - 8 is -11, 1 - 8 is -7, 5 - 8 is -3',
++      answer: '(-3, -11), (1, -7), (5, -3)',
++      answerSays: '$(-3, -11)$, $(1, -7)$ and $(5, -3)$.',
++    },
++    {
++      id: 'move-every-point-left',
++      card: 'ex-translate-horizontal',
++      covers: both('u4-q2'),
++      problem: 'The parent function is $f(x) = x$. Find the images of $(-3, -3)$, $(1, 1)$ and $(5, 5)$ under $g(x) = f(x + 10)$.',
++      es: { problem: 'La función madre es $f(x) = x$. Halla las imágenes de $(-3, -3)$, $(1, 1)$ y $(5, 5)$ con $g(x) = f(x + 10)$.', answer: '$(-13, -3)$, $(-9, 1)$ y $(-5, 5)$.' },
++      steps: [
++        line('x + 10 = 1', 'x = 1 - 10', 'x = -9', 'solutions', w('The 10 is inside. Which $x$ makes $x + 10$ equal 1?', 'At that $x$, $g$ gives the output that $f$ had at 1.', 'El 10 está adentro. ¿Qué $x$ hace que $x + 10$ sea 1?', 'En esa $x$, $g$ da el resultado que $f$ tenía en 1.')),
++        { plane: { bounds: WIDE, points: [[-3, -3], [1, 1], [5, 5]], on: ['y = x', 'y = x', 'y = x'], lines: ['y = x'] }, ...w('Draw $f$ and the three points.', 'Each input must become 10 less, as this one did.', 'Dibuja $f$ y los tres puntos.', 'Cada entrada debe ser 10 menos, como esta.') },
++        { plane: { points: [[-13, -3], [-9, 1], [-5, 5]], on: ['y = x + 10', 'y = x + 10', 'y = x + 10'], arrows: [[[-3, -3], [-13, -3]], [[1, 1], [-9, 1]], [[5, 5], [-5, 5]]] }, ...w('Move each point 10 to the left. Keep its output.', 'Only the inputs change, so the arrows go straight across.', 'Mueve cada punto 10 a la izquierda. Conserva su resultado.', 'Solo cambian las entradas, así que las flechas van hacia los lados.') },
++        { plane: { lines: ['y = x + 10'] }, ...w('Draw $g$ through the new points.', 'The whole line moved by the same amount.', 'Dibuja $g$ por los nuevos puntos.', 'Toda la recta se movió la misma cantidad.') },
++      ],
++      proof: 'words',
++      because: '-3 - 10 is -13, 1 - 10 is -9, 5 - 10 is -5',
++      answer: '(-13, -3), (-9, 1), (-5, 5)',
++      answerSays: '$(-13, -3)$, $(-9, 1)$ and $(-5, 5)$.',
++    },
++    {
++      id: 'stretch-every-output',
++      card: 'ex-dilate',
++      covers: both('u4-q3'),
++      problem: 'The parent function is $f(x) = x$. Find the images of $(-1, -1)$, $(1, 1)$ and $(3, 3)$ under $g(x) = 3f(x)$.',
++      es: { problem: 'La función madre es $f(x) = x$. Halla las imágenes de $(-1, -1)$, $(1, 1)$ y $(3, 3)$ con $g(x) = 3f(x)$.', answer: '$(-1, -3)$, $(1, 3)$ y $(3, 9)$.' },
++      steps: [
++        { plane: { points: [[-1, -1], [1, 1], [3, 3]], on: ['y = x', 'y = x', 'y = x'], lines: ['y = x'] }, ...w('Draw $f$ and the three points.', 'The 3 is in front, so it multiplies the outputs.', 'Dibuja $f$ y los tres puntos.', 'El 3 está delante, así que multiplica los resultados.') },
++        { plane: { points: [[-1, -3], [1, 3], [3, 9]], on: ['y = 3x', 'y = 3x', 'y = 3x'], arrows: [[[-1, -1], [-1, -3]], [[1, 1], [1, 3]], [[3, 3], [3, 9]]] }, ...w('Keep each input. Make each output 3 times as big.', 'Points far from the $x$-axis move more than points near it.', 'Conserva cada entrada. Haz cada resultado 3 veces mayor.', 'Los puntos lejos del eje $x$ se mueven más que los cercanos.') },
++        { plane: { lines: ['y = 3x'] }, ...w('Draw $g$ through the new points.', 'It is steeper than $f$.', 'Dibuja $g$ por los nuevos puntos.', 'Es más inclinada que $f$.') },
++      ],
++      proof: 'words',
++      because: '3 times -1, 1 and 3 are -3, 3 and 9',
++      answer: '(-1, -3), (1, 3), (3, 9)',
++      answerSays: '$(-1, -3)$, $(1, 3)$ and $(3, 9)$.',
++    },
++    {
++      id: 'inside-then-outside',
++      card: 'ex-combine-transformations',
++      covers: both('u4-q4'),
++      problem: '$g(x) = 2f(x - 3) + 5$, where $f(x) = x$. Where does the point $(1, 1)$ on $f(x)$ land on $g(x)$?',
++      es: { problem: '$g(x) = 2f(x - 3) + 5$, donde $f(x) = x$. ¿Dónde cae en $g(x)$ el punto $(1, 1)$ de $f(x)$?', answer: '$(4, 7)$' },
++      steps: [
++        line('x - 3 = 1', 'x = 1 + 3', 'x = 4', 'solutions', w('Inside first: which $x$ makes $x - 3$ equal 1?', 'What is inside changes the input.', 'Primero adentro: ¿qué $x$ hace que $x - 3$ sea 1?', 'Lo que está adentro cambia la entrada.')),
++        line('2 \\cdot 1 + 5', '2 + 5', '7', 'value', w('Now outside: multiply the output by 2, then add 5.', 'What is outside changes the output, in the usual order.', 'Ahora afuera: multiplica el resultado por 2 y luego suma 5.', 'Lo que está afuera cambia el resultado, en el orden de siempre.')),
++        { plane: { points: [[1, 1], [4, 7]], on: ['y = x', 'y = 2(x - 3) + 5'], lines: ['y = x', 'y = 2(x - 3) + 5'], arrows: [[[1, 1], [4, 1]], [[4, 1], [4, 7]]] }, ...w('Plot it: across by the input, then up by the output.', 'The new point is on the graph of $g$.', 'Márcalo: hacia un lado por la entrada y luego hacia arriba por el resultado.', 'El nuevo punto está en la gráfica de $g$.') },
++      ],
++      proof: 'words',
++      because: 'g(4) = 2 f(1) + 5 = 7',
++      answer: '(4, 7)',
++      answerSays: '$(4, 7)$',
++    },
++    {
++      id: 'draw-a-parallel-line',
++      card: 'ex-parallel-line',
++      covers: both('u5-q3'),
++      problem: 'Line $p$ is parallel to $y = 3x - 4$ and passes through $(4, 1)$. Graph line $p$.',
++      es: { problem: 'La recta $p$ es paralela a $y = 3x - 4$ y pasa por $(4, 1)$. Dibuja la recta $p$.', answer: 'La recta por $(4, 1)$ y $(5, 4)$.' },
++      steps: [
++        { plane: { points: [[0, -4], [1, -1]], on: ['y = 3x - 4', 'y = 3x - 4'], lines: ['y = 3x - 4'], arrows: [[[0, -4], [1, -4]], [[1, -4], [1, -1]]] }, ...w('Draw the given line. Read its slope: right 1, up 3.', 'A parallel line leans in exactly the same way.', 'Dibuja la recta dada. Lee su pendiente: 1 a la derecha, 3 hacia arriba.', 'Una recta paralela tiene exactamente la misma inclinación.') },
++        { plane: { points: [[4, 1], [5, 4]], on: ['y = 3x - 11', 'y = 3x - 11'], arrows: [[[4, 1], [5, 1]], [[5, 1], [5, 4]]] }, ...w('Start at $(4, 1)$. Make the same move.', 'Right 1 and up 3 again. That gives a second point.', 'Empieza en $(4, 1)$. Haz el mismo movimiento.', '1 a la derecha y 3 hacia arriba otra vez. Eso da un segundo punto.') },
++        { plane: { lines: ['y = 3x - 11'] }, ...w('Draw line $p$ through both points.', 'The two lines never meet.', 'Dibuja la recta $p$ por los dos puntos.', 'Las dos rectas nunca se tocan.') },
++      ],
++      proof: 'words',
++      because: 'slope 3 from (4, 1) reaches (5, 4)',
++      answer: 'through (4, 1) and (5, 4)',
++      answerSays: 'The line through $(4, 1)$ and $(5, 4)$.',
++    },
++    {
++      id: 'draw-a-perpendicular-line',
++      card: 'ex-perpendicular-line',
++      covers: both('u5-q4'),
++      problem: 'Line $k$ is perpendicular to $y = (2/5)x + 4$ and passes through $(2, 7)$. Graph line $k$.',
++      es: { problem: 'La recta $k$ es perpendicular a $y = (2/5)x + 4$ y pasa por $(2, 7)$. Dibuja la recta $k$.', answer: 'La recta por $(2, 7)$ y $(4, 2)$.' },
++      steps: [
++        { plane: { points: [[0, 4], [5, 6]], on: ['y = \\frac{2}{5}x + 4', 'y = \\frac{2}{5}x + 4'], lines: ['y = \\frac{2}{5}x + 4'], arrows: [[[0, 4], [5, 4]], [[5, 4], [5, 6]]] }, ...w('Draw the given line: right 5, up 2.', 'Its slope is 2/5.', 'Dibuja la recta dada: 5 a la derecha, 2 hacia arriba.', 'Su pendiente es 2/5.') },
++        line('\\frac{2}{5}', '\\frac{2}{5} \\cdot \\frac{5}{2} = \\frac{10}{10}', '\\frac{2}{5} \\cdot \\left(-\\frac{5}{2}\\right) = -\\frac{10}{10}', 'true', w('Turn 2/5 over and change its sign.', 'The slope of line $k$ is -5/2.', 'Dale la vuelta a 2/5 y cambia su signo.', 'La pendiente de la recta $k$ es -5/2.')),
++        { plane: { points: [[2, 7], [4, 2]], on: ['y = -\\frac{5}{2}x + 12', 'y = -\\frac{5}{2}x + 12'], arrows: [[[2, 7], [4, 7]], [[4, 7], [4, 2]]] }, ...w('Start at $(2, 7)$. Go right 2 and down 5.', 'The slope is negative, so go down.', 'Empieza en $(2, 7)$. Ve 2 a la derecha y 5 hacia abajo.', 'La pendiente es negativa, así que baja.') },
++        { plane: { lines: ['y = -\\frac{5}{2}x + 12'] }, ...w('Draw line $k$ through both points.', 'The lines cross at a square corner.', 'Dibuja la recta $k$ por los dos puntos.', 'Las rectas se cruzan en esquina cuadrada.') },
++      ],
++      proof: 'words',
++      because: 'slope -5/2 from (2, 7) reaches (4, 2)',
++      answer: 'through (2, 7) and (4, 2)',
++      answerSays: 'The line through $(2, 7)$ and $(4, 2)$.',
++    },
++    {
++      id: 'write-a-perpendicular-line',
++      card: 'ex-perpendicular-equation',
++      covers: ['h:tg-u5-h1'],
++      problem: 'Line $t$ is perpendicular to $y = (3/4)x + 2$ and passes through $(3, 1)$. Write its equation.',
++      es: { problem: 'La recta $t$ es perpendicular a $y = (3/4)x + 2$ y pasa por $(3, 1)$. Escribe su ecuación.', answer: '$y = -\\frac{4}{3}x + 5$' },
++      start: ['\\frac{3}{4} \\cdot m = -1', '1 = 3m + b'],
++      steps: [
++        line('\\frac{3}{4} \\cdot m = -1', 'm = -1 \\cdot \\frac{4}{3}', 'm = -\\frac{4}{3}', 'solutions', w('Turn 3/4 over and change its sign.', 'The slopes of two perpendicular lines multiply to -1.', 'Dale la vuelta a 3/4 y cambia su signo.', 'Las pendientes de dos rectas perpendiculares dan -1 al multiplicarse.')),
++        line('y = -\\frac{4}{3}x + b', '1 = -\\frac{4}{3}(3) + b', '1 = -4 + b', 'true', w('Put the point in: 3 for $x$ and 1 for $y$.', 'The line must pass through this point.', 'Pon el punto: 3 en lugar de $x$ y 1 en lugar de $y$.', 'La recta debe pasar por este punto.'), { with: { b: 5 } }),
++        line('1 = -4 + b', '1 + 4 = -4 + b + 4', 'b = 5', 'solutions', w('Add 4 to both sides.', 'Now $b$ is alone.', 'Suma 4 a los dos lados.', 'Ahora $b$ está sola.')),
++        { plane: { points: [[3, 1]], on: ['y = -\\frac{4}{3}x + 5'], lines: ['y = \\frac{3}{4}x + 2', 'y = -\\frac{4}{3}x + 5'] }, ...w('Draw both lines.', 'The new one goes through the point and crosses at a square corner.', 'Dibuja las dos rectas.', 'La nueva pasa por el punto y cruza en esquina cuadrada.') },
++      ],
++      answer: 'm = -\\frac{4}{3}, b = 5',
++      answerSays: '$y = -\\frac{4}{3}x + 5$',
++    },
++    {
++      id: 'where-two-graphs-cross',
++      card: 'ex-graph-system',
++      covers: both('u8-q1'),
++      problem: 'Solve the system $y = 3x$ and $y = x + 6$ by graphing.',
++      es: { problem: 'Resuelve el sistema $y = 3x$ y $y = x + 6$ con una gráfica.', answer: '$(3, 9)$' },
++      start: ['y = 3x', 'y = x + 6'],
++      steps: [
++        { plane: { points: [[0, 0]], on: ['y = 3x'], lines: ['y = 3x'], arrows: [[[0, 0], [1, 0]], [[1, 0], [1, 3]]] }, ...w('Graph the first line. Start at the origin, right 1 and up 3.', 'Nothing is added, so it starts at the origin.', 'Dibuja la primera recta. Empieza en el origen, 1 a la derecha y 3 hacia arriba.', 'No se suma nada, así que empieza en el origen.') },
++        { plane: { points: [[0, 6]], on: ['y = x + 6'], lines: ['y = x + 6'], arrows: [[[0, 6], [1, 6]], [[1, 6], [1, 7]]] }, ...w('Graph the second line from 6 on the $y$-axis.', 'Its slope is right 1, up 1.', 'Dibuja la segunda recta desde 6 en el eje $y$.', 'Su pendiente es 1 a la derecha, 1 hacia arriba.') },
++        { plane: { points: [[3, 9]], on: [['y = 3x', 'y = x + 6']] }, ...w('Mark the place where they cross.', 'This point is on both lines.', 'Marca el lugar donde se cruzan.', 'Este punto está en las dos rectas.') },
++        { check: { put: { x: '3', y: '9' } }, ...w('Check it in both equations.', 'Both must come out true.', 'Compruébalo en las dos ecuaciones.', 'Las dos deben ser verdaderas.') },
++      ],
++      proof: 'words',
++      because: '3 times 3 is 9, and 3 + 6 is 9',
++      answer: '(3, 9)',
++      answerSays: '$(3, 9)$',
++    },
++    {
++      id: 'a-rule-for-each-taxi',
++      card: 'ex-write-system-rules',
++      covers: both('u8-q4'),
++      problem: 'Taxi A charges $3 plus $2 for each mile. Taxi B charges $5 plus $1 for each mile. Write an equation for the cost y of an x-mile ride with each taxi.',
++      es: { problem: 'El taxi A cobra $3. Además, cobra $2 por cada milla. El taxi B cobra $5. Además, cobra $1 por cada milla. Escribe una ecuación del costo $y$ de un viaje en cada taxi, según sus millas.', answer: 'Taxi A: $y = 2x + 3$. Taxi B: $y = x + 5$.' },
++      steps: [
++        line('y = mx + b', 'y = 2 \\cdot x + 3', 'y = 2x + 3', 'words', w('Taxi A: the price of a mile goes with $x$.', 'What is paid once stands alone.', 'Taxi A: el precio de una milla va con $x$.', 'Lo que se paga una vez va solo.'), { because: '2 dollars for each mile and 3 once' }),
++        line('y = mx + b', 'y = 1 \\cdot x + 5', 'y = x + 5', 'words', w('Taxi B: read it the same way.', 'One dollar for each mile is written as $x$ alone.', 'Taxi B: léelo de la misma manera.', 'Un dólar por cada milla se escribe solo como $x$.'), { because: '1 dollar for each mile and 5 once' }),
++        { plane: { bounds: FIRST, points: [[0, 3], [0, 5]], on: ['y = 2x + 3', 'y = x + 5'], lines: ['y = 2x + 3', 'y = x + 5'] }, ...w('Draw both costs.', 'Each line starts at its own fee and climbs by its own price.', 'Dibuja los dos costos.', 'Cada recta empieza en su propia tarifa y sube según su propio precio.') },
++      ],
++      proof: 'words',
++      because: 'A: 3 once and 2 a mile; B: 5 once and 1 a mile',
++      answer: 'y = 2x + 3 and y = x + 5',
++      answerSays: 'Taxi A: $y = 2x + 3$. Taxi B: $y = x + 5$.',
++    },
++    {
++      id: 'put-one-rule-into-the-other',
++      card: 'ex-substitution',
++      covers: both('u9-q1'),
++      problem: 'Solve the system $y = 6x$ and $x + y = 63$ by substitution.',
++      es: { problem: 'Resuelve el sistema $y = 6x$ y $x + y = 63$ por sustitución.', answer: '$(9, 54)$' },
++      start: ['y = 6x', 'x + y = 63'],
++      steps: [
++        line('x + y = 63', 'y = 6x', 'x + 6x = 63', 'words', w('Put $6x$ in where $y$ was, in the other equation.', 'They are equal, so one may stand for the other.', 'Pon $6x$ donde estaba $y$, en la otra ecuación.', 'Son iguales, así que uno puede ponerse por el otro.'), { because: 'y equals 6x, so it may stand in its place' }),
++        line('', '(1 + 6)x = 63', '7x = 63', 'solutions', w('Join the $x$-terms.', 'One $x$ and six more make seven.', 'Junta los términos con $x$.', 'Una $x$ y seis más hacen siete.')),
++        line('', '\\frac{7x}{7} = \\frac{63}{7}', 'x = 9', 'solutions', w('Divide both sides by 7.', 'This is half of the answer.', 'Divide los dos lados entre 7.', 'Esta es la mitad de la respuesta.')),
++        line('y = 6x', 'y = 6(9)', 'y = 54', 'true', w('Put 9 back in to find $y$.', 'Use the equation that already has $y$ alone.', 'Vuelve a poner 9 para hallar $y$.', 'Usa la ecuación que ya tiene $y$ sola.'), { with: { x: 9, y: 54 } }),
++        { check: { put: { x: '9', y: '54' } }, ...w('Check it in both equations.', 'Both must come out true.', 'Compruébalo en las dos ecuaciones.', 'Las dos deben ser verdaderas.') },
++      ],
++      answer: 'x = 9, y = 54',
++      answerSays: '$(9, 54)$',
++    },
++    {
++      id: 'count-the-tickets-and-the-money',
++      card: 'ex-write-system',
++      covers: both('u9-q4'),
++      problem: 'A school sold 30 tickets to a play. Adult tickets cost $8, child tickets cost $4, and the school collected $200. Write a system of equations.',
++      es: { problem: 'Una escuela vendió 30 boletos para una obra. El de adulto cuesta $8. El de niño cuesta $4. La escuela reunió $200. Escribe un sistema de ecuaciones.', answer: '$a + c = 30$ y $8a + 4c = 200$.' },
++      steps: [
++        line('a', 'a + c', 'a + c = 30', 'words', w('Let $a$ be the adult tickets and $c$ the child tickets. Count them.', 'This equation counts tickets, so no price is in it.', 'Sea $a$ los boletos de adulto y $c$ los de niño. Cuéntalos.', 'Esta ecuación cuenta boletos, así que no lleva precios.'), { because: 'adult and child tickets add to 30' }),
++        line('8a', '8a + 4c', '8a + 4c = 200', 'words', w('Now count the money: each price times its own kind.', 'The two amounts add to all the money.', 'Ahora cuenta el dinero: cada precio por su propio tipo.', 'Las dos cantidades suman todo el dinero.'), { because: '8 dollars for each adult ticket and 4 for each child ticket add to 200' }),
++        line('a + c = 30', '20 + 10 = 30', '8 \\cdot 20 + 4 \\cdot 10 = 200', 'true', w('Test the system with 20 adult and 10 child tickets.', 'One pair makes both true, so the equations belong together.', 'Prueba el sistema con 20 boletos de adulto y 10 de niño.', 'Un mismo par hace verdaderas las dos, así que las ecuaciones van juntas.')),
++      ],
++      proof: 'words',
++      because: '20 + 10 is 30, and 160 + 40 is 200',
++      answer: 'a + c = 30 and 8a + 4c = 200',
++      answerSays: '$a + c = 30$ and $8a + 4c = 200$.',
++    },
++    {
++      id: 'when-the-letters-cancel',
++      card: 'ex-substitution-no-solution',
++      covers: ['h:tg-u9-h1'],
++      problem: 'Solve the system $y = 2x + 1$ and $4x - 2y = 6$ by substitution.',
++      es: { problem: 'Resuelve el sistema $y = 2x + 1$ y $4x - 2y = 6$ por sustitución.', answer: 'Ningún par hace verdaderas las dos ecuaciones.' },
++      start: ['y = 2x + 1', '4x - 2y = 6'],
++      steps: [
++        line('4x - 2y = 6', 'y = 2x + 1', '4x - 2(2x + 1) = 6', 'words', w('Put $2x + 1$ in where $y$ was.', 'Keep the parentheses, so the -2 multiplies both parts.', 'Pon $2x + 1$ donde estaba $y$.', 'Conserva los paréntesis, para que el -2 multiplique las dos partes.'), { because: 'y equals 2x + 1, so it may stand in its place' }),
++        line('', '4x - 4x - 2 = 6', '-2 = 6', 'solutions', w('Multiply. The $x$-terms cancel.', 'No letter is left. Read what is left.', 'Multiplica. Los términos con $x$ se cancelan.', 'No queda ninguna letra. Lee lo que queda.')),
++        { plane: { points: [[0, 1], [0, -3]], on: ['y = 2x + 1', '4x - 2y = 6'], lines: ['y = 2x + 1', '4x - 2y = 6'] }, ...w('That is false, whatever $x$ is. Draw both lines to see why.', 'They run side by side and never meet, so no pair works.', 'Eso es falso, sea cual sea $x$. Dibuja las dos rectas para ver por qué.', 'Van lado a lado y nunca se tocan, así que ningún par funciona.') },
++      ],
++      proof: 'words',
++      because: 'both lines have slope 2, with intercepts 1 and -3',
++      answer: 'no pair works',
++      answerSays: 'No pair makes both equations true.',
++    },
++    {
++      id: 'at-least-twelve-dollars',
++      card: 'ex-model-inequality',
++      covers: both('u10-q4'),
++      problem: 'A stand sells apples for $1 and melons for $4. It wants at least $12 in sales. Write and graph an inequality, with x apples and y melons.',
++      es: { problem: 'Un puesto vende manzanas a $1. Vende melones a $4. Quiere vender al menos $12. Escribe una desigualdad con $x$ manzanas más $y$ melones. Luego dibújala.', answer: '$x + 4y \\ge 12$, sombreada hacia el lado que no contiene el origen.' },
++      steps: [
++        line('x', 'x + 4y', 'x + 4y \\ge 12', 'words', w('Each price times its own fruit. Then the symbol.', 'At least 12 means 12 or more.', 'Cada precio por su propia fruta. Luego el símbolo.', 'Al menos 12 significa 12 o más.'), { because: 'x apples bring in x dollars and y melons 4y; the total is 12 or more' }),
++        { plane: { bounds: { xMin: -2, xMax: 14, yMin: -4, yMax: 12 }, points: [[12, 0], [0, 3]], on: ['x + 4y = 12', 'x + 4y = 12'], lines: ['x + 4y = 12'] }, ...w('Draw the edge: apples only, then melons only.', 'Exactly 12 dollars counts, so the line is solid.', 'Dibuja el borde: solo manzanas y luego solo melones.', 'Justo 12 dólares también cuenta, así que la línea es continua.') },
++        line('x + 4y \\ge 12', '0 + 4(0) \\overset{?}{\\ge} 12', '0 < 12', 'true', w('Test the origin: nothing sold.', 'It does not reach 12, so the origin is on the wrong side.', 'Prueba el origen: nada vendido.', 'No llega a 12, así que el origen está en el lado equivocado.')),
++        { plane: { shade: ['x + 4y >= 12'] }, ...w('Shade the other side.', 'Every point there brings in enough money.', 'Sombrea el otro lado.', 'Todos los puntos de ahí reúnen suficiente dinero.') },
++      ],
++      proof: 'words',
++      because: '12 apples or 3 melons make exactly 12; nothing sold makes 0',
++      answer: 'x + 4y >= 12',
++      answerSays: '$x + 4y \\ge 12$, shaded on the side without the origin.',
++    },
++  ],
++};
+-- 
+2.43.0
+

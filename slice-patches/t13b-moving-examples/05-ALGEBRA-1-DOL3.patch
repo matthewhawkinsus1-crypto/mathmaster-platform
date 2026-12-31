@@ -1,0 +1,254 @@
+From bfaa634598579e9bc151b1d649c103cb77b75d32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 23:20:15 +0000
+Subject: [PATCH] Moving examples: Algebra 1, the third review
+
+16 examples for 24 of the lesson's questions and its Honors copy's. Five are
+left out: they sort or judge, or ask for a rule an example would have to say.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../movingExamples/algebra1/dol3.js.json      |   3 +
+ .../movingExamples/algebra1/dol3.js           | 220 ++++++++++++++++++
+ 2 files changed, 223 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/dol3.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js.json
+new file mode 100644
+index 000000000..2ff2e0244
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6f324d0ad7ccf334","at":"+1,220 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js
+new file mode 100644
+index 000000000..04a0f5c2e
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js
+@@ -0,0 +1,220 @@
++// Algebra 1, the third review of the year: linear functions, tables, graphs and sequences. `a` is the lesson, `h` its Honors copy.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { from, doing, gives }, keeps, ...words, ...more });
++const both = (...ids) => ids.flatMap((id) => [`a:dol3-review-${id}`, `h:dol3-review-${id}`]);
++const FIRST = { xMin: -1, xMax: 11, yMin: -1, yMax: 11 };
++
++export default {
++  lessons: { a: 'algebra1-dol3/Algebra1_DOL3_Review.json', h: 'algebra1-dol3/Algebra1_DOL3_Review_Honors.json' },
++  plans: [
++    {
++      id: 'domain-and-range-of-a-burning-candle',
++      covers: both('q01'),
++      problem: 'A candle burns while Rosa watches. The graph goes from $(1, 9)$ to $(8, 2)$: hours, then inches of candle. Write the domain and the range.',
++      es: { problem: 'Una vela se quema mientras Rosa mira. La gráfica va de $(1, 9)$ a $(8, 2)$: horas y luego pulgadas de vela. Escribe el dominio y el rango.', answer: 'Dominio $1 \\le x \\le 8$, rango $2 \\le y \\le 9$.' },
++      steps: [
++        { plane: { bounds: FIRST, points: [[1, 9], [8, 2]], on: ['y = 10 - x', 'y = 10 - x'], arrows: [[[1, 9], [8, 2]]] }, ...w('Draw the graph from its first point to its last.', 'It exists only between these two points.', 'Dibuja la gráfica desde su primer punto hasta el último.', 'Solo existe entre estos dos puntos.') },
++        { plane: { arrows: [[[1, 0], [8, 0]]] }, ...w('Domain: look along the $x$-axis.', 'The hours go from 1 to 8, so $1 \\le x \\le 8$.', 'Dominio: mira a lo largo del eje $x$.', 'Las horas van de 1 a 8, así que $1 \\le x \\le 8$.') },
++        { plane: { arrows: [[[0, 2], [0, 9]]] }, ...w('Range: look up the $y$-axis, lowest first.', 'The heights go from 2 to 9, so $2 \\le y \\le 9$. The candle was never at 0.', 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', 'Las alturas van de 2 a 9, así que $2 \\le y \\le 9$. La vela nunca llegó a 0.') },
++      ],
++      proof: 'words',
++      because: 'x runs from 1 to 8; y runs from 2 to 9',
++      answer: '1 <= x <= 8, 2 <= y <= 9',
++      answerSays: 'Domain $1 \\le x \\le 8$, range $2 \\le y \\le 9$.',
++    },
++    {
++      id: 'how-many-can-they-buy',
++      covers: both('q02'),
++      problem: 'Notebooks cost $9$ dollars each, and Leo has $40$ dollars. Let $x$ be how many he buys and $f(x)$ the cost. Write the rule, and say which $x$ make sense.',
++      es: { problem: 'Los cuadernos cuestan $9$ dólares cada uno, y Leo tiene $40$ dólares. Sea $x$ cuántos compra y $f(x)$ el costo. Escribe la regla y di qué $x$ tienen sentido.', answer: '$f(x) = 9x$, con números enteros hasta $4$.' },
++      start: 'f(x) = 9x',
++      functions: { f: '9x' },
++      steps: [
++        line('f(x) = 9x', 'f(4) = 9 \\cdot 4', 'f(4) = 36', 'true', w('Each notebook adds 9 dollars, so multiply by 9.', 'Try 4 notebooks: that is less than 40, so he can.', 'Cada cuaderno suma 9 dólares, así que multiplica por 9.', 'Prueba 4 cuadernos: es menos de 40, así que puede.')),
++        line('9x \\le 40', 'x \\le \\frac{40}{9}', 'x \\le 4 + \\frac{4}{9}', 'solutions', w('Find the most he can buy. The cost is at most 40.', 'He cannot buy part of a notebook, so he stops at 4.', 'Halla lo máximo que puede comprar. El costo es como mucho 40.', 'No puede comprar parte de un cuaderno, así que se detiene en 4.')),
++        line('9 \\cdot 4 = 36', '9 \\cdot 4 + 9 = 45', '45 > 40', 'true', w('Check the next one: it costs too much.', 'So 4 is the most. A part of a notebook is not for sale.', 'Comprueba el siguiente: cuesta demasiado.', 'Así que 4 es lo máximo. No se vende una parte de un cuaderno.')),
++      ],
++      proof: 'words',
++      because: '4 notebooks cost 36 and one more makes 45, over 40; only whole numbers of notebooks',
++      answer: 'f(x) = 9x, x whole, at most 4',
++      answerSays: '$f(x) = 9x$, with whole numbers up to $4$.',
++    },
++    {
++      id: 'an-equation-from-a-table',
++      covers: both('q03'),
++      problem: 'A table has the rows $(3, 7)$, $(6, 9)$ and $(12, 13)$. Show that the rate of change is constant. Then write the equation.',
++      es: { problem: 'Una tabla tiene las filas $(3, 7)$, $(6, 9)$ y $(12, 13)$. Muestra que la tasa de cambio es constante. Luego escribe la ecuación.', answer: '$y = \\frac{2}{3}x + 5$' },
++      start: ['3 \\cdot m = 2', '7 = 3m + b'],
++      steps: [
++        line('\\frac{9 - 7}{6 - 3}', '2 \\div 3', '\\frac{2}{3}', 'value', w('First two rows: the change in $y$ over the change in $x$.', 'Use both changes. The $x$-values do not go up by one.', 'Las dos primeras filas: el cambio en $y$ entre el cambio en $x$.', 'Usa los dos cambios. Los valores de $x$ no suben de uno en uno.')),
++        line('\\frac{13 - 9}{12 - 6}', '\\frac{4}{6}', '\\frac{2}{3}', 'value', w('Last two rows.', 'The rate is the same, even though the jump is bigger.', 'Las dos últimas filas.', 'La tasa es la misma, aunque el salto es mayor.')),
++        line('\\frac{13 - 7}{12 - 3}', '\\frac{6}{9}', '\\frac{2}{3}', 'value', w('First row and last row.', 'Three pairs give one rate. That rate is the slope.', 'La primera fila y la última.', 'Tres pares dan una sola tasa. Esa tasa es la pendiente.')),
++        line('3 \\cdot m = 2', '\\frac{3m}{3} = \\frac{2}{3}', 'm = \\frac{2}{3}', 'solutions', w('Write the slope.', 'It is the number that goes in front of $x$.', 'Escribe la pendiente.', 'Es el número que va delante de $x$.')),
++        line('y = \\frac{2}{3}x + b', '7 = \\frac{2}{3}(3) + b', '7 = 2 + b', 'true', w('Put the first row in: 3 for $x$ and 7 for $y$.', 'Any row works, because every row is on the line.', 'Pon la primera fila: 3 en lugar de $x$ y 7 en lugar de $y$.', 'Cualquier fila sirve, porque todas están en la recta.'), { with: { b: 5 } }),
++        line('7 = 2 + b', '7 - 2 = 2 + b - 2', 'b = 5', 'solutions', w('Subtract 2 from both sides.', 'Now $b$ is alone.', 'Resta 2 de los dos lados.', 'Ahora $b$ está sola.')),
++      ],
++      answer: 'm = \\frac{2}{3}, b = 5',
++      answerSays: '$y = \\frac{2}{3}x + 5$',
++    },
++    {
++      id: 'an-unlock-fee-and-a-rate',
++      covers: both('q04'),
++      problem: 'A scooter costs $1$ dollar to unlock and $4$ dollars for each hour. Write the total cost $y$ for $x$ hours, and graph it.',
++      es: { problem: 'Un patinete cuesta $1$ dólar por desbloquearlo y $4$ dólares por cada hora. Escribe el costo total $y$ de $x$ horas, y dibuja la gráfica.', answer: '$y = 4x + 1$' },
++      steps: [
++        line('y = mx + b', 'y = 4 \\cdot x + 1', 'y = 4x + 1', 'words', w('The hours are $x$. What happens every hour goes with $x$.', 'The 4 is paid again and again. The 1 is paid one time only.', 'Las horas son $x$. Lo que pasa cada hora va con $x$.', 'El 4 se paga una y otra vez. El 1 se paga una sola vez.'), { because: '4 dollars for each of x hours is 4x, and the unlock is 1 more' }),
++        { plane: { bounds: FIRST, points: [[0, 1]], on: ['y = 4x + 1'] }, ...w('Plot the start: before any riding, the cost is 1.', 'This is where the graph meets the $y$-axis.', 'Marca el inicio: antes de andar, el costo es 1.', 'Aquí la gráfica toca el eje $y$.') },
++        { plane: { points: [[1, 5]], on: ['y = 4x + 1'], arrows: [[[0, 1], [1, 1]], [[1, 1], [1, 5]]], lines: ['y = 4x + 1'] }, ...w('Go right 1 hour and up 4 dollars. Draw the line.', 'Each hour adds the same amount, so the graph is straight.', 'Ve 1 hora a la derecha y 4 dólares hacia arriba. Dibuja la recta.', 'Cada hora suma lo mismo, así que la gráfica es recta.') },
++      ],
++      proof: 'words',
++      because: 'at 0 hours the cost is 1, and each hour adds 4',
++      answer: 'y = 4x + 1',
++      answerSays: '$y = 4x + 1$',
++    },
++    {
++      id: 'test-a-table-for-one-rate',
++      covers: both('q05'),
++      problem: 'A table of hours and cost has the rows $(2, 20)$, $(5, 44)$ and $(9, 72)$. Is the rate of change constant?',
++      es: { problem: 'Una tabla de horas y costo tiene las filas $(2, 20)$, $(5, 44)$ y $(9, 72)$. ¿Es constante la tasa de cambio?', answer: 'Aquí no: las tasas son $8$ y $7$. Prueba tu tabla de la misma manera.' },
++      steps: [
++        line('\\frac{44 - 20}{5 - 2}', '\\frac{24}{3}', '8', 'value', w('First two rows: the change in cost over the change in hours.', 'The hours jump by 3, so share the 24 dollars among 3 hours.', 'Las dos primeras filas: el cambio en costo entre el cambio en horas.', 'Las horas saltan 3, así que reparte los 24 dólares entre 3 horas.')),
++        line('\\frac{72 - 44}{9 - 5}', '\\frac{28}{4}', '7', 'value', w('Last two rows. Do the same.', 'The jump is different, so do not compare only the costs.', 'Las dos últimas filas. Haz lo mismo.', 'El salto es distinto, así que no compares solo los costos.')),
++        line('\\frac{24}{3} = 8', '\\frac{28}{4} = 7', '8 \\ne 7', 'true', w('Compare the two rates.', 'One pair that disagrees is enough to say it is not constant.', 'Compara las dos tasas.', 'Basta un par que no coincida para decir que no es constante.')),
++      ],
++      proof: 'words',
++      because: '24 over 3 is 8, and 28 over 4 is 7',
++      answer: 'no: 8 and 7',
++      answerSays: 'Not here: the rates are $8$ and $7$. Test your table the same way.',
++    },
++    {
++      id: 'a-tub-that-empties',
++      covers: both('q06'),
++      problem: 'A tub empties at a steady rate. The graph passes through $(0, 8)$ and $(1, 6)$: minutes, then gallons. Find the rate, say what it means, and write the equation.',
++      es: { problem: 'Una tina se vacía a un ritmo constante. La gráfica pasa por $(0, 8)$ y $(1, 6)$: minutos y luego galones. Halla la tasa, di qué significa y escribe la ecuación.', answer: 'Pierde $2$ galones cada minuto: $y = -2x + 8$.' },
++      steps: [
++        { plane: { bounds: FIRST, points: [[0, 8], [1, 6]], on: ['y = -2x + 8', 'y = -2x + 8'], lines: ['y = -2x + 8'], arrows: [[[0, 8], [1, 8]], [[1, 8], [1, 6]]] }, ...w('Go from the first point to the next: right 1, down 2.', 'The line falls, so the change in $y$ is negative.', 'Ve del primer punto al siguiente: 1 a la derecha, 2 hacia abajo.', 'La recta baja, así que el cambio en $y$ es negativo.') },
++        line('\\frac{6 - 8}{1 - 0}', '\\frac{-2}{1}', '-2', 'value', w('Divide: the change in gallons over the change in minutes.', 'So the tub loses 2 gallons every minute.', 'Divide: el cambio en galones entre el cambio en minutos.', 'Así que la tina pierde 2 galones cada minuto.')),
++        line('y = mx + b', 'y = -2 \\cdot x + 8', 'y = -2x + 8', 'words', w('Put the rate with $x$. Add the amount at the start.', 'The graph meets the $y$-axis at 8, before any time has passed.', 'Pon la tasa con $x$. Suma la cantidad del inicio.', 'La gráfica toca el eje $y$ en 8, antes de que pase el tiempo.'), { because: 'slope -2 and y-intercept 8 are put into y = mx + b' }),
++      ],
++      proof: 'words',
++      because: 'slope (6 - 8)/(1 - 0) = -2, y-intercept 8',
++      answer: 'y = -2x + 8',
++      answerSays: 'It loses $2$ gallons each minute: $y = -2x + 8$.',
++    },
++    {
++      id: 'graph-with-both-intercepts',
++      covers: both('q07'),
++      problem: 'Find both intercepts and the slope of $5x - 2y = 10$. Then graph it.',
++      es: { problem: 'Halla las dos intersecciones y la pendiente de $5x - 2y = 10$. Luego dibuja la gráfica.', answer: '$(2, 0)$, $(0, -5)$ y pendiente $\\frac{5}{2}$.' },
++      steps: [
++        line('5x - 2 \\cdot 0 = 10', '5x = 10', 'x = 2', 'solutions', w('Put 0 in for $y$. Solve for $x$.', 'Every point on the $x$-axis has $y = 0$.', 'Pon 0 en lugar de $y$. Despeja $x$.', 'Todos los puntos del eje $x$ tienen $y = 0$.')),
++        line('5 \\cdot 0 - 2y = 10', '-2y = 10', 'y = -5', 'solutions', w('Put 0 in for $x$. Solve for $y$.', 'Divide by -2, not by 2. The sign matters.', 'Pon 0 en lugar de $x$. Despeja $y$.', 'Divide entre -2, no entre 2. El signo importa.')),
++        { plane: { points: [[2, 0], [0, -5]], on: ['5x - 2y = 10', '5x - 2y = 10'], lines: ['5x - 2y = 10'] }, ...w('Plot both points. Draw the line through them.', 'Two points are enough for a line.', 'Marca los dos puntos. Dibuja la recta que pasa por ellos.', 'Dos puntos bastan para una recta.') },
++        { plane: { arrows: [[[0, -5], [2, -5]], [[2, -5], [2, 0]]] }, ...w('Read the slope between them: right 2, up 5.', 'The slope is the up part over the right part, 5/2.', 'Lee la pendiente entre ellos: 2 a la derecha, 5 hacia arriba.', 'La pendiente es la parte de subir entre la parte de la derecha, 5/2.') },
++      ],
++      proof: 'words',
++      because: '5 times 2 is 10; -2 times -5 is 10; the slope between them is 5/2',
++      answer: '(2, 0), (0, -5), 5/2',
++      answerSays: '$(2, 0)$, $(0, -5)$ and slope $\\frac{5}{2}$.',
++    },
++    {
++      id: 'where-a-falling-line-meets-the-axes',
++      covers: both('q08'),
++      problem: 'Water leaks from a bucket. The graph is $y = -\\frac{3}{2}x + 9$: hours, then liters. Find where it meets each axis, and what each point means.',
++      es: { problem: 'El agua gotea de un cubo. La gráfica es $y = -\\frac{3}{2}x + 9$: horas y luego litros. Halla dónde toca cada eje y qué significa cada punto.', answer: 'Toca el eje $y$ en $(0, 9)$ y el eje $x$ en $(6, 0)$. El cero es $6$.' },
++      steps: [
++        { plane: { bounds: FIRST, points: [[0, 9]], on: ['y = -\\frac{3}{2}x + 9'], lines: ['y = -\\frac{3}{2}x + 9'] }, ...w('Find the point on the $y$-axis.', 'No time has passed there, so 9 liters is the amount at the start.', 'Busca el punto del eje $y$.', 'Ahí no ha pasado tiempo, así que 9 litros es la cantidad del inicio.') },
++        { plane: { points: [[6, 0]], on: ['y = -\\frac{3}{2}x + 9'] }, ...w('Find the point on the $x$-axis.', 'The height there is nothing, so the bucket is empty after 6 hours.', 'Busca el punto del eje $x$.', 'La altura ahí es nada, así que el cubo está vacío después de 6 horas.') },
++        line('-\\frac{3}{2}x + 9', '-\\frac{3}{2}(6) + 9', '-9 + 9', 'value', w('Check it: put 6 in for $x$.', 'The two parts cancel. An input that does this is called a zero.', 'Compruébalo: pon 6 en lugar de $x$.', 'Las dos partes se cancelan. Una entrada que hace esto se llama cero.'), { with: { x: 6 } }),
++      ],
++      proof: 'words',
++      because: 'at x = 0, y = 9; at x = 6, y = -9 + 9',
++      answer: '(0, 9), (6, 0)',
++      answerSays: 'It meets the $y$-axis at $(0, 9)$ and the $x$-axis at $(6, 0)$. The zero is $6$.',
++    },
++    {
++      id: 'three-forms-of-one-line',
++      covers: both('q09'),
++      problem: 'A line passes through $(1, 8)$ and $(6, -2)$. Find its slope. Then write it in point-slope, slope-intercept and standard form.',
++      es: { problem: 'Una recta pasa por $(1, 8)$ y $(6, -2)$. Halla su pendiente. Luego escríbela en forma punto-pendiente, pendiente-intersección y estándar.', answer: '$y - 8 = -2(x - 1)$, luego $y = -2x + 10$, luego $2x + y = 10$.' },
++      start: 'y - 8 = -2(x - 1)',
++      steps: [
++        line('\\frac{-2 - 8}{6 - 1}', '\\frac{-10}{5}', '-2', 'value', w('Find the slope. Keep one order, top and bottom.', 'The change in $y$ over the change in $x$.', 'Halla la pendiente. Conserva un mismo orden, arriba y abajo.', 'El cambio en $y$ entre el cambio en $x$.')),
++        line('y - y_1 = m(x - x_1)', 'm = -2', 'y - 8 = -2(x - 1)', 'words', w('Put the slope and the first point into point-slope form.', 'The point is $(1, 8)$: the 8 goes with $y$, the 1 with $x$.', 'Pon la pendiente y el primer punto en la forma punto-pendiente.', 'El punto es $(1, 8)$: el 8 va con $y$, el 1 con $x$.'), { because: 'the line has slope -2 and passes through (1, 8)' }),
++        line('y - 8 = -2(x - 1)', 'y - 8 = -2x + 2', 'y = -2x + 10', 'solutions', w('Multiply into the group. Then add 8 to both sides.', 'This is slope-intercept form.', 'Multiplica en el grupo. Luego suma 8 a los dos lados.', 'Esta es la forma pendiente-intersección.')),
++        line('y = -2x + 10', '2x + y = 2x - 2x + 10', '2x + y = 10', 'solutions', w('Add $2x$ to both sides.', 'Both letters are on one side now. This is standard form.', 'Suma $2x$ a los dos lados.', 'Las dos letras están ahora en un lado. Esta es la forma estándar.')),
++      ],
++      answer: '2x + y = 10',
++      answerSays: '$y - 8 = -2(x - 1)$, then $y = -2x + 10$, then $2x + y = 10$.',
++    },
++    {
++      id: 'predict-from-a-regression-line',
++      covers: both('q11'),
++      problem: 'Four points are $(1, 3)$, $(2, 4)$, $(4, 7)$ and $(5, 8)$. Fit a line by linear regression. Predict $y$ at $x = 7$, to the nearest whole number.',
++      es: { problem: 'Cuatro puntos son $(1, 3)$, $(2, 4)$, $(4, 7)$ y $(5, 8)$. Ajusta una recta por regresión lineal. Predice $y$ en $x = 7$, al número entero más cercano.', answer: 'La recta es $y = 1.3x + 1.6$, y predice $11$.' },
++      steps: [
++        { plane: { bounds: FIRST, points: [[1, 3], [2, 4], [4, 7], [5, 8]], on: ['x = 1', 'x = 2', 'x = 4', 'x = 5'] }, ...w('Plot the points. They climb almost in a line.', 'No single line goes through all of them.', 'Marca los puntos. Suben casi en línea recta.', 'Ninguna recta pasa por todos.') },
++        { plane: { lines: ['y = 1.3x + 1.6'] }, ...w('Enter the points and run linear regression.', 'It gives $y = 1.3x + 1.6$, the line that stays closest to all four.', 'Escribe los puntos y ejecuta la regresión lineal.', 'Da $y = 1.3x + 1.6$, la recta que queda más cerca de los cuatro.') },
++        line('1.3x + 1.6', '1.3(7) + 1.6', '10.7', 'value', w('Predict: put 7 in for $x$.', 'Use the regression line, not one of the points.', 'Predice: pon 7 en lugar de $x$.', 'Usa la recta de regresión, no uno de los puntos.'), { with: { x: 7 } }),
++        line('10.7', '11 - 10.7 < 10.7 - 10', '0.3 < 0.7', 'true', w('Round to the nearest whole number.', '10.7 is closer to 11 than to 10.', 'Redondea al número entero más cercano.', '10.7 está más cerca de 11 que de 10.')),
++      ],
++      proof: 'words',
++      because: 'mean x 3, mean y 5.5; slope 13/10 = 1.3; intercept 5.5 - 3.9 = 1.6; at 7, 9.1 + 1.6 = 10.7',
++      answer: 'y = 1.3x + 1.6; 11',
++      answerSays: 'The line is $y = 1.3x + 1.6$, and it predicts $11$.',
++    },
++    {
++      id: 'terms-from-the-one-before',
++      covers: both('q13'),
++      problem: 'A sequence has $f(1) = 30$ and $f(n) = f(n - 1) - 8$. Find the next three terms.',
++      es: { problem: 'Una sucesión tiene $f(1) = 30$ y $f(n) = f(n - 1) - 8$. Halla los tres términos siguientes.', answer: '$22$, $14$ y $6$. Cada uno es $8$ menos que el anterior.' },
++      functions: { f: '38 - 8x' },
++      steps: [
++        line('f(2) = f(1) - 8', 'f(2) = 30 - 8', 'f(2) = 22', 'true', w('Read the rule: a term is the term before it, take 8.', 'Work from the last term, not from its position.', 'Lee la regla: un término es el término anterior, menos 8.', 'Trabaja con el último término, no con su posición.')),
++        line('f(3) = f(2) - 8', 'f(3) = 22 - 8', 'f(3) = 14', 'true', w('Use the new term. Take 8 again.', 'The same amount goes each time.', 'Usa el nuevo término. Quita 8 otra vez.', 'Cada vez se quita la misma cantidad.')),
++        line('f(4) = f(3) - 8', '14 - 8 = 6', '6 - 14 = -8', 'true', w('And once more. Then check: a term less the one before it.', 'That difference never changes, so it has a name: the common difference.', 'Y una vez más. Luego comprueba: un término menos el anterior.', 'Esa diferencia nunca cambia, por eso tiene nombre: la diferencia común.')),
++      ],
++      proof: 'words',
++      because: '30 - 8 = 22, 22 - 8 = 14, 14 - 8 = 6',
++      answer: '22, 14, 6',
++      answerSays: '$22$, $14$ and $6$. Each is $8$ less than the one before.',
++    },
++    ...[
++      { id: 'work-back-to-the-start', drop: 2, every: 9, after: 18, level: 10, lost: 4, b: 14, zero: 63 },
++      { id: 'work-back-to-the-start-two', drop: 8, every: 5, after: 10, level: 40, lost: 16, b: 56, zero: 35 },
++      { id: 'work-back-to-the-start-three', drop: 7, every: 9, after: 27, level: 28, lost: 21, b: 49, zero: 63 },
++    ].map(({ id, drop, every, after, level, lost, b, zero }) => ({
++      id,
++      covers: ['h:dol3-honors-q14'],
++      problem: `The water in a tank goes down ${drop} centimeters every ${every} days. After ${after} days it is ${level} centimeters deep. Write its depth $y$ after $x$ days, and find when it is empty.`,
++      es: { problem: `El agua de un tanque baja ${drop} centímetros cada ${every} días. Después de ${after} días tiene ${level} centímetros de profundidad. Escribe su profundidad $y$ después de $x$ días, y halla cuándo queda vacío.`, answer: `$y = -\\frac{${drop}}{${every}}x + ${b}$, y queda vacío después de $${zero}$ días.` },
++      start: [`y = -\\frac{${drop}}{${every}}x + ${b}`],
++      steps: [
++        line('\\frac{y_2 - y_1}{x_2 - x_1}', `\\frac{-${drop}}{${every}}`, `-\\frac{${drop}}{${every}}`, 'words', w('Find the change for one day. Divide.', 'The depth goes down, so the slope is negative.', 'Halla el cambio de un día. Divide.', 'La profundidad baja, así que la pendiente es negativa.'), { because: `the depth changes by -${drop} while the days change by ${every}` }),
++        line(`${level} + \\frac{${drop}}{${every}} \\cdot ${after}`, `${level} + ${lost}`, `${b}`, 'value', w(`Work back to the start: give back what it lost in ${after} days.`, `The ${level} centimeters is a later reading, not the start.`, `Vuelve al inicio: devuelve lo que perdió en ${after} días.`, `Los ${level} centímetros son una medida posterior, no el inicio.`)),
++        line(`0 = -\\frac{${drop}}{${every}}x + ${b}`, `\\frac{${drop}}{${every}}x = ${b}`, `x = ${zero}`, 'solutions', w('Empty means the depth is 0. Solve for $x$.', `The rule makes sense from the start until day ${zero}.`, 'Vacío significa que la profundidad es 0. Despeja $x$.', `La regla tiene sentido desde el inicio hasta el día ${zero}.`)),
++      ],
++      proof: 'words',
++      because: `${drop}/${every} of ${after} is ${lost}; ${level} + ${lost} = ${b}; ${drop}/${every} of ${zero} is ${b}`,
++      answer: `y = -${drop}/${every} x + ${b}; ${zero}`,
++      answerSays: `$y = -\\frac{${drop}}{${every}}x + ${b}$, and it is empty after $${zero}$ days.`,
++    })),
++    ...[
++      { id: 'the-same-input-again', x: 7, y: -9, x2: -4, y2: 5 },
++      { id: 'the-same-input-again-two', x: -8, y: 8, x2: 6, y2: -3 },
++    ].map(({ id, x, y, x2, y2 }) => ({
++      id,
++      covers: ['h:dol3-honors-q16'],
++      problem: `A relation has the pairs $(${x}, ${y})$, $(${x2}, ${y2})$ and $(${x}, k)$. Which $k$ makes it a function?`,
++      es: { problem: `Una relación tiene los pares $(${x}, ${y})$, $(${x2}, ${y2})$ y $(${x}, k)$. ¿Qué $k$ hace que sea una función?` },
++      start: `k = ${y}`,
++      steps: [
++        { plane: { points: [[x, y], [x2, y2]], on: [`x = ${x}`, `x = ${x2}`] }, ...w('Plot the two pairs that are known.', `The last pair has the input ${x} again.`, 'Marca los dos pares conocidos.', `El último par tiene otra vez la entrada ${x}.`) },
++        { plane: { lines: [`x = ${x}`] }, ...w(`Draw every place with the input ${x}. The last pair is on this line.`, 'A second point here would give one input two outputs.', `Dibuja todos los lugares con la entrada ${x}. El último par está en esta recta.`, 'Un segundo punto aquí daría dos resultados a una entrada.') },
++        line(`(${x}, k)`, `(${x}, k) = (${x}, ${y})`, `k = ${y}`, 'words', w('So the last pair must be the point that is already there.', 'The same pair written twice is still one output.', 'Así que el último par debe ser el punto que ya está ahí.', 'El mismo par escrito dos veces sigue siendo un solo resultado.'), { because: `the input ${x} already has the output ${y}` }),
++      ],
++      answer: `k = ${y}`,
++    })),
++  ],
++};
+-- 
+2.43.0
+

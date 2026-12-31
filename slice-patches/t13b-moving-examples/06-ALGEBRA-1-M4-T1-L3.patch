@@ -1,0 +1,243 @@
+From 02889553654cfa8e2279b01a9d2c45f7b8a4673f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:07:40 +0000
+Subject: [PATCH] Moving examples: Algebra 1, Module 4, Topic 1, Lesson 3
+
+17 examples for 25 of the lesson's questions and its Honors copy's, six of
+them the lesson's own cards, now moving. Ten questions are left out: their
+card is refused once it moves, and no other example may take its place.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../algebra1/module4-t1-l3.js.json            |   3 +
+ .../movingExamples/algebra1/module4-t1-l3.js  | 208 ++++++++++++++++++
+ 2 files changed, 211 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js.json
+new file mode 100644
+index 000000000..9a62f608e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9f3f3e83d44b1721","at":"+1,208 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
+new file mode 100644
+index 000000000..3ad56aa08
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
+@@ -0,0 +1,208 @@
++// Algebra 1, Module 4, Topic 1, Lesson 3: geometric sequences and exponential functions. `a` is the lesson, `h` its Honors copy.
++// A plan with a `card` is the lesson's own example, moving. The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { ...(from ? { from } : {}), doing, gives }, keeps, ...words, ...more });
++const both = (...ids) => ids.flatMap((id) => [`a:m4t1l3-${id}`, `h:m4t1l3h-${id}`]);
++
++export default {
++  lessons: {
++    a: 'algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json',
++    h: 'algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors.json',
++  },
++  plans: [
++    {
++      id: 'differences-then-ratios',
++      card: 'ex-classify',
++      covers: both('cw-1'),
++      problem: 'Arithmetic, geometric or neither? $\\;5, 10, 20, 40, \\ldots$',
++      es: { problem: '¿Aritmética, geométrica o ninguna? $\\;5, 10, 20, 40, \\ldots$', answer: 'Geométrica, con razón $2$.' },
++      steps: [
++        line('10 - 5', '10 - 5 = 5', '20 - 10 = 10', 'true', w('Subtract neighbors.', 'The differences change, so it is not arithmetic.', 'Resta los vecinos.', 'Las diferencias cambian, así que no es aritmética.')),
++        line('10 \\div 5', '\\frac{10}{5} = 2', '\\frac{20}{10} = 2', 'true', w('Now divide neighbors.', 'The ratio is the same so far.', 'Ahora divide los vecinos.', 'La razón es la misma hasta ahora.')),
++        line('40 \\div 20', '\\frac{40}{20} = 2', '20 \\cdot 2 = 40', 'true', w('Test the last pair too.', 'One ratio every time, so it is geometric.', 'Prueba también el último par.', 'La misma razón cada vez, así que es geométrica.')),
++      ],
++      proof: 'words',
++      because: 'the differences are 5, 10, 20; the ratios are all 2',
++      answer: 'geometric, r = 2',
++      answerSays: 'Geometric, with ratio $2$.',
++    },
++    {
++      id: 'the-rule-of-a-sequence',
++      card: 'ex-sequence',
++      covers: both('cw-2', 'pr-1'),
++      problem: 'Write the explicit rule for $2, 10, 50, 250, \\ldots$ and find $a_6$.',
++      es: { problem: 'Escribe la regla explícita de $2, 10, 50, 250, \\ldots$ y halla $a_6$.', answer: '$a_n = 2 \\cdot 5^{\\,n-1}$ y $a_6 = 6250$.' },
++      steps: [
++        line('10 \\div 2', '\\frac{10}{2} = 5', '\\frac{50}{10} = 5', 'true', w('Divide a term by the one before it.', 'The ratio is the same each time. That is $r$.', 'Divide un término entre el anterior.', 'La razón es la misma cada vez. Esa es $r$.')),
++        line('a_n = a_1 \\cdot r^{n-1}', 'a_1 = 2,\\; r = 5', 'a_n = 2 \\cdot 5^{n-1}', 'words', w('Write the rule: the start, times the ratio again and again.', 'Term $n$ is $n - 1$ steps after the first.', 'Escribe la regla: el inicio, por la razón una y otra vez.', 'El término $n$ está $n - 1$ pasos después del primero.'), { because: 'the first term is 2 and each term is 5 times the one before' }),
++        line('2 \\cdot 5^{6 - 1}', '2 \\cdot 5^5', '2 \\cdot 3125', 'value', w('Put 6 in for $n$. Work out the power first.', 'Only the 5 is raised to the power.', 'Pon 6 en lugar de $n$. Calcula primero la potencia.', 'Solo el 5 se eleva a la potencia.')),
++        line('', '3125 + 3125', '6250', 'value', w('Then multiply.', 'This is the sixth term.', 'Luego multiplica.', 'Este es el sexto término.')),
++      ],
++      proof: 'words',
++      because: '2, 10, 50, 250, 1250, 6250: each is 5 times the one before',
++      answer: 'a_n = 2(5)^(n-1), a_6 = 6250',
++      answerSays: '$a_n = 2 \\cdot 5^{\\,n-1}$ and $a_6 = 6250$.',
++    },
++    {
++      id: 'from-n-minus-one-to-n',
++      card: 'ex-rewrite',
++      covers: both('cw-3').concat('h:m4t1l3h-prh-3'),
++      problem: 'Rewrite $g_n = 28 \\cdot 7^{\\,n-1}$ as $f(n) = a \\cdot b^n$.',
++      es: { problem: 'Reescribe $g_n = 28 \\cdot 7^{\\,n-1}$ como $f(n) = a \\cdot b^n$.' },
++      start: '28 \\cdot 7^{n-1}',
++      steps: [
++        line('', '28 \\cdot 7^{n + (-1)}', '28 \\cdot 7^n \\cdot 7^{-1}', 'value', w('Split the exponent into two powers.', 'Adding exponents means multiplying powers, so go backwards.', 'Separa el exponente en dos potencias.', 'Sumar exponentes es multiplicar potencias, así que ve al revés.')),
++        line('', '28 \\cdot \\frac{1}{7} \\cdot 7^n', '\\frac{28}{7} \\cdot 7^n', 'value', w('Turn the negative power into a division.', '7 to the power -1 means divide by 7.', 'Convierte la potencia negativa en una división.', '7 a la potencia -1 significa dividir entre 7.')),
++        line('', '(28 \\div 7) \\cdot 7^n', '4 \\cdot 7^n', 'value', w('Divide the numbers in front.', 'Now the exponent is $n$ alone.', 'Divide los números de delante.', 'Ahora el exponente es solo $n$.')),
++      ],
++      answer: '4 \\cdot 7^n',
++    },
++    {
++      id: 'a-function-from-a-table',
++      card: 'ex-table',
++      covers: both('cw-4', 'pr-4'),
++      notUsed: ['2', '3', '4'],
++      problem: 'Write $f(x) = a \\cdot b^x$ for the table $x = 1, 2, 3, 4$ and $f(x) = 35, 175, 875, 4375$. Then find $f(5)$.',
++      es: { problem: 'Escribe $f(x) = a \\cdot b^x$ para la tabla $x = 1, 2, 3, 4$ y $f(x) = 35, 175, 875, 4375$. Luego halla $f(5)$.', answer: '$f(x) = 7 \\cdot 5^x$ y $f(5) = 21875$.' },
++      steps: [
++        line('175 \\div 35', '\\frac{175}{35} = 5', '\\frac{875}{175} = 5', 'true', w('Divide each value by the one before it.', 'The answer is 5 both times. That is $b$.', 'Divide cada valor entre el anterior.', 'El resultado es 5 las dos veces. Ese es $b$.')),
++        line('35 \\div 5', '\\frac{35}{5}', '7', 'value', w('Find $a$: divide 35 by the 5.', 'At 1, the rule is $a$ times one factor of 5.', 'Halla $a$: divide 35 entre el 5.', 'En 1, la regla es $a$ por un solo factor de 5.')),
++        line('7 \\cdot 5^x', '7 \\cdot 5^5', '7 \\cdot 3125', 'value', w('The rule is 7 times a power of 5. Put 5 in for $x$.', 'Work out the power first.', 'La regla es 7 por una potencia de 5. Pon 5 en lugar de $x$.', 'Calcula primero la potencia.'), { with: { x: 5 } }),
++        line('', '21000 + 875', '21875', 'value', w('Then multiply.', 'It is also 5 times the last value in the table.', 'Luego multiplica.', 'También es 5 veces el último valor de la tabla.')),
++      ],
++      proof: 'words',
++      because: 'the ratio is 5, 35 divided by 5 is 7, and 5 times 4375 is 21875',
++      answer: 'f(x) = 7(5)^x, f(5) = 21875',
++      answerSays: '$f(x) = 7 \\cdot 5^x$ and $f(5) = 21875$.',
++    },
++    {
++      id: 'a-pile-that-shrinks',
++      card: 'ex-decay',
++      covers: both('cw-5'),
++      problem: 'A pile of sand is $64$ pounds and loses three-fourths of its weight each hour: $W(t) = 64 \\left(\\tfrac{1}{4}\\right)^t$. Describe it and find $W(3)$.',
++      es: { problem: 'Un montón de arena pesa $64$ libras y pierde tres cuartos de su peso cada hora: $W(t) = 64 \\left(\\tfrac{1}{4}\\right)^t$. Descríbelo y halla $W(3)$.', answer: 'Se hace más pequeño cada hora, y $W(3) = 1$.' },
++      steps: [
++        line('64 \\cdot \\left(\\frac{1}{4}\\right)^t', '64 \\cdot \\left(\\frac{1}{4}\\right)^0', '64', 'value', w('Start: put 0 in for $t$.', 'The power 0 leaves the 64 as it was.', 'Inicio: pon 0 en lugar de $t$.', 'La potencia 0 deja el 64 como estaba.'), { with: { t: 0 } }),
++        line('64 \\cdot \\left(\\frac{1}{4}\\right)^t', '64 \\cdot \\frac{1}{4} \\cdot \\frac{1}{4} \\cdot \\frac{1}{4}', '\\frac{64}{64}', 'value', w('Now put 3 in for $t$: three factors of one fourth.', 'If three fourths go, one fourth stays. That is what multiplies.', 'Ahora pon 3 en lugar de $t$: tres factores de un cuarto.', 'Si se van tres cuartos, queda un cuarto. Eso es lo que multiplica.'), { with: { t: 3 } }),
++        line('', '64 \\div 64', '1', 'value', w('Divide.', '64 goes into 64 once.', 'Divide.', '64 cabe en 64 una vez.')),
++      ],
++      proof: 'words',
++      because: 'one fourth three times is 1/64, and 64/64 is 1',
++      answer: 'shrinks; W(3) = 1',
++      answerSays: 'It gets smaller every hour, and $W(3) = 1$.',
++    },
++    {
++      id: 'which-table-is-which',
++      card: 'ex-model',
++      covers: both('cw-6'),
++      problem: 'Linear or exponential? For the inputs 0, 1, 2, 3, Table P gives $5, 8, 11, 14$ and Table Q gives $5, 10, 20, 40$.',
++      es: { problem: '¿Lineal o exponencial? Para las entradas 0, 1, 2, 3, la tabla P da $5, 8, 11, 14$ y la tabla Q da $5, 10, 20, 40$.', answer: 'P es lineal. Q es exponencial: $5 \\cdot 2^x$.' },
++      steps: [
++        line('8 - 5 = 3', '11 - 8 = 3', '14 - 11 = 3', 'true', w('Table P: subtract neighbors.', 'The difference is 3 all three times, so P is linear.', 'Tabla P: resta los vecinos.', 'La diferencia es 3 las tres veces, así que P es lineal.')),
++        line('10 - 5 = 5', '20 - 10 = 10', '5 \\ne 10', 'true', w('Table Q: subtract neighbors.', 'The differences change, so Q is not linear.', 'Tabla Q: resta los vecinos.', 'Las diferencias cambian, así que Q no es lineal.')),
++        line('\\frac{10}{5} = 2', '\\frac{20}{10} = 2', '\\frac{40}{20} = 2', 'true', w('Table Q again: divide neighbors.', 'The ratio is 2 all three times, so Q is exponential.', 'Tabla Q otra vez: divide los vecinos.', 'La razón es 2 las tres veces, así que Q es exponencial.')),
++        line('5 \\cdot 2^x', '5 \\cdot 2 \\cdot 2 \\cdot 2', '40', 'value', w('The rule is 5 times a power of 2. Test it at 3.', 'It gives the last value in the table.', 'La regla es 5 por una potencia de 2. Pruébala en 3.', 'Da el último valor de la tabla.'), { with: { x: 3 } }),
++      ],
++      proof: 'words',
++      because: 'P has the one difference 3; Q has the one ratio 2 and starts at 5',
++      answer: 'P linear, Q exponential 5(2)^x',
++      answerSays: 'P is linear. Q is exponential: $5 \\cdot 2^x$.',
++    },
++    ...[
++      { id: 'add-or-multiply', a: [6, 17, 28], d: 11, g: [17, 34, 68], r: 2 },
++      { id: 'add-or-multiply-two', a: [50, 63, 76], d: 13, g: [7, 70, 700], r: 10 },
++    ].map(({ id, a, d, g, r }) => ({
++      id,
++      covers: both('wu-1'),
++      problem: `Find the next term of each. (P) $${a.join(', ')}, \\ldots$ (Q) $${g.join(', ')}, \\ldots$`,
++      es: { problem: `Halla el siguiente término de cada una. (P) $${a.join(', ')}, \\ldots$ (Q) $${g.join(', ')}, \\ldots$`, answer: `$${a[2] + d}$ y $${g[2] * r}$.` },
++      steps: [
++        line(`${a[1]} - ${a[0]} = ${d}`, `${a[2]} - ${a[1]} = ${d}`, `${a[2]} + ${d} = ${a[2] + d}`, 'true', w('P: subtract neighbors.', `The difference is ${d} both times, so use it on the last term.`, 'P: resta los vecinos.', `La diferencia es ${d} las dos veces, así que úsala con el último término.`)),
++        line(`\\frac{${g[1]}}{${g[0]}} = ${r}`, `\\frac{${g[2]}}{${g[1]}} = ${r}`, `${g[2]} \\cdot ${r} = ${g[2] * r}`, 'true', w('Q: divide neighbors.', `The ratio is ${r} both times, so use it on the last term.`, 'Q: divide los vecinos.', `La razón es ${r} las dos veces, así que úsala con el último término.`)),
++      ],
++      proof: 'words',
++      because: `P goes up by ${d}; in Q each term is ${r} times the one before`,
++      answer: `${a[2] + d} and ${g[2] * r}`,
++      answerSays: `$${a[2] + d}$ and $${g[2] * r}$.`,
++    })),
++    ...[
++      { id: 'power-before-times', a: 11, b: 10, n: 3, p: 1000 },
++      { id: 'power-before-times-two', a: 13, b: 20, n: 2, p: 400 },
++    ].map(({ id, a, b, n, p }) => ({
++      id,
++      covers: both('wu-2'),
++      problem: `Evaluate $${a} \\cdot ${b}^${n}$. Then evaluate $${a} \\cdot ${b}^0$.`,
++      es: { problem: `Calcula $${a} \\cdot ${b}^${n}$. Luego calcula $${a} \\cdot ${b}^0$.`, answer: `$${a * p}$ y $${a}$.` },
++      steps: [
++        line(`${a} \\cdot ${b}^${n}`, `${a} \\cdot ${Array(n).fill(b).join(' \\cdot ')}`, `${a} \\cdot ${p}`, 'value', w('Work out the power first.', `The exponent belongs to ${b} only, not to ${a}.`, 'Calcula primero la potencia.', `El exponente es solo de ${b}, no de ${a}.`)),
++        line('', `(10 + ${a - 10}) \\cdot ${p}`, `${a * p}`, 'value', w('Then multiply.', `Do not multiply ${a} by ${b} before the power.`, 'Luego multiplica.', `No multipliques ${a} por ${b} antes de la potencia.`)),
++        line(`${a} \\cdot ${b}^0`, `${a} \\cdot \\frac{${b}}{${b}}`, `${a}`, 'value', w('Now the power is 0. That power is one whole.', `So ${a} is left as it was.`, 'Ahora la potencia es 0. Esa potencia es un entero.', `Así que ${a} se queda como estaba.`)),
++      ],
++      proof: 'words',
++      because: `${b} to the ${n} is ${p}, times ${a} is ${a * p}; ${b} to the 0 is 1`,
++      answer: `${a * p} and ${a}`,
++      answerSays: `$${a * p}$ and $${a}$.`,
++    })),
++    ...[
++      { id: 'one-half-again-and-again', a: 600, steps: [300, 150] },
++      { id: 'one-half-again-and-again-two', a: 1000, steps: [500, 250, 125] },
++    ].map(({ id, a, steps }) => ({
++      id,
++      covers: both('wu-3'),
++      problem: `Evaluate $${a}\\left(\\frac{1}{2}\\right)^${steps.length}$.`,
++      es: { problem: `Calcula $${a}\\left(\\frac{1}{2}\\right)^${steps.length}$.` },
++      start: `${a} \\cdot \\left(\\frac{1}{2}\\right)^${steps.length}`,
++      steps: [
++        line('', `${a}${' \\cdot \\frac{1}{2}'.repeat(steps.length)}`, `${steps[0]}${' \\cdot \\frac{1}{2}'.repeat(steps.length - 1)}`, 'value', w('Write out the factors. Use the first one.', `${a} times 1/2 is ${steps[0]}.`, 'Escribe los factores. Usa el primero.', `${a} por 1/2 es ${steps[0]}.`)),
++        ...steps.slice(1).map((value, index) => line('', `\\frac{${steps[index]}}{2}${' \\cdot \\frac{1}{2}'.repeat(steps.length - 2 - index)}`, `${value}${' \\cdot \\frac{1}{2}'.repeat(steps.length - 2 - index)}`, 'value', w('Use the next factor.', `${steps[index]} times 1/2 is ${value}.`, 'Usa el siguiente factor.', `${steps[index]} por 1/2 es ${value}.`))),
++      ],
++      answer: `${steps[steps.length - 1]}`,
++    })),
++    ...[
++      { id: 'find-the-factor', a: 21, b: 11 },
++      { id: 'find-the-factor-two', a: 15, b: 20 },
++    ].map(({ id, a, b }) => ({
++      id,
++      covers: ['h:m4t1l3h-prh-4'],
++      problem: `For $f(x) = ${a}b^x$ with $b > 0$, $f(2) = ${a * b * b}$. Find $b$.`,
++      es: { problem: `Para $f(x) = ${a}b^x$ con $b > 0$, $f(2) = ${a * b * b}$. Halla $b$.` },
++      start: [`${a} \\cdot b^2 = ${a * b * b}`],
++      steps: [
++        line(`f(2) = ${a * b * b}`, `${a} \\cdot b \\cdot b = ${a * b * b}`, `${a}b^2 = ${a * b * b}`, 'true', w('Two steps from 0 means two factors of $b$.', `The ${a} comes first, then one factor for each step.`, 'Dos pasos desde 0 significan dos factores de $b$.', `Primero va el ${a}, y luego un factor por cada paso.`), { with: { b } }),
++        line(`${a}b^2 = ${a * b * b}`, `b^2 = \\frac{${a * b * b}}{${a}}`, `b^2 = ${b * b}`, 'solutions', w(`Divide both sides by ${a}.`, 'Undo the number in front before the power.', `Divide los dos lados entre ${a}.`, 'Deshaz el número de delante antes que la potencia.')),
++        line(`b^2 = ${b * b}`, `b = \\sqrt{${b * b}}`, `b = ${b}`, 'true', w('Take the square root.', `${b} times ${b} is ${b * b}. The problem says $b$ is positive.`, 'Saca la raíz cuadrada.', `${b} por ${b} es ${b * b}. El problema dice que $b$ es positiva.`), { with: { b } }),
++      ],
++      proof: 'words',
++      because: `${a} times ${b} squared is ${a * b * b}, and b is positive`,
++      answer: `b = ${b}`,
++    })),
++    {
++      id: 'find-the-factor-three-steps',
++      covers: ['h:m4t1l3h-prh-4'],
++      problem: 'For $f(x) = 13b^x$, $f(3) = 13000$. Find $b$.',
++      es: { problem: 'Para $f(x) = 13b^x$, $f(3) = 13000$. Halla $b$.' },
++      start: '13 \\cdot b \\cdot b \\cdot b = 13000',
++      steps: [
++        line('f(3) = 13000', '13b^3 = 13000', '13 \\cdot b \\cdot b \\cdot b = 13000', 'true', w('Three steps from 0 means three factors of $b$.', 'The 13 comes first, then one factor for each step.', 'Tres pasos desde 0 significan tres factores de $b$.', 'Primero va el 13, y luego un factor por cada paso.'), { with: { b: 10 } }),
++        line('', 'b \\cdot b \\cdot b = \\frac{13000}{13}', 'b \\cdot b \\cdot b = 1000', 'solutions', w('Divide both sides by 13.', 'Undo the number in front before the power.', 'Divide los dos lados entre 13.', 'Deshaz el número de delante antes que la potencia.')),
++        line('', 'b \\cdot b \\cdot b = 10 \\cdot 10 \\cdot 10', 'b = 10', 'solutions', w('Which number is a factor three times in 1000?', '10 times 10 is 100, and 100 times 10 is 1000.', '¿Qué número es factor tres veces en 1000?', '10 por 10 es 100, y 100 por 10 es 1000.')),
++      ],
++      answer: 'b = 10',
++    },
++    ...[
++      { id: 'find-the-starting-value', a: 17, b: 10, n: 3 },
++      { id: 'find-the-starting-value-two', a: 19, b: 20, n: 2 },
++    ].map(({ id, a, b, n }) => ({
++      id,
++      covers: ['h:m4t1l3h-prh-5'],
++      problem: `For $f(x) = a(${b})^x$, $f(${n}) = ${a * b ** n}$. Find $a$.`,
++      es: { problem: `Para $f(x) = a(${b})^x$, $f(${n}) = ${a * b ** n}$. Halla $a$.` },
++      start: `a \\cdot ${b}^${n} = ${a * b ** n}`,
++      steps: [
++        line('', `a \\cdot ${Array(n).fill(b).join(' \\cdot ')} = ${a * b ** n}`, `${b ** n}a = ${a * b ** n}`, 'solutions', w(`Put ${n} in for $x$. Work out the power.`, `The power is ${n} factors of ${b}, all of them multiplying $a$.`, `Pon ${n} en lugar de $x$. Calcula la potencia.`, `La potencia es ${n} factores de ${b}, y todos multiplican a $a$.`)),
++        line('', `a = \\frac{${a * b ** n}}{${b ** n}}`, `a = ${a}`, 'solutions', w(`Divide both sides by ${b ** n}.`, `Divide by the whole power, not by ${b}.`, `Divide los dos lados entre ${b ** n}.`, `Divide entre toda la potencia, no entre ${b}.`)),
++      ],
++      answer: `a = ${a}`,
++    })),
++  ],
++};
+-- 
+2.43.0
+

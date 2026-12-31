@@ -1,40 +1,41 @@
-From f3b2badf5735b96c430db16c5356b2e812f5ae70 Mon Sep 17 00:00:00 2001
+From 3182f4d85525a33a3e61d89304d7b6f5fb98da19 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:59:58 +0000
+Date: Thu, 31 Dec 2026 00:07:23 +0000
 Subject: [PATCH] Moving examples: Algebra 1, Module 4, Topic 1, Lessons 1 and
  2
 
-14 examples for 35 of the lesson's questions and its Honors copy's, seven of
+15 examples for 35 of the lesson's questions and its Honors copy's, seven of
 them the lesson's own cards, now moving. Six questions are left out.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 ---
  .../algebra1/module4-t1-l1-2.js.json          |   3 +
- .../algebra1/module4-t1-l1-2.js               | 197 ++++++++++++++++++
- 2 files changed, 200 insertions(+)
+ .../algebra1/module4-t1-l1-2.js               | 199 ++++++++++++++++++
+ 2 files changed, 202 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json
 new file mode 100644
-index 000000000..7db7aa224
+index 000000000..5deb6ca72
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e9d279f0e045d09a","at":"+1,197 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"d662e983812966d7","at":"+1,199 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
 new file mode 100644
-index 000000000..129a0d1ad
+index 000000000..fb120e14c
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l1-2.js
-@@ -0,0 +1,197 @@
+@@ -0,0 +1,199 @@
 +// Algebra 1, Module 4, Topic 1, Lessons 1 and 2: properties of integer exponents. `a` is the lesson, `h` its Honors copy.
 +// A plan with a `card` is the lesson's own example, moving. The words of a step: what is done and why, then both in Spanish.
 +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
 +const line = (from, doing, gives, keeps, words, more = {}) => ({ line: { ...(from ? { from } : {}), doing, gives }, keeps, ...words, ...more });
 +const both = (...ids) => ids.flatMap((id) => [`a:m4t1l1-${id}`, `h:m4t1l1h-${id}`]);
++const dots = (count) => Array(count).fill('t').join(' \\cdot ');
 +
 +export default {
 +  lessons: {
@@ -164,7 +165,8 @@ index 000000000..129a0d1ad
 +      answerSays: `$${value}$, $${sq}$ and $-${sq}$.`,
 +    })),
 +    ...[
-+      { id: 'count-the-factors', m: 2, n: 15 },
++      { id: 'count-the-factors', m: 6, n: 2 },
++      { id: 'count-the-factors-two', m: 2, n: 7 },
 +    ].map(({ id, m, n }) => ({
 +      id,
 +      covers: both('wu-2'),
@@ -172,7 +174,7 @@ index 000000000..129a0d1ad
 +      es: { problem: `Escribe $t^{${m}} \\cdot t^{${n}}$ como un solo producto largo. Luego escríbelo como una potencia.` },
 +      start: `t^{${m}} \\cdot t^{${n}}`,
 +      steps: [
-+        line('', `${'t'.repeat(m)} \\cdot t^{${n}}`, `${'t'.repeat(m)} \\cdot ${'t'.repeat(n)}`, 'value', w('Write each power as its factors.', 'Each exponent says how many factors its own power has.', 'Escribe cada potencia como sus factores.', 'Cada exponente dice cuántos factores tiene su propia potencia.')),
++        line('', `${dots(m)} \\cdot t^{${n}}`, `${dots(m)} \\cdot ${dots(n)}`, 'value', w('Write each power as its factors.', 'Each exponent says how many factors its own power has.', 'Escribe cada potencia como sus factores.', 'Cada exponente dice cuántos factores tiene su propia potencia.')),
 +        line('', `t^{${m} + ${n}}`, `t^{${m + n}}`, 'value', w('Count all the factors.', 'That count is the exponent of the single power.', 'Cuenta todos los factores.', 'Esa cuenta es el exponente de la potencia única.')),
 +      ],
 +      answer: `t^{${m + n}}`,
