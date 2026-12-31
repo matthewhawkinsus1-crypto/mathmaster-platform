@@ -471,8 +471,10 @@ Raised only; none of these holds a patch.
 | Records lane, pilot patch 5, fourth cut, with 7 and 8 on it | `73fd0293e` | `6bbb26eeff1d`, `a5fca319ec2d`, `9eb58c6e5d1b` | TAKE. One lookup of a class's students now asks the shared way; it reads the same students. 7 and 8 are unchanged. |
 | Records lane, the eight pilot patches as two releases | `73fd0293e` | `c12a184ed502` on `666581f983f9` | MATCHES. Each is the same change as in its own folder; only the data map differs, in the fourth. |
 | Records lane, pilot patch 9: the pilot report on for today's district | `73fd0293e` | `fc2a79fac0e6` on `c12a184ed502` | TAKE as code. It waits for the owner's yes. No test that held the switch off lost what it held. |
-| Records lane, pilot patch 10: only a pilot's teachers make or give a check | `14e8bc05f` | `56094417bfb8` on `c12a184ed502` | TAKE. The box, making one and giving one each ask, and the server refuses everyone else. On hold: the lane is cutting it again. |
-| Records lane, pilot patch 9, second cut: the pilot report on for today's district | `14e8bc05f` | `ab30252eb5b6` on `56094417bfb8` | TAKE as code. The same one line. On hold with patch 10: the lane is cutting it again. |
+| Records lane, pilot patch 10: only a pilot's teachers make or give a check | `14e8bc05f` | `56094417bfb8` on `c12a184ed502` | TAKE. The box, making one and giving one each ask, and the server refuses everyone else. Replaced by the next cut. |
+| Records lane, pilot patch 9, second cut: the pilot report on for today's district | `14e8bc05f` | `ab30252eb5b6` on `56094417bfb8` | TAKE as code. The same one line. Replaced by the next cut. |
+| Records lane, pilot patch 10, second cut: only a pilot's classes can have a check | `626a59a0f` | `a54df087b340` on `c12a184ed502` | TAKE, one note. The box, making, giving and adding each ask about the classes. |
+| Records lane, pilot patch 9, third cut: the pilot report on for today's district | `626a59a0f` | `b39e96ff1023` on `a54df087b340` | TAKE as code. The same one line. It waits for the owner's yes. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
