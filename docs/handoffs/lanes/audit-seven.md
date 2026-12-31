@@ -478,6 +478,7 @@ Raised only; none of these holds a patch.
 | Records lane, pilot patch 10 with one test line mended, and patch 9 on it | `35c06fce9` | `99a54e97913b` on `c12a184ed502`; `754d05d269ab` on it | TAKE, both. The program is the same as in the row above; patch 9 still waits for the owner's yes. |
 | After-release lane, main-1: browser scripts stay on this machine (tests only) | `669f8752f` | `9ae3e8efea6f` on `06614a7ee2e2` | TAKE, with two small tightenings offered. No check tests less than it did, in the ones run beside main. |
 | After-release lane, main-1b: the ways round that guard closed (tests only) | `b3206e7c0` | `f70651034d34` on `9ae3e8efea6f` | TAKE, one character offered. |
+| After-release lane, main-1c: one spelling more in that guard (tests only) | `6f7d3ccfd` | `27247dff8d4e` on `f70651034d34` | TAKE. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
