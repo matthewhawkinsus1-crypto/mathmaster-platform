@@ -76,13 +76,14 @@ On that last tree: the planted fault in the rule red, ledger 0, lint 0. Full run
 
 On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangent's reader in place of the secant's, stays green because it changes nothing: the rule asks only whether an answer can be read, and the two readers differ only in the units they count in. Ledger 0, lint 0. Full run: 25,940 tests, 25,937 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 602 of 602.
 
-**With 60 and 61 too** (curved pieces), after those: the three in [`with-curved-pieces/`](with-curved-pieces/), not 60 to 62.
+**With 60 to 62 too** (curved pieces), after those: the four in [`with-curved-pieces/`](with-curved-pieces/), not 60 to 63.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
-| 1 | 60, on this tree; the same code | `60bda7d56e7eafb27aeb121895a72b9b21dd6ad8` | `3a01432543daee9810d0775ad0e46d7d8d3cc051` | `b3ae8950a3619edf45d54277cf79c91fe564c0cb55835b208272154fad67a2e7` |
-| 2 | 61, on this tree; its code is the same, with switch-ledger files joined | `66b402597df6ff104832cb3b9a3f6b0d935ff8c6` | `56360a047845171f2d3a648195311790c015cdeb` | `acacd938e6c3c4e534c2ec6c56c663ac11925a0ef788d377de820e1f2f2776d8` |
-| 3 | A curve's missing point is named, and the switch ledger | `10f670c1e70e3b2c91ca056435e5841c06c52c59` | `94fad63f01008370b77280042c6adc0d5fbe1cce` | `e402eb44d03e300f1affe093ceda0e51221c38b3f7168f108a180311ad2504f6` |
+| 1 | 60, on this tree; the same code | `26f83ed0b4349d51837e80b927f39a08d5e7fdc6` | `3a01432543daee9810d0775ad0e46d7d8d3cc051` | `53cf0d291df5d3af401d8640c79a0af9c41b29b3b64f39fa1639fd1c2d6ca274` |
+| 2 | 61, on this tree; its code is the same, with switch-ledger files joined | `4071aedb6a2ad3d303ed912f45c8e710ee51c501` | `26c2d56823b8b83383144332e1c9231c16cdeb5f` | `f4a7eab4cfdbc1ff3ceab82405a159fe395597e962cf8769c7e01c16895e513e` |
+| 3 | 62, on this tree; the same code | `043bf846b48cfde92d82e491147b7e13ca70f40d` | `4e608c898a79f4f90c83d863059994f37fae2eb3` | `8caac09364f74c07551517128952e998de19055fb2c554a8895710aa6c0b02e8` |
+| 4 | A curve's missing point is named, and the switch ledger | `f007dd666bd22849623cd2e2901979eb7451c06c` | `09af78c7305b0103664909feaa0be351d1129253` | `5821c146c927ddeecbe5fa6a7303aaeb133dd95eec4003fa06ceb5797125cdaf` |
 
 On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the last full run is going.
 

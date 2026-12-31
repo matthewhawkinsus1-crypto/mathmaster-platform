@@ -1,4 +1,4 @@
-From f81d452325bc1aa931e55034ab790841bf0d1317 Mon Sep 17 00:00:00 2001
+From d0b825f56bb994d7cad2adf66e86ee0acbd6ce7b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 18:39:33 +0000
 Subject: [PATCH] Curved pieces in a piecewise graph, to draw and to read
@@ -43,7 +43,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  tests/platform/pieceCurves.test.mjs           | 145 ++++++++++++
  tests/platform/pieceGraph.test.mjs            |  51 +++--
  tests/platform/pieceReading.test.mjs          |  23 +-
- 37 files changed, 1028 insertions(+), 133 deletions(-)
+ tests/platform/toolResponseContracts.test.mjs |   3 +
+ 38 files changed, 1031 insertions(+), 133 deletions(-)
  create mode 100644 docs/plans/new-courses/teacher-import/Piecewise_Graphs_with_Curves.json
  create mode 100644 tests/platform/pieceCurves.test.mjs
 
@@ -2037,6 +2038,20 @@ index 29b347000182879d7b0c8fbf07a4b41634973547..f3c5829758105e48b5579168b9f5a03f
    });
    // A graph to draw still travels without one.
    assert.deepEqual(Object.keys(buildPublicToolPayload(PIECE_ITEMS.rays).tool).sort(), ['grid', 'mode', 'prompt']);
+diff --git a/tests/platform/toolResponseContracts.test.mjs b/tests/platform/toolResponseContracts.test.mjs
+index f6ba2d52f36cb8501608c15e2a8d1ebd690613d4..4b342d60fb32177caeeaf809cd515293fbbcc816 100644
+--- a/tests/platform/toolResponseContracts.test.mjs
++++ b/tests/platform/toolResponseContracts.test.mjs
+@@ -397,6 +397,9 @@ const SPOILED = {
+     'pieceGraph-three': ({ pieces }) => ({ pieces: pieces.slice(1) }),
+     'pieceGraph-parking': ({ pieces }) => ({ pieces: pieces.map(({ a, b }) => ({ a: { ...a, end: b.end }, b: { ...b, end: a.end } })) }),
+     'pieceGraph-corner': ({ pieces }) => ({ pieces: pieces.map(({ a, b }) => ({ a: { ...a, y: a.y + 1 }, b: { ...b, y: b.y + 1 } })) }),
++    'pieceGraph-bowl': ({ pieces: [first, ...rest] }) => ({ pieces: [{ ...first, c: { ...first.c, y: first.c.y + 1 } }, ...rest] }),
++    'pieceGraph-short': ({ pieces: [{ a, b }, ...rest] }) => ({ pieces: [{ a, b }, ...rest] }),
++    'pieceGraph-arcs': ({ pieces }) => ({ pieces: pieces.map(({ c, ...ends }) => ({ ...ends, c: { ...c, y: c.y - 1 } })) }),
+     'pieceGraph-thousands': ({ pieces: [first, ...rest] }) => ({ pieces: [{ ...first, b: { ...first.b, y: first.b.y + 1 } }, ...rest] }),
+     'waveGraph-sine': ({ middle, turn }) => ({ middle: { ...middle, y: middle.y - 1 }, turn }),
+     'waveGraph-thousands': ({ middle, turn }) => ({ middle: { ...middle, y: middle.y - 1 }, turn }),
 -- 
 2.43.0
 

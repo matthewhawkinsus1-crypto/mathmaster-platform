@@ -1,0 +1,107 @@
+From 043bf846b48cfde92d82e491147b7e13ca70f40d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 19:26:47 +0000
+Subject: [PATCH] Secant graphs: no empty branch while one is placed, and a
+ height is asked for as a plain number
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/tools/waveGraph/DescribeSecant.jsx.json       |  3 ++-
+ .../src/tools/waveGraph/waveDrawing.js.json           |  3 ++-
+ src/tools/waveGraph/DescribeSecant.jsx                |  3 ++-
+ src/tools/waveGraph/waveDrawing.js                    |  3 ++-
+ tests/browser/secantGraph.mjs                         |  6 +++++-
+ tests/platform/secantGraph.test.mjs                   | 11 +++++++++++
+ 6 files changed, 24 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
+index 6f00cce0d82a10b4962e5b0c814848613179df72..fb6dc301455d631730b1f7e7994fc7574a988862 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2d23e47717ed9a30","at":"+1,71 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"2d23e47717ed9a30","at":"+1,71 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"49f7d997fb6a92bc","at":"+68,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2G, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+index bb98cabb1e44093187ee11615e143cb15870fd81..68b56edec6480809cb55445a8163ef45b1e0f8d2 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"64c4d10d53b54632","at":"+1,56 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"64c4d10d53b54632","at":"+1,56 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b5a7b19456395028","at":"+43,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2G, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/src/tools/waveGraph/DescribeSecant.jsx b/src/tools/waveGraph/DescribeSecant.jsx
+index 85f18573b971ed1edcce695130ec39ccc79fa3a9..76776ef7668ef58587dccc4c8d53a29fbe421f10 100644
+--- a/src/tools/waveGraph/DescribeSecant.jsx
++++ b/src/tools/waveGraph/DescribeSecant.jsx
+@@ -65,7 +65,8 @@ export default function DescribeSecant(props) {
+     ...SECANT, rule: ruleOf(read),
+     symbols: { ...(pi && read.asks.some(isAlong) ? { π: 'pi' } : {}), ...(read.asks.includes('range') ? { '∞': 'infinity', '∪': 'the union sign' } : {}) },
+     takes: (ask) => ask === 'range' || (pi && isAlong(ask)),
+-    written: { set: 'intervals such as (−2, 3]', stretches: 'an interval such as (−2, 3]', list: pi ? 'numbers such as 0, π' : 'numbers such as −3, 1' },
++    // A height has no π.
++    written: { relativeMaximum: 'numbers such as −3, 1', relativeMinimum: 'numbers such as −3, 1', set: 'intervals such as (−2, 3]', stretches: 'an interval such as (−2, 3]', list: pi ? 'numbers such as 0, π' : 'numbers such as −3, 1' },
+   };
+   return <ReadGraph {...props} kind={kind} />;
+ }
+diff --git a/src/tools/waveGraph/waveDrawing.js b/src/tools/waveGraph/waveDrawing.js
+index 61d58b53582ee9f2fd1aee4837ea6725d81df5ba..3f71636cb42d18228f9b4750d359adeeb9155769 100644
+--- a/src/tools/waveGraph/waveDrawing.js
++++ b/src/tools/waveGraph/waveDrawing.js
+@@ -40,7 +40,8 @@ export const tangentBranches = (grid, key) => tangentMiddles(grid, key).map((mid
+ /** A secant or a cosecant: the same, a branch at each turning point. */
+ export const secantCurves = (grid, key) => secantBranches(grid, key).map(({ x, opens }) => {
+   // The angle from its turning point, where the branch leaves the grid: its height is `tall` ÷ the cosine of it.
+-  const most = Math.acos(key.tall / (opens > 0 ? grid.bottom + ROWS - key.y : key.y - grid.bottom));
++  // A branch that turns off the grid leaves it at once, and is not drawn.
++  const most = Math.acos(Math.min(1, key.tall / (opens > 0 ? grid.bottom + ROWS - key.y : key.y - grid.bottom)));
+   const angle = (at) => ((at - x) * Math.PI) / (2 * key.quarter);
+   const [from, to] = [Math.max(-most, angle(grid.left)), Math.min(most, angle(grid.left + COLUMNS))];
+   return from >= to ? null : Array.from({ length: 97 }, (_, index) => {
+diff --git a/tests/browser/secantGraph.mjs b/tests/browser/secantGraph.mjs
+index 1537bcaecd0ea5b95ce6b02a3bdaf5cf4b27acfb..5a2242794be60808a6acbbd487bb029fca4cb18c 100644
+--- a/tests/browser/secantGraph.mjs
++++ b/tests/browser/secantGraph.mjs
+@@ -194,8 +194,12 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await page.locator('[data-piece-choice="neither"]').click();
+     assert.equal((await check(page, 1)).isCorrect, false, where);
+     await says(page, 'Check: Relative maximum and Relative minimum. The rest is right.');
++    // A height is not asked for with π, beside asymptotes that have it.
++    await box(page, 'relativeMaximum').fill('x = 0');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
++    await says(page, 'Check how you wrote Relative maximum. Use numbers such as −3, 1.');
+     await box(page, 'relativeMaximum').fill('0'); await box(page, 'relativeMinimum').fill('4');
+-    assert.equal((await check(page, 2)).isCorrect, true, where);
++    assert.equal((await check(page, 3)).isCorrect, true, where);
+     await view.shot('every-right');
+     await close(view);
+   }
+diff --git a/tests/platform/secantGraph.test.mjs b/tests/platform/secantGraph.test.mjs
+index a9929626d7e8ac73ad840dffac50044729cbe06b..f2f9b00173a58b10b6947c07ec584655a4892a08 100644
+--- a/tests/platform/secantGraph.test.mjs
++++ b/tests/platform/secantGraph.test.mjs
+@@ -95,6 +95,17 @@ test('the branches drawn are the function, to the edges of the grid, and the das
+   }
+ });
+ 
++test('while a graph is being placed, a branch that turns off the grid is not drawn', () => {
++  const { grid } = readWave(Object.values(DRAWN)[0]);
++  const top = grid.bottom + 12;
++  // Turning points at the middle of the grid: the midline is so near its top or bottom that the other branches turn past it, or on it.
++  for (const [y, tall] of [[top - 2, 3], [top - 2, 2], [top, 1], [grid.bottom + 2, 3], [grid.bottom, 1]]) {
++    const drawn = secantCurves(grid, { x: grid.left + 8, y, tall, quarter: 2 });
++    assert.ok(drawn.length > 0 && !drawn.join().includes('NaN'), `${y} ${tall}: ${drawn.length}`);
++    assert.equal(new Set(drawn).size, drawn.length, `${y} ${tall}`);
++  }
++});
++
+ test('drawn: each part is read by itself, and says no more than was placed', () => {
+   const { moved } = DRAWN;
+   // y = −3 csc(2(x − π/8)) + 1, in steps of π/8: an asymptote at 1, and the branch to its right turns at (3, −2).
+-- 
+2.43.0
+

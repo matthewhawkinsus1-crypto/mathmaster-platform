@@ -1,4 +1,4 @@
-From 60bda7d56e7eafb27aeb121895a72b9b21dd6ad8 Mon Sep 17 00:00:00 2001
+From 26f83ed0b4349d51837e80b927f39a08d5e7fdc6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 18:02:42 +0000
 Subject: [PATCH] Beside an arctangent, a zero is asked for as a plain number;

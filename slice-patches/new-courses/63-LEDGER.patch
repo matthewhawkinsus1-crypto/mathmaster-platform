@@ -1,14 +1,12 @@
-From 10f670c1e70e3b2c91ca056435e5841c06c52c59 Mon Sep 17 00:00:00 2001
+From 5d0479fe7d0a113d99288516fb54a75295980d29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 18:48:37 +0000
-Subject: [PATCH] Both sets: a curve's missing point is named, and the switch
- ledger
+Date: Thu, 31 Dec 2026 20:08:02 +0000
+Subject: [PATCH] New courses: the switch ledger with curved pieces
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
 ---
  .../shared/pathPieceGraphGrading.mjs.json     |  4 +--
  .../declarations/pieceGraph.mjs.json          |  3 +--
- .../unfinishedNewCourses.mjs.json             |  2 +-
  .../toolMath/pieceGraph/pieceMarks.mjs.json   |  7 +----
  .../toolMath/pieceGraph/pieceMath.mjs.json    | 22 +---------------
  .../toolMath/pieceGraph/pieceReading.mjs.json |  8 +-----
@@ -21,10 +19,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../src/tools/pieceGraph/ReadGraph.jsx.json   |  4 +--
  .../src/tools/pieceGraph/pieceDrawing.js.json | 11 +-------
  .../tools/waveGraph/DescribeInverse.jsx.json  |  4 +--
- .../serverGrading/unfinishedNewCourses.mjs    |  4 ++-
- tests/browser/unfinishedAnswer.mjs            |  2 +-
- tests/platform/unfinishedNewCourses.test.mjs  |  2 ++
- 18 files changed, 22 insertions(+), 101 deletions(-)
+ .../tools/waveGraph/DescribeSecant.jsx.json   |  3 +--
+ .../src/tools/waveGraph/waveDrawing.js.json   |  3 +--
+ 16 files changed, 17 insertions(+), 102 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathPieceGraphGrading.mjs.json
 index 921d845ba216cb2bcfb74ac4d21634a84ddaf4d4..38f7efc69389934319f045ae34697c631b3d8ec8 100644
@@ -46,15 +43,6 @@ index acf5c2ba4e648d5bc18d952f9501d8ed2f5743ae..1fde3d1a15e85c27b2300a5b3e754699
 -{"key":"5122c48e95758f95","at":"+18,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
 -{"key":"d18f24c5acd6e40a","at":"+1,27 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
 +{"key":"5fbc0e4522c1beba","at":"+1,28 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
- ]
-diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
-index 775cb912d6cbb97336ffe312c41c2af61e20b82e..c0c20af85e774065a8e12856a493e6c41964a6ed 100644
---- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
-+++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
-@@ -1,3 +1,3 @@
- [
--{"key":"a0ef9eab2fd4384c","at":"+1,97 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
-+{"key":"3644311a7536d644","at":"+1,99 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMarks.mjs.json
 index e4cb74986fd6b959956ce841b2a3175f013f229c..87e610abf3cd5e5e69632a0d898442613a5e4246 100644
@@ -180,12 +168,12 @@ index 3c34f64f935e4c01345a7d0872450c8c94d8c06f..0a1e12950d7b07624517ff341bff44d0
 +{"key":"5a49ecdcd70b0e6a","at":"+1,234 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
-index 4e76ae39f32779c8406c778b19060802f0b1b4b6..5ea41719c1ccf0d693b1661d8eaeb8bc1c801917 100644
+index 6db5a3537ae354ba59715a752bfc777474ef3c33..5ea41719c1ccf0d693b1661d8eaeb8bc1c801917 100644
 --- a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
 @@ -1,7 +1,3 @@
  [
--{"key":"265476cbe5e9fbe2","at":"+1,58 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
+-{"key":"265476cbe5e9fbe2","at":"+1,58 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
 -{"key":"3b6000c695d353ee","at":"+21,3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
 -{"key":"4b7d82f399e15666","at":"+27","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
 -{"key":"a5c082cbda978afa","at":"+3","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
@@ -277,49 +265,26 @@ index b7d80a9ac0bb4026fc8971973faa99978688b6b4..40b80d7cfc8f6ba1b2a589a85d085bf6
 -{"key":"d4af084a5e7fce56","at":"+73","box":"b","what":"How to write an answer is told by its box, behind NEW_COURSES, off as shipped"}
 +{"key":"90c4485560b1ebf6","at":"+1,74 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
  ]
-diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
-index 70f2898ff744f1ffceee552340de87e0df613ae5..41445bc8b5fd573236bed4f4b6aa2adc398f7ec6 100644
---- a/functions/shared/serverGrading/unfinishedNewCourses.mjs
-+++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
-@@ -74,9 +74,11 @@ const described = (asks, answers, reads) => asks.map((ask) => {
-   const part = box(ask, pieceAskLabel(ask), answers[ask]);
-   return part.state === PART_STATES.DONE && reads(ask, answers[ask]) === null ? { ...part, state: PART_STATES.HALF } : part;
- });
--const pieceGraph = (question, mode, work) => (mode === 'describePieces' ? described(readPieces(question, { issued: true }).asks, record(work.answers), readPieceAnswer) : list(work.pieces).map(record).flatMap(({ a, b }, index, all) => (a || b || all.length === 1 ? [
-+const pieceGraph = (question, mode, work) => (mode === 'describePieces' ? described(readPieces(question, { issued: true }).asks, record(work.answers), readPieceAnswer) : list(work.pieces).map(record).flatMap(({ a, b, c }, index, all) => (a || b || c || all.length === 1 ? [
-   made(`piece-${index + 1}-a`, `Piece ${index + 1}, first end`, Boolean(a)),
-   made(`piece-${index + 1}-b`, `Piece ${index + 1}, second end`, Boolean(b)),
-+  // A piece with a `c` is a curve, and goes through one more point.
-+  ...(c === undefined ? [] : [made(`piece-${index + 1}-c`, `Piece ${index + 1}, point on the curve`, Boolean(c))]),
- ] : [])));
- 
- /* ---------- Sine and Cosine Graphs, and arcsine and arccosine ones ---------- */
-diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
-index 055028f1772f2ec70cc4ff13c09c9d98968539b6..d4add6394aab5f247f7a63a5116e9800c66f9b30 100644
---- a/tests/browser/unfinishedAnswer.mjs
-+++ b/tests/browser/unfinishedAnswer.mjs
-@@ -65,7 +65,7 @@ const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { v
- const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
- const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
- await renderer.close();
--const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual], secantGraph: [SECANT_ITEMS.secant], secantReading: [SECANT_READING_ITEMS.usual] } : {};
-+const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceCurves: [PIECE_ITEMS.bowl], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual], secantGraph: [SECANT_ITEMS.secant], secantReading: [SECANT_READING_ITEMS.usual] } : {};
- if (!NEW) for (const entry of FINISHED_TOOL_WORK) {
-   const question = entry.question || scenes.get(entry.scene);
-   if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
-diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
-index 7d175fc19744edfc55172706c4c553a029bc8bd2..daa15a95b796825ed181cbac46c299f6e9363df9 100644
---- a/tests/platform/unfinishedNewCourses.test.mjs
-+++ b/tests/platform/unfinishedNewCourses.test.mjs
-@@ -92,6 +92,8 @@ const CASES = () => {
-     ['planeFigures', plane('nameMoves'), { moves: [{ type: 'dilate', k: '1/', cx: '', cy: '0' }, { type: 'reflect', line: '' }] }, ['Move 1: Scale factor (half)', 'Move 1: Center x', 'Move 2: Over']],
-     ['planeFigures', plane('writeRule'), { xRule: 'x + 2', yRule: '' }, ['New y-coordinate']],
-     ['pieceGraph', PIECE_ITEMS.rays, { pieces: [captured.pieceGraph.rays.rawWork.pieces[0], { a: { x: 1, y: 1, end: 'open' }, b: null }] }, ['Piece 2, second end']],
-+    ['pieceGraph', PIECE_ITEMS.bowl, { pieces: [{ ...captured.pieceGraph.bowl.rawWork.pieces[0], c: null }, captured.pieceGraph.bowl.rawWork.pieces[1]] }, ['Piece 1, point on the curve']],
-+    ['pieceGraph', PIECE_ITEMS.bowl, { pieces: [{ a: null, b: null, c: { x: 0, y: -4 } }, captured.pieceGraph.bowl.rawWork.pieces[1]] }, ['Piece 1, first end', 'Piece 1, second end']],
-     ['pieceGraph', PIECE_READING_ITEMS.usual, { answers: { domain: '[-6, ∞]', range: 'none', decreasing: 'none', constant: ' ' } }, ['Domain (half)', 'Range (half)', 'Increasing', 'Constant']],
-     ['pieceGraph', PIECE_READING_ITEMS.turns, { answers: { relativeMaximum: '(-4, 4)' } }, ['Relative maximum (half)', 'Relative minimum']],
-     ['pieceGraph', PIECE_READING_ITEMS.turns, { answers: { relativeMaximum: 'none', relativeMinimum: '9' } }, []],
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
+index fb6dc301455d631730b1f7e7994fc7574a988862..3445df536c3f61459c16829e167298e322f9c109 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"2d23e47717ed9a30","at":"+1,71 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"49f7d997fb6a92bc","at":"+68,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2G, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"62dbaddc09405237","at":"+1,72 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+index 68b56edec6480809cb55445a8163ef45b1e0f8d2..d266b520e420065b726f780600591c62390cc742 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"64c4d10d53b54632","at":"+1,56 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"b5a7b19456395028","at":"+43,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2G, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"a0c7ba61955192d9","at":"+1,57 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
 -- 
 2.43.0
 
