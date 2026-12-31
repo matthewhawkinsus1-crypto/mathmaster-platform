@@ -1,11 +1,10 @@
-From 02889553654cfa8e2279b01a9d2c45f7b8a4673f Mon Sep 17 00:00:00 2001
+From dbcb9c5f20cbfbb788cd0a924a3ce34a5683f3ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:07:40 +0000
+Date: Thu, 31 Dec 2026 09:04:36 +0000
 Subject: [PATCH] Moving examples: Algebra 1, Module 4, Topic 1, Lesson 3
 
-17 examples for 25 of the lesson's questions and its Honors copy's, six of
-them the lesson's own cards, now moving. Ten questions are left out: their
-card is refused once it moves, and no other example may take its place.
+17 examples for all 35 questions of the lesson and its Honors copy that can
+show one, six of them the lesson's own cards, now moving.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 ---
@@ -17,16 +16,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js.json
 new file mode 100644
-index 000000000..9a62f608e
+index 000000000..ba9e61d25
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9f3f3e83d44b1721","at":"+1,208 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"dab5550e52fc9eb6","at":"+1,208 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
 new file mode 100644
-index 000000000..3ad56aa08
+index 000000000..3d78f1c7d
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l3.js
 @@ -0,0 +1,208 @@
@@ -61,7 +60,7 @@ index 000000000..3ad56aa08
 +    {
 +      id: 'the-rule-of-a-sequence',
 +      card: 'ex-sequence',
-+      covers: both('cw-2', 'pr-1'),
++      covers: [...both('cw-2', 'pr-1', 'pr-2'), 'h:m4t1l3h-prh-1'],
 +      problem: 'Write the explicit rule for $2, 10, 50, 250, \\ldots$ and find $a_6$.',
 +      es: { problem: 'Escribe la regla explícita de $2, 10, 50, 250, \\ldots$ y halla $a_6$.', answer: '$a_n = 2 \\cdot 5^{\\,n-1}$ y $a_6 = 6250$.' },
 +      steps: [
@@ -78,7 +77,7 @@ index 000000000..3ad56aa08
 +    {
 +      id: 'from-n-minus-one-to-n',
 +      card: 'ex-rewrite',
-+      covers: both('cw-3').concat('h:m4t1l3h-prh-3'),
++      covers: both('cw-3', 'pr-6').concat('h:m4t1l3h-prh-3'),
 +      problem: 'Rewrite $g_n = 28 \\cdot 7^{\\,n-1}$ as $f(n) = a \\cdot b^n$.',
 +      es: { problem: 'Reescribe $g_n = 28 \\cdot 7^{\\,n-1}$ como $f(n) = a \\cdot b^n$.' },
 +      start: '28 \\cdot 7^{n-1}',
@@ -92,7 +91,7 @@ index 000000000..3ad56aa08
 +    {
 +      id: 'a-function-from-a-table',
 +      card: 'ex-table',
-+      covers: both('cw-4', 'pr-4'),
++      covers: both('cw-4', 'pr-3', 'pr-4'),
 +      notUsed: ['2', '3', '4'],
 +      problem: 'Write $f(x) = a \\cdot b^x$ for the table $x = 1, 2, 3, 4$ and $f(x) = 35, 175, 875, 4375$. Then find $f(5)$.',
 +      es: { problem: 'Escribe $f(x) = a \\cdot b^x$ para la tabla $x = 1, 2, 3, 4$ y $f(x) = 35, 175, 875, 4375$. Luego halla $f(5)$.', answer: '$f(x) = 7 \\cdot 5^x$ y $f(5) = 21875$.' },
@@ -110,7 +109,7 @@ index 000000000..3ad56aa08
 +    {
 +      id: 'a-pile-that-shrinks',
 +      card: 'ex-decay',
-+      covers: both('cw-5'),
++      covers: both('cw-5', 'pr-5'),
 +      problem: 'A pile of sand is $64$ pounds and loses three-fourths of its weight each hour: $W(t) = 64 \\left(\\tfrac{1}{4}\\right)^t$. Describe it and find $W(3)$.',
 +      es: { problem: 'Un montón de arena pesa $64$ libras y pierde tres cuartos de su peso cada hora: $W(t) = 64 \\left(\\tfrac{1}{4}\\right)^t$. Descríbelo y halla $W(3)$.', answer: 'Se hace más pequeño cada hora, y $W(3) = 1$.' },
 +      steps: [
@@ -126,12 +125,12 @@ index 000000000..3ad56aa08
 +    {
 +      id: 'which-table-is-which',
 +      card: 'ex-model',
-+      covers: both('cw-6'),
++      covers: both('cw-6').concat('h:m4t1l3h-prh-2'),
 +      problem: 'Linear or exponential? For the inputs 0, 1, 2, 3, Table P gives $5, 8, 11, 14$ and Table Q gives $5, 10, 20, 40$.',
 +      es: { problem: '¿Lineal o exponencial? Para las entradas 0, 1, 2, 3, la tabla P da $5, 8, 11, 14$ y la tabla Q da $5, 10, 20, 40$.', answer: 'P es lineal. Q es exponencial: $5 \\cdot 2^x$.' },
 +      steps: [
 +        line('8 - 5 = 3', '11 - 8 = 3', '14 - 11 = 3', 'true', w('Table P: subtract neighbors.', 'The difference is 3 all three times, so P is linear.', 'Tabla P: resta los vecinos.', 'La diferencia es 3 las tres veces, así que P es lineal.')),
-+        line('10 - 5 = 5', '20 - 10 = 10', '5 \\ne 10', 'true', w('Table Q: subtract neighbors.', 'The differences change, so Q is not linear.', 'Tabla Q: resta los vecinos.', 'Las diferencias cambian, así que Q no es lineal.')),
++        line('10 - 5 = 5', '20 - 10 > 5', '20 - 10 \\ne 10 - 5', 'true', w('Table Q: subtract neighbors.', 'The differences change, so Q is not linear.', 'Tabla Q: resta los vecinos.', 'Las diferencias cambian, así que Q no es lineal.')),
 +        line('\\frac{10}{5} = 2', '\\frac{20}{10} = 2', '\\frac{40}{20} = 2', 'true', w('Table Q again: divide neighbors.', 'The ratio is 2 all three times, so Q is exponential.', 'Tabla Q otra vez: divide los vecinos.', 'La razón es 2 las tres veces, así que Q es exponencial.')),
 +        line('5 \\cdot 2^x', '5 \\cdot 2 \\cdot 2 \\cdot 2', '40', 'value', w('The rule is 5 times a power of 2. Test it at 3.', 'It gives the last value in the table.', 'La regla es 5 por una potencia de 2. Pruébala en 3.', 'Da el último valor de la tabla.'), { with: { x: 3 } }),
 +      ],
@@ -146,16 +145,16 @@ index 000000000..3ad56aa08
 +    ].map(({ id, a, d, g, r }) => ({
 +      id,
 +      covers: both('wu-1'),
-+      problem: `Find the next term of each. (P) $${a.join(', ')}, \\ldots$ (Q) $${g.join(', ')}, \\ldots$`,
-+      es: { problem: `Halla el siguiente término de cada una. (P) $${a.join(', ')}, \\ldots$ (Q) $${g.join(', ')}, \\ldots$`, answer: `$${a[2] + d}$ y $${g[2] * r}$.` },
++      problem: `Find the next term of each. (P) $${g.join(', ')}, \\ldots$ (Q) $${a.join(', ')}, \\ldots$`,
++      es: { problem: `Halla el siguiente término de cada una. (P) $${g.join(', ')}, \\ldots$ (Q) $${a.join(', ')}, \\ldots$`, answer: `$${g[2] * r}$ y $${a[2] + d}$.` },
 +      steps: [
-+        line(`${a[1]} - ${a[0]} = ${d}`, `${a[2]} - ${a[1]} = ${d}`, `${a[2]} + ${d} = ${a[2] + d}`, 'true', w('P: subtract neighbors.', `The difference is ${d} both times, so use it on the last term.`, 'P: resta los vecinos.', `La diferencia es ${d} las dos veces, así que úsala con el último término.`)),
-+        line(`\\frac{${g[1]}}{${g[0]}} = ${r}`, `\\frac{${g[2]}}{${g[1]}} = ${r}`, `${g[2]} \\cdot ${r} = ${g[2] * r}`, 'true', w('Q: divide neighbors.', `The ratio is ${r} both times, so use it on the last term.`, 'Q: divide los vecinos.', `La razón es ${r} las dos veces, así que úsala con el último término.`)),
++        line(`\\frac{${g[1]}}{${g[0]}} = ${r}`, `\\frac{${g[2]}}{${g[1]}} = ${r}`, `${g[2]} \\cdot ${r} = ${g[2] * r}`, 'true', w('P: divide neighbors.', `The ratio is ${r} both times, so use it on the last term.`, 'P: divide los vecinos.', `La razón es ${r} las dos veces, así que úsala con el último término.`)),
++        line(`${a[1]} - ${a[0]} = ${d}`, `${a[2]} - ${a[1]} = ${d}`, `${a[2]} + ${d} = ${a[2] + d}`, 'true', w('Q: subtract neighbors.', `The difference is ${d} both times, so use it on the last term.`, 'Q: resta los vecinos.', `La diferencia es ${d} las dos veces, así que úsala con el último término.`)),
 +      ],
 +      proof: 'words',
-+      because: `P goes up by ${d}; in Q each term is ${r} times the one before`,
-+      answer: `${a[2] + d} and ${g[2] * r}`,
-+      answerSays: `$${a[2] + d}$ and $${g[2] * r}$.`,
++      because: `in P each term is ${r} times the one before; Q goes up by ${d}`,
++      answer: `${g[2] * r} and ${a[2] + d}`,
++      answerSays: `$${g[2] * r}$ and $${a[2] + d}$.`,
 +    })),
 +    ...[
 +      { id: 'power-before-times', a: 11, b: 10, n: 3, p: 1000 },

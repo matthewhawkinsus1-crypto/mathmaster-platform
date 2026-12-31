@@ -1,33 +1,34 @@
-From 7687414d77fe1d8cb59cafdd7507d4fda6d0e8d3 Mon Sep 17 00:00:00 2001
+From b427df5d29091151486eb00585757beb64862cdf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:19:59 +0000
+Date: Thu, 31 Dec 2026 09:02:24 +0000
 Subject: [PATCH] Moving examples: Algebra 1, Module 2, Topic 2, Lesson 2
 
-19 examples, one or more for each of the lesson's 25 questions.
+16 examples for 19 of the lesson's questions. Six are left out: the program
+cannot tell their answer, so an example there would never be shown.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 ---
  .../algebra1/module2-t2-l2.js.json            |   3 +
- .../movingExamples/algebra1/module2-t2-l2.js  | 229 ++++++++++++++++++
- 2 files changed, 232 insertions(+)
+ .../movingExamples/algebra1/module2-t2-l2.js  | 204 ++++++++++++++++++
+ 2 files changed, 207 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json
 new file mode 100644
-index 000000000..e9f704e4e
+index 000000000..9bfe04ed8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d429cf82492e646c","at":"+1,229 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"9f22d5cbcc56371f","at":"+1,204 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
 new file mode 100644
-index 000000000..aa7d6d0fc
+index 000000000..3c4500900
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module2-t2-l2.js
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,204 @@
 +// Algebra 1, Module 2, Topic 2, Lesson 2: moving and stretching the graph of a linear function.
 +// The words of a step: what is done and why, then both in Spanish.
 +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
@@ -104,7 +105,7 @@ index 000000000..aa7d6d0fc
 +      up: { at: [1, 6], arrows: [[[0, -2], [1, -2]], [[1, -2], [1, 6]]], words: w('Read the slope: right 1, up 8.', 'It is the number in front of $x$.', 'Lee la pendiente: 1 a la derecha, 8 hacia arriba.', 'Es el número delante de $x$.') },
 +    }),
 +    moved({
-+      id: 'added-to-the-input', covers: of('cw-1', 'cw-4', 'pr-1'), f: 'x + 1', g: 'x + 5', rule: 'g(x) = f(x + 4)', points: [[-5, -4], [3, 4]], images: [[-9, -4], [-1, 4]],
++      id: 'added-to-the-input', covers: of('pr-1'), f: 'x + 1', g: 'x + 5', rule: 'g(x) = f(x + 4)', points: [[-5, -4], [3, 4]], images: [[-9, -4], [-1, 4]],
 +      find: line('x + 4 = 3', 'x = 3 - 4', 'x = -1', 'solutions', w('Which $x$ makes $x + 4$ equal the old input, 3?', 'At that $x$, $g$ gives the output that $f$ had at 3.', '¿Qué $x$ hace que $x + 4$ sea la entrada de antes, 3?', 'En esa $x$, $g$ da el resultado que $f$ tenía en 3.')),
 +      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 3 became -1. The input -5 became -9.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 3 pasó a ser -1. La entrada -5 pasó a ser -9.'), end: through,
 +    }),
@@ -114,7 +115,7 @@ index 000000000..aa7d6d0fc
 +      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 3 became 9. The input -1 became 5.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 3 pasó a ser 9. La entrada -1 pasó a ser 5.'), end: through,
 +    }),
 +    moved({
-+      id: 'taken-from-the-output', covers: of('cw-2', 'pr-3'), f: '2x + 1', g: '2x - 7', rule: 'g(x) = f(x) - 8', points: [[-1, -1], [3, 7]], images: [[-1, -9], [3, -1]],
++      id: 'taken-from-the-output', covers: of('pr-3'), f: '2x + 1', g: '2x - 7', rule: 'g(x) = f(x) - 8', points: [[-1, -1], [3, 7]], images: [[-1, -9], [3, -1]],
 +      find: line('f(3) - 8', '7 - 8', '-1', 'value', w('At $x = 3$, $f$ gives 7. Now take 8 away.', 'So the new point is $(3, -1)$.', 'En $x = 3$, $f$ da 7. Ahora quita 8.', 'Así que el nuevo punto es $(3, -1)$.')),
 +      arrows: w('Carry the other point the same way. Draw both arrows.', 'The output 7 became -1. The output -1 became -9.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'El resultado 7 pasó a ser -1. El resultado -1 pasó a ser -9.'), end: through,
 +    }),
@@ -122,11 +123,6 @@ index 000000000..aa7d6d0fc
 +      id: 'added-to-the-output', covers: of('pr-5'), f: '2x + 1', g: '2x + 6', rule: 'g(x) = f(x) + 5', points: [[-1, -1], [1, 3]], images: [[-1, 4], [1, 8]],
 +      find: line('f(1) + 5', '3 + 5', '8', 'value', w('At $x = 1$, $f$ gives 3. Now add 5.', 'So the new point is $(1, 8)$.', 'En $x = 1$, $f$ da 3. Ahora suma 5.', 'Así que el nuevo punto es $(1, 8)$.')),
 +      arrows: w('Carry the other point the same way. Draw both arrows.', 'The output 3 became 8. The output -1 became 4.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'El resultado 3 pasó a ser 8. El resultado -1 pasó a ser 4.'), end: through,
-+    }),
-+    moved({
-+      id: 'outputs-times-a-number', covers: of('cw-7'), f: 'x + 1', g: '4x + 4', rule: 'g(x) = 4f(x)', points: [[-3, -2], [1, 2]], images: [[-3, -8], [1, 8]],
-+      find: line('4 \\cdot f(1)', '4 \\cdot 2', '8', 'value', w('At $x = 1$, $f$ gives 2. Now multiply it by 4.', 'So the new point is $(1, 8)$.', 'En $x = 1$, $f$ da 2. Ahora multiplícalo por 4.', 'Así que el nuevo punto es $(1, 8)$.')),
-+      arrows: w('Carry the other point the same way. Draw both arrows.', 'The output 2 became 8. The output -2 became -8.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'El resultado 2 pasó a ser 8. El resultado -2 pasó a ser -8.'), end: through,
 +    }),
 +    moved({
 +      id: 'outputs-times-five', covers: of('pr-2'), f: 'x - 2', g: '5x - 10', rule: 'g(x) = 5f(x)', points: [[1, -1], [3, 1]], images: [[1, -5], [3, 5]],
@@ -139,17 +135,12 @@ index 000000000..aa7d6d0fc
 +      arrows: w('Each point crosses the $x$-axis and ends 3 times as far.', 'What was above is now below, and what was below is above.', 'Cada punto cruza el eje $x$ y termina 3 veces más lejos.', 'Lo que estaba arriba ahora está abajo, y lo de abajo está arriba.'), end: through,
 +    }),
 +    moved({
-+      id: 'inputs-times-a-number', covers: of('cw-8'), f: 'x + 2', g: '\\frac{1}{3}x + 2', rule: 'g(x) = f(\\frac{1}{3}x)', points: [[-3, -1], [3, 5]], images: [[-9, -1], [9, 5]],
-+      find: line('\\frac{1}{3}x = 3', 'x = 3 \\cdot 3', 'x = 9', 'solutions', w('Which $x$ makes a third of $x$ equal the old input, 3?', 'At that $x$, $g$ gives the output that $f$ had at 3.', '¿Qué $x$ hace que un tercio de $x$ sea la entrada de antes, 3?', 'En esa $x$, $g$ da el resultado que $f$ tenía en 3.')),
-+      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 3 became 9. The input -3 became -9.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 3 pasó a ser 9. La entrada -3 pasó a ser -9.'), end: through,
-+    }),
-+    moved({
 +      id: 'a-number-times-the-input', covers: of('pr-4'), f: 'x + 2', g: '5x + 2', rule: 'g(x) = f(5x)', points: [[-5, -3], [5, 7]], images: [[-1, -3], [1, 7]],
 +      find: line('5x = 5', '\\frac{5x}{5} = \\frac{5}{5}', 'x = 1', 'solutions', w('Which $x$ makes $5x$ equal the old input, 5?', '$g$ reaches the old output at that $x$.', '¿Qué $x$ hace que $5x$ sea la entrada de antes, 5?', '$g$ llega al resultado de antes en esa $x$.')),
 +      arrows: w('Carry the other point the same way. Draw both arrows.', 'The input 5 became 1. The input -5 became -1.', 'Lleva el otro punto igual. Dibuja las dos flechas.', 'La entrada 5 pasó a ser 1. La entrada -5 pasó a ser -1.'), end: through,
 +    }),
 +    insideAndOut({ id: 'inside-and-outside-minus', covers: of('cw-3', 'cw-5', 'pr-13'), sign: '-', n: 6, m: 3, b: 2, insideGives: '3x - 16', outsideGives: '3x - 4' }),
-+    insideAndOut({ id: 'inside-and-outside-plus', covers: of('cw-6'), sign: '+', n: 6, m: 3, b: 1, insideGives: '3x + 19', outsideGives: '3x + 7' }),
++    insideAndOut({ id: 'inside-and-outside-plus', covers: of('cw-6'), sign: '+', n: 6, m: 3, b: 10, insideGives: '3x + 28', outsideGives: '3x + 16' }),
 +    {
 +      id: 'one-point-two-changes',
 +      covers: of('cw-9'),
@@ -158,7 +149,7 @@ index 000000000..aa7d6d0fc
 +      steps: [
 +        line('\\frac{2}{3} \\cdot 6', '\\frac{2 \\cdot 6}{3}', '4', 'value', w('Output change: keep the input, multiply the output.', 'The new point has the same input, 6.', 'Cambio en el resultado: conserva la entrada y multiplica el resultado.', 'El nuevo punto tiene la misma entrada, 6.')),
 +        line('\\frac{3}{2} \\cdot 6', '\\frac{3 \\cdot 6}{2}', '9', 'value', w('Input change: keep the output, multiply the input.', 'The new point has the same output, 6.', 'Cambio en la entrada: conserva el resultado y multiplica la entrada.', 'El nuevo punto tiene el mismo resultado, 6.')),
-+        { plane: { bounds: { xMin: -1, xMax: 11, yMin: -1, yMax: 11 }, points: [[6, 6], [6, 4], [9, 6]], on: ['y = x', 'y = \\frac{2}{3}x', 'y = \\frac{2}{3}x'], lines: ['y = x'], arrows: [[[6, 6], [6, 4]], [[6, 6], [9, 6]]] }, ...w('Plot both new points.', 'One change goes straight down. The other goes straight across.', 'Marca los dos nuevos puntos.', 'Un cambio va directo hacia abajo. El otro va directo hacia un lado.') },
++        { plane: { bounds: { xMin: -1, xMax: 13, yMin: -1, yMax: 11 }, points: [[6, 6], [6, 4], [9, 6]], on: ['y = x', 'y = \\frac{2}{3}x', 'y = \\frac{2}{3}x'], lines: ['y = x'], arrows: [[[6, 6], [6, 4]], [[6, 6], [9, 6]]] }, ...w('Plot both new points.', 'One change goes straight down. The other goes straight across.', 'Marca los dos nuevos puntos.', 'Un cambio va directo hacia abajo. El otro va directo hacia un lado.') },
 +      ],
 +      proof: 'words',
 +      because: 'two thirds of 6 is 4; three halves of 6 is 9',
@@ -198,31 +189,16 @@ index 000000000..aa7d6d0fc
 +    {
 +      id: 'from-a-graph-to-its-rule',
 +      covers: of('pr-8'),
-+      problem: 'Here $f(x) = x$. One graph passes through $(0, -4)$ and $(6, 2)$. Another passes through $(0, 0)$ and $(3, 9)$. Write each with $f(x)$.',
-+      es: { problem: 'Aquí $f(x) = x$. Una gráfica pasa por $(0, -4)$ y $(6, 2)$. Otra pasa por $(0, 0)$ y $(3, 9)$. Escribe cada una con $f(x)$.', answer: '$f(x) - 4$ y $3f(x)$.' },
++      problem: 'Here $f(x) = x$. One graph passes through $(0, -9)$ and $(6, -3)$. Another passes through $(0, 0)$ and $(1, 6)$. Write each with $f(x)$.',
++      es: { problem: 'Aquí $f(x) = x$. Una gráfica pasa por $(0, -9)$ y $(6, -3)$. Otra pasa por $(0, 0)$ y $(1, 6)$. Escribe cada una con $f(x)$.', answer: '$f(x) - 9$ y $6f(x)$.' },
 +      steps: [
-+        { plane: { points: [[0, -4], [6, 2]], on: ['y = x - 4', 'y = x - 4'], lines: ['y = x', 'y = x - 4'], arrows: [[[0, 0], [0, -4]], [[6, 6], [6, 2]]] }, ...w('First graph: compare each point with $f$, straight up or down.', 'Both are 4 lower, whatever the input. So take 4 from $f(x)$.', 'Primera gráfica: compara cada punto con $f$, hacia arriba o hacia abajo.', 'Los dos están 4 más abajo, sea cual sea la entrada. Así que quita 4 a $f(x)$.') },
-+        { plane: { points: [[0, 0], [3, 9]], on: ['y = 3x', 'y = 3x'], lines: ['y = 3x'], arrows: [[[3, 3], [3, 9]]] }, ...w('Second graph: at 0 nothing moved, but at 3 it did.', 'The output 3 became 9, so it was multiplied by 3.', 'Segunda gráfica: en 0 no se movió nada, pero en 3 sí.', 'El resultado 3 pasó a ser 9, así que se multiplicó por 3.') },
++        { plane: { points: [[0, -9], [6, -3]], on: ['y = x - 9', 'y = x - 9'], lines: ['y = x', 'y = x - 9'], arrows: [[[0, 0], [0, -9]], [[6, 6], [6, -3]]] }, ...w('First graph: compare each point with $f$, straight up or down.', 'Both are 9 lower, whatever the input. So take 9 from $f(x)$.', 'Primera gráfica: compara cada punto con $f$, hacia arriba o hacia abajo.', 'Los dos están 9 más abajo, sea cual sea la entrada. Así que quita 9 a $f(x)$.') },
++        { plane: { points: [[0, 0], [1, 6]], on: ['y = 6x', 'y = 6x'], lines: ['y = 6x'], arrows: [[[1, 1], [1, 6]]] }, ...w('Second graph: at 0 nothing moved, but at 1 it did.', 'The output 1 became 6, so it was multiplied by 6.', 'Segunda gráfica: en 0 no se movió nada, pero en 1 sí.', 'El resultado 1 pasó a ser 6, así que se multiplicó por 6.') },
 +      ],
 +      proof: 'words',
-+      because: '0 - 4 is -4 and 6 - 4 is 2; 3 times 0 is 0 and 3 times 3 is 9',
-+      answer: 'f(x) - 4 and 3f(x)',
-+      answerSays: '$f(x) - 4$ and $3f(x)$.',
-+    },
-+    {
-+      id: 'three-changes-to-one-point',
-+      covers: of('pr-10'),
-+      problem: 'The point $(3, 3)$ is on $f(x) = x$. Where does it land on $g(x) = 4f(x + 7) - 3$?',
-+      es: { problem: 'El punto $(3, 3)$ está en $f(x) = x$. ¿Dónde cae en $g(x) = 4f(x + 7) - 3$?', answer: '$(-4, 9)$' },
-+      steps: [
-+        line('x + 7 = 3', 'x = 3 - 7', 'x = -4', 'solutions', w('Inside first: which $x$ makes $x + 7$ equal 3?', 'The old input 3 is now reached from -4.', 'Primero adentro: ¿qué $x$ hace que $x + 7$ sea 3?', 'A la entrada 3 de antes se llega ahora desde -4.')),
-+        line('4 \\cdot 3 - 3', '12 - 3', '9', 'value', w('Now outside: multiply the output by 4, then take 3.', 'The old output was 3. Multiply before you subtract.', 'Ahora afuera: multiplica el resultado por 4 y luego quita 3.', 'El resultado de antes era 3. Multiplica antes de restar.')),
-+        { plane: { points: [[3, 3], [-4, 9]], on: ['y = x', 'y = 4(x + 7) - 3'], lines: ['y = x', 'y = 4(x + 7) - 3'], arrows: [[[3, 3], [-4, 3]], [[-4, 3], [-4, 9]]] }, ...w('Plot it: across by the input, then up by the output.', 'The new point is on the graph of $g$.', 'Márcalo: hacia un lado por la entrada y luego hacia arriba por el resultado.', 'El nuevo punto está en la gráfica de $g$.') },
-+      ],
-+      proof: 'words',
-+      because: 'g(-4) = 4 f(3) - 3 = 12 - 3 = 9',
-+      answer: '(-4, 9)',
-+      answerSays: '$(-4, 9)$',
++      because: '0 - 9 is -9 and 6 - 9 is -3; 6 times 0 is 0 and 6 times 1 is 6',
++      answer: 'f(x) - 9 and 6f(x)',
++      answerSays: '$f(x) - 9$ and $6f(x)$.',
 +    },
 +    {
 +      id: 'test-which-way-it-moves',

@@ -1,48 +1,47 @@
 # Moving examples, lane 13b: the rest of Algebra 1
 
-**31 December 2026, 00:30 UTC.** All ten units are cut. 03 is taken by the auditor. 01 and 02 were taken as `58151fe73379` and `aa43ae280e43` and then changed in three places, so those are owed a short reading; 04 to 10 are owed their first. Not READY.
+**31 December 2026, 10:10 UTC.** All ten units are cut again, once, on track 13's audited set. Not READY: the auditor's word on these sums is owed, and the whole unit suite is running.
 
-Base: track 13's `01-PLAN-FORM-AND-CHECKER.patch`, sha256 `10461c354bd9`, tree `6dfb800e415c`. Nothing here is applied to any line. Each patch goes on 01 by itself, in any order, by `git apply --index` or `git am`. Each holds one plan file and its ledger record: plan data only, no code. The switch, `MOVING_EXPLANATIONS`, is off, so a student sees none of it.
+Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75dd434000`, on `225bf1b91d` with its trial 02 to 60 (tree `0dfd339e0660`). Nothing here is applied to any line. Each patch goes on that tree by itself, in any order, by `git apply --index` or `git am`. Each holds one plan file and its ledger record: plan data only, no code. The switch, `MOVING_EXPLANATIONS`, is off, so a student sees none of it.
 
-**208 examples, 324 questions covered, of 413 the checker lists.**
+**215 examples for 354 questions.** All ten together: tree `e51412e42f40`.
 
-| Patch | sha256 | Tree on 01 | Unit | Examples | Questions |
-| --- | --- | --- | --- | --- | --- |
-| `01-ALGEBRA-1-M2-T2-L3.patch` | `4d0bd0a25884420a7a123556be289cd243bcf650f6af2e4d36912990d3f67204` | `e3ceeb17654e` | `algebra1/module2-t2-l3` | 23 | 44 |
-| `02-ALGEBRA-1-M4-T1-L1-2.patch` | `e06556705b596ade7d867ca0fc3a3103588c314d5f17d08012d965862460177c` | `906f5a9fca22` | `algebra1/module4-t1-l1-2` | 15 | 35 |
-| `03-ALGEBRA-1-M4-T1-L4.patch` | `decde4bd8a1e71badc7bff75731c0e55a5afcd3756728c5cf47ea15db73d630e` | `0aa623a24d69` | `algebra1/module4-t1-l4` | 14 | 28 |
-| `04-ALGEBRA-1-M2-T2-L2.patch` | `030cb5cd6778734d8377642a7cab28e4fb0d98169e7dc7c3e8d091bc68571dd9` | `41dcbb3d7a16` | `algebra1/module2-t2-l2` | 19 | 25 |
-| `05-ALGEBRA-1-DOL3.patch` | `79a0e2da80846669a3024aad8ec77d0049f4ffd4e74dbb80882f77999172ebf4` | `078cb4ec43b2` | `algebra1/dol3` | 16 | 24 |
-| `06-ALGEBRA-1-M4-T1-L3.patch` | `4e5c1446ece5c405e8e1d71fbd735a797b07132ae0d96a924706064b22f5b89e` | `dd2087bb6502` | `algebra1/module4-t1-l3` | 17 | 25 |
-| `07-ALGEBRA-1-DOL5-FORMATS.patch` | `5f0ee080566df9c254c105de21fbe407cf318e9d8fc45e3bf5f68ba6b36013b2` | `eb7ea798160f` | `algebra1/dol5-staar-format` | 21 | 32 |
-| `08-ALGEBRA-1-DOL5-REVIEW.patch` | `82ca13c34b98995cf4cc379b8ecf834d2c4b87b942323213ba04ae29f3d88a78` | `2ab1aae32171` | `algebra1/dol5-review` | 51 | 53 |
-| `09-ALGEBRA-1-THANKSGIVING.patch` | `4118941b903ed22c2b6afcc54a1cad46f74cb7853ad79d5780fa8ba8044fe11b` | `932daedb1648` | `algebra1/thanksgiving` | 25 | 47 |
-| `10-ALGEBRA-1-DOL1.patch` | `e4eef959072b417cfa89ee26fafad6dc07885ff92aeb612363d5b5d08267ff32` | `d5bdf2d06145` | `algebra1/dol1` | 7 | 11 |
+| Patch | sha256 | Tree on 01 to 21 | Unit | Questions of | Examples | Questions |
+| --- | --- | --- | --- | --- | --- | --- |
+| `01-ALGEBRA-1-M2-T2-L3.patch` | `52e313ec2bdc24b8f6d4025cfdadbe04d36c9e61d2a633f06dfe2871feb416ec` | `769d289ce3f9` | `algebra1/module2-t2-l3` | Module 2, Topic 2, Lesson 3 | 23 | 44 |
+| `02-ALGEBRA-1-M4-T1-L1-2.patch` | `66c8da80c50cb3567c4d0c7d84af0161d2756d390a0e162c9513e6870f9c0e75` | `184f5634f133` | `algebra1/module4-t1-l1-2` | Module 4, Topic 1, Lessons 1 and 2 | 17 | 40 |
+| `03-ALGEBRA-1-M4-T1-L4.patch` | `9e24f753fa7f2a1e680212eac23703e96665328093f2f1c0bddfcb93bbf65a04` | `ccff66d2ac0d` | `algebra1/module4-t1-l4` | Module 4, Topic 1, Lesson 4 | 15 | 37 |
+| `04-ALGEBRA-1-M2-T2-L2.patch` | `8420a4be8361388b36e64abf24b43e5eb5e2ee6a020c1be95915d690626f4476` | `244b6568b26c` | `algebra1/module2-t2-l2` | Module 2, Topic 2, Lesson 2 | 16 | 19 |
+| `05-ALGEBRA-1-DOL3.patch` | `93d4210b71cceba3af3538c34e062fd73f99be5f0d1bcac0467c1d6cdaf6240c` | `7d098184fbc8` | `algebra1/dol3` | third review | 16 | 24 |
+| `06-ALGEBRA-1-M4-T1-L3.patch` | `6d2c403ece824c3bc8a4380b97275348f822201ad313dfa4be874666bb0b78f5` | `455e6a58d026` | `algebra1/module4-t1-l3` | Module 4, Topic 1, Lesson 3 | 17 | 35 |
+| `07-ALGEBRA-1-DOL5-FORMATS.patch` | `077cf0bc7a7df5208a9676c8c1d2e8521c80e2a561fcbe7e231c4eaa855d5a52` | `11827232f55b` | `algebra1/dol5-staar-format` | fifth review, state test formats | 28 | 30 |
+| `08-ALGEBRA-1-DOL5-REVIEW.patch` | `c56bcedd188914ce42d4aec827712bf9c7736f4800057bcb2cdebec1f97b3583` | `3c3c9b2347b6` | `algebra1/dol5-review` | fifth review | 53 | 54 |
+| `09-ALGEBRA-1-THANKSGIVING.patch` | `231fd35343777a548f6226f30b9265a8d81eba091c31e2d3f255f3464cd14901` | `bbb261a3e282` | `algebra1/thanksgiving` | Thanksgiving packet | 23 | 60 |
+| `10-ALGEBRA-1-DOL1.patch` | `c4bd84b421f3193b351319c2a08b3e196e73632c3087f3e69fecd3494da62f16` | `f5fb4f76986e` | `algebra1/dol1` | first review | 7 | 11 |
 
-## Left out, and why
+## Left out: 60 questions
 
-| Questions | Count | Why |
+| Where | Count | Why |
 | --- | --- | --- |
-| `l3-cw-10` in both lessons | 2 | It asks for facts true of every flat or upright line. Any example would say them. |
-| `m4t1l4-cw-2`, `-cw-5`, `-pr-3`, `-pr-6` in both; `m4t1l4h-prh-1`; `m4t1l1-pr-5` in both; `m4t1l1h-prh-1` | 12 | The lesson has its own card, so only that problem is allowed. The checker refuses it once it moves, though the same card in words is shown today. Asked of track 13's first lane. |
-| `m4t1l1-pr-7` in both | 2 | One answer is 1, and the checker reads the 1 in "one over a power" as that answer. Told to track 13's first lane. |
-| `m4t1l1h-prh-3` | 1 | The auditor's advice: its card is about powers of one number and the question is about a sum. |
-| `m4t1l3-pr-2`, `-pr-3`, `-pr-5`, `-pr-6` in both; `m4t1l3h-prh-1`, `-prh-2` | 10 | The lesson's own card, refused once it moves: the same ruling as above. |
-| `dol3-review-q10`, `-q12` in both; `dol3-honors-q15` | 5 | They sort or judge words, or ask for the rule itself, which an example would have to say. |
-| `dol5-honors-q27` | 1 | Its graph has an open circle. |
-| 16 of `dol1` | 16 | They need a curve or an open circle. |
-| `tg-u1-q5`, `-u2-q8`, `-u3-q2`, `-u7-q3`, `-u7-q5`, `-u8-q2`, `-u9-q2`, `-u9-q3`, `-u9-q5` in both; `tg-u2-h1`, `-u4-h1`, `-u10-h1` | 21 | Written, then taken out: in the packet these show an earlier question's card, so an example of their own is never shown. The browser found it, the checker does not. Told to track 13's first lane. |
-| `tg-u6-q4`, `-q6`, `-q7`, `-u7-q1`, `-q2`, `-q4`, `-q6`, `-u3-q3` in both; `tg-u1-h1`, `-u6-h1`, `-u7-h1` | 19 | A number line, an open circle or word cards, or a lesson card that already moves or is refused once it moves. |
+| Module 2, Topic 2, Lesson 3: `cw-10` in both | 2 | It asks for facts true of every flat or upright line. Any example would say them. |
+| Module 4, Topic 1, Lessons 1 and 2: `prh-3` | 1 | Its card is about powers of one number and the question is about a sum: the auditor's advice. |
+| Module 2, Topic 2, Lesson 2: `cw-1`, `-2`, `-4`, `-7`, `-8`, `pr-10` | 6 | The program cannot tell their answer, so the player would never show an example. |
+| Third review: `q10`, `q12` in both, `honors-q15` | 5 | They sort or judge words, or ask for a rule an example would have to say. |
+| Fifth review, test formats: `q12` in both | 2 | The program cannot tell their answer. |
+| Fifth review: `honors-q27` | 1 | An open circle on a plane. |
+| Thanksgiving packet | 27 | 13 need a number line; the others sort words, have an answer the program cannot tell, or have a card another tool plays. |
+| First review | 16 | A curve or an open circle. |
 
 ## Ran, and not run
 
-- **On each patch's own tree:** the checker, 0 faults; `movingExamplesPlans`, `switchLedger` and `ciPlan`, 50 of 50; the ledger 0 in one step from 01 and from `9c9f13f819e7`.
-- **Under track 13's newer 01 to 10 as well** (tree `bbfc6333b9b3`, not audited yet): the checker, 0 faults on all ten files.
-- **All ten together, before the last small changes to five of them:** `tests/platform` 26,151 passed, 2 skipped by the tests themselves, none failed; `tests/tools` 2,174 passed; lint clean; the app built with the switch off is the same as the base's, but for the time and the commit written into it. The whole suite is running again on the final ten.
-- **Numbers:** every plan against every question of its lesson, exit questions too, over 90 made-up assignments. That comparison reads formulas, not words.
-- **Browser:** sealed rig `946e22f43098`, its start ended "proved", with track 13's older 02 and 03 under these plans. Every one of the 208 examples was played to its end on a laptop (1366 by 768) and a phone (360 by 740); the second of a pair as another made-up student where the first student is rightly shown its partner. Small buttons, keyboard and Spanish were run on 01 only. It ran in a scratch copy of track 13's driver with the same checks, except that powers read aloud ("squared") count as digits and a dollar sign before a number counts as money, not as raw code.
-- **Not run:** the player as track 13's newer patches change it. No Safari or Firefox. No Spanish-speaking teacher has read the Spanish.
+- **On each patch's own tree:** the checker, 0 faults; the moving examples' tests, `switchLedger` and `ciPlan`, 106 of 106; the ledger 0 in one step from 01 to 21 and from `9c9f13f819e7`.
+- **400 made-up students a question** (`--times=400`, track 13's 22 in a scratch tree, not audited yet): 0 faults. No safe example for 4 of 400 in `dol5-staar-q10` and 1 of 400 in `dol5-staar-q09`, in both lessons; those students see what they see today. Every other question 0 of 400.
+- **The whole suite on all ten together:** running.
+- **Browser:** sealed rig `946e22f43098`, its start ended "proved", track 13's own walk and player at 01 to 21, not changed. All 215 examples to the end on a laptop (1366 by 768) and a phone (360 by 740), 430 of 430, with the mathematics' own fonts loaded. `node_modules` a copy, not a link; "outside of Vite" 0. After it, one question id was added to the fifth review (the Honors copy of a question already watched).
+- **Not run:** Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
 
-**Auditor:** apply the patch on 01, then `node scripts/check-moving-examples.mjs <unit> --problems` prints only the problems. Solve them first; `--working` prints the steps.
+**Drafts, not cut:** `next/DRAFT-SQUARE-ROOTS-STAND-INS.diff`, 12 examples for the 29 questions of the two square roots lessons whose card can be withheld. They wait for track 14's 04.
 
-**Withdrawn:** 01 as `61eb791b9c4f` and `58151fe73379`, 02 as `df8806af35b8` and `aa43ae280e43`, 03 as `0505977131ce`.
+**Auditor:** `node scripts/check-moving-examples.mjs <unit> --problems` prints only the problems, to solve first; `--working` prints every step.
+
+**Withdrawn:** 01 as `61eb791b9c4f`, `58151fe73379`, `4d0bd0a25884`; 02 as `df8806af35b8`, `aa43ae280e43`, `e06556705b59`; 03 as `0505977131ce`, `decde4bd8a1e`; 04 as `030cb5cd6778`; 05 as `79a0e2da8084`; 06 as `4e5c1446ece5`; 07 as `5f0ee080566d`; 08 as `82ca13c34b98`; 09 as `4118941b903e`; 10 as `e4eef959072b`.

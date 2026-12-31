@@ -1,34 +1,35 @@
-From 527c49b9733c1e21a30ce270c8577d0082308e76 Mon Sep 17 00:00:00 2001
+From 52d49b1d8e117e1190e4a321512bc69a0a596c8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:07:57 +0000
+Date: Thu, 31 Dec 2026 09:05:45 +0000
 Subject: [PATCH] Moving examples: Algebra 1, the fifth review in the state
  test's formats
 
-21 examples for all 32 questions of the lesson and its Honors copy.
+28 examples for 30 of the lesson's questions and its Honors copy's. Two are
+left out: the program cannot tell their answer.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 ---
  .../algebra1/dol5-staar-format.js.json        |   3 +
- .../algebra1/dol5-staar-format.js             | 313 ++++++++++++++++++
- 2 files changed, 316 insertions(+)
+ .../algebra1/dol5-staar-format.js             | 422 ++++++++++++++++++
+ 2 files changed, 425 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json
 new file mode 100644
-index 000000000..bd0dd320d
+index 000000000..c684db11f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"43d2de8c915fdf0a","at":"+1,313 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"660f4880ed348233","at":"+1,422 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
 new file mode 100644
-index 000000000..80cbfd7cd
+index 000000000..6f026b31c
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-staar-format.js
-@@ -0,0 +1,313 @@
+@@ -0,0 +1,422 @@
 +// Algebra 1, the fifth review of the year in the state test's formats: lines, equations and systems. `a` is the lesson, `h` its Honors copy.
 +// Each student has their own numbers here, so the numbers below stand well away from all of them.
 +// The words of a step: what is done and why, then both in Spanish.
@@ -100,8 +101,8 @@ index 000000000..80cbfd7cd
 +      answerSays: '$x + y = 240$ and $9x + 16y = 2790$.',
 +    },
 +    ...[
-+      { id: 'slope-from-standard-form', covers: ['h:dol5-staar-q04-honors'], sign: '-', other: '', way: ['It is positive, so the line rises.', 'Es positiva, así que la recta sube.'], by: '-5', half: '-5y = -13x + 40', gives: 'y = \\frac{13}{5}x - 8', slope: '\\frac{13}{5}' },
-+      { id: 'slope-from-standard-form-plus', covers: ['a:dol5-staar-q04'], sign: '+', other: '-', way: ['It is negative, so the line falls.', 'Es negativa, así que la recta baja.'], by: '5', half: '5y = -13x + 40', gives: 'y = -\\frac{13}{5}x + 8', slope: '-\\frac{13}{5}' },
++      { id: 'slope-from-standard-form', covers: ['a:dol5-staar-q04'], sign: '-', other: '', way: ['It is positive, so the line rises.', 'Es positiva, así que la recta sube.'], by: '-5', half: '-5y = -13x + 40', gives: 'y = \\frac{13}{5}x - 8', slope: '\\frac{13}{5}' },
++      { id: 'slope-from-standard-form-plus', covers: ['h:dol5-staar-q04-honors'], sign: '+', other: '-', way: ['It is negative, so the line falls.', 'Es negativa, así que la recta baja.'], by: '5', half: '5y = -13x + 40', gives: 'y = -\\frac{13}{5}x + 8', slope: '-\\frac{13}{5}' },
 +    ].map(({ id, covers, sign, way, by, half, gives, slope }) => ({
 +      id,
 +      covers,
@@ -130,6 +131,21 @@ index 000000000..80cbfd7cd
 +      because: 'f(0) = -60 and f(12) = 60 - 60 = 0',
 +      answer: 'false, true',
 +      answerSays: 'The first is false: the point is $(0, -60)$. The second is true.',
++    },
++    {
++      id: 'test-claims-about-a-function-two',
++      covers: ['a:dol5-staar-q05', 'h:dol5-staar-q05'],
++      problem: 'For $f(x) = 7x - 770$, someone says the $y$-intercept is $(-770, 0)$ and the zero is $110$. Test each claim.',
++      es: { problem: 'Para $f(x) = 7x - 770$, alguien dice que la intersección con el eje $y$ es $(-770, 0)$ y que el cero es $110$. Prueba cada afirmación.', answer: 'La primera es falsa: el punto es $(0, -770)$. La segunda es verdadera.' },
++      functions: { f: '7x - 770' },
++      steps: [
++        line('f(0)', '7(0) - 770', '-770', 'value', w('For the $y$-intercept, put 0 in for $x$.', 'So the point is $(0, -770)$, and the first claim has its numbers turned around.', 'Para la intersección con el eje $y$, pon 0 en lugar de $x$.', 'Así que el punto es $(0, -770)$, y la primera afirmación tiene los números al revés.')),
++        line('f(110)', '7(110) - 770', '0', 'value', w('For the zero, put 110 in for $x$.', 'The output is 0. That is what a zero is, so the second claim is true.', 'Para el cero, pon 110 en lugar de $x$.', 'El resultado es 0. Eso es un cero, así que la segunda afirmación es verdadera.')),
++      ],
++      proof: 'words',
++      because: 'f(0) = -770 and f(110) = 770 - 770 = 0',
++      answer: 'false, true',
++      answerSays: 'The first is false: the point is $(0, -770)$. The second is true.',
 +    },
 +    {
 +      id: 'both-intercepts-of-a-line',
@@ -162,6 +178,21 @@ index 000000000..80cbfd7cd
 +      answer: 'x = 45',
 +    },
 +    {
++      id: 'a-group-on-each-side-two',
++      covers: ['a:dol5-staar-q07'],
++      problem: 'Solve $12(x - 5) = 7(x + 30)$.',
++      es: { problem: 'Resuelve $12(x - 5) = 7(x + 30)$.' },
++      start: '12(x - 5) = 7(x + 30)',
++      steps: [
++        line('', '12 \\cdot x - 12 \\cdot 5 = 7 \\cdot x + 7 \\cdot 30', '12x - 60 = 7x + 210', 'solutions', w('Multiply into each group.', 'The number outside multiplies both parts inside.', 'Multiplica en cada grupo.', 'El número de afuera multiplica las dos partes de adentro.')),
++        { move: { do: 'subtract', by: '7x' }, ...w('Subtract $7x$ from both sides.', 'Now $x$ is on one side only.', 'Resta $7x$ de los dos lados.', 'Ahora $x$ está en un solo lado.') },
++        { move: { do: 'add', by: '60' }, ...w('Add 60 to both sides.', 'This undoes the minus 60.', 'Suma 60 a los dos lados.', 'Esto deshace el menos 60.') },
++        { move: { do: 'divide', by: '5' }, ...divideLast('5') },
++        { check: { put: { x: '54' } }, ...w('Check. Put 54 in for $x$.', 'Both sides must come out the same.', 'Comprueba. Pon 54 en lugar de $x$.', 'Los dos lados deben dar lo mismo.') },
++      ],
++      answer: 'x = 54',
++    },
++    {
 +      id: 'a-group-on-each-side-negative',
 +      covers: ['h:dol5-staar-q07-honors'],
 +      problem: 'Solve $2(x - 9) = 5(x + 24)$.',
@@ -175,6 +206,21 @@ index 000000000..80cbfd7cd
 +        { check: { put: { x: '-46' } }, ...w('Check. Put -46 in for $x$.', 'Both sides must come out the same.', 'Comprueba. Pon -46 en lugar de $x$.', 'Los dos lados deben dar lo mismo.') },
 +      ],
 +      answer: 'x = -46',
++    },
++    {
++      id: 'a-group-on-each-side-negative-two',
++      covers: ['h:dol5-staar-q07-honors'],
++      problem: 'Solve $4(x - 30) = 9(x + 20)$.',
++      es: { problem: 'Resuelve $4(x - 30) = 9(x + 20)$.' },
++      start: '4(x - 30) = 9(x + 20)',
++      steps: [
++        line('', '4 \\cdot x - 4 \\cdot 30 = 9 \\cdot x + 9 \\cdot 20', '4x - 120 = 9x + 180', 'solutions', w('Multiply into each group.', 'The number outside multiplies both parts inside.', 'Multiplica en cada grupo.', 'El número de afuera multiplica las dos partes de adentro.')),
++        { move: { do: 'subtract', by: '9x' }, ...w('Subtract $9x$ from both sides.', 'The $x$-term that is left is negative. That is fine.', 'Resta $9x$ de los dos lados.', 'El término con $x$ que queda es negativo. Está bien.') },
++        { move: { do: 'add', by: '120' }, ...w('Add 120 to both sides.', 'This undoes the minus 120.', 'Suma 120 a los dos lados.', 'Esto deshace el menos 120.') },
++        { move: { do: 'divide', by: '-5' }, ...divideLast('-5') },
++        { check: { put: { x: '-60' } }, ...w('Check. Put -60 in for $x$.', 'Both sides must come out the same.', 'Comprueba. Pon -60 en lugar de $x$.', 'Los dos lados deben dar lo mismo.') },
++      ],
++      answer: 'x = -60',
 +    },
 +    {
 +      id: 'sides-of-a-fenced-yard',
@@ -191,6 +237,38 @@ index 000000000..80cbfd7cd
 +      ],
 +      answer: 'x = 31',
 +      answerSays: '$31$ feet and $84$ feet.',
++    },
++    {
++      id: 'sides-of-a-fenced-yard-two',
++      covers: ['a:dol5-staar-q08', 'h:dol5-staar-q08'],
++      problem: 'Two sides of a rectangular yard meet at a corner. One is $x$ feet and the other is $7(x - 30)$ feet. The fence around it is $540$ feet. Find both sides.',
++      es: { problem: 'Dos lados de un patio rectangular se juntan en una esquina. Uno mide $x$ pies y el otro $7(x - 30)$ pies. La cerca de alrededor mide $540$ pies. Halla los dos lados.', answer: '$60$ pies y $210$ pies.' },
++      start: '2x + 2 \\cdot 7(x - 30) = 540',
++      steps: [
++        line('', '2x + 14(x - 30) = 540', '16x - 420 = 540', 'solutions', w('Add all four sides. Each length comes twice.', 'Then multiply into the group and join the $x$-terms.', 'Suma los cuatro lados. Cada longitud aparece dos veces.', 'Luego multiplica en el grupo y junta los términos con $x$.')),
++        { move: { do: 'add', by: '420' }, ...w('Add 420 to both sides.', 'Now the $x$-term is alone.', 'Suma 420 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        { move: { do: 'divide', by: '16' }, ...w('Divide both sides by 16.', 'This is only the first side. One more to find.', 'Divide los dos lados entre 16.', 'Este es solo el primer lado. Falta uno.') },
++        line('7(x - 30)', '7(60 - 30)', '210', 'value', w('Put 60 in to find the other side.', 'Take 30 away first, then multiply by 7.', 'Pon 60 para hallar el otro lado.', 'Primero quita 30 y luego multiplica por 7.'), { with: { x: 60 } }),
++        line('2x + 2 \\cdot 7(x - 30) = 540', '2 \\cdot 60 + 2 \\cdot 210 = 540', '120 + 420 = 540', 'true', w('Check the fence.', 'Two of each side make 540 feet.', 'Comprueba la cerca.', 'Dos de cada lado hacen 540 pies.')),
++      ],
++      answer: 'x = 60',
++      answerSays: '$60$ feet and $210$ feet.',
++    },
++    {
++      id: 'sides-of-a-fenced-yard-three',
++      covers: ['a:dol5-staar-q08', 'h:dol5-staar-q08'],
++      problem: 'Two sides of a rectangular yard meet at a corner. One is $x$ feet and the other is $3(x - 20)$ feet. The fence around it is $280$ feet. Find both sides.',
++      es: { problem: 'Dos lados de un patio rectangular se juntan en una esquina. Uno mide $x$ pies y el otro $3(x - 20)$ pies. La cerca de alrededor mide $280$ pies. Halla los dos lados.', answer: '$50$ pies y $90$ pies.' },
++      start: '2x + 2 \\cdot 3(x - 20) = 280',
++      steps: [
++        line('', '2x + 6(x - 20) = 280', '8x - 120 = 280', 'solutions', w('Add all four sides. Each length comes twice.', 'Then multiply into the group and join the $x$-terms.', 'Suma los cuatro lados. Cada longitud aparece dos veces.', 'Luego multiplica en el grupo y junta los términos con $x$.')),
++        { move: { do: 'add', by: '120' }, ...w('Add 120 to both sides.', 'Now the $x$-term is alone.', 'Suma 120 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        { move: { do: 'divide', by: '8' }, ...w('Divide both sides by 8.', 'This is only the first side. One more to find.', 'Divide los dos lados entre 8.', 'Este es solo el primer lado. Falta uno.') },
++        line('3(x - 20)', '3(50 - 20)', '90', 'value', w('Put 50 in to find the other side.', 'Take 20 away first, then multiply by 3.', 'Pon 50 para hallar el otro lado.', 'Primero quita 20 y luego multiplica por 3.'), { with: { x: 50 } }),
++        line('2x + 2 \\cdot 3(x - 20) = 280', '2 \\cdot 50 + 2 \\cdot 90 = 280', '100 + 180 = 280', 'true', w('Check the fence.', 'Two of each side make 280 feet.', 'Comprueba la cerca.', 'Dos de cada lado hacen 280 pies.')),
++      ],
++      answer: 'x = 50',
++      answerSays: '$50$ feet and $90$ feet.',
 +    },
 +    {
 +      id: 'test-pairs-in-a-system',
@@ -225,6 +303,22 @@ index 000000000..80cbfd7cd
 +      answerSays: '$40$ pens and $60$ markers.',
 +    },
 +    {
++      id: 'how-many-of-each-was-sold-two',
++      covers: ['a:dol5-staar-q10', 'h:dol5-staar-q10'],
++      problem: 'A store sold $200$ pens and markers for $1150$ dollars. Each pen costs $3$ dollars and each marker $8$. How many of each?',
++      es: { problem: 'Una tienda vendió $200$ plumas y marcadores por $1150$ dólares. Cada pluma cuesta $3$ dólares y cada marcador $8$. ¿Cuántos de cada uno?', answer: '$90$ plumas y $110$ marcadores.' },
++      start: '3x + 8(200 - x) = 1150',
++      steps: [
++        line('x + y = 200', 'y = 200 - x', '3x + 8(200 - x) = 1150', 'words', w('Let $x$ be the pens. Then the markers are $200 - x$.', 'Put that into the money equation, so only one letter is left.', 'Sea $x$ las plumas. Entonces los marcadores son $200 - x$.', 'Ponlo en la ecuación del dinero, y así queda una sola letra.'), { because: 'x + y = 200 gives y = 200 - x, and the money is 3x + 8y = 1150' }),
++        line('', '3x + 1600 - 8x = 1150', '-5x + 1600 = 1150', 'solutions', w('Multiply into the group. Join the $x$-terms.', '3 take away 8 is -5.', 'Multiplica en el grupo. Junta los términos con $x$.', '3 menos 8 es -5.')),
++        { move: { do: 'subtract', by: '1600' }, ...w('Subtract 1600 from both sides.', 'Now the $x$-term is alone.', 'Resta 1600 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        { move: { do: 'divide', by: '-5' }, ...w('Divide both sides by -5.', 'There are 90 pens, so there are 110 markers.', 'Divide los dos lados entre -5.', 'Hay 90 plumas, así que hay 110 marcadores.') },
++        line('3x + 8y = 1150', '3 \\cdot 90 + 8 \\cdot 110 = 1150', '270 + 880 = 1150', 'true', w('Check the money.', 'Both the count and the money must fit.', 'Comprueba el dinero.', 'Deben coincidir la cantidad y el dinero.')),
++      ],
++      answer: 'x = 90',
++      answerSays: '$90$ pens and $110$ markers.',
++    },
++    {
 +      id: 'one-equation-for-each-buyer',
 +      covers: ['a:dol5-staar-q11', 'h:dol5-staar-q11'],
 +      problem: 'Mia bought $11$ shirts and $1$ hat for $85$ dollars. Tom bought $10$ shirts and $3$ hats for $117$ dollars. Let $x$ be the price of a shirt and $y$ of a hat. Write the system.',
@@ -238,21 +332,6 @@ index 000000000..80cbfd7cd
 +      because: '66 + 19 = 85 and 60 + 57 = 117',
 +      answer: '11x + y = 85 and 10x + 3y = 117',
 +      answerSays: '$11x + y = 85$ and $10x + 3y = 117$.',
-+    },
-+    {
-+      id: 'compare-lines-three-ways',
-+      covers: ['a:dol5-staar-q12', 'h:dol5-staar-q12'],
-+      problem: 'How many points does the line $y = 6x + 1$ share with each: $y = -6x + 1$, $12x - 2y = -2$, $y = 6x - 9$?',
-+      es: { problem: '¿Cuántos puntos comparte la recta $y = 6x + 1$ con cada una: $y = -6x + 1$, $12x - 2y = -2$, $y = 6x - 9$?', answer: 'Un punto, luego todos los puntos, luego ninguno.' },
-+      steps: [
-+        { plane: { lines: ['y = 6x + 1', 'y = -6x + 1'], points: [[0, 1]], on: [['y = 6x + 1', 'y = -6x + 1']] }, ...w('First: draw both lines.', 'They meet at $(0, 1)$ and at no other place.', 'Primera: dibuja las dos rectas.', 'Se tocan en $(0, 1)$ y en ningún otro lugar.') },
-+        line('12x - 2y = -2', '-2y = -12x - 2', 'y = 6x + 1', 'solutions', w('Second: solve it for $y$ before you compare.', 'It is the very same line, so they share every point.', 'Segunda: despeja $y$ antes de comparar.', 'Es exactamente la misma recta, así que comparten todos los puntos.')),
-+        { plane: { lines: ['y = 6x - 9'], points: [[0, -9]], on: ['y = 6x - 9'] }, ...w('Third: draw it beside the first line.', 'It is 10 lower at every $x$, so they share no point.', 'Tercera: dibújala junto a la primera.', 'Está 10 más abajo en cada $x$, así que no comparten ningún punto.') },
-+      ],
-+      proof: 'words',
-+      because: 'slopes 6 and -6 differ; 12x - 2y = -2 is y = 6x + 1; y = 6x - 9 has the same slope and another intercept',
-+      answer: 'one, all, none',
-+      answerSays: 'One point, then every point, then none.',
 +    },
 +    {
 +      id: 'when-two-plans-cost-the-same',
@@ -297,6 +376,21 @@ index 000000000..80cbfd7cd
 +      answerSays: 'Only $74$.',
 +    },
 +    {
++      id: 'which-inputs-make-sense-two',
++      covers: ['h:dol5-staar-q15'],
++      problem: 'A boat holds $90$ people, and each pays $21$ dollars. The function $y = 21x$ gives the money when $x$ people ride. Do $66.5$, $91$ and $89$ belong in its reasonable domain?',
++      es: { problem: 'Un barco lleva $90$ personas, y cada una paga $21$ dólares. La función $y = 21x$ da el dinero cuando suben $x$ personas. ¿Están $66.5$, $91$ y $89$ en su dominio razonable?', answer: 'Solo $89$.' },
++      steps: [
++        line('66.5', '66 < 66.5 < 67', '66.5 \\ne 66', 'true', w('Test 66.5: is it a whole number?', 'People come one at a time. Nobody is half a person, so no.', 'Prueba 66.5: ¿es un número entero?', 'Las personas van de una en una. Nadie es media persona, así que no.')),
++        line('91', '91 = 90 + 1', '91 > 90', 'true', w('Test 91: does it fit in the boat?', 'It is one more than 90, so no.', 'Prueba 91: ¿cabe en el barco?', 'Es uno más que 90, así que no.')),
++        line('89', '0 < 89', '89 \\le 90', 'true', w('Test 89: whole, and no more than 90.', 'Both are right, so yes. The 21 dollars only gives outputs.', 'Prueba 89: entero, y no más de 90.', 'Las dos cosas se cumplen, así que sí. Los 21 dólares solo dan resultados.')),
++      ],
++      proof: 'words',
++      because: 'the domain is the whole numbers from 0 to 90',
++      answer: '89 only',
++      answerSays: 'Only $89$.',
++    },
++    {
 +      id: 'a-fee-and-an-hourly-price',
 +      covers: ['h:dol5-staar-q16'],
 +      problem: 'Renting a boat costs a fixed fee plus a price for each hour. $5$ hours cost $185$ dollars, and $8$ hours cost $260$. Write the cost $y$ of $x$ hours.',
@@ -339,6 +433,22 @@ index 000000000..80cbfd7cd
 +      ],
 +      answer: 'x = 30',
 +      answerSays: 'After $30$ minutes, with $230$ liters.',
++    },
++    {
++      id: 'two-tanks-with-equal-water-two',
++      covers: ['h:dol5-staar-q18'],
++      problem: 'Tank P holds $1500$ liters and loses $13$ each minute. Tank Q holds $300$ and gains $7$ each minute. When do they hold the same amount, and how much?',
++      es: { problem: 'El tanque P tiene $1500$ litros y pierde $13$ por minuto. El tanque Q tiene $300$ y gana $7$ por minuto. ¿Cuándo tienen la misma cantidad, y cuánta?', answer: 'Después de $60$ minutos, con $720$ litros.' },
++      start: '-13x + 1500 = 7x + 300',
++      steps: [
++        line('y = -13x + 1500', 'y = 7x + 300', '-13x + 1500 = 7x + 300', 'words', w('Write each tank. Losing is negative, gaining is positive.', 'The graphs cross where the amounts are equal.', 'Escribe cada tanque. Perder es negativo, ganar es positivo.', 'Las gráficas se cruzan donde las cantidades son iguales.'), { because: 'at the crossing both y-values are the same' }),
++        { move: { do: 'add', by: '13x' }, ...w('Add $13x$ to both sides.', 'The gap closes by 20 liters each minute.', 'Suma $13x$ a los dos lados.', 'La diferencia se cierra 20 litros cada minuto.') },
++        { move: { do: 'subtract', by: '300' }, ...w('Subtract 300 from both sides.', 'This is the gap at the start.', 'Resta 300 de los dos lados.', 'Esta es la diferencia del inicio.') },
++        { move: { do: 'divide', by: '20' }, ...w('Divide both sides by 20.', 'That is how many minutes it takes.', 'Divide los dos lados entre 20.', 'Esos son los minutos que tarda.') },
++        line('7x + 300', '7(60) + 300', '720', 'value', w('Put 60 in for $x$ to find the amount.', 'Tank P gives 1500 take away 780, which is 720 too.', 'Pon 60 en lugar de $x$ para hallar la cantidad.', 'El tanque P da 1500 menos 780, que también es 720.'), { with: { x: 60 } }),
++      ],
++      answer: 'x = 60',
++      answerSays: 'After $60$ minutes, with $720$ liters.',
 +    },
 +  ],
 +};

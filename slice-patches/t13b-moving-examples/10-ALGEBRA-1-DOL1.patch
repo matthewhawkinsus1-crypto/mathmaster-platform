@@ -1,6 +1,6 @@
-From 2bd31a418d6087fd4d09de565b32eea7eb3796d4 Mon Sep 17 00:00:00 2001
+From 58c76c63abdaf5c2e1442837f2216b407dad10ae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:21:38 +0000
+Date: Thu, 31 Dec 2026 09:09:17 +0000
 Subject: [PATCH] Moving examples: Algebra 1, the first review
 
 7 examples for 11 of the lesson's 27 questions. Sixteen are left out: they
@@ -16,16 +16,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js.json
 new file mode 100644
-index 000000000..53deb1850
+index 000000000..c7a7b898b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"37948a3f1f5906ad","at":"+1,106 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"c1b9b7f780701f87","at":"+1,106 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
 new file mode 100644
-index 000000000..2abb449a7
+index 000000000..94e37717d
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
 @@ -0,0 +1,106 @@
@@ -42,11 +42,11 @@ index 000000000..2abb449a7
 +    {
 +      id: 'two-relations-side-by-side',
 +      covers: of('1_1_1', '3_3_7', '3_3_9'),
-+      problem: 'Relation $A$ is $(-8, 6)$, $(1, 6)$, $(7, -4)$. Relation $B$ is $(-5, 8)$, $(-5, -6)$, $(4, 9)$. Which one passes the test for a function?',
-+      es: { problem: 'La relación $A$ es $(-8, 6)$, $(1, 6)$, $(7, -4)$. La relación $B$ es $(-5, 8)$, $(-5, -6)$, $(4, 9)$. ¿Cuál pasa la prueba de función?', answer: '$A$ sí. $B$ no: su entrada $-5$ va a $8$, y también a $-6$.' },
++      problem: 'Relation $A$ is $(-8, 6)$, $(0, 6)$, $(7, -9)$. Relation $B$ is $(-5, 8)$, $(-5, -6)$, $(6, 9)$. Which one passes the test for a function?',
++      es: { problem: 'La relación $A$ es $(-8, 6)$, $(0, 6)$, $(7, -9)$. La relación $B$ es $(-5, 8)$, $(-5, -6)$, $(6, 9)$. ¿Cuál pasa la prueba de función?', answer: '$A$ sí. $B$ no: su entrada $-5$ va a $8$, y también a $-6$.' },
 +      steps: [
-+        { plane: { points: [[-8, 6], [1, 6], [7, -4]], on: ['x = -8', 'x = 1', 'x = 7'], arrows: [[[-8, 0], [-8, 6]], [[1, 0], [1, 6]], [[7, 0], [7, -4]]] }, ...w('Plot $A$. From each input go to its output.', 'The inputs are -8, 1 and 7. The output 6 comes twice, and that is allowed.', 'Marca $A$. Desde cada entrada ve a su resultado.', 'Las entradas son -8, 1 y 7. El resultado 6 sale dos veces, y eso se permite.') },
-+        { plane: { points: [[-5, 8], [-5, -6], [4, 9]], on: ['x = -5', 'x = -5', 'x = 4'], arrows: [[[-5, 0], [-5, 8]], [[-5, 0], [-5, -6]], [[4, 0], [4, 9]]] }, ...w('Plot $B$ the same way.', 'The input -5 goes to 8. It also goes to -6. That fails the test.', 'Marca $B$ de la misma manera.', 'La entrada -5 da 8. También da -6. Eso no pasa la prueba.') },
++        { plane: { points: [[-8, 6], [0, 6], [7, -9]], on: ['x = -8', 'x = 0', 'x = 7'], arrows: [[[-8, 0], [-8, 6]], [[0, 0], [0, 6]], [[7, 0], [7, -9]]] }, ...w('Plot $A$. From each input go to its output.', 'The inputs are -8, 0 and 7. The output 6 comes twice, and that is allowed.', 'Marca $A$. Desde cada entrada ve a su resultado.', 'Las entradas son -8, 0 y 7. El resultado 6 sale dos veces, y eso se permite.') },
++        { plane: { points: [[-5, 8], [-5, -6], [6, 9]], on: ['x = -5', 'x = -5', 'x = 6'], arrows: [[[-5, 0], [-5, 8]], [[-5, 0], [-5, -6]], [[6, 0], [6, 9]]] }, ...w('Plot $B$ the same way.', 'The input -5 goes to 8. It also goes to -6. That fails the test.', 'Marca $B$ de la misma manera.', 'La entrada -5 da 8. También da -6. Eso no pasa la prueba.') },
 +      ],
 +      proof: 'words',
 +      because: 'A has three different inputs; B has -5 twice, with 8 and -6',
@@ -56,17 +56,17 @@ index 000000000..2abb449a7
 +    {
 +      id: 'counted-or-poured',
 +      covers: of('2_2_2', '2_2_13', '3_3_10'),
-+      problem: 'A lift holds at most $12$ crates of $9$ kilograms each. A jug pours out $7$ cups of juice without stopping. Which numbers can $x$ be: crates on the lift, or cups poured?',
-+      es: { problem: 'Un montacargas lleva como mucho $12$ cajas de $9$ kilogramos cada una. Una jarra vierte $7$ tazas de jugo sin parar. ¿Qué números puede ser $x$: cajas en el montacargas, o tazas vertidas?', answer: 'Cajas: solo números enteros hasta $12$. Tazas: cualquier número de $0$ a $7$.' },
++      problem: 'A club can buy at most $12$ books at $9$ dollars each. A jug pours out $7$ cups of juice without stopping. Which numbers can $x$ be: books bought, or cups poured?',
++      es: { problem: 'Un club puede comprar como mucho $12$ libros a $9$ dólares cada uno. Una jarra vierte $7$ tazas de jugo sin parar. ¿Qué números puede ser $x$: libros comprados, o tazas vertidas?', answer: 'Libros: solo números enteros hasta $12$. Tazas: cualquier número de $0$ a $7$.' },
 +      steps: [
-+        line('x', '0, 1, 2, ..., 12', '\\{0, 1, 2, ..., 12\\}', 'words', w('Crates: can there be 2 and a half?', 'No. They are counted one by one.', 'Cajas: ¿puede haber 2 y media?', 'No. Se cuentan de una en una.'), { because: 'crates come whole, from none to 12' }),
-+        line('9x', '9 \\cdot 0, \\; 9 \\cdot 1, \\; ..., \\; 9 \\cdot 12', '\\{0, 9, 18, ..., 108\\}', 'words', w('Their weight goes up by 9 each time.', 'It skips the numbers between, so it is a list too.', 'Su peso sube 9 cada vez.', 'Se salta los números intermedios, así que también es una lista.'), { because: '9 kilograms for each whole crate, up to 108' }),
++        line('x', '0, 1, 2, ..., 12', '\\{0, 1, 2, ..., 12\\}', 'words', w('Books: can there be 2 and a half?', 'No. They are counted one by one.', 'Libros: ¿puede haber 2 y medio?', 'No. Se cuentan de uno en uno.'), { because: 'books come whole, from none to 12' }),
++        line('9x', '9 \\cdot 0, \\; 9 \\cdot 1, \\; ..., \\; 9 \\cdot 12', '\\{0, 9, 18, ..., 108\\}', 'words', w('The cost goes up by 9 each time.', 'It skips the numbers between, so it is a list too.', 'El costo sube 9 cada vez.', 'Se salta los números intermedios, así que también es una lista.'), { because: '9 dollars for each whole book, up to 108' }),
 +        line('x', '0 \\le x, \\; x \\le 7', '0 \\le x \\le 7', 'words', w('Juice: can half a cup be poured?', 'Yes, and every amount between.', 'Jugo: ¿se puede verter media taza?', 'Sí, y cualquier cantidad intermedia.'), { because: 'pouring passes through every amount from none to 7 cups' }),
 +      ],
 +      proof: 'words',
-+      because: 'crates are counted, juice is measured; 9 times 12 is 108',
++      because: 'books are counted, juice is measured; 9 times 12 is 108',
 +      answer: 'whole numbers to 12; 0 <= x <= 7',
-+      answerSays: 'Crates: whole numbers only, up to $12$. Cups: any number from $0$ to $7$.',
++      answerSays: 'Books: whole numbers only, up to $12$. Cups: any number from $0$ to $7$.',
 +    },
 +    ...[
 +      { id: 'read-a-falling-line', covers: of('2_2_3'), rule: '-2x + 8', zero: 4, b: 8, next: [1, 6], how: ['It goes down as you move to the right.', 'Baja cuando vas hacia la derecha.'] },
@@ -93,8 +93,8 @@ index 000000000..2abb449a7
 +      es: { problem: 'Una cometa baja a un ritmo constante. La gráfica va de $(0, 11)$ a $(5, 1)$: segundos y luego metros sobre el suelo. Halla dónde toca el eje $y$, el dominio y el rango.', answer: '$(0, 11)$, $0 \\le x \\le 5$ y $1 \\le y \\le 11$.' },
 +      steps: [
 +        { plane: { bounds: FIRST, points: [[0, 11], [5, 1]], on: ['y = -2x + 11', 'y = -2x + 11'], arrows: [[[0, 11], [5, 1]]] }, ...w('Draw the graph from its first point to its last.', 'It starts on the $y$-axis, at $(0, 11)$.', 'Dibuja la gráfica desde su primer punto hasta el último.', 'Empieza en el eje $y$, en $(0, 11)$.') },
-+        { plane: { arrows: [[[0, 0], [5, 0]]] }, ...w('Domain: look along the $x$-axis.', 'The time goes from 0 to 5, so $0 \\le x \\le 5$.', 'Dominio: mira a lo largo del eje $x$.', 'El tiempo va de 0 a 5, así que $0 \\le x \\le 5$.') },
-+        { plane: { arrows: [[[0, 1], [0, 11]]] }, ...w('Range: look up the $y$-axis, lowest first.', 'It stops 1 meter up, before the ground. So $1 \\le y \\le 11$.', 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', 'Se detiene a 1 metro, antes del suelo. Así que $1 \\le y \\le 11$.') },
++        { plane: { arrows: [[[0, 11], [5, 1]], [[0, 0], [5, 0]]] }, ...w('Domain: look along the $x$-axis.', 'The time goes from 0 to 5, so $0 \\le x \\le 5$.', 'Dominio: mira a lo largo del eje $x$.', 'El tiempo va de 0 a 5, así que $0 \\le x \\le 5$.') },
++        { plane: { arrows: [[[0, 11], [5, 1]], [[0, 1], [0, 11]]] }, ...w('Range: look up the $y$-axis, lowest first.', 'It stops 1 meter up, before the ground. So $1 \\le y \\le 11$.', 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', 'Se detiene a 1 metro, antes del suelo. Así que $1 \\le y \\le 11$.') },
 +      ],
 +      proof: 'words',
 +      because: 'x runs from 0 to 5; y runs from 1 to 11',

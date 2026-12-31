@@ -1,34 +1,34 @@
-From 5f1a156260019d7510a2eb5110a5e5f5374735c1 Mon Sep 17 00:00:00 2001
+From 64be68cb8cf6f7fced5a8e63a6330adec9ccbb2d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:08:13 +0000
+Date: Thu, 31 Dec 2026 09:13:38 +0000
 Subject: [PATCH] Moving examples: Algebra 1, the fifth review
 
-51 examples for 53 of the lesson's questions and its Honors copy's. One is
+53 examples for 54 of the lesson's questions and its Honors copy's. One is
 left out: its graph has an open circle, which the board cannot draw yet.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 ---
  .../algebra1/dol5-review.js.json              |   3 +
- .../movingExamples/algebra1/dol5-review.js    | 622 ++++++++++++++++++
- 2 files changed, 625 insertions(+)
+ .../movingExamples/algebra1/dol5-review.js    | 638 ++++++++++++++++++
+ 2 files changed, 641 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json
 new file mode 100644
-index 000000000..c002e76e2
+index 000000000..7f45b8292
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0e2a60933efb5725","at":"+1,622 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"9310fa1a8055137d","at":"+1,638 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
 new file mode 100644
-index 000000000..ffc49b307
+index 000000000..2fa284388
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
-@@ -0,0 +1,622 @@
+@@ -0,0 +1,638 @@
 +// Algebra 1, the fifth review of the year: lines, equations and systems. `a` is the lesson, `h` its Honors copy.
 +// Each student has their own numbers here, so the numbers below stand well away from most of them, and some skills have two plans.
 +// The words of a step: what is done and why, then both in Spanish.
@@ -228,13 +228,14 @@ index 000000000..ffc49b307
 +    ...[
 +      { id: 'side-by-side-or-crossing', p: ['3x - 8', -8], q: ['3x + 7', 7], r: ['-x + 16'], at: [6, 10], put: ['3(6) - 8 = 10', '-6 + 16 = 10'] },
 +      { id: 'side-by-side-or-crossing-two', p: ['4x - 9', -9], q: ['4x + 6', 6], r: ['-x + 11'], at: [4, 7], put: ['4(4) - 9 = 7', '-4 + 11 = 7'] },
++      { id: 'side-by-side-or-crossing-three', p: ['7x - 6', -6], q: ['7x + 9', 9], r: ['-x + 10'], at: [2, 8], put: ['7(2) - 6 = 8', '-2 + 10 = 8'] },
 +    ].map(({ id, p, q, r, at, put }) => ({
 +      id,
-+      covers: ['a:dol5-review-q12'],
++      covers: both('q12'),
 +      problem: `Graph P: $y = ${p[0]}$, Q: $y = ${q[0]}$ and R: $y = ${r[0]}$. Does P meet Q? Does P meet R? Where?`,
 +      es: { problem: `Dibuja P: $y = ${p[0]}$, Q: $y = ${q[0]}$ y R: $y = ${r[0]}$. ¿Se encuentra P con Q? ¿Se encuentra P con R? ¿Dónde?`, answer: `P y Q nunca se tocan. P y R se cruzan en $(${at.join(', ')})$.` },
 +      steps: [
-+        { plane: { points: [[0, p[1]], [0, q[1]]], on: [`y = ${p[0]}`, `y = ${q[0]}`], lines: [`y = ${p[0]}`, `y = ${q[0]}`] }, ...w('Draw P and Q. Start each on the $y$-axis, then use its slope.', `Q is 15 ${q[1] > p[1] ? 'higher' : 'lower'} than P at every $x$, so they never meet.`, 'Dibuja P y Q. Empieza cada una en el eje $y$ y luego usa su pendiente.', `Q está 15 más ${q[1] > p[1] ? 'arriba' : 'abajo'} que P en cada $x$, así que nunca se tocan.`) },
++        { plane: { bounds: { xMin: -12, xMax: 12, yMin: -12, yMax: 12 }, points: [[0, p[1]], [0, q[1]]], on: [`y = ${p[0]}`, `y = ${q[0]}`], lines: [`y = ${p[0]}`, `y = ${q[0]}`] }, ...w('Draw P and Q. Start each on the $y$-axis, then use its slope.', `Q is 15 ${q[1] > p[1] ? 'higher' : 'lower'} than P at every $x$, so they never meet.`, 'Dibuja P y Q. Empieza cada una en el eje $y$ y luego usa su pendiente.', `Q está 15 más ${q[1] > p[1] ? 'arriba' : 'abajo'} que P en cada $x$, así que nunca se tocan.`) },
 +        { plane: { points: [at], on: [[`y = ${p[0]}`, `y = ${r[0]}`]], lines: [`y = ${r[0]}`] }, ...w('Draw R. Its slope is negative, so it leans the other way.', `It crosses P at $(${at.join(', ')})$.`, 'Dibuja R. Su pendiente es negativa, así que se inclina al otro lado.', `Cruza P en $(${at.join(', ')})$.`) },
 +        line(`x = ${at[0]}`, put[0], put[1], 'true', w('Check the crossing in both rules.', 'A point on both lines makes both equations true.', 'Comprueba el cruce en las dos reglas.', 'Un punto de las dos rectas hace verdaderas las dos ecuaciones.')),
 +      ],
@@ -271,8 +272,8 @@ index 000000000..ffc49b307
 +      es: { problem: `Un hielo se derrite a un ritmo constante. La gráfica va de $(0, ${y})$ a $(${x}, 0)$: horas y luego libras de hielo que quedan. Escribe el dominio y el rango.`, answer: `Dominio $0 \\le x \\le ${x}$, rango $0 \\le y \\le ${y}$.` },
 +      steps: [
 +        { plane: { bounds: FIRST, points: [[0, y], [x, 0]], on: [rule, rule], arrows: [[[0, y], [x, 0]]] }, ...w('Draw the graph from its first point to its last.', 'It stops when the ice is gone.', 'Dibuja la gráfica desde su primer punto hasta el último.', 'Termina cuando ya no hay hielo.') },
-+        { plane: { arrows: [[[0, 0], [x, 0]]] }, ...w('Domain: look along the $x$-axis.', `The hours go from 0 to ${x}, so $0 \\le x \\le ${x}$.`, 'Dominio: mira a lo largo del eje $x$.', `Las horas van de 0 a ${x}, así que $0 \\le x \\le ${x}$.`) },
-+        { plane: { arrows: [[[0, 0], [0, y]]] }, ...w('Range: look up the $y$-axis, lowest first.', `The pounds go from 0 to ${y}, so $0 \\le y \\le ${y}$.`, 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', `Las libras van de 0 a ${y}, así que $0 \\le y \\le ${y}$.`) },
++        { plane: { arrows: [[[0, y], [x, 0]], [[0, 0], [x, 0]]] }, ...w('Domain: look along the $x$-axis.', `The hours go from 0 to ${x}, so $0 \\le x \\le ${x}$.`, 'Dominio: mira a lo largo del eje $x$.', `Las horas van de 0 a ${x}, así que $0 \\le x \\le ${x}$.`) },
++        { plane: { arrows: [[[0, y], [x, 0]], [[0, 0], [0, y]]] }, ...w('Range: look up the $y$-axis, lowest first.', `The pounds go from 0 to ${y}, so $0 \\le y \\le ${y}$.`, 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', `Las libras van de 0 a ${y}, así que $0 \\le y \\le ${y}$.`) },
 +      ],
 +      proof: 'words',
 +      because: `x runs from 0 to ${x}; y runs from 0 to ${y}`,
@@ -313,17 +314,17 @@ index 000000000..ffc49b307
 +    {
 +      id: 'count-and-money',
 +      covers: both('q17'),
-+      problem: 'A fair sold $210$ ride tickets for $1820$ dollars. Small rides cost $5$ dollars and big rides $12$. Let $x$ be the small rides and $y$ the big ones. Write the system.',
-+      es: { problem: 'Una feria vendió $210$ boletos de juegos por $1820$ dólares. Los juegos pequeños cuestan $5$ dólares y los grandes $12$. Sea $x$ los pequeños y $y$ los grandes. Escribe el sistema.', answer: '$x + y = 210$ y $5x + 12y = 1820$.' },
++      problem: 'A fair sold $230$ ride tickets for $2060$ dollars. Small rides cost $5$ dollars and big rides $12$. Let $x$ be the small rides and $y$ the big ones. Write the system.',
++      es: { problem: 'Una feria vendió $230$ boletos de juegos por $2060$ dólares. Los juegos pequeños cuestan $5$ dólares y los grandes $12$. Sea $x$ los pequeños y $y$ los grandes. Escribe el sistema.', answer: '$x + y = 230$ y $5x + 12y = 2060$.' },
 +      steps: [
-+        line('x', 'x + y', 'x + y = 210', 'words', w('Count the tickets.', 'Each ticket counts as one, whatever it costs.', 'Cuenta los boletos.', 'Cada boleto cuenta como uno, cueste lo que cueste.'), { because: 'small and big rides add to the tickets sold' }),
-+        line('5x', '5x + 12y', '5x + 12y = 1820', 'words', w('Count the money: each price times its own kind.', 'The 5 goes with $x$ and the 12 goes with $y$.', 'Cuenta el dinero: cada precio por su propio tipo.', 'El 5 va con $x$ y el 12 va con $y$.'), { because: '5 dollars for each small ride and 12 for each big one add to the money' }),
-+        line('x + y = 210', '100 + 110 = 210', '5 \\cdot 100 + 12 \\cdot 110 = 1820', 'true', w('Test the system with 100 small and 110 big rides.', 'One pair makes both true, so the two equations belong together.', 'Prueba el sistema con 100 pequeños y 110 grandes.', 'Un mismo par hace verdaderas las dos, así que las ecuaciones van juntas.')),
++        line('x', 'x + y', 'x + y = 230', 'words', w('Count the tickets.', 'Each ticket counts as one, whatever it costs.', 'Cuenta los boletos.', 'Cada boleto cuenta como uno, cueste lo que cueste.'), { because: 'small and big rides add to the tickets sold' }),
++        line('5x', '5x + 12y', '5x + 12y = 2060', 'words', w('Count the money: each price times its own kind.', 'The 5 goes with $x$ and the 12 goes with $y$.', 'Cuenta el dinero: cada precio por su propio tipo.', 'El 5 va con $x$ y el 12 va con $y$.'), { because: '5 dollars for each small ride and 12 for each big one add to the money' }),
++        line('x + y = 230', '100 + 130 = 230', '5 \\cdot 100 + 12 \\cdot 130 = 2060', 'true', w('Test the system with 100 small and 130 big rides.', 'One pair makes both true, so the two equations belong together.', 'Prueba el sistema con 100 pequeños y 130 grandes.', 'Un mismo par hace verdaderas las dos, así que las ecuaciones van juntas.')),
 +      ],
 +      proof: 'words',
-+      because: '500 + 1320 = 1820',
-+      answer: 'x + y = 210 and 5x + 12y = 1820',
-+      answerSays: '$x + y = 210$ and $5x + 12y = 1820$.',
++      because: '500 + 1560 = 2060',
++      answer: 'x + y = 230 and 5x + 12y = 2060',
++      answerSays: '$x + y = 230$ and $5x + 12y = 2060$.',
 +    },
 +    {
 +      id: 'where-a-line-meets-each-axis',
@@ -449,6 +450,21 @@ index 000000000..ffc49b307
 +      answerSays: '$(50, -90)$',
 +    },
 +    {
++      id: 'subtract-to-cancel-a-letter-five',
++      covers: ['h:dol5-honors-q22'],
++      problem: 'Solve the system $5x + 6y = -200$ and $12x + 6y = -60$.',
++      es: { problem: 'Resuelve el sistema $5x + 6y = -200$ y $12x + 6y = -60$.', answer: '$(20, -50)$' },
++      start: ['5x + 6y = -200', '12x + 6y = -60'],
++      steps: [
++        line(['12x + 6y = -60', '5x + 6y = -200'], '(12x + 6y) - (5x + 6y) = -60 - (-200)', '7x = 140', 'words', w('Subtract the first equation from the second.', 'Both have $6y$, so the $y$-terms cancel.', 'Resta la primera ecuación de la segunda.', 'Las dos tienen $6y$, así que los términos con $y$ se cancelan.'), { because: 'equal amounts are taken from both sides; 6y less 6y is nothing' }),
++        line('7x = 140', '\\frac{7x}{7} = \\frac{140}{7}', 'x = 20', 'solutions', w('Divide both sides by 7.', 'Half of the pair is found.', 'Divide los dos lados entre 7.', 'Ya se halló la mitad del par.')),
++        line('5(20) + 6y = -200', '100 + 6y = -200', 'y = -50', 'solutions', w('Put 20 in for $x$ in the first equation.', 'Take 100 from both sides, then divide by 6.', 'Pon 20 en lugar de $x$ en la primera ecuación.', 'Quita 100 de los dos lados y luego divide entre 6.')),
++        line('12x + 6y = -60', '12(20) + 6(-50) = -60', '240 - 300 = -60', 'true', w('Check in the other equation.', 'The pair must work in both.', 'Comprueba en la otra ecuación.', 'El par debe funcionar en las dos.')),
++      ],
++      answer: 'x = 20, y = -50',
++      answerSays: '$(20, -50)$',
++    },
++    {
 +      id: 'subtract-to-cancel-a-letter-two',
 +      covers: ['h:dol5-honors-q22'],
 +      problem: 'Solve the system $6x + 9y = -300$ and $9x + 9y = -90$.',
@@ -496,11 +512,11 @@ index 000000000..ffc49b307
 +    {
 +      id: 'find-k-from-the-solution',
 +      covers: both('q23'),
-+      problem: 'The system $kx + 5y = 74$ and $3x - y = 6$ has the solution $(4, 6)$. Find $k$.',
-+      es: { problem: 'El sistema $kx + 5y = 74$ y $3x - y = 6$ tiene la solución $(4, 6)$. Halla $k$.' },
++      problem: 'The system $kx + 5y = 74$ and $7x - 2y = 16$ has the solution $(4, 6)$. Find $k$.',
++      es: { problem: 'El sistema $kx + 5y = 74$ y $7x - 2y = 16$ tiene la solución $(4, 6)$. Halla $k$.' },
 +      start: '4k + 5(6) = 74',
 +      steps: [
-+        line('3x - y = 6', '3(4) - 6 = 6', '6 = 6', 'true', w('Try the pair in the equation without $k$.', 'It works there: 12 take away 6 is 6. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona: 12 menos 6 es 6. Ahora usa la otra.')),
++        line('7x - 2y = 16', '7(4) - 2(6) = 16', '16 = 16', 'true', w('Try the pair in the equation without $k$.', 'It works there: 28 take away 12 is 16. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona: 28 menos 12 es 16. Ahora usa la otra.')),
 +        line('kx + 5y = 74', 'k(4) + 5(6) = 74', '4k + 30 = 74', 'words', w('Put 4 in for $x$ and 6 for $y$.', 'A solution makes both equations true, so use the one with $k$.', 'Pon 4 en lugar de $x$ y 6 en lugar de $y$.', 'Una solución hace verdaderas las dos ecuaciones, así que usa la que tiene $k$.'), { because: 'x is 4 and y is 6 at the solution' }),
 +        line('4k + 30 = 74', '4k = 74 - 30', '4k = 44', 'solutions', w('Subtract 30 from both sides.', 'Now the $k$-term is alone.', 'Resta 30 de los dos lados.', 'Ahora el término con $k$ está solo.')),
 +        line('4k = 44', '\\frac{4k}{4} = \\frac{44}{4}', 'k = 11', 'solutions', w('Divide both sides by 4.', 'Now $k$ is alone.', 'Divide los dos lados entre 4.', 'Ahora $k$ está sola.')),
@@ -510,11 +526,11 @@ index 000000000..ffc49b307
 +    {
 +      id: 'find-k-from-the-solution-two',
 +      covers: both('q23'),
-+      problem: 'The system $kx + 10y = 90$ and $x + y = 5$ has the solution $(8, -3)$. Find $k$.',
-+      es: { problem: 'El sistema $kx + 10y = 90$ y $x + y = 5$ tiene la solución $(8, -3)$. Halla $k$.' },
++      problem: 'The system $kx + 10y = 90$ and $9x + 4y = 60$ has the solution $(8, -3)$. Find $k$.',
++      es: { problem: 'El sistema $kx + 10y = 90$ y $9x + 4y = 60$ tiene la solución $(8, -3)$. Halla $k$.' },
 +      start: '8k + 10(-3) = 90',
 +      steps: [
-+        line('x + y = 5', '8 + (-3) = 5', '5 = 5', 'true', w('Try the pair in the equation without $k$.', 'It works there. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona. Ahora usa la otra.')),
++        line('9x + 4y = 60', '9(8) + 4(-3) = 60', '60 = 60', 'true', w('Try the pair in the equation without $k$.', 'It works there. Now use the other one.', 'Prueba el par en la ecuación sin $k$.', 'Ahí funciona. Ahora usa la otra.')),
 +        line('kx + 10y = 90', 'k(8) + 10(-3) = 90', '8k - 30 = 90', 'words', w('Put 8 in for $x$, and put -3 in for $y$.', 'A solution makes both equations true, so use the one with $k$.', 'Pon 8 en lugar de $x$, y pon -3 en lugar de $y$.', 'Una solución hace verdaderas las dos ecuaciones, así que usa la que tiene $k$.'), { because: 'x is 8 and y is -3 at the solution' }),
 +        line('8k - 30 = 90', '8k = 90 + 30', '8k = 120', 'solutions', w('Add 30 to both sides.', 'Now the $k$-term is alone.', 'Suma 30 a los dos lados.', 'Ahora el término con $k$ está solo.')),
 +        line('8k = 120', '\\frac{8k}{8} = \\frac{120}{8}', 'k = 15', 'solutions', w('Divide both sides by 8.', 'Now $k$ is alone.', 'Divide los dos lados entre 8.', 'Ahora $k$ está sola.')),
@@ -586,16 +602,16 @@ index 000000000..ffc49b307
 +    {
 +      id: 'separate-values-or-every-value',
 +      covers: ['h:dol5-honors-q28'],
-+      problem: 'Lee orders at least $12$ and at most $15$ uniforms. A tent rope is $30$ feet long, and any length of it can be used. Write a reasonable domain for each.',
-+      es: { problem: 'Lee pide al menos $12$ y como mucho $15$ uniformes. Una cuerda mide $30$ pies, y se puede usar cualquier parte de ella. Escribe un dominio razonable para cada caso.', answer: '$\\{12, 13, 14, 15\\}$, y $0 \\le x \\le 30$.' },
++      problem: 'A tent rope is $30$ feet long, and any length of it can be used. Lee orders at least $12$ and at most $15$ uniforms. Write a reasonable domain for each.',
++      es: { problem: 'Una cuerda mide $30$ pies, y se puede usar cualquier parte de ella. Lee pide al menos $12$ y como mucho $15$ uniformes. Escribe un dominio razonable para cada caso.', answer: '$0 \\le x \\le 30$. Luego $\\{12, 13, 14, 15\\}$.' },
 +      steps: [
-+        line('12', '12, 13, 14, 15', '\\{12, 13, 14, 15\\}', 'words', w('Uniforms: can there be 12 and a half?', 'No. Only whole numbers work, so list each one in a set.', 'Uniformes: ¿puede haber 12 y medio?', 'No. Solo sirven los números enteros, así que escribe cada uno en un conjunto.'), { because: 'uniforms come whole, from 12 to 15' }),
 +        line('0 < 30', '0 \\le x, \\; x \\le 30', '0 \\le x \\le 30', 'words', w('Rope: can 10 and a half feet be used?', 'Yes, and every length between. Use an inequality.', 'Cuerda: ¿se pueden usar 10 pies y medio?', 'Sí, y cualquier longitud intermedia. Usa una desigualdad.'), { because: 'any length from none to all 30 feet' }),
++        line('12', '12, 13, 14, 15', '\\{12, 13, 14, 15\\}', 'words', w('Uniforms: can there be 12 and a half?', 'No. Only whole numbers work, so list each one in a set.', 'Uniformes: ¿puede haber 12 y medio?', 'No. Solo sirven los números enteros, así que escribe cada uno en un conjunto.'), { because: 'uniforms come whole, from 12 to 15' }),
 +      ],
 +      proof: 'words',
-+      because: 'uniforms are counted, rope is measured',
-+      answer: '12 to 15 whole; 0 <= x <= 30',
-+      answerSays: '$\\{12, 13, 14, 15\\}$, and $0 \\le x \\le 30$.',
++      because: 'rope is measured, uniforms are counted',
++      answer: '0 <= x <= 30; 12 to 15 whole',
++      answerSays: '$0 \\le x \\le 30$. Then $\\{12, 13, 14, 15\\}$.',
 +    },
 +    {
 +      id: 'an-equation-from-a-graph',

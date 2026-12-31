@@ -1,35 +1,34 @@
-From 535e249b3043fb03e540ad5be15c10f0da101eca Mon Sep 17 00:00:00 2001
+From 20facf87062f86b5f7e01e22c7c2617a00f422cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:00:13 +0000
+Date: Thu, 31 Dec 2026 09:01:10 +0000
 Subject: [PATCH] Moving examples: Algebra 1, Module 4, Topic 1, Lesson 4
 
-14 examples for 28 of the lesson's questions and its Honors copy's, six of
-them the lesson's own cards, now moving. Nine questions are left out: their
-card is refused once it moves, and no other example may take its place.
+15 examples for all 37 questions of the lesson and its Honors copy that can
+show one, seven of them the lesson's own cards, now moving.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
 ---
  .../algebra1/module4-t1-l4.js.json            |   3 +
- .../movingExamples/algebra1/module4-t1-l4.js  | 179 ++++++++++++++++++
- 2 files changed, 182 insertions(+)
+ .../movingExamples/algebra1/module4-t1-l4.js  | 193 ++++++++++++++++++
+ 2 files changed, 196 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
 new file mode 100644
-index 000000000..01766d235
+index 000000000..b39408fe2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"032a92f54e97718b","at":"+1,179 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"68842f20c957bc0c","at":"+1,193 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
 new file mode 100644
-index 000000000..635439704
+index 000000000..da0388b1a
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,193 @@
 +// Algebra 1, Module 4, Topic 1, Lesson 4: rewriting square roots. `a` is the lesson, `h` its Honors copy.
 +// A plan with a `card` is the lesson's own example, moving. The words of a step: what is done and why, then both in Spanish.
 +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
@@ -60,7 +59,7 @@ index 000000000..635439704
 +    {
 +      id: 'multiply-two-roots',
 +      card: 'ex-product-root',
-+      covers: ['h:m4t1l4h-prh-3'],
++      covers: [...both('cw-2', 'pr-3'), 'h:m4t1l4h-prh-3'],
 +      problem: 'Multiply $\\sqrt{6} \\cdot \\sqrt{10}$ and simplify.',
 +      es: { problem: 'Multiplica $\\sqrt{6} \\cdot \\sqrt{10}$ y simplifica.' },
 +      start: '\\sqrt{6} \\cdot \\sqrt{10}',
@@ -74,7 +73,7 @@ index 000000000..635439704
 +    {
 +      id: 'take-out-the-perfect-square',
 +      card: 'ex-extract',
-+      covers: both('cw-3', 'pr-1', 'pr-5'),
++      covers: both('cw-3', 'pr-1', 'pr-5', 'pr-6'),
 +      problem: 'Simplify $\\sqrt{72}$.',
 +      es: { problem: 'Simplifica $\\sqrt{72}$.' },
 +      start: '\\sqrt{72}',
@@ -83,6 +82,20 @@ index 000000000..635439704
 +        line('', '6 \\cdot \\sqrt{2}', '6\\sqrt{2}', 'value', w('Take the root of 36.', 'The perfect square comes out. The other factor stays in.', 'Saca la raíz de 36.', 'El cuadrado perfecto sale. El otro factor se queda adentro.')),
 +      ],
 +      answer: '6\\sqrt{2}',
++    },
++    {
++      id: 'pair-the-prime-factors',
++      card: 'ex-primes',
++      covers: [...both('cw-5'), 'h:m4t1l4h-prh-1'],
++      problem: 'Simplify $\\sqrt{180}$ with prime factors.',
++      es: { problem: 'Simplifica $\\sqrt{180}$ con factores primos.' },
++      start: '\\sqrt{180}',
++      steps: [
++        line('', '\\sqrt{2 \\cdot 2 \\cdot 3 \\cdot 3 \\cdot 5}', '\\sqrt{2 \\cdot 2} \\cdot \\sqrt{3 \\cdot 3} \\cdot \\sqrt{5}', 'value', w('Break 180 into primes. Put equal ones together.', 'Go on until no factor can be broken again.', 'Descompón 180 en primos. Junta los que son iguales.', 'Sigue hasta que ningún factor se pueda descomponer más.')),
++        line('', '2 \\cdot \\sqrt{3 \\cdot 3} \\cdot \\sqrt{5}', '2 \\cdot 3 \\cdot \\sqrt{5}', 'value', w('Each pair leaves the root as one number.', 'The 5 has no partner, so it stays inside.', 'Cada pareja sale de la raíz como un solo número.', 'El 5 no tiene pareja, así que se queda adentro.')),
++        line('', '(2 \\cdot 3)\\sqrt{5}', '6\\sqrt{5}', 'value', w('Multiply what came out.', 'The numbers outside multiply. The root stays as it was.', 'Multiplica lo que salió.', 'Los números de afuera se multiplican. La raíz se queda como estaba.')),
++      ],
++      answer: '6\\sqrt{5}',
 +    },
 +    {
 +      id: 'a-number-in-front',
@@ -127,7 +140,7 @@ index 000000000..635439704
 +      answerSays: '$\\sqrt{42}$ and $4\\sqrt{3}$ are. $\\sqrt{28}$ is not: 4 is a factor.',
 +    },
 +    ...[
-+      { id: 'square-and-square-root', r: 70, b: 80 },
++      { id: 'square-and-square-root', r: 110, b: 80 },
 +    ].map(({ id, r, b }) => ({
 +      id,
 +      covers: both('wu-1'),
@@ -159,7 +172,7 @@ index 000000000..635439704
 +      answerSays: `$${s}$, and $${left}$ is left.`,
 +    })),
 +    ...[
-+      { id: 'squares-on-each-side', n: 2550, a: 50 },
++      { id: 'squares-on-each-side', n: 12200, a: 110 },
 +    ].map(({ id, n, a }) => ({
 +      id,
 +      covers: both('wu-3'),
