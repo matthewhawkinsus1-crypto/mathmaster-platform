@@ -1569,6 +1569,18 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## For main: the example closes on the heading, and the task gives its space (31 December): TAKE, both
+
+`main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (`58c6b0df342a`), then `main-6-TASK-GIVES-ITS-SPACE.patch` (`9a1aebf5e880`), on main `39c9edb0c258` after the set to `main-4`: trees `6aea94e12d16` and `144e43b89bcf`. Both match. No switch. They carry the owner's decisions Q905 and Q911, which reached me through the lane; each still needs the owner's own yes to merge.
+
+**`main-5`.** Built copies: 54 of 54 cases pass, by Skip, Escape and "Your turn", on four phone sizes, a laptop and a touch Chromebook. Without it, 0 of 9 at 360x640. On a phone the cursor is on a heading in sight, no keypad is up, a screen reader is given the heading with its level, and the next Tab is in the work. The laptop and the Chromebook keep the first box. An upright tablet and a narrow Chromebook window count as phones, by the rule that already decides the keypad.
+
+**The two CI checks it changes, weighed.** Both follow Q905, both are red on the code before `main-5`, and the laptop's half of each is unchanged. The first is stricter in one way (it fails on an open keypad) and wider in another: it takes any heading on the page, though it says "the step's heading". `workViewOpenerCover.mjs`, also in CI, holds it to a heading inside the work, and a node test to the step's own. So nothing is lost. **Not looser** taken together. Raised, not owed: name the work in that check too.
+
+**`main-6`.** At 320x568 all three boxes are in sight with it, and none was as the keypad opened without it. Done brings the task back, and a screen reader reads it in the same order while it is folded. **It does nothing where it is not needed:** 25 questions, 63 boxes, at five sizes from 320x568 to 667x375 in My Math Path: the task never folds, and no box or page is in another place than with `main-4`. The opener check's phone part passes at nine sizes, `KNOWN_ARRIVAL` now empty.
+
+**Numbers.** Near tests 446 and 450 pass, ledger 0 and lint 0 on each, first-load raw bytes the same, test names removed 0, added 1 and 4. 11 of 13 planted faults red, the two raised on `main-4` among them. The two not seen, raised and not owed: the heading taking the cursor without being scrolled to (in every case the lane's script has, it is in sight already), and the task folding for a box in Work View or a solver over it. Not run by me: the full suite, a real phone or screen reader, and the rest of the new student view's scenes.
+
 ## For main: the box being typed into is in sight above the keypad (31 December): TAKE
 
 `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` (`4df034c1e195`) after the seven before it on `06614a7ee2e2`: tree `af52436069fa`. On the newer main `39c9edb0c258`, with the whole set to there, tree `9bcf456a8698`. Both match. No switch. It needs the owner's own yes, like every patch for main.
