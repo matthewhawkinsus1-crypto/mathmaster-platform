@@ -8,7 +8,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | --- | --- | --- | --- |
 | 05, third cut | `08a9b67c7257` | `f9171cf34381` | **TAKE.** Same switch, off. To be in before the switch goes on |
 
-01 to 04 are unchanged. It takes the place of the two cuts before it; the fault the lane found in the second is mended. **The second reader has said yes:** track 6's auditor, two sweeps with an assignment for each student, no condition. **The rig run is in, by the lane, on this tree:** proved, at 1366 and 360, no page error, nothing sideways. **Still owed:** the lane's whole suite and `tests/tools` on this tree.
+01 to 04 are unchanged. It takes the place of the two cuts before it; the fault the lane found in the second is mended. **The second reader has said yes:** track 6's auditor, two sweeps with an assignment for each student, no condition. **The rig run is in, by the lane, on this tree:** proved, at 1366 and 360, no page error, nothing sideways. **The long suites are in, by the lane, on this tree:** 25,961 tests, 25,959 pass, 0 fail, 2 skipped, the base's own; `tests/tools` 2,169 of 2,169. **Nothing is owed to me.**
 
 | What ran, on this tree itself | Result |
 | --- | --- |
@@ -22,6 +22,8 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | With track 13's written examples 01 to 21 joined on (`eeb250d09bc6`, equal to the lane's), 5,440 askings | 5,411 written ones play, 5,413 with 04. The two others get another example. By message; not a condition |
 | 60 cases of my own, 15 in words, 24,024 odd questions, 117,240 pairs by value | nothing thrown; never two different ones as one; what is held too much is known to the lane |
 | Built site, switches off; lint; ledger from `9c9f13f819e7` in one step | 745 files, byte for byte the base's; 0 errors; 0 |
+
+**The joining file, for whoever places the second of the two lanes:** `with-track-13/JOIN-05-AND-MOVING-EXAMPLES-01-TO-21.patch`, `303e5885c5e3`, `eeb250d09bc6` to `8d1e26a393a5`, rebuilt by me: **every line read, nothing against it.** Four near test files 36 of 36, ledger 0, lint 0, and with both switches off the built site is the base's 745 files byte for byte. This says nothing about track 13's own patches, which have their own auditor.
 
 **Not run by me:** the long suites, and the rig, on this tree or with track 13's files. Somebody should look at 04 and 05 together with track 13's on the rig before either switch goes on.
 
