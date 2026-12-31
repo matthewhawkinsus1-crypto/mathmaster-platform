@@ -1,6 +1,6 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## 31 December, 08:45 UTC: 01 to 21 READY but for the owner's yes; 22 to 24 TAKE
+## 31 December, 09:25 UTC: 01 to 24 READY, but for the owner's yes
 
 **01 to 21 with the CI step, tree `4245bb23514c`: READY, but for the owner's yes for the CI step.** The lane's own run of the whole suite with `tests/tools`: 28,374 tests in 3,006 files, 28,372 pass, 0 fail, 2 skipped; lint 0. I checked the count: 28,326 in its earlier whole run, and 48 more in the test files changed since. None skipped, none removed.
 
@@ -20,7 +20,7 @@
 - **7,920 looks at Lesson 1:** every one found an example, and nobody was shown the answer of the question on screen.
 - **Sealed rig:** Lesson 1, laptop and phone, 78 of 78 watches passed, in the mathematics' own fonts.
 
-**Owed before 22 to 24 are READY:** the whole suite with `tests/tools` on `8c1a565ce579`, which the lane runs next.
+**01 to 24 with the CI step, tree `8c1a565ce579`: READY, but for the owner's yes for the CI step.** The lane's own run of the whole suite with `tests/tools`: 28,379 tests in 3,006 files, 28,377 pass, 0 fail, 2 skipped; lint 0. I checked the count: 28,374 before, and the 5 new tests of 22 and 24. None skipped, none removed.
 
 **Not run:** the CI job, Safari, Firefox, a signed-in student. No Spanish-speaking teacher has read the Spanish.
 
