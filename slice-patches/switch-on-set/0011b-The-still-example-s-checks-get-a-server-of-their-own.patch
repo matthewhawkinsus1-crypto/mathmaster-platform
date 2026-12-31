@@ -1,0 +1,384 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:25:55 +0000
+Subject: [PATCH] The still example's checks get a server of their own; a
+ crossed-out term is easier to read
+
+With the moving worked examples on, two browser checks that were written for
+the still example failed. They now run with the switch off, as what a student
+gets if it is turned back off, and the moving example's own checks cover more:
+contrast in both themes, 200% text at 320 px, the keyboard, what a screen
+reader hears, and four more kinds of graph.
+
+In the light theme a crossed-out term faded to 3.4:1 contrast. It now stays at
+4.5:1 or more.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../workflows/student-teacher-journeys.yml    | 16 +++-
+ .../workedExample/MovingBoard.jsx.json        |  1 +
+ .../supports/workedExample/MovingBoard.jsx    |  2 +-
+ tests/browser/planeReplay.mjs                 |  4 +-
+ tests/browser/planeReplayMoving.mjs           | 33 ++++++++-
+ tests/browser/stepAlgebraReplay.mjs           |  4 +-
+ tests/browser/stepAlgebraReplayMoving.mjs     | 74 ++++++++++++++++++-
+ .../stepAlgebraReplayStill.vite.config.mjs    | 26 +++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs | 20 ++++-
+ 9 files changed, 166 insertions(+), 14 deletions(-)
+ create mode 100644 tests/browser/stepAlgebraReplayStill.vite.config.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 5a7c20acab..a54257cc91 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1458,16 +1458,23 @@ jobs:
+           cat /tmp/student-harness.log; exit 1
+       # WE-C: a Step Algebra example plays as the tool's own moves, faded on the
+       # second question on the skill, on request on Practice, never on a DOL.
++      # The still example, in a server of its own with MOVING_EXPLANATIONS off:
++      # what a student gets again if the owner turns the switch back off.
++      - name: Start the still example's server (MOVING_EXPLANATIONS off here only)
++        run: |
++          npx vite --config tests/browser/stepAlgebraReplayStill.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort >/tmp/still-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5197/tests/browser/feedbackTeaches.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/still-harness.log; exit 1
+       - name: Step Algebra replay (the worked example on the board's engine)
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
+-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++          AUDIT_ORIGIN: "http://127.0.0.1:5197"
+         run: node tests/browser/stepAlgebraReplay.mjs
+       # The same examples with MOVING_EXPLANATIONS on, in a server of their own:
+       # nothing moves before Next, Play stops at the end and at Back, and with
+-      # reduced motion every step is there at once. Off as shipped.
+-      - name: Moving examples (Step Algebra and the plane, the switch on here only)
++      # reduced motion every step is there at once. On as shipped.
++      - name: Moving examples (Step Algebra and the plane, the switch on)
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
+@@ -1492,7 +1499,8 @@ jobs:
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
+-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++          # The still example's server, as the Step Algebra replay above.
++          AUDIT_ORIGIN: "http://127.0.0.1:5197"
+         run: node tests/browser/planeReplay.mjs
+       # WE-I: synthetic and long division play as the Polynomial Workshop's
+       # own work (the table one column at a time, faded before the quotient,
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+index 6e9e172309..910bcb682c 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"242289ae23612372","at":"+165","box":"a","what":"A crossed-out term in the moving example at 4.5:1 contrast"},
+ {"key":"6bf16b7544c199b0","at":"+1,264 (added)","box":"b","what":"Moving explanations, Back stops Play (switch off): +import { useEffect, useRef, useState } from 'react';"}
+ ]
+diff --git a/src/platform/supports/workedExample/MovingBoard.jsx b/src/platform/supports/workedExample/MovingBoard.jsx
+index e03847826b..1b8017a4f3 100644
+--- a/src/platform/supports/workedExample/MovingBoard.jsx
++++ b/src/platform/supports/workedExample/MovingBoard.jsx
+@@ -162,7 +162,7 @@ export function MovingBoard({ MathText, slide, moving, Figure }) {
+               {stage.sides.map((part, index) => (
+                 <span key={index} data-moving-side={index ? 'right' : 'left'} style={{ ...side, order: index ? 3 : 1 }}>
+                   {part.terms.map((term, place) => (
+-                    <span key={place} data-moving-term={term.gone ? 'cancels' : 'stays'} style={{ position: 'relative', opacity: term.gone && picture.struck ? 0.6 : 1, transition: eased(still, slow, ['opacity']) }}>
++                    <span key={place} data-moving-term={term.gone ? 'cancels' : 'stays'} style={{ position: 'relative', opacity: term.gone && picture.struck ? 0.75 : 1, transition: eased(still, slow, ['opacity']) }}>
+                       <MathText>{mathsOf(term.latex)}</MathText>
+                       {term.gone ? <Struck on={picture.struck} still={still} slow={slow} /> : null}
+                     </span>
+diff --git a/tests/browser/planeReplay.mjs b/tests/browser/planeReplay.mjs
+index 193f374b3c..37a4fcb00d 100644
+--- a/tests/browser/planeReplay.mjs
++++ b/tests/browser/planeReplay.mjs
+@@ -1,8 +1,10 @@
+ // THE PLANE AND INEQUALITY REPLAY (WE-E; docs/platform/WORKED_EXAMPLES.md).
+ //
+-//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
++//   npx vite --config tests/browser/stepAlgebraReplayStill.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
+ //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/planeReplay.mjs
+ //
++// The example with MOVING_EXPLANATIONS off. The moving one: planeReplayMoving.mjs.
++//
+ // Two published Algebra I lessons (Graphing Inequalities in Two Variables,
+ // Solving Systems by Graphing), in the real QuestionEngine (the
+ // feedbackTeaches harness), through rendered controls only, at 1366×768 and
+diff --git a/tests/browser/planeReplayMoving.mjs b/tests/browser/planeReplayMoving.mjs
+index 32b1266207..71e5a12578 100644
+--- a/tests/browser/planeReplayMoving.mjs
++++ b/tests/browser/planeReplayMoving.mjs
+@@ -4,7 +4,7 @@
+ //   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
+ //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/planeReplayMoving.mjs
+ //
+-// The switch is on in that server and nowhere else. An inequality's example
++// The switch is on in that server whatever the shipped constant says. An inequality's example
+ // and a system of lines, in the real QuestionEngine, on a laptop and a 360 px
+ // phone: each step's new parts start out of sight, come in one at a time and
+ // end drawn; what an earlier step drew never moves; a step that adds nothing
+@@ -30,13 +30,18 @@ const check = (ok, label, detail = '') => {
+ };
+ const LAPTOP = { name: 'laptop', viewport: { width: 1366, height: 768 } };
+ const PHONE = { name: 'phone', viewport: { width: 360, height: 740 } };
+-const open = async (device, q, contextOptions = {}) => {
++const open = async (device, q, contextOptions = {}, role = 'classwork') => {
+   const context = await browser.newContext({ viewport: device.viewport, ...contextOptions });
+   const page = await context.newPage();
+   page.setDefaultTimeout(20000);
+   page.on('pageerror', (error) => check(false, `${device.name} ${q}: page error`, String(error)));
+-  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=classwork`, { waitUntil: 'networkidle' });
++  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}`, { waitUntil: 'networkidle' });
+   const player = page.locator('[data-example-dialog] [data-worked-example-player]');
++  // By itself on Classwork, or when the student asks ("Try a similar one").
++  if (role !== 'classwork') {
++    await page.locator('[data-hint-control]').first().click();
++    await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).first().click();
++  }
+   await player.waitFor();
+   return { page, context, player };
+ };
+@@ -90,6 +95,28 @@ for (const [device, q] of [[LAPTOP, 'plane'], [PHONE, 'plane'], [LAPTOP, 'planes
+   check(state.hidden === 0 && state.beat === state.last, 'reduce motion: every part is there at once', JSON.stringify(state));
+   await context.close();
+ }
++// The other forms, each step finished: a figure, its words, nothing sideways.
++for (const [q, role] of [['planestd', 'classwork'], ['planerw', 'practice'], ['planeps', 'practice'], ['planethree', 'practice']]) {
++  for (const device of [LAPTOP, PHONE]) {
++    const { page, context, player } = await open(device, q, { reducedMotion: 'reduce' }, role);
++    let steps = 0;
++    let parts = 0;
++    const wrong = [];
++    for (let guard = 0; guard < 16; guard += 1) {
++      await next(player);
++      await page.waitForTimeout(80);
++      const state = await drawn(player);
++      if (state.kind !== 'step') break;
++      steps += 1;
++      parts = state.all;
++      // A first step that only solves for y has nothing on the plane yet.
++      if (!(state.seen === state.all && state.words && state.wide <= 1)) wrong.push(`step ${steps}: ${JSON.stringify(state)}`);
++      if (await player.locator('[data-example-your-turn]').count()) break;
++    }
++    check(steps >= 4 && parts > 0 && !wrong.length, `${device.name} ${q}: every step is drawn, said in words, nothing sideways`, `${steps} steps ${wrong.join('; ')}`);
++    await context.close();
++  }
++}
+ await browser.close();
+ console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/stepAlgebraReplay.mjs b/tests/browser/stepAlgebraReplay.mjs
+index 43a1bed689..de3aabffbb 100644
+--- a/tests/browser/stepAlgebraReplay.mjs
++++ b/tests/browser/stepAlgebraReplay.mjs
+@@ -1,8 +1,10 @@
+ // THE STEP ALGEBRA REPLAY (WE-C; docs/platform/WORKED_EXAMPLES.md).
+ //
+-//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
++//   npx vite --config tests/browser/stepAlgebraReplayStill.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
+ //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraReplay.mjs
+ //
++// The example with MOVING_EXPLANATIONS off. The moving one: stepAlgebraReplayMoving.mjs.
++//
+ // The guide's own lesson, stored as a published assignment is, in the real
+ // QuestionEngine (the feedbackTeaches harness), through rendered controls
+ // only, at 1366×768 and on a 390×844 touch phone:
+diff --git a/tests/browser/stepAlgebraReplayMoving.mjs b/tests/browser/stepAlgebraReplayMoving.mjs
+index 82900fc29f..bb2ae26771 100644
+--- a/tests/browser/stepAlgebraReplayMoving.mjs
++++ b/tests/browser/stepAlgebraReplayMoving.mjs
+@@ -4,7 +4,7 @@
+ //   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
+ //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraReplayMoving.mjs
+ //
+-// The switch is on in that server and nowhere else. The lesson's own replay, in
++// The switch is on in that server whatever the shipped constant says. The lesson's own replay, in
+ // the real QuestionEngine (the feedbackTeaches harness), on a laptop and a
+ // 360 px phone:
+ //
+@@ -15,7 +15,11 @@
+ //   "reduce motion" and "No movement": the finished step at once;
+ //   on the DOL there is none of it;
+ //   nothing scrolls sideways or is cut off on the phone, at 200% text, in the
+-//     dark theme and in forced colours.
++//     dark theme and in forced colours;
++//   the words, the terms (a crossed-out one too), the tile and the lines have
++//     4.5:1 contrast in the light and the dark theme;
++//   Enter on Next plays a step, focus stays on Next, and the polite live region
++//     holds the move and its result, whole.
+ //
+ // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/stepAlgebraReplayMoving.
+ import { mkdirSync } from 'node:fs';
+@@ -184,6 +188,72 @@ for (const [name, options] of [
+   await context.close();
+ }
+ 
++// Every step, at 200% text on the narrowest phone, and its contrast in both themes.
++const contrastProblems = (player) => player.evaluate((root) => {
++  const parse = (value) => { const match = value.match(/rgba?\(([^)]+)\)/); if (!match) return null; const [r, g, b, a = '1'] = match[1].split(/[,/ ]+/).filter(Boolean); return { r: Number(r), g: Number(g), b: Number(b), a: Number(a) }; };
++  const luminance = ({ r, g, b }) => { const channel = (value) => { const s = value / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b); };
++  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
++  const found = [];
++  let measured = 0;
++  root.querySelectorAll('[data-moving-words], [data-moving-term], [data-moving-tile], [data-moving-line]').forEach((element) => {
++    if (!element.textContent.trim() || element.getBoundingClientRect().width <= 1) return;
++    measured += 1;
++    const layers = [];
++    let opacity = 1;
++    for (let node = element; node; node = node.parentElement) {
++      opacity *= Number(getComputedStyle(node).opacity);
++      const colour = parse(getComputedStyle(node).backgroundColor);
++      if (colour && colour.a > 0 && !(layers.at(-1)?.a >= 1)) layers.push(colour);
++    }
++    const background = layers.reverse().reduce((under, top) => over(top, under), { r: 255, g: 255, b: 255, a: 1 });
++    const text = parse(getComputedStyle(element).color);
++    const [light, dark] = [luminance(over({ ...text, a: text.a * opacity }, background)), luminance(background)].sort((a, b) => b - a);
++    const ratio = (light + 0.05) / (dark + 0.05);
++    if (ratio < 4.5) found.push(`"${element.textContent.trim().slice(0, 24)}" ${ratio.toFixed(2)}:1`);
++  });
++  if (measured < 3) found.push(`only ${measured} parts measured`);
++  return found;
++});
++for (const [name, device, options] of [
++  ['200% text at 320 px', { name: 'narrow', viewport: { width: 320, height: 640 } }, { textScale: 2 }],
++  ['light theme', LAPTOP, { theme: 'light', contextOptions: { colorScheme: 'light' } }],
++  ['dark theme', LAPTOP, { theme: 'dark', contextOptions: { colorScheme: 'dark' } }],
++]) {
++  const { page, context, player } = await open(device, { ...options, contextOptions: { ...options.contextOptions, reducedMotion: 'reduce' } });
++  await player.waitFor();
++  for (let slide = 2; slide <= 5; slide += 1) {
++    await next(player);
++    await page.waitForTimeout(200);
++    check(await player.locator('[data-moving-board]').count() === 1, `${name}, step ${slide - 1}: the moving board is there`);
++    if (options.textScale) await fits(page, player, `${name}, step ${slide - 1}`);
++    else {
++      const problems = await contrastProblems(player);
++      check(problems.length === 0, `${name}, step ${slide - 1}: 4.5:1 contrast, what is crossed out too`, problems.join('; '));
++    }
++  }
++  await context.close();
++}
++
++{
++  const { page, context, player } = await open(LAPTOP, { contextOptions: { reducedMotion: 'reduce' } });
++  await player.waitFor();
++  await player.locator('[data-example-next]').focus();
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(200);
++  if (await player.locator('[data-why-skip]').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
++  const state = await player.evaluate((root) => {
++    const region = root.querySelector('[data-example-slide]');
++    return {
++      slide: Number(root.dataset.exampleSlideNumber), onNext: Boolean(document.activeElement?.hasAttribute('data-example-next')),
++      live: region.getAttribute('aria-live'), atomic: region.getAttribute('aria-atomic'),
++      said: region.querySelector('[data-moving-spoken]')?.textContent || '', hidden: Boolean(region.querySelector('[data-moving-spoken]')?.closest('[aria-hidden="true"]')),
++    };
++  });
++  check(state.slide === 2 && state.onNext, 'keyboard: Enter plays the first step, and focus stays on Next', JSON.stringify(state));
++  check(state.live === 'polite' && state.atomic === 'true' && !state.hidden && /on both sides:.*=/.test(state.said), 'the live region holds the move and its result, whole', state.said);
++  await context.close();
++}
++
+ {
+   const { page, context } = await open(LAPTOP, { role: 'dol' });
+   check(await page.locator('[data-worked-example-player], [data-moving-board], [data-moving-controls]').count() === 0, 'on the DOL there is no example and nothing that moves');
+diff --git a/tests/browser/stepAlgebraReplayStill.vite.config.mjs b/tests/browser/stepAlgebraReplayStill.vite.config.mjs
+new file mode 100644
+index 0000000000..d03e3b7703
+--- /dev/null
++++ b/tests/browser/stepAlgebraReplayStill.vite.config.mjs
+@@ -0,0 +1,26 @@
++/*
++ * The app's own Vite config with ONE change: the moving explanations switch
++ * OFF (globalThis.__MOVING_EXPLANATIONS__ = false), as a build would be if the
++ * owner turned functions/shared/learningDesignSwitches.mjs back off. Used by
++ * tests/browser/stepAlgebraReplay.mjs and tests/browser/planeReplay.mjs, which
++ * check the still example; the shipped constant is not touched.
++ *
++ *   npx vite --config tests/browser/stepAlgebraReplayStill.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    // Its own dependency cache: the switch changes what the app's modules contain.
++    cacheDir: path.join(root, 'node_modules/.vite-moving-explanations-off'),
++    define: { ...base.define, 'globalThis.__MOVING_EXPLANATIONS__': 'false' },
++  };
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 2ec9524ba8..8cb9e71243 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -6,6 +6,7 @@
+ // server the driver needs:
+ //
+ //   plain   `npx vite --host 127.0.0.1 --port 5199` (AUDIT_ORIGIN)
++//   still   the same pages with the moving worked examples off (AUDIT_ORIGIN)
+ //   teacher the teacher-workflow harness on 5188 (TEACHER_HARNESS_ORIGIN)
+ //   a11yApp the accessibility App harness, which askMyTeacherJourneys needs
+ //   stubbed the emulator Vite config's stubbed services (secureAccessParity)
+@@ -17,7 +18,7 @@
+ 
+ import assert from 'node:assert/strict';
+ import { spawnSync } from 'node:child_process';
+-import { mkdtempSync, rmSync } from 'node:fs';
++import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import test from 'node:test';
+@@ -29,6 +30,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ 
+ const SERVERS = {
+   plain: /npx vite --host 127\.0\.0\.1 --port 5199 --strictPort/,
++  still: /npx vite --config tests\/browser\/stepAlgebraReplayStill\.vite\.config\.mjs[^\n]*--port (\d+)/,
+   teacher: /npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/,
+   a11yApp: /TEACHER_HARNESS_PORT=(\d+) npx vite --config tests\/browser\/accessibilityAppHarness\.vite\.config\.mjs/,
+   stubbed: /npx vite --config tests\/browser\/emulator\/vite\.config\.mjs[^\n]*--port (\d+)/,
+@@ -72,7 +74,9 @@ const DRIVERS = [
+   // In student-teaching since the student job was split (28 minutes of its 35).
+   ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],
+   // The worked-example replays, out of the student job and its 35 minutes (WE-E2).
+-  ['student-teacher-journeys.yml', 'student-replays', 'plain', ['stepAlgebraReplay', 'radicalReplay', 'planeReplay', 'divisionReplay']],
++  ['student-teacher-journeys.yml', 'student-replays', 'plain', ['radicalReplay', 'divisionReplay']],
++  // The still example, which a student gets where MOVING_EXPLANATIONS is off.
++  ['student-teacher-journeys.yml', 'student-replays', 'still', ['stepAlgebraReplay', 'planeReplay']],
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'stubbed', ['secureAccessParity']],
+   // The secure exam's reference sheet and graphing calculator stay in the
+   // test's Tab round, in the real app (student-a11y-2).
+@@ -323,6 +327,7 @@ for (const [workflow, job, server, drivers] of DRIVERS) {
+       assert.ok(start, `${job} starts the ${server} server before ${driver}`);
+       const port = start.match(pattern)[1];
+       if (server === 'plain') assert.match(step, /AUDIT_ORIGIN: "http:\/\/127\.0\.0\.1:5199"/, `${driver} is pointed at 5199`);
++      if (server === 'still') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the still example's server`);
+       if (server === 'stubbed') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the stubbed server`);
+       if (server === 'a11yApp') assert.match(step, new RegExp(`TEACHER_HARNESS_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the accessibility App harness`);
+     });
+@@ -574,3 +579,14 @@ test('every-question-renders runs the self-test and the sample, and is its own s
+     assert.ok(runsOnPullRequest('student-teacher-journeys.yml', file), file);
+   }
+ });
++
++// The moving example is what a student gets as shipped, and the still one what they get if it is turned off:
++// each is checked in the same job, in a server that says which it is whatever the shipped constant says.
++test('the worked example is checked moving and still', () => {
++  const job = jobsOf(read('student-teacher-journeys.yml'))['student-replays'];
++  const moving = stepsOf(job).find((step) => /stepAlgebraReplayMoving\.mjs && node tests\/browser\/planeReplayMoving\.mjs/.test(step));
++  assert.match(moving || '', /--config tests\/browser\/stepAlgebraReplayMoving\.vite\.config\.mjs/);
++  for (const [name, value] of [['Moving', 'true'], ['Still', 'false']]) {
++    assert.match(readFileSync(path.join(repo, `tests/browser/stepAlgebraReplay${name}.vite.config.mjs`), 'utf8'), new RegExp(`'globalThis\\.__MOVING_EXPLANATIONS__': '${value}'`));
++  }
++});
+-- 
+2.43.0
+

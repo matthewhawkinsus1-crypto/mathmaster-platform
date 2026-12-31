@@ -4,7 +4,7 @@ Cut on main `39c9edb0c258` (tree `64c2a6711931`). With the nine: tree `5d1d63690
 
 The owner's yes: Q912 to Q915 and Q917 to Q921, each only if its run with the switch on, the whole suite and audit seven pass. Q916 (`FOLD_LOOK_ALIKE_CHARACTERS`) is **not in the set**: with it on, an unworked division as an answer is marked right.
 
-`git am -3` them in order. Any one can be left out; 0010 goes with 0004, and 0011 with 0007. Two leave a clash in the ledger's papers only, so take the ready version from `if-one-is-left-out/`: without 0006, use its 0008; without 0001, use its 0009.
+`git am -3` them in order. Any one can be left out; 0010 goes with 0004, 0011 with 0007, and 0011b with 0009. Two leave a clash in the ledger's papers only, so take the ready version from `if-one-is-left-out/`: without 0006, use its 0008; without 0001, use its 0009.
 
 | Patch | Switch | What a person sees with it on | Goes out with |
 |---|---|---|---|
@@ -19,6 +19,7 @@ The owner's yes: Q912 to Q915 and Q917 to Q921, each only if its run with the sw
 | 0009, Q747, Q748, Q921 | `MOVING_EXPLANATIONS`, `CLASSWORK_NOTES` | Worked examples move on Next and Play. A teacher may tick fill-in-the-word note cards for a lesson; no lesson has them until then. | website |
 | 0010 | none: a mend of 0004 | A teacher who answers a web link by keyboard stays in the list, and a line says when all are answered. | website |
 | 0011 | none: a mend of 0007 | The Test item analysis writes "A.2A", not "texas:A.2A". | website |
+| 0011b | none: a mend of 0009 | A crossed-out term in a moving example is easier to read. | website |
 
 The bytes are the owner's Q932.
 
@@ -79,7 +80,15 @@ On the tree with all eleven, `caa8338bd4b3`, after a clean install, 31 December:
 | Lint, switch ledger, data map | clean |
 | Every rules and emulator suite in CI's four groups, as CI runs them | 36 of 36 steps, 1,240 tests passed, 0 failed |
 
-**Ready for audit seven.** Not run on this tree by itself: the whole of CI's browser journeys (they run on the Monday candidate, which has this set in it).
+These numbers are for 0001 to 0011. The Monday candidate, which has this set in it, runs all of CI's browser checks. It found two that fail on this set and pass on main: `stepAlgebraReplay.mjs` and `planeReplay.mjs`, both written for the still worked example. **0011b mends that.** With it the tree is `e927dbb37653`.
+
+What 0011b does:
+
+- The two checks run in a server of their own with the switch off, and pass there in full (1,074 lines). That is the example a student gets if the switch is turned back off.
+- The moving example's own checks cover more: contrast in both themes, 200% text at 320 px, the keyboard, what a screen reader hears, and four more kinds of graph.
+- They found one real fault. In the light theme a crossed-out term faded to 3.4:1 contrast. It now fades less and stays at 4.5:1 or more. That is the one line of the app that changes.
+
+On tree `e927dbb37653` so far: the changed browser checks, the CI workflow tests, lint, the switch ledger. **The whole platform suite is running again there.**
 
 First load, compressed, sign-in / student Home / teacher Home, each patch on top of the ones before it:
 
