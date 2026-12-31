@@ -295,6 +295,42 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Curved pieces in a piecewise graph (new courses lane, 60 to 67, at `2a2fcc3772`): TAKE, with 64 to 67 in it
+
+Patches 1 to 59 are the files I took before. Every tree matches, `1ccee671f3eb` at the end of the set and `1a1301254fb9` at the end of the join. **61 is not to go without 64 and 66.**
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**A fault I found, mended in 64.** A curve that turns exactly on the top or bottom line of the grid could be missing from the picture: only its two dots were drawn. y = (2/3)x² + (4/3)x − 16/3 from −4 to 2 did it, on screen and by the same code on paper, and the question check let it through. Rounding put the turn a hair past the edge. Of 16,270 questions I made that turn on an edge, 978 lost a curve; with 64, none. Of 3,312,880 curves a student can place that stay on the grid, 264 were not drawn whole; with 64, none. I looked at the same question on the last tree: the curve is there.
+
+**A fault I did not find.** Audit ten found that a rule in thirds or fifths could be marked at a turn a hair off. My comparisons did not reach it. 66 mends it, with 990 questions as its test.
+
+**My ideas on 56 and 58 are in** (60 and 62): a height or a zero is no longer asked for with a π, a branch off the grid is left out, and the print check has a job of its own.
+
+**Questions with no curve are as they were.** I compared them on the old code and the new: 80,000 made at random, 6,010 of them usable (what is sent, the rule in words, the marks, the key and the drawing: no difference), and the whole page in 272 states at 1366 and 390 wide, to draw and to read, waves too: no difference.
+
+| Check | Result |
+|---|---|
+| Switch ledger | 0 for 60, 61, 62, 64 and 66 from the tree under each, for the set to 67, and for the whole join. The join's fourth patch alone gives 1: it is the ledger of the whole join, which gives 0 |
+| Lint, on 67 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 67 | 498 files, 5,694 tests: 5,692 pass, 2 fail |
+| The same on the join | 502 files, 5,739 tests: 5,737 pass, the same 2 fail |
+| `pieceGraph.mjs` and `pieceReading.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass on 63 and again on 67; on Chrome 140, on 63 |
+| `secantGraph`, `arctanGraph`, `inverseReading` | pass, on 63 |
+| `unfinishedAnswer.mjs --new-courses` on the join | 645 of 645 |
+| Printed worksheet, run by itself on 63 | 83 questions on 81, 80 and 80 pages, nothing cut off. The table of eleven rows is on the page with its graph; its rows are low, but can be written in |
+| By mouse, finger and keyboard | the third point goes down with each; Undo takes back one step at a time, to Straight |
+| Dark, on a phone; button sizes | clear, nothing sideways; the shape and point buttons are 44 pixels tall or more |
+| Marking, every placing of three points for one rule | right exactly when it should be |
+| Faults I planted, on 63 | 20 of 21 red |
+| The workflow | three jobs where there were two, the same steps, 20 minutes each |
+
+The fault not caught: rows of eleven at the old height, which would push the table to the next page. `pieceGraph.mjs` stays green. I did not run the print check with it, and its script names no page for that table.
+
+The two red tests are red on the base too.
+
+**Not run:** the whole suite, the tool tests and `polish-screens`; the lane ran them on the join of 63. The print check was not run again after 64 to 67.
+
 ### Secant and cosecant graphs, to draw and to read (new courses lane, 58 and 59, at `5dd629018d`): TAKE, two small mends in the next patch
 
 Patches 1 to 57 are the files I took before. Every tree matches, `ff8d728bdf37` at the end of the set and `8dd5fb3b9bc4` at the end of the join.
