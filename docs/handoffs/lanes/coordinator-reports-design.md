@@ -2,7 +2,15 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 31 December 2026, 02:20 UTC: 06, the administrator's box "Coordinators", off, is with the auditor again; 03 has its TAKE and is held
+## 31 December 2026, 02:59 UTC: 06 is READY
+
+06, sha256 `69cbb606e8b1`, tree `1166082309ce` to `b0313bd8b32b`, on 01, 02 and 05. What ran here, and what did not: the entry below. One new server function, `listCoordinators`, which only reads.
+
+**The auditor, 02:59 UTC:**
+
+> TAKE on 06 (69cbb606e8b1, tree b0313bd8b32b; with 03, 4db7df4c4855), nothing owed. My suite on 01+02+05+06: platform 26,208 of 26,210, 2 skipped, 0 failed; tools 2,175 of 2,175. With 03: callable emulator suite 227 of 227, isolation 5 of 5. 30 of 30 breaks red, the screen's 20 repeated on this cut. Switched off, the site is the base's byte for byte. Walked at both sizes, an ended district's record included. Page: docs/handoffs/lanes/audit-t02.md on claude/lane-audit-t02 at 5b59ca250. Send 04 when it is cut here: with it I will look for the refusal to "restore" a coordinator as a teacher, by both the button and "Grant teacher access".
+
+## 31 December 2026, 02:13 UTC: 06, the administrator's box "Coordinators", off, is with the auditor again; 03 has its TAKE and is held
 
 06, sha256 `69cbb606e8b1`, tree `1166082309ce` to `b0313bd8b32b`, on 01, 02 and 05. What it is, its switch, its new server function (`listCoordinators`, reads only) and the counts it moves: `slice-patches/coordinator-role/README.md`. The first cut, `c6109b2e2740`, is withdrawn: the auditor wanted a single record not to fail the coordinators' list, and other words in the box. Both are done.
 
