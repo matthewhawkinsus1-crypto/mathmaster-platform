@@ -1,0 +1,370 @@
+diff --git a/scripts/export-district-data.mjs b/scripts/export-district-data.mjs
+index 357ea773c..7444cb0a3 100644
+--- a/scripts/export-district-data.mjs
++++ b/scripts/export-district-data.mjs
+@@ -24,7 +24,7 @@
+ import './lib/operatorLoadGuard.mjs';
+ import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+ import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+-import { exportDistrictData } from './lib/districtExport.mjs';
++import { expectedWithoutDistrictLines, exportDistrictData } from './lib/districtExport.mjs';
+ 
+ const args = readArguments(process.argv.slice(2), {
+   flags: ['--execute', '--assume-single-district'],
+@@ -74,6 +74,7 @@ try {
+     console.log(`Exported district "${manifest.district}" from project "${manifest.project}" to ${outDir}`);
+     console.log(`  ${manifest.totals.documents} records in ${manifest.totals.collections} collection files, ${manifest.totals.bytes} bytes.`);
+     manifest.warnings.forEach((warning) => console.log(`  Note: ${warning}`));
++    expectedWithoutDistrictLines(manifest).forEach((line) => console.log(`  Not this district's, and not against completeness: ${line}`));
+     if (!manifest.complete) {
+       console.error('\nTHIS EXPORT IS NOT COMPLETE:');
+       manifest.incompleteBecause.forEach((reason) => console.error(`  ${reason}`));
+diff --git a/scripts/lib/districtExport.mjs b/scripts/lib/districtExport.mjs
+index ae578f602..48f3f6563 100644
+--- a/scripts/lib/districtExport.mjs
++++ b/scripts/lib/districtExport.mjs
+@@ -25,6 +25,12 @@
+ // marked incomplete. A record stamped with ANOTHER district is never taken,
+ // and under the assumption it proves the assumption false (incomplete).
+ //
++// NOBODY'S BY DESIGN. A few collections hold records that carry no district
++// on purpose (districtCompleteness.mjs EXPECTED_WITHOUT_DISTRICT, the one
++// list). Without the assumption such a record is never taken for any
++// district, so never deleted; it is counted apart, and the export is
++// complete beside it (see isNobodysByDesign).
++//
+ // WHAT IS NEVER READ: a platform collection (the shared question bank, the
+ // platform's health counters), and the platform's own `settings` documents.
+ // WHAT IS REPORTED AND NOT TAKEN: a top-level collection the inventory does
+@@ -57,6 +63,8 @@ import {
+   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
+ } from '../../tests/platform/tenancy/tenancyInventory.mjs';
+ import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
++import { namesNoDistrict } from '../../functions/shared/districtTenancy.mjs';
++import { EXPECTED_WITHOUT_DISTRICT } from './districtCompleteness.mjs';
+ import { decideBackend } from './districtDataCli.mjs';
+ import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+ 
+@@ -82,6 +90,7 @@ export const SKIP_REASONS = Object.freeze({
+   SHARED_DOCUMENT: 'one-document-for-the-whole-deployment',
+   SHARED_DOCUMENT_UNCLEAR: 'one-document-for-the-whole-deployment-that-says-a-district-or-holds-records',
+   UNSTAMPED: 'no-district-on-record',
++  EXPECTED_WITHOUT_DISTRICT: 'no-district-on-record-by-design',
+   PARENT_MISSING_UNSTAMPED: 'parent-missing-and-no-district-on-record',
+   OTHER_DISTRICT: 'another-districts-record',
+ });
+@@ -95,6 +104,7 @@ export const SKIP_REASON_TEXT = Object.freeze({
+   [SKIP_REASONS.SHARED_DOCUMENT]: 'One document for the whole deployment, which never says a district: the settings the real districts use. The demo district leaves it as it is; its own copies sit under its own record and are taken.',
+   [SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR]: 'One document for the whole deployment that says a district, or has records under it, which it never should. Left where it is: look at it by hand.',
+   [SKIP_REASONS.UNSTAMPED]: 'The record does not say which district it belongs to, and the export was not told to assume one district.',
++  [SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT]: 'The record carries no district by design: it is no district\'s, so it is in no district\'s export and no deletion of a district touches it. Left where it is.',
+   [SKIP_REASONS.PARENT_MISSING_UNSTAMPED]: 'The record sits under a document that no longer exists, and does not itself say which district it belongs to.',
+   [SKIP_REASONS.OTHER_DISTRICT]: 'The record says it belongs to another district.',
+ });
+@@ -117,6 +127,23 @@ const INCOMPLETE_ALWAYS = Object.freeze([
+ const SHARED_PATHS = new Set(Object.values(SHARED_SETTINGS_DOCS).map((place) => place.join('/')));
+ const isSharedForTheDemo = (district, documentPath) => district === DEMO_DISTRICT_ID && SHARED_PATHS.has(documentPath);
+ 
++/**
++ * Whether a record is nobody's by design: a document of a top-level collection that EXPECTED_WITHOUT_DISTRICT names
++ * (the one list, which readiness and the backfill read too), that carries no district (none, null or an empty
++ * text, as the count of that list has it) and holds nothing under it. Asked only where the record would otherwise
++ * be "no district on record": it is then never taken, for any district, so never deleted, and the export is
++ * complete beside it. A record of such a collection that names a district, or whose district is something else
++ * than a district's name, or that holds records under it, is judged as every record is; so is every other
++ * collection.
++ */
++const isNobodysByDesign = (collectionPath, data, subcollections) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collectionPath)
++  && namesNoDistrict(data?.[DISTRICT_FIELD]) && subcollections.length === 0;
++
++/** A line for each collection with records left where they are because they are nobody's by design, from a manifest. */
++export const expectedWithoutDistrictLines = (manifest) => (manifest?.skipped ?? [])
++  .filter((entry) => entry.reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT)
++  .map((entry) => `${entry.collection}: ${entry.documents} record(s) with no district, left where they are and in no district's export: ${entry.detail}.`);
++
+ /**
+  * What a Firestore export of this kind does NOT hold, whatever it is run on.
+  * Each needs its own step, and the owner's document
+@@ -325,7 +352,8 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
+           // No document here, only subcollections under where one was.
+           childMode = mode === 'OWNED' || assumeSingleDistrict ? 'OWNED' : 'DECIDE';
+         } else if (match === DISTRICT_MATCH.UNSTAMPED && mode !== 'OWNED' && !assumeSingleDistrict) {
+-          skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
++          if (isNobodysByDesign(collectionPath, data, subcollections[index])) skip(collectionPath, SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT);
++          else skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
+           continue;
+         }
+         if (exists) await visit({ collectionPath, path: ref.path, id: ref.id, data, createTime: snapshot.createTime ?? null, updateTime: snapshot.updateTime ?? null });
+@@ -365,7 +393,7 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
+       .map((name) => ({ collection: name, reason: SKIP_REASONS.UNCLASSIFIED_COLLECTION, documents: null, detail: '' })),
+     ...[...tally.entries()].map(([key, documents]) => {
+       const [collection, reason] = key.split('\n');
+-      return { collection, reason, documents, detail: '' };
++      return { collection, reason, documents, detail: reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT ? EXPECTED_WITHOUT_DISTRICT[collection] : '' };
+     }),
+   ].sort((left, right) => byCodePoint(left.collection, right.collection) || byCodePoint(left.reason, right.reason));
+ 
+diff --git a/tests/integration/districtExportPurge/districtExportPurge.test.mjs b/tests/integration/districtExportPurge/districtExportPurge.test.mjs
+index 325420983..b07947c08 100644
+--- a/tests/integration/districtExportPurge/districtExportPurge.test.mjs
++++ b/tests/integration/districtExportPurge/districtExportPurge.test.mjs
+@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
+ 
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ import { DEFAULT_PURGE_AFTER_END_DAYS } from '../../../functions/shared/districtRecord.mjs';
+-import { encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
++import { SKIP_REASONS, encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
+ import { CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE, PURGE_CHANGED_FILE, purgeDistrictData } from '../../../scripts/lib/districtPurge.mjs';
+ import { readExportFile } from '../../../scripts/lib/districtExportVerify.mjs';
+ import { UNLISTED_SUBCOLLECTION, isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
+@@ -233,6 +233,49 @@ test('one district, records not yet stamped (as they are today): assumed, export
+   assert.deepEqual([certificate.complete, certificate.deleted.documents, certificate.export.ownership], [true, districtPaths.length - 2, 'assumed-single-district']);
+ });
+ 
++test('a wrong guess at a student ID, counted with no district, is nobody\'s: the export is complete beside it, both tools accept it, and it is left as it was', async () => {
++  await clearDatabase();
++  const north = testDistrictFixture({ district: 'north-test', students: 2, values, record: { status: 'ended', endedAt: daysAgo(DEFAULT_PURGE_AFTER_END_DAYS + 1) } });
++  const south = testDistrictFixture({ district: 'south-test', students: 1, values });
++  const platform = platformFixture({ values });
++  // What the server writes for a wrong guess (EXPECTED_WITHOUT_DISTRICT): a counter and no district. And a throttle record that says its district.
++  const guesses = { 'authThrottle/student_ZZ999': { failures: 2 }, 'authThrottle/student_ZZ998': { failures: 1 } };
++  const northsOwn = { 'authThrottle/student_NORTH-TEST-STU-1': { failures: 1, district: 'north-test' } };
++  await seedEmulator(db, { ...north, ...south, ...platform, ...guesses, ...northsOwn }, { project: PROJECT });
++  const seeded = await everything();
++  const notNorths = Object.fromEntries(Object.entries(seeded).filter(([place]) => !Object.hasOwn(north, place) && !Object.hasOwn(northsOwn, place)));
++
++  const exportDir = newDirectory('export');
++  const exported = script('export-district-data.mjs', ['--district', 'north-test', '--execute', '--project', PROJECT, '--out', exportDir, '--operator', 'Test Operator']);
++  assert.equal(exported.status, 0, exported.stdout + exported.stderr);
++  assert.match(exported.stdout, /Not this district's, and not against completeness: authThrottle: 2 record\(s\) with no district, left where they are and in no district's export: /);
++  assert.match(exported.stdout, /\nComplete\. Check it with: /);
++  const verified = script('verify-district-export.mjs', [exportDir]);
++  assert.equal(verified.status, 0, verified.stdout + verified.stderr);
++  const { manifest, records } = exportedRecords(exportDir);
++  assert.deepEqual([manifest.complete, manifest.incompleteBecause, manifest.ownership], [true, [], 'stamped']);
++  assert.deepEqual(Object.keys(records).sort(), [...Object.keys(north), ...Object.keys(northsOwn)].sort(), 'the district\'s own throttle record is taken, the guesses are not');
++  assert.deepEqual(manifest.skipped.filter((entry) => entry.reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT).map((entry) => [entry.collection, entry.documents]), [['authThrottle', 2]]);
++  assert.deepEqual(await everything(), seeded, 'the export wrote nothing');
++
++  const certificateDir = newDirectory('certificate');
++  const purged = script('purge-district-data.mjs', ['--district', 'north-test', '--export', exportDir, '--execute', '--project', PROJECT, '--i-understand-this-deletes', '--operator', 'Test Operator', '--out', certificateDir]);
++  assert.equal(purged.status, 0, purged.stdout + purged.stderr);
++  const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, CERTIFICATE_FILE), 'utf8'));
++  assert.deepEqual([certificate.complete, certificate.remaining, certificate.deleted.documents], [true, [], Object.keys(north).length + 1 - 2]);
++  const after = await everything();
++  assert.deepEqual(Object.keys(after).sort(), [...Object.keys(notNorths), 'districts/north-test', 'districts/north-test/settings/policy'].sort());
++  Object.keys(notNorths).forEach((place) => assert.deepEqual(after[place], notNorths[place], place));
++  Object.keys(guesses).forEach((place) => assert.deepEqual(after[place], guesses[place], place));
++
++  // A guess that names a district, or a record of any other collection with none, is judged as every record is.
++  await db.doc('grades/nobody').set({ name: 'Nobody says' });
++  const strict = script('export-district-data.mjs', ['--district', 'south-test', '--execute', '--project', PROJECT, '--out', newDirectory('export')]);
++  assert.equal(strict.status, 1);
++  assert.match(strict.stderr, /THIS EXPORT IS NOT COMPLETE:\n {2}grades: 1 record\(s\)\. /);
++  assert.doesNotMatch(strict.stderr, /authThrottle/);
++});
++
+ test('the seeder writes only to the emulator', async () => {
+   await assert.rejects(seedEmulator(db, { 'grades/x': {} }, { project: PROJECT, environment: {} }), /only against the local emulator/);
+   await assert.rejects(seedEmulator(db, { 'grades/x': {} }, { project: 'mathmaster-live' }), /only on a "demo-" project/);
+diff --git a/tests/platform/districtExportBesideAWrongGuess.test.mjs b/tests/platform/districtExportBesideAWrongGuess.test.mjs
+new file mode 100644
+index 000000000..1f166bf9b
+--- /dev/null
++++ b/tests/platform/districtExportBesideAWrongGuess.test.mjs
+@@ -0,0 +1,195 @@
++// A WRONG GUESS AT A STUDENT ID IS NOBODY'S, AND AN EXPORT IS COMPLETE BESIDE IT.
++//
++// When somebody types a student ID that is on no roster, the server counts the guess in `authThrottle` with no
++// district, on purpose: nothing says which district a mistyped ID belongs to (the lead's ruling on R5-PRE;
++// scripts/lib/districtCompleteness.mjs EXPECTED_WITHOUT_DISTRICT is the one list of such collections, and readiness
++// and the backfill already read it). The export had no such exception: one such record and every export by stamp
++// said NOT COMPLETE, so both deletions refused for ever.
++//
++// What these tests hold:
++//   - such a record is never taken into any district's export, is counted apart under its own reason with the
++//     list's own words, and the export is complete beside it;
++//   - ONLY while the record carries no district and holds nothing under it: one that names a district is judged
++//     as every record is, and every other collection stays as strict as it was;
++//   - the readback, the purge of records and the purge of accounts and files accept such an export, and the
++//     record is exactly as it was afterwards;
++//   - under "assume one district" nothing changes.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtScope.mjs';
++import { purgeDistrictAccounts } from '../../scripts/lib/districtAccountPurge.mjs';
++import { EXPECTED_WITHOUT_DISTRICT } from '../../scripts/lib/districtCompleteness.mjs';
++import { SKIP_REASONS, SKIP_REASON_TEXT, expectedWithoutDistrictLines, exportDistrictData, exportFileFor } from '../../scripts/lib/districtExport.mjs';
++import { readExportFile, verifyDistrictExport } from '../../scripts/lib/districtExportVerify.mjs';
++import { purgeDistrictData } from '../../scripts/lib/districtPurge.mjs';
++import { DEMO_DISTRICT_ID } from '../../scripts/lib/districtRecordWriter.mjs';
++import { FakeAuth, FakeBucket, FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const CURRENT = resolveDistrictProfile().id;
++const PROJECT = 'demo-export-beside-a-wrong-guess';
++const BUCKET = `${PROJECT}.appspot.com`;
++const ENDED_AT = '2026-09-01T00:00:00.000Z';
++const AFTER_RETENTION = () => new Date('2026-12-10T12:00:00.000Z');
++
++const temporary = [];
++const newDirectory = (name = 'export') => {
++  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'export-beside-a-wrong-guess-'));
++  temporary.push(directory);
++  return path.join(directory, name);
++};
++test.after(() => temporary.forEach((directory) => fs.rmSync(directory, { recursive: true, force: true })));
++
++/** What the server writes for a wrong guess: the counter and no district. */
++const GUESS = 'authThrottle/student_ZZ999';
++const GUESS_DATA = Object.freeze({ failures: 2 });
++const THE_REASON = 'no-district-on-record-by-design';
++
++const exportByStamp = async (db, district, options = {}) => {
++  const outDir = options.outDir ?? newDirectory();
++  const result = await exportDistrictData({ db, district, project: PROJECT, outDir, execute: true, assumeSingleDistrict: false, ...options });
++  return { ...result, outDir };
++};
++const exportedPaths = (outDir, manifest) => manifest.collections
++  .flatMap((entry) => readExportFile(path.join(outDir, exportFileFor(entry.collection))).map((record) => record.path)).sort();
++const countedAs = (manifest, reason) => manifest.skipped.filter((entry) => entry.reason === reason).map((entry) => [entry.collection, entry.documents]);
++
++/** One district's stamped records, and a wrong guess beside them. */
++const districtBesideAGuess = (district, extra = {}) => new FakeDistrictDatabase({
++  'classes/c-1': { name: 'Period 1', [DISTRICT_FIELD]: district },
++  'grades/stu-1': { name: 'Ada', [DISTRICT_FIELD]: district },
++  [`authThrottle/student_${district}`]: { failures: 1, [DISTRICT_FIELD]: district },
++  [GUESS]: { ...GUESS_DATA },
++  ...extra,
++});
++
++test('the one list is the export\'s list: a collection is passed over only because EXPECTED_WITHOUT_DISTRICT names it', () => {
++  assert.deepEqual(Object.keys(EXPECTED_WITHOUT_DISTRICT), ['authThrottle']);
++  assert.equal(SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT, THE_REASON);
++  const source = fs.readFileSync(path.join(repoRoot, 'scripts/lib/districtExport.mjs'), 'utf8');
++  assert.match(source, /import \{ EXPECTED_WITHOUT_DISTRICT \} from '\.\/districtCompleteness\.mjs';/);
++  // No second list: the export never spells the collection's name itself.
++  assert.doesNotMatch(source.replace(/^\s*(\/\/|\*|\/\*).*$/gm, ''), /authThrottle/);
++});
++
++test('an export of the demo district beside a wrong guess is complete: the guess is not taken, is counted apart, and is named with the list\'s own words', async () => {
++  for (const district of [DEMO_DISTRICT_ID, CURRENT, 'north-district']) {
++    const db = districtBesideAGuess(district);
++    // eslint-disable-next-line no-await-in-loop
++    const { manifest, outcome, outDir } = await exportByStamp(db, district);
++    assert.deepEqual([manifest.complete, manifest.incompleteBecause, outcome], [true, [], 'exported'], district);
++    // The district's own throttle record is its own and is taken; the guess is not.
++    assert.deepEqual(exportedPaths(outDir, manifest), [`authThrottle/student_${district}`, 'classes/c-1', 'grades/stu-1'], district);
++    assert.deepEqual(countedAs(manifest, THE_REASON), [['authThrottle', 1]], district);
++    assert.deepEqual(countedAs(manifest, SKIP_REASONS.UNSTAMPED), [], district);
++    const [entry] = manifest.skipped.filter((skipped) => skipped.reason === THE_REASON);
++    assert.equal(entry.why, SKIP_REASON_TEXT[THE_REASON]);
++    assert.equal(entry.detail, EXPECTED_WITHOUT_DISTRICT.authThrottle);
++    assert.equal(verifyDistrictExport(outDir).ok, true, district);
++    assert.deepEqual(db.writes(), [], 'an export writes nothing');
++  }
++});
++
++test('only while the guess carries no district and holds nothing under it: anything else is judged as every record is', async () => {
++  const cases = [
++    ['a throttle record that names another district', { 'authThrottle/student_other': { failures: 1, [DISTRICT_FIELD]: 'other-district' } }, SKIP_REASONS.OTHER_DISTRICT, true],
++    ['a throttle record whose district is blank text', { 'authThrottle/student_blank': { failures: 1, [DISTRICT_FIELD]: '  ' } }, SKIP_REASONS.UNSTAMPED, false],
++    ['a throttle record whose district is no text', { 'authThrottle/student_number': { failures: 1, [DISTRICT_FIELD]: 42 } }, SKIP_REASONS.UNSTAMPED, false],
++    ['a throttle record with records under it', { 'authThrottle/student_parent': { failures: 1 }, 'authThrottle/student_parent/log/one': { at: 1 } }, SKIP_REASONS.UNSTAMPED, false],
++    ['records under a throttle record that is gone', { 'authThrottle/student_gone/log/one': { at: 1 } }, SKIP_REASONS.PARENT_MISSING_UNSTAMPED, false],
++    ['a grade with no district', { 'grades/nobody': { name: 'Nobody says' } }, SKIP_REASONS.UNSTAMPED, false],
++    ['a class with no district', { 'classes/nobody': { name: 'Nobody says' } }, SKIP_REASONS.UNSTAMPED, false],
++  ];
++  for (const [what, extra, reason, complete] of cases) {
++    const db = districtBesideAGuess(DEMO_DISTRICT_ID, extra);
++    // eslint-disable-next-line no-await-in-loop
++    const { manifest, outDir } = await exportByStamp(db, DEMO_DISTRICT_ID);
++    assert.equal(manifest.complete, complete, what);
++    assert.equal(countedAs(manifest, reason).reduce((sum, [, documents]) => sum + documents, 0), 1, what);
++    // The plain guess beside it is still counted apart, and nothing odd was taken.
++    assert.deepEqual(countedAs(manifest, THE_REASON), [['authThrottle', 1]], what);
++    assert.deepEqual(exportedPaths(outDir, manifest), [`authThrottle/student_${DEMO_DISTRICT_ID}`, 'classes/c-1', 'grades/stu-1'], what);
++  }
++  // A null or empty district is no district, as the count of the same list has it.
++  for (const none of [null, '']) {
++    const db = districtBesideAGuess(DEMO_DISTRICT_ID, { 'authThrottle/student_none': { failures: 1, [DISTRICT_FIELD]: none } });
++    // eslint-disable-next-line no-await-in-loop
++    const { manifest } = await exportByStamp(db, DEMO_DISTRICT_ID);
++    assert.deepEqual([manifest.complete, countedAs(manifest, THE_REASON)], [true, [['authThrottle', 2]]], JSON.stringify(none));
++  }
++});
++
++test('assuming one district nothing changes: every record of the collection is taken, the guess with it', async () => {
++  const db = districtBesideAGuess(CURRENT);
++  const { manifest, outDir } = await exportByStamp(db, CURRENT, { assumeSingleDistrict: true, currentDistrictId: CURRENT });
++  assert.equal(manifest.complete, true);
++  assert.deepEqual(exportedPaths(outDir, manifest), [GUESS, `authThrottle/student_${CURRENT}`, 'classes/c-1', 'grades/stu-1'].sort());
++  assert.deepEqual(countedAs(manifest, THE_REASON), []);
++});
++
++test('the readback script and the export script say so: verified and complete, and the guesses left where they are are counted on their own line', async () => {
++  const { outDir, manifest } = await exportByStamp(districtBesideAGuess(DEMO_DISTRICT_ID), DEMO_DISTRICT_ID);
++  const verified = spawnSync(process.execPath, ['scripts/verify-district-export.mjs', outDir], { cwd: repoRoot, encoding: 'utf8' });
++  assert.equal(verified.status, 0, verified.stderr);
++  assert.match(verified.stdout, /Verified: every file matches the manifest, and the export is complete\./);
++  const script = fs.readFileSync(path.join(repoRoot, 'scripts/export-district-data.mjs'), 'utf8');
++  assert.match(script, /expectedWithoutDistrictLines\(manifest\)\.forEach\(\(line\) => console\.log\(/);
++  assert.deepEqual(expectedWithoutDistrictLines(manifest), [
++    `authThrottle: 1 record(s) with no district, left where they are and in no district's export: ${EXPECTED_WITHOUT_DISTRICT.authThrottle}.`,
++  ]);
++  assert.deepEqual(expectedWithoutDistrictLines({ skipped: [] }), []);
++});
++
++const endedRecord = () => districtRecordFromProfile(resolveDistrictProfile(), { status: 'ended', endedAt: ENDED_AT }).record;
++
++test('the purge of records accepts such an export, deletes the district\'s records and leaves the guess exactly as it was', async () => {
++  const db = districtBesideAGuess(CURRENT, { [`districts/${CURRENT}`]: endedRecord(), 'pathQuestionBank/q-1': { prompt: 'shared' } });
++  const { outDir: exportDir, manifest } = await exportByStamp(db, CURRENT);
++  assert.equal(manifest.complete, true);
++  const { outcome, certificate } = await purgeDistrictData({
++    db, district: CURRENT, project: PROJECT, exportDir, outDir: newDirectory('certificate'), execute: true, confirmDeletes: true,
++    operator: 'Pat Operator', assumeSingleDistrict: false, now: AFTER_RETENTION, currentDistrictId: CURRENT,
++  });
++  assert.deepEqual([outcome, certificate.complete, certificate.deleted.documents], ['purged', true, 3]);
++  assert.deepEqual(db.paths(), [GUESS, `districts/${CURRENT}`, 'pathQuestionBank/q-1'].sort());
++  assert.deepEqual(db.dump()[GUESS], GUESS_DATA);
++  assert.ok(db.writes().every((write) => write.path !== GUESS), 'the guess was never written to');
++});
++
++test('the purge of accounts and files accepts such an export, and the guess is exactly as it was', async () => {
++  const teacher = { uid: 'google-uid-teacher-1', email: 'teacher.one@school.example.org' };
++  const db = districtBesideAGuess(CURRENT, {
++    [`teacherDirectory/${teacher.email}`]: { email: teacher.email, uid: teacher.uid, accessLevel: 'teacher', [DISTRICT_FIELD]: CURRENT },
++    [`districts/${CURRENT}`]: endedRecord(),
++  });
++  const auth = new FakeAuth([
++    { uid: 'student:STU-1', customClaims: { role: 'student', studentId: 'stu-1' } },
++    { uid: teacher.uid, email: teacher.email, customClaims: { role: 'teacher' } },
++    // The account of the ID that was guessed at, were there one: on no roster of this district, so never its.
++    { uid: 'student:ZZ999', customClaims: { role: 'student', studentId: 'ZZ999' } },
++  ]);
++  const bucket = new FakeBucket({});
++  const { outDir: exportDir } = await exportByStamp(db, CURRENT);
++  const before = db.dump();
++  const outDir = newDirectory('certificate');
++  const once = (options) => purgeDistrictAccounts({
++    db, auth, bucket, bucketName: BUCKET, district: CURRENT, project: PROJECT, exportDir, outDir, execute: true, confirmDeletes: true,
++    confirmAccountsAndFiles: true, operator: 'Pat Operator', assumeSingleDistrict: false, now: AFTER_RETENTION, currentDistrictId: CURRENT, ...options,
++  });
++  const planned = await once({});
++  assert.equal(planned.outcome, 'planned');
++  const { outcome, certificate } = await once({ plan: planned.planSha256, acknowledgedUnlabelled: planned.counts.unlabelledAccounts || null });
++  assert.deepEqual([outcome, certificate.complete], ['deleted', true]);
++  assert.deepEqual(Object.keys(auth.dump()).sort(), ['student:ZZ999']);
++  assert.deepEqual(db.dump(), before, 'the accounts tool writes no record');
++  assert.deepEqual(db.dump()[GUESS], GUESS_DATA);
++});
