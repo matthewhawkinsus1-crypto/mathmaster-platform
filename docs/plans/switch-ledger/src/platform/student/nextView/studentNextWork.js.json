@@ -1,12 +1,10 @@
 [
 {"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-{"key":"2832b0ef8416c297","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"10e3b1cc40261dcd","at":"+103,12","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"28b40df70898f7b5","at":"+30,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-{"key":"669699862662f4ee","at":"+102","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-{"key":"82c90b544c413939","at":"+105,11","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"8520f5772f5f7ee8","at":"+2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"898cfaa70a699d75","at":"+32","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"8d55c09b021b7fe4","at":"+46","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
@@ -17,11 +15,11 @@
 {"key":"cade6d1b8d3d2e6c","at":"+118,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"cb30fe99fca19820","at":"+146","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"ced6e5af1b37658b","at":"+16,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-{"key":"d0612615c4712527","at":"+26,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"dca3cd64d161cdfe","at":"+80","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 {"key":"dd888244adbeb353","at":"+167","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"e7a45d190f3dbb40","at":"+161,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"ea1abf3f4b5612c8","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 {"key":"eb2e6d0670e358aa","at":"+105,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 {"key":"f7a68019d5bc8509","at":"+221,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
 ]
