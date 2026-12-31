@@ -1,6 +1,6 @@
 # The five demo and calendar groups, on the Monday candidate
 
-**31 December 2026. A trial. NOT APPLIED anywhere, and every run is clean on `ff3247690ee7`, with the older 2. The runs with the new 2 are not finished. Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2 is with it. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
+**31 December 2026. A trial. NOT APPLIED anywhere, and every run is clean on `ff3247690ee7`, with the older 2. The runs with the new 2 are not finished. Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2: TAKE too, read on `6c4f70ce365e`, if the whole suite is clean. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
 
 **Which tree.** The candidate's provisional last list (`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`) ends at `6c4f70ce365e`. Its last word comes on Friday 1 January after 18:00 UTC, and the runs are made there again. On that list the new student view's patch 19 mends the same test page as 2 did, another way, so **2 is cut again on top of it** (31 December, evening). 1, 3, 4 and 5 apply unchanged. The table below is for that tree. If 19 is left out, use the 2 in `if-the-views-19-is-left-out/`, the one that was audited (`8956f9d5b009`).
 
@@ -63,7 +63,7 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 | **The built site there, switches off, after 2 and after 4** | 916 files, every one the same as the candidate's |
 | The whole suite with the older 4 on `306c72450330` | 25,247 tests, 1 fail: the test the audit had found, mended in the 4 here. Tools 2,165 of 2,165 |
 | The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | rehearsal 14 of 14; walk 63 checks each, 0 findings; platform 25,266 tests: 25,264 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165 |
-| The build, the rehearsal, the walk and the whole suite with 1 and the new 2, on `6c4f70ce365e` | queued |
+| With 1 and the new 2, on `6c4f70ce365e` | the built site is the candidate's, 916 files; rehearsal 13 of 13; walk 54 checks at both sizes, 0 findings; the student's lesson under the real rules passes; the whole suite is running |
 
 ## Not run
 
