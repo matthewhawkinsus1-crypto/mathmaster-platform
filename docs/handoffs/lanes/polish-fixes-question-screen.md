@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 19:13 UTC: the list for the switch-on release is done; idle
+
+- **On bare main `39c9edb0c258`:** `MOVING_EXPLANATIONS` alone turns 6 of 27,246 tests red; with `CLASSWORK_NOTES` too, 7. Each of them holds a switch off and must move with it; nothing else is red. The list, with what each needs, tried: `polish-fixes-question-screen-switch-on-list.md`. No patch.
+- **The auditor of track 13, 17:46 UTC, in short:** 28 READY but for the owner's yes. Count and tree checked.
+- **Waiting:** 01 to 27 for the integrator's word on `vite.config.js` and the CI step; 28 for the owner's own yes; the number line and the curve for the integrator's word on one line; the keypad for the owner's yes. Nothing runs.
+
 ## 31 December, 17:45 UTC: track 13: 28 READY but for the owner's own yes; the switch-on list is being made
 
 - **28's whole suite** on `9bd212e2330d`: 3,006 files, 28,385 tests, 28,383 pass, 0 fail, 2 skipped; lint 0. Run in twelve parts that are kept, as the machine restarted twice today in the middle of a suite; those two are not counted.
