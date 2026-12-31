@@ -4,6 +4,8 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 ## 31 December 2026: piece 6, the administrator's box "Coordinators", off, is with the auditor
 
+**Withdrawn at 00:45 UTC: the auditor wants one change (a single record must not fail the coordinators' list) and other words in the box. A new cut follows.**
+
 06, sha256 `c6109b2e2740`, tree `1166082309ce` to `c9f30b0bf6ef`, on 01, 02 and 05. What it is, its switch, its new server function (`listCoordinators`, reads only) and the counts it moves: `slice-patches/coordinator-role/README.md`.
 
 **Ran on 01 + 02 + 05 + 06:** `tests/platform` 26,208 of 26,210 (2 skipped, 0 failed), with this piece's 9; `tests/tools` 2,175 of 2,175; the callable emulator suite 219 of 219; the callable isolation suite 5 of 5; 32 of 32 breaks red (26 of the screen, 6 of the function); lint 0; ledger 0 in one step from `23f5bdcca`; the built site, switches off, is the base's byte for byte (746 files); first load 133,820 / 629,041 / 758,593, change 0 / 0 / 0.
