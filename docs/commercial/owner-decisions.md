@@ -474,6 +474,13 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q932 to Q934 answered: yes (31 December 2026, 17:49 UTC).** The owner's words: "Yes to Q932 to Q934".
+- **Q932:** the switch-on set's measured first-load bytes for the whole set: +185 sign-in, +2,997 student Home, +3,728 teacher Home.
+- **Q933:** the Firestore indexes file may be deployed in Monday's release, for the rule that deletes each record of a scheduled job's run after 14 days (Q914). It is a named step of the release page with his typed yes there.
+- **Q934:** the mend inside the new student view for a very small phone with text at double size, where a notice covered Home (patch 12b), may be merged with the new view's set, on the same conditions as Q923.
+
+Also on record from today's review of the new student view: audit six found that on a browser too old for it a student could not answer a question; a guard in the switch's own patch keeps today's view there, and audit six then took all of the set. The every-student patch (Q926) waits until the lane has run the remaining student journeys in the new view.
+
 **Main's run on the merge is green; Q928 to Q931 answered: yes (31 December 2026, 16:19 UTC).** Main's own run on `39c9edb0c258`: 113 passed, 3 skipped, none failed, GitHub's required check passed (read at 15:07 UTC); the second settings page was then given to the owner under Q922. The owner's words: "Yes to Q928 to Q931".
 - **Q928,** direction only, "an unworked division as an answer": in a number box, a division that works out to a whole number, or that holds a decimal, is no longer right; real fractions stay right, an answer written like the key stays right, the author's opt-out stays, and the student is told before a try is spent. This changes part of the rule of 23 October, which allowed 12/4. No stored work is regraded. To be built, audited and brought back.
 - **Q929:** with the new student view on for every student, first load +322 sign-in, +463 student Home, about -29,800 teacher Home (Q924 had said about +434).
