@@ -4,11 +4,13 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### 31 December 2026, 02:16 UTC: the same test, two cures: TAKE lane B's 14, NOT lane A's file
+### 31 December 2026, 02:16 UTC: the same test, two cures: either is a TAKE, one only; lane B's 14 is the stronger
 
-They edit the same lines and do not go together (tried). **This takes the place of the TAKE on `3f27672cdb00` just below:** that file is sound, and not needed once this one is in.
+**AS IT STANDS, 02:17 UTC: lane A's `3f27672cdb00`, in C8's push, by the lanes lead's word.** Lane B took its 14 off its branch before this comparison reached anyone. **My TAKE on `3f27672cdb00` stands:** what it misses, `teacherPhoneLiveRoom.test.mjs` catches. The recommendation below is for the lead to use or not; place 14 only if the lead says so.
 
-**TAKE:** `claude/lane-t08b-teacher-phone-assigning` at `ca911434e`, `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, after lane B's 13. Tests only.
+They edit the same lines and do not go together (tried).
+
+**Recommended:** `claude/lane-t08b-teacher-phone-assigning` at `ca911434e`, `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, after lane B's 13. Tests only.
 
 | | Lane B's 14 `bf6082d257c7` | Lane A's `3f27672cdb00` |
 | --- | --- | --- |
