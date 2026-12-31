@@ -215,8 +215,13 @@ after the job read it is left.
   with the new file 11 of 11. The break audit four found green (the line
   that says a page was left part-way) is red now.
 - Lint exit 0, ledger clean, data map `--check` up to date.
-- The whole platform suite and the jobs and export emulator suites on this
-  tree: running as this is written; figures to follow here.
+- The whole platform suite on this tree: 25,100 tests, none failing, 2
+  skipped. With four shards at once, three test files (not this patch's)
+  were killed by the machine part-way (SIGKILL) in shards 1, 2 and 4; those
+  three files alone pass 26 of 26, and shards 1, 2 and 4 run again with
+  fewer at once are clean (6,086, 6,287 and 6,376; shard 3 was 6,351).
+- Emulator on this tree: the jobs 34 of 34, export and purge 7 of 7. The
+  other four emulator suites were run on the second cut's tree only.
 
 ## Not run
 
