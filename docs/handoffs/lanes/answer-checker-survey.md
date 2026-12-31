@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 00:12 UTC. Track 16: 02b and 07 cut again; the other sums stand.** The whole suite turned two tests red under 02b, both pins of a line's wording; the patch now carries them. Breaking the new patches on purpose showed six gaps in their tests; they are closed, 23 of 23.
+  - **Next:** the whole suite on the mended end `6c9f4b7822d2`, then on `227bcac4fa86` for the answer forms. Nothing is READY.
 - **2026-12-30 23:55 UTC. Track 16: every file applies unchanged to the new `main` `666581f983f9`; both audits are asked to read.** Trees on the two pages. Closest tests there: 489 and 97, 0 fail; ledger 0. The whole suite must run again on `242d6acb8827` and on `d30dc958371b` before anything is READY.
 - **2026-12-30 23:21 UTC. Track 16, unworked answers: the eleventh fraction box is a last step of its own (08), so that a no takes it out alone (AC23).** 03 to 07 are cut again without it. With 08 the end is the same tree, so the whole suite now running still counts.
   - **The counts are taken again on these trees and did not move:** 100,643 answers, none change under 01 or 02; 8 questions change under 01, 28 under 02, 32 with the four labels.

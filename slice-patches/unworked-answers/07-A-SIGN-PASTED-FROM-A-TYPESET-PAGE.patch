@@ -110,13 +110,14 @@ index f61c97bd82..3a44c40fc2 100644
  export default DEPLOYED_COURSE_PATH_RELEASE;
 diff --git a/tests/platform/pastedInequalitySigns.test.mjs b/tests/platform/pastedInequalitySigns.test.mjs
 new file mode 100644
-index 0000000000..2b31275620
+index 0000000000..8c869ee614
 --- /dev/null
 +++ b/tests/platform/pastedInequalitySigns.test.mjs
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,57 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
++import { normalizeStructuralMathLive } from '../../functions/shared/answerEquivalence.mjs';
 +import { gradeLiteralResponse, gradeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
 +import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 +
@@ -146,7 +147,7 @@ index 0000000000..2b31275620
 +// [key, typed with the plain sign]
 +const ENTRIES = [
 +  ['x>2', 'x>2'], ['x>2', '2<x'], ['x>2', 'x>3'], ['x>2', 'x<2'], ['x>2', 'x>=2'], ['2<x<5', '2<x<5'], ['2<x<5', '5>x>2'], ['2<x<5', '2<x<6'],
-+  ['y>2x+1', 'y>2x+1'], ['y>2x+1', 'y-2x>1'], ['y>2x+1', 'y<2x+1'], ['x<-1 or x>3', 'x<-1 or x>3'], ['x<-1 or x>3', 'x<-1 or x>4'], ['x>=2', 'x>2'], ['|x|<3', '|x|<3'],
++  ['y>2x+1', 'y>2x+1'], ['y>2x+1', 'y-2x>1'], ['y>2x+1', 'y<2x+1'], ['y<2x+1', 'y-2x<1'], ['x<-1 or x>3', 'x<-1 or x>3'], ['x<-1 or x>3', 'x<-1 or x>4'], ['x>=2', 'x>2'], ['|x|<3', '|x|<3'],
 +];
 +
 +test('an entry with the sign pasted is marked exactly as with the sign typed, on every surface', async () => {
@@ -167,5 +168,6 @@ index 0000000000..2b31275620
 +});
 +
 +test('a longer command is another command', async () => {
++  for (const command of ['x\\gtrless2', 'x\\ltimes2']) assert.equal(normalizeStructuralMathLive(command), command);
 +  for (const command of ['x\\gtrless 2', 'x\\ltimes 2']) assert.deepEqual(await marks('x>2', command, 'inequality'), [false, false, false, false], command);
 +});
