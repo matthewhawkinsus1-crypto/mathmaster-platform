@@ -2,6 +2,13 @@
 
 **Branch:** `claude/lane-audit-t01`. **Audits:** `claude/lane-t01-second-district`, and nothing else. **Reports to:** the lanes lead.
 
+## Two more records-only files: TAKE on both
+
+31 December 2026, at `de2dedefdbc9`. Neither holds any code.
+
+- **`ROW-114-LEDGER-RECORDS-FOR-ONE-LANDING-FROM-THE-LINES-END-61`** (`e12399c4935f`): **TAKE,** for the landing its table names. Line for line it undoes 04b and 05b, so the single records come back. I did not run the ledger from `d2941fbe7e47`, which I do not have.
+- **`GRADEBOOK-b-LEDGER-JOINED-RECORD-FROM-THE-CHAINS-START`** (`099c71c93eb9`): **TAKE.** Rebuilt from the bare base: `9eaa8bb79d67`, then `081105f051af`. It joins two switched-off records into one, both still in box b, with the words of each. **Ledger, run here:** 0 in one step from `9c9f13f819e7`; 1 from `ad2e1ba374aa`, as the lane says. So it goes in only when the pass mark lands with that chain.
+
 ## 04 to 06 on the line's posted end: the lane's READY read
 
 31 December 2026, at `5006572211d7`. 04 (`aa7ceb8b8a88`), 05 (`e5c37e2039e8`) and 06 (`609f3a672eb0`) are the files I passed, unchanged. **Three small files are new, and I read each whole:** 04b `63479540918d`, 05b `8459572dba63`, 06b `06b9a038a4dd`. Each changes one ledger record and no code, where two switched-off changes became neighbors. The verdicts stand. By the lane's word, not seen by me: CI's 17 teacher-side browser jobs pass on `a990b1c1b33a`; the other 57 were not run, and its page names them. I did not rebuild the trees from `d2941fbe7e47`, which I do not have. 06 still waits for the integrator.
