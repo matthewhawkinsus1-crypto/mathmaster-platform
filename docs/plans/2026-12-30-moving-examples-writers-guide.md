@@ -134,7 +134,7 @@ Many are Honors copies or repeats, so there are fewer plans to write than questi
 
 ## 8. How a student gets to it
 
-Behind the switch, off. When a question that may show an example is met, the app loads the list of which lesson has which question (14 KB before compression), then that one lesson's file. Then:
+Behind a switch of its own, `WRITTEN_EXAMPLES` (`movingExamples/writtenSwitch.js`), off, and only where `MOVING_EXPLANATIONS` is on too. With that one on alone the app is what it is without these files. When a question that may show an example is met, the app loads the list of which lesson has which question (14 KB before compression), then that one lesson's file. Then:
 
 - **It stands in for words, or for nothing.** An example that moves already stays, and so does one the lesson wrote, unless the plan is that very one (`card`).
 - **It opens by itself only where today's example does.** Where today has none, it is for the asking. On the second Classwork question of a skill the app opens an example with its first steps only, if that example can hand over there. Many of today's cannot and stay closed. A written one always could, and since file 26 it stays closed there too. Without 26 it would open at 57 questions of all lanes where nothing opens today. One word turns that round: `OPENS_WHERE_TODAYS_STAYS_CLOSED` in `writtenExamples.js`.

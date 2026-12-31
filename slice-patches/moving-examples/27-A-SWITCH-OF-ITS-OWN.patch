@@ -1,0 +1,497 @@
+From b707e43e940d1bb129b2fc82b3eed6ec8ef9ab05 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:22:43 +0000
+Subject: [PATCH] Moving examples: a switch of their own
+
+The examples written for the lessons' questions hang on WRITTEN_EXAMPLES, off,
+and no longer on MOVING_EXPLANATIONS, which may be turned on first. With that
+one on and this one off, the built site is what it is without these files.
+It is on only where both are.
+
+vite.config.js: an import and one line. Waits for the integrator's word on it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...2-11-what-changes-with-every-switch-off.md |  3 +-
+ ...026-12-30-moving-examples-writers-guide.md |  2 +-
+ .../notes/moving-examples-plans.md            |  2 +-
+ .../switch-ledger/src/QuestionEngine.jsx.json | 10 +--
+ .../src/platform/language/speechText.js.json  |  4 +-
+ .../WorkedExamplePlayer.jsx.json              |  4 +-
+ .../workedExample/examplePlayer.js.json       |  2 +-
+ .../movingExamples/writtenExamples.js.json    |  2 +-
+ .../movingExamples/writtenSwitch.js.json      |  3 +
+ src/QuestionEngine.jsx                        |  8 +--
+ src/platform/language/speechText.js           |  2 +-
+ .../workedExample/WorkedExamplePlayer.jsx     |  4 +-
+ .../supports/workedExample/examplePlayer.js   |  4 +-
+ .../movingExamples/writtenExamples.js         |  7 +--
+ .../movingExamples/writtenSwitch.js           | 12 ++++
+ .../stepAlgebraReplayMoving.vite.config.mjs   |  9 +--
+ .../movingExamplesInThePlayer.test.mjs        | 63 +++++++++++++++----
+ vite.config.js                                |  5 +-
+ 18 files changed, 102 insertions(+), 44 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenSwitch.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/writtenSwitch.js
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index d7d2a05b27..692a38db0d 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -178,7 +178,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+-| `OPENS_WHERE_TODAYS_STAYS_CLOSED` | `src/platform/supports/workedExample/movingExamples/writtenExamples.js` (written moving examples; it does nothing while `MOVING_EXPLANATIONS` is off) | off | on the second Classwork question of a skill, let a written moving example open by itself, its first steps only, where today's example stays closed; for the owner (ME2) | `movingExamplesInThePlayer.test.mjs` ("on Classwork a written example opens by itself only where today's does", "one word says it") |
++| `WRITTEN_EXAMPLES` | `src/platform/supports/workedExample/movingExamples/writtenSwitch.js` (moving examples written for the lessons' questions, `docs/plans/2026-12-30-moving-examples-writers-guide.md`; the build defines `globalThis.__WRITTEN_EXAMPLES__`, true only when `MOVING_EXPLANATIONS` is on too, `vite.config.js`) | off | a question with a moving example written for it shows that one, in place of today's words or where there is none today; with its own Spanish; the lines of its picture are read aloud one by one | `movingExamplesInThePlayer.test.mjs` ("the written examples have a switch of their own, off, and with the moving pictures on alone the app is as it was") |
++| `OPENS_WHERE_TODAYS_STAYS_CLOSED` | `src/platform/supports/workedExample/movingExamples/writtenExamples.js` (written moving examples; it does nothing while `WRITTEN_EXAMPLES` is off) | off | on the second Classwork question of a skill, let a written moving example open by itself, its first steps only, where today's example stays closed; for the owner (ME2) | `movingExamplesInThePlayer.test.mjs` ("on Classwork a written example opens by itself only where today's does", "one word says it") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index 9aae94ce06..28b756dd80 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -134,7 +134,7 @@ Many are Honors copies or repeats, so there are fewer plans to write than questi
+ 
+ ## 8. How a student gets to it
+ 
+-Behind the switch, off. When a question that may show an example is met, the app loads the list of which lesson has which question (14 KB before compression), then that one lesson's file. Then:
++Behind a switch of its own, `WRITTEN_EXAMPLES` (`movingExamples/writtenSwitch.js`), off, and only where `MOVING_EXPLANATIONS` is on too. With that one on alone the app is what it is without these files. When a question that may show an example is met, the app loads the list of which lesson has which question (14 KB before compression), then that one lesson's file. Then:
+ 
+ - **It stands in for words, or for nothing.** An example that moves already stays, and so does one the lesson wrote, unless the plan is that very one (`card`).
+ - **It opens by itself only where today's example does.** Where today has none, it is for the asking. On the second Classwork question of a skill the app opens an example with its first steps only, if that example can hand over there. Many of today's cannot and stay closed. A written one always could, and since file 26 it stays closed there too. Without 26 it would open at 57 questions of all lanes where nothing opens today. One word turns that round: `OPENS_WHERE_TODAYS_STAYS_CLOSED` in `writtenExamples.js`.
+diff --git a/docs/plans/switch-ledger/notes/moving-examples-plans.md b/docs/plans/switch-ledger/notes/moving-examples-plans.md
+index 295964b99b..3bd7b55a2b 100644
+--- a/docs/plans/switch-ledger/notes/moving-examples-plans.md
++++ b/docs/plans/switch-ledger/notes/moving-examples-plans.md
+@@ -1,6 +1,6 @@
+ # Moving examples: the plan form and the plan files
+ 
+-Every hunk is box b. The switch is `MOVING_EXPLANATIONS`, off as shipped.
++Every hunk is box b. The switch is `WRITTEN_EXAMPLES`, off as shipped, and it does nothing unless `MOVING_EXPLANATIONS` is on too. (Records made before file 27 name the second one.)
+ 
+ - `movingExamples/planForm.js` turns a written plan into the example the player plays.
+ - `movingExamples/<course>/<unit>.js` are plans: data only, one file for each lesson and its Honors copy.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index cb738a057c..09a46935c1 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -5,7 +5,6 @@
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+-{"key":"112635e0a657545a","at":"+2480,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"1495b54d2c20cba4","at":"+78","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -import { generateQuestion } from './problemGenerator';"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+@@ -23,11 +22,12 @@
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+-{"key":"4fea69bcc05d8e18","at":"+138,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"57f3b4be28d04f03","at":"+2381,8","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): +  const written = useWritten?.({"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
++{"key":"68616d9dd56d6416","at":"+138,2","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): +const useWritten = globalThis.__WRITTEN_EXAMPLES__ ? useWrittenExamples : null;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -44,7 +44,6 @@
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+-{"key":"ad61d8878cefbed3","at":"+2381,8","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const written = useWritten?.({"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b174aff79154315b","at":"+1059,18","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool or graph question lacks its numbers reads \"This question is not ready\" and nothing is mounted to answer. Off, or unread, it opens as before, after one settings read (up to 4 seconds); a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+@@ -54,7 +53,9 @@
+ {"key":"bc0f5b5c166d4f95","at":"+320,7","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"c420ef06e86a4d23","at":"+3687","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"ca02d395e6fd4e39","at":"+2399,3","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"d00e51914bc83c1e","at":"+2487,2","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): +    if (globalThis.__WRITTEN_EXAMPLES__ && similarExample.onlyAsked) return;"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -70,6 +71,5 @@
+ {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"fe1919c5b2050de9","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';"},
+ {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+-{"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+-{"key":"ffe2b1e0d29a4263","at":"+2394,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"}
++{"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/language/speechText.js.json b/docs/plans/switch-ledger/src/platform/language/speechText.js.json
+index b43972cb06..60dcf60d7d 100644
+--- a/docs/plans/switch-ledger/src/platform/language/speechText.js.json
++++ b/docs/plans/switch-ledger/src/platform/language/speechText.js.json
+@@ -1,5 +1,5 @@
+ [
++{"key":"12ff855963153625","at":"+1886","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): -  plainSetsToWords(logBasesToWords(typedNotEqual(blanksToWords(ellipsisBlanks(dollarUnits(markedNames(slashesBetweenWords(arrowsAsCharacter"},
+ {"key":"3dfd061efcfd93da","at":"+313,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const LINES_ENVIRONMENT = /\\\\begin\\{array\\}\\{l\\}([\\s\\S]*?)\\\\end\\{array\\}/g;"},
+-{"key":"87bd197ffb598b91","at":"+326,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+-{"key":"906e8b449e737324","at":"+1886","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  plainSetsToWords(logBasesToWords(typedNotEqual(blanksToWords(ellipsisBlanks(dollarUnits(markedNames(slashesBetweenWords(arrowsAsCharacter"}
++{"key":"87bd197ffb598b91","at":"+326,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index 673d12f201..6e4d195c22 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -1,18 +1,18 @@
+ [
++{"key":"0c1ae933494e40a3","at":"+579,2","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): +        {...(globalThis.__WRITTEN_EXAMPLES__ && !whyScreen && !whyFeedback ? example?.wordsFor?.(at, translation) : null)}"},
+ {"key":"12be20c73972d241","at":"+453","box":"b","what":"MOVING_EXPLANATIONS: +  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });"},
+ {"key":"1a2e27236086f400","at":"+32","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
+ {"key":"2a7761489921fa4a","at":"+136","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"374ce4d03a070a6b","at":"+579,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +        {...(globalThis.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback ? example?.wordsFor?.(at, translation) : null)}"},
+ {"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+ {"key":"4c5873d49e372df8","at":"+553","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.why ? ("},
+ {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
+ {"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
+ {"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
+-{"key":"93b65c600d1b4de5","at":"+582,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -      {spotShown ? ("},
+ {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
+ {"key":"a26aad2f02c46e82","at":"+617","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
++{"key":"ba8e2ed8200480e8","at":"+582,2","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): -      {spotShown ? ("},
+ {"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+ {"key":"e5b62cc889acb898","at":"+278","box":"b","what":"MOVING_EXPLANATIONS: -        <line key={`a${index}`} data-example-plane-move=\"\" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow."},
+ {"key":"ff8805a7ab0ee614","at":"+281","box":"b","what":"MOVING_EXPLANATIONS: -        <g key={`p${index}`} data-example-plane-point=\"\">"},
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+index 48232635a8..8507b75790 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"7a732aac4c637343","at":"+430,10","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__) {"},
++{"key":"191999abf3278507","at":"+430,10","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): +    if (globalThis.__WRITTEN_EXAMPLES__) {"},
+ {"key":"e62c7993d9abf017","at":"+68","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { writtenExampleFor } from './movingExamples/writtenExamples.js';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+index fcc9f4408e..ac0109c961 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"9b2bbd6f23687ca2","at":"+1,59 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
++{"key":"bbf5834cc7253a88","at":"+1,58 (added)","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): +const known = new WeakMap();"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenSwitch.js.json
+new file mode 100644
+index 0000000000..63d02b1938
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"64504cce0c519813","at":"+1,12 (added)","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): +export const WRITTEN_EXAMPLES = false;"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 0f8650e6cb..eb2d2a7ea9 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -136,7 +136,7 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
+ // only the played example knows (a Step Algebra example played when wanted).
+ const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
+ // Off as shipped: the build folds this to nothing, and useWrittenExamples.js with it.
+-const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;
++const useWritten = globalThis.__WRITTEN_EXAMPLES__ ? useWrittenExamples : null;
+ // A tool of the bar, drawn in its More menu (declutter).
+ const FOLDED_TOOL_STYLE = { padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
+ const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
+@@ -2378,7 +2378,7 @@ function QuestionEngineBody({
+     locked,
+   });
+   const playStepAlgebraExample = similarOpen || locked || exampleMayOpenByItself || exampleReplayFor === processedQuestion;
+-  // MOVING_EXPLANATIONS (off as shipped): the moving examples written for this question, once their file is here. From then on
++  // WRITTEN_EXAMPLES (off as shipped): the moving examples written for this question, once their file is here. From then on
+   // workedExampleFor hands one over in place of today's words (movingExamples/writtenExamples.js).
+   const written = useWritten?.({
+     stored: question, question: processedQuestion, offered: exampleRule.offered, open: similarOpen,
+@@ -2396,7 +2396,7 @@ function QuestionEngineBody({
+       subSkills: exampleRule.subSkills,
+       playStepAlgebra: playStepAlgebraExample,
+     }) : null),
+-    globalThis.__MOVING_EXPLANATIONS__
++    globalThis.__WRITTEN_EXAMPLES__
+       ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, written]
+       : [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
+   );
+@@ -2485,7 +2485,7 @@ function QuestionEngineBody({
+   useEffect(() => {
+     if (!exampleOpensNow) return;
+     // One written where there was none is for the asking: nothing opens by itself that did not before.
+-    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;
++    if (globalThis.__WRITTEN_EXAMPLES__ && similarExample.onlyAsked) return;
+     setExampleOpenedByItself(true);
+     setExampleReplayFor(processedQuestion);
+     setSimilarOpen(true);
+diff --git a/src/platform/language/speechText.js b/src/platform/language/speechText.js
+index 7ace9f19f9..d13c82413b 100644
+--- a/src/platform/language/speechText.js
++++ b/src/platform/language/speechText.js
+@@ -1883,7 +1883,7 @@ const proseArrowsToWords = (segments, w, letters) => {
+ // log with no base is read with the mathematics around it, in mathToSpeech:
+ // said here, "1/-ln(x)" lost its fraction to the prose.)
+ const writtenNotationToSpokenForm = (raw, w, { mark = false } = {}) => unicodeMathToSpokenForm(
+-  plainSetsToWords(logBasesToWords(typedNotEqual(blanksToWords(ellipsisBlanks(dollarUnits(markedNames(slashesBetweenWords(arrowsAsCharacters(escapedPercents(String((globalThis.__MOVING_EXPLANATIONS__ ? String(raw ?? '').replace(LINES_ENVIRONMENT, (match, body) => linesSpeech(body)) : raw) ?? '').replace(CASES_ENVIRONMENT, (match, body) => casesSpeech(body)))), w), w, mark), w)), w)), w), w), w, { mark },
++  plainSetsToWords(logBasesToWords(typedNotEqual(blanksToWords(ellipsisBlanks(dollarUnits(markedNames(slashesBetweenWords(arrowsAsCharacters(escapedPercents(String((globalThis.__WRITTEN_EXAMPLES__ ? String(raw ?? '').replace(LINES_ENVIRONMENT, (match, body) => linesSpeech(body)) : raw) ?? '').replace(CASES_ENVIRONMENT, (match, body) => casesSpeech(body)))), w), w, mark), w)), w)), w), w), w, { mark },
+ );
+ 
+ /**
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index 3bc68f59ea..3154d27632 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -577,10 +577,10 @@ export default function WorkedExamplePlayer({
+         label={`the worked example, ${slide.label.toLowerCase()}`}
+         onEvidence={onSupportEvidence}
+         // A written moving example brings its own Spanish (movingExamples/writtenWords.js).
+-        {...(globalThis.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback ? example?.wordsFor?.(at, translation) : null)}
++        {...(globalThis.__WRITTEN_EXAMPLES__ && !whyScreen && !whyFeedback ? example?.wordsFor?.(at, translation) : null)}
+       />
+       {/* A written moving example shown where there was none brings none of this, as there was none (movingExamples/writtenExamples.js). */}
+-      {(globalThis.__MOVING_EXPLANATIONS__ ? spotShown && !example?.onlyAsked : spotShown) ? (
++      {(globalThis.__WRITTEN_EXAMPLES__ ? spotShown && !example?.onlyAsked : spotShown) ? (
+         <SpotTheMistake
+           MathText={MathText}
+           SupportedTextActions={SupportedTextActions}
+diff --git a/src/platform/supports/workedExample/examplePlayer.js b/src/platform/supports/workedExample/examplePlayer.js
+index a045d12c1e..f77d9a34d5 100644
+--- a/src/platform/supports/workedExample/examplePlayer.js
++++ b/src/platform/supports/workedExample/examplePlayer.js
+@@ -427,8 +427,8 @@ const withSubSkillMode = (example, mode, sectionRole) => {
+  */
+ export const workedExampleFor = (question, { seed = 0, lessonSupports = null, sectionRole = null, assignmentProblems = null, coveringExample = null, asReplay = true, playStepAlgebra = true, subSkills = null } = {}) => {
+   try {
+-    // MOVING_EXPLANATIONS (off as shipped): one written for this question stands in for the words below, or for nothing.
+-    if (globalThis.__MOVING_EXPLANATIONS__) {
++    // WRITTEN_EXAMPLES (off as shipped): one written for this question stands in for the words below, or for nothing.
++    if (globalThis.__WRITTEN_EXAMPLES__) {
+       const written = writtenExampleFor(question, {
+         isTaken: (prompt) => isAssignmentItem(prompt, assignmentProblems),
+         problems: assignmentProblems,
+diff --git a/src/platform/supports/workedExample/movingExamples/writtenExamples.js b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+index d68c99378e..8f91baeaaf 100644
+--- a/src/platform/supports/workedExample/movingExamples/writtenExamples.js
++++ b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+@@ -1,7 +1,5 @@
+-import { lastBeatOf } from '../movingPlan.js';
+-
+ /*
+- * THE WRITTEN MOVING EXAMPLE A QUESTION SHOWS (MOVING_EXPLANATIONS, off as shipped).
++ * THE WRITTEN MOVING EXAMPLE A QUESTION SHOWS (WRITTEN_EXAMPLES, writtenSwitch.js, off as shipped).
+  *
+  * examplePlayer.js asks here first. A question is known here only once its screen
+  * has looked for its examples (useWrittenExamples.js), so the coverage report, a
+@@ -14,7 +12,8 @@ import { lastBeatOf } from '../movingPlan.js';
+  */
+ const known = new WeakMap();
+ 
+-export const moves = (example) => Boolean(example?.steps?.some((step) => lastBeatOf(step?.board?.stage) > 0));
++// As lastBeatOf(stage) > 0 (movingPlan.js) says it, which is not imported: with the moving pictures on and this off, the build stays what it was.
++export const moves = (example) => Boolean(example?.steps?.some(({ board } = {}) => board?.stage && (board.stage.kind !== 'plane' || board.stage.parts.length > 0)));
+ 
+ /**
+  * On the second Classwork question of a skill the app opens an example by itself, its first steps only, if the example can
+diff --git a/src/platform/supports/workedExample/movingExamples/writtenSwitch.js b/src/platform/supports/workedExample/movingExamples/writtenSwitch.js
+new file mode 100644
+index 0000000000..1582bbf34a
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/writtenSwitch.js
+@@ -0,0 +1,12 @@
++/*
++ * WRITTEN_EXAMPLES: the moving examples that people wrote for the lessons' questions
++ * (docs/plans/2026-12-30-moving-examples-writers-guide.md). OFF as shipped.
++ *
++ * Apart from MOVING_EXPLANATIONS (functions/shared/learningDesignSwitches.mjs), which
++ * makes the examples the app plays today move: that one may be turned on first. On, a
++ * question with a written example shows it, in place of today's words or where there is
++ * none today. Only the browser reads it: vite.config.js defines
++ * globalThis.__WRITTEN_EXAMPLES__ as true only when both are on. Off, no line of it is in
++ * the build, whatever the other one is.
++ */
++export const WRITTEN_EXAMPLES = false;
+diff --git a/tests/browser/stepAlgebraReplayMoving.vite.config.mjs b/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
+index 0bdca9d4bf..47b4c578ee 100644
+--- a/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
++++ b/tests/browser/stepAlgebraReplayMoving.vite.config.mjs
+@@ -1,8 +1,9 @@
+ /*
+- * The app's own Vite config with ONE change: the moving explanations switch ON
++ * The app's own Vite config with the moving explanations switch ON, and the
++ * written examples' own switch with it
+  * (globalThis.__MOVING_EXPLANATIONS__ = true), as a build would be after the
+- * owner flips functions/shared/learningDesignSwitches.mjs. Used only by
+- * tests/browser/stepAlgebraReplayMoving.mjs; the shipped constant is not
++ * owner flips functions/shared/learningDesignSwitches.mjs. Used by
++ * tests/browser/stepAlgebraReplayMoving.mjs and movingExamplesWritten.mjs; the shipped constant is not
+  * touched.
+  *
+  *   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort
+@@ -21,6 +22,6 @@ export default defineConfig(async (env) => {
+     root,
+     // Its own dependency cache: the switch changes what the app's modules contain.
+     cacheDir: path.join(root, 'node_modules/.vite-moving-explanations-on'),
+-    define: { ...base.define, 'globalThis.__MOVING_EXPLANATIONS__': 'true' },
++    define: { ...base.define, 'globalThis.__MOVING_EXPLANATIONS__': 'true', 'globalThis.__WRITTEN_EXAMPLES__': 'true' },
+   };
+ });
+diff --git a/tests/platform/movingExamplesInThePlayer.test.mjs b/tests/platform/movingExamplesInThePlayer.test.mjs
+index 564fea64ca..cba1f991b0 100644
+--- a/tests/platform/movingExamplesInThePlayer.test.mjs
++++ b/tests/platform/movingExamplesInThePlayer.test.mjs
+@@ -7,7 +7,9 @@
+  * may; its Spanish is the slide's; and, with the switch off, the app names none of
+  * it. That a student sees one move is tests/browser/movingExamplesWritten.mjs.
+  */
++// Both switches on, as a build with the written examples would be. The app's own lines asked about below name the second one.
+ globalThis.__MOVING_EXPLANATIONS__ = true;
++globalThis.__WRITTEN_EXAMPLES__ = true;
+ 
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -22,7 +24,10 @@ import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, exampleOpensByItself,
+ import { buildMovingExample, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { theirQuestions } from '../../src/platform/supports/workedExample/movingExamples/useWrittenExamples.js';
+ import { questionMark } from '../../src/platform/supports/workedExample/movingExamples/questionMark.js';
+-import { OPENS_WHERE_TODAYS_STAYS_CLOSED, handsOverAs, knowWritten, withoutWritten, writtenInPlaceOf } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
++import { OPENS_WHERE_TODAYS_STAYS_CLOSED, handsOverAs, knowWritten, moves, withoutWritten, writtenInPlaceOf } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
++import { WRITTEN_EXAMPLES } from '../../src/platform/supports/workedExample/movingExamples/writtenSwitch.js';
++import { lastBeatOf } from '../../src/platform/supports/workedExample/movingPlan.js';
++import { algebraMoveStage } from '../../src/platform/supports/workedExample/movingStage.js';
+ import { writtenWordsFor } from '../../src/platform/supports/workedExample/movingExamples/writtenWords.js';
+ import { coveredBy, lessonFiles, lessonQuestions, readLessonsFrom, readUnit, storedQuestions, unitFiles } from './helpers/movingExamplesCheck.mjs';
+ import { mathSpeechLabel } from '../../src/platform/language/mathSpeechLabel.js';
+@@ -30,10 +35,11 @@ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+ readLessonsFrom(new URL('../../teacher-import-jsons', import.meta.url));
+ const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+-const WRITTEN = 'src/platform/supports/workedExample/movingExamples';
++const PLAYER = 'src/platform/supports/workedExample';
++const WRITTEN = `${PLAYER}/movingExamples`;
+ 
+ const inTheApp = async (work) => {
+-  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__MOVING_EXPLANATIONS__': 'true' } });
++  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__MOVING_EXPLANATIONS__': 'true', 'globalThis.__WRITTEN_EXAMPLES__': 'true' } });
+   try { return await work((file) => server.ssrLoadModule(`/${WRITTEN}/${file}`)); } finally { await server.close(); }
+ };
+ 
+@@ -139,17 +145,17 @@ test('Translate is given the slide\'s own Spanish, and only in Spanish', () => {
+ 
+ test('the app names it only behind the switch, and one written where there was none never opens by itself', () => {
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+-  assert.match(engine, /const useWritten = globalThis\.__MOVING_EXPLANATIONS__ \? useWrittenExamples : null;/);
++  assert.match(engine, /const useWritten = globalThis\.__WRITTEN_EXAMPLES__ \? useWrittenExamples : null;/);
+   assert.equal((engine.match(/useWrittenExamples/g) || []).length, 3, 'its import, its file\'s name, and that line');
+   // Told before the example is built, and the example is built again when what is known changes.
+   assert.ok(engine.indexOf('const written = useWritten?.(') < engine.indexOf('const similarExample = useMemo('));
+   // Two whole lists, so that off is the plain list it was; they differ by the written example alone.
+-  const [, on, off] = engine.match(/globalThis\.__MOVING_EXPLANATIONS__\s*\? \[([^\]]*)\]\s*: \[([^\]]*)\],/) || [];
++  const [, on, off] = engine.match(/globalThis\.__WRITTEN_EXAMPLES__\s*\? \[([^\]]*)\]\s*: \[([^\]]*)\],/) || [];
+   assert.match(off || '', /playStepAlgebraExample$/);
+   assert.equal(on, `${off}, written`);
+-  assert.match(engine, /if \(!exampleOpensNow\) return;\s*if \(globalThis\.__MOVING_EXPLANATIONS__ && similarExample\.onlyAsked\) return;\s*setExampleOpenedByItself\(true\);/);
+-  assert.match(executableSource(read('src/platform/supports/workedExample/examplePlayer.js')), /if \(globalThis\.__MOVING_EXPLANATIONS__\) \{\s*const written = writtenExampleFor\(/);
+-  assert.match(executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx')), /globalThis\.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback \? example\?\.wordsFor\?\.\(at, translation\) : null/);
++  assert.match(engine, /if \(!exampleOpensNow\) return;\s*if \(globalThis\.__WRITTEN_EXAMPLES__ && similarExample\.onlyAsked\) return;\s*setExampleOpenedByItself\(true\);/);
++  assert.match(executableSource(read('src/platform/supports/workedExample/examplePlayer.js')), /if \(globalThis\.__WRITTEN_EXAMPLES__\) \{\s*const written = writtenExampleFor\(/);
++  assert.match(executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx')), /globalThis\.__WRITTEN_EXAMPLES__ && !whyScreen && !whyFeedback \? example\?\.wordsFor\?\.\(at, translation\) : null/);
+ });
+ 
+ test('the box under an answer page stays closed after a written example where today\'s app plays none, and is as it was elsewhere', () => {
+@@ -158,7 +164,7 @@ test('the box under an answer page stays closed after a written example where to
+   const [, spotShown] = player.match(/const spotShown = ([^;]+);/) || [];
+   const [, shown] = player.match(/\{([^\n]*spotShown[^\n]*) \? \(\n\s*<SpotTheMistake/) || [];
+   assert.ok(spotShown && shown, 'the lines this rests on');
+-  const opened = (on) => (example, spotTheMistake) => (Function('globalThis', 'example', 'spotTheMistake', 'slide', `const spotShown = ${spotShown}; return ${shown};`)({ __MOVING_EXPLANATIONS__: on }, example, spotTheMistake, { last: true }) ? 'open' : 'closed');
++  const opened = (on) => (example, spotTheMistake) => (Function('globalThis', 'example', 'spotTheMistake', 'slide', `const spotShown = ${spotShown}; return ${shown};`)({ __MOVING_EXPLANATIONS__: true, __WRITTEN_EXAMPLES__: on }, example, spotTheMistake, { last: true }) ? 'open' : 'closed');
+   const plans = [{ id: 'one' }];
+   const one = { source: 'written', id: 'one', steps: [{ show: 'It moves.' }] };
+   const kinds = new Set();
+@@ -228,6 +234,39 @@ test('one word says it, and asked for by the student the example is whole either
+   assert.equal(writtenInPlaceOf({ ...handing, steps: [{ show: 'Words.' }] }, plans, () => written).handOverAfter, 1);
+ });
+ 
++test('the written examples have a switch of their own, off, and with the moving pictures on alone the app is as it was', async () => {
++  assert.equal(WRITTEN_EXAMPLES, false, 'off as shipped');
++  // The build is told of it, and never without the moving pictures.
++  assert.match(executableSource(read('vite.config.js')), /'globalThis\.__WRITTEN_EXAMPLES__': JSON\.stringify\(WRITTEN_EXAMPLES && MOVING_EXPLANATIONS\)/);
++  const { default: config } = await import('../../vite.config.js');
++  assert.equal((await config({ command: 'build', mode: 'production' })).define['globalThis.__WRITTEN_EXAMPLES__'], 'false');
++  // Every line of the app that names one of these files, or the mark of a written example, asks this switch.
++  const gates = { 'src/QuestionEngine.jsx': 3, [`${PLAYER}/examplePlayer.js`]: 1, [`${PLAYER}/WorkedExamplePlayer.jsx`]: 2, 'src/platform/language/speechText.js': 1 };
++  Object.entries(gates).forEach(([file, count]) => assert.equal(executableSource(read(file)).split('globalThis.__WRITTEN_EXAMPLES__').length - 1, count, file));
++  for (const file of Object.keys(gates)) {
++    for (const line of executableSource(read(file)).split('\n').filter((each) => /onlyAsked|example\?\.wordsFor|writtenExampleFor\(|\? useWrittenExamples|LINES_ENVIRONMENT,/.test(each))) {
++      assert.ok(line.includes('globalThis.__WRITTEN_EXAMPLES__') || /const written = writtenExampleFor\(/.test(line), `${file}: ${line.trim().slice(0, 90)}`);
++    }
++  }
++  // One that a screen has looked up is still not shown while it is off.
++  const question = { ...lessonQuestions('algebra1-module3/T1_L1_Solving_Linear_Equations.json').find(({ questionId }) => questionId === 'm3l1-wu-2') };
++  const ask = () => workedExampleFor(question, { seed: 1, sectionRole: 'practice' });
++  const today = ask();
++  knowWritten(question, { plans: (await readUnit('algebra1/module3-t1-l1.js')).plans.filter(({ covers }) => covers.includes('a:m3l1-wu-2')), pick: movingExampleFor });
++  assert.equal(ask().source, 'written');
++  globalThis.__WRITTEN_EXAMPLES__ = false;
++  try { assert.deepEqual(ask(), today); } finally { globalThis.__WRITTEN_EXAMPLES__ = true; }
++});
++
++test('what moves already is known without the moving picture\'s own file, for every kind of step', () => {
++  const lines = { kind: 'lines' }; const empty = { kind: 'plane', parts: [] }; const plane = { kind: 'plane', parts: ['points'] };
++  const terms = algebraMoveStage({ equation: { left: 'x + 3', right: '7' }, operation: 'subtract', operand: '3', cancels: ['left'], after: 'x = 4' }).stage;
++  assert.ok(terms, 'a move of terms has a stage');
++  [undefined, lines, empty, plane, terms].forEach((stage) => assert.equal(moves({ steps: [{ board: { stage } }] }), lastBeatOf(stage) > 0, JSON.stringify(stage)));
++  // So a build with the moving pictures on alone puts its files in the order it did.
++  assert.doesNotMatch(read(`${WRITTEN}/writtenExamples.js`), /^import .*movingPlan/m);
++});
++
+ test('the questions a student is given, the same for every student, are handed to the choice of an example', () => {
+   const fixed = { questionId: 'a' }; const omitted = { questionId: 'b' }; const own = { questionId: 'c', varies: true }; const here = { questionId: 'd', varies: true };
+   const shown = { shown: 'd' };
+@@ -267,12 +306,12 @@ test('lines one under the other are read aloud one after another, never as a mat
+   assert.equal(heard(long), heard('0.4(2x + 15) + 0.1x = 0.6(x + 40)'));
+   // A matrix is still a matrix, and with the switch off nothing is read in a new way.
+   assert.match(heard('\\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}'), /^a 2 by 1 matrix/);
+-  globalThis.__MOVING_EXPLANATIONS__ = false;
+-  try { assert.match(heard(board.before), /^a 2 by 1 matrix: row 1/); } finally { globalThis.__MOVING_EXPLANATIONS__ = true; }
++  globalThis.__WRITTEN_EXAMPLES__ = false;
++  try { assert.match(heard(board.before), /^a 2 by 1 matrix: row 1/); } finally { globalThis.__WRITTEN_EXAMPLES__ = true; }
+ });
+ 
+ test('a screen reader is told a step that moves in its sentence, each equation by itself; the picture is hidden from it', async () => {
+-  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__MOVING_EXPLANATIONS__': 'true' } });
++  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__MOVING_EXPLANATIONS__': 'true', 'globalThis.__WRITTEN_EXAMPLES__': 'true' } });
+   try {
+     const { MovingBoard } = await server.ssrLoadModule('/src/platform/supports/workedExample/MovingBoard.jsx');
+     const MathText = ({ children }) => createElement('i', null, String(children).replace(/\$([^$]+)\$/g, (_, formula) => mathSpeechLabel({ value: formula })));
+diff --git a/vite.config.js b/vite.config.js
+index bbe6153112..e76bd962a4 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -8,6 +8,7 @@ import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { TEACHER_FIRST_DAY } from './src/platform/teacher/firstDay/firstDaySwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
++import { WRITTEN_EXAMPLES } from './src/platform/supports/workedExample/movingExamples/writtenSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+@@ -110,7 +111,9 @@ export default defineConfig(() => {
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-      // Worked examples whose steps move (the same module), OFF as shipped: folded out.
++      // Moving examples written for the lessons' questions (writtenSwitch.js), OFF as shipped, and only with the next one: folded out.
++      'globalThis.__WRITTEN_EXAMPLES__': JSON.stringify(WRITTEN_EXAMPLES && MOVING_EXPLANATIONS),
++      // Worked examples whose steps move (functions/shared/learningDesignSwitches.mjs), OFF as shipped: folded out.
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+       // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
+       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+-- 
+2.43.0
+

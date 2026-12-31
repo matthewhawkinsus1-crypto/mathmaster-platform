@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**READY: 01 to 25 with the workflow file.** Both auditors said TAKE on 25 as it is here, and nothing is owed; the whole suite is green on that end. **26 is new and NOT READY:** it waits for both auditors and the whole suite. 01 to 25 stay READY without it. The workflow file needs the owner's yes, which was given. **Lanes that build on these: 01 to 21, tree `fcb982075cc0`, or 01 to 25, tree `0b36847ce1fd`.**
+**READY: 01 to 25 with the workflow file.** Both auditors said TAKE on 25 as it is here, and nothing is owed; the whole suite is green on that end. **26: TAKE** by both auditors (31 December, 14:21 and 14:25 UTC). **27 is new and NOT READY:** it waits for both auditors, the whole suite, and the integrator's word on `vite.config.js`. **01 to 26 must never land without 27 where `MOVING_EXPLANATIONS` is on or will be turned on:** they would show then. One landing of 01 to 27 is silent either way. The workflow file needs the owner's yes, which was given. **Lanes that build on these: 01 to 21, tree `fcb982075cc0`, or 01 to 25, tree `0b36847ce1fd`.**
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -46,7 +46,8 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `24-FOUR-MORE-FORMS-AND-WIDE-ANSWERS.patch` | `191d093cf5e0dd6d419b8188623b5af8fd4c6e35fef1a842afecba484d816032` | `f253880512ab` | **new, asked for by the audit and by a writer.** The guard reads four more ways of telling an answer. The checker holds the answer page to a phone's width too. The guide says what to write down after the run of 400 |
 | `25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch` | `7a7b07934feea874ae274c3aa8a1272036c82ff0d1660862310ea22cad38c630` | `0b36847ce1fd` | **new, asked for by the lanes lead.** The box under an answer page stays closed after a written example where today's app plays none. Everywhere else it is as it was. One line of `WorkedExamplePlayer.jsx`, its test, two cases in the browser walk, one line of the guide |
 | `26-OPENS-ONLY-WHERE-TODAYS-DOES.patch` | `bf560f9d01cc2c4d86eef0b9e2062c841595a8211c0dbbeba0c814e1d5effdee` | `773d6556d93e` | **new, asked for by the lanes lead.** On the second Classwork question of a skill a written example stays closed where today's stays closed. Asked for, it is whole. By a rule, in `writtenExamples.js`; no file that must be asked for. One word turns it round: `OPENS_WHERE_TODAYS_STAYS_CLOSED` |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21, `8c1a565ce579` on 24, `fe21c58b1ed9` on 25, `6640cd1bc5eb` on 26 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `27-A-SWITCH-OF-ITS-OWN.patch` | `d020b0dc89d6e4353537b0f2f836114e3861d785e966a4af4cd77e2133d1811a` | `de14080e211a` | **new, asked for by the lanes lead. Waits for the integrator's word on `vite.config.js`** (an import, a line and two comments). The written examples hang on `WRITTEN_EXAMPLES`, off, in a small file of their own, and only with `MOVING_EXPLANATIONS`. The app's own lines keep the old switch |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21, `8c1a565ce579` on 24, `fe21c58b1ed9` on 25, `6640cd1bc5eb` on 26, `1ceccc9b0b9d` on 27 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 **The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 
@@ -56,7 +57,7 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | if the workspace handed those numbers over too | 7 (3 get another example, 4 see today's) |
 | no safe example at all, as before 11 | 20 |
 
-- **Switch:** `MOVING_EXPLANATIONS`, off. **No server function.**
+- **Switch:** `WRITTEN_EXAMPLES`, off, and only where `MOVING_EXPLANATIONS` is on too (27; before it, `MOVING_EXPLANATIONS` alone). **No server function, no file under `functions/`.**
 - **Changed in the app, by 02:** `QuestionEngine.jsx`, `examplePlayer.js`, `WorkedExamplePlayer.jsx`. `MovingBoard.jsx` and `movingStage.js` are not touched. No existing test was changed.
 - **The guide for writers:** `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
 - **One question has none:** `m3l1h-cw-2` (Honors) asks why both sides may not be multiplied by 0, and any example would answer it.
@@ -75,6 +76,25 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 
 **Which forms the guard reads (21).** Fractions, mixed numbers and decimals; roots from the square root to the sixth, with a number or a letter in front; powers; products; thousands with a comma; each in LaTeX, typed as in an answer box, or in the words of a sentence. The list itself is `FORMS` in `tests/platform/movingExamplesPlans.test.mjs`. It is the list of track 14's rule for examples and a student's own questions, so the two read alike. A matrix's size, 3 × 4, is read as a size and not as 12. **Not read:** an answer that is a whole sentence, a unit, or the role of one part. The guide tells writers so.
 
+## 27: a switch of its own
+
+`MOVING_EXPLANATIONS` may be turned on for what the app has today: the examples it plays itself move. The written examples hung on the same switch and would have come with it. Now they have their own.
+
+Built on the posted end (`d2941fbe7e47`), compared by content, 746 files:
+
+| | Against the posted end | Files that differ |
+| --- | --- | --- |
+| (a) `MOVING_EXPLANATIONS` on, `WRITTEN_EXAMPLES` off | with `MOVING_EXPLANATIONS` on | 0 |
+| (b) both off | as it is | 0 |
+| (d) `WRITTEN_EXAMPLES` on alone | as it is | 0 |
+
+**(c) What turning both on costs in the first load,** gzip, by `slice-patches/first-load-bytes/measure.mjs`: sign-in +30, student Home +523, teacher Home +695 bytes; within the budget. Of these the moving pictures alone are 0, +1, +1.
+
+- **Tried first without `vite.config.js`:** a word in a file of our own, read by the app's lines. In each of the three forms tried, a build with `MOVING_EXPLANATIONS` on differed in 719 files. Only a value that the build is given folds away.
+- **Tests:** two new ones; four red without the change; ten breaks, each red. In the test of 02 to 26, the lines it holds of the app moved from the old switch's name to the new one's, for this reason and no other. 720 of 720 near tests.
+- **Trees:** `git apply --index` and `git am` give the same one. On the posted end `7e2a9820c70f`, `64aedb04b28d` with the workflow file. Ledger 0 as one commit on the trial base, the posted end and main. The file of records for 01 landing first still works on top of 27, and never with 01 to 27 together.
+- **Running, 14:31 UTC:** CI's own job with the walk, then the whole suite with `tests/tools`, both on `1ceccc9b0b9d`.
+
 ## 26: what opens by itself on Classwork
 
 The app opens an example by itself on the first Classwork question of a skill, and on the second one too, with its first steps only, if that example can hand over there. Many of today's cannot, and stay closed. A written one always could. So with 01 to 25 alone, an example opens at **57 questions of all lanes where nothing opens today** (this lane 12, 13b 20, 13c 4, 13d 21; 31 have a card of the lesson, 26 the app's own). None goes the other way.
@@ -88,7 +108,7 @@ Ran, 31 December, 14:00 UTC:
 - **Trees:** `git apply --index` and `git am` give the same one. On the posted end `997a143707a7`, `cd7c479ecc4f` with the workflow file. Ledger 0 as one commit on the trial base, the posted end and main. The file of records for 01 landing first still works on top.
 - **Switch off, on the posted end, with all 26:** the built site is the base's, byte for byte, 746 files; first load 0 / 0 / 0. One row in the list of switches was added after it.
 - **Browser** (sealed rig, nothing outside reached, 1366 by 768): two new cases of the walk. `m3l1-cw-2` opens today and still opens; `m3l1-cw-4` stays closed, and is whole when asked for. With the word turned round, `m3l1-cw-4` opens and the walk is red.
-- **Running:** the whole suite with `tests/tools` on `6640cd1bc5eb`.
+- The whole suite was stopped on this end, as 27 is the final one.
 
 ## Ran on 25, 31 December, 10:55 UTC
 

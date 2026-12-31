@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 14:31 UTC: track 13: TAKE on 26; 27, a switch of its own for the written examples
+
+- **The lanes lead, 13:58 and 14:05 UTC, in short:** `MOVING_EXPLANATIONS` may be turned on in a coming release for what main has. Can the written examples sit behind a switch of their own? After my answer: yes, cut 27 on top of 26, `WRITTEN_EXAMPLES`, off, first without `vite.config.js`; if that cannot be silent, with one line there, waiting for the integrator's word. Five proofs, near tests, one whole suite on the final end, then both auditors. Row 121 will say that 01 to 25 never go without 27 where that switch is on or will be.
+- **27 `d020b0dc89d6`,** to `de14080e211a`, `1ceccc9b0b9d` with the workflow file. Without `vite.config.js` it was not silent, so it waits for the integrator. With it, all proofs hold: `slice-patches/moving-examples/README.md`. NOT READY.
+- **Both auditors, 14:21 and 14:25 UTC, in short:** TAKE on 26 `bf560f9d01cc`, nothing owed. One small wish for the next cut of the walk: where Lesson 1 is missing, the printed line should name the two Classwork cases too.
+- **13b and 13d** counted 26 themselves: 20 and 21 down to 0.
+- **Running:** the walk, then the whole suite, on 27's end. The one on 26's end was stopped.
+
 ## 31 December, 14:00 UTC: track 13: 26, what opens by itself on Classwork
 
 - **The lanes lead, 13:36 UTC, in short:** the first auditor of track 14 found that a written example opens by itself on the second Classwork question of a skill where today's stays closed. 01 to 25 stay READY and unchanged. Confirm the count; cut one small file, 26, that keeps it closed there, which one word can turn back; mend the guide's sentence; send it to both auditors. The question to the owner is ME2, with "keep closed for now" recommended. At 13:38: by a rule, and for the lesson's own card as well as the app's example.
