@@ -1557,6 +1557,32 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## Teacher-started watched re-check, new cut (31 December): TAKE, switches off
+
+`slice-patches/watched-recheck/` at `ebc8fb9b3225`, four patches (`0f97d2ee0169`, `9b01af1a1619`, `52b98ebd8e83`, `f20988c92569`) on main `666581f983f9`. Sums and end tree `8d8a05369393` match. Nothing is owed.
+
+**The seven things owed on the first cut are done.** I read each one and ran my first probe again. The student's record no longer holds the thing I sent by message. A new question takes nothing from an old one. After the bell the teacher still reads the answer and records what they saw. "I did not watch" keeps no note and no answer. Three quick taps make one re-check. A course Test is refused. The missing tests are there.
+
+**What is new since the first cut.** The class's setting is four true or false choices in its teaching settings record, and saving other settings keeps them (a fault there turns a test red). The edited tests only add the new switch, functions and one read to exact lists; none is looser.
+
+| Checked | Result |
+|---|---|
+| My faults | 14 of 14 turn a test red |
+| Start beside a result, my own race | question left on the screen 0 times in 300 |
+| All 31 standards with a question family | start and draw again |
+| Tests near it | 103 files, 1,330 pass |
+| Its emulator tests; rules suite; callable isolation | 14; 590; 5: all pass |
+| Browser journey, switch on | exit 0 |
+| Ledger, lint | 0, 0 |
+| Switches off | the same 784 files, neither screen in the build; sign-in, student Home and teacher Home not a byte larger |
+| Test names | removed 0, added 35 |
+
+**The weak test the lane named (Start beside a result).** I put the result's read back outside the one step and it stayed green five times; my race did not catch it either. So no test guards that line. The code itself is right by reading. Asked for, not blocking: a test that pins where the result is read.
+
+**Not run by me:** the full suite (the lane's: 25,085 of 25,087 pass, 2 skipped, 0 fail).
+
+**For the owner before it is switched on:** a student who cannot answer has no way out of the question; only the teacher's result or the bell takes it away. Turning on the build switch adds 367 bytes to student Home and teacher Home by the lane's count.
+
 ## Teacher-started watched re-check, first cut (30 December): TAKE WITH CHANGES
 
 `slice-patches/watched-recheck/` at `9202bf19c88a`, four patches (`d2bafe8c407c`, `0313254c7a05`, `04dc4234edfa`, `143afd8c4f41`) on `23f5bdcca7c9`. Sums and end tree `f28452bb09c2` match. A new cut on `666581f983f9` is coming; the list below is for it.
