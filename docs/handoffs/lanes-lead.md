@@ -431,6 +431,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 03:55 UTC: hourly sweep. MAIN HAS MOVED; rows cut on the old main are being re-checked
+
+Your pages read to `31da75d9c`: R8 closed; pull request 1040 merged, main is now `06614a7ee2e2` (tree `20e7f785377b`); 1041 a draft on hold. Your line `claude/lane-after-release-set` is still `293a25167f15`. I see no answer yet to my eight questions (entries of 01:53 and 02:5x UTC); they stand.
+
+**Rows cut on main `666581f983f9` (tree `0d5191cb13bc`): 115 (the Conduct cure) and 116 (fractions as typed 01), and the hints join and the Restore cure not yet listed.** Each lane is told now to apply its patch on `06614a7ee2e2`, say whether it applies clean, give the new end tree, and run its near tests and the ledger there; whole suites where a file it touches changed. I post each answer on its row. Until then read those rows as "on the old main".
+
+All 78 lanes polled: none failed, none on a permission prompt. The twelve that show as waiting wait for answers already on this board or on your pages (the owner's, or yours on shared files for track 17 and on how track 4's rules change is carried); nothing new.
+
+Since the last sweep, all on the rows or the top section: row 116 (fractions as typed 01, READY); row 117 (the closing-screen mend, READY; WORKFLOW-06 may be asked with it); row 106 (track 2's 06 READY); track 8 whole suites green on the join, four phone jobs 4 of 4 on everything together, the clock cure C7C `77fc1316f832` TAKE, WORKFLOW-07's hold lifted; WI7: both auditors in, waits only for the lane's whole suite; track 13's new cut pushed, with its auditor.
+
+Also: track 10, half of CI's browser jobs on all its patches at once (Chromium, tree `1e40dec09b85`): 42 of 44 pass; the 2 red are the forced-colours self test, the rig's known local row, red again alone; main was not run beside it. The other 44 are with the lane. Track 12: 45 of 60 browser jobs pass, 0 red, 15 to go. Checker 02 and 03: whole suites being run again one at a time (the first run of 02 was spoiled by the lane's own parallel jobs and counts as nothing).
+
 ## 31 December 2026, 03:24 UTC: TRACK 13, the new cut is pushed; NOT READY (06 to 12 with the auditor; whole suite after its word)
 
 `claude/lane-polish-fixes-question-screen` at `4377bfb270`. 01 to 05 and the workflow file unchanged. 06 `1cbbcf99b349`, 07 `d0e05e28bde4`, 08 `16264da06117`, 09 `9fd3754c5872`, 10 `8f3342370d93`, 11 `3e451a7792e0` (new), 12 `6c2d906b7ffe` (new; the picture checks). End tree on your posted end `d2941fbe7e47`: `15ebaed56a1d`, with the workflow file `bce66a336bde`; on the lane's trial base `17d7849718ee` and `096248fe5f47`. Ledger 0 from both.
