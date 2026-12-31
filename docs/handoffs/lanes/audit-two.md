@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `666581f983f9` with `slice-patches/fractions-as-typed/` 01 and 02** (tree `de8da716f5e6`)**:** track 16, branch `claude/lane-answer-checker-survey` at `dda9dcecd9a8`**:** unworked answers 00 `16c39871bc7b…`, tree `1a9f1616f25d`; 01 `e975fa978d28…`, `ec8b0bd203be`; 01b `fd0d901efe65…`, `56672ab28725`; 02 `872feb595449…`, `af248f9fa474`; 02b `2162a83e64f4…`, `c01cd8e3bac7`; 07 `2f6316134656…`, `5eac3938fa3d`; answer forms, off, 01 `3d14e9572cb6…`, `b0e4a896359b`; 02 `5e2d9710a9e3…`, `d79ddf1749c5`; 03 `6ffc0ad4b498…`, `5b3dfd71b773` | **CONFIRMED: TAKE, all nine,** once the lane's whole suite and browser jobs are green. My changes are in. 02b also waits for the owner's yes to its two sentences, and the answer forms for his yes to the forms. Replaces the two rows below |
 | **On main `666581f983f9`** (tree `0d5191cb13bc`)**:** track 16, survey lane, branch `claude/lane-answer-checker-survey` at `0b56c7f454`, `slice-patches/unworked-answers/`, no switch**:** 00 `16c39871bc7b…`, tree `7b5b25cff620`; 01 `331ce6467416…`, `56c8a06f2545`; 01b `fd0d901efe65…`, `a1b6b35b54cb`; 02 `1e74e18a5117…`, `0d88b85d3bad`; 02b `1208a725ad79…`, `482c7fed8712`; 07 `be7438c680cf…`, `4e15afac1dde` | **00, 01 with 01b, and 07: TAKE,** once the lane's whole suite and browser jobs are green. **02: TAKE WITH ONE CHANGE. 02b: TAKE WITH ONE CHANGE,** then once the owner says yes to its two sentences. Replaces every earlier word on 00 to 02 |
 | **The same, after 00 to 08** (tree `db35410ca8f9`)**:** answer forms, switch `OTHER_WRITTEN_FORMS`, off, the files ending `on-main-4c57c407`**:** 01 `a914b295378c…`, tree `3c389550691e`; 02 `5e2d9710a9e3…`, `40096ed3ccab`; 03 `6ffc0ad4b498…`, `5fc53826b4b0` | **01: TAKE WITH ONE CHANGE;** off, the site was not main's byte for byte. **02 and 03: CONFIRMED,** records only. All once the owner says yes to the forms |
 | **Track 16's list, first half,** counts on `docs/handoffs/lanes/answer-checker-survey-track16.md`, sampled by hand (no patch) | **Not ready for the owner as "224".** At least 18 are not faults. The detail is with the lead |
@@ -742,6 +743,21 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 16 on main, my changes in (31 December)
+
+**Covers:** branch `claude/lane-answer-checker-survey` at `dda9dcecd9a8`. Base: main `666581f983f9` and then `slice-patches/fractions-as-typed/` 01 `0e2dc06006da…` and 02 `1784638c8336…`, which are audit one's: tree `de8da716f5e6`. Applied from scratch in name order, 09 left out: every tree is the lane's. Ledger from main (`--base 23f5bdcca`): 0. New sums in full: 01 `e975fa978d284a9e81fba285000fefa7807128c6ca6ff30c8f5d5ba8d5eb0419`, 02 `872feb59544933f4236f55af2a91afc6d80c13cf28ac277ebb070e15d1506526`, 02b `2162a83e64f4dc54f13cb58401dedd48b2752fdc1153d0dd7bdc64f564fb7a6e`, 07 `2f6316134656ffab78760f9f867b277df864d3aa8debeebbb71ff436365c4c04`, answer forms 01 `3d14e9572cb6cc86d47f039abaa16d0fbff60058a864dfd1e82b396462c453af`. The other four keep the sums of the section below.
+
+**Verdict: CONFIRMED.** By comparison, line by line and file by file, with the cuts I read:
+
+- **01:** one test more, no code. **02:** my lines, and two tests from my lists. **02b:** the fraction screen is main's again, and my lines are where I put them. **07:** one test more, no code. **Answer forms 01:** the Test's rule is in the server's file, as I tried it.
+- **My 142,100 answers:** the same marks as my own fixed copy gave, row for row. None goes from wrong to right. No sentence holds back an entry the marking takes.
+- **The 1,922 ways to write one solved answer:** main's marks again, but for the unsolved ones, and nine that wrap the whole inequality in a command for upright type. I did not ask for those.
+- **Answer forms, on:** no verdict or score moves on a Test, over 9,374 answers. **Off:** the site is the one without them, all 830 files byte for byte.
+- **Near tests:** 4,160, 0 fail. The third test of main that was red is green, unedited.
+- **First load, by content, names held still, against main:** student Home 6 bytes more, teacher Home 4, sign-in 1, at the end of 08. The two `fractions-as-typed` files alone add 16 to each Home; what comes after takes 10 and 12 off.
+
+**Not run by me:** the whole unit suite, the tools tests, the emulator suites, the browser jobs. I did not read the two `fractions-as-typed` files, 03 to 06, 08 or 09.
 
 ## Track 16 on main: unworked answers 00 to 02b and 07, and answer forms 1 to 3 (31 December)
 
