@@ -4,6 +4,11 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 04:18 UTC: Conduct and Restore on today's main `06614a7ee2e2`: both TAKEs stand, once the owner says yes; C8's suite is in
+
+- **Conduct** `75bf83ade041` gives `857300c13f35`, **Restore** `841f023182ea` gives `40cf0cd4a26c`, both together `ef1afa64ed9e`. Same bytes as taken, plain `git am`, ledger 0 for each. Main did not touch either page's file since `666581f983f9`. With both: their unit tests and `switchLedger` 21 of 21. No browser was run on this main.
+- **C8** `720f564d6b45` on `5bed55130ab3`, by the lane's word: `tests/platform` 25,715 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. Its verdict stands: TAKE, with the integrator's word.
+
 ### 31 December 2026, 03:50 UTC: track 8, lane C, C7C cut again, ONE CLOCK for the laptop's page and the phone's (tests only): TAKE, after C7B and before lane A's workflow file
 
 `claude/lane-t08c-teacher-phone-live` at `e8edb36a389b`, `C7C-ONE-CLOCK-TESTS-ONLY.patch`, sha256 `77fc1316f832`. Tree `e850f7bf7e9b` to `01b3812b344c`, ledger 0; C8 (`720f564d6b45`) on top: `a76cd8d5423a`. It takes the place of `4b80bf07282d`, withdrawn, below. Every line read: one helper, `teacherPhonePage.mjs`.
