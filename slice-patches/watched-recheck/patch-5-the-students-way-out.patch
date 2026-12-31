@@ -39,13 +39,13 @@ index 8dd37e30b..90626a711 100644
 +{"key":"377329225e4d2bda","at":"+1,78 (added)","box":"b","what":"The student's Quick check prompt. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json b/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
-index c0bbb1d43..617c1b5f0 100644
+index c0bbb1d43..3d3dca939 100644
 --- a/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"05bd3d9bda601c0b","at":"+1,66 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
-+{"key":"5f53b20aef1d9b06","at":"+1,133 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
++{"key":"2439095fa88fc270","at":"+1,145 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json b/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
 index 5bc18829a..f7f0c7e8d 100644
@@ -160,10 +160,10 @@ index ac64ad944..cdcd5f54b 100644
          )}
        </Dialog>
 diff --git a/src/components/student/WatchedRecheckQuestion.jsx b/src/components/student/WatchedRecheckQuestion.jsx
-index 719b90fd8..7df1e584d 100644
+index 719b90fd8..3f6c650cb 100644
 --- a/src/components/student/WatchedRecheckQuestion.jsx
 +++ b/src/components/student/WatchedRecheckQuestion.jsx
-@@ -12,9 +12,28 @@ import QuestionEngine from '../../QuestionEngine.jsx';
+@@ -12,9 +12,40 @@ import QuestionEngine from '../../QuestionEngine.jsx';
  import { buildQuestionDraftKey } from '../../questionDraftStorage.js';
  import { normalizeCheckpointResponse } from '../../platform/performance/responseCheckpoint.js';
  import { normalizeDeliveryPin } from '../../../functions/shared/questionGenerationIdentity.mjs';
@@ -172,20 +172,32 @@ index 719b90fd8..7df1e584d 100644
 +import { answerWatchedRecheck, answerWatchedRecheckDontKnow } from '../../platform/teacher/watchedRecheck/watchedRecheckClient.js';
 +
 +// On a phone the question's own layout stands a whole screen tall, with its Submit row at the bottom of that
-+// frame. Inside this prompt that left an empty screen between the answer box and the way out. Here the frame is
-+// as tall as its question, so the answer box, the Submit row and then the way out follow one another with no
-+// empty space. Only inside the prompt; a laptop or Chromebook has no such frame and is unchanged.
++// frame, so a button placed after it was a screen or more below the answer box. Here the way out is a row that
++// stays at the bottom of the prompt while the student scrolls, and the question's frame is shortened by that
++// row's height so the two fill one screen and the row never covers the Submit row. The question's own layout,
++// its scrolling and its keypad are left exactly as they are. While the student is typing in a box the row is
++// out of the way, so it is never over a box or the keys. Only where the phone frame is drawn: a laptop or
++// Chromebook has no such frame, and there the button simply follows the question.
++const WAY_OUT_ROW = 64;
 +const PROMPT_LAYOUT = `
++[data-watched-recheck-way-out] { margin-top: 16px; }
 +[data-watched-recheck-prompt] .mathmaster-question-container.mathmaster-mobile-interaction-root {
-+  height: auto;
-+  max-height: none;
-+  overflow: visible;
++  height: calc(var(--mm-visual-viewport-height, 100dvh) - ${WAY_OUT_ROW}px);
++  max-height: calc(var(--mm-visual-viewport-height, 100dvh) - ${WAY_OUT_ROW}px);
 +}
-+[data-watched-recheck-prompt] .mathmaster-question-container.mathmaster-mobile-interaction-root .math-tool-workspace {
-+  flex: 0 0 auto;
-+  height: auto;
-+  max-height: none;
-+  overflow: visible;
++[data-watched-recheck-prompt] section:has(.mathmaster-question-container.mathmaster-mobile-interaction-root) [data-watched-recheck-way-out] {
++  position: sticky;
++  bottom: 0;
++  z-index: 30;
++  box-sizing: border-box;
++  min-height: ${WAY_OUT_ROW}px;
++  margin-top: 0;
++  padding: 12px 0 10px;
++  background: var(--mm-surface);
++  border-top: 1px solid var(--mm-border-soft);
++}
++[data-watched-recheck-prompt] section:has(.mathmaster-question-container.mathmaster-mobile-interaction-root):has(:is(math-field, input, textarea):is(:focus, :focus-within), .mathmaster-mobile-numeric-keypad) [data-watched-recheck-way-out] {
++  visibility: hidden;
 +}`;
  
  const UNAVAILABLE = 'This question could not be shown. Tell your teacher. They can ask it aloud.';
@@ -193,7 +205,7 @@ index 719b90fd8..7df1e584d 100644
  const NOT_SAVED = 'Your answer was not saved. Check the connection and press Submit again.';
  
  /** The typed answer as a line a teacher can read beside the paper. */
-@@ -25,12 +44,38 @@ const answerLine = (parts, responseKey) => {
+@@ -25,12 +56,38 @@ const answerLine = (parts, responseKey) => {
    return (typed.length ? typed.join('; ') : String(responseKey ?? '').trim()).slice(0, 300);
  };
  
@@ -217,7 +229,7 @@ index 719b90fd8..7df1e584d 100644
 +    }
 +  }, [dealt.recheckId]);
 +  const wayOutButton = (
-+    <div style={{ marginTop: 16 }}>
++    <div data-watched-recheck-way-out>
 +      <button
 +        type="button"
 +        data-watched-recheck-dont-know
@@ -233,7 +245,7 @@ index 719b90fd8..7df1e584d 100644
  
    const handleGrade = useCallback(async (unusedVerdict, unusedDetails, parts, unusedSupport, responseKey, attemptMetadata = {}) => {
      if (!rendered.current) return { blocked: true, message: 'This question is still loading. Try Submit again in a moment.' };
-@@ -43,8 +88,28 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+@@ -43,8 +100,28 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
      }
    }, [dealt.recheckId]);
  
@@ -263,7 +275,7 @@ index 719b90fd8..7df1e584d 100644
      <QuestionEngine
        key={pin.fingerprint}
        question={dealt.question}
-@@ -62,5 +127,7 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+@@ -62,5 +139,7 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
        assignmentId={assignmentId}
        showStandardBadge={false}
      />
@@ -356,7 +368,7 @@ index 346342d57..775d4781c 100644
      return { recheckId, saved: true };
    },
 diff --git a/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
-index 92b014429..38ab05bc8 100644
+index 92b014429..ffb754249 100644
 --- a/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
 @@ -4,7 +4,7 @@
@@ -391,11 +403,31 @@ index 92b014429..38ab05bc8 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 -const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844')
-+const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844,360x740')
++const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844,360x740,740x360')
    .split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
  const NEW_VIEW_SWITCH = 'mathmaster:newTeacherView:harness-teacher-uid';
  const STUDENT = '910002'; // Algebra II Period 3 (fixture.js), invented
-@@ -249,6 +251,109 @@ for (const viewport of VIEWPORTS) {
+@@ -194,6 +196,19 @@ for (const viewport of VIEWPORTS) {
+   check((await prompt.getByRole('button', { name: /hint|help/i }).count()) === 0, `S1 ${tag} no hints`, await prompt.innerText());
+   await shot(page, 's1-prompt');
+   await field.click();
++  if (viewport.width <= 768) {
++    // The keys come up: the box being typed in is still in view, with nothing drawn over it.
++    await page.waitForTimeout(800);
++    const typing = await page.evaluate(() => {
++      const box = document.querySelector('[data-watched-recheck-prompt]').querySelector('math-field, input');
++      const rect = box.getBoundingClientRect();
++      const onTop = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(rect.height, 60) / 2);
++      const row = document.querySelector('[data-watched-recheck-way-out]');
++      return { rowHidden: !row || getComputedStyle(row).visibility === 'hidden', top: Math.round(rect.top), bottom: Math.round(rect.bottom), uncovered: onTop === box || box.contains(onTop) || Boolean(onTop?.closest('math-field')) };
++    });
++    check(typing.rowHidden, `S1 ${tag} while the student types in a box the way-out row is out of the way`, JSON.stringify(typing));
++    check(typing.top >= 0 && typing.top < viewport.height && typing.uncovered, `S1 ${tag} with the keys up, the box being typed in is in view and not behind them`, JSON.stringify(typing));
++  }
+   await page.keyboard.type('2');
+   await shot(page, 's1-typed');
+   await prompt.getByRole('button', { name: /^Submit/ }).first().click();
+@@ -249,6 +264,135 @@ for (const viewport of VIEWPORTS) {
    check(everything === await page.evaluate(() => window.__mmHarnessStore.paths('').filter((at) => /^(integrity|familyMessages|parentContacts|gradeHolds)/.test(at)).length), `T5 ${tag} no hold, review or family record was made`);
    const unimplemented = await page.evaluate(() => (window.__mmHarness.unimplementedCalls || []).filter((name) => /watchedRecheck/i.test(name)));
    check(unimplemented.length === 0, `T5 ${tag} every re-check call was answered by the harness`, unimplemented.join(', '));
@@ -417,20 +449,46 @@ index 92b014429..38ab05bc8 100644
 +  const wayOut = prompt3.locator('[data-watched-recheck-dont-know]');
 +  await wayOut.waitFor({ timeout: 60000 }).catch(() => {});
 +  check((await wayOut.count()) === 1 && (await wayOut.innerText().catch(() => '')) === WATCHED_RECHECK_DONT_KNOW, `S3 ${tag} the student has a way out, in plain words`, await prompt3.innerText().catch(() => 'no prompt'));
-+  // Where it sits: after the answer box and the Submit row, never beside or above Submit, and close enough
-+  // that a stuck student sees it without hunting. On a phone there is no empty screen between them.
-+  const placed = await page.evaluate(() => {
++  // Where it sits. On a laptop: after the question, below the Submit row. On a phone: a quiet row that stays at
++  // the bottom of the prompt, so a stuck student sees it without hunting, and that ends up directly below the
++  // Submit row, never beside or above it.
++  const placedNow = () => page.evaluate(() => {
 +    const root = document.querySelector('[data-watched-recheck-prompt]');
-+    const box = (element) => { const rect = element.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom }; };
-+    const submit = [...root.querySelectorAll('button')].filter((button) => /^Submit/.test(button.innerText) && button.getBoundingClientRect().height > 0)[0];
-+    return { field: box(root.querySelector('math-field, input')), submit: box(submit), wayOut: box(root.querySelector('[data-watched-recheck-dont-know]')) };
++    const box = (element) => { const rect = element.getBoundingClientRect(); return { top: Math.round(rect.top), bottom: Math.round(rect.bottom) }; };
++    const submit = [...root.querySelectorAll('button')].filter((button) => button.innerText.startsWith('Submit') && button.getBoundingClientRect().height > 0)[0];
++    const wayOutButton = root.querySelector('[data-watched-recheck-dont-know]');
++    const middle = wayOutButton.getBoundingClientRect();
++    const onTop = document.elementFromPoint(middle.left + middle.width / 2, middle.top + middle.height / 2);
++    return { field: box(root.querySelector('math-field, input')), submit: box(submit), wayOut: box(wayOutButton), row: box(root.querySelector('[data-watched-recheck-way-out]')), nothingOverIt: onTop === wayOutButton || wayOutButton.contains(onTop) };
 +  });
-+  const gap = placed.wayOut.top - placed.field.bottom;
-+  check(placed.wayOut.top >= placed.submit.bottom, `S3 ${tag} the way out is below the Submit row, not beside or above it`, JSON.stringify(placed));
-+  check(gap >= 0 && gap < viewport.height, `S3 ${tag} the way out is within one screen of the answer box`, JSON.stringify(placed));
++  let placed = await placedNow();
 +  if (viewport.width <= 768) {
-+    check(gap <= 160, `S3 ${tag} on a phone no empty space separates the answer box from the way out (${Math.round(gap)}px)`, JSON.stringify(placed));
-+    check(placed.wayOut.bottom <= viewport.height, `S3 ${tag} on a phone the way out is on the first screen with the question`, JSON.stringify(placed));
++    check(placed.wayOut.top >= 0 && placed.wayOut.bottom <= viewport.height && placed.nothingOverIt, `S3 ${tag} on a phone the way out is on the first screen with the question, nothing over it`, JSON.stringify(placed));
++    // The row takes the bottom of the screen and the question scrolls above it: brought into view, the answer
++    // box and then the Submit row are each clear of it, and it is still there.
++    const clearOf = (which) => page.evaluate((name) => {
++      const root = document.querySelector('[data-watched-recheck-prompt]');
++      const target = name === 'field' ? root.querySelector('math-field, input') : [...root.querySelectorAll('button')].filter((button) => button.innerText.startsWith('Submit') && button.getBoundingClientRect().height > 0)[0];
++      target.scrollIntoView({ block: 'center' });
++      const rect = target.getBoundingClientRect();
++      const row = root.querySelector('[data-watched-recheck-way-out]').getBoundingClientRect();
++      const onTop = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
++      return { target: [Math.round(rect.top), Math.round(rect.bottom)], row: [Math.round(row.top), Math.round(row.bottom)], clear: (onTop === target || target.contains(onTop) || onTop?.closest('math-field') === target) && (rect.bottom <= row.top + 1 || rect.top >= row.bottom - 1) };
++    }, which);
++    const boxClear = await clearOf('field');
++    placed = await placedNow();
++    check(boxClear.clear && placed.wayOut.bottom <= viewport.height && placed.nothingOverIt, `S3 ${tag} on a phone the row is never over the answer box, and stays on the screen`, JSON.stringify({ boxClear, placed }));
++    const submitClear = await clearOf('submit');
++    placed = await placedNow();
++    check(submitClear.clear && placed.wayOut.bottom <= viewport.height && placed.nothingOverIt, `S3 ${tag} on a phone the row is never over the Submit row, and stays on the screen`, JSON.stringify({ submitClear, placed }));
++    await page.evaluate(() => { const overlay = document.querySelector('[data-watched-recheck-prompt]'); overlay.scrollTo(0, overlay.scrollHeight); });
++    await page.waitForTimeout(300);
++    placed = await placedNow();
++    check(placed.wayOut.bottom <= viewport.height && placed.wayOut.top >= 0 && placed.nothingOverIt, `S3 ${tag} on a phone it is still on the screen at the end of the prompt`, JSON.stringify(placed));
++    await page.evaluate(() => document.querySelector('[data-watched-recheck-prompt]').scrollTo(0, 0));
++  } else {
++    check(placed.wayOut.top >= placed.submit.bottom, `S3 ${tag} the way out is below the Submit row, not beside or above it`, JSON.stringify(placed));
++    check(placed.wayOut.top - placed.field.bottom < viewport.height, `S3 ${tag} the way out is within one screen of the answer box`, JSON.stringify(placed));
 +  }
 +  await shot(page, 's3-way-out');
 +  await wayOut.click();
@@ -551,7 +609,7 @@ index 8d8cf8719..086cf7a94 100644
 +  assert.equal((await eventsOf(other)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT).evidence.answer, null);
 +});
 diff --git a/tests/platform/watchedRecheck.test.mjs b/tests/platform/watchedRecheck.test.mjs
-index 0e66e88d6..6ef8e34c8 100644
+index 0e66e88d6..7120830d8 100644
 --- a/tests/platform/watchedRecheck.test.mjs
 +++ b/tests/platform/watchedRecheck.test.mjs
 @@ -16,6 +16,7 @@ import {
@@ -571,7 +629,7 @@ index 0e66e88d6..6ef8e34c8 100644
  });
  
  test('"I did not watch" keeps nothing about the student, and a result is recorded once', () => {
-@@ -385,3 +386,62 @@ test('what an audit found: the student is never told whether it matched, a Test
+@@ -385,3 +386,73 @@ test('what an audit found: the student is never told whether it matched, a Test
      assert.match(executableSource(read('src/platform/teacher/watchedRecheck/watchedRecheckClient.js')), /\.filter\(\(assignment\) => !watchedRecheckWorkIsTest\(assignment\)\)/);
    }
  });
@@ -619,18 +677,29 @@ index 0e66e88d6..6ef8e34c8 100644
 +  assert.match(card, /\{started && entry\.answer\?\.dontKnow !== true && <div className="tw-small" role="status">The question is on the student's screen now\. There is no timer\.<\/div>\}/);
 +});
 +
-+test('on a phone the way out follows the answer box and the Submit row with no empty screen between; a laptop is unchanged', () => {
++test('on a phone the way out is a row that stays at the bottom of the prompt; the question\'s own layout, scrolling and keypad are left alone', () => {
 +  const question = executableSource(read('src/components/student/WatchedRecheckQuestion.jsx'));
-+  // Only inside the prompt, and only the phone frame: nothing else on the platform is restyled.
 +  const rules = question.match(/const PROMPT_LAYOUT = `([^`]*)`;/)[1];
-+  const selectors = rules.split('}').map((rule) => rule.split('{')[0].trim()).filter(Boolean);
++  const selectors = [...rules.matchAll(/^(\[data-[^{]+?) \{/gm)].map((match) => match[1]);
++  // Only inside the prompt, and the sticky row only where the phone frame is drawn: a laptop is unchanged.
 +  assert.deepEqual(selectors, [
++    '[data-watched-recheck-way-out]',
 +    '[data-watched-recheck-prompt] .mathmaster-question-container.mathmaster-mobile-interaction-root',
-+    '[data-watched-recheck-prompt] .mathmaster-question-container.mathmaster-mobile-interaction-root .math-tool-workspace',
++    '[data-watched-recheck-prompt] section:has(.mathmaster-question-container.mathmaster-mobile-interaction-root) [data-watched-recheck-way-out]',
++    // Out of the way while a box is being typed in, so it is never over a box or the keys.
++    '[data-watched-recheck-prompt] section:has(.mathmaster-question-container.mathmaster-mobile-interaction-root):has(:is(math-field, input, textarea):is(:focus, :focus-within), .mathmaster-mobile-numeric-keypad) [data-watched-recheck-way-out]',
 +  ]);
-+  // The frame it answers is still the screen-tall one.
++  assert.match(rules, /\[data-watched-recheck-way-out\] \{\s*visibility: hidden;\s*\}/);
++  // The frame keeps its own scrolling (the phone focus code scrolls its work area to keep a box above the keys):
++  // it is only made shorter by the row's height, so the row never covers the Submit row.
++  assert.doesNotMatch(rules, /overflow|math-tool-workspace|flex/);
++  assert.equal(rules.match(/calc\(var\(--mm-visual-viewport-height, 100dvh\) - \$\{WAY_OUT_ROW\}px\)/g).length, 2);
++  assert.match(rules, /position: sticky;\s*bottom: 0;/);
++  assert.match(rules, /min-height: \$\{WAY_OUT_ROW\}px;/);
++  assert.match(read('src/platform/mobile/mobileFocusViewport.js'), /'\.math-tool-workspace',/);
 +  assert.match(read('src/components/student/MathToolMobileLayout.css'), /\.mathmaster-question-container\.mathmaster-mobile-interaction-root \{\s*height: var\(--mm-visual-viewport-height, 100dvh\);/);
-+  // The button comes after the question, so it is never beside or above Submit.
++  // The row comes after the question, so on a laptop it is below Submit, never beside or above it.
 +  assert.ok(question.indexOf('<QuestionEngine') < question.lastIndexOf('{wayOutButton}'));
 +  assert.match(question, /<style>\{PROMPT_LAYOUT\}<\/style>/);
++  assert.match(question, /<div data-watched-recheck-way-out>/);
 +});

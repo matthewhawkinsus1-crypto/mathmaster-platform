@@ -4,7 +4,7 @@ Built to section 8 of `docs/plans/integrity-signals-think-tank.md` (branch `clau
 
 **Everything is behind switches that are off. With them off, nothing a current user sees changes.** Turning a switch on is its own question.
 
-The five patches apply together, in order, on main `666581f983f9`. After the first four the tree is `8d8a05369393c6fa7deec7909af79af5fb20a8dc`, as audit ten took it; after all five it is `065774976b0bc93d2ade407c005dfc0593697daa`. Patches 1 to 4 are unchanged; patch 5 is the only new one. (This branch itself still stands on `23f5bdcca7c9`; it holds only this folder.)
+The five patches apply together, in order, on main `666581f983f9`. After the first four the tree is `8d8a05369393c6fa7deec7909af79af5fb20a8dc`, as audit ten took it; after all five it is `1ece7400b3d8080eaa00fdd053dc76dd394cac14`. Patches 1 to 4 are unchanged; patch 5 is the only new one. (This branch itself still stands on `23f5bdcca7c9`; it holds only this folder.)
 
 | File | sha256 |
 |---|---|
@@ -12,7 +12,7 @@ The five patches apply together, in order, on main `666581f983f9`. After the fir
 | `patch-2-screens-behind-the-build-switch.patch` | `9b01af1a1619f6cb7430c3fd3b89b881e551509fad4079f2f4c686a8136183ab` |
 | `patch-3-browser-journey.patch` | `52b98ebd8e83b5c3730fe96927d3bd4486fce61532ff340b22d0a9d00fb6c149` |
 | `patch-4-switch-ledger.patch` | `f20988c925696c0dc51ec77984bcb3a133d354b16581a4d21f0ffb41203e3ab8` |
-| `patch-5-the-students-way-out.patch` | `9e41e8e9087b4a7ee5460e86c43f190a88fe36cb55c26736838b832087231e47` |
+| `patch-5-the-students-way-out.patch` | `ab8cdf5453ebab2802ea1861f0266bcb0a11314d498e9abbd4fa7516101cb0a3` |
 
 ## What it does, with every switch on
 
@@ -66,9 +66,10 @@ Two existing files gain code that only the re-check reaches:
 - It is never checked: for the teacher and in the result record it reads as neither match nor mismatch.
 - It goes through the same door as a typed answer: the student's own open question, once. "I did not watch" keeps nothing of it.
 - It adds nothing to the first load, with the build switch off or on: the button is in the question's own file, fetched only when a re-check is on the screen. The table below is unchanged by it.
-- **On a phone** (the lead's ruling after audit ten raised it): the answer box, the Submit row and then the button follow one another with no empty space, all on the first screen with the question. Before, the question's phone layout stood a whole screen tall and the button was a screen below the answer box. Inside the prompt only, that frame is now as tall as its question. A laptop or Chromebook is unchanged.
-- The button is below the Submit row, never beside or above it, and is a quiet secondary button. The ruling asked for "directly under the answer box" and also "not beside or above Submit"; on a phone the Submit row is directly under the answer box, so the button is the next thing after it (103px below the answer box at 360×740 and 390×844).
-- The journey now also runs at 360×740 and checks where the button sits at every size.
+- **On a phone** (the lead's second ruling, after audit ten measured the first): the button is in a quiet row that stays at the bottom of the re-check prompt, upright or on its side, so a stuck student sees it without scrolling. The question's own layout, its scrolling and its keypad are left as they are; the question's frame is only made shorter by the row's height, so the row takes its own space and is never over the answer box or the Submit row once either is brought into view. While the student is typing in a box the row is out of the way (hidden), so it is never over a box or the keys; it comes back when the keys are put away. An earlier cut made the question's frame as tall as its question instead; audit ten measured that it put the button further away for most questions and more boxes behind the keys, and it is taken out.
+- A laptop or Chromebook has no such frame and is unchanged: the button follows the question, below the Submit row.
+- Measured in headless Chromium with the processor slowed 8 times, over 22 kinds of question (graphs, systems, transformations, matrices, polynomial work, sorting, step-by-step algebra, typed answers) at 360×740, 390×844 and 740×360: the button was in view without scrolling in 66 of 66; every number box was tapped with the keys up, and the box was behind something in 0 of 44, 0 of 44 and 1 of 57 (on its side, the keys over the bottom 16px of one box in a transformations question; the row plays no part). With the question's layout as on main, on 12 kinds, it was 8 of 36 and 3 of 36 upright. The scratchpad and the calculator opened over the prompt in every run.
+- The journey runs at 1366×768, 390×844, 360×740 and 740×360, and on the phone sizes checks that the row is on the first screen with nothing over it, is never over the answer box or the Submit row, is still there at the end of the prompt, and is hidden while a box is being typed in.
 
 Audit ten read patch 5 at `551e175bf1a3` and asked for two changes, both in this cut of it:
 
@@ -108,7 +109,7 @@ Measured with `slice-patches/first-load-bytes/measure.mjs` (from `claude/lane-af
 
 ## Tests
 
-All results are with all five patches applied. The full platform suite ran on the tree one journey label before the final one (a single word in a test's message); the unit tests, the ledger test and the journey were run again after it.
+All results are with all five patches applied. The full platform suite, the unit tests, the ledger and the journey ran on the final tree. The emulator, rules and isolation suites last ran one cut earlier; no server file, rule or emulator test has changed since.
 
 | Check | Result |
 |---|---|
@@ -117,7 +118,7 @@ All results are with all five patches applied. The full platform suite ran on th
 | `npm run test:challenge-finish` (every emulator integration test) | 884 of 884 |
 | `npm run test:rules` | 590 of 590 |
 | `npm run test:callable-isolation:emulator` | 5 of 5 |
-| Browser journey, 1366x768, 390x844 and 360x740 | 154 of 154 checks |
+| Browser journey, 1366x768, 390x844, 360x740 and 740x360 | 212 of 212 checks |
 | `npm run test:platform` | 25088 of 25090 pass, 2 skipped (as on main), 0 fail |
 | `npm run lint`, `npm run build`, `npm run build:firebase`, `npm run check:first-load`, `npm run ledger:switches` | pass |
 
@@ -191,4 +192,4 @@ From section 8, left for later slices:
 - The five callables are not driven by the callable isolation suite. They are listed there as not yet driven.
 - The real `setStudentPathIntervention` was not run against a re-check on the emulator; the journey stands in for it by rewriting the document as it does.
 - Nothing was deployed, and the live site was never opened.
-- Screen readers, a real Chromebook and a real phone were not tried. The journey ran in headless Chromium. On a phone the prompt was tried with typing and Submit; the question's other tools (scratchpad, calculator, graph questions) were not tried inside the shorter frame.
+- Screen readers, a real Chromebook and a real phone were not tried. The journey and the phone measurements ran in headless Chromium, which draws the app's own number keypad but not a phone's system keyboard. Of the 73 kinds of generated question, 22 were measured on phone sizes.
