@@ -82,7 +82,8 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 
 - **Why:** `MOVING_EXPLANATIONS` may be turned on before `WRITTEN_EXAMPLES`. Since 27 the one moving server of job `student-replays` has both on, so nothing in CI tries the first alone.
 - **What:** that server has `MOVING_EXPLANATIONS` alone again, its file as it was before 27, for `stepAlgebraReplayMoving` and `planeReplayMoving`. The walk of the written examples gets a server of its own with both, on port 5197: one step more in the workflow, and the walk's step is sent there. Nothing of the app changes.
-- **Ran:** its test is red without the change; four breaks, each red; 380 of 380 near tests; ledger 0 as one commit on both bases. **Running:** the whole job with and without it, for the minutes it adds.
+- **Ran:** its test is red without the change; four breaks, each red; 380 of 380 near tests; ledger 0 as one commit on both bases. **Running:** the whole suite.
+- **Minutes it adds, measured** on the sealed rig, the whole job three times, green each time, nothing outside reached: **about 10 seconds.** The walk with its server takes 153 and 149 s with 28, 141 s without. The whole job took 833 and 808 s with it and 787 s without, of a limit of 20 minutes; most of that difference is in steps that 28 does not touch, so it is the machine's own.
 
 ## 27: a switch of its own
 

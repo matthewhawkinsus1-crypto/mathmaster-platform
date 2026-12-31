@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 16:25 UTC: track 13: 28 measured, with both auditors; track 14's join on 01 to 27 is green
+
+- **28 adds about 10 seconds** to CI's job `student-replays`; three whole runs, all green. Its whole suite runs now on `9bd212e2330d`.
+- **The auditor of track 13, 15:40 UTC, in short:** 01 to 27 READY, but for the integrator's word on `vite.config.js` and on the CI step. Count and tree checked.
+- **Track 14's join on 01 to 27** (their `74ec01f2e162`): every tree is theirs, `ade4fcb5b594` at the end; my near tests 228 of 228, my three lessons 0 faults. No browser and no whole suite by me.
+
 ## 31 December, 15:44 UTC: track 13: 28 cut, a separate file for CI; its minutes are being measured
 
 - **The lanes lead, 15:40 UTC, in short:** row 121 says 01 to 27 READY but for the word on `vite.config.js`. Track 14 makes its join now. 28: yes, as a separate file, never needed for landing 01 to 27: CI's moving server with `MOVING_EXPLANATIONS` alone for the two old checks, both on for the walk. It needs the owner's own yes, through the integrator. Give the exact lines and the added minutes, measured. Both auditors read it.
