@@ -8,7 +8,7 @@ The integrator brought 01 and 02 forward; 03 is what 02 needs to help every stud
 | --- | --- | --- | --- |
 | `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | the runs. Audit one: TAKE |
 | `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes, the runs. Audit one: TAKE for the code |
-| `03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS` | `c6cef8d67369bfd50ab98dc79358a2c36471ae7ebac4c770dd8991635b659f41` | `dc5ab4f0bfbb` | the owner's yes, an audit, the runs |
+| `03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS` | `d542b28950baf7f73769d5b3e460ab8e5a8d6d925217d0dc8c1410027115961b` | `d42dfa137164` | the owner's yes, an audit, the runs |
 
 01 is the same file as `02c` in `slice-patches/unworked-answers/`. 02 replaces that folder's `09` (`bc6b31807409`, withdrawn): the same readings, cut to stand on 01 alone,
 with less code.
@@ -45,11 +45,13 @@ On an earlier cut of the same readings, 960 bracketed entries were each marked e
 ## 03
 
 In the math box, a space inside brackets leaves them. So `(2 1/2)`, typed with the space bar, was built as a broken fraction. The box now remembers a space typed after a whole number at
-the end of a bracket. When digits and a slash follow, the fraction is built inside the bracket. Anything else typed after the space goes where it always went.
+the end of a bracket. When digits and a slash follow, the fraction is built inside the bracket. Anything else typed after the space goes where it always went. The same in
+square brackets, in a point, and in a root typed as `sqrt(` or `cbrt(`, where the digits ran together instead: `sqrt(2 1/2)` was the root of 21/2. (Withdrawn: `c6cef8d67369`, which
+did not reach roots and square brackets.)
 
-- **Failing first:** typed into the real math editor behind the shared rig's seal, six bracketed mixed numbers were broken on the tree of 02. With 03 all are right, and every other case of
-  `tests/browser/mathEntryContract.mjs` holds as before.
-- **Closest tests:** 50 files that read the box or its helper, and the ledger's test, 512, 0 fail. **Broken on purpose:** 8 of 8. **Ledger** 0. **Lint** 0.
+- **Failing first:** typed into the real math editor behind the shared rig's seal, bracketed mixed numbers were broken on the tree of 02. With 03 all are right, and every other case of
+  `tests/browser/mathEntryContract.mjs` holds as before: 169 cases, 0 fail.
+- **Closest tests:** 50 files that read the box or its helper, and the ledger's test, 512, 0 fail. **Broken on purpose:** 11 of 11. **Ledger** 0. **Lint** 0.
 - **First load:** +15 on the student's and the teacher's Home from `main`, with 01 and 02 in; 03 by itself adds nothing.
 - **It reaches** every math box, but only when those keys are typed. The questions whose answer can be such a number are those in 02's table. **It touches** `src/MathInput.jsx` and
   `src/platform/math/typedFractionEntry.js`. **Not run:** the whole suite, an audit, the other browser jobs, the on-screen keypad's own slash key.
