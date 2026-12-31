@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**READY: 01 to 25 with the workflow file.** Both auditors said TAKE on 25 as it is here, and nothing is owed; the whole suite is green on that end. **26: TAKE** by both auditors (31 December, 14:21 and 14:25 UTC). **27 is new and NOT READY:** it waits for both auditors, the whole suite, and the integrator's word on `vite.config.js`. **01 to 26 must never land without 27 where `MOVING_EXPLANATIONS` is on or will be turned on:** they would show then. One landing of 01 to 27 is silent either way. The workflow file needs the owner's yes, which was given. **Lanes that build on these: 01 to 21, tree `fcb982075cc0`, or 01 to 25, tree `0b36847ce1fd`.**
+**READY: 01 to 25 with the workflow file.** Both auditors said TAKE on 25 as it is here, and nothing is owed; the whole suite is green on that end. **26: TAKE** by both auditors (31 December, 14:21 and 14:25 UTC). **27: TAKE** by both auditors (14:48 and 14:53 UTC), and the whole suite is green on its end. **01 to 27 are READY but for one thing: the integrator's word on `vite.config.js`.** **01 to 26 must never land without 27 where `MOVING_EXPLANATIONS` is on or will be turned on:** they would show then. One landing of 01 to 27 is silent either way. The workflow file needs the owner's yes, which was given. **Lanes that build on these: 01 to 21, tree `fcb982075cc0`, or 01 to 25, tree `0b36847ce1fd`.**
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -93,7 +93,9 @@ Built on the posted end (`d2941fbe7e47`), compared by content, 746 files:
 - **Tried first without `vite.config.js`:** a word in a file of our own, read by the app's lines. In each of the three forms tried, a build with `MOVING_EXPLANATIONS` on differed in 719 files. Only a value that the build is given folds away.
 - **Tests:** two new ones; four red without the change; ten breaks, each red. In the test of 02 to 26, the lines it holds of the app moved from the old switch's name to the new one's, for this reason and no other. 720 of 720 near tests.
 - **Trees:** `git apply --index` and `git am` give the same one. On the posted end `7e2a9820c70f`, `64aedb04b28d` with the workflow file. Ledger 0 as one commit on the trial base, the posted end and main. The file of records for 01 landing first still works on top of 27, and never with 01 to 27 together.
-- **Running, 14:31 UTC:** CI's own job with the walk, then the whole suite with `tests/tools`, both on `1ceccc9b0b9d`.
+- **CI's own job `student-replays`, whole,** on `1ceccc9b0b9d`, sealed rig, nothing outside reached: 7 of 7 commands pass, the walk with them.
+- **The whole suite with `tests/tools`,** on `1ceccc9b0b9d` itself, nothing uncommitted: 3,006 files, 28,384 tests, 28,382 pass, 0 fail, 2 skipped; lint 0.
+- **In a browser with `MOVING_EXPLANATIONS` on alone** (the auditors, sealed rig): today's examples play, no written one is shown, and their file is not asked for. `stepAlgebraReplayMoving.mjs` and `planeReplayMoving.mjs` pass so too, 29 and 41 checks. CI's own server for those two now has both switches on; a way to start it with the one alone is owed in a later cut.
 
 ## 26: what opens by itself on Classwork
 

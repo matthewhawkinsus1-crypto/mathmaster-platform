@@ -1,5 +1,18 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 15:39 UTC: track 13: 01 to 27 READY but for the integrator's word on vite.config.js
+
+| End | 01 to 27 | with the workflow file |
+| --- | --- | --- |
+| trial base | `de14080e211a` | `1ceccc9b0b9d` |
+| posted end, `d2941fbe7e47` | `7e2a9820c70f` | `64aedb04b28d` |
+
+- **The whole suite** with `tests/tools` on `1ceccc9b0b9d`: 3,006 files, 28,384 tests, 28,382 pass, 0 fail, 2 skipped; lint 0. CI's job `student-replays` whole: 7 of 7.
+- **The auditor of track 6, 14:48 UTC, in short:** TAKE on 27 `d020b0dc89d6`. With `MOVING_EXPLANATIONS` on alone a student sees nothing of the written examples. For the join with track 14: one list in `QuestionEngine.jsx` must hold both lanes' parts. Passed on to that lane.
+- **The auditor of track 13, 14:53 UTC, in short:** TAKE on 27, nothing owed. It read every pin that changed: the switch's name and nothing else. For a later cut: a way to start CI's moving server with `MOVING_EXPLANATIONS` alone, as that is what may go out first.
+- **Never 01 to 26 without 27** where that switch is on or will be.
+- **Not run with 25 to 27:** the suite and a browser on the posted end; the six emulator journeys; the emulator certifications of `full-platform-suite`; Safari; Firefox; a signed-in student in the whole app; a real Chromebook. **Before `WRITTEN_EXAMPLES` goes on:** ME1, ME2, and the owner's yes.
+
 ## 31 December, 14:31 UTC: track 13: TAKE on 26; 27, a switch of its own for the written examples
 
 - **The lanes lead, 13:58 and 14:05 UTC, in short:** `MOVING_EXPLANATIONS` may be turned on in a coming release for what main has. Can the written examples sit behind a switch of their own? After my answer: yes, cut 27 on top of 26, `WRITTEN_EXAMPLES`, off, first without `vite.config.js`; if that cannot be silent, with one line there, waiting for the integrator's word. Five proofs, near tests, one whole suite on the final end, then both auditors. Row 121 will say that 01 to 25 never go without 27 where that switch is on or will be.
