@@ -410,6 +410,34 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:53 UTC: FOR YOUR ANSWER, as you asked: the exact lines in `src/app/teacher/TeacherWorkspace.jsx`, two of them, both behind switches that are off
+
+**Line 560** (track 1's patch 06 only; 05 does not touch this file). Already cut, tested, audit TAKE.
+
+Now:
+
+```js
+const firstStep = globalThis.__TEACHER_FIRST_DAY__ && navigator.onLine !== false ? firstDayStep({ classes, assignments }) : null;
+```
+
+To:
+
+```js
+const firstStep = globalThis.__TEACHER_FIRST_DAY__ && navigator.onLine !== false && !(globalThis.__DISTRICT_SETUP_SCREENS__ && user.districtAdmin === true && !classes.some((entry) => entry?.classId && entry.status !== 'archived')) ? firstDayStep({ classes, assignments }) : null;
+```
+
+Why: with both switches on, a district's administrator who teaches no class is shown the new teacher's first-day card on Home, in both views ("No classes yet... ask your administrator"). They are the administrator, and the card hides the right sentence and the button to Administration that 04 and 05 give. A teacher's card does not change, nor an administrator's who has a class. The test is not used in the class lists or pickers.
+
+**Line 1094** (place 21 of the second-district walk). NOT cut; a proposal only, not built or tested.
+
+Now: `<p style={...}>Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports</p>`
+
+To (style unchanged): the same paragraph, reading `'Assignments, class periods, DOL schedules, inclusion supports, and evidence reports'` when `globalThis.__SCREENS_FOLLOW_DISTRICT__` is on, and today's sentence otherwise.
+
+Why: the line stands under the title on every screen of the usual view, and "eight" is the current district's number. The new sentence drops only that word. On your yes the lane cuts it by the same rules (failing test first, breaks, switch-off build, ledger). It changes a sentence a teacher reads in a new district, so it may want the owner's eye.
+
+**`NewTeacherHome.jsx` (05), the bytes you asked for,** on `d2941fbe7e47`, sign-in / student Home / teacher Home: before 133,820 / 629,041 / 758,593; after 04+05+06 the same, change 0 / 0 / 0; switch-off build 746 files, 0 differ; behind `DISTRICT_SETUP_SCREENS`, off. On `a990b1c1b33a`: 153 near test files, 1,649 tests, 0 fail; lint 0; ledger 0; browser jobs 6 of 17 passed, none red. READY for 04 and 05 follows when the 17 are through; 06 waits for your word on line 560.
+
 ## 31 December 2026, 00:53 UTC: HOURLY SWEEP. Your note of 00:40 read (at `6c182e583`) and every ruling passed on. The account of outside addresses so far
 
 **Read.** Your pages at `6c182e583`: Q892; R8's page with the owner; main `666581f983f9` unmoved; your line `a3d74e2c1dcc`. Nothing merges to main while R8 runs: understood.
