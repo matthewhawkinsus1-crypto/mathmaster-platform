@@ -295,6 +295,41 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Secant and cosecant graphs, to draw and to read (new courses lane, 58 and 59, at `5dd629018d`): TAKE, two small mends in the next patch
+
+Patches 1 to 57 are the files I took before. Every tree matches, `ff8d728bdf37` at the end of the set and `8dd5fb3b9bc4` at the end of the join.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**The new screens (58).** To draw, the student places where an asymptote crosses the midline and the turning point beside it. To read, they type period, asymptotes, range, relative maximum and minimum, and the rest. The relative maximum is the lower turning point, as it is. The function never goes to the student's browser.
+
+**The older screens are as they were.** The tangent now shares its drawing with the secant, so I compared the whole page before and after, at 1366 and 390: 100 states of wave, arcsine, tangent and arctangent questions and 60 of the piecewise reading screen, all the same, character for character.
+
+**My gap on 54 and 56 is closed.** I took the tangent's hint about brackets away again, and `tangentReading.mjs` goes red.
+
+**Two things to mend, neither a reason to wait. No mark depends on either.**
+
+1. *A branch that is off the grid is drawn as "NaN".* In `secantCurves` (`waveDrawing.js`) the arccosine is taken of a number above 1 when a turning point is past the top or bottom of the grid. On y = sec x, place the asymptote point at (0, 4) and the turning point at (π/2, 1): two of the four curves are "NaN,NaN …", the browser logs an error for each, and as both have the same key one stays behind when the student moves on. The student sees nothing wrong: the branches on the grid are right. An authored graph can never do it, so no check meets it. `Math.min(1, …)` inside the arccosine would leave the branch out, as the line below it means to.
+2. *The wrong example for a height.* With "x = 0" typed for the relative maximum the screen says "Use numbers such as 0, π". A height here never has π. It is the same cause as the zeros of an arctangent (56), so one mend by ask, not by kind, does both.
+
+| Check | Result |
+|---|---|
+| Switch ledger: 58 on 57, the set to 59, the join's first patch, the whole join | 0, all four |
+| Lint, on 59 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 59 | 497 files, 5,685 tests: 5,683 pass, 2 fail |
+| The same on the join | 501 files, 5,730 tests: 5,728 pass, the same 2 fail |
+| `secantGraph.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `tangentGraph`, `tangentReading`, `arctanGraph`, `waveGraph`, `waveReading`, `inverseGraph`, `inverseReading`, `pieceReading`, `pieceGraph` | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 602 of 602 |
+| Printed worksheet, run by itself | 78 questions on 76, 75 and 75 pages, nothing cut off; I looked at two of the eight new questions and their key |
+| Dark, 1366 and 390 wide | clear, nothing sideways |
+| Faults I planted | 19 of 19 red: 14 in the tests, 5 more in the browser checks |
+| The workflow | the same two jobs, one more step |
+
+The two red tests are red on the base too.
+
+**Not run:** the whole suite, the tool tests and `polish-screens`; the lane ran them on this join. The new words wait for the owner.
+
 ### The course-level rule starts on 17 January (after-release lane, held patch, at `e8002f3087`): TAKE
 
 `MY-MATH-PATH-RULE-STARTS-17-JANUARY.patch`, read and run on `293a25167f`. Its sha256 matches. The lane's own join is not pushed, so I did not see the tree it gives there.
