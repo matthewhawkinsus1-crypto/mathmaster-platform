@@ -32,7 +32,29 @@ The two skipped are the ones that need the emulator.
 
 **Left as it is:** with the switch on, a question that has no choices gains an empty `choices` field. Nothing reads it. Mend it only if the patch is cut again for another reason.
 
-**Not run:** the browser jobs, the emulator suites.
+**The emulator suites** (the 40 with no browser), sealed: patch 1 and the join, switch off and on. 40 of 40 on each of the four; 2,248 tests pass, 0 fail, 0 skipped on each.
+
+**The browser jobs**, sealed, patch 1, 15 jobs that load a student's or a teacher's question screens:
+
+| Switch | Result |
+| --- | --- |
+| Off | 15 of 15 pass |
+| On | 14 of 15 on the first run, 15 of 15 after the red one was run again alone |
+
+The red one was `real-rules-browser`, one check of `districtSwitchesJourney.mjs`: the page asked for `www.google.com/images/cleardot.gif`, an address that is in the Firestore client's own code. The seal blocked it. Other work of mine was loading the machine then, which is the likely cause and not a proved one. The driver passed with the switch off, and passed when run again alone with it on.
+
+No driver in these jobs has a student whose plan asks for reduced complexity, so they show that nothing else broke and not that the cure works. This look does:
+
+**A number line, 40 drawn versions**, the right answer first, second, third and fourth in turn, on the real question screen:
+
+| Switch | Plan | Choices shown | Right one among them | Marked correct when chosen |
+| --- | --- | --- | --- | --- |
+| Off | none | 4 | 40 of 40 | 40 of 40 |
+| Off | reduced complexity | 2 | 20 of 40 | 20 of 20 |
+| On | none | 4 | 40 of 40 | 40 of 40 |
+| On | reduced complexity | 2 | 40 of 40 | 40 of 40 |
+
+**Not run:** the planner's other 60 browser jobs; any browser job on the join; anything on a base later than the one above, where only a clean apply was checked (`eb49e40c0`).
 
 ## Question for the owner
 
