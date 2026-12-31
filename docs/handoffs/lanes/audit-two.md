@@ -762,7 +762,7 @@ I ran it three times in the sealed browser, on the end of 08:
 
 **Any other browser check that types the question back?** I found none. I held every quoted text in the 668 files under `tests/browser`, 57,028 of them, against every question in the same family of files, by the rule's own reading. The rest of what it found is the equation a step-by-step question starts from, the text of a question, or an answer that is only shown to a teacher. For an unsolved inequality I read every one that is typed: each is its box's own key, or is typed in the graphing calculator.
 
-**Unit tests of the rules on this end:** green. **Not run by me:** the whole unit suite and the other browser jobs, `responseInspectorJourneys` among them. `fractions-as-typed` is not in my word.
+**Unit tests of the rules on this end:** ten files, 171 tests, 0 fail. **Not run by me:** the whole unit suite and the other browser jobs, `responseInspectorJourneys` among them. `fractions-as-typed` is not in my word.
 
 ## Track 15, the two tool patches: the runs are in (31 December)
 
