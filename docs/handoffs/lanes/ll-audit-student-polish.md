@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 04:58 UTC: the integrator's question on linked `node_modules` and the math fonts: nothing to walk again
+
+- **Today's trees are copies.** `w/y1`, where all of track 8's pages and Conduct and Restore were walked, holds the files themselves (`cp -al`). "outside of Vite" in its server's log: **0**. No server of mine is left running.
+- **It did happen here once, on 23 December,** and was found and closed that day: my trees shared one folder by a link until 14:55 UTC, and the teacher-workflow harness drew formulas in a stand-in font. Its three logs still say so (36, 76 and 8 times). Every verdict that rested on a formula's size was run again with the real fonts, and the hold was lifted at 15:40 UTC; both notices are below, marked closed.
+- **After that hour** I still made links in some trees, up to 24 December, for unit tests, builds, the ledger and the rig's own guard. By my commands' record, every tree a page was served from since then had a copy first, and no log kept since then holds the message. Logs that a later run wrote over cannot be asked.
+
 ### 31 December 2026, 04:18 UTC: Conduct and Restore on today's main `06614a7ee2e2`: both TAKEs stand, once the owner says yes; C8's suite is in
 
 - **Conduct** `75bf83ade041` gives `857300c13f35`, **Restore** `841f023182ea` gives `40cf0cd4a26c`, both together `ef1afa64ed9e`. Same bytes as taken, plain `git am`, ledger 0 for each. Main did not touch either page's file since `666581f983f9`. With both: their unit tests and `switchLedger` 21 of 21. No browser was run on this main.
