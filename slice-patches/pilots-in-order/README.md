@@ -39,7 +39,7 @@
 
 ## Checks on the whole stack
 
-- First load, compressed, sign-in / student Home / teacher Home: release 1 adds 0 / 12 / 12 bytes, release 2 adds 0 / 1,160 / 1,223 more. The owner allowed 12 (Q833), and 1,159 / 1,223 (Q887).
+- First load, compressed, sign-in / student Home / teacher Home: release 1 adds 0 / 12 / 12 bytes, release 2 adds 0 / 1,160 / 1,223 more. The owner allowed 12 (Q833), 1,159 / 1,223 (Q887), and the one byte more on the student Home (Q894).
 - On the stack audit seven read: 1,223 near tests; the pilot report 53 of 53; export and purge 6 of 6; student deletion 83 of 83; account isolation 5 of 5; the live switches 22 of 22; Test Cycle, day record and answer history 162 of 162; database rules 592 of 592.
 - With the ninth patch: every Test Cycle emulator test 311 of 311. The pilot report 53 of 53, with it turned on. Release 1 alone: 2,659 near tests, none failed.
 - The full suite on this tree: running; added here when done.

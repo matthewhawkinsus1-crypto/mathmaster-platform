@@ -12,7 +12,7 @@
 - **What was wrong:** the help said "If your teacher gave you none, leave this empty." While set-up codes are off, the class code is always needed, so a student who did that read "That class code does not look right."
 - **Now:** "It is on your slip, or your teacher shows it in class. No code? Ask your teacher." It is true with set-up codes on and off.
 - The box is not marked as required. The screen does not know whether set-up codes are on, and while they are on a student with a PIN needs no code.
-- **The new words, "No code? Ask your teacher.", wait for the owner's yes.**
+- **The owner said yes to the new words (Q893).** The note inside the patch still says they wait; the patch was not cut again for that.
 
 ## 0002: a student's first sign-in and who may set it up
 
@@ -22,6 +22,6 @@ While set-up codes are off, as shipped, every step and every word is as it was.
 
 - `test:student-first-sign-in:emulator`: 40 of 40, one new. The new test, and the new test of the help, each fail without their mend.
 - The switch ledger: every hunk has a box. The data map is up to date.
-- The platform tests round them, and the browser journey: running; added here when done.
+- 2,513 platform tests round them: none failed. The browser journey: 32 checks, run by audit eleven, which takes both patches.
 
 **Release:** the first is website only, the second functions only. No rule, index, new function or schedule.
