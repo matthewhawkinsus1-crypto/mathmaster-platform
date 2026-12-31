@@ -85,7 +85,8 @@ Apply each with `git apply -3 --index`, in this order. Apply `0012` only where t
 ## Checks on the second pass
 
 - First load against main, sign-in / student Home / teacher Home: **+340 / +1,840 / -27,753** bytes, compressed.
-- Every platform, tool, rules, emulator and browser check that CI has: **running now.** The four browser jobs that were red on the first pass run first. The browser jobs run on `67103424fd19`, which has the cut of 0011b before the last; it differs in two browser checks only (`stepAlgebraReplayMoving.mjs`, `planeReplayMoving.mjs`), so `student-replays` runs again on the end tree. The platform suite, tools and rules run on the end tree.
+- On `ff3247690ee7`: platform 25,217 passed, 2 skipped, 0 failed; tools 2,165 passed; database rules, lint and ledger clean.
+- Every platform, tool, rules, emulator and browser check that CI has: **running now.** The four browser jobs that were red on the first pass run first. The browser jobs run on `67103424fd19`, which has the cut of 0011b before the last; it differs in two browser checks only (`stepAlgebraReplayMoving.mjs`, `planeReplayMoving.mjs`), so `student-replays` runs again on the end tree. 
 
 ## What the first pass found
 
