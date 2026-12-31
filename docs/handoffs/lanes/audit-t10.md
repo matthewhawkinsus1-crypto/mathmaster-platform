@@ -2,11 +2,21 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 01:59 UTC: WORKFLOW-07, second cut `fc8570e268e7`: TAKE, to be placed only AFTER the clock cure. And a correction of mine
+
+`69d3d9ae2`. `a010106264ec` is withdrawn. Against it only `tests/platform/teacherPhoneChecksInCi.test.mjs` differs, six lines; the `.github/` part is the same to the byte, so the four jobs were not run again.
+
+- Both points are in: a check on `WAITING` turns the test red once its file is there; `continue-on-error`, on a step or on its job, is red.
+- **Six breaks by hand, six red:** the Live room's check landing unwired, a step let through, a job let through, a new check nobody wired, a check taken out, the server on another port. 605 of 605 CI, workflow and phone unit tests.
+- **It must not land before the clock cure** in lane C's `teacherPhonePage.mjs`, which is not cut yet. The lane's README says so too. Without it two of the four jobs fail by chance.
+
+**CORRECTION: "ledger 0" for my joined tree was wrong, and `653a56b0ffdb` and `881f8457c3f6` are void.** I ran the ledger while the join was not committed. The tool counts what is committed, so with `--prune` it took lane C's nine other records out, and I did not see it. Made again, committed first: **joined `98abf1c04820`, with this file `87983b1a4dd3`, ledger 0 on both.** The join needs one new record, `phoneLayouts.js`, as lane A's README says. No file of the app, the tests or the workflow was different, so what was run on the old tree stands. **For whoever joins the lanes: commit the join, then run `--write-pending --prune`.**
+
 ## 2026-12-31, 01:54 UTC: track 8, WORKFLOW-07, the one CI file for lanes A, B and C: TAKE WITH CHANGES
 
 `WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `a010106264ec`, on `claude/lane-t08-teacher-phone`. It touches `.github/`, so the integrator places it, on the owner's yes to WORKFLOW-07.
 
-**The join, made here by myself:** `afc3f8d442e6`, lane A's 01 to 05 (`da09958ff70c`), lane B's to 12c (`79ef70ecd5e2`), lane C's C1, C3 to C7, C7B (`e850f7bf7e9b` alone), joined `653a56b0ffdb`, with this file `881f8457c3f6`. Only `phoneLayouts.js` and its ledger record met; both sides kept, one `gradeTransfer` line; ledger 0. It also applies on `a3d74e2c1` and `293a25167`.
+**The join, made here by myself:** `afc3f8d442e6`, lane A's 01 to 05 (`da09958ff70c`), lane B's to 12c (`79ef70ecd5e2`), lane C's C1, C3 to C7, C7B (`e850f7bf7e9b` alone), joined `653a56b0ffdb`, with this file `881f8457c3f6` (**BOTH VOID, see the entry above: my join had lost lane C's ledger records**). Only `phoneLayouts.js` and its ledger record met; both sides kept, one `gradeTransfer` line; ~~ledger 0~~ (wrong, see above). It also applies on `a3d74e2c1` and `293a25167`.
 
 **Right:** each of the 18 checks is in exactly one job; the four jobs have their neighbours' form, `only` condition and a limit. 605 CI, workflow and phone unit tests, 605 pass.
 
