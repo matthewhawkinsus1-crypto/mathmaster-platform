@@ -8,6 +8,20 @@ Written 2026-12-30 16:11 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-relea
 
 ## Counts
 
+**Corrected 2026-12-31 08:52 UTC. The first-half counts below are too high; use these.**
+
+| Part | Below | Now |
+| --- | ---: | ---: |
+| Step-by-step equations | 124 | 0 |
+| Systems solved by a named method | 36 | 0 |
+| Sorts that ask for a reason | 31 | 0 |
+| Long division | 2 | 2 |
+| A method, reason or paper work asked for, and no box for it | 11 | 7 |
+
+- **Steps and systems:** the screen itself already asks for the work. Ten published questions were tried on the real lesson page; none could be submitted before the steps were done, and two done in full were marked right. The other 150 use the same two tools and were not tried one by one.
+- **Sorts:** 14 ask for no reason. On the other 17 the board already tells the student that the reason goes to the teacher and is not marked right or wrong.
+- The 20 boxes that ask for a form are not part of this correction.
+
 | | Questions |
 | --- | ---: |
 | **(a) Marked right without the work asked for** | **224** |

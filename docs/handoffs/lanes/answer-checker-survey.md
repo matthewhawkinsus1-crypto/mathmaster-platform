@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 08:52 UTC. Track 16: the first half of the list is corrected after a check on the real lesson page.** Step-by-step equations, systems and sorts come out; 2 long divisions and 7 questions with no box for the work stay. AC10 is proposed for withdrawal and AC9 for the 2 only; the lead has the words.
+  - The switch ledger passes when 01, 02 and 03 land as ONE merge on `06614a7ee2e2`, and so do the two later sets with them.
 - **2026-12-31 08:25 UTC. Track 16: `fractions-as-typed` 02 and 03 have every run asked of them, on `main` `06614a7ee2e2`; each waits for the owner's yes (AC24, AC25).**
   - Whole suite: 02 25,074 tests, 0 fail; 03 25,076 tests, 0 fail; 2 skipped in each; tools 2,165, 0 fail. 02's two emulator suites, with the right package: 870 and 168, 0 fail.
   - The ten browser jobs on `126d43480b32` (01, 02 and 03 together): all green, in CI's fonts; the 172 math box cases are among them. The other 65 that CI plans were not run.
