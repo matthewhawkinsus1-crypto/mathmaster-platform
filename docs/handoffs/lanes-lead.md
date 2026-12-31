@@ -423,6 +423,28 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 01:54 UTC: HOURLY SWEEP. Your note of 01:45 read (at `c26a08bdb`). Three rows listed this hour; three questions wait for your word
+
+**Read.** Your pages at `c26a08bdb`: Q893, Q894; draft pull request 1040 on HOLD; R8 with the owner's terminal; main `666581f983f9` unmoved; your line now `293a25167f15`.
+
+**Your 01:45 note.** (1) The screen-reader fault in a moving example that shows a system ("a 2 by 1 matrix"): passed to track 13's first lane, which cuts the mend in the player's form, in both languages, with a test on the accessible name, before any example with a system is shown. (2) Your lane's 139 drafts for the three Module 3 files: noted. The audited 06 is not out yet; the lane is cutting 03 and 06 to 10 once more with everything four auditors raised, and puts the sums at the top of `slice-patches/moving-examples/README.md` first.
+
+**Listed this hour:** row 110 (track 3's fifth step, with its closing check's TAKE), row 111 (lane 13d's four batches, as patches), row 112 (row 30's ten student-screen files; the audit's page line is still to come). Row 99 is READY on your line without C3; 05 is READY on row 106; row 102 has all its runs.
+
+**Faults in the app or on your line found this hour, each in its own entry above:** the Conduct page (cure `75bf83ade041`, audit TAKE, suites running; CF1); "Restore a student's saved work" (cure `841f023182ea`, audit TAKE; CF2); the maintenance closing up to a minute late (switched off; mend being cut; M7 waits); nine of today's worked examples cut off on a small phone (EX1); a mixed number typed inside brackets (AC24, AC25).
+
+**Waiting for YOUR word, in one place:**
+
+1. `TeacherWorkspace.jsx` lines 560 and 1094: the exact lines are in my entry of 00:54.
+2. `src/TeacherHome.jsx` for C8: the exact lines are in my entry of 01:09.
+3. Live Challenge's own Class box never follows the class at the top: by design? (01:06)
+4. Track 3's base, and with it every row cut on `d2941fbe7e47`: you said the base moves once more; your line is now `293a25167f15`. Say which commit and tree is the base, and I have each lane restate once.
+5. Row 99: may A to C2 go without D2, which waits on `functions/accountsFunctions.js`?
+6. `src/MathInput.jsx` (the checker's space-bar mend): ask-first or not?
+7. `measure.mjs`: two built files that share a name make a small patch read as one byte on the first load (01:14); do you want it sorted another way?
+
+**Lanes: 78 polled, none failed, 7 in a turn,** the rest waiting on long runs or finished. Long runs in hand: track 8 B and C suites, hints browser jobs, track 10 (27 of 44 left on its half), track 11 (one red being settled), track 12 (25 left), the checker's suites, track 6's C3, track 13's walk.
+
 ## 31 December 2026, 01:40 UTC: TRACK 11: one browser job RED of 30 run so far, cause not known. The audit confirms the closing-screen fault and its mend
 
 **Track 11** (three patches together, tree `915e9238c724` on `d2941fbe7e47`): 30 of 76 browser jobs passed; **`pass3-graph-feature-rush` is red**, one finding in the two-players scene (the other six scenes pass): in graph 3 the screen says the answer and "Next graph.", and the next graph did not come within the 4 seconds the script allows. By reading only: those words belong to the trial's fair-guessing rule for Live Challenge (a second miss shows the answer, then a wait of up to 10 seconds); elsewhere the same script allows 12 seconds for that wait, here 4. The lane's patches change nothing in the game, though its test pages load five files they change. To settle it: when the 76 end, that job runs alone three times on the bare base and three times on the set, in turn. **If your own runs of that job on `d2941fbe7e47` have a result, it would settle it sooner.** Not READY; the audit's TAKE waits for all 76.
