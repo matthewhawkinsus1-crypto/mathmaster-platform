@@ -175,3 +175,20 @@ If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.p
 - **A correction, 31 Dec:** the first `main-3-after-2` (sha256 `e062d952...`) had its joined ledger record out of key order, my mistake, and `switchLedger.test.mjs` is red on it. The full run below found it. Recut with the ledger's own writer: five lines of that one record moved, nothing else changed. `main-2` and `main-3` alone never had it.
 - **The full run,** on `main-2`, `main-2b` and the first `main-3-after-2`, after a clean `npm ci` in the root, `functions` and `functions-path-admin`: platform 25,071 tests, 25,068 passed, 2 skipped, 1 failed, the one above. Tools 2,165, all passed. The 6 package failures are gone. After the recut (tree `4fe2ef6721c4`) the 602 tests in files that read the ledger or this code pass.
 - **First load** with all three: 137,745 / 667,380 / 788,057, the same as main.
+
+## Which of my own runs reached the live database
+
+Before the guard, some of my browser runs asked the live database for one setting. All of it was signed out, all of it was that one read, and nothing was written. The path is `settings/serverGrading` only. The rules refuse it to someone who is not signed in.
+
+- **Why:** patch 7's `ToolDataNotReady.jsx` reads that setting when a question's numbers are missing. The plain page server serves the app's real Firebase module, so a test page with such a question asked the live one.
+- **When:** 30 December, 18:55 to 22:55 UTC, on one tree, the only one of mine that held patch 7 and ran on the plain server with the network open.
+
+| Run (UTC) | Scripts whose pages asked | Pages that asked |
+| --- | --- | --- |
+| 18:55 to 20:53 | `toolNumberBoxFractions`, `toolFocusAndUndo`, `feedbackReasons2`, `workViewCertification`, `workViewOpenerCover` | about 20 |
+| 20:57 to 22:52 | the first three again; `workViewOpenerCover` too if it was on the plain server, which I did not write down | 5 to 12 |
+| about 22:53 | one page opened by hand to look for what kept it busy | 1 |
+
+- **How the pages were counted:** not at the time. The same scripts were run again on the list with every outside address blocked, and the guard counted the pages that opened a listener: 2, 2, 8 and 7. `toolNumberBoxFractions` ran out of time under the guard, so it is counted as 1, the least it can be. One page can send more than one request, so requests may be more.
+- **Not these:** 18:18 to 18:28 the same scripts stopped within seconds, before a page was up. 18:29 to 18:49 ran other scripts, which ask for nothing. 22 December: my test page answered the setting itself. 22 to 24 December and the comparison trees on the 30th did not hold patch 7, and none of the four scripts that ask on main was among the runs.
+- **Since 23:03 UTC on 30 December** every run has been blocked from outside addresses. Every try since was stopped on this machine.
