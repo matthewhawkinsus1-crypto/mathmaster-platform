@@ -4,7 +4,7 @@
 
 ## Week 1: give the start check
 
-1. In **Assignments**, find the start check you were sent. Choose **Duplicate**, and assign the copy to your pilot classes.
+1. In **Assignments**, find the start check you were sent. Choose **Duplicate**, and assign the copy to your pilot classes only. With another class in it, there is no **Pilot check** box.
 2. Open its results. In the **Pilot check** box, choose **A start check (not a grade)** and press **Save**. Do this before you open it for students; afterward it cannot change.
 3. Under **When the Start check is open**, choose each class's day and press **Set the Start check day**.
 4. Press **Open secure Start check sessions for this class**.

@@ -9,7 +9,7 @@ It comes after the first pilot release, and goes alone (your decision 67).
 ## For the owner: what changes
 
 - **Nothing that a teacher or a student can see.** The pilot report, the start check and the end check are in the program, and off for every district.
-- **Turning it on is the next step, not this one:** one line in the program, on its own yes and a release of its own. After that, once a pilot is started, **only the teachers of its classes** see a box "Pilot check" on a Test Cycle (Q892).
+- **Turning it on is the next step, not this one:** one line in the program, on its own yes and a release of its own. After that, once a pilot is started, a box "Pilot check" shows **only on a Test Cycle given to that pilot's classes alone** (Q892).
 - Two commands come with it, to start a pilot and to store its weeks each Monday. Both refuse while the report is off.
 
 ## What the integrator fills in

@@ -1,71 +1,74 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:25:28 +0000
-Subject: [PATCH] Only a pilot's teachers can make or give a start check or an
+Date: Thu, 31 Dec 2026 00:59:38 +0000
+Subject: [PATCH] Only a class in a started pilot can have a start check or an
  end check
 
-The owner's yes to Q892. The "Pilot check" box is shown only to a teacher of
-a class in a started pilot, and the server refuses anyone else.
+The owner's yes to Q892. The "Pilot check" box is shown only where every
+class that has the assessment is in a started pilot, and the server refuses
+any other class or student.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
- .../functions/lib/pilotTeachers.js.json       |  3 ++
- .../functions/testCycleFunctions.js.json      | 11 +++--
- .../plans/switch-ledger/notes/pilot-checks.md |  4 +-
- .../teacher/TestCycleCheckSettings.jsx.json   |  2 +-
- functions/lib/pilotTeachers.js                | 27 ++++++++++
- functions/testCycleFunctions.js               | 39 ++++++++++-----
- .../teacher/TestCycleCheckSettings.jsx        | 10 ++--
- tests/integration/testCycleChecks.test.mjs    | 49 +++++++++++++++++++
- 8 files changed, 122 insertions(+), 23 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/lib/pilotTeachers.js.json
- create mode 100644 functions/lib/pilotTeachers.js
+ .../functions/lib/pilotClasses.js.json        |   3 +
+ .../functions/testCycleFunctions.js.json      |  14 ++-
+ .../plans/switch-ledger/notes/pilot-checks.md |   4 +-
+ .../teacher/TestCycleCheckSettings.jsx.json   |   2 +-
+ functions/lib/pilotClasses.js                 |  27 +++++
+ functions/testCycleFunctions.js               |  62 +++++++++--
+ .../teacher/TestCycleCheckSettings.jsx        |  10 +-
+ tests/integration/testCycleChecks.test.mjs    | 104 ++++++++++++++++++
+ 8 files changed, 203 insertions(+), 23 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/pilotClasses.js.json
+ create mode 100644 functions/lib/pilotClasses.js
 
-diff --git a/docs/plans/switch-ledger/functions/lib/pilotTeachers.js.json b/docs/plans/switch-ledger/functions/lib/pilotTeachers.js.json
+diff --git a/docs/plans/switch-ledger/functions/lib/pilotClasses.js.json b/docs/plans/switch-ledger/functions/lib/pilotClasses.js.json
 new file mode 100644
-index 0000000000..0ab5b8de5d
+index 0000000000..675ef69e44
 --- /dev/null
-+++ b/docs/plans/switch-ledger/functions/lib/pilotTeachers.js.json
++++ b/docs/plans/switch-ledger/functions/lib/pilotClasses.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f8daadc935de0be2","at":"+1,27 (added)","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"}
++{"key":"d8af2619c412069f","at":"+1,27 (added)","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index 2f5ad4f3fe..870ecf25be 100644
+index 2f5ad4f3fe..5dc87e4ae8 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-@@ -4,16 +4,16 @@
+@@ -2,12 +2,12 @@
+ {"key":"00d341117e962be1","at":"+3212,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"011da6d65d3d9c5b","at":"+2020,2","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"0482ca83cb54aa11","at":"+4014","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
++{"key":"052d10b14b85f282","at":"+5441,2","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
  {"key":"06b7f6651796279a","at":"+15","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the item analysis' import"},
  {"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 -{"key":"09c6f59753b9555d","at":"+2390,10","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
 -{"key":"0a643e1828b6ed4e","at":"+4786,83","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
  {"key":"0a755cc483af6882","at":"+3900,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"0bd58155ac9de584","at":"+1306,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
-+{"key":"0ebfaf19f55897be","at":"+4948,2","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
++{"key":"0ec3d4c0b882d933","at":"+5488","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
  {"key":"10da11cbd923e4ef","at":"+4159","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
  {"key":"113a8a49c1b89879","at":"+511,145","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
  {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
- {"key":"152e809dc6293efe","at":"+4956,13","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
- {"key":"1738fb21342a4cd7","at":"+3263,0","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"175e70edb7b8c2dc","at":"+2061,4","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
-+{"key":"188911418fb28e51","at":"+2528,3","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
- {"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"1eb6d45e1b569a9a","at":"+585","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
- {"key":"1eb6d45e1b569a9a#2","at":"+4423","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
-@@ -34,7 +34,6 @@
+@@ -21,6 +21,7 @@
+ {"key":"22314daffe816f4d","at":"+3887","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"2281647296d0d43c","at":"+563,3","box":"c","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; a Test is as it was; notes/pilot-checks.md"},
+ {"key":"23ec9f4192d15b26","at":"+34,2","box":"a","what":"imports for the changes below (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"2637c3079f67e1c0","at":"+4961,2","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
+ {"key":"273ad7b3bdf19f2a","at":"+3499","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"2889c5af1a295548","at":"+5863","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"288c15836e1bc793","at":"+4010","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
+@@ -33,8 +34,8 @@
+ {"key":"329e1112aed59468","at":"+5655,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"363877bdcd5302d9","at":"+5419,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"363877bdcd5302d9#2","at":"+5507,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"38252a9cd417558f","at":"+36","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
  {"key":"3c836f75da5eefc4","at":"+5130,6","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"3c903f6aa24d7694","at":"+6083,2","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
  {"key":"432e0688979f15b0","at":"+3921,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"47aa151356952011","at":"+5418","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"47aa151356952011#2","at":"+5506","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
-@@ -51,10 +50,10 @@
- {"key":"56ad0d7c4b475f2c","at":"+2347,4","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"5d5b88b37d4c8a5b","at":"+5825","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"6010d88d1c8c96ee","at":"+1979,3","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
-+{"key":"622736f1dfb2a9c6","at":"+2500,21","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
+@@ -54,7 +55,6 @@
  {"key":"63ffe9ea1acc8526","at":"+1974,2","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"69b00d4af14d4a6a","at":"+2838","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
  {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
@@ -73,19 +76,25 @@ index 2f5ad4f3fe..870ecf25be 100644
  {"key":"6e2fa5687ecd6567","at":"+1990,0","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"6fe1b0c016f4f540","at":"+5171","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"7525c5396cb9172e","at":"+1766,16","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
-@@ -75,9 +74,11 @@
- {"key":"99106b61ffc82342","at":"+1332,3","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"994e39d2dd2e466a","at":"+3884,22","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
- {"key":"9a601d4d97e24a81","at":"+3527,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
-+{"key":"9c2d2deefdb884a5","at":"+4798,88","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
- {"key":"9cdb9517a107e421","at":"+4920","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"9dd9f2c1a38efd32","at":"+417,6","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
- {"key":"a0a5af45d84c30c2","at":"+3753","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
-+{"key":"a237011732772de5","at":"+36","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
- {"key":"a2ad76b61dc6ae66","at":"+3988","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
+@@ -64,6 +64,7 @@
+ {"key":"837985f58cfa4eca","at":"+1983,7","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"889c31c075bd46e1","at":"+635","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
+ {"key":"8d5734a78cbec7d2","at":"+3715,3","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
++{"key":"8e54ca5e804208a5","at":"+2533,7","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
+ {"key":"8f0240db41624829","at":"+4469,8","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"923229a2cea55378","at":"+1408","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"923f89318046ae6b","at":"+4755,3","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
+@@ -82,6 +83,9 @@
  {"key":"a3d7164d79c03712","at":"+4821,2","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
  {"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
-@@ -100,7 +101,6 @@
+ {"key":"a8fa489e3c77fb6d","at":"+642,6","box":"c","what":"The exam simulation names the lowest level, so it issues exactly the version it issued before no level stopped meaning level 0."},
++{"key":"a90870fb21565142","at":"+2500,26","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
++{"key":"aaf02bdd402a3f3a","at":"+6253,5","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
++{"key":"abc6dfe0724bc517","at":"+5419,4","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
+ {"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"ae5b0b7504f0e889","at":"+2043,17","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"aedca23239934c78","at":"+2039,3","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+@@ -100,7 +104,6 @@
  {"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"},
  {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
@@ -93,16 +102,16 @@ index 2f5ad4f3fe..870ecf25be 100644
  {"key":"d0da6b074c8b910e","at":"+1712,8","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
  {"key":"d438e54e4009f304","at":"+5738,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"d4f49ece7a02b648","at":"+4847","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
-@@ -109,6 +109,7 @@
- {"key":"d7fe87d477c50dfe","at":"+589,13","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
- {"key":"d85e58657436e316","at":"+1472","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"d988e765978c99dd","at":"+878","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
-+{"key":"dcc90c397d980977","at":"+6233,2","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
- {"key":"dd381c5a45c71769","at":"+3772","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
- {"key":"de9a6ea0e0e600f5","at":"+4901,19","box":"a","what":"class-wide operations: counts of everyone; a student on the Test who has another teacher now is not named (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"dea4b7c385c1b6c8","at":"+1804,2","box":"c","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; a Test is as it was; notes/pilot-checks.md"},
+@@ -123,6 +126,7 @@
+ {"key":"f0eaade8a923cb34","at":"+1300","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f11640842b4430c4","at":"+1329,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"f1ed47ca1583c526","at":"+4807,92","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"},
+ {"key":"f36d06e7f92a460b","at":"+13","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"f5d0cc7e45db990c","at":"+5139,0","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f8a1c3ffe0c591bc","at":"+1337,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/notes/pilot-checks.md b/docs/plans/switch-ledger/notes/pilot-checks.md
-index b36319ddf7..5f116e87d3 100644
+index b36319ddf7..0625d3d12b 100644
 --- a/docs/plans/switch-ledger/notes/pilot-checks.md
 +++ b/docs/plans/switch-ledger/notes/pilot-checks.md
 @@ -8,7 +8,9 @@ A check is an ordinary secure assessment with one field on its policy: `check: {
@@ -110,31 +119,31 @@ index b36319ddf7..5f116e87d3 100644
  **With the switch on, a student sees:** "Start check" or "End check", never "Test", and "It is not part of your grade." One sitting, with no Review, Corrections or Retest. After turning it in: "Your answers are turned in." No score is promised or shown until the teacher releases it.
  
 -**A teacher sees:** a "Pilot check" box on the assessment's screen, to choose what it is before opening it. Then each student's score as soon as it is turned in, and "Release" only when it may be pressed.
-+**Only a pilot's teachers (decision Q892):** the box is shown to a teacher of a class in a started pilot, and the server refuses the choice, and giving a check, from anyone else. A pilot is started when its record is written; one that a later record replaces no longer counts. Somebody else who holds a check, by a copy, can only make it a Test again. The root administrator, who teaches no class, is asked by the classes the assessment is given to.
++**Only a pilot's classes (decision Q892):** the box is shown only when every class the assessment is given to is in a started pilot. The server refuses, for any other class, to make a check, to give one, and to add a class or a student to one. So a real Test of another class cannot be taken out of the gradebook this way. A pilot is started when its record is written; one that a later record replaces no longer counts. Somebody who holds a check for another class, by a copy, can only make it a Test again. The same holds for the root administrator.
 +
-+**Such a teacher sees:** a "Pilot check" box on the assessment's screen, to choose what it is before opening it. Then each student's score as soon as it is turned in, and "Release" only when it may be pressed.
++**The teacher of such classes sees:** a "Pilot check" box on the assessment's screen, to choose what it is before opening it. Then each student's score as soon as it is turned in, and "Release" only when it may be pressed.
  
  **What the server holds:**
  
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
-index 537f5c6f7b..4d51c4b408 100644
+index 537f5c6f7b..9913af9ae7 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"1766bfb3033a0652","at":"+1,98 (added)","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"}
-+{"key":"993eda6a71277a19","at":"+1,98 (added)","box":"b","what":"the pilots' start check and end check, and who may make one (Q892): only while pilotReport is on; notes/pilot-checks.md"}
++{"key":"a745b33c1f40e19e","at":"+1,98 (added)","box":"b","what":"the pilots' start check and end check, and which classes may have one (Q892): only while pilotReport is on; notes/pilot-checks.md"}
  ]
-diff --git a/functions/lib/pilotTeachers.js b/functions/lib/pilotTeachers.js
+diff --git a/functions/lib/pilotClasses.js b/functions/lib/pilotClasses.js
 new file mode 100644
-index 0000000000..19a693911b
+index 0000000000..39b7974b57
 --- /dev/null
-+++ b/functions/lib/pilotTeachers.js
++++ b/functions/lib/pilotClasses.js
 @@ -0,0 +1,27 @@
 +"use strict";
 +
 +/**
-+ * WHO MAY MAKE A START CHECK OR AN END CHECK (decision Q892): only a teacher of a class in a started pilot.
++ * WHICH CLASSES MAY HAVE A START CHECK OR AN END CHECK (decision Q892): only a class in a started pilot.
 + *
 + * A pilot is started when its record is written (functions/lib/pilotSnapshotStore.js, writePilotRecord). One that a
 + * later record replaces no longer counts: its classes are the ones the later record names. Reads the district's own
@@ -149,129 +158,173 @@ index 0000000000..19a693911b
 +  return new Set(docs.filter((doc) => !replaced.has(doc.id)).flatMap((doc) => (Array.isArray(doc.data().classIds) ? doc.data().classIds : []).map(text)));
 +}
 +
-+/** Whether one of `classIds` is in a pilot of the district. */
-+async function anyInAPilot(db, district, classIds) {
++/** Whether there is a class in `classIds` and every one is in a pilot of the district. */
++async function allInAPilot(db, district, classIds) {
 +  const wanted = [...classIds].map(text).filter(Boolean);
 +  if (!wanted.length) return false;
 +  const pilots = await pilotClassIds(db, district);
-+  return wanted.some((classId) => pilots.has(classId));
++  return wanted.every((classId) => pilots.has(classId));
 +}
 +
-+module.exports = { anyInAPilot, pilotClassIds };
++module.exports = { allInAPilot, pilotClassIds };
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index a38373529a..08d725a2dd 100644
+index a38373529a..bc7152c797 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
 @@ -34,6 +34,7 @@ const testCycleLib = require("./lib/testCycle");
  // where the 30-second re-check (courseAnswersHeld, below) asks it about one
  // student at a time.
  const testCycleAnswersHold = require("./lib/testCycleAnswersHold");
-+const { anyInAPilot } = require("./lib/pilotTeachers");
++const { allInAPilot, pilotClassIds } = require("./lib/pilotClasses");
  const { studentsTaughtNow } = require("./lib/currentTeacher");
  const { testStudentsFor } = require("./lib/testCycleStudents");
  const {
-@@ -2517,10 +2518,21 @@ async function ensureMissedTestRetestIfDue(db, {
+@@ -2517,10 +2518,26 @@ async function ensureMissedTestRetestIfDue(db, {
    return ensureMissedTestRetestSession(db, { assignmentId, assignment, policy, blueprint, shared, studentId, schedule, teacherUid });
  }
  
 -/** A check is given only where pilots are on, and an end check only once the server has linked it to its start check. */
 -async function assertCheckMayBeGiven(db, request, assignmentId, policy) {
-+const ONLY_PILOT_TEACHERS = "Only a teacher of a class in a pilot can give a start check or an end check.";
++const ONLY_PILOT_CLASSES = "A start check or an end check is only for classes in a pilot.";
 +
-+/** Whether the caller teaches a class in a started pilot. The root administrator, who teaches none, is asked by the assessment's own classes. */
-+async function teachesAPilotClass(db, request, assignment) {
++/** Whether every one of these classes is in a started pilot of the caller's district. */
++async function pilotClassesOnly(db, request, classIds) {
 +  const { requestDistrict } = await import("./shared/districtTenancy.mjs");
-+  return anyInAPilot(db, requestDistrict(request.auth), await teacherOwnedClassIds(db, request) || assignmentAudience(assignment).classIds);
++  return allInAPilot(db, requestDistrict(request.auth), classIds);
 +}
 +
-+/** A check is given only where pilots are on, by a pilot's teacher, and an end check only once the server has linked it to its start check. */
-+async function assertCheckMayBeGiven(db, request, assignmentId, policy, assignment) {
++/**
++ * A check is given only where pilots are on, to classes in a pilot, and an end check only once the server has linked it
++ * to its start check. `classId` is the one class it is being given to, when it is one; otherwise every class that has it.
++ */
++async function assertCheckMayBeGiven(db, request, { shared, assignmentId, policy, assignment, classId = null }) {
    if (!policy.check) return;
    await requireDistrictFeature("pilotReport", request.auth);
-+  if (!(await teachesAPilotClass(db, request, assignment))) {
-+    throw new HttpsError("permission-denied", `${ONLY_PILOT_TEACHERS} Make this one a Test first, under "Pilot check".`);
++  if (!(await pilotClassesOnly(db, request, classId ? [classId] : assignmentAudience(assignment).classIds))) {
++    const records = await db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", assignmentId).limit(400).get();
++    const lock = testCyclePolicyLocks(shared, records.docs.map((doc) => doc.data()), { external: false }).check;
++    throw new HttpsError("permission-denied", lock ? ONLY_PILOT_CLASSES : `${ONLY_PILOT_CLASSES} Make this one a Test first, under "Pilot check".`);
 +  }
    if (policy.check.kind !== "end") return;
    if (!policy.check.startCheckId || !(await endCheckIdsOf(db, policy.check.startCheckId)).includes(String(assignmentId))) {
      throw new HttpsError("failed-precondition", "Choose this end check's start check first, under the check settings.");
-@@ -2535,7 +2547,7 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+@@ -2535,7 +2552,11 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
    const { assignmentId, assignment, policy, blueprint, secureReferenceResolved, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
  
    // A check is a pilot's: it opens only in a district whose pilots are on.
 -  await assertCheckMayBeGiven(db, request, assignmentId, policy);
-+  await assertCheckMayBeGiven(db, request, assignmentId, policy, assignment);
++  // Students named one by one may be of any class that has it, so every one of them is asked.
++  await assertCheckMayBeGiven(db, request, {
++    shared, assignmentId, policy, assignment,
++    classId: Array.isArray(request.data?.studentIds) && request.data.studentIds.length ? null : String(request.data?.classId || "").trim() || null,
++  });
  
    // Sessions can be opened ahead of a scheduled release (the release time still
    // gates entry), but not for an assessment the teacher has archived or paused:
-@@ -4815,11 +4827,12 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+@@ -4815,11 +4836,13 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
   * MAKING A TEST CYCLE A PILOT'S START CHECK OR END CHECK, OR A TEST AGAIN.
   *
   * Only while the district's pilots are on, and only before it is opened for
 - * anyone. An end check names a start check this teacher also gives; a start
-+ * anyone. Only a pilot's teacher makes a check; whoever may manage the
-+ * assessment may make it a Test again. An end check names a start check this teacher also gives; a start
++ * anyone. It is made a check only if every class that has it is in a
++ * pilot, and every student added on their own is of one; it may always be made
++ * a Test again. An end check names a start check this teacher also gives; a start
   * check that an end check already names stays one. Returns `{ next }` (null for
   * a Test), or null when nothing changes.
   */
 -async function requestedCheckChange(db, request, { shared, assignmentId, policy, requested, lock }) {
-+async function requestedCheckChange(db, request, { shared, assignmentId, assignment, policy, requested, lock }) {
++async function requestedCheckChange(db, request, { shared, assignmentId, assignment, policy, requested, lock, records }) {
    if (requested.check === undefined) return null;
    const KIND = shared.policy.TEST_CYCLE_CHECK_KIND;
    const kind = String(requested.check?.kind || "").trim();
-@@ -4828,6 +4841,7 @@ async function requestedCheckChange(db, request, { shared, assignmentId, policy,
+@@ -4828,6 +4851,10 @@ async function requestedCheckChange(db, request, { shared, assignmentId, policy,
    const listed = !startCheckId || (validDocumentId(startCheckId) && (await endCheckIdsOf(db, startCheckId)).includes(assignmentId));
    if (kind === (policy.check?.kind || "") && startCheckId === (policy.check?.startCheckId || "") && listed) return null;
    await requireDistrictFeature("pilotReport", request.auth);
-+  if (kind && !(await teachesAPilotClass(db, request, assignment))) throw new HttpsError("permission-denied", ONLY_PILOT_TEACHERS, { field: "check" });
++  const added = records.filter((record) => record?.audience?.individual === true).map((record) => record.classId || "unknown");
++  if (kind && !(assignmentAudience(assignment).classIds.length && await pilotClassesOnly(db, request, [...assignmentAudience(assignment).classIds, ...added]))) {
++    throw new HttpsError("permission-denied", ONLY_PILOT_CLASSES, { field: "check" });
++  }
    if (lock) throw new HttpsError("failed-precondition", lock, { field: "check" });
    if (policy.externalAssessment) throw new HttpsError("failed-precondition", "A retest of a district score cannot be a check.");
    if (policy.check?.kind === KIND.START && kind !== KIND.START && (await endCheckIdsOf(db, assignmentId)).length) {
-@@ -4864,10 +4878,11 @@ async function startChecksFor(db, request, shared, assignmentId) {
+@@ -4864,10 +4891,11 @@ async function startChecksFor(db, request, shared, assignmentId) {
    return [...found.values()].sort((left, right) => left.title.localeCompare(right.title)).slice(0, 40);
  }
  
 -/** What the teacher's screen needs about checks: null unless this one is a check or the district's pilots are on. */
-+/** What the teacher's screen needs about checks: null unless this one is a check or the caller is a pilot's teacher. */
++/** What the teacher's screen needs about checks: null unless this one is a check or every class that has it is in a pilot. */
  async function checkSettingsFor(db, request, { shared, assignmentId, assignment, policy }) {
 -  let offered = false;
 -  try { offered = (await districtFeatureEnabled("pilotReport", request.auth)) === true && !policy.externalAssessment; } catch { offered = false; }
 +  let on = false;
 +  try { on = (await districtFeatureEnabled("pilotReport", request.auth)) === true && !policy.externalAssessment; } catch { on = false; }
-+  const offered = on && await teachesAPilotClass(db, request, assignment);
++  const offered = on && await pilotClassesOnly(db, request, assignmentAudience(assignment).classIds);
    if (!offered && !policy.check) return null;
    const waitsFor = await startCheckWaitsFor(db, shared, assignmentId, assignment);
    let noEndCheck = null;
-@@ -4885,7 +4900,9 @@ async function checkSettingsFor(db, request, { shared, assignmentId, assignment,
+@@ -4885,7 +4913,9 @@ async function checkSettingsFor(db, request, { shared, assignmentId, assignment,
    return {
      kind: policy.check?.kind || null,
      startCheckId: policy.check?.startCheckId || null,
 -    mayChange: offered,
-+    // A check in the hands of a teacher of no pilot can only be made a Test again.
++    // A check that a class outside the pilots has can only be made a Test again.
 +    mayChange: on,
 +    mayMakeCheck: offered,
      startChecks: offered ? await startChecksFor(db, request, shared, assignmentId) : [],
      // Why its results and answers cannot be released yet, for a start check.
      waitsFor,
-@@ -4956,7 +4973,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4956,7 +4986,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
        changes.correctionsRequiredForRetest = value;
      }
    }
 -  const checkChange = await requestedCheckChange(db, request, { shared, assignmentId, policy, requested, lock: locks.check });
-+  const checkChange = await requestedCheckChange(db, request, { shared, assignmentId, assignment, policy, requested, lock: locks.check });
++  const checkChange = await requestedCheckChange(db, request, { shared, assignmentId, assignment, policy, requested, lock: locks.check, records: records.docs.map((doc) => doc.data()) });
    if (checkChange) changes.check = checkChange.next;
    if (!Object.keys(changes).length) {
      return { success: true, assignmentId, changed: false, policy: shared.grade.describeTestCycleGradePolicy(policy) };
-@@ -6242,7 +6259,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+@@ -5415,6 +5445,10 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+   const audienceClassIds = assignmentAudience(assignment).classIds;
+   const assignmentCourse = String(assignment.courseId || assignment.courseProfile?.course || "").trim();
+ 
++  // A check goes to classes in a pilot, and to students of one, and to nobody else (Q892).
++  const { requestDistrict } = await import("./shared/districtTenancy.mjs");
++  const pilots = policy?.check ? await pilotClassIds(db, requestDistrict(request.auth)) : null;
++
+   // --- classes -------------------------------------------------------------
+   const classResults = [];
+   const classesToAdd = [];
+@@ -5433,6 +5467,8 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+       classResults.push({ classId, name, outcome: "failed", detail: "That class is archived." });
+     } else if (ownedClassIds !== null && !ownedClassIds.has(classId)) {
+       classResults.push({ classId, name, outcome: "failed", detail: "You are not the teacher of record for that class." });
++    } else if (pilots && !pilots.has(classId)) {
++      classResults.push({ classId, name, outcome: "failed", detail: "That class is in no pilot, so it cannot have a check." });
+     } else {
+       const course = String(classRecord.course || "").trim();
+       classesToAdd.push({ classId, period: String(classRecord.period || "").trim() || null });
+@@ -5478,6 +5514,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+     else if (studentIndividuallyAssigned(gradeData, assignmentId)) result("alreadyAssigned", "Already added to this Test.");
+     else if (!classId) result("failed", "That student is not in a class yet. Place them in a class first.");
+     else if (ownedClassIds !== null && !ownedClassIds.has(classId)) result("failed", "You are not the teacher of record for that student's class.");
++    else if (pilots && !pilots.has(classId)) result("failed", "That student's class is in no pilot, so they cannot have a check.");
+     else {
+       studentsToAdd.push({ studentId, classId });
+       result("added");
+@@ -6242,7 +6279,10 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
    if (!availability.open && availability.reason !== shared.availability.ASSESSMENT_AVAILABILITY.SCHEDULED) {
      throw new HttpsError("failed-precondition", "This assessment is archived or paused. Restore it before changing it for a class.");
    }
 -  if (action === bulk.BULK_ACTION.OPEN_TEST_SESSIONS) await assertCheckMayBeGiven(db, request, assignmentId, policy);
-+  if (action === bulk.BULK_ACTION.OPEN_TEST_SESSIONS) await assertCheckMayBeGiven(db, request, assignmentId, policy, assignment);
++  if (action === bulk.BULK_ACTION.OPEN_TEST_SESSIONS) {
++    const { kind, classId } = request.data?.scope || {};
++    await assertCheckMayBeGiven(db, request, { shared, assignmentId, policy, assignment, classId: kind === "class" ? String(classId || "").trim() : null });
++  }
    else if (policy.check) throw new HttpsError("failed-precondition", "A check has no Review to waive.");
    if (action === bulk.BULK_ACTION.OPEN_TEST_SESSIONS && policy.externalAssessment) {
      throw new HttpsError("failed-precondition", "An external-original assessment opens retest sessions from the original scores you enter. Use \"Open secure Retest sessions\".");
 diff --git a/src/components/teacher/TestCycleCheckSettings.jsx b/src/components/teacher/TestCycleCheckSettings.jsx
-index aea6a60769..ebf4ce40b9 100644
+index aea6a60769..f45e63ea07 100644
 --- a/src/components/teacher/TestCycleCheckSettings.jsx
 +++ b/src/components/teacher/TestCycleCheckSettings.jsx
 @@ -3,8 +3,8 @@ import React, { useState } from 'react';
@@ -280,7 +333,7 @@ index aea6a60769..ebf4ce40b9 100644
   *
 - * Loaded only when the server says this district's pilots are on, or that this
 - * assessment already is a check (listing.check). It explains what a check is,
-+ * Loaded only when the server says this teacher has a class in a pilot, or that
++ * Loaded only when the server says every class that has it is in a pilot, or that
 + * this assessment already is a check (listing.check). It explains what a check is,
   * and, until it is opened for a student, lets the teacher say which one this
   * is. The server decides every part of it again (updateTestCyclePolicy).
@@ -301,28 +354,29 @@ index aea6a60769..ebf4ce40b9 100644
                <select value={startCheckId} onChange={(event) => setStartCheckId(event.target.value)} style={input}>
                  <option value="">Choose the start check…</option>
 diff --git a/tests/integration/testCycleChecks.test.mjs b/tests/integration/testCycleChecks.test.mjs
-index 8fe54270c7..0673aa5240 100644
+index 8fe54270c7..3584bec296 100644
 --- a/tests/integration/testCycleChecks.test.mjs
 +++ b/tests/integration/testCycleChecks.test.mjs
 @@ -6,6 +6,7 @@
   *     "node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/testCycleChecks.test.mjs"
   *
   * The owner's design (docs/plans/2026-12-11-pilot-results-report-design.md, 16 and 17):
-+ *   - only a teacher of a class in a started pilot can make or give one;
++ *   - only a class in a started pilot can have one;
   *   - with the district's pilotReport switch off, nothing can be made a check, and one made already is not given;
   *   - the student reads "Start check" or "End check", never "Test", and is promised no score;
   *   - the score is in no gradebook and is sent nowhere, a grade typed over it included;
-@@ -52,6 +53,9 @@ const STUDENTS = ['PCHECK_ANA', 'PCHECK_BO'];
+@@ -52,6 +53,10 @@ const STUDENTS = ['PCHECK_ANA', 'PCHECK_BO'];
  const COURSE = 'pcheck-course';
  const { rosterLinkDocumentId } = createRequire(path.join(repo, 'functions/package.json'))(path.join(repo, 'functions/lib/publication.js'));
  
 +const PILOTS = `districts/${resolveDistrictProfile().id}/pilots`;
 +const startPilot = (pilotId, classIds, more = {}) => db.doc(`${PILOTS}/${pilotId}`).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, pilotId, classIds, ...more });
 +const endPilots = async () => Promise.all((await db.collection(PILOTS).get()).docs.map((doc) => doc.ref.delete()));
++const ONLY_PILOT_CLASSES = 'A start check or an end check is only for classes in a pilot.';
  const withPilots = (on) => standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: on });
  const asTeacher = (assignmentId, data = {}, email = TEACHER_EMAIL) => teacherRequest({ assignmentId, ...data }, email);
  const setCheck = (assignmentId, check, email) => fns.updateTestCyclePolicy.run(asTeacher(assignmentId, { policy: { check } }, email));
-@@ -96,6 +100,7 @@ before(async () => {
+@@ -96,6 +101,7 @@ before(async () => {
    await Promise.all([[START, CLASS], [END, CLASS], [TEST, CLASS], [LATER, CLASS_TWO], [FOREIGN, CLASS_OTHER]].map(([assignmentId, classId]) => db.doc(`assignments/${assignmentId}`).set({
      ...certAssignment({ prefix: PREFIX, assignmentId, classIds: [classId] }), title: `Made-up ${assignmentId}`,
    })));
@@ -330,7 +384,7 @@ index 8fe54270c7..0673aa5240 100644
    // A Classroom item left from before it was a check (nothing may reach it), and an ordinary Test's beside it.
    await Promise.all([START, TEST].map((assignmentId) => db.doc(`classroomLinks/${assignmentId}-link`).set({
      schemaVersion: 2, publicationId: `${assignmentId}-link`, assignmentId, courseId: COURSE, courseName: 'Made-up course', courseworkId: `${assignmentId}-work`,
-@@ -109,6 +114,7 @@ after(async () => {
+@@ -109,6 +115,7 @@ after(async () => {
    const everyone = [...STUDENTS, CAM, DEE];
    const sessions = (await Promise.all(ids.map((id) => db.collection('examSessions').where('courseTest.assignmentId', '==', id).get()))).flatMap((found) => found.docs);
    await Promise.allSettled([
@@ -338,11 +392,11 @@ index 8fe54270c7..0673aa5240 100644
      ...sessions.map((doc) => doc.ref.delete()),
      ...certFamilies({ prefix: PREFIX }).map(({ id }) => db.doc(`pathQuestionBank/${id}`).delete()),
      ...ids.flatMap((id) => [db.doc(`assignments/${id}`).delete(), db.doc(`testCycleAnswerReleases/${id}`).delete(), ...everyone.map((studentId) => db.doc(`testCycleRecords/${id}__${studentId}`).delete())]),
-@@ -129,6 +135,49 @@ test('with the switch off, nothing becomes a check, the teacher is offered none,
+@@ -129,6 +136,103 @@ test('with the switch off, nothing becomes a check, the teacher is offered none,
    await db.doc(`assignments/${START}`).update({ 'assessmentPolicy.check': FieldValue.delete() });
  });
  
-+test('only a teacher of a class in a started pilot is offered a check, can make one or give one', async () => {
++test('a check is offered, made and given only for classes in a started pilot', async () => {
 +  const undo = withPilots(true);
 +  const { FieldValue } = createRequire(path.join(repo, 'functions/package.json'))('firebase-admin/firestore');
 +  const isTest = async () => assert.equal((await db.doc(`assignments/${START}`).get()).data().assessmentPolicy.check, undefined);
@@ -350,7 +404,7 @@ index 8fe54270c7..0673aa5240 100644
 +    assert.equal((await listing(START)).check, undefined, `${name}: no box`);
 +    for (const check of [{ kind: 'start' }, { kind: 'end', startCheckId: FOREIGN }]) {
 +      const refused = await refusal(setCheck(START, check));
-+      assert.deepEqual([refused?.code, refused?.message], ['permission-denied', 'Only a teacher of a class in a pilot can give a start check or an end check.'], `${name}: ${check.kind}`);
++      assert.deepEqual([refused?.code, refused?.message], ['permission-denied', ONLY_PILOT_CLASSES], `${name}: ${check.kind}`);
 +    }
 +    await isTest();
 +  };
@@ -359,6 +413,12 @@ index 8fe54270c7..0673aa5240 100644
 +    await refusedAsNoPilots('no pilot started');
 +    await startPilot('others', [CLASS_OTHER]);
 +    await refusedAsNoPilots('another teacher\'s pilot');
++    await startPilot('second-class', [CLASS_TWO]);
++    await refusedAsNoPilots('another class of theirs is in the pilot, not this one');
++    await db.doc(`assignments/${START}`).update({ assignedClassIds: [CLASS, CLASS_TWO] });
++    await refusedAsNoPilots('only one of its two classes is in the pilot');
++    await db.doc(`assignments/${START}`).update({ assignedClassIds: [CLASS] });
++    await db.doc(`${PILOTS}/second-class`).delete();
 +    await startPilot('first', [CLASS, CLASS_OTHER]);
 +    assert.equal((await listing(START)).check.mayMakeCheck, true);
 +    await startPilot('corrected', [CLASS_OTHER], { replaces: 'first', reason: 'made up' });
@@ -380,6 +440,54 @@ index 8fe54270c7..0673aa5240 100644
 +    await isTest();
 +  } finally {
 +    undo?.();
++    await endPilots();
++    await startPilot('pcheck-pilot', [CLASS, CLASS_TWO, CLASS_OTHER]);
++  }
++});
++
++test('a check stays with the pilot\'s classes: no other class or student is added to it, or given it', async () => {
++  const undo = withPilots(true);
++  const { FieldValue } = createRequire(path.join(repo, 'functions/package.json'))('firebase-admin/firestore');
++  const add = (assignmentId, data) => fns.updateTestCycleAudience.run(asTeacher(assignmentId, data));
++  const forget = async (assignmentId, studentId) => {
++    await db.doc(`testCycleRecords/${assignmentId}__${studentId}`).delete();
++    await db.doc(`grades/${studentId}`).update({ [`testCycleGrades.${assignmentId}`]: FieldValue.delete() });
++  };
++  const outcomes = ({ classes, students }) => [...classes, ...students].map(({ outcome, detail }) => [outcome, detail]);
++  try {
++    await endPilots();
++    await startPilot('one-class', [CLASS]);
++    // A student of a class outside the pilot was added to it while it was a Test: it cannot become a check.
++    assert.deepEqual(outcomes(await add(START, { addStudentIds: [CAM] })), [['added', null]]);
++    assert.equal((await refusal(setCheck(START, { kind: 'start' })))?.message, ONLY_PILOT_CLASSES);
++    await forget(START, CAM);
++
++    await setCheck(START, { kind: 'start' });
++    assert.deepEqual(outcomes(await add(START, { addClassIds: [CLASS_TWO], addStudentIds: [CAM] })), [
++      ['failed', 'That class is in no pilot, so it cannot have a check.'],
++      ['failed', "That student's class is in no pilot, so they cannot have a check."],
++    ]);
++    assert.deepEqual((await db.doc(`assignments/${START}`).get()).data().assignedClassIds, [CLASS]);
++    assert.equal(await readRecord(START, CAM), undefined);
++
++    // Assigned to the second class some other way: neither that class nor a student named with the first is given it.
++    await db.doc(`assignments/${START}`).update({ assignedClassIds: [CLASS, CLASS_TWO] });
++    const bulk = (operationId, scope) => fns.runTestCycleBulkAction.run(asTeacher(START, { action: 'openTestSessions', operationId, scope }));
++    for (const [name, giving] of [
++      ['the class', () => give(START, CLASS_TWO)],
++      ['a student, naming the pilot\'s class', () => fns.assignTestCycleSessions.run(asTeacher(START, { classId: CLASS, studentIds: [CAM] }))],
++      ['the class, class-wide', () => bulk('pcheck-class-two-only', { kind: 'class', classId: CLASS_TWO })],
++      ['selected students, class-wide', () => bulk('pcheck-named-students', { kind: 'students', studentIds: [CAM], classId: CLASS })],
++    ]) assert.equal((await refusal(giving()))?.message, `${ONLY_PILOT_CLASSES} Make this one a Test first, under "Pilot check".`, name);
++    assert.equal(await readRecord(START, CAM), undefined);
++    // The pilot's own class is given it. Then it cannot be made a Test, and the refusal no longer says to.
++    await give(START);
++    assert.equal((await refusal(give(START, CLASS_TWO)))?.message, ONLY_PILOT_CLASSES);
++  } finally {
++    undo?.();
++    for (const doc of (await db.collection('examSessions').where('courseTest.assignmentId', '==', START).get()).docs) await db.recursiveDelete(doc.ref);
++    for (const studentId of STUDENTS) await forget(START, studentId);
++    await db.doc(`assignments/${START}`).update({ assignedClassIds: [CLASS], 'assessmentPolicy.check': FieldValue.delete() });
 +    await endPilots();
 +    await startPilot('pcheck-pilot', [CLASS, CLASS_TWO, CLASS_OTHER]);
 +  }

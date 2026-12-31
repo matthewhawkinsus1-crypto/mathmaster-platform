@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 00:31:49 +0000
+Date: Thu, 31 Dec 2026 00:59:45 +0000
 Subject: [PATCH] The pilot report is on for today's district
 
 The owner's yes is asked and not yet given. The tests that held the switch
@@ -94,7 +94,7 @@ index 950ebb1903..2475d03c7d 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/pilot-report-on.md b/docs/plans/switch-ledger/notes/pilot-report-on.md
 new file mode 100644
-index 0000000000..1688216483
+index 0000000000..e7e6aeeb0e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pilot-report-on.md
 @@ -0,0 +1,13 @@
@@ -104,7 +104,7 @@ index 0000000000..1688216483
 +
 +**The change:** `pilotReport: true` in today's district's profile (`functions/shared/districtProfileData.mjs`).
 +
-+**What a teacher sees:** nothing, until a pilot is started. Then a teacher of a class in it, and nobody else (Q892), has a box "Pilot check" in the controls of each Test Cycle. There they may use the assessment as "A Test (counts in the gradebook)", which is how it starts, "A start check (not a grade)" or "An end check (not a grade)", before it is opened for students. A Test Cycle left as a Test works as before.
++**What a teacher sees:** nothing, until a pilot is started. Then a Test Cycle given only to that pilot's classes, and no other (Q892), has a box "Pilot check" in its controls. There they may use the assessment as "A Test (counts in the gradebook)", which is how it starts, "A start check (not a grade)" or "An end check (not a grade)", before it is opened for students. A Test Cycle left as a Test works as before.
 +
 +**What a student sees:** nothing, until a teacher gives them a check. It is called "Start check" or "End check" and promises no score.
 +
@@ -319,10 +319,10 @@ index 454a474267..3d668a1416 100644
    return { ...done, all: done.stdout + done.stderr };
  };
 diff --git a/tests/integration/testCycleChecks.test.mjs b/tests/integration/testCycleChecks.test.mjs
-index 0673aa5240..f8ce3da1b1 100644
+index 3584bec296..65def5d22c 100644
 --- a/tests/integration/testCycleChecks.test.mjs
 +++ b/tests/integration/testCycleChecks.test.mjs
-@@ -124,15 +124,18 @@ after(async () => {
+@@ -125,15 +125,18 @@ after(async () => {
  });
  
  test('with the switch off, nothing becomes a check, the teacher is offered none, and a check made earlier is not given', async () => {
@@ -349,7 +349,7 @@ index 0673aa5240..f8ce3da1b1 100644
 +  } finally { undo(); }
  });
  
- test('only a teacher of a class in a started pilot is offered a check, can make one or give one', async () => {
+ test('a check is offered, made and given only for classes in a started pilot', async () => {
 diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
 index 53debfdec5..2430270c2c 100644
 --- a/tests/platform/districtFeatureGate.test.mjs
