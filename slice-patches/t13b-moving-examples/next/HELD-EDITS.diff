@@ -1,5 +1,5 @@
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
-index 2abb449a7..3aeacbb07 100644
+index 2abb449a7..649e6f10b 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol1.js
 @@ -25,17 +25,17 @@ export default {
@@ -26,10 +26,56 @@ index 2abb449a7..3aeacbb07 100644
      },
      ...[
        { id: 'read-a-falling-line', covers: of('2_2_3'), rule: '-2x + 8', zero: 4, b: 8, next: [1, 6], how: ['It goes down as you move to the right.', 'Baja cuando vas hacia la derecha.'] },
+@@ -62,8 +62,8 @@ export default {
+       es: { problem: 'Una cometa baja a un ritmo constante. La gráfica va de $(0, 11)$ a $(5, 1)$: segundos y luego metros sobre el suelo. Halla dónde toca el eje $y$, el dominio y el rango.', answer: '$(0, 11)$, $0 \\le x \\le 5$ y $1 \\le y \\le 11$.' },
+       steps: [
+         { plane: { bounds: FIRST, points: [[0, 11], [5, 1]], on: ['y = -2x + 11', 'y = -2x + 11'], arrows: [[[0, 11], [5, 1]]] }, ...w('Draw the graph from its first point to its last.', 'It starts on the $y$-axis, at $(0, 11)$.', 'Dibuja la gráfica desde su primer punto hasta el último.', 'Empieza en el eje $y$, en $(0, 11)$.') },
+-        { plane: { arrows: [[[0, 0], [5, 0]]] }, ...w('Domain: look along the $x$-axis.', 'The time goes from 0 to 5, so $0 \\le x \\le 5$.', 'Dominio: mira a lo largo del eje $x$.', 'El tiempo va de 0 a 5, así que $0 \\le x \\le 5$.') },
+-        { plane: { arrows: [[[0, 1], [0, 11]]] }, ...w('Range: look up the $y$-axis, lowest first.', 'It stops 1 meter up, before the ground. So $1 \\le y \\le 11$.', 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', 'Se detiene a 1 metro, antes del suelo. Así que $1 \\le y \\le 11$.') },
++        { plane: { arrows: [[[0, 11], [5, 1]], [[0, 0], [5, 0]]] }, ...w('Domain: look along the $x$-axis.', 'The time goes from 0 to 5, so $0 \\le x \\le 5$.', 'Dominio: mira a lo largo del eje $x$.', 'El tiempo va de 0 a 5, así que $0 \\le x \\le 5$.') },
++        { plane: { arrows: [[[0, 11], [5, 1]], [[0, 1], [0, 11]]] }, ...w('Range: look up the $y$-axis, lowest first.', 'It stops 1 meter up, before the ground. So $1 \\le y \\le 11$.', 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', 'Se detiene a 1 metro, antes del suelo. Así que $1 \\le y \\le 11$.') },
+       ],
+       proof: 'words',
+       because: 'x runs from 0 to 5; y runs from 1 to 11',
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js
+index 04a0f5c2e..19656e253 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol3.js
+@@ -15,8 +15,8 @@ export default {
+       es: { problem: 'Una vela se quema mientras Rosa mira. La gráfica va de $(1, 9)$ a $(8, 2)$: horas y luego pulgadas de vela. Escribe el dominio y el rango.', answer: 'Dominio $1 \\le x \\le 8$, rango $2 \\le y \\le 9$.' },
+       steps: [
+         { plane: { bounds: FIRST, points: [[1, 9], [8, 2]], on: ['y = 10 - x', 'y = 10 - x'], arrows: [[[1, 9], [8, 2]]] }, ...w('Draw the graph from its first point to its last.', 'It exists only between these two points.', 'Dibuja la gráfica desde su primer punto hasta el último.', 'Solo existe entre estos dos puntos.') },
+-        { plane: { arrows: [[[1, 0], [8, 0]]] }, ...w('Domain: look along the $x$-axis.', 'The hours go from 1 to 8, so $1 \\le x \\le 8$.', 'Dominio: mira a lo largo del eje $x$.', 'Las horas van de 1 a 8, así que $1 \\le x \\le 8$.') },
+-        { plane: { arrows: [[[0, 2], [0, 9]]] }, ...w('Range: look up the $y$-axis, lowest first.', 'The heights go from 2 to 9, so $2 \\le y \\le 9$. The candle was never at 0.', 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', 'Las alturas van de 2 a 9, así que $2 \\le y \\le 9$. La vela nunca llegó a 0.') },
++        { plane: { arrows: [[[1, 9], [8, 2]], [[1, 0], [8, 0]]] }, ...w('Domain: look along the $x$-axis.', 'The hours go from 1 to 8, so $1 \\le x \\le 8$.', 'Dominio: mira a lo largo del eje $x$.', 'Las horas van de 1 a 8, así que $1 \\le x \\le 8$.') },
++        { plane: { arrows: [[[1, 9], [8, 2]], [[0, 2], [0, 9]]] }, ...w('Range: look up the $y$-axis, lowest first.', 'The heights go from 2 to 9, so $2 \\le y \\le 9$. The candle was never at 0.', 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', 'Las alturas van de 2 a 9, así que $2 \\le y \\le 9$. La vela nunca llegó a 0.') },
+       ],
+       proof: 'words',
+       because: 'x runs from 1 to 8; y runs from 2 to 9',
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
-index ffc49b307..431a6681b 100644
+index ffc49b307..79053312d 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/dol5-review.js
+@@ -203,7 +203,7 @@ export default {
+       problem: `Graph P: $y = ${p[0]}$, Q: $y = ${q[0]}$ and R: $y = ${r[0]}$. Does P meet Q? Does P meet R? Where?`,
+       es: { problem: `Dibuja P: $y = ${p[0]}$, Q: $y = ${q[0]}$ y R: $y = ${r[0]}$. ¿Se encuentra P con Q? ¿Se encuentra P con R? ¿Dónde?`, answer: `P y Q nunca se tocan. P y R se cruzan en $(${at.join(', ')})$.` },
+       steps: [
+-        { plane: { points: [[0, p[1]], [0, q[1]]], on: [`y = ${p[0]}`, `y = ${q[0]}`], lines: [`y = ${p[0]}`, `y = ${q[0]}`] }, ...w('Draw P and Q. Start each on the $y$-axis, then use its slope.', `Q is 15 ${q[1] > p[1] ? 'higher' : 'lower'} than P at every $x$, so they never meet.`, 'Dibuja P y Q. Empieza cada una en el eje $y$ y luego usa su pendiente.', `Q está 15 más ${q[1] > p[1] ? 'arriba' : 'abajo'} que P en cada $x$, así que nunca se tocan.`) },
++        { plane: { bounds: { xMin: -12, xMax: 12, yMin: -12, yMax: 12 }, points: [[0, p[1]], [0, q[1]]], on: [`y = ${p[0]}`, `y = ${q[0]}`], lines: [`y = ${p[0]}`, `y = ${q[0]}`] }, ...w('Draw P and Q. Start each on the $y$-axis, then use its slope.', `Q is 15 ${q[1] > p[1] ? 'higher' : 'lower'} than P at every $x$, so they never meet.`, 'Dibuja P y Q. Empieza cada una en el eje $y$ y luego usa su pendiente.', `Q está 15 más ${q[1] > p[1] ? 'arriba' : 'abajo'} que P en cada $x$, así que nunca se tocan.`) },
+         { plane: { points: [at], on: [[`y = ${p[0]}`, `y = ${r[0]}`]], lines: [`y = ${r[0]}`] }, ...w('Draw R. Its slope is negative, so it leans the other way.', `It crosses P at $(${at.join(', ')})$.`, 'Dibuja R. Su pendiente es negativa, así que se inclina al otro lado.', `Cruza P en $(${at.join(', ')})$.`) },
+         line(`x = ${at[0]}`, put[0], put[1], 'true', w('Check the crossing in both rules.', 'A point on both lines makes both equations true.', 'Comprueba el cruce en las dos reglas.', 'Un punto de las dos rectas hace verdaderas las dos ecuaciones.')),
+       ],
+@@ -240,8 +240,8 @@ export default {
+       es: { problem: `Un hielo se derrite a un ritmo constante. La gráfica va de $(0, ${y})$ a $(${x}, 0)$: horas y luego libras de hielo que quedan. Escribe el dominio y el rango.`, answer: `Dominio $0 \\le x \\le ${x}$, rango $0 \\le y \\le ${y}$.` },
+       steps: [
+         { plane: { bounds: FIRST, points: [[0, y], [x, 0]], on: [rule, rule], arrows: [[[0, y], [x, 0]]] }, ...w('Draw the graph from its first point to its last.', 'It stops when the ice is gone.', 'Dibuja la gráfica desde su primer punto hasta el último.', 'Termina cuando ya no hay hielo.') },
+-        { plane: { arrows: [[[0, 0], [x, 0]]] }, ...w('Domain: look along the $x$-axis.', `The hours go from 0 to ${x}, so $0 \\le x \\le ${x}$.`, 'Dominio: mira a lo largo del eje $x$.', `Las horas van de 0 a ${x}, así que $0 \\le x \\le ${x}$.`) },
+-        { plane: { arrows: [[[0, 0], [0, y]]] }, ...w('Range: look up the $y$-axis, lowest first.', `The pounds go from 0 to ${y}, so $0 \\le y \\le ${y}$.`, 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', `Las libras van de 0 a ${y}, así que $0 \\le y \\le ${y}$.`) },
++        { plane: { arrows: [[[0, y], [x, 0]], [[0, 0], [x, 0]]] }, ...w('Domain: look along the $x$-axis.', `The hours go from 0 to ${x}, so $0 \\le x \\le ${x}$.`, 'Dominio: mira a lo largo del eje $x$.', `Las horas van de 0 a ${x}, así que $0 \\le x \\le ${x}$.`) },
++        { plane: { arrows: [[[0, y], [x, 0]], [[0, 0], [0, y]]] }, ...w('Range: look up the $y$-axis, lowest first.', `The pounds go from 0 to ${y}, so $0 \\le y \\le ${y}$.`, 'Rango: mira hacia arriba por el eje $y$, primero lo más bajo.', `Las libras van de 0 a ${y}, así que $0 \\le y \\le ${y}$.`) },
+       ],
+       proof: 'words',
+       because: `x runs from 0 to ${x}; y runs from 0 to ${y}`,
 @@ -465,11 +465,11 @@ export default {
      {
        id: 'find-k-from-the-solution',
@@ -195,7 +241,7 @@ index 635439704..7c90ca794 100644
        id,
        covers: both('wu-3'),
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
-index f89852f61..2cd9a51d1 100644
+index f89852f61..d918be0f0 100644
 --- a/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/thanksgiving.js
 @@ -17,7 +17,7 @@ export default {
@@ -232,6 +278,17 @@ index f89852f61..2cd9a51d1 100644
        answer: '(-3, 0), -3, (0, 6)',
        answerSays: '$(-3, 0)$, the zero $-3$, and $(0, 6)$.',
      },
+@@ -66,8 +66,8 @@ export default {
+       es: { problem: 'Un segmento va de un punto cerrado en $(-2, 1)$ a un punto cerrado en $(4, 7)$. Escribe su dominio y su rango como desigualdades.', answer: 'Dominio $-2 \\le x \\le 4$, rango $1 \\le y \\le 7$.' },
+       steps: [
+         { plane: { points: [[-2, 1], [4, 7]], on: ['y = x + 3', 'y = x + 3'], arrows: [[[-2, 1], [4, 7]]] }, ...w('Draw the segment from dot to dot.', 'Both dots are closed, so both ends belong to it.', 'Dibuja el segmento de punto a punto.', 'Los dos puntos son cerrados, así que los dos extremos le pertenecen.') },
+-        { plane: { arrows: [[[-2, 0], [4, 0]]] }, ...w('Domain: read left to right on the $x$-axis.', 'It goes from -2 to 4, so $-2 \\le x \\le 4$.', 'Dominio: lee de izquierda a derecha en el eje $x$.', 'Va de -2 a 4, así que $-2 \\le x \\le 4$.') },
+-        { plane: { arrows: [[[0, 1], [0, 7]]] }, ...w('Range: read bottom to top on the $y$-axis.', 'It goes from 1 to 7, so $1 \\le y \\le 7$.', 'Rango: lee de abajo hacia arriba en el eje $y$.', 'Va de 1 a 7, así que $1 \\le y \\le 7$.') },
++        { plane: { arrows: [[[-2, 1], [4, 7]], [[-2, 0], [4, 0]]] }, ...w('Domain: read left to right on the $x$-axis.', 'It goes from -2 to 4, so $-2 \\le x \\le 4$.', 'Dominio: lee de izquierda a derecha en el eje $x$.', 'Va de -2 a 4, así que $-2 \\le x \\le 4$.') },
++        { plane: { arrows: [[[-2, 1], [4, 7]], [[0, 1], [0, 7]]] }, ...w('Range: read bottom to top on the $y$-axis.', 'It goes from 1 to 7, so $1 \\le y \\le 7$.', 'Rango: lee de abajo hacia arriba en el eje $y$.', 'Va de 1 a 7, así que $1 \\le y \\le 7$.') },
+       ],
+       proof: 'words',
+       because: 'x runs from -2 to 4 and y from 1 to 7, ends included',
 @@ -246,7 +246,7 @@ export default {
        problem: 'The parent function is $f(x) = x$. Find the images of $(-1, -1)$, $(1, 1)$ and $(3, 3)$ under $g(x) = 3f(x)$.',
        es: { problem: 'La función madre es $f(x) = x$. Halla las imágenes de $(-1, -1)$, $(1, 1)$ y $(3, 3)$ con $g(x) = 3f(x)$.', answer: '$(-1, -3)$, $(1, 3)$ y $(3, 9)$.' },
