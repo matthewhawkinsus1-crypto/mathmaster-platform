@@ -167,7 +167,9 @@ B and C start once A's switch and shared parts are pushed.
 - **What:** lane A 01 to 05; lane B 06 to 12, 12b, 12c, 13; lane C C1, C3 to C7, C7B and C8; both workflow files; on `afc3f8d44`. Tree `81d758585e5c`. The join was committed first, then the ledger: 0.
 - **`tests/platform` 25,722 tests, 25,720 pass, 0 fail, 2 skipped** (the two that need an emulator, skipped on the base too); **`tests/tools` 2,165 of 2,165.**
 - **With lane B's 14 in place of the withdrawn cure,** tree `0f76c339fb29`, one test file apart: 613 of 613 phone, ledger and workflow tests. Not the whole suite again, by the lead's word.
-- **Not in it:** lane C's clock cure (a browser helper, second cut to come). **Not run on this tree:** any browser check, the off build, the first load, the emulator suites.
+- **Not in it:** lane C's clock cure (a browser helper, second cut to come). **Not run on this tree:** any browser check, the emulator suites.
+- **Off, all three lanes together:** the build is the base's, byte for byte, 744 files. First load 133,820 / 628,908 / 758,421, change 0 / 0 / 0. Lint exits 0; four style warnings more than the base, all in test files.
+- **ON, for whoever turns it on:** sign-in and the student's Home 0 / 0; **the teacher's Home +244 bytes** (of 758,421). It is the list of which page fetches which sheet, not the sheets; it is the same without C8's lines in the new Home. Not zero, so it belongs beside PH1.
 
 ## Run and not run
 
