@@ -269,7 +269,7 @@ index 0000000000..9d50957d7a
 +  process.exit(results.length && results.every(Boolean) ? 0 : 1);
 +}
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index ff5bffa9a7..2bb9aa9c26 100644
+index ff5bffa9a7..6a69dfd091 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -836,7 +836,9 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device,
@@ -293,7 +293,7 @@ index ff5bffa9a7..2bb9aa9c26 100644
        await page.keyboard.press('Escape'); await page.waitForTimeout(700);
 -      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '[data-question-tools]' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? 'Tools' : 'Hint'}`, await active(page));
 +      // A phone goes to the first heading of the work it draws, marked or not (owner decision Q905).
-+      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '.mathmaster-question-tool-workspace :is(h1, h2, h3, h4, h5, h6)' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? "the work's first heading" : 'Hint'}`, await active(page));
++      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '.mathmaster-question-tool-workspace :is(h1, h2, h3, h4, h5, h6, [role="heading"])' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? "the work's first heading" : 'Hint'}`, await active(page));
      }),
      row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
        await tabTo(page, '.math-tool-workspace [role="radio"]');

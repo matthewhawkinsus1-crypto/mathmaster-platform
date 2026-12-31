@@ -107,15 +107,16 @@ Tree of that main: `64c2a6711931`. Apply in this order; the third column is the 
 | `main-2d-THE-SAME-ON-A-BUILT-COPY-IN-CI.patch` | `9d5663ac7fb2ca78d76125874f3613e09040b51d6bf331ad469262a30e2d0375` | `a3abeef85d07` |
 | `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` | `be088177faca76fbebcdf8fdfef96a539d5985456f7c8b8a20cfe89a45a36a96` | `4a7e83f48e45` |
 | `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `9bcf456a8698` |
-| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` | `6db3c94e249b9f013fa35e0123ec83776d1011a998707f9a1c3f1016bbf7f8b2` | `c421f1cae766` |
-| `main-6-TASK-GIVES-ITS-SPACE.patch` | `9a1aebf5e880f2840677e6a62a48cfa8ecc21e938c1473a88f3bed9d142ba84b` | `409a021e19d8` |
+| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` | `58c6b0df342ad599af8beadcba554b379db557ea10c1415afc482d0bbffbbb77` | `6aea94e12d16` |
+| `main-6-TASK-GIVES-ITS-SPACE.patch` | `9a1aebf5e880f2840677e6a62a48cfa8ecc21e938c1473a88f3bed9d142ba84b` | `144e43b89bcf` |
 
 - **`main-1` changed:** three context lines in `districtSwitchesJourney.mjs`, which that main rewrote just below the line the patch changes. The lines it adds and takes away are the same.
 - **`main-5` changed:** `exampleClosesPhone.mjs` loads the guarded browser the way `main-1`'s test asks (that test was red without it), and `newStudentViewQuestion.mjs` (in CI) looks on a phone for what Q905 decides: two checks named the answer box and Tools, now the step's heading, with no keypad up, and the work's first heading. A laptop's two are as they were. No code of the app changed.
 - **`main-6` changed:** the same one line in `taskGivesRoomPhone.mjs`. It also holds two unit tests for `main-4`, raised by audit ten: a control taller than the room above the keys, and Work View's own scroller. Each is red without its condition.
 - The other eight are the audited files, byte for byte.
 - `main-4` and `main-1` on this main: TAKE by audit ten.
-- After a clean `npm ci`, on the end tree: platform 25,106 tests, 25,104 passed, 2 skipped, 0 failed (before the two new tests, which pass); tools 2,165, all passed. The phone scenes are running.
+- After a clean `npm ci`, on the end tree: platform 25,106 tests, 25,104 passed, 2 skipped, 0 failed (before the two new tests, which pass); tools 2,165, all passed. Phone checks on built copies: 150 of 150, 54 of 54, 9 of 9, and the opener's room check. Phone scenes on the dev servers: 16 scripts, all pass, 0 tries to reach outside; one check in `newStudentViewQuestion.mjs` was red first, because it did not count a `role="heading"` as a heading, and its part passes 42 of 42 since.
+- **DO NOT MERGE `main-1`, `1b`, `1c` WITHOUT `main-1d`, WHICH IS TO COME.** With them the CI job `accommodation-review` goes red: `accommodationReviewQa.mjs` looks for an emulator that job does not run, and the guard stops it (found by the records lane). No app code. Mended here; every other script of that kind is being run first. The trees above change with it, the sums do not.
 
 ## For main: browser scripts stay on this machine
 
@@ -241,7 +242,7 @@ In this order, after `main-1`, `1b`, `1c`, `main-2`, `2b`, `2c` and `main-3-afte
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
 | `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `af52436069fa` |
-| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (Q905) | `6db3c94e249b9f013fa35e0123ec83776d1011a998707f9a1c3f1016bbf7f8b2` | see the table for `39c9edb0c258` |
+| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (Q905) | `58c6b0df342ad599af8beadcba554b379db557ea10c1415afc482d0bbffbbb77` | see the table for `39c9edb0c258` |
 | `main-6-TASK-GIVES-ITS-SPACE.patch` (Q911) | `9a1aebf5e880f2840677e6a62a48cfa8ecc21e938c1473a88f3bed9d142ba84b` | see the table for `39c9edb0c258` |
 
 ### `main-4`: the box being typed into is in sight above the keypad
