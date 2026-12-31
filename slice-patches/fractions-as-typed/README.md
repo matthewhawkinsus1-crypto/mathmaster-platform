@@ -1,6 +1,6 @@
-# Fractions as students type them (track 16): two fixes that go ahead of the rest
+# Fractions as students type them (track 16): two fixes that go ahead of the rest, and a third
 
-The integrator brought these forward. **Not applied anywhere. NOT READY:** see "Runs". No switch, no question changes, nothing to publish.
+The integrator brought 01 and 02 forward; 03 is what 02 needs to help every student. **Not applied anywhere. NOT READY:** see "Runs". No switch, no question changes, nothing to publish.
 
 **Base:** `main` `666581f983f9`, tree `0d5191cb13bc`. `git apply --index`, in order.
 
@@ -8,6 +8,7 @@ The integrator brought these forward. **Not applied anywhere. NOT READY:** see "
 | --- | --- | --- | --- |
 | `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | the runs. Audit one: TAKE |
 | `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes, the runs. Audit one: TAKE for the code |
+| `03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS` | `c6cef8d67369bfd50ab98dc79358a2c36471ae7ebac4c770dd8991635b659f41` | `dc5ab4f0bfbb` | the owner's yes, an audit, the runs |
 
 01 is the same file as `02c` in `slice-patches/unworked-answers/`. 02 replaces that folder's `09` (`bc6b31807409`, withdrawn): the same readings, cut to stand on 01 alone,
 with less code.
@@ -35,13 +36,25 @@ brackets, a sign before them or in them. Where an improper fraction is asked for
 **Some other made-up entries do go from right to wrong:** ones that pass on `main` only because the brackets make the grader misread the number. Each is wrong without its
 brackets today. None is a right answer. How many is with the owner.
 
-**Who is not helped yet:** a student who types the mixed number inside brackets with the space bar. The answer box changes that entry before it is sent, with 02 or without. A mend
-of the box is to be proposed as a file of its own. 02 helps where the fraction key is used, and in a plain text box. A fraction box still holds back a mixed number whose minus
+**Who is not helped yet:** a student who types the mixed number inside brackets with the space bar. The answer box changes that entry before it is sent, with 02 or without. 03 mends
+the box. 02 helps where the fraction key is used, and in a plain text box. A fraction box still holds back a mixed number whose minus
 sign stands before the brackets; no try is lost.
 
 On an earlier cut of the same readings, 960 bracketed entries were each marked exactly as the same number without its brackets.
 
-## Runs
+## 03
+
+In the math box, a space inside brackets leaves them. So `(2 1/2)`, typed with the space bar, was built as a broken fraction. The box now remembers a space typed after a whole number at
+the end of a bracket. When digits and a slash follow, the fraction is built inside the bracket. Anything else typed after the space goes where it always went.
+
+- **Failing first:** typed into the real math editor behind the shared rig's seal, six bracketed mixed numbers were broken on the tree of 02. With 03 all are right, and every other case of
+  `tests/browser/mathEntryContract.mjs` holds as before.
+- **Closest tests:** 50 files that read the box or its helper, and the ledger's test, 512, 0 fail. **Broken on purpose:** 8 of 8. **Ledger** 0. **Lint** 0.
+- **First load:** +15 on the student's and the teacher's Home from `main`, with 01 and 02 in; 03 by itself adds nothing.
+- **It reaches** every math box, but only when those keys are typed. The questions whose answer can be such a number are those in 02's table. **It touches** `src/MathInput.jsx` and
+  `src/platform/math/typedFractionEntry.js`. **Not run:** the whole suite, an audit, the other browser jobs, the on-screen keypad's own slash key.
+
+## Runs of 01 and 02
 
 | | 01 | 02 |
 | --- | --- | --- |
