@@ -1,0 +1,27 @@
+From 722bc706b3f3ca0056c019ec38a3ae7fdd08ff5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:47:26 +0000
+Subject: [PATCH] Moving examples: Algebra 1, the square roots stand-ins,
+ records only
+
+The switch ledger's record for the stand-ins when the lesson's first patch
+is already on the line. No code and no plan changes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL
+---
+ .../movingExamples/algebra1/module4-t1-l4.js.json              | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
+index 0d7936d3b..e217d97b2 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module4-t1-l4.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2111bef72c1d25d9","at":"+1,368 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"68842f20c957bc0c","at":"+1,193 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"},
++{"key":"b44b52c3d3d7bb82","at":"+192,175","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    {"}
+ ]
+-- 
+2.43.0
+

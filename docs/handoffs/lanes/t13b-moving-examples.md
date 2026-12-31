@@ -2,7 +2,7 @@
 
 **Session:** https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL. **Branch:** `claude/lane-t13b-moving-examples-algebra-1`. **Patches:** `slice-patches/t13b-moving-examples/`.
 
-**31 December 2026, 09:54 UTC.** All ten units are cut, once, on track 13's audited set, and the whole unit suite is green on them. Not READY: the auditor's word on these sums is owed.
+**31 December 2026, 11:18 UTC.** 01 to 10 are cut and the whole unit suite is green on them; the auditor's word on each is owed. 11, the square roots stand-ins, is new: its whole suite is running and its audit is owed. Not READY.
 
 Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75dd434000`, on `225bf1b91d` with its trial 02 to 60 (tree `0dfd339e0660`).
 
@@ -38,12 +38,20 @@ Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75d
 
 - **On each patch's own tree:** the checker, 0 faults; the moving examples' tests, `switchLedger` and `ciPlan`, 106 of 106; the ledger 0 from 01 to 21 and from `9c9f13f819e7`.
 - **The ledger in ONE step, all ten in one merge:** `node scripts/switch-ledger.mjs --base <the end of 01 to 21>`: 10 files, 10 behind a switch that is off, 0 unexplained, exit 0. The same from `9c9f13f819e7`: 0 unexplained, exit 0. No records-only file is needed.
-- **400 made-up students a question** (`--times=400`, track 13's 22 in a scratch tree, not audited yet): 0 faults. No safe example for 4 of 400 in `dol5-staar-q10` and 1 of 400 in `dol5-staar-q09`, in both lessons; those students see what they see today. Every other question 0 of 400.
+- **400 made-up students a question** (`--times=400`, track 13's 22 in a scratch tree): 0 faults. No safe example for 4 of 400 in `dol5-staar-q10` and 1 of 400 in `dol5-staar-q09`, in both lessons; those students see what they see today. Every other question 0 of 400.
 - **The whole suite on all ten together**, tree `e51412e42f40`: `tests/platform` 26,207 pass, 2 skipped (by the tests themselves, neither in a file of this lane), 0 fail; `tests/tools` 2,174 pass, 0 fail; lint clean. The build differs from the base's only in its time and commit stamp.
 - **Browser:** sealed rig `946e22f43098`, its start ended "proved", track 13's own walk and player at 01 to 21, not changed. All 215 examples to the end on a laptop (1366 by 768) and a phone (360 by 740), 430 of 430, with the mathematics' own fonts loaded. `node_modules` a copy, not a link; "outside of Vite" 0. After it, one question id was added to the fifth review (the Honors copy of a question already watched).
 - **Not run:** Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
 
-**Drafts, not cut:** `next/DRAFT-SQUARE-ROOTS-STAND-INS.diff`, 12 examples for the 29 questions of the two square roots lessons whose card can be withheld. At track 14's 04 (`1394eabd466a`) its matcher finds none of them to be a student's own question, and 400 made-up students a question give 0 faults. They wait for its 05 and for the auditor.
+## Patch 11: the stand-ins, on top of 03
+
+`11-ALGEBRA-1-M4-T1-L4-STAND-INS.patch`, sha256 `7f2c9f94939c4b21b189abe3413338159ccee8600bb5beff98f3f77c4ed62d39`. 01 to 21 plus 03 (`ccff66d2ac0d`) gives `bfb927e30579`; after all ten, `99f02df20f12`. 12 more examples for 29 questions of the two square roots lessons that 03 already covers. Each plays only where the lesson's own card is held back.
+
+- **03 and 11 in one landing:** the ledger is 0 with 11 as it is, alone or with all ten in the same merge.
+- **03 already on the line before 11:** put `11b-RECORDS-ONLY-WHEN-03-IS-ALREADY-ON.patch` (sha256 `41ead32cd9d3093ed390de7d867212d994445802a4b7a6cab940afa83d533454`, tree `5924ff4b9992` on 03 and 11) in the same landing as 11. It changes one ledger record and nothing else. Never otherwise.
+- **Ran:** checker 0 faults; 0 of 400 for every varying question; near tests 106 of 106; track 14's matcher at its 05 (`08a9b67c7257`): none of the twelve is a student's own question, over every version it can list.
+- **Browser:** the sealed rig, "proved": 24 of 24 watched to the end, laptop and phone. A lesson shows its own card first, so for this watch only, the scratch copy held no cards and no other plans, and the twelve were not marked as stand-ins. The way a stand-in is chosen when a card is held back was not watched.
+- **Whole suite on all eleven:** running.
 
 ## Owner questions
 
