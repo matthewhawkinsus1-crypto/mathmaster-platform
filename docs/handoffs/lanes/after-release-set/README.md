@@ -209,6 +209,50 @@ Read on a built copy of main `06614a7ee2e2`, not on the live site. Pictures in `
 - **A way that keeps both rules,** not built: on a phone or tablet put focus on the step's heading, which that code already does when there is no box.
 - **Also seen, not looked into:** at 320x568 with 200% text the example's title and its "Skip to my question" button are drawn over each other, and the keypad's "Clear" and "Done" run past their keys.
 
+## For main: three more for phones, `main-4`, `main-5`, `main-6`
+
+In this order, after `main-1`, `1b`, `1c`, `main-2`, `2b`, `2c` and `main-3-after-2` (tree `5e574dcbb357`). Fixes, no switch, no workflow change. Each needs the owner's own yes to merge.
+
+| Patch | sha256 | Tree after it |
+| --- | --- | --- |
+| `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `af52436069fa` |
+| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (Q905) | `184a72cc0085fd772520088e7ee8d01cdb785c2efe8794c0dd8fbc20a268bd29` | `e63b13a1c39f` |
+| `main-6-TASK-GIVES-ITS-SPACE.patch` (Q911) | `f38405ad6c5d9839dc2bd2374610492337e3ca8dec005ecc88eb9c9ab8ad8b93` | `2491a98ba547` |
+
+### `main-4`: the box being typed into is in sight above the keypad
+
+| Built copies | Without | With |
+| --- | --- | --- |
+| 25 questions at 360x640, 375x667, 390x664, 390x844, 768x1024, 844x390 | 39 of 150 hidden | 0 |
+| The same at four sizes, processor slowed 8x | 31 of 100 | 0 |
+| The list, today's view and the new student view, two phones and a tablet turned and back | 21 of 156 | 0 |
+| Audit ten's count, keypad's sides checked (watched re-check) | 2 at 390x844, 1 at 740x360 | 0 |
+
+Five causes, one rule: the work, then the page, moves only when the box would otherwise be hidden, and only by what it is short of.
+1. Under My Math Path's header a short phone left no room above the keys: the page lifts the question.
+2. Filling the last box shortens the work and dropped the box under the keys: it is looked at again after each key.
+3. The inequality builder's pinned graph covered the box, at 390x844 too: it lets go when the keys leave no room.
+4. With the phone on its side, the last rows had no scroll left to clear the keypad: they have, as upright.
+5. In the watched re-check the question is in a dialog of its own: that dialog scrolls, never the page behind it.
+
+The new student view had the same fault, and the same code mends it. Full run: platform 25,090 tests, 25,088 passed, 2 skipped, 0 failed; tools 2,165, all passed. First load 0 / +1 / +1 bytes. Its browser check is `keypadShortPhone.mjs`, which needs `main-1`'s guard and is not in CI.
+
+### `main-5`: on a phone, closing the example leaves the cursor on the step's heading
+
+- Else the heading the first box is under ("Part 1 of 2"), else the first heading of the work a student can see, else the task. Skip, Escape and "Your turn" all do it.
+- "A phone" is the platform's own rule, the one that decides the keypad: 768px wide or less, or 500px high or less and 1,024 wide or less. **A tablet held upright and a narrow Chromebook window count.** A laptop and a full Chromebook window keep the cursor in the first box.
+- `exampleClosesPhone.mjs`, built copy, four phone sizes, a laptop, a touch Chromebook: without 36 of 54 fail (every phone case), with it 0. A screen reader is given the heading with its level and words, and the next Tab goes into the work.
+- `workViewOpenerCover` (in CI) now fails on a keypad that is up as the example closes. First load 0 bytes with `main-4`.
+
+### `main-6`: on the smallest phones the task gives its space to the work while the keypad is up
+
+- At 320x568, normal text, 12px were left between the task and the keys, and the box could not be seen while typing. The task's area now folds while the keypad is up **and a box does not fit**; Done brings it back.
+- `taskGivesRoomPhone.mjs`, built copy: without it 320x568 fails for all three boxes, with it nine of nine sizes pass. At 360x640, 375x667, 390x844, 412x915, 740x360 and two at 200% text the task does not move, and every picture is byte for byte the one before.
+- The language tools are reached after Done. Folded, the task is still read by a screen reader in the same order, and focus going into it opens it.
+- `KNOWN_ARRIVAL` in the opener check is empty now.
+
+**Still running:** the full suites for `main-5` and `main-6`, and the new student view's own scenes.
+
 ## 14, for the list: browser scripts stay on this machine, and the turned tablet's keypad
 
 Two patches, at the END of step 3, in this order. The set's `4` (57h) and `7` (the tool-sample patch) do not go without them.

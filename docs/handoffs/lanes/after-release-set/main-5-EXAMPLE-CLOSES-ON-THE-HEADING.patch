@@ -1,0 +1,402 @@
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 5cd9494f36..5a37b334e7 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -10,6 +10,7 @@
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"2d891ef0286178c9","at":"+2461","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -46,6 +47,7 @@
+ {"key":"dddf9a1eea63bb5d","at":"+2969","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+ {"key":"de49a2c828956378","at":"+4201,0","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"dfba9540460efb2f","at":"+2453,3","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
+index 176c58b80e..aadb3a74da 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
+@@ -1,5 +1,10 @@
+ [
++{"key":"58b1e09d12dcfa75","at":"+57,2","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
++{"key":"6c3960995c7a4fd1","at":"+28","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
++{"key":"6db57b148b3cb661","at":"+33,19","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
++{"key":"6e7f610daa85c46d","at":"+61,6","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
+ {"key":"9c792be4eea95577","at":"+10,4","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"b564b80b74983a41","at":"+37,6","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"b6de6b38a3e36c6d","at":"+17,9","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
+ {"key":"d289af40793c2f1f","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 34c6400cb3..c16c2f0731 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -2450,14 +2450,15 @@ function QuestionEngineBody({
+     [exampleOpenedByItself, similarExample, workedExampleContext],
+   );
+   // "Your turn": the example folds away and the cursor goes to the student's
+-  // own work, or failing that somewhere they can act (yourTurnFocus.js). The
+-  // panel closes with it unless it holds a hint they have read.
++  // own work (on a phone, to the step's heading), or failing that somewhere
++  // they can act (yourTurnFocus.js). The panel closes with it unless it holds
++  // a hint they have read.
+   const exampleYourTurn = () => {
+     setSimilarOpen(false);
+     if (!hintLadder.revealed && !missRung?.shown) setHintPanelOpen(false);
+     const ticket = focusAuthority.ticket({ since: 'now', channel: 'hint' });
+     window.requestAnimationFrame(() => {
+-      if (focusAuthority.isLive(ticket)) focusAfterYourTurn(questionEngineRef.current);
++      if (focusAuthority.isLive(ticket)) focusAfterYourTurn(questionEngineRef.current, { onPhone: isMobileQuestionViewport() });
+     });
+   };
+   // If the player's chunk cannot be fetched (a tab left open across a
+diff --git a/src/platform/supports/workedExample/yourTurnFocus.js b/src/platform/supports/workedExample/yourTurnFocus.js
+index 2c6d2dab47..4d836d98fa 100644
+--- a/src/platform/supports/workedExample/yourTurnFocus.js
++++ b/src/platform/supports/workedExample/yourTurnFocus.js
+@@ -14,20 +14,56 @@
+  *      button (the Work View Help drawer's copy of the panel lands here too,
+  *      when the work behind the drawer takes no cursor).
+  *
++ * ON A PHONE, THE HEADING FIRST (owner decision Q905, 2026-12-31). A cursor in
++ * the first box opens the number keypad over half the screen before the student
++ * has read the step, and on a 320x568 phone the box was not in sight above it.
++ * So where the screen is laid out as a phone's (`onPhone`, the same question
++ * that decides the keypad) the cursor goes to the heading of the step, else
++ * the heading the first box is under ("Part 1 of 2"), else the first heading
++ * of the work, else the task's own words. A laptop and a Chromebook go by the
++ * list above, as before; so does a phone with none of these.
++ *
+  * Plain DOM logic, so a node test can run it.
+  */
++import { visibleAnswerControls } from '../../interaction/answerFocusPosition.js';
+ import { answerControlAcceptsFocus, focusFirstAnswerControl, nextEmptyAnswerField } from '../../interaction/answerEntryUx.js';
+ 
+ const within = (root, element) => Boolean(root && element && element !== root && typeof root.contains === 'function' && root.contains(element));
+ 
+-/** Returns where focus went: 'answer', 'empty-field', 'work-heading', 'hint-control' or null. */
++const STEP_HEADING = '.workflow-focus__workspace-heading h4';
++const HEADINGS = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
++const FOLLOWING = 4; // Node.DOCUMENT_POSITION_FOLLOWING
++// Drawn, and not kept for a screen reader alone (a tool's title on a phone is 1px wide): the cursor must be seen.
++const drawn = (element) => [...(element?.getClientRects?.() || [])].some(({ width, height }) => width > 2 && height > 2);
++const all = (root, selector) => [...(root?.querySelectorAll?.(selector) || [])].filter(drawn);
++
++/** Where a phone's student starts reading: the step's heading, or what stands for one. Null if there is nothing. */
++export const phoneStartOfWork = (root, { firstControl = (work) => visibleAnswerControls(work).find(drawn) || null } = {}) => {
++  const step = all(root, STEP_HEADING)[0];
++  if (step) return step;
++  const work = root?.querySelector?.('.mathmaster-question-tool-workspace') || null;
++  const headings = all(work, HEADINGS);
++  const control = headings.length ? firstControl(work) : null;
++  const above = control ? headings.filter((heading) => heading.compareDocumentPosition(control) & FOLLOWING).pop() : null;
++  return above || headings[0] || all(root, '.mathmaster-question-prompt')[0] || null;
++};
++
++/** Returns where focus went: 'work-start' (a phone), 'answer', 'empty-field', 'work-heading', 'hint-control' or null. */
+ export const focusAfterYourTurn = (root, {
+   doc = typeof document !== 'undefined' ? document : null,
+   focusFirst = focusFirstAnswerControl,
+   nextEmpty = nextEmptyAnswerField,
+   acceptsFocus = answerControlAcceptsFocus,
++  onPhone = false,
++  startOfWork = phoneStartOfWork,
+ } = {}) => {
+   if (!root) return null;
++  const start = onPhone ? startOfWork(root) : null;
++  if (start) {
++    start.tabIndex = -1;
++    start.focus({ preventScroll: false });
++    if (!doc || doc.activeElement === start) return 'work-start';
++  }
+   if (focusFirst(root) && (!doc || within(root, doc.activeElement))) return 'answer';
+   const empty = nextEmpty(root, null);
+   if (empty && acceptsFocus(empty, doc) && typeof empty.focus === 'function') {
+diff --git a/tests/browser/exampleClosesPhone.mjs b/tests/browser/exampleClosesPhone.mjs
+new file mode 100644
+index 0000000000..ca2950500d
+--- /dev/null
++++ b/tests/browser/exampleClosesPhone.mjs
+@@ -0,0 +1,143 @@
++/*
++ * WHERE THE CURSOR IS WHEN THE WORKED EXAMPLE CLOSES (the owner, Q905, 2026-12-31).
++ *
++ * On a phone the first box opened MathMaster's keypad over half the screen before the student had read the step, and at
++ * 320x568 the box was not even in sight above it. Now a phone puts the cursor on the heading of the step (or of the
++ * part, where a question has no steps): nothing covers the work, a screen reader says where the student is, and the
++ * next Tab or tap is the work's own. A laptop and a Chromebook keep the cursor in the first box.
++ *
++ *   OUT_DIR=<dir> npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs
++ *   node scripts/serve-static-spa.mjs <dir> 5188 &
++ *   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188 node tests/browser/exampleClosesPhone.mjs [--sizes=360x640,…] [--shots=<dir>]
++ *
++ * A built copy: the dev server runs each effect twice, which can hide a keypad a student has. Every case closes the
++ * example each way a student can: Skip, Escape, and "Your turn" on its last slide.
++ */
++import { fileURLToPath } from 'node:url';
++import { chromium } from './guardedBrowser.mjs';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const option = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const APP = '/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&questions=room';
++export const SIZES = Object.freeze([
++  { id: '320x568', phone: true }, { id: '360x640', phone: true }, { id: '390x844', phone: true }, { id: '740x360', phone: true },
++  { id: '1366x768', phone: false }, { id: '1366x768-touch', phone: false, touch: true },
++]);
++// Steps, parts, and a graph with nothing to type in (its heading takes the cursor on every screen, as before).
++export const QUESTIONS = Object.freeze([
++  { question: 'Classwork Q4', kind: 'staged', heading: /^Step 1\. / },
++  { question: 'Classwork Q1', kind: 'parts', heading: /^Part 1 of / },
++  { question: 'Classwork Q3', kind: 'graph', heading: /./, always: true },
++]);
++const WAYS = ['skip', 'escape', 'your turn'];
++
++const readLanding = () => {
++  const at = document.activeElement;
++  const box = at.getBoundingClientRect();
++  const hit = document.elementFromPoint(box.left + Math.min(20, box.width / 2), box.top + box.height / 2);
++  const submit = [...document.querySelectorAll('.mathmaster-question-stage button')].find((button) => /^Submit/.test((button.getAttribute('aria-label') || button.textContent).trim()) && button.getBoundingClientRect().width > 0);
++  const last = submit?.getBoundingClientRect();
++  return {
++    tag: at.tagName.toLowerCase(),
++    heading: at.matches('h1, h2, h3, h4, h5, h6, [role="heading"]'),
++    typing: at.matches('input, textarea, math-field'),
++    work: Boolean(at.closest('.mathmaster-question-tool-workspace')),
++    text: at.textContent.trim().slice(0, 60),
++    seen: box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && Boolean(hit && (at === hit || at.contains(hit))),
++    where: `${Math.round(box.top)}-${Math.round(box.bottom)}`,
++    keypad: Boolean(document.querySelector('.mathmaster-mobile-numeric-keypad')),
++    submit: Boolean(last && last.top >= 0 && last.bottom <= window.innerHeight + 1),
++  };
++};
++
++const run = async (browser, size, scene, way) => {
++  const [width, height] = size.id.split('-')[0].split('x').map(Number);
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: size.phone, hasTouch: size.phone || Boolean(size.touch) });
++  const page = await context.newPage();
++  const problems = [];
++  let landed = {};
++  let said = '';
++  try {
++    await page.addInitScript(() => { window.__mmKeepExample = true; });
++    await page.goto(ORIGIN + APP, { timeout: 120_000 });
++    await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 60_000 });
++    await page.getByRole('button', { name: /^(Continue|Start Warm-Up)/ }).first().evaluate((button) => button.click());
++    const choose = page.locator('select[aria-label="Choose a question"]').first();
++    await choose.waitFor({ state: 'attached', timeout: 60_000 });
++    await choose.evaluate((select, label) => { select.value = [...select.options].find((entry) => entry.textContent.trim().startsWith(label)).value; select.dispatchEvent(new Event('change', { bubbles: true })); }, scene.question);
++    const example = page.locator('[data-example-dialog]');
++    await example.waitFor({ timeout: 20_000 });
++    await page.locator('[data-worked-example-player]').first().waitFor({ timeout: 20_000 });
++    // The question under it has drawn, and has said what it says on opening.
++    await page.waitForFunction(() => document.querySelector('.mathmaster-question-tool-workspace')?.querySelector('input, math-field, svg[role="application"], svg.mathmaster-responsive-canvas'), null, { timeout: 20_000 });
++    await page.waitForTimeout(1500);
++    await page.evaluate(() => {
++      window.__said = [];
++      new MutationObserver((changes) => changes.forEach(({ target }) => {
++        const live = (target.nodeType === 1 ? target : target.parentElement)?.closest?.('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]');
++        if (live && !live.closest('[data-example-dialog]') && live.textContent.trim()) window.__said.push(live.textContent.trim());
++      })).observe(document.body, { childList: true, characterData: true, subtree: true });
++    });
++    if (way === 'skip') await example.locator('[data-support-sheet-close]').click();
++    else if (way === 'escape') await page.keyboard.press('Escape');
++    else {
++      const yourTurn = page.locator('[data-example-your-turn]');
++      for (let slide = 0; slide < 40 && !(await yourTurn.count()); slide += 1) {
++        await page.locator('[data-worked-example-player] button', { hasText: /^Next/ }).first().click();
++        await page.waitForTimeout(100);
++      }
++      await yourTurn.click();
++    }
++    await example.waitFor({ state: 'detached', timeout: 10_000 });
++    await page.waitForTimeout(700);
++    landed = await page.evaluate(readLanding);
++    const onHeading = size.phone || scene.always;
++    if (onHeading) {
++      if (!landed.heading || !landed.work) problems.push(`the cursor is on ${landed.tag} "${landed.text}", not on the heading of the work`);
++      else if (!scene.heading.test(landed.text)) problems.push(`the cursor is on "${landed.text}", not on the step's own heading`);
++      if (!landed.seen) problems.push(`what has the cursor is not in sight (${landed.where})`);
++      if (landed.keypad) problems.push('the keypad is up before the student asked to type');
++      // What a screen reader is given: a heading with its level and its words, once, and nothing else talking over it.
++      const cdp = await context.newCDPSession(page);
++      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
++      const node = nodes.find((entry) => entry.role?.value !== 'RootWebArea' && entry.properties?.some(({ name, value }) => name === 'focused' && value.value === true));
++      const level = node?.properties?.find(({ name }) => name === 'level')?.value?.value;
++      said = `${node?.role?.value || 'nothing'} ${level ?? '?'} "${node?.name?.value || ''}"`;
++      if (node?.ignored !== false || node?.role?.value !== 'heading' || !level) problems.push(`a screen reader is given ${said}, not a heading with its level`);
++      else if (node.name.value.replace(/\s+/g, ' ').trim().slice(0, 60) !== landed.text.replace(/\s+/g, ' ').trim()) problems.push(`a screen reader is given "${node.name.value}" for "${landed.text}"`);
++      const over = await page.evaluate(() => window.__said);
++      if (over.length) problems.push(`and is told at the same time: ${[...new Set(over)].join(' / ').slice(0, 160)}`);
++      // The work follows: the next Tab is one of its own controls.
++      if (option('shots')) await page.screenshot({ path: `${option('shots')}/${size.id}-${scene.kind}-${way.replace(' ', '-')}.png` });
++      await page.keyboard.press('Tab');
++      const next = await page.evaluate(readLanding);
++      if (!next.work || next.heading) problems.push(`the next Tab goes to ${next.tag} "${next.text}", not into the work`);
++      if (scene.kind === 'staged') {
++        // And a tap on the first box still opens the keypad.
++        const box = page.locator('.workflow-focus input:visible:enabled').first();
++        await box.evaluate((node) => { const work = node.closest('.math-tool-workspace').getBoundingClientRect(); const bar = document.querySelector('.portrait-action-bar')?.getBoundingClientRect(); const at = node.getBoundingClientRect(); node.closest('.math-tool-workspace').scrollBy(0, (at.top + at.bottom) / 2 - (work.top + Math.min(work.bottom, bar?.top || Infinity)) / 2); });
++        const at = await box.boundingBox();
++        await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
++        await page.locator('.mathmaster-mobile-numeric-keypad').waitFor({ timeout: 5000 }).catch(() => problems.push('a tap on the first box does not open the keypad'));
++      }
++    } else if (!landed.typing || !landed.work) problems.push(`the cursor is on ${landed.tag} "${landed.text}", not in the first box as before`);
++  } catch (error) {
++    problems.push(`did not finish: ${String(error.message).split('\n')[0]}`);
++  }
++  await context.close();
++  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${size.id.padEnd(14)} ${scene.kind.padEnd(6)} ${way.padEnd(9)} ${landed.tag || '-'} ${landed.where || ''}${said ? `, said: ${said}` : ''}${problems.length ? `: ${problems.join('; ')}` : ''}`);
++  return problems.length === 0;
++};
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  const sizes = option('sizes')?.split(',');
++  const browser = await chromium.launch();
++  const results = [];
++  for (const size of SIZES.filter(({ id }) => !sizes || sizes.includes(id))) {
++    for (const scene of QUESTIONS) for (const way of WAYS) results.push(await run(browser, size, scene, way));
++  }
++  await browser.close();
++  console.log(`${results.filter(Boolean).length} ok, ${results.filter((passed) => !passed).length} failed`);
++  process.exit(results.length && results.every(Boolean) ? 0 : 1);
++}
+diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
+index feb466b0c5..eba015cbda 100644
+--- a/tests/browser/workViewOpenerCover.mjs
++++ b/tests/browser/workViewOpenerCover.mjs
+@@ -725,6 +725,7 @@ const READ_ARRIVAL = () => {
+   const submit = [...document.querySelectorAll('.mathmaster-question-stage button')].find((button) => (button.getAttribute('aria-label') || button.textContent).trim().startsWith('Submit') && button.getBoundingClientRect().width > 0);
+   return {
+     keys: Boolean(keypad),
++    heading: document.activeElement?.matches?.('h1, h2, h3, h4, h5, h6, [role="heading"]') && document.activeElement.closest('.mathmaster-question-tool-workspace') ? document.activeElement.textContent.trim() : null,
+     keysTop: keypad ? Math.round(keypad.getBoundingClientRect().top) : null,
+     box: active ? { name: active.getAttribute('aria-label') || active.tagName.toLowerCase(), ...reach(active) } : null,
+     done: reach(document.querySelector('.mathmaster-mobile-numeric-keypad .mathmaster-keypad-done')),
+@@ -734,7 +735,8 @@ const READ_ARRIVAL = () => {
+ /*
+  * LEFT FOR THE OWNER, AND SAID SO ON EVERY RUN. On a 320x568 phone at 100% text the task above and the keys below leave
+  * 12px between them, and the page has nothing to scroll: with the keypad up the box being typed into cannot be seen.
+- * An entry is reported instead of failed, and fails the run once the box is in sight with the keys up.
++ * Since Q905 no keypad is up as the example closes (the cursor is on the step's heading), so this is read once the
++ * student has tapped the box. An entry is reported instead of failed, and fails the run once the box is in sight with the keys up.
+  */
+ export const KNOWN_ARRIVAL = Object.freeze({ staged: ['320x568'] });
+ const BOX_UNSEEN = 'is not in sight above it';
+@@ -777,13 +779,31 @@ const runRoom = async (browser, origins, size) => {
+         const arrival = {};
+         // First, as the example that opened by itself is skipped (the harness presses "Skip to my question").
+         arrival.skipped = await page.evaluate(READ_ARRIVAL);
+-        for (const finding of arrivalProblems(arrival.skipped, `${scene.kind}, the example skipped`)) {
++        // Q905: on a phone it leaves the cursor on the step's heading, with nothing over the work.
++        if (arrival.skipped.keys) problems.push(`${scene.kind}, the example skipped: the keypad is up before the student asked to type`);
++        if (!arrival.skipped.heading) problems.push(`${scene.kind}, the example skipped: the cursor is not on the step's heading`);
++        problems.push(...arrivalProblems(arrival.skipped, `${scene.kind}, the example skipped`));
++        // Then the student scrolls to the first box and taps it.
++        const spot = await page.locator('.mathmaster-question-stage .workflow-focus input:visible:enabled').first().evaluate((box) => {
++          const work = box.closest('.math-tool-workspace');
++          const at = box.getBoundingClientRect();
++          const room = work.getBoundingClientRect();
++          const bar = document.querySelector('.portrait-action-bar')?.getBoundingClientRect();
++          work.scrollBy(0, (at.top + at.bottom) / 2 - (room.top + Math.min(room.bottom, bar?.top || Infinity)) / 2);
++          const now = box.getBoundingClientRect();
++          return { x: now.left + now.width / 2, y: now.top + now.height / 2 };
++        });
++        await page.touchscreen.tap(spot.x, spot.y);
++        await settled(page, 700);
++        arrival.tapped = await page.evaluate(READ_ARRIVAL);
++        if (!arrival.tapped.keys) problems.push(`${scene.kind}, the first box tapped: no keypad`);
++        for (const finding of arrivalProblems(arrival.tapped, `${scene.kind}, the first box tapped`)) {
+           if (finding.endsWith(BOX_UNSEEN) && KNOWN_ARRIVAL[scene.kind]?.includes(size.id)) arrival.known = finding;
+           else problems.push(finding);
+         }
+-        if (KNOWN_ARRIVAL[scene.kind]?.includes(size.id) && arrival.skipped.keys && !arrival.known) problems.push(`${scene.kind}: the box is in sight with the keypad up now; take ${size.id} out of KNOWN_ARRIVAL`);
++        if (KNOWN_ARRIVAL[scene.kind]?.includes(size.id) && arrival.tapped.keys && !arrival.known) problems.push(`${scene.kind}: the box is in sight with the keypad up now; take ${size.id} out of KNOWN_ARRIVAL`);
+         const keypad = page.locator('.mathmaster-mobile-numeric-keypad');
+-        if (arrival.skipped.keys) {
++        if (arrival.tapped.keys) {
+           await keypad.locator('.mathmaster-keypad-done').evaluate((button) => button.click());
+           await keypad.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
+           await settled(page, 500);
+diff --git a/tests/platform/workViewOpenerCover.test.mjs b/tests/platform/workViewOpenerCover.test.mjs
+index 95d0f217c7..3c231dc0a7 100644
+--- a/tests/platform/workViewOpenerCover.test.mjs
++++ b/tests/platform/workViewOpenerCover.test.mjs
+@@ -600,6 +600,9 @@ test('the sweep fails a phone question left without room for its work at a large
+   assert.deepEqual(ROOM_SCENES.filter((scene) => scene.arrival).map((scene) => scene.kind), ['staged']);
+   assert.deepEqual(KNOWN_ARRIVAL, { staged: ['320x568'] }, 'the one phone where the box cannot be seen with the keys up');
+   assert.ok(room.indexOf('arrival.skipped = await') > 0 && room.indexOf('arrival.skipped = await') < room.indexOf("'.mathmaster-keypad-done'"), 'the arrival is read before Done is pressed');
++  assert.match(room, /if \(arrival\.skipped\.keys\) problems\.push\(/, 'a keypad up as the example closes fails (Q905)');
++  assert.match(room, /if \(!arrival\.skipped\.heading\) problems\.push\(/, 'and so does a cursor that is not on the step\'s heading');
++  assert.ok(room.indexOf('arrival.skipped = await') < room.indexOf('arrival.tapped = await') && room.indexOf('arrival.tapped = await') < room.indexOf("'.mathmaster-keypad-done'"), 'the box is tapped after the arrival is read, and before Done');
+   assert.match(room, /if \(arrival\.plain\.keys\) problems\.push\(/, 'a keypad nobody asked for on an ordinary opening fails');
+   assert.match(room, /problems\.push\(\.\.\.arrivalProblems\(arrival\.done,/);
+   assert.match(room, /take \$\{size\.id\} out of KNOWN_ARRIVAL/, 'an entry that no longer happens fails');
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 0b00b692e7..1adbcbe594 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -45,7 +45,7 @@ import { ACTIVITY_POLICIES, resolveQuestionActivityRole } from '../../src/platfo
+ import { getQuestionCredit, normalizeQuestionRecord, recordQuestionAttempt } from '../../functions/shared/attemptPolicy.mjs';
+ import { buildStudentMasteryProfile, collectStudentEvidence } from '../../src/masteryEngine.js';
+ import { EXAMPLE_SHOWN_LABEL, analyzeAssignmentQuestions } from '../../src/platform/caseReview/attemptAnalysis.js';
+-import { focusAfterYourTurn } from '../../src/platform/supports/workedExample/yourTurnFocus.js';
++import { focusAfterYourTurn, phoneStartOfWork } from '../../src/platform/supports/workedExample/yourTurnFocus.js';
+ import { splitGrade } from '../../src/platform/teacher/gradeEvidence.js';
+ import { WORKED_EXAMPLE_SHOWN_AUTO, attemptSupportUsageFrom, rememberSupportUse, restoredSupportUse, supportUseFromRecord } from '../../src/platform/supports/supportUseMemory.js';
+ import { similarExampleIsSafe } from '../../src/platform/supports/workedExample/similarProblem.js';
+@@ -360,7 +360,47 @@ test('"Your turn" puts focus where the student can act: the answer, the next emp
+   assert.equal(focusAfterYourTurn(null), null);
+   // QuestionEngine hands over through it.
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+-  assert.match(region(engine, 'const exampleYourTurn = () => {', '\n  };', 'Your turn'), /if \(focusAuthority\.isLive\(ticket\)\) focusAfterYourTurn\(questionEngineRef\.current\);/);
++  assert.match(region(engine, 'const exampleYourTurn = () => {', '\n  };', 'Your turn'), /if \(focusAuthority\.isLive\(ticket\)\) focusAfterYourTurn\(questionEngineRef\.current, \{ onPhone: isMobileQuestionViewport\(\) \}\);/);
++});
++
++test('on a phone "Your turn" puts the cursor on the step\'s heading, never in a box that opens the keypad (Q905)', () => {
++  const doc = { activeElement: null };
++  let order = 0;
++  const node = (name, { width = 200, height = 24 } = {}) => {
++    const at = order += 1;
++    return { name, at, focus() { doc.activeElement = this; }, getClientRects: () => (width ? [{ width, height }] : []), compareDocumentPosition: (other) => (other.at > at ? 4 : 2) };
++  };
++  // `inWork`: the work's headings in page order; `step`: the current step's own heading.
++  const question = ({ step = [], inWork = [], prompt = [], work = true }) => ({
++    contains: () => true,
++    querySelector: (selector) => (work && selector === '.mathmaster-question-tool-workspace' ? { querySelectorAll: () => inWork } : null),
++    querySelectorAll: (selector) => (selector.startsWith('.workflow-focus') ? step : selector === '.mathmaster-question-prompt' ? prompt : []),
++  });
++  const title = node('tool title, for a screen reader alone', { width: 1, height: 16 });
++  const first = node('Construct the line');
++  const part = node('Part 1 of 2');
++  const box = node('box');
++  const later = node('Part 2 of 2');
++  const step = node('Step 1. Complete the table');
++  const closed = node('Step 3, not open', { width: 0 });
++  const task = node('the task');
++  const start = (parts, control = box) => phoneStartOfWork(question(parts), { firstControl: () => control });
++  assert.equal(start({ step: [closed, step], inWork: [first, part] }), step, 'the open step\'s own heading');
++  assert.equal(start({ inWork: [title, first, part, later] }), part, 'else the heading the first box is under');
++  assert.equal(start({ inWork: [title, first, part] }, null), first, 'nothing to type in: the first heading a student can see');
++  assert.equal(start({ inWork: [title], prompt: [task] }), task, 'no heading in sight: the task');
++  assert.equal(start({ inWork: [], work: false }), null);
++  // It takes the cursor before any box does, and is reached by the hand-over only.
++  let typed = 0;
++  const turn = (options) => { doc.activeElement = null; return focusAfterYourTurn({ contains: () => true, querySelector: () => null }, { doc, focusFirst: () => { typed += 1; doc.activeElement = box; return true; }, startOfWork: () => step, ...options }); };
++  assert.equal(turn({ onPhone: true }), 'work-start');
++  assert.equal(doc.activeElement, step);
++  assert.equal(step.tabIndex, -1);
++  assert.equal(typed, 0, 'no box was given the cursor on the way');
++  // A laptop and a Chromebook: the first box, as before. So does a phone with nothing to land on.
++  assert.equal(turn({}), 'answer');
++  assert.equal(doc.activeElement, box);
++  assert.equal(turn({ onPhone: true, startOfWork: () => null }), 'answer');
+ });
+ 
+ test('an example that opens by itself is announced: a polite region, empty on mount, then filled', () => {

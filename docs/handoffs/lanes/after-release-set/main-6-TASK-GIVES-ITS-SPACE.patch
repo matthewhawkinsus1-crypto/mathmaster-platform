@@ -1,0 +1,425 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index 5b4b692a60..6c79ea6d57 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"33ce9a0c2dffc005","at":"+1112,8","box":"a","what":"PROPOSED, needs the owner's yes: on a phone the Language tools sit 6 px below a task that has mathematics in it, not hard against its fraction (notes/tools-clear-of-a-fraction.md)"},
++{"key":"6ddc31428febd719","at":"+705,14","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
+ {"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"e8e0af1680ca1da0","at":"+767,7","box":"d","what":"With the phone on its side the work can be scrolled clear of the number keypad that lies over its last rows, as upright"}
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+index f1c9c22259..945ca2c79e 100644
+--- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -1,14 +1,20 @@
+ [
++{"key":"07a924bcab1e063e","at":"+12,2","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
++{"key":"321a7a04e597cf55","at":"+377","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
+ {"key":"32ff441f786d85ea","at":"+435,4","box":"d","what":"A number box that drops under the keypad as its last blank is filled is brought up again: after each key the box is looked at, and moved only if the keys cover it"},
+-{"key":"3e61475be21a7f3f","at":"+12","box":"d","what":"A number box that drops under the keypad as its last blank is filled is brought up again: after each key the box is looked at, and moved only if the keys cover it"},
++{"key":"6d2c56d977bc8353","at":"+112,2","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
+ {"key":"789b9e8f464c79d6","at":"+239","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
++{"key":"809f8cc15d8bd318","at":"+400","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
+ {"key":"8d2cadd89f43d825","at":"+428","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"},
+ {"key":"992a3f4d0b65e5ba","at":"+236,2","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
+ {"key":"a382e7f4274defc6","at":"+420,6","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"},
++{"key":"a4cf08f6c7138547","at":"+42,6","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
+ {"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"c766bec0f258e316","at":"+244","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
+ {"key":"d2bafc3633a7fafe","at":"+20","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
+ {"key":"da0da4a87af80c49","at":"+232","box":"d","what":"A tablet turned on its side and back keeps the MathMaster keypad on its fraction boxes: the phone question takes and gives back its boxes through keypadBoxes"},
++{"key":"ddfb0a30cb2d30d2","at":"+428","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
++{"key":"e2e0483ad5acab5a","at":"+531","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
+ {"key":"ea3a94ddfcef248a","at":"+390,6","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"},
+ {"key":"fee785bdb0b072d0","at":"+409,8","box":"d","what":"A slow phone keeps the box being typed into above the number keypad: when the step's room changes while the keypad is up, what has focus is brought into view again"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
+index ad2ffa5673..7101c6688a 100644
+--- a/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
++++ b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"1fc763fe0a12c7bb","at":"+297,22","box":"d","what":"A number box behind the keypad is brought into sight by the page, or by the fixed layer the question is in when that layer scrolls (the watched re-check), only when it would otherwise be hidden"},
+ {"key":"2bdfdc0888e8d76d","at":"+341","box":"d","what":"A number box behind the keypad is brought into sight by the page, or by the fixed layer the question is in when that layer scrolls (the watched re-check), only when it would otherwise be hidden"},
+-{"key":"568a8cfe91440352","at":"+350,15","box":"d","what":"On a short phone My Math Path's page brings the question up when no room is left above the number keypad, and a box behind the pinned inequality graph comes out below it"},
++{"key":"35e5eae4c5ae2fcc","at":"+371,33","box":"d","what":"On the smallest phones, while the keypad is up and no box fits between the task and the keys, the task's area folds and comes back with Done (owner decision Q911); a phone where a box fits is unchanged"},
+ {"key":"56b484d6b4486433","at":"+257,0","box":"d","what":"On a short phone My Math Path's page brings the question up when no room is left above the number keypad, and a box behind the pinned inequality graph comes out below it"},
+ {"key":"62d17730dd4c7b30","at":"+209,2","box":"d","what":"A number box behind the keypad is brought into sight by the page, or by the fixed layer the question is in when that layer scrolls (the watched re-check), only when it would otherwise be hidden"},
+ {"key":"64e7cd4adcb9288d","at":"+174,21","box":"d","what":"A number box behind the keypad is brought into sight by the page, or by the fixed layer the question is in when that layer scrolls (the watched re-check), only when it would otherwise be hidden"},
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index 1c27296675..80c5da77dc 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -702,6 +702,20 @@
+     padding-bottom: calc(var(--mm-mobile-keypad, 0px) + 12px);
+   }
+ 
++  /* NO ROOM FOR A BOX: THE TASK GIVES ITS SPACE TO THE WORK (Q911).
++     On a 320x568 phone the task and the keys left 12px of the work, and the
++     box being typed into was behind the task. While the keypad is up there
++     (MobileViewportContainer sets the class, noRoomAboveKeypad) the task's
++     area is folded away; Done brings it back. Folded, not removed: a screen
++     reader still reads it in its place, and focus going into it opens it. */
++  .mathmaster-question-container.mode-portrait.numeric-keypad-open.task-gives-room > .question-prompt-panel:not(:focus-within) {
++    min-height: 0;
++    max-height: 0;
++    padding-block: 0;
++    border-block-width: 0;
++    overflow: hidden;
++  }
++
+   .mathmaster-calculator-drawer {
+     right: max(8px, env(safe-area-inset-right)) !important;
+     bottom: max(8px, env(safe-area-inset-bottom)) !important;
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index 9027f7e42e..48c2e2eee6 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -10,6 +10,7 @@ import {
+   pressReopensKeypad,
+   workBarControlAfterKeypad,
+   boxUnderKeypad,
++  noRoomAboveKeypad,
+   revealFocusedControlAfterResize,
+   scheduleHorizontalViewportStabilization,
+   scrollFocusedControlVertically,
+@@ -38,6 +39,12 @@ const detectMobile = () => {
+   return width > 0 && (width <= 768 || (height <= 500 && width <= 1024));
+ };
+ 
++// The question's own task area sits above this box's work: a phone held upright, not Work View or a solver over it.
++const taskAboveWork = (root, box) => Boolean(
++  root?.classList?.contains('mode-portrait') && root.querySelector(':scope > .question-prompt-panel')
++    && !box.closest?.('[role="dialog"], [aria-modal="true"], .question-prompt-panel'),
++);
++
+ // Exported so QuestionEngine asks the SAME question this container asks. Two
+ // definitions of "is this a phone" drifting apart would mean a layout that
+ // opens the on-screen keypad and a runtime that does not know it did.
+@@ -102,6 +109,8 @@ export const MobileViewportContainer = ({
+   const [isPromptCollapsed, setIsPromptCollapsed] = useState(false);
+   const workspaceActive = workspaceMode !== 'normal';
+   const [isMobile, setIsMobile] = useState(detectMobile);
++  // The task's area is folded while the keypad is up and leaves no room for a box (noRoomAboveKeypad).
++  const [taskGivesRoom, setTaskGivesRoom] = useState(false);
+   // The phone's fold over the language tools every student has (below): shut until pressed.
+   const [languageToolsOpen, setLanguageToolsOpen] = useState(false);
+   const [isLandscape, setIsLandscape] = useState(detectLandscape);
+@@ -365,6 +374,7 @@ export const MobileViewportContainer = ({
+       root.style.removeProperty('--mm-mobile-keypad');
+       root.style.removeProperty('--mm-mobile-keypad-width');
+       delete root.dataset.mobileKeypadOpen;
++      setTaskGivesRoom(false);
+       return undefined;
+     }
+     // A flag as well as a height, because a landscape keypad docks to the RIGHT
+@@ -387,6 +397,7 @@ export const MobileViewportContainer = ({
+             keypad: keypadRef.current,
+           });
+           if (target?.isConnected) scrollFocusedControlVertically(target, { root: rootRef.current });
++          if (target === numericTarget && taskAboveWork(rootRef.current, target) && noRoomAboveKeypad(target, keypadRef.current)) setTaskGivesRoom(true);
+         });
+       });
+     };
+@@ -414,7 +425,7 @@ export const MobileViewportContainer = ({
+       root.style.removeProperty('--mm-mobile-keypad-width');
+       delete root.dataset.mobileKeypadOpen;
+     };
+-  }, [isMobile, numericTarget]);
++  }, [isMobile, numericTarget, taskGivesRoom]);
+ 
+   // The edit itself is applyNumberKey (numberEntry.js): one fraction bar, one
+   // decimal point per number, and ± on an empty box starting a negative ("−")
+@@ -517,7 +528,7 @@ export const MobileViewportContainer = ({
+       onKeyDownCapture={handleKeyDownCapture}
+       onBlurCapture={handleBlurCapture}
+       className={isMobile
+-        ? `mathmaster-question-container mathmaster-mobile-interaction-root ${isLandscape ? 'mode-landscape' : 'mode-portrait'} ${numericTarget ? 'numeric-keypad-open' : ''} ${workspaceActive ? 'solver-workspace-active' : ''}`
++        ? `mathmaster-question-container mathmaster-mobile-interaction-root ${isLandscape ? 'mode-landscape' : 'mode-portrait'} ${numericTarget ? 'numeric-keypad-open' : ''} ${numericTarget && taskGivesRoom ? 'task-gives-room' : ''} ${workspaceActive ? 'solver-workspace-active' : ''}`
+         : `mathmaster-desktop-question-content mathmaster-mobile-interaction-root ${workspaceActive ? 'solver-workspace-active' : ''}`}
+       style={isMobile ? {
+         '--mm-visual-viewport-width': `${visualViewport.width}px`,
+diff --git a/src/platform/mobile/mobileFocusViewport.js b/src/platform/mobile/mobileFocusViewport.js
+index b154562cfd..ec0de512a9 100644
+--- a/src/platform/mobile/mobileFocusViewport.js
++++ b/src/platform/mobile/mobileFocusViewport.js
+@@ -383,6 +383,24 @@ export const boxUnderKeypad = (box, keypad) => {
+   return Boolean(at && keys && keys.height > 0 && keys.left < at.right && keys.right > at.left && at.bottom > keys.top + 0.5);
+ };
+ 
++/*
++ * NO ROOM FOR A BOX BETWEEN THE TASK AND THE KEYS (owner decision Q911, 2026-12-31).
++ *
++ * On a 320x568 phone the task ended at y 282 and the keys began at 294: no
++ * scroll could show the 44px box being typed into. Asked once the reveal has
++ * done what it can. True only where the box is taller than all the room its
++ * frame leaves above the keys, so a phone where a box fits is never changed
++ * (360x640 leaves 66px). The task's area then folds until the keypad closes
++ * (MobileViewportContainer, MathToolMobileLayout.css).
++ */
++export const noRoomAboveKeypad = (box, keypad, windowObject = typeof window !== 'undefined' ? window : null) => {
++  const at = box?.getBoundingClientRect?.();
++  const keys = keypad?.getBoundingClientRect?.();
++  const frame = nearestVerticalScroller(box, windowObject)?.getBoundingClientRect?.();
++  if (!at?.height || !keys?.height || !frame || keys.left >= at.right || keys.right <= at.left) return false;
++  return Math.min(frame.bottom, keys.top) - Math.max(frame.top, visibleBand(windowObject).top) < at.height;
++};
++
+ /*
+  * WHEN THE KEYPAD CHANGES SIZE, WHAT HAS FOCUS IS WHAT IS BROUGHT INTO VIEW (WCAG 2.4.11).
+  *
+diff --git a/tests/browser/taskGivesRoomPhone.mjs b/tests/browser/taskGivesRoomPhone.mjs
+new file mode 100644
+index 0000000000..5314219597
+--- /dev/null
++++ b/tests/browser/taskGivesRoomPhone.mjs
+@@ -0,0 +1,168 @@
++/*
++ * ON THE SMALLEST PHONES THE TASK GIVES ITS SPACE TO THE WORK WHILE THE KEYPAD IS UP (the owner, Q911, 2026-12-31).
++ *
++ * At 320x568 the task ended at y 282 and the keys began at 294: 12px, so the box being typed into was behind the task
++ * and nothing a student did could show it. Now the task's area folds while the keypad is up and a box has no room, and
++ * comes back with Done. A phone where a box fits is not changed at all: --shots on a build without this and --compare
++ * on one with it hold the same scenes at 360x640 and up byte for byte.
++ *
++ *   OUT_DIR=<dir> npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs
++ *   node scripts/serve-static-spa.mjs <dir> 5188 &
++ *   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188 node tests/browser/taskGivesRoomPhone.mjs [--sizes=320x568,…] [--shots=<dir>] [--compare=<dir>]
++ */
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { chromium } from './guardedBrowser.mjs';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const option = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const APP = '/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&questions=room';
++export const SIZES = Object.freeze([
++  { id: '320x568', small: true }, { id: '320x568@200%', small: true },
++  { id: '360x640' }, { id: '360x640@200%' }, { id: '375x667' }, { id: '390x844' }, { id: '390x844@200%' }, { id: '412x915' }, { id: '740x360' },
++]);
++
++const read = () => {
++  const round = (element) => { const box = element?.getBoundingClientRect(); return box ? [Math.round(box.top), Math.round(box.bottom)] : null; };
++  const keypad = document.querySelector('.mathmaster-mobile-numeric-keypad');
++  const box = document.activeElement?.matches?.('input') ? document.activeElement : null;
++  const at = box?.getBoundingClientRect();
++  const over = (x, y) => { const hit = document.elementFromPoint(x, y); return hit === box; };
++  return {
++    keys: round(keypad), task: round(document.querySelector('.question-prompt-panel')), box: round(box), value: box?.value ?? null,
++    // Whole: its top edge, middle and bottom edge are the box itself.
++    seen: Boolean(at && [at.top + 3, (at.top + at.bottom) / 2, at.bottom - 3].every((y) => over(at.left + at.width / 2, y))),
++  };
++};
++// What a screen reader is given, in its order: every named thing of the question.
++const spoken = async (context, page) => {
++  const cdp = await context.newCDPSession(page);
++  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
++  const byId = new Map(nodes.map((node) => [node.nodeId, node]));
++  const out = [];
++  const walk = (node) => {
++    if (!node) return;
++    if (!node.ignored && ['StaticText', 'button', 'textbox', 'heading'].includes(node.role?.value) && node.name?.value) out.push(`${node.role.value} ${node.name.value.trim()}`);
++    (node.childIds || []).forEach((id) => walk(byId.get(id)));
++  };
++  walk(nodes[0]);
++  await cdp.detach();
++  return out;
++};
++const tapBox = async (page, index) => {
++  const box = page.locator('.mathmaster-question-stage .workflow-focus input:visible:enabled').nth(index);
++  const spot = await box.evaluate((node) => {
++    const work = node.closest('.math-tool-workspace');
++    const place = () => node.getBoundingClientRect();
++    const room = work.getBoundingClientRect();
++    const covers = ['.portrait-action-bar', '.mathmaster-mobile-numeric-keypad'].map((selector) => document.querySelector(selector)?.getBoundingClientRect()).filter((rect) => rect?.height && rect.left < place().right);
++    const bottom = Math.min(room.bottom, ...covers.map((rect) => rect.top));
++    work.scrollBy(0, (place().top + place().bottom) / 2 - (room.top + bottom) / 2);
++    return { x: place().left + place().width / 2, y: place().top + place().height / 2 };
++  });
++  await page.touchscreen.tap(spot.x, spot.y);
++  await page.waitForTimeout(900);
++};
++
++const run = async (browser, size) => {
++  const [, width, height, percent] = size.id.match(/^(\d+)x(\d+)(?:@(\d+)%)?$/).map(Number);
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', colorScheme: 'light' });
++  const page = await context.newPage();
++  const problems = [];
++  const notes = [];
++  const shot = async (name) => {
++    if (size.small || !(option('shots') || option('compare'))) return;
++    const file = `${size.id.replace(/[@%]/g, '_')}-${name}.png`;
++    const image = await page.screenshot({ animations: 'disabled' });
++    if (option('shots')) { mkdirSync(option('shots'), { recursive: true }); writeFileSync(`${option('shots')}/${file}`, image); }
++    if (option('compare')) {
++      const before = `${option('compare')}/${file}`;
++      if (!existsSync(before)) problems.push(`no earlier picture ${file}`);
++      else if (!readFileSync(before).equals(image)) problems.push(`${name}: not the same picture as before`);
++    }
++  };
++  try {
++    if (percent) {
++      const cdp = await context.newCDPSession(page);
++      await cdp.send('Page.enable');
++      await cdp.send('Page.setFontSizes', { fontSizes: { standard: Math.round(0.16 * percent), fixed: Math.round(0.13 * percent) } });
++    }
++    await page.goto(ORIGIN + APP, { timeout: 120_000 });
++    await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 60_000 });
++    await page.getByRole('button', { name: /^(Continue|Start Warm-Up)/ }).first().evaluate((button) => button.click());
++    const choose = page.locator('select[aria-label="Choose a question"]').first();
++    await choose.waitFor({ state: 'attached', timeout: 60_000 });
++    await choose.evaluate((select) => { select.value = [...select.options].find((entry) => entry.textContent.trim().startsWith('Classwork Q4')).value; select.dispatchEvent(new Event('change', { bubbles: true })); });
++    await page.locator('.mathmaster-question-stage .workflow-focus input:visible').first().waitFor({ timeout: 30_000 });
++    await page.waitForTimeout(2500);
++    await page.evaluate(() => document.activeElement?.blur?.());
++    await page.waitForTimeout(500);
++    const open = await page.evaluate(read);
++    const before = await spoken(context, page);
++    await shot('open');
++    if (open.keys) problems.push('a keypad is up before the student asked to type');
++    for (const index of [0, 1, 2]) {
++      await tapBox(page, index);
++      const typing = await page.evaluate(read);
++      if (!typing.keys) { problems.push(`box ${index + 1}: no keypad`); continue; }
++      if (size.small && !typing.seen) problems.push(`box ${index + 1}: not in sight as the keypad opens (${typing.box?.join(' to ')}, the task to ${typing.task[1]}, keys from ${typing.keys[0]})`);
++      if (!size.small && typing.task.join() !== open.task.join()) problems.push(`box ${index + 1}: the task moved (${open.task.join(' to ')}, now ${typing.task.join(' to ')})`);
++      if (!size.small && !typing.seen) notes.push(`box ${index + 1} not whole in sight (${typing.box?.join(' to ')}, task to ${typing.task[1]}, keys ${typing.keys[0]})`);
++      await shot(`box-${index + 1}`);
++      await page.locator('.mathmaster-mobile-numeric-keypad button', { hasText: /^3$/ }).tap();
++      await page.waitForTimeout(400);
++      const typed = await page.evaluate(read);
++      if (!String(typed.value || '').includes('3')) problems.push(`box ${index + 1}: the 3 was not typed`);
++      if (size.small && !typed.seen) problems.push(`box ${index + 1}: not in sight as it is typed in (${typed.box?.join(' to ')})`);
++      await shot(`typed-${index + 1}`);
++      if (index === 0) {
++        // The task and its tools are still read, before the work, in the order they had.
++        const now = await spoken(context, page);
++        const words = (list) => list.slice(list.findIndex((line) => /YOUR TASK/.test(line)), list.findIndex((line) => line.startsWith('textbox'))).filter((line) => !/^StaticText 3$/.test(line));
++        if (words(before).length < 4 || words(now).join('|') !== words(before).join('|')) problems.push(`a screen reader is given another order: ${words(now).join(' | ').slice(0, 200)} — it was: ${words(before).join(' | ').slice(0, 200)}`);
++        if (size.small) {
++          // By keyboard into the task: it opens for what has focus, and closes again with the box.
++          await page.evaluate(() => document.querySelector('.question-prompt-panel button').focus());
++          await page.waitForTimeout(400);
++          const inTask = await page.evaluate(() => { const at = document.activeElement.getBoundingClientRect(); const hit = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return hit === document.activeElement || document.activeElement.contains(hit); });
++          if (!inTask) problems.push('a control of the task that takes focus is not in sight');
++        }
++      }
++    }
++    await page.locator('.mathmaster-mobile-numeric-keypad .mathmaster-keypad-done').tap();
++    await page.waitForTimeout(700);
++    const done = await page.evaluate(read);
++    await shot('done');
++    if (done.keys) problems.push('after Done the keypad is still up');
++    if (done.task.join() !== open.task.join()) problems.push(`after Done the task is not back (${open.task.join(' to ')}, now ${done.task.join(' to ')})`);
++    // Every control of the task, the language tools with it, can be reached by scrolling the task.
++    const lost = await page.evaluate(() => [...document.querySelectorAll('.question-prompt-panel button')].filter((button) => {
++      if (!button.getClientRects().length) return false;
++      const panel = button.closest('.question-prompt-panel');
++      const room = panel.getBoundingClientRect();
++      panel.scrollBy(0, button.getBoundingClientRect().top - room.top - 4);
++      const at = button.getBoundingClientRect();
++      const hit = document.elementFromPoint(at.left + at.width / 2, Math.min(at.top + at.height / 2, room.bottom - 6));
++      return !(hit === button || button.contains(hit));
++    }).map((button) => button.textContent.trim()));
++    const tools = await page.locator('.question-prompt-panel .mathmaster-question-support-tray button, .question-prompt-panel .mathmaster-support-tray button').count();
++    if (!tools) problems.push('no language tools in the task');
++    if (lost.length) problems.push(`after Done not reachable: ${lost.join(', ')}`);
++  } catch (error) {
++    problems.push(`did not finish: ${String(error.message).split('\n')[0]}`);
++  }
++  await context.close();
++  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${size.id.padEnd(13)}${problems.length ? ` ${problems.join('; ')}` : ''}${notes.length ? ` (${notes.join('; ')})` : ''}`);
++  return problems.length === 0;
++};
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  const sizes = option('sizes')?.split(',');
++  const browser = await chromium.launch();
++  const results = [];
++  for (const size of SIZES.filter(({ id }) => !sizes || sizes.includes(id))) results.push(await run(browser, size));
++  await browser.close();
++  console.log(`${results.filter(Boolean).length} ok, ${results.filter((passed) => !passed).length} failed`);
++  process.exit(results.length && results.every(Boolean) ? 0 : 1);
++}
+diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
+index eba015cbda..e27a16314b 100644
+--- a/tests/browser/workViewOpenerCover.mjs
++++ b/tests/browser/workViewOpenerCover.mjs
+@@ -733,12 +733,11 @@ const READ_ARRIVAL = () => {
+   };
+ };
+ /*
+- * LEFT FOR THE OWNER, AND SAID SO ON EVERY RUN. On a 320x568 phone at 100% text the task above and the keys below leave
+- * 12px between them, and the page has nothing to scroll: with the keypad up the box being typed into cannot be seen.
+- * Since Q905 no keypad is up as the example closes (the cursor is on the step's heading), so this is read once the
+- * student has tapped the box. An entry is reported instead of failed, and fails the run once the box is in sight with the keys up.
++ * LEFT FOR THE OWNER, AND SAID SO ON EVERY RUN: nothing now. At 320x568 the task and the keys left 12px between them, so
++ * a tapped box could not be seen; the task's area now folds while the keypad is up there (Q911, taskGivesRoomPhone.mjs).
++ * An entry (a scene's kind: sizes) is reported instead of failed, and fails the run once the box is in sight.
+  */
+-export const KNOWN_ARRIVAL = Object.freeze({ staged: ['320x568'] });
++export const KNOWN_ARRIVAL = Object.freeze({});
+ const BOX_UNSEEN = 'is not in sight above it';
+ const arrivalProblems = (arrival, where) => {
+   if (!arrival.keys) return arrival.submit.reached ? [] : [`${where}: no keypad, and Submit is ${arrival.submit.found ? 'not in reach' : 'not there'}`];
+diff --git a/tests/platform/boxInSightAboveKeypad.test.mjs b/tests/platform/boxInSightAboveKeypad.test.mjs
+index fe7efd6ec8..2df226d8cf 100644
+--- a/tests/platform/boxInSightAboveKeypad.test.mjs
++++ b/tests/platform/boxInSightAboveKeypad.test.mjs
+@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import * as viewport from '../../src/platform/mobile/mobileFocusViewport.js';
+ 
+-const { boxUnderKeypad, scrollFocusedControlVertically } = viewport;
++const { boxUnderKeypad, noRoomAboveKeypad, scrollFocusedControlVertically } = viewport;
+ const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+ const clamp = (value, most) => Math.min(most, Math.max(0, value));
+ 
+@@ -150,3 +150,31 @@ test('in a fixed layer that scrolls (the watched re-check) the layer moves, and
+   assert.equal(low.inSight(), true);
+   assert.equal(low.at.page, 0);
+ });
++
++test('no room for a box between the task and the keys is told from room enough (Q911)', () => {
++  const at = (top, bottom, left = 40, right = 175) => ({ getBoundingClientRect: () => ({ top, bottom, left, right, height: bottom - top }) });
++  const asked = ({ frame, keys, box = [238, 282], keysAt = [8, 312], screen = 568 }) => {
++    const work = at(...frame, 0, 320);
++    return noRoomAboveKeypad({ ...at(...box), closest: () => work }, at(...keys, ...keysAt), {
++      visualViewport: { height: screen, offsetTop: 0, scale: 1 }, getComputedStyle: () => ({ overflowY: 'auto' }),
++    });
++  };
++  assert.equal(asked({ frame: [282, 568], keys: [294, 560] }), true, '320x568: 12px for a 44px box');
++  assert.equal(asked({ frame: [300, 640], keys: [366, 632], screen: 640 }), false, '360x640: 66px is room, wherever the box is');
++  assert.equal(asked({ frame: [250, 568], keys: [294, 560] }), false, 'just the box fits');
++  assert.equal(asked({ frame: [282, 568], keys: [294, 560], keysAt: [200, 312] }), false, 'keys beside the box take nothing from it');
++  assert.equal(noRoomAboveKeypad(null, null, null), false);
++});
++
++test('the task folds for a box with no room, stays read, and comes back when the keypad closes (Q911)', () => {
++  const container = executableSource(read('src/components/student/MobileViewportContainer.jsx'));
++  const effect = region(container, 'const reveal = () => {', 'const apply = () => {', 'the reveal');
++  assert.ok(effect.indexOf('scrollFocusedControlVertically(target') < effect.indexOf('noRoomAboveKeypad(target'), 'asked once the scroll has done what it can');
++  assert.match(container, /if \(!\(isMobile && numericTarget\)\) \{[\s\S]{0,260}setTaskGivesRoom\(false\);/, 'no keypad: the task is back');
++  assert.match(container, /numericTarget && taskGivesRoom \? 'task-gives-room' : ''/);
++  const sheet = read('src/components/student/MathToolMobileLayout.css');
++  const rule = sheet.match(/\.mode-portrait\.numeric-keypad-open\.task-gives-room > \.question-prompt-panel:not\(:focus-within\) \{([^}]*)\}/)?.[1];
++  assert.ok(rule, 'folded only while the keypad is up, and never around what has focus');
++  assert.match(rule, /max-height: 0;/);
++  assert.doesNotMatch(rule, /display|visibility/, 'a screen reader still reads the task, in its place');
++});
+diff --git a/tests/platform/workViewOpenerCover.test.mjs b/tests/platform/workViewOpenerCover.test.mjs
+index 3c231dc0a7..15bb29e733 100644
+--- a/tests/platform/workViewOpenerCover.test.mjs
++++ b/tests/platform/workViewOpenerCover.test.mjs
+@@ -598,7 +598,7 @@ test('the sweep fails a phone question left without room for its work at a large
+   // The question as it opens is read before any key is pressed for the check's own sake, both ways in, and again after Done.
+   const { KNOWN_ARRIVAL } = await import('../browser/workViewOpenerCover.mjs');
+   assert.deepEqual(ROOM_SCENES.filter((scene) => scene.arrival).map((scene) => scene.kind), ['staged']);
+-  assert.deepEqual(KNOWN_ARRIVAL, { staged: ['320x568'] }, 'the one phone where the box cannot be seen with the keys up');
++  assert.deepEqual(KNOWN_ARRIVAL, {}, 'no phone where a tapped box cannot be seen (Q911)');
+   assert.ok(room.indexOf('arrival.skipped = await') > 0 && room.indexOf('arrival.skipped = await') < room.indexOf("'.mathmaster-keypad-done'"), 'the arrival is read before Done is pressed');
+   assert.match(room, /if \(arrival\.skipped\.keys\) problems\.push\(/, 'a keypad up as the example closes fails (Q905)');
+   assert.match(room, /if \(!arrival\.skipped\.heading\) problems\.push\(/, 'and so does a cursor that is not on the step\'s heading');
