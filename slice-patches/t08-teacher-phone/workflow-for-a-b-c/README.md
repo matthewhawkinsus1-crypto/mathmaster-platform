@@ -1,6 +1,6 @@
 # The one WORKFLOW file for track 8: the teacher's pages on a phone, lanes A, B and C
 
-**JOINING THE THREE LANES FIRST (this file goes on after them):**
+**JOINING THE THREE LANES FIRST (this file goes on after them, and AFTER LANE C'S HELPER CURE: see "Place it" below):**
 
 1. `src/platform/teacher/phone/phoneLayouts.js`: lanes B and C both add lines after `exams`. Keep both sides.
 2. **One `gradeTransfer` line only.** Lane C's C1 adds it and its C6 changes it to bring a second sheet. Keep C6's, the one that names `filesPhone.css` and `teamsPhone.css`. **No unit test catches a mistake here** (tried; the TEAMS browser check should, not tried): with both left in, lint only warns ("Duplicate key"), and if C1's comes last the TEAMS tabs lose their layout on a phone.
