@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**NOT READY:** 19 and 21 wait for the audit, and the whole suite is running on the end. The audit said TAKE on 01 to 18 and on 20 as they are here. **Lanes that build on these: stand on 01 to 18, tree `08bb49665511` after 18.**
+**01 to 21 with the workflow file: the audit said TAKE on all of them, and the whole suite is green on that end. READY when the auditor has checked the counts.** 22 to 24 are new, NOT READY, and wait for the audit. The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -19,7 +19,7 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `d43525c2b66ff466c108a6a2c6564626889d3eb8bfeb756a70bfa88ffb5c7d05` | `f68825d3461e` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**The audit: TAKE on 01 to 18 and on the workflow file, on the sums here** (31 December, 03:55 and 04:25 UTC). 14 and the lesson of 18 were TAKE WITH CHANGES; the changes are made. 19 was TAKE WITH CHANGES; the changes are made and wait for its second look. 20 is TAKE. 21 is new to it.
+**The audit: TAKE on 01 to 18 and on the workflow file, on the sums here** (31 December, 03:55 and 04:25 UTC). 14 and the lesson of 18 were TAKE WITH CHANGES; the changes are made. 19 was TAKE WITH CHANGES; the changes are made. **TAKE on 19, 20 and 21, on the sums here** (31 December, 07:28 UTC). 22 to 24 are new to it.
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
@@ -41,7 +41,10 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `19-ALGEBRA-1-M3-T2-L5.patch` | `5c0984b0cbec07f98889e4d787bd7b38ec74c61ebe078bfe27ea00621bfc00d4` | `5ffa71303cd0` | **a lesson:** 26 examples for all 43 questions of Module 3, Topic 2, Lesson 5 and its Honors copy. Cut again: a list too wide for a phone, dotted lines that lay on an axis, and other numbers for a triangle |
 | `20-THE-MIDDLE-LINE-AND-WHAT-WRITERS-MET.patch` | `23a64fa3fa99e3ece69e7f1c6f25568590a390e4c440a76fc2384cacf3072fc7` | `df544886147e` | **TAKE.** The guard reads the middle line of a step in three more cases, and two more kinds of question. A lesson's own card made to move is not refused for its problem. `withoutWritten` gives what is behind the written ones. The walk does not take a price for a formula, and proves its fonts |
 | `21-THEIR-LINE-AND-ONE-SPELLING.patch` | `1afeb836c6ded14857569cf10fc8a587895ad3b30390d4afb73f1996dae1df8f` | `fcb982075cc0` | **new.** The guard knows the student's own line of the plane when it is written another way, and a number in every way an answer box, a step or a sentence writes it. Two lines of the guide say what no program sees |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `22-ASK-400-TIMES.patch` | `d69f2c4319bdd622b1c0ecb5f5257a35109e541d1836a9f45d1ddb93daeb7cd1` | `3b147cf4e5cf` | **new, asked for by the lanes lead.** `check-moving-examples --times=400`: once before a lesson is called ready. It prints for each question how often no example was safe; more than 1 in 100 is a fault. Tests, checker and guide only |
+| `23-TWO-MORE-FOR-LESSON-ONE.patch` | `b10027a8d398436a733ccbda2b21f372e0d0f8e9e9b9f969fa99e5b6f029a626` | `c259265803b4` | **new.** Two more examples for the first lesson. With 22's run three of its questions were over the limit; now none is |
+| `24-FOUR-MORE-FORMS-AND-WIDE-ANSWERS.patch` | `f40bd558c96565f5e5c8dc9286729cf68be7a76d88f0946f492c6816e170a62a` | `fb7d4c1938a9` | **new, asked for by the audit and by a writer.** The guard reads four more ways of telling an answer. The checker holds the answer page to a phone's width too |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21, `4ea1dc3ff18c` on 24 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 **The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 
@@ -70,6 +73,14 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 
 **Which forms the guard reads (21).** Fractions, mixed numbers and decimals; roots from the square root to the sixth, with a number or a letter in front; powers; products; thousands with a comma; each in LaTeX, typed as in an answer box, or in the words of a sentence. The list itself is `FORMS` in `tests/platform/movingExamplesPlans.test.mjs`. It is the list of track 14's rule for examples and a student's own questions, so the two read alike. A matrix's size, 3 × 4, is read as a size and not as 12. **Not read:** an answer that is a whole sentence, a unit, or the role of one part. The guide tells writers so.
 
+## Ran on 22 to 24, 31 December, 08:05 UTC
+
+- **The 89 tests** of the plans and the player: all pass. Each part of 22 (12) and of 24 (7) was broken once and its test was red.
+- **Asked 400 times:** lesson 1, one question in one asking; lesson 4, two questions in one asking each; lesson 5, none. No question over the limit.
+- **Trees:** `git apply --index` and `git am` give the same one. On the posted end: `533def19fd58` after 24, `02327a3439e5` with the workflow file. Ledger 0 from both bases.
+- **Every lane's pushed plans on 24:** six new faults, five answer pages too wide and one example told in words; the two lanes know them.
+- **Running:** the switch-off build on the posted end, and lesson 1 watched in a browser. **Not run on 22 to 24:** the whole suite.
+
 ## Ran on 01 to 21, 31 December, 06:55 UTC
 
 - **The 84 tests** of the plans, the player and the form: all pass. Each of the 14 new parts of 21 was broken once and its test was red. The checker finds no fault in the three lessons.
@@ -78,7 +89,7 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Every lane's pushed plans on 21:** no new fault. 86 stand as before; each lane is told its own.
 - **The walk of lesson 5 with the 19 that is here** (tree `1c6874ddb2e5`, sealed rig, nothing outside reached): all 26 examples played to the end at 1366 by 768 and at 360 by 740, 52 watches. Today's own checks pass too. I looked at the changed pictures at both sizes. Not walked again on 21: it changes the guard, its test and the guide, not what an example draws.
 - **60 assignments or 400:** 12,000 askings in the three lessons, 47 with no safe example (0.4%), in six questions. 60 finds three of the six, 200 finds five. Such a student sees today's example, so nothing is given away.
-- **Running:** the whole suite with `tests/tools` on `4245bb23514c` (lint 0).
+- **The whole suite with `tests/tools`,** on `4245bb23514c`: 3,006 files, 28,374 tests, 28,372 pass, 0 fail, 2 skipped; lint 0.
 
 ## Ran on 13 to 20 as first cut, 31 December, 05:56 UTC
 

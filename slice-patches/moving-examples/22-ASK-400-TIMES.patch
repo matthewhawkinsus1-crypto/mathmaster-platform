@@ -1,0 +1,214 @@
+From c3e70a902b5bace3670622350fece296e9332c8c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:37:33 +0000
+Subject: [PATCH] Moving examples: ask 400 times before a lesson is called
+ ready
+
+check-moving-examples --times=400 asks the player once for each of 400 made-up
+students of 400 assignments, and prints for each question how often no example
+was safe. More than 1 in 100 is a fault. The everyday run is as it was.
+
+Tests, the checker and the writers' guide only. Nothing of the app changes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...026-12-30-moving-examples-writers-guide.md |  1 +
+ scripts/check-moving-examples.mjs             |  6 +-
+ .../platform/helpers/movingExamplesCheck.mjs  | 37 +++++++++-
+ tests/platform/movingExamplesPlans.test.mjs   | 69 ++++++++++++++++++-
+ 4 files changed, 109 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index 3a53bac905..ab36722982 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -110,6 +110,7 @@ Track 14 keeps every `questionId` and changes no question's numbers (its answer,
+ ## 6. Check it, then hand it over
+ 
+ - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1` lists every fault, and what is not covered yet. It writes nothing.
++- **Once, before a lesson is called ready:** `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --times=400`. It asks the player 400 times, each time as another student of another assignment, and prints for each question how often no example was safe. More than 1 in 100 is a fault: write one more example with other numbers. About a minute a lesson. Put the counts in your note.
+ - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
+ - `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
+ - **See it on a screen,** on the sealed rig: `tests/browser/movingExamplesWritten.mjs --lessons=<folder> --unit=<unit> --shots`, with the switch on in its own server. It plays every step of every plan on a laptop and a phone.
+diff --git a/scripts/check-moving-examples.mjs b/scripts/check-moving-examples.mjs
+index 72b54d26a9..1e66cc3607 100644
+--- a/scripts/check-moving-examples.mjs
++++ b/scripts/check-moving-examples.mjs
+@@ -6,6 +6,7 @@ import './lib/operatorLoadGuard.mjs';
+  *   node scripts/check-moving-examples.mjs algebra1/module3-t1-l1       one: its faults, and the questions with no plan yet
+  *   node scripts/check-moving-examples.mjs <unit> --problems            only the problems, for an auditor to solve first
+  *   node scripts/check-moving-examples.mjs <unit> --working             each step, and what only a person can check
++ *   node scripts/check-moving-examples.mjs <unit> --times=400           once before a lesson is called ready: asks 400 times, and counts
+  *
+  * docs/plans/2026-12-30-moving-examples-writers-guide.md says what a plan is.
+  */
+@@ -15,6 +16,9 @@ readLessonsFrom(new URL('../teacher-import-jsons', import.meta.url));
+ const [name, ...flags] = process.argv.slice(2).sort((a, b) => a.startsWith('--') - b.startsWith('--')).filter((word, index, all) => index || !word.startsWith('--') || all.length === 1);
+ const asked = name?.startsWith('--') ? undefined : name;
+ const show = [name, ...flags].filter((word) => word?.startsWith('--'));
++const often = show.find((word) => word.startsWith('--times='));
++const times = often ? Number(often.slice(8)) : 0;
++if (often && !(Number.isInteger(times) && times > 0)) { console.error('--times= takes a whole number, as in --times=400.'); process.exit(2); }
+ const files = unitFiles().filter((file) => !asked || file === `${asked.replace(/\.js$/, '')}.js`);
+ if (!files.length) { console.error(`No plan file ${asked || ''}.`); process.exit(2); }
+ let faults = 0;
+@@ -40,7 +44,7 @@ for (const file of files) {
+     }
+   }
+   if (!show.includes('--problems')) {
+-    const all = unitFaults(unit);
++    const all = unitFaults(unit, { times, say: (line) => console.log(`  ${line}`) });
+     faults += all.length;
+     all.forEach((fault) => console.log(`  FAULT ${fault}`));
+     const dark = unseen(unit);
+diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
+index 057a93a625..6a7ddb140a 100644
+--- a/tests/platform/helpers/movingExamplesCheck.mjs
++++ b/tests/platform/helpers/movingExamplesCheck.mjs
+@@ -16,7 +16,7 @@ import { questionAnswerValues } from '../../../src/platform/supports/hints/quest
+ import { knownAnswers } from '../../../src/platform/supports/workedExample/movingExamples/knownAnswers.js';
+ import { authoredTranslationKeepsMath } from '../../../src/platform/language/authoredTranslation.js';
+ import { exampleSlides, slideTranslationText } from '../../../src/platform/supports/workedExample/exampleSlides.js';
+-import { FITS, buildMovingExample, givesAway, isTheirOwn, lettersIn, nearnessOf, nearnessTo, readLine, saysTheAnswer, valueOf, widestIn } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { FITS, buildMovingExample, givesAway, isTheirOwn, lettersIn, movingExampleFor, nearnessOf, nearnessTo, readLine, saysTheAnswer, valueOf, widestIn } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ 
+ // As a build with the switch on: a move is then handed over in parts, for the picture (stepAlgebraReplay.js reads it when it plays).
+ globalThis.__MOVING_EXPLANATIONS__ = true;
+@@ -469,14 +469,47 @@ export const unseen = (unit) => [...new Set(unit.plans.flatMap(({ covers }) => c
+   return question && !knownAnswers(question);
+ });
+ 
++/** Whether the lesson's own card is kept from a student with these numbers. */
++export const cardIsKept = (file, question) => !authoredExampleVerdict(question, { ...inLesson(file, question), assignmentProblems: null })?.shown;
++/** More than one asking in a hundred: too many students would see no moving example. */
++export const tooMany = (none, times) => none * 100 > times;
++/**
++ * What the player itself says when it is asked `times` times, by another student of another assignment each time.
++ * For a lesson that is to be called ready: the everyday run tries fewer. A line for each question whose numbers vary, and its faults.
++ */
++export const manyAskings = (unit, times) => {
++  const lines = []; const faults = [];
++  const ask = (plans, where) => [...new Set(plans.flatMap(({ covers }) => covers))].forEach((cover) => {
++    const { file, id } = coveredBy(unit, cover);
++    const stored = file && storedQuestions(file).find((question) => question.questionId === id);
++    if (!stored || !canGenerateDistinctVariants(stored)) return;
++    const pool = plans.filter(({ covers }) => covers.includes(cover));
++    const none = Array.from({ length: times }, (_, index) => index + 1).filter((turn) => {
++      const questions = lessonQuestions(file, `made-up-viewer-${turn}`, `made-up-assignment-${turn}`);
++      const question = questions.find(({ questionId }) => questionId === id);
++      if (movingExampleFor(question, pool, { problems: problemsOf(questions) })) return false;
++      // Where the lesson's card is kept from them too, they see today's example, card or not.
++      return !(pool.some(({ card }) => card) && cardIsKept(file, question));
++    }).length;
++    lines.push(`${cover}: ${none} of ${times} askings found no safe example${where}`);
++    if (tooMany(none, times)) faults.push(`${cover}: ${none} of ${times} askings found no safe example${where}, more than 1 in 100; write one more with other numbers`);
++  });
++  ask(unit.plans.filter(({ standIn }) => !standIn), '');
++  ask(unit.plans.filter(({ standIn }) => standIn), ' (in place of its card)');
++  return { lines, faults };
++};
++
+ /** Every fault of a unit, as sentences. */
+-export const unitFaults = (unit) => {
++export const unitFaults = (unit, { times = 0, say = () => {} } = {}) => {
++  const many = times ? manyAskings(unit, times) : { lines: [], faults: [] };
++  many.lines.forEach((line) => say(line));
+   const twice = unit.plans.map(({ id }) => id).filter((id, index, all) => all.indexOf(id) !== index);
+   return [
+     ...twice.map((id) => `${id}: two plans have this name`),
+     ...unit.plans.flatMap((plan) => [...planFaults(plan).faults, ...wordFaults(plan), ...placeFaults(unit, plan)]),
+     ...safetyFaults(unit, unit.plans),
+     ...nearFaults(unit, unit.plans),
++    ...many.faults,
+   ];
+ };
+ 
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index a520c9572f..6d62b8f03c 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -6,9 +6,12 @@
+  * second half breaks a good plan one way at a time: each check must see its own fault.
+  */
+ import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
+ import { readFileSync } from 'node:fs';
+ import test from 'node:test';
+-import { coveredBy, lessonFiles, lessonQuestions, lettersIn, nearFaults, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, uncovered, unitFaults, unitFiles, unseen, wordFaults } from './helpers/movingExamplesCheck.mjs';
++import { fileURLToPath } from 'node:url';
++import { canGenerateDistinctVariants } from '../../functions/shared/questionVariability.mjs';
++import { cardIsKept, coveredBy, lessonFiles, lessonQuestions, lettersIn, manyAskings, nearFaults, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, storedQuestions, tooMany, sameValue, uncovered, unitFaults, unitFiles, unseen, wordFaults } from './helpers/movingExamplesCheck.mjs';
+ import { buildMovingExample, givesAway, isTheirOwn, movingExampleFor, readLine, saysTheAnswer, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
+ import { questionAnswerValues } from '../../src/platform/supports/hints/questionHints.js';
+@@ -766,3 +769,67 @@ test('one number is one number in every way that a box, a step or a sentence wri
+   assert.ok(says('3 × 4', 'So $3 \\times 4$.'));
+   assert.ok(says('3 × 4', 'It is 3 × 4 now.'));
+ });
++
++test('asked many times, each question says how often no example was safe, and more than one in a hundred is a fault', async () => {
++  const lesson = await readUnit('algebra1/module3-t1-l1.js');
++  const both = manyAskings(lesson, 40);
++  const varying = new Set(lesson.plans.flatMap(({ covers }) => covers).filter((cover) => {
++    const { file, id } = coveredBy(lesson, cover);
++    return new Set(Array.from({ length: 6 }, (_, index) => asked(file, id, `made-up-viewer-${index + 1}`).prompt)).size > 1;
++  }));
++  assert.ok(varying.size > 4, 'the lesson this rests on has questions with other numbers for each student');
++  varying.forEach((cover) => assert.ok(both.lines.some((line) => line.startsWith(`${cover}: `)), `${cover} is counted`));
++  both.lines.forEach((line) => assert.match(line, /^[ah]:[\w-]+: \d+ of 40 askings found no safe example$/));
++  assert.ok(!both.lines.some((line) => line.startsWith('a:m3l1-cw-9:')), 'the same numbers for every student: one try is enough, and the everyday run makes it');
++
++  // A plan that is safe for some students and not for others: the count says for how many.
++  const cover = [...varying][0];
++  const { file, id } = coveredBy(lesson, cover);
++  const theirs = Array.from({ length: 40 }, (_, index) => lessonQuestions(file, `made-up-viewer-${index + 1}`, `made-up-assignment-${index + 1}`).find(({ questionId }) => questionId === id));
++  const answers = theirs.map((question) => knownAnswers(question)[0]);
++  const told = { ...good(), covers: [cover], answerSays: `It works, as does ${answers[0]}.` };
++  const expected = theirs.filter((question) => givesAway(question, buildMovingExample(told))).length;
++  assert.ok(expected > 0 && expected < 40, `${expected} of 40`);
++  const one = manyAskings({ ...lesson, plans: [told] }, 40);
++  assert.deepEqual(one.lines, [`${cover}: ${expected} of 40 askings found no safe example`]);
++  assert.equal(one.faults.length, 1);
++  assert.match(one.faults[0], /more than 1 in 100; write one more with other numbers/);
++  // One in a hundred is let pass, one more is not.
++  assert.equal(tooMany(4, 400), false);
++  assert.equal(tooMany(5, 400), true);
++  // An example that stands in for a card is asked apart from the others.
++  const safe = { ...good(), covers: [cover], id: 'safe', problem: 'Solve $x + 900 = 977$ for $x$.', start: 'x + 900 = 977', steps: [{ move: { do: 'subtract', by: '900' }, say: 'Take it away.' }], answer: 'x = 77' };
++  const [alone] = manyAskings({ ...lesson, plans: [safe] }, 40).lines;
++  assert.notEqual(alone, one.lines[0]);
++  const apart = manyAskings({ ...lesson, plans: [told, { ...safe, standIn: true }] }, 40);
++  assert.deepEqual(apart.lines, [one.lines[0], `${alone} (in place of its card)`]);
++  // With the unit's other faults, and only where it is asked for.
++  const said = [];
++  const all = unitFaults({ ...lesson, plans: [told] }, { times: 40, say: (line) => said.push(line) });
++  assert.ok(all.includes(one.faults[0]));
++  assert.deepEqual(said, one.lines);
++  assert.ok(!unitFaults({ ...lesson, plans: [told] }).some((fault) => /askings/.test(fault)));
++});
++
++test('asked many times, a student from whom the lesson\'s card is kept is not counted: they see what they see today', () => {
++  const ids = storedQuestions(EXPONENTS).filter((question) => question.example && canGenerateDistinctVariants(question)).map(({ questionId }) => questionId);
++  const given = (id) => Array.from({ length: 40 }, (_, index) => lessonQuestions(EXPONENTS, `made-up-viewer-${index + 1}`, `made-up-assignment-${index + 1}`).find(({ questionId }) => questionId === id));
++  const keptFrom = (id) => given(id).filter((question) => cardIsKept(EXPONENTS, question)).length;
++  const id = ids.find((one) => keptFrom(one) > 0 && keptFrom(one) < 40);
++  assert.ok(id, 'the lesson this rests on keeps a card from some students and not from others');
++  // One that tells every student's answer: only a kept card can excuse it.
++  const answers = [...new Set(given(id).map((question) => knownAnswers(question)[0]))];
++  const plan = { ...good(), covers: [`a:${id}`], card: asked(EXPONENTS, id).example, answerSays: `It is one of ${answers.map((answer) => `$${answer}$`).join(', ')}.` };
++  assert.deepEqual(manyAskings({ lessons: { a: EXPONENTS }, plans: [plan] }, 40).lines, [`a:${id}: ${40 - keptFrom(id)} of 40 askings found no safe example`]);
++});
++
++test('the program takes how often to ask, prints the count for each question, and ends red on a fault', () => {
++  const run = (...words) => spawnSync(process.execPath, ['scripts/check-moving-examples.mjs', ...words], { cwd: fileURLToPath(new URL('../..', import.meta.url)), encoding: 'utf8' });
++  const everyday = run('algebra1/module3-t1-l1');
++  assert.equal(everyday.status, 0, everyday.stdout);
++  assert.doesNotMatch(everyday.stdout, /askings/);
++  const often = run('algebra1/module3-t1-l1', '--times=12');
++  assert.match(often.stdout, /^ {2}[ah]:[\w-]+: \d+ of 12 askings found no safe example$/m);
++  assert.equal(often.status, / FAULT /.test(often.stdout) ? 1 : 0);
++  assert.equal(run('algebra1/module3-t1-l1', '--times=many').status, 2, 'not a number');
++});
+-- 
+2.43.0
+

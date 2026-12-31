@@ -1,0 +1,105 @@
+From 7cc0eb7cd6039e9ab990363977f0829c99068a5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:55:25 +0000
+Subject: [PATCH] Moving examples: four more ways of telling an answer, and
+ wide answer pages
+
+The guard reads a root in words with no kind named, a negative one, a number
+right after a bracket, and an answer told only in words. The checker holds the
+answer page to a phone's width too.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../movingExamples/planForm.js.json           |  2 +-
+ .../workedExample/movingExamples/planForm.js  |  7 ++++---
+ .../platform/helpers/movingExamplesCheck.mjs  |  2 +-
+ tests/platform/movingExamplesPlans.test.mjs   | 20 +++++++++++++++++++
+ 4 files changed, 26 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index 5428b0464f..58f4b61f12 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6ff1461011a5c3f5","at":"+1,464 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"8c66173b0351ce55","at":"+1,465 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index c9f4af0226..100926e01f 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -267,7 +267,7 @@ const typed = (piece) => letterRunsAsProducts(piece
+ const PLACES = [1.7, 2.9, 0.6];
+ // 1\frac{1}{9} is a mixed number, 1 + 1/9, or 1 times 1/9: it is looked for as both. 2,275 and 2{,}275 are one number; (2, 275) is a point.
+ const MIXED = /(\d+)\s*(\\[dt]?frac\{(\d+)\}\{(\d+)\})/g;
+-const thousands = (text) => String(text).replace(/(\d)\{,\}(?=\d{3}(?!\d))/g, '$1').replace(/(?<![\d.,(])\d{1,3}(?:,\d{3})+(?!\d|,\d)/g, (number) => number.replace(/,/g, ''));
++const thousands = (text) => String(text).replace(/(\d)\{,\}(?=\d{3}(?!\d))/g, '$1').replace(/(?:(?<![\d.,(])|(?<=\()(?=[\d,]+\s*[a-z]))\d{1,3}(?:,\d{3})+(?!\d|,\d)/gi, (number) => number.replace(/,/g, ''));
+ const worths = (piece) => {
+   const mixed = String(piece).replace(MIXED, '($1+$2)').replace(/(?<![\w./^)])(\d+)\s+(\d+\/\d+)(?![\w/])/g, '($1+$2)');
+   return mixed === String(piece) ? worthsAs(piece) : [...worthsAs(mixed), ...worthsAs(piece)];
+@@ -284,7 +284,7 @@ const evened = (piece) => {
+ const withWords = (text) => {
+   const plain = text.replace(/\$[^$]+\$/g, ' ; ');
+   const pieces = plain.split(/(?:(?!sqrt|cbrt)(?<![A-Za-z])[A-Za-z]){1}(?!cbrt|sqrt)[A-Za-z]+(?![\w(])|[;:?!]|[.,](?!\d)/).map(evened).filter((piece) => /[\d¼½¾⅓⅔]/.test(piece) && /[√∛∜/^·×¼½¾⅓⅔]|\.\d|sqrt|cbrt/.test(piece));
+-  const roots = [...plain.matchAll(/\b(square|cube|fourth|fifth|sixth) root of (\d+(?:\.\d+)?|[a-z])\b/gi)].map(([, root, inside]) => `\\sqrt[${ROOTS[root.toLowerCase()]}]{${inside}}`);
++  const roots = [...plain.matchAll(/\b(negative )?(?:(square|cube|fourth|fifth|sixth) )?root of (\d+(?:\.\d+)?|[a-z])\b/gi)].map(([, minus, root = 'square', inside]) => `${minus ? '-' : ''}\\sqrt[${ROOTS[root.toLowerCase()]}]{${inside}}`);
+   return [text, ...[...pieces, ...roots].map((piece) => `$${piece}$`)].join(' ');
+ };
+ 
+@@ -380,7 +380,8 @@ export const saysTheAnswer = (question, example) => {
+   //    "one over", and not as a side that is only 0.
+   const powers = /exponent|power|\\square|\\placeholder|_{2,}|\^\s*\{?[^{}\s]*[a-z]/i.test(question?.prompt || '');
+   const index = powers || /\bindex\b|radical form|root form/i.test(question?.prompt || '');
+-  const steps = example.steps.map(({ show, why }) => thousands(`${show} ${why}`));
++  // An answer told only in words is read as a step is.
++  const steps = [...example.steps.map(({ show, why }) => `${show} ${why}`), ...(/\$/.test(example.answer) ? [] : [String(example.answer ?? '')])].map(thousands);
+   const numbers = steps.map((line) => (powers ? line : line.replace(/\^(?:\{-?\d+\}|\d)/g, '^{ }')).replace(/\\sqrt\[\d+\]/g, (root) => (index ? root : '\\sqrt')).replace(/\\frac\{1\}/g, '\\frac{ }')).map(noZeroSides);
+   // Told or worked out, each is looked for as if it were the only one.
+   const told = questionAnswerValues(question);
+diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
+index 6a7ddb140a..45c16b7a9a 100644
+--- a/tests/platform/helpers/movingExamplesCheck.mjs
++++ b/tests/platform/helpers/movingExamplesCheck.mjs
+@@ -284,7 +284,7 @@ const twoSigns = (example) => [example.prompt, example.answer, ...example.steps.
+ const MOST = { say: 90, why: 110, steps: 8 };
+ export const wordFaults = (plan) => {
+   const faults = [...intervalFaults(plan), ...tieFaults(plan)];
+-  [['its problem', plan.problem], ['`answerSays`', plan.answerSays]].forEach(([what, text]) => { if (widestIn(text) > FITS) faults.push(`${plan.id}: a formula of ${what} is too wide for a phone (${widestIn(text)} by the count, and ${FITS} fit): ${text}`); });
++  [['its problem', plan.problem], plan.answerSays ? ['`answerSays`', plan.answerSays] : ['its answer', `$${plan.answer}$`]].forEach(([what, text]) => { if (widestIn(text) > FITS) faults.push(`${plan.id}: a formula of ${what} is too wide for a phone (${widestIn(text)} by the count, and ${FITS} fit): ${text}`); });
+   if (!plan.problem || !plan.es?.problem) faults.push(`${plan.id}: needs its problem, and the problem in Spanish (\`es.problem\`)`);
+   if (plan.steps.length < 2 || plan.steps.length > MOST.steps) faults.push(`${plan.id}: 2 to ${MOST.steps} steps, not ${plan.steps.length}`);
+   plan.steps.forEach((step, index) => {
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index 6d62b8f03c..a71d0dc7c3 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -833,3 +833,23 @@ test('the program takes how often to ask, prints the count for each question, an
+   assert.equal(often.status, / FAULT /.test(often.stdout) ? 1 : 0);
+   assert.equal(run('algebra1/module3-t1-l1', '--times=many').status, 2, 'not a number');
+ });
++
++test('a root in words with no kind named, or a negative one, a number after a bracket, and an answer told only in words are seen', () => {
++  const says = (answer, show, last = '$z = 88$') => givesAway({ prompt: 'Work it out.', answerFields: [{ id: 'x', answer }] }, { prompt: 'Another problem.', steps: [{ show, why: '' }], answer: last });
++  assert.ok(says('√5', 'It is the root of 5.'), 'a root is a square root');
++  assert.ok(says('3', 'It is the root of 9.'));
++  assert.equal(says('√5', 'It is the cube root of 5.'), null);
++  assert.ok(says('-∛5', 'It is the negative cube root of 5.'));
++  assert.ok(says('-√5', 'It is the negative root of 5.'));
++  assert.ok(says('2275', 'It is a lot (2,275 dollars).'));
++  assert.equal(says('2275', 'The points (2,275) and (2,275) are on it.'), null, 'a point is two numbers');
++  assert.ok(says('2275', 'Look.', 'It is 2,275.'));
++});
++
++test('an answer page too wide for a phone is refused, as a problem is', () => {
++  const wide = (more) => wordFaults({ ...good(), ...more }).filter((fault) => /too wide for a phone/.test(fault)).join('\n');
++  assert.equal(wide({}), '');
++  assert.match(wide({ answer: '(x^{2} - 6x + 18)(x^{2} + 6x + 18)' }), /its answer/);
++  assert.equal(wide({ answer: '(x^{2} - 6x + 18)(x + 6)' }), '');
++  assert.equal(wide({ answer: '(x^{2} - 6x + 18)(x^{2} + 6x + 18)', answerSays: 'It is a product.' }), '', 'what is shown is its words');
++});
+-- 
+2.43.0
+

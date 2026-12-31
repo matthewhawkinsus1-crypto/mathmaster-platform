@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 08:05 UTC: track 13: TAKE on 01 to 21 and the whole suite green; 22 to 24 new
+
+- **The whole suite** with `tests/tools` on `4245bb23514c` (01 to 21 with the workflow file): 3,006 files, 28,374 tests, 28,372 pass, 0 fail, 2 skipped; lint 0.
+- **The auditor, 07:28 UTC, in short:** TAKE on all: 19 `5c0984b0cbec`, 20 `23a64fa3fa99`, 21 `1afeb836c6de`, and the workflow file `cf807cce5201` (owner's yes needed). 01 to 18 stand. No change is owed. It checks the counts of the whole suite, then it is READY. Four more ways of telling an answer for a later file, no condition.
+- **The lanes lead, 06:57 UTC, in full but for the first line:** "Ruling on 60 or 400: both. The checker stays at 60 for a writer's everyday run; it gains a flag for 400, and a lesson is not called READY (yours or a sister lane's or the integrator's lane's) until it has passed once at 400, the count of askings with no safe example printed per question. 25 seconds a lesson is cheap. Put the flag in your next file with a test, say it in the writers' guide, and tell 13b, 13c, 13d. I post this for the integrator with your figures."
+- **22 `d69f2c4319bd`** the flag; **23 `b10027a8d398`** two more examples for lesson 1, which did not pass at 400; **24 `f40bd558c965`** the audit's four, and answer pages held to a phone's width. To `fb7d4c1938a9`. NOT READY.
+- **My reading of "passed", for the lead to say:** no question without a safe example in more than 1 of 100 askings.
+- **Running:** the switch-off build with 22 to 24, and lesson 1 in a browser.
+
 ## 31 December, 06:55 UTC: track 13: 19 mended, 20 as taken, 21 new; the whole suite runs on the end
 
 - **Sums:** 19 `5c0984b0cbec`, 20 `23a64fa3fa99` (byte for byte the one with the TAKE), 21 `1afeb836c6de`, to `fcb982075cc0`, `4245bb23514c` with the workflow file. This takes back the 20 of 06:27 (`b58ebf67b68d`): its new part is in 21. NOT READY.

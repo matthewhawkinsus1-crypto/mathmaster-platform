@@ -1,0 +1,76 @@
+From 90ffef7c840d3b74ce9d4a6e382100c9b4764512 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:41:56 +0000
+Subject: [PATCH] Moving examples: two more for the first lesson
+
+Asked 400 times, three of its questions had no safe example for 9 to 18
+students. Two examples with other numbers take that to none.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../algebra1/module3-t1-l1.js.json            |  2 +-
+ .../movingExamples/algebra1/module3-t1-l1.js  | 30 +++++++++++++++++++
+ 2 files changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+index 48ad9e3476..f104a338f0 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"57771c7abe5316a8","at":"+1,571 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"252c901eb70e5415","at":"+1,601 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+index 6e920844fb..320ea464a2 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+@@ -240,6 +240,21 @@ export default {
+       ],
+       answer: 'x = 9',
+     },
++    {
++      id: 'like-terms-then-divide-by-seven',
++      covers: ['a:m3l1-pr-1', 'a:m3l1-pr-3', 'a:m3l1-pr-6', 'h:m3l1h-wu-2'],
++      problem: 'Solve $x + 14 + 6 = -6x + 90$ for $x$.',
++      es: { problem: 'Resuelve $x + 14 + 6 = -6x + 90$ para $x$.' },
++      start: 'x + 14 + 6 = -6x + 90',
++      steps: [
++        { line: { doing: 'x + (14 + 6) = -6x + 90', gives: 'x + 20 = -6x + 90' }, keeps: 'solutions', ...w('Add the plain numbers on the left.', 'Make each side as short as you can first.', 'Suma los números solos de la izquierda.', 'Primero haz cada lado lo más corto posible.') },
++        { move: { do: 'add', by: '6x' }, ...w('Add 6x to both sides.', 'Now x is on one side only.', 'Suma 6x a los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '20' }, ...w('Subtract 20 from both sides.', 'Now the $x$-term is alone.', 'Resta 20 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('7'),
++        check('10'),
++      ],
++      answer: 'x = 10',
++    },
+     {
+       id: 'shorten-both-sides-first',
+       covers: ['a:m3l1-cw-11', 'h:m3l1h-cw-11'],
+@@ -447,6 +462,21 @@ export default {
+       ],
+       answer: 'x = 40',
+     },
++    {
++      id: 'a-third-and-a-sixth-of-groups',
++      covers: ['h:m3l1h-pr-1', 'h:m3l1h-pr-3', 'h:m3l1h-pr-6'],
++      problem: 'Solve $\\frac{1}{3}(x + 6) = \\frac{1}{6}(x - 12) + 9$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{1}{3}(x + 6) = \\frac{1}{6}(x - 12) + 9$ para $x$.' },
++      start: '\\frac{1}{3}(x + 6) = \\frac{1}{6}(x - 12) + 9',
++      steps: [
++        { line: { doing: '6 \\cdot \\frac{1}{3}(x + 6) = 6 \\cdot \\frac{1}{6}(x - 12) + 6 \\cdot 9', gives: '2(x + 6) = x - 12 + 54' }, keeps: 'solutions', ...w('Multiply every term by 6.', 'Both 3 and 6 go into 6, so both fractions clear at once.', 'Multiplica cada término por 6.', 'El 3 y el 6 caben en 6, así que las dos fracciones se quitan a la vez.') },
++        { line: { doing: '2 \\cdot x + 2 \\cdot 6 = x + (54 - 12)', gives: '2x + 12 = x + 42' }, keeps: 'solutions', ...w('Multiply into the group. Then add the numbers.', 'On the right, -12 + 54 is 42.', 'Multiplica en el grupo. Luego suma los números.', 'A la derecha, -12 + 54 es 42.') },
++        { move: { do: 'subtract', by: 'x' }, ...w('Subtract x from both sides.', 'Now x is on one side only.', 'Resta x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '12' }, ...w('Subtract 12 from both sides.', 'Now x is alone.', 'Resta 12 de los dos lados.', 'Ahora x está sola.') },
++        check('30'),
++      ],
++      answer: 'x = 30',
++    },
+     {
+       id: 'two-sevenths-of-x',
+       covers: ['a:m3l1-pr-4'],
+-- 
+2.43.0
+
