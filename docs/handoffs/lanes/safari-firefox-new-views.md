@@ -6,9 +6,9 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 ## 2026-12-31, 03:45 UTC: CI's 88 browser jobs on `1e40dec09b85`, so far
 
-- **The Firefox half's 44 (Chromium, two at a time): 42 pass, 2 red:** `theme-certification/forced-colours/phone` and `forced-colours-lab/phone`, first failing line `FAIL math-fixed-colour    light  found nothing`, in `forcedColorsSelfTest.mjs`; the same again one at a time. That is the row in `KNOWN-LOCAL-RESULTS.md`, seen on an older main; the Firefox half is asked to run both on the bare base `d2941fbe7e47`. Until then it is "matches the known row", not "red on the base too".
-- **Mine (one at a time): 27 of 44 done, 27 pass.** `pass3-graph-feature-rush` passed (401 s, one run).
-- **Refused calls from test pages:** `toolFocusAndUndo.html` and `keyboardSweep.html` with `?tool=representationMatch`, and `workViewCertification.html`. Whether the base makes the last one is asked too.
+- **The Firefox half's 44 (Chromium, two at a time): 42 pass, 2 red:** `theme-certification/forced-colours/phone` and `forced-colours-lab/phone`, first failing line `FAIL math-fixed-colour    light  found nothing`, in `forcedColorsSelfTest.mjs`; the same again one at a time. That is the row in `KNOWN-LOCAL-RESULTS.md`, seen on an older main; run on the bare base `d2941fbe7e47` by the Firefox half, one at a time (03:59 UTC): **both red there too, the same line,** and `forcedColorsCertification.mjs` passes. So neither red comes from these patches.
+- **Mine (one at a time): 30 of 44 done, 30 pass.** `pass3-graph-feature-rush` passed (401 s, one run).
+- **Refused calls from test pages:** `toolFocusAndUndo.html` and `keyboardSweep.html` with `?tool=representationMatch`, and `workViewCertification.html`. The last one, in `certify/iphone-landscape`: 1 call to each of two addresses on the base, 1 to each with the ten. The other pages were not compared on this base.
 - **Emulator suites NOT run,** by the lead's ruling (below).
 
 ## 2026-12-30, 23:00 UTC: what is still owed before READY
