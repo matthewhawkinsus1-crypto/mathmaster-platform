@@ -117,10 +117,10 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
 | P.2D | describe | Suits | Choices |  |
 | P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
-| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, arcsine, arccosine, step and piecewise graphs with π on the axis. | F |
+| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, arcsine, arccosine, arctangent, step and piecewise graphs with π on the axis. | F |
 | P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine, cosine, arcsine and arccosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: drawing an arcsine or arccosine graph with π on the axis, and reading its domain. | F |
-| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, an arcsine or arccosine graph, or a tangent or cotangent graph. | F |
+| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, an arcsine, arccosine or arctangent graph, or a tangent or cotangent graph. | F |
 | P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
 | P.2K | analyze | Suits | Polynomial Workshop for holes and vertical asymptotes; typed equation for horizontal and oblique ones |  |
 | P.2L | determine, explore | **In part** | Choices for the type of break. Exploring the calculator's limits is not something we can grade | questions |
@@ -359,7 +359,20 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *After Submit:* "Not yet. Start with the asymptotes." "Check how you wrote Asymptotes. Use numbers such as 0, π." (Where no π is on the axis: "such as −3, 1".)
   - *Printed:* "Asymptotes from x = −π to x = 3π", "Zeros from x = −π to x = 3π", "Increasing on one whole stretch". On the key: "Increasing: (−π/2, π/2), or any other whole stretch like it".
 
-**Not built for P.2F to P.2I:** secant, cosecant and arctangent graphs, and curved pieces in a piecewise graph.
+**Built, not turned on: arctangent graphs (P.2F to draw, P.2I to read).** To draw one, the student places its middle point and a second point, where what is inside is 1 or −1. The curve and its two dashed asymptotes are drawn through them. To read one, you choose from the domain, range, horizontal asymptotes, increasing, decreasing, zeros, maximum, minimum and symmetry.
+
+- **What counts.** The range is (−π/2, π/2) with round brackets, because the graph never reaches an asymptote. For the same reason the maximum and the minimum are "none". A decimal for π is wrong. An asymptote written x = π/2 is not marked wrong: the student is told to check how they wrote it.
+- **Zeros** can be asked only when they fall where two grid lines meet.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes. The rest are already on this page. New:
+  - *Title and names:* "Arctangent Graphs", "Horizontal asymptotes".
+  - *Drawing:* "Place the middle point of the graph, then the point where what is inside is 1 or −1." "Press the grid to place the middle point. Press again to place the second point, where what is inside is 1 or −1."
+  - *Drawing, hints:* "arctan 0 = 0 and arctan 1 = π/4." "The asymptotes of arctan x are y = −π/2 and y = π/2. The second point is halfway between the middle point and an asymptote in height."
+  - *Drawing, after Submit:* "Check the horizontal stretch." (The others are already here.)
+  - *Reading:* "The graph goes on without end to the left and to the right." "The middle point is where two grid lines meet." "For horizontal asymptotes, put a comma between two."
+  - *Reading, hints:* "The domain is every x-value the graph covers. This graph goes on past both edges of the grid." "The range is every y-value the graph reaches. Look at the two dashed lines." "A horizontal asymptote is a level line the graph gets close to and never meets. Give the y-value of each dashed line."
+  - *Reading, after Submit:* "Not yet. Start with the two dashed lines."
+
+**Not built for P.2F to P.2I:** secant and cosecant graphs, and curved pieces in a piecewise graph.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

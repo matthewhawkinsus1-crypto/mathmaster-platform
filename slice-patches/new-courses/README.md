@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 55 patches, in order
+# Geometry and Precalculus: 57 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 55. Applied in order, they give the last tree below.
-- **54 and 55 are new** (item 25 below). Audit ten: TAKE, nothing owed; with audit eight.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 57. Applied in order, they give the last tree below.
+- **56 and 57 are new, and not ready for audit yet** (item 26 below): the last full run is going.
+- **54 and 55** (item 25 below). Audit ten: TAKE, nothing owed; with audit eight.
 - **49 to 53** (items 22 to 24 below). Audits eight and ten: TAKE, nothing owed.
 - **47 and 48** (item 21 below): one sentence on the screen, and the ledger. Audits eight and ten: TAKE, nothing owed.
 - **44 to 46** (items 19 and 20 below). Audits eight and ten: TAKE, with the two in `with-reading-arcsine/`, nothing owed. 1 to 40 are the same files.
@@ -73,6 +74,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 53 | New courses: the switch ledger with P.2H | `e0b1d2b32fbd9964862b90e337c912d1bcb325ce` | `0dda95f04db07e27dd5240abb10fd8ccc1455ad3` | `ccb19086dceb229a55f47167ad83171c798df8b9a8f196445166c2edf7758f63` |
 | 54 | Reading a graph: a tangent or a cotangent (P.2I) | `c4d23c13d171e741a2ae561696c3386dbd8441e6` | `76f10b95e9d3abb428f6210ce4e36e181d886838` | `5c20a260a476df0cf80e277bd5e0b61de1edf93e4ecceaa4a9212c9ef2b5d207` |
 | 55 | New courses: the switch ledger with reading a tangent or a cotangent | `66f58282dd50b6de51cb7a7426c017d6527c3ad0` | `ed074186afacfb1f5a7fafeca69703ea14d06983` | `18f45d121f273e3d2a5842ccc6afa221faa9656922e11340e8dd1bb179f9808a` |
+| 56 | Arctangent graphs, to draw and to read (P.2F, P.2G, P.2I) | `40283912dd22aacc1962f9c37f981392ff27285d` | `acc1da7195be45749ab8717eb727d02a6978ee06` | `abb28b491436b8a43e0966a4b6e1263031d6ea06b3c43eaa080e7aa74447f67c` |
+| 57 | New courses: the switch ledger with arctangent graphs | `d36bc1042c08f471a84c0d9e6bc16d2f37e8689b` | `f5e3f1bf37d6262526a7545b1df9f9e4f406eec3` | `e77c6f53639ccf06469f8463b1c903f428a5194c6bbf8bcf698002d3a9a75875` |
 
 ## What is not as the audits read it
 
@@ -112,6 +115,10 @@ Everything not named here is the audited code, moved.
 25. **Reading a tangent or cotangent graph** (54, and 55 its ledger): `describeTangent`. The boxes are the piecewise graphs' (`ReadGraph.jsx`); what is right is in `tangentReading.mjs`. Two changes reach further:
     - A line of paper goes under every asymptote, on the screen and on paper, for graphs to draw (49) as well. One on the y-axis, as cot x has, looked like the axis.
     - My Math Path takes up to 80 characters for asymptotes and zeros, not 60: five of them with "x =" are longer than 60.
+26. **Arctangent graphs** (56, and 57 its ledger): `drawInverse` and `describeInverse` with `"fn": "arctan"`. It is marked in `inverseMath.mjs` and `inverseReading.mjs`, beside the arcsine.
+    - The copy the server sends of one to draw says `flat: true`, so that the screen asks for a second point and not an end. It never holds the function.
+    - Its asymptotes are a new ask, `horizontalAsymptotes`, because a tangent's `asymptotes` are x-values.
+    - A printed table with more than 8 rows has lower ones (30, not 34), so that it stays on the page with its graph.
 
 ## Checks
 
@@ -135,6 +142,11 @@ Everything not named here is the audited code, moved.
 | Patch 44: browser | `inverseReading.mjs` (new), `pieceReading.mjs`, `waveReading.mjs` and `inverseGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 57 questions, student 55 pages, answer key 54, teacher copy 54, nothing cut off |
 | Patches 44 and 45: switch ledger, lint, builds | ledger exit 0 for 44 from the tree under it and over the whole set with 45; lint 0; switches off, built, the same as the base, file by file; switches on, student Home 651.3 KB, teacher Home 774.7 KB |
 | Patches 41 to 45: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
+| Patch 56: planted faults | 33 planted: 31 red at once, and the other 2 after a check was added for each |
+| Patch 56: tests | every pair of points on the grid, and 480 functions against `Math.atan`; six imported questions worked by hand |
+| Patch 56: browser | `arctanGraph.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server; `inverseGraph`, `inverseReading` and `tangentReading` pass. Printed worksheet: 70 questions, student 68 pages, answer key 67, teacher copy 67, nothing cut off. It is printed as two papers now: one of them all took longer than the check waits |
+| Patches 56 and 57: switch ledger, lint | ledger exit 0 for 56 from the tree under it and over the whole set with 57; lint 0 |
+| Patches 56 and 57: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
 | Patch 54: planted faults | 47 planted: 45 red; one showed a branch of code with no effect, taken out; one changes only the list of a tool's files, nothing a student meets |
 | Patch 54: tests | every reading of every graph on 4 kinds of grid against `Math.tan`; six imported questions read by hand; 1,909 tests nearby pass |
 | Patch 54: browser | `tangentReading.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server; the five other files that draw or read these graphs pass. Printed worksheet: 65 questions, student 63 pages, answer key 62, teacher copy 62, nothing cut off |

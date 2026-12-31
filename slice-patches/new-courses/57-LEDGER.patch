@@ -1,0 +1,224 @@
+From d36bc1042c08f471a84c0d9e6bc16d2f37e8689b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:45:28 +0000
+Subject: [PATCH] New courses: the switch ledger with arctangent graphs
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/pathWaveGraphGrading.mjs.json      |  4 +---
+ .../declarations/waveGraph.mjs.json           |  3 +--
+ .../toolMath/pieceGraph/pieceReading.mjs.json |  6 +----
+ .../toolMath/waveGraph/inverseMath.mjs.json   | 22 +------------------
+ .../waveGraph/inverseReading.mjs.json         |  9 +-------
+ .../platform/contract/waveGraphIntent.js.json |  4 +---
+ .../assignmentWorksheetVisuals.js.json        |  8 ++-----
+ .../resources/newCourseWorksheet.js.json      |  5 +----
+ .../tools/waveGraph/DescribeInverse.jsx.json  |  8 +------
+ .../src/tools/waveGraph/WaveGraph.jsx.json    |  6 +----
+ .../src/tools/waveGraph/WaveLines.jsx.json    |  7 +-----
+ .../src/tools/waveGraph/waveDrawing.js.json   |  5 +----
+ 12 files changed, 13 insertions(+), 74 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+index aa91e7b987f5a2b8799aa4153ea8a776269e7676..c3d7d2aee4ae87c4f4d12c4862ad5707b1dff4d5 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"5ec578548f725db2","at":"+18","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"8f68d686a00fb2c6","at":"+9","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"afd85b141c3ababc","at":"+1,39 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"b59e84c66f08a958","at":"+1,39 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+index 9aa0713b8b8dfd1fce877b737cec8096b6410977..8defc65bc12884df9eb96e56ed522fd960fd899e 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"1276f41e8f71ca7b","at":"+1,30 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"757916a6e57df37c","at":"+20","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"428680eb3272785f","at":"+1,30 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index d46b2ec5ce74761000e7f61d1558a8bf3953ac7f..cb2c0969bc678dab129d7aba1a9d3eb33195c270 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"3220b92bba016c34","at":"+239","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"516ca43280a640cf","at":"+1,241 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"80b4b7b9a41be07d","at":"+46","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"bf4d669544ed9027","at":"+36,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"e15f4bdba16b9b82","at":"+189","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"d6b6f24e38184fc4","at":"+1,241 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json
+index bf28cabce868a1b8aa1c22907caf70ba91a47e63..a0d1acb806c01dfa7625412b9c8673ec76bc89aa 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json
+@@ -1,23 +1,3 @@
+ [
+-{"key":"138eff2019b28aca","at":"+37,3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"2504cc1a0ee2fccd","at":"+73,3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"5076314f29b5fb31","at":"+20","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"529895001bf1c27f","at":"+112,5","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"5f48df9c9ed53b75","at":"+155,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"61f9ba337a315e56","at":"+2,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"679f1b92f2a54095","at":"+66,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"7109488bdddf7f5f","at":"+139,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"7da02aac8c39a2b4","at":"+63,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"87cf86c54f0a2917","at":"+131,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"95ceda2e2bcb0a8f","at":"+169,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"a0148ea75f9fe2a5","at":"+91","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"a0f676bd4dfa9696","at":"+106,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"a3970f8cdcf8ffd0","at":"+99,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"a90902e21681d6ab","at":"+5","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"b3543a083ebe4e6e","at":"+127","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"b6ff8e0a63016fc1","at":"+80,3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"c589bcd5d8e791e9","at":"+1,152 (added)","box":"b","what":"the arcsine and arccosine lines name P.2H; read only with NEW_COURSES on"},
+-{"key":"eab2bf81a3b15794","at":"+122","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"eace5709c4578417","at":"+135","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"f14a3d7fd5952cb9","at":"+14,5","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"29c174c820644265","at":"+1,171 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
+index 60344eb682579821f78512518f4258dcd7f1ccf7..d76d6a68b1483e2bc463f528c9203ca9ed20d79a 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"1845c9fa5a012f62","at":"+27,10","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"3247f6cda584fe1b","at":"+49","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"377890aa81798dfa","at":"+4,2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"9ac9f078bc6369c6","at":"+25","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"9eaf36ed2fce993f","at":"+20","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"b13e6c1389a8b89e","at":"+16","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"b6242e72eae6aac9","at":"+1,39 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"d706ee69bc0a6794","at":"+2","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"44731324d7033938","at":"+1,49 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+index 6d40b7ee4779ad9240f491ec2113b80d0f5d9e74..fc377b1b0d14c59cff8d3b5a0cb7365ec21924b4 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"3e9bfe239b688fcc","at":"+23","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"698eb494e9f78e18","at":"+17","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"e4cd80c073ded42a","at":"+1,31 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"0edaffa75db88e2e","at":"+1,32 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index de07d25a54c6538a23f797335f6f71c99b6d36db..81270121773a14a10d0423b74c285df7287b6ce3 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"06d4a081c6113b66","at":"+202","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
++{"key":"0a6565ed9b709ccf","at":"+688,90","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"0f20c2537aa8cf54","at":"+771,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -16,12 +17,9 @@
+ {"key":"3ab637d134708bab","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+-{"key":"43c44a5b93004e01","at":"+688,86","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"45f76c34951a8c80","at":"+754","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+-{"key":"5d4f305ed94cbefa","at":"+16,3","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6e06ebe033a8bb70","at":"+518,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+@@ -45,18 +43,16 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"acf122771aaaf284","at":"+17","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"bc23fd67d3d97c7f","at":"+760,4","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"bf3eec0912ec797a","at":"+16,3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"dc9e403acb864550","at":"+765","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 4f13e53c9114b0335098bd838aad026e43ae711e..33b1b7dc70caf263fbb9bdcb65474fc3ee60f59d 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"378274e171938e89","at":"+190","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"5db10a2af0fad0a1","at":"+212","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"ad5e01f8079b3d9d","at":"+55,3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"b9f3ae57543670b4","at":"+1,230 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"56d7860ae5291b78","at":"+1,230 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+index a8aa905658e804a4cb5db8fc32b95135b99c2354..5c76ed37a4d25c76a72d9596a4c9dd357d16b845 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"0db5625792d6b3e8","at":"+1,50 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"360ece75b8b10b82","at":"+73,3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"7112795db4de8485","at":"+49,23","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"73c758fc8b83dd27","at":"+12","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"7aa4744095537f09","at":"+5","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"d17011f8d167a6a4","at":"+3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"e0872036192aec45","at":"+18","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"7ea6c8c1ca0a1df0","at":"+1,76 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index ec7c2b5381976f6f534a1daca74eea0373af765c..677115e69a4ddfae3c5107bf5cb421889427f888 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"262b2eb0cda99263","at":"+25","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"4687885c4d16d6ae","at":"+59,10","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"6a209d791a58240f","at":"+27","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"8ae3a641082a6736","at":"+1,204 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"f2674bce0a25d7c2","at":"+96","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"5b718e5984543d72","at":"+1,214 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+index 635f97e508e6f104b0ce5297bfe7a4a3368505f6..b253fcefb53757c28cf23d8c5ff78af6fcc2aee3 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"4211ea6f30ff8928","at":"+44","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"86b140354aae9a3d","at":"+1,50 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"9824fc9d02db6c88","at":"+3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"984564f856fd9513","at":"+47","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"b3096f6f3a89bc19","at":"+41","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"dd2156ca7a18c5bf","at":"+49","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"10ace6154431951a","at":"+1,52 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+index 5aeaa8142a1807b85f60a10aece901e03773d0d1..83c4c7f17223ff84d61101c3ace308c28489c053 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"2e31ffbf3b983068","at":"+1,39 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"4b16f79e97b46b55","at":"+10","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"c49ea669b4414860","at":"+23","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"d2dc4bda7dea7d2e","at":"+16,5","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"5d0d884fb1bfbedd","at":"+1,42 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+-- 
+2.43.0
+
