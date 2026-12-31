@@ -169,7 +169,7 @@ B and C start once A's switch and shared parts are pushed.
 - **With lane B's 14 in place of the withdrawn cure,** tree `0f76c339fb29`, one test file apart: 613 of 613 phone, ledger and workflow tests. Not the whole suite again, by the lead's word.
 - **Not in it:** lane C's clock cure (a browser helper, second cut to come). **Not run on this tree:** any browser check, the emulator suites.
 - **Off, all three lanes together:** the build is the base's, byte for byte, 744 files. First load 133,820 / 628,908 / 758,421, change 0 / 0 / 0. Lint exits 0; four style warnings more than the base, all in test files.
-- **ON, for whoever turns it on:** sign-in and the student's Home 0 / 0; **the teacher's Home +244 bytes** (of 758,421). It is the list of which page fetches which sheet, not the sheets; it is the same without C8's lines in the new Home. Not zero, so it belongs beside PH1.
+- **ON, teacher's Home, step by step,** base 758,421 bytes: lane A 0; A and B 0; A, B and C without C8 -1 (758,420); **with C8 +244 (758,665). The 244 bytes are C8's alone,** its part of `src/TeacherHome.jsx`. Sign-in 0 at each; the student's Home 0, once -1. (This line first said they were the list of sheets and not C8's. That was WRONG: the trial behind it had put back only one of C8's files.)
 
 ## Run and not run
 
