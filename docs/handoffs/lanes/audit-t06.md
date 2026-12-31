@@ -10,6 +10,29 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## C3, the last cut, `1f15d6ee9201` (31 December 2026): TAKE. One thing is owed before its switch goes on
+
+| Where it goes | sha256 | Tree before | Tree after | Verdict |
+| --- | --- | --- | --- | --- |
+| C3-EACH-BROWSER-FROM-THE-SIGN-IN, on the base | `e183a7866439` | `0ab49328edc7` | `243fb25519ca` | TAKE |
+| C3-OVER-THE-TRIAL | `efb81ed70371` | `a8bbb4160161` | `b0ca7cc93c6c` | TAKE |
+| C3-ON-THE-LINE | `e11940983348` | `12c8b464c7cc` | `6cb62fc7263b` | TAKE |
+
+All three rebuilt by me and equal; they make the same change. My changes 17 to 23 are all really made, and a student's time in a lesson is always written.
+
+**Owed before the switch goes on, not before this file goes in: C4.** While a browser has not heard its district's closed days, a lesson must stay open on the screen for a student with extra time by
+right; the server decides. The lane sends it as its own file. The new words need the owner's yes, as before.
+
+- **Switch off: the built site is the base's byte for byte on all three** (0 files different). Ledger 0 on the line and on the base. Lint: no error.
+- **My whole suite, on the line with C3 on it (the lane had not run this one): 25,793 tests, 25,791 passed, 0 failed, 2 skipped by a file that is the base's own; `tests/tools` 2,165 of 2,165.**
+- **Emulators, same tree:** ten suites, 913 of 913, the rules' 616 and the callables' 168 among them. My own 13 cases beside the lane's 22: green. A student is told their own district's days and
+  nothing else, and can neither open the administrator's page nor save; a person with no role is told nothing.
+- **My breaks: 31 of 31 red.**
+- **On the sealed rig** ("proved"): the page's walk 86 of 86, laptop and phone, light and dark, nothing outside reached. I looked at the pictures: a due date on an open page is put right when the days come.
+- **Known and accepted:** with the switch on, the discipline screen reads 60 days of violations at once; every count still uses ten school days only. The server hands over 5,000 at most, so a teacher
+  with more than that in 60 days would be short. To be put on the switch's list.
+- **Not run:** the whole suite on the base and over the trial with this cut (the lane's run on the base: green), CI's browser jobs, Firefox, WebKit.
+
 ## THE JOINS ON THE LAUNCH LINE, `745b83aa9f33` (31 December 2026): TAKE on all seven, without C3
 
 Read from `claude/lane-t06-district-calendar` at `20dcc0af39af`. The line's tree is `948363335eb8`. In this order, each rebuilt by me from its file and equal:
@@ -32,7 +55,7 @@ Read from `claude/lane-t06-district-calendar` at `20dcc0af39af`. The line's tree
   was withdrawn, with two of eight parts ended (6,242 passed) and nothing red.
 - The line's newer tip `a3d74e2c1dcc` differs from `745b83aa9f33` in one README that no piece touches.
 
-**C3 is withdrawn by the lane** (`b6fae62d3717`, and `37156326faae` over the trial) for my changes 22 and 23. It is audited when the new cut comes.
+C3 was withdrawn at that time (`b6fae62d3717`, and `37156326faae` over the trial) for my changes 22 and 23. The new cut is above.
 
 ## Piece C3, `7ebcb2602f1c` (30 December 2026): TAKE WITH CHANGES, 17 to 20
 
