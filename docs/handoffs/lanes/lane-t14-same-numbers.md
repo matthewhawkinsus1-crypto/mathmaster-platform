@@ -14,7 +14,7 @@ Three pieces, two follow-ups to the first and one to the others are cut, and all
 | `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `257b9ad3ea29db3e3841e18cfffc2d6e1e52b8e11d0f8d18ce6b9ddb7313f233` | `52720b9c1d95` | `616e2661134e` |
 | `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `3dc48b8b9093d85c7a3e0075e4a40dfd6f8c7bb1918d6de874997bf25042cc32` | `616e2661134e` | `6a026d90d06a` |
 | `04-OWNER-GATED-ONE-SPELLING-AND-WRITTEN-EXAMPLES.patch` | `1394eabd466a5c528c6fc730f13a9b913f355f9a7f203d7541fef59e096a7506` | `6a026d90d06a` | `6e2c1057efa8` |
-| `05-OWNER-GATED-MULTIPLES.patch` | `07728769e19ee1ef72b34c27b6a67e36fcc09c4dae780fc63ae7fa76a7bbaefb` | `6e2c1057efa8` | `c79433aa2608` |
+| `05-OWNER-GATED-MULTIPLES.patch` | `08a9b67c7257e0bc64b41b3f5d7b28e7e771b9ef3d4ba2fe4a2e5083c0341512` | `6e2c1057efa8` | `f9171cf34381` |
 
 1. One example for everyone, clear of every version; switch off. 67 questions in 12 lessons becomes 95 in 13 (96 in 14 before 01b), with the switch on and the integrator's line. Of today's 67, 7 would lose the button.
    **01b** mends a gap the auditor found: a line another question gives only in words was not seen, so the same line could be drawn. Two points, a slope or an intercept, a row of x and a row of y, and a story's amount and rate are read now. **A line given in any other way is still not seen**, and the files' headers no longer say otherwise. **01c** reads a prompt inside a question the same way.
@@ -27,10 +27,10 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 
 | What | Where | Result |
 | --- | --- | --- |
-| 05: every test file the patches touch, and the switch ledger's | tree `c79433aa2608` | 136 of 136 pass |
-| 05: breaks made on purpose, 04's among them, each only after the clean copy passes | tree `c79433aa2608` | 104 of 104 red |
-| 05: switch ledger in one step; built site, switches off; first load; lint | tree `c79433aa2608` | 0; the base's byte for byte, 745 files; unchanged; no error |
-| 05: whole unit suite, `tests/tools`, the rig | tree `c79433aa2608` | not finished |
+| 05: every test file the patches touch, and the switch ledger's | tree `f9171cf34381` | 136 of 136 pass |
+| 05: breaks made on purpose, 04's among them, each only after the clean copy passes | tree `f9171cf34381` | 108 of 108 red |
+| 05: switch ledger in one step; built site, switches off; first load; lint | tree `f9171cf34381` | 0; the base's byte for byte, 745 files; unchanged; no error |
+| 05: whole unit suite, `tests/tools`, the rig | tree `f9171cf34381` | not finished |
 | 04: every test file the patches touch, and the switch ledger's | tree `6e2c1057efa8` | 131 of 131 pass |
 | 04: breaks made on purpose, each only after the clean copy passes | tree `6e2c1057efa8` | 74 of 74 red; the five gaps named below are among them |
 | 04: switch ledger in one step; built site, switches off; first load; lint | tree `6e2c1057efa8` | 0; the base's byte for byte, 745 files; unchanged; no error |

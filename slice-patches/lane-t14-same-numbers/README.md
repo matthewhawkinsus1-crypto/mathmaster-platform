@@ -10,7 +10,7 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 | `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `257b9ad3ea29db3e3841e18cfffc2d6e1e52b8e11d0f8d18ce6b9ddb7313f233` | `52720b9c1d95` | `616e2661134e` |
 | `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `3dc48b8b9093d85c7a3e0075e4a40dfd6f8c7bb1918d6de874997bf25042cc32` | `616e2661134e` | `6a026d90d06a` |
 | `04-OWNER-GATED-ONE-SPELLING-AND-WRITTEN-EXAMPLES.patch` | `1394eabd466a5c528c6fc730f13a9b913f355f9a7f203d7541fef59e096a7506` | `6a026d90d06a` | `6e2c1057efa8` |
-| `05-OWNER-GATED-MULTIPLES.patch` | `07728769e19ee1ef72b34c27b6a67e36fcc09c4dae780fc63ae7fa76a7bbaefb` | `6e2c1057efa8` | `c79433aa2608` |
+| `05-OWNER-GATED-MULTIPLES.patch` | `08a9b67c7257e0bc64b41b3f5d7b28e7e771b9ef3d4ba2fe4a2e5083c0341512` | `6e2c1057efa8` | `f9171cf34381` |
 
 **01**, switch `NOTES_FIXED_EXAMPLE`. What it is, the counts, the line the integrator would add, and the proposal to choose once and save: `docs/plans/2026-12-30-same-numbers-for-watch-it.md`, in the patch.
 
@@ -22,7 +22,7 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 
 **04**, the same switch, on top of 03. **OWNER-GATED (WI6), NOT APPLIED. It is owed before this switch goes on at all, and so is 05; 02 to 04 may be placed switched off without 05.** It compares more carefully what 02 and 03 compare; it lets track 13's written moving examples stand beside them (switch `MOVING_EXPLANATIONS`), once the condition agreed with that lane is on their side; and it fills five gaps in the tests. One file of the app, `clearOfOwn.js`. The switch ledger's records are right for 02, 03 and 04 taken together. Anything more: detail with the owner.
 
-**05**, the same switch, on top of 04. **OWNER-GATED (WI6), NOT APPLIED, and with the auditors.** It sees a few more of a student's own problems when they are written another way. One file of the app, `clearOfOwn.js`; nothing else changes. Withdrawn: `d75418e05f6a` (an auditor asked for a change). The switch ledger's records are right for 02 to 05 taken together. Anything more: detail with the owner.
+**05**, the same switch, on top of 04. **OWNER-GATED (WI6), NOT APPLIED, and with the auditors.** It sees a few more of a student's own problems when they are written another way. One file of the app, `clearOfOwn.js`; nothing else changes. Withdrawn: `d75418e05f6a` (an auditor asked for a change) and `07728769e19e` (the lane found that it held back too much). The switch ledger's records are right for 02 to 05 taken together. Anything more: detail with the owner.
 
 **`with-track-13/JOIN-04-AND-MOVING-EXAMPLES-01-TO-20.patch`** (`59375df0a35e183aa8d34cd782e614b7b37e72f8b1ead0db06639ebab3695fe6`) is NOT one of the numbered patches: do not apply it with them. It is how the two lanes' lines go together in `src/QuestionEngine.jsx`, and the one line that asks past the written examples (`withoutWritten`, their file 20). It stands on 04 plus track 13's 01 to 20 at `9313ee711e`, applied without their `src/QuestionEngine.jsx` and without the switch ledger's files and the switch table: tree `aa6e1d0631ae` to `051c12dac591`. Who places the second of the two lanes uses it, and writes the ledger's records again. Track 13's 14 to 20 have no verdict yet, so this has none either.
 

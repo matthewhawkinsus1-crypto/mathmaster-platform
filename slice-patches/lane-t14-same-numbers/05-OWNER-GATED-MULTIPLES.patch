@@ -1,26 +1,28 @@
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
-index 3bc2477ee..885c2e4f1 100644
+index 3bc2477ee..0c510a31a 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"7699cc513db05040","at":"+1,531 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
-+{"key":"41582efc1c02ba9f","at":"+1,585 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"dd2b7439d3b90775","at":"+1,589 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
  ]
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
-index 45c542854..ecf54b294 100644
+index 45c542854..aea77d408 100644
 --- a/src/platform/supports/workedExample/clearOfOwn.js
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
-@@ -90,6 +90,8 @@ const HALVES = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/
+@@ -90,6 +90,10 @@ const HALVES = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/
  const NAMED_ROOTS = { '∛': '‹3›√', '∜': '‹4›√', cbrt: '‹3›√', sqrt: '√' };
  const improper = (_, whole, top, under) => `${Number(whole) * Number(under) + Number(top)}/${under}`;
  const spelled = (value) => text(value)
 +  // "a^{ 9 }", as a lesson fills in its numbers.
 +  .replace(/\{\s+/g, '{').replace(/\s+\}/g, '}')
++  // "Is x = 3 a solution": an article.
++  .replace(/(?<=\d) +a +(?=[a-z]{2})/g, ' ; ')
    .replace(/\\sqrt\s*\[\s*(\w+)\s*\]/g, '‹$1›\\sqrt').replace(/∛|∜|(?<![\\b-z])(?:cbrt|sqrt)(?=\s*\()/g, (name) => NAMED_ROOTS[name])
    // "x²√5" is x² times √5; "2³√5" and "2 ³√5" are twice a cube root.
    .replace(/(?<![\w)|\]}⁰¹²³⁴⁵⁶⁷⁸⁹])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√/g, (_, index) => `‹${lowered(index)}›√`).replace(/(?<=(?<![\w)^.])\d+)([³⁴⁵⁶⁷⁸⁹])√/g, (_, index) => `‹${lowered(index)}›√`)
-@@ -179,9 +181,11 @@ const decolored = (value) => {
+@@ -179,9 +183,11 @@ const decolored = (value) => {
    }
    return out;
  };
@@ -33,7 +35,7 @@ index 45c542854..ecf54b294 100644
      // Words stand apart from mathematics: "between 7 and 8" is not "7and8", nor is a word of TeX ("\to") part of what follows it.
      .replace(/\$|\s*[a-z]{2,}\s*/g, (word) => `;${word.replace(/[$\s]/g, '')};`).replace(/[\s{}]+/g, '')
      .replace(/√\(([\w.]+)\)(?!\^)/g, '√$1').replace(/(?<![\w)])\(-([\w.√‹›]+)\)(?=\/)/g, '-$1').replace(/\(([\w.√‹›]+)\)(?=\/)/g, '$1').replace(/([/^])\((-?[\w.√/‹›]+)\)/g, '$1$2').replace(/([/^])\((-?[\w.√/‹›]+)\)/g, '$1$2')
-@@ -221,9 +225,9 @@ const waysOf = (answer) => {
+@@ -221,9 +227,9 @@ const waysOf = (answer) => {
    return under ? [answer, `${minus}${value}`, ...(value < 1 ? [`${minus}${String(value).slice(1)}`] : [])] : [answer];
  };
  // "3 · ∛2" is 3∛2.
@@ -45,7 +47,7 @@ index 45c542854..ecf54b294 100644
  const POINT = /^\((-?[\d./]+),(-?[\d./]+)\)$/;
  /** "−5, 4" and "x = 4 or x = −5": two answers in one box, in either order. Not a point, nor an interval. */
  const inOneBox = (answer) => (/[()[\]|]/.test(answer) ? [] : answer.replace(/\\/g, '').split(/;(?:or|and);|[,;]/).filter(Boolean));
-@@ -242,7 +246,7 @@ const isShown = (answer, shown) => {
+@@ -242,7 +248,7 @@ const isShown = (answer, shown) => {
  const isWritten = (answer, shown) => {
    for (let at = shown.indexOf(answer); at >= 0; at = shown.indexOf(answer, at + 1)) {
      // The 2 of 2/3, of 3^-2 or of x = -2 is not 2; the 5√2 of 5√2/3 is worked out on the way.
@@ -54,7 +56,7 @@ index 45c542854..ecf54b294 100644
    }
    return false;
  };
-@@ -312,6 +316,16 @@ const outerTerms = (side) => {
+@@ -312,6 +318,16 @@ const outerTerms = (side) => {
    return terms.map((term) => (/^[+-]/.test(term) ? term : `+${term}`));
  };
  const COUNTED = /^([+-]\d*(?:\.\d+)?)(?![\d./^*])(.*)$/;
@@ -71,7 +73,7 @@ index 45c542854..ecf54b294 100644
  /**
   * An equation with all of it on one side and like terms added up: "√(x + 1) + 5 = x + 4" is "√(x + 1) + 2 = x + 1" with 3
   * more on both sides. With a power, a root or bars, "2√(x + 1) = 2x - 4" is "√(x + 1) = x - 2" too; without, every equation
-@@ -320,18 +334,43 @@ const COUNTED = /^([+-]\d*(?:\.\d+)?)(?![\d./^*])(.*)$/;
+@@ -320,18 +336,43 @@ const COUNTED = /^([+-]\d*(?:\.\d+)?)(?![\d./^*])(.*)$/;
  const movedOver = (one, other) => {
    const powered = POWERED.test(`${one}=${other}`);
    if (!powered && (VALUE.test(`${one}=${other}`) || VALUE.test(`${other}=${one}`) || new Set(`${one}${other}`.match(/[a-z]/g)).size !== 1)) return [];
@@ -101,17 +103,17 @@ index 45c542854..ecf54b294 100644
 +  return [spell(largest), spell(-largest)].sort()[0];
 +};
 +/**
-+ * "50a + 25c = 200" and "4m + 2n = 16": a line in any letters, all of it on one side, at one size. In x and y the line
-+ * reader has it already, so two of those are left to it. A list, as one line of a system is not the system.
++ * What a text states, each with all of it on one side, at one size: "50a + 25c = 200" and "4m + 2n = 16" are lines in any
++ * letters. A list of all of it, as one line of a system is not the system.
 + */
-+const linesInAnyLetters = (value) => statementsOf(value).flatMap(([one, other]) => {
++const linesInAnyLetters = (value) => statementsOf(value).map(([one, other]) => {
 +  const whole = `${one}=${other}`;
-+  // "g(x) = x + 5" and "y = f(2x)" are functions, which many problems use.
-+  if (!hasNumber(whole) || /[a-z]\(/.test(whole)) return [];
 +  const left = sumOf([one, 1], [other, -1]);
 +  const sized = left.filter(([rest]) => rest);
-+  // One letter left, "2a + c = c + 8", is told by its answer alone, as many are.
-+  return sized.length < 2 ? [] : [{ key: atOneSize(sized, (scale) => inOneShape(written(left, scale))), plane: [...lettersOf(whole)].every((letter) => /[xy]/.test(letter)) }];
++  // "g(x) = x + 5" and "y = f(2x)" are functions, which many problems use; a formula with no number, too.
++  if (!sized.length || !hasNumber(whole) || /[a-z]\(/.test(whole)) return { key: whole, line: false };
++  // "y <= 3" beside a line is a condition of the problem, and by itself no problem.
++  return { key: atOneSize(sized, (scale) => inOneShape(written(left, scale))), line: sized.length > 1, onPlane: !/[a-wz]/.test(whole) };
 +});
 +/** "3x + 5 = 20" and "6x + 10 = 40": both sides multiplied, and nothing moved, as every equation with one answer would then be one. Nor "3x = 15", for the same. */
 +const asItStands = (one, other) => {
@@ -122,7 +124,7 @@ index 45c542854..ecf54b294 100644
  };
  /** "5x^2 · 3x^7" and "(3y^2)(5y^7)": the numbers and powers multiplied, in one order. Nothing for what is not that. */
  const FACTORS = /-?(?:\d+(?:\.\d+)?|[a-z])(?:\^-?\d+)?/g;
-@@ -343,16 +382,26 @@ const productOf = (piece) => {
+@@ -343,16 +384,26 @@ const productOf = (piece) => {
    const factors = flat.match(FACTORS).sort((one, two) => (nameless(one) < nameless(two) ? -1 : Number(nameless(one) > nameless(two))));
    return [`*${inOneShape(factors.join('*'))}`];
  };
@@ -153,7 +155,7 @@ index 45c542854..ecf54b294 100644
  
  // Worked out when it is first asked for, and kept.
  const once = (make) => { let known = null; return () => (known ||= { value: make() }).value; };
-@@ -369,6 +418,7 @@ const problemOf = ({ answerFields, ...asked }) => {
+@@ -369,6 +420,7 @@ const problemOf = ({ answerFields, ...asked }) => {
      written: once(() => assignmentProblemKeys([asked])),
      about: once(() => [...new Set([asked.prompt, ...math.slice(1)].flatMap((value) => objectsIn(value)))]),
      cards: once(() => list(asked.items).flatMap((card) => [card?.label, card?.text]).flatMap((value) => objectsIn(value)).filter((key) => TWO_TERMS.test(key))),
@@ -161,14 +163,16 @@ index 45c542854..ecf54b294 100644
      between: once(() => betweenIn(text(asked.prompt))),
      givens: once(() => [...givensOf(asked.prompt), ...givensOf(math.slice(1).join(' '))]),
      answers: once(() => answersOf({ ...asked, answerFields: list(answerFields) })),
-@@ -424,9 +474,13 @@ export const exampleMatcher = (own) => {
+@@ -424,9 +476,15 @@ export const exampleMatcher = (own) => {
      const states = (problem) => problem.stated().some((key) => placesOf(key, writes()).some((as) => problem.answers().unread || problem.answers().answers.some((answer) => !problem.stated().includes(answer) && isShown(as(answer), shown()))));
      // It is about the same polynomial, function or equation; or comes to it in a step, and to an answer that is no number of it.
      const about = once(() => new Set(objectsIn(prompt, true)));
-+    // Every line of the one is a line of the other, and they are not both in x and y.
++    // Every statement of the one is one of the other's, and among them a line. In x and y alone the letters are places on the
++    // plane, and not names: those are for the rule for lines to judge.
 +    const anyLetters = once(() => linesInAnyLetters(prompt));
-+    const sameLines = (problem) => [[problem.anyLetters(), anyLetters()], [anyLetters(), problem.anyLetters()]].some(([some, others]) => some.length > 0
-+      && some.every((line) => others.some((other) => other.key === line.key && !(line.plane && other.plane))));
++    const renamed = (one, other) => other.key === one.key && !(one.onPlane && other.onPlane);
++    const sameLines = (problem) => [[problem.anyLetters(), anyLetters()], [anyLetters(), problem.anyLetters()]].some(([some, others]) => some.some((one) => one.line)
++      && some.every((one) => others.some((other) => renamed(one, other))));
      const passes = once(() => new Set(list(example?.steps).flatMap(saysOf).flatMap((line) => objectsIn(line, true))));
      // The cards of a sort: "x^4 - 10x^2 + 9" there is that problem too, though a step may pass by it.
 -    const isAbout = (problem) => problem.cards().some((key) => about().has(key)) || problem.about().some((key) => ((TWO_TERMS.test(key) || /^\*|=0$/.test(key)) && about().has(key)) || (!/[=<>]/.test(key) && passes().has(key) && (problem.answers().unread || problem.answers().answers.some((answer) => inOneShape(answer) !== key && !givenIn(key.replace(/#\d+/g, ' ')).includes(answer) && isShown(answer, writes())))));
@@ -176,7 +180,7 @@ index 45c542854..ecf54b294 100644
      const runs = runsIn(prompt);
      const sameRuns = (problem) => runs.length > 0 && problem.runs().some((own) => runs.some((run) => sameRun(own, run)));
      // It writes every equation of the question in its steps, and comes to every answer.
-@@ -434,7 +488,7 @@ export const exampleMatcher = (own) => {
+@@ -434,7 +492,7 @@ export const exampleMatcher = (own) => {
      const solves = (problem) => sameNumbers(problem.givens(), givens).filter((given) => !problem.answers().unread || !problem.formula || problem.givens().some((one) => one.length > 1 && one.every((number) => given.includes(number)))).some((given) => tellsAnswer(problem.answers(), given, shown()));
      const relation = relationOf({ prompt });
      const sameRelation = (other) => Math.min(other.length, relation.length) >= RELATION && (all(relation, new Set(other)) || all(other, new Set(relation)));
@@ -187,10 +191,10 @@ index 45c542854..ecf54b294 100644
    };
 diff --git a/tests/platform/examplesKeepClearMultiples.test.mjs b/tests/platform/examplesKeepClearMultiples.test.mjs
 new file mode 100644
-index 000000000..93e285fec
+index 000000000..06d125cac
 --- /dev/null
 +++ b/tests/platform/examplesKeepClearMultiples.test.mjs
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,116 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -220,6 +224,9 @@ index 000000000..93e285fec
 +    ['Solve $2a + 5c = 80$.', 'Graph $4x + 10y = 160$.'],
 +    ['Solve $a + 2b + 3c = 6$.', 'Solve $2a + 4b + 6c = 12$.'],
 +    ['Solve $a + c = 12$ and $2a + 5c = 45$.', 'Solve $2a + 2c = 24$ and $4a + 10c = 90$.'],
++    ['Solve $a + 2c = 8$ and $a = 2$.', 'Solve $2a + 4c = 16$ and $2a = 4$.'],
++    ['When has $y \\ge 4x + k$ with $y \\le 4x + 7$ a solution?', 'When has $y \\le 4x + 7$ with $y \\ge 4x + k$ no solution?'],
++    ['When has $y \\ge 4x + k$ with $y \\le 4x + 7$ a solution?', 'When has $2y \\ge 8x + 2k$ with $3y \\le 12x + 21$ a solution?'],
 +  ]) assert.deepEqual(bothWays(one, other), [true, true], `${one} ${other}`);
 +  assert.deepEqual(bothWays('Solve $a + c = 12$ and $2a + 5c = 45$.', 'Look at $4a + 10c = 90$.'), [true, true], 'one line, and it is one of the two');
 +  assert.ok(holds(own('Solve it.', { equation: '50a + 25c = 200' }), 'Solve $200a + 100c = 800$.'), 'in its own field');
@@ -228,6 +235,15 @@ index 000000000..93e285fec
 +    ['Solve $2a + 5c = 80$.', 'Solve $5a + 2c = 160$.', 'other numbers'],
 +    ['Solve $a + c = 12$ and $2a + 5c = 45$.', 'Solve $2a + 2c = 24$ and $3a - c = 4$.', 'one line of a system of two'],
 +    ['Use $a = l + w$.', 'Use $m = p + q$.', 'a formula with no number'],
++    ['A point has $y \\ge 4x + k$ and $y \\le 3$. Find $k$.', 'For which $k$ have $y \\ge 4x + 7$ and $y \\le 4x + k$ a solution?', 'one line, and another condition'],
++    ['Solve $a + 2c = 8$ and $a = 2$.', 'Solve $2a + 4c = 16$ and $3a - c = 1$.', 'the same in an equation'],
++    ['Graph $y \\ge 2x + 1$ and $y \\le 3$.', 'Graph $y \\ge 2x + 1$ and $y \\le 5$.', 'in x and y'],
++    ['Graph $4n \\ge 8m + 4$ and $n \\le 3$.', 'Graph $n \\ge 2m + 1$ and $n \\le 5$.', 'and in other letters'],
++    ['Graph $y > x + 3$.', 'Graph the inequality $x - y < 3$.', 'x and y are places on the plane, not names'],
++    ['When has $y \\ge 4x + k$ with $y \\le x + 7$ a solution?', 'When has $y \\ge 4x + k$ with $x \\le y + 7$ a solution?', 'nor beside another letter'],
++    ['At n = 3 a graph turns. Sketch it.', 'At n = 3 a table stops. Go on.', 'an article after a value'],
++    ['Is x = 3 a solution of 2x + 5 = 11?', 'Is x = 3 a solution of 4x + 1 = 13?', 'the word a is no letter'],
++    ['For $g(x) = x + 5$, solve $a + 2c = 8$.', 'For $g(x) = 2x$, solve $2a + 4c = 16$ and $a = c$.', 'and what cannot be read counts too'],
 +    ['For $f(x) = 6x^2 + 3$ and $g(x) = x + 5$, find $(f/g)(x)$.', 'For $f(x) = 4x^2 - 1$ and $g(x) = x + 5$, find $f(g(x))$.', 'a function two problems share is no line of theirs'],
 +    ['For $g(x) = 3x + 2$ on $[-4, 9]$, find the range.', 'Shift $h(x) = 3x + 2$ up.', 'under another name'],
 +    ['A graph of y=f(x) is shown. Draw the graph of y=(1/2)f(x).', 'The graph of y = f(x) runs through (-6, -6), (-1, 5). Draw y = (1/2)f(x) + 1 or y = f(2x).', 'a function of something'],
