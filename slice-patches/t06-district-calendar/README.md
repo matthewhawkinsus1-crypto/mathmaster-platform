@@ -38,7 +38,9 @@ these pieces stand beside lines of the line's own, and seen from main each pair 
 | `RECORDS-ONLY-ONE-LANDING-A-TO-C4.patch` | `f51ca48c24ed883d063d02fb7bb803ed36ce61cca0a274960c091a7590265f37` | C4 | `23109ac8c4d3` | `b0240d8e89d8` |
 
 They change ledger records only. Each joined record keeps the words of every change in it, and the box of the one that acts, where one does. Checked as one commit on main: ledger exit 1 without, 0 with,
-for all three. **If the line is on main first and these come after it, do not use them:** measured from the line, they fail. With another main or another line they must be made again. Not read by the auditor yet.
+for all three. **If the line is on main first and these come after it, do not use them:** measured from the line, they fail. With another main or another line they must be made again. The auditor has read them: TAKE, nothing owed.
+
+**Measured again on the newer main `06614a7ee2e2`: the same three files serve, unchanged.** Without them the ledger fails there in the same way (8 with no box, 23 gone); with each it passes. That merge of the line has clashes of its own in three ledger records, none of them these pieces' (`functions/lib/districtRecords.js.json`, `functions/lib/oneKnownDistrict.js.json`, `functions/shared/districtTenancy.mjs.json`); the measure took the line's side of all three, and with that the bare line passes too.
 
 ## On the first base and on the trial
 
