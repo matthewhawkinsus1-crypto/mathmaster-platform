@@ -16,6 +16,8 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 
 **On the line's tip `ca7dc16a5`** all of them apply as they are after lane A's five: `652103b56023` after 12c, `0c128b898c89` after 13; ledger 0 in one step from it. The whole suite is green there.
 
+**On `293a25167`,** where the line stood when this was marked READY (four code and test files changed since `ca7dc16a5`, none of them touched here), all fifteen apply unchanged by plain `git am`: `60501f236f8b` after lane A's five, `107a595ee7d3` after 12c, `bbc86ef2c350` after 13. Ledger 0; the phone and switch ledger unit tests pass. No whole suite and no browser check was run there.
+
 | # | Tree after | What | Waits for |
 | --- | --- | --- | --- |
 | `06-ASSIGN-TO-CLASS` | `ae92c79b367d` | "Assign to class" and "Dates & Classes" as a page of their own | landing: nothing. Turning on: PH1 |
