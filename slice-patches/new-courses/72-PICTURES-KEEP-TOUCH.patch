@@ -1,0 +1,35 @@
+From b418325b3438ae9ca5077ea1226ef93fb01ae52e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 23:16:18 +0000
+Subject: [PATCH] One function from two: the browser check's pictures keep the
+ phone's touch
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/compositeAnswer.mjs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/compositeAnswer.mjs b/tests/browser/compositeAnswer.mjs
+index 0da92ac1f604d5a5edb37a7fc914ab45090aa353..12589ca495bfbf922291f171f19d83f37f52faf6 100644
+--- a/tests/browser/compositeAnswer.mjs
++++ b/tests/browser/compositeAnswer.mjs
+@@ -8,6 +8,7 @@
+ import assert from 'node:assert/strict';
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
+@@ -42,7 +43,7 @@ const open = async (item, { width, height, touch = false, query = '' }) => {
+   const field = page.locator('math-field').first();
+   await field.waitFor();
+   await field.click();
+-  return { page, value: () => field.evaluate((element) => element.value), shot: async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `composite-${name}.png`), fullPage: true }); }, close: () => context.close() };
++  return { page, value: () => field.evaluate((element) => element.value), shot: async (name) => { if (shots) await screenshotKeepingTouch(page, { path: path.join(shots, `composite-${name}.png`), fullPage: true }); }, close: () => context.close() };
+ };
+ const type = async (page, text) => { for (const part of text.split(/(→)/)) if (part === '→') await page.keyboard.press('ArrowRight'); else await page.keyboard.type(part, { delay: 20 }); };
+ const SUBMIT = (page) => page.getByRole('button', { name: /^Submit/ });
+-- 
+2.43.0
+

@@ -1,0 +1,104 @@
+From 88d53b7e168348b75519cd98f734b00ed655f367 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 23:38:04 +0000
+Subject: [PATCH] Switch ledger: both sets with parametric equations
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/compositeAnswer.mjs.json          |  6 +-----
+ .../functions/shared/exactMath/exactAnswer.mjs.json    | 10 +---------
+ .../functions/shared/exactMath/exactValue.mjs.json     |  3 +--
+ .../functions/shared/exactMath/nearValue.mjs.json      |  5 +----
+ .../src/platform/contract/newCourseIntents.js.json     |  4 +---
+ .../src/platform/interaction/answerShapeGuard.js.json  |  3 +--
+ .../src/platform/interaction/exactAnswerKeys.js.json   |  4 +---
+ 7 files changed, 7 insertions(+), 28 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+index 9b28642fa93f330a5a4f410de6c3bf1ea222501c..53d006c464fa8d7299521c364baa5ebeb271dcdc 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"070cafd98afd9cdf","at":"+1,75 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"47e847ee1b9d443f","at":"+66","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"5346e5d014437c5f","at":"+62,2","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"a3165d6dbbd3aceb","at":"+50","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"b62994f878b4cb37","at":"+24","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"}
++{"key":"b51b1233664dde4c","at":"+1,75 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index c425abd34788c5a58fb9dd4d005191438d3a6d79..01c0e7f754f624b2f94db6b058b46cf2e5b2047c 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"4a77c778033569b6","at":"+205","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"6fc6b9b8ed55a3e6","at":"+35","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"8c0aa4d6774ad6d4","at":"+1,213 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"8cc619fcfe3e5d25","at":"+149","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"96b37a65c428b612","at":"+176,6","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"a3e23b6dffdc31f2","at":"+138,5","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"acc8db751c293022","at":"+16,2","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"c9a5c3c021b195fc","at":"+220","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"eaa64d6ccd6b07df","at":"+38","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"}
++{"key":"1992bdaa4657bb28","at":"+1,228 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index 3806326f2ea6e6beb26e50600adf93fca81b375d..874ac3c06fa389b5ae592c8bb82e02e49d86a9cd 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"11f9aff59d4d6709","at":"+200,2","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"5adf430dca27afaa","at":"+1,472 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"9d59df772ba93e9d","at":"+1,474 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+index 53590f0fb554053e2f4d1813630a4d723d3e5c3a..5ffaba3bd0eef1f5ab2188839302ad7390b2b57c 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"73b178465cdea189","at":"+9","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"7db72bf66a97ac61","at":"+13,3","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"bcccbd02047e804f","at":"+1,74 (added)","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"},
+-{"key":"d035ce7a5647d486","at":"+24","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"}
++{"key":"915aec99d0f00b01","at":"+1,74 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 5ebef500f6115cd55c582f4af53229c1da3d14fb..9776172918c8ee97387f27965990f4a6519989ea 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"161fd8a8736a2acf","at":"+1,55 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"cf4330b06fd0429f","at":"+36","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"f5ba2296b28c69e8","at":"+33","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"}
++{"key":"784b9319705e1f55","at":"+1,56 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+index 77f00e2f9a2ad434d411556e3b2fe5f625bdbf3a..f6758d3bcca8affbcfa36958d28c824c75a183f0 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -1,5 +1,4 @@
+ [
+-{"key":"37c658ca8f8f1f5f","at":"+49,2","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+ {"key":"9c08afc71f280cd5","at":"+4","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+-{"key":"9c15f0b63e3962db","at":"+49,2","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"dafc56547426bcd5","at":"+49,2","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+index f2d868dd06795b33a7b902c8ddea60c5528603b9..a26d3e3d39dec7e7788f9275a6af6d40c1719a65 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"549843fe45212357","at":"+99","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"},
+-{"key":"61bd7740954e6493","at":"+1,114 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"f4c9f7300963a3f0","at":"+31","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"}
++{"key":"0876a6c75357ae6e","at":"+1,115 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+-- 
+2.43.0
+

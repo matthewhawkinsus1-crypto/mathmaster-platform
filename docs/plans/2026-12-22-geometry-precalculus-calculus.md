@@ -129,7 +129,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2O | develop, use | **In part** | Typed numbers. A sine model typed in a different right form is marked wrong | E, F |
 | P.2P | determine, relate | Suits | Typed exact values |  |
 | P.3A | graph | **Not at all** | Nothing draws a curve from x(t) and y(t) | G |
-| P.3B | convert | **In part** | Typed rectangular equation. Going the other way has many right answers | E |
+| P.3B | convert | **In part** | Typed rectangular equation today. Going the other way is built, not turned on: any equations that give the whole graph are right | E |
 | P.3C | model, solve | Suits | Two typed equations, typed numbers |  |
 | P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). No polar grid | G |
 | P.3E | graph | **Not at all** | No polar grid | G |
@@ -273,10 +273,20 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 > *"Simplify tan(x) · cos(x)." The student types sin x, sin(x) or 1 · sin(x). All three mean the same.*
 
-- **Written (2026-12-22):** with ten example questions to try. Not yet: a secure Test, and parametric answers (P.3B).
+- **Written (2026-12-22):** with ten example questions to try. Not yet: a secure Test.
 - **How it is marked.** By rewriting both answers into one standard form in whole numbers and fractions, never by decimals. The design is on its own page: [reading trig, logs and sums](2026-12-22-reading-trig-logs-and-sums.md). For "simplify", the author also sets the most trig functions allowed, so typing the question back does not count.
 - **"All solutions"** (P.5N): the server lists the solutions from both answers across several turns and compares the two lists, so any letter and any starting solution count.
 - **Many right answers** (P.2C, P.3B): the server puts the student's two functions together and compares the result. For P.2C, f(x) = x on its own is refused.
+
+**Built, not turned on: writing parametric equations (P.3B).** "Write parametric equations for the circle x² + y² = 9." The student types x = 3cos(t), y = 3sin(t). There are six example questions: a line, two parabolas, two circles and an ellipse.
+
+- **What counts.** Any equations that give the whole graph are right: x = 3sin(t), y = 3cos(t) is right too, and so is any other letter for t.
+- **Only a part of the graph is not right.** For y = 2x + 1, x = t², y = 2t² + 1 is only half of the line.
+- **If one point is left out**, as with x = 1/t, no try is used, and in a lesson the answer goes to you.
+- **Not covered:** a question that limits t, such as 0 ≤ t ≤ 2.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *Above the box:* "Write x and y with t, and a comma between them, such as x = 2t, y = t + 5."
+  - *When it needs changing*, each after "Your answer": "needs both x = and y =, such as x = 2t, y = t + 5", "needs x and y each written with t, not with x or y", "needs the same letter in both, such as t", "needs a letter such as t in it".
 
 **Built, not turned on: one function written as two or three (P.2C).** "Let h(x) = √(x² + 1). Write rules for f and g so that h(x) = f(g(x))." The student types f(x) = √x, g(x) = x² + 1. There are six example questions.
 

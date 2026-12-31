@@ -1,10 +1,11 @@
-# Geometry and Precalculus: 71 patches, in order
+# Geometry and Precalculus: 74 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 71. Applied in order, they give the last tree below.
-- **68 to 71 are new, and with the audits** (items 33 and 34 below). Take 68 only with 70 on top.
-- **60 to 67 are with the audits** (items 28 to 32 below). Take 61 only with 66 on top. Audit ten: TAKE, all eight, joined too, nothing owed. Audit eight is reading them.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 74. Applied in order, they give the last tree below.
+- **72 to 74 are new, and with the audits** (items 35 and 36 below).
+- **68 to 71** (items 33 and 34 below). Take 68 only with 70 on top. Audit ten: every mark right, and one thing owed in a browser check, which is 72. Audit eight is reading them.
+- **60 to 67** (items 28 to 32 below). Take 61 only with 64 and 66 on top. Audits eight and ten: TAKE, joined too, nothing owed.
 - **58 and 59** (item 27 below): both audits TAKE, joined too. Audit eight's two small mends hold nothing back, and are patch 62.
 - **56 and 57 are new** (item 26 below). Audits eight and ten: TAKE, nothing owed.
 - **54 and 55** (item 25 below). Audits eight and ten: TAKE, nothing owed.
@@ -93,6 +94,9 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 69 | The switch ledger, counted over the whole set | `b2266230b9d46f9583fc7a4e294688c7103fabf7` | `854b5cd6938c183a8c3a27956d020c56bc918be3` | `26184bff475f51ea2ac163c0ff46cf38899a72f27e3ee36f3df470c1874ef3b2` |
 | 70 | Two repairs to 68, asked for by audit ten | `68058e4e60af463f2727ca118a67ba47c474b82a` | `f291ea8b2e082cbbb850e73bef5b1e4e94419336` | `c44d0076b3b80ed1d56b3d09f5e23059e7136295a261bf46aeb99c91b3a3ccd9` |
 | 71 | The switch ledger, counted over the whole set | `da61195c0bf01f5e05063a0f1a8ede8b9e12c303` | `659bb547a156e8bad32ec39dcd500b8774231cfd` | `0ad9e192a57c54cba30bc5f472229a2850f4664ca7784aa343b2025a9dfe43a8` |
+| 72 | Tests only: the browser check's pictures keep the phone's touch | `b418325b3438ae9ca5077ea1226ef93fb01ae52e` | `55bbdad6802ebddedcc012df72cd6d1e3c78d573` | `b48785bd24a25019276ba56f916e6b7c3e430a8ef56f3928881397b2bb2acd0a` |
+| 73 | Exact answers: parametric equations for a given relation (P.3B) | `b332628159c7c7b4b2d320e4132fafb7ef06b793` | `8c7fd01bd7f2764d2feec525658f2dd0c686a383` | `e24ebe216d819f2269eac771b9e4eb08abacbbca1d308edd969e37c00a66fb82` |
+| 74 | The switch ledger, counted over the whole set | `78ef65f3625a5b135d8a24d08ccf2fa01729027d` | `2fe2d89aee34292be58e7b6abdf3fff660db8239` | `dd78ec849c0eb7f859f059a5dc34697914bc5e49edaf124790f81005251963f9` |
 
 ## What is not as the audits read it
 
@@ -160,6 +164,13 @@ Everything not named here is the audited code, moved.
 34. **Two repairs to 68** (70, and 71 its ledger), asked for by audit ten.
     - One verdict takes only so many steps in all, and then says "is too long".
     - Where a question says its letters are positive, only x above zero is looked at. Thirds, fifths, sixths and sevenths are looked at too, so a hole there is seen.
+35. **The browser check of 68** (72) takes its pictures with the helper that keeps a phone's touch, as `touchSurvivesScreenshots.test.mjs` asks.
+36. **Parametric equations for a line, parabola, circle or ellipse** (73, P.3B; 74 is the ledger).
+    - `functions/shared/exactMath/parametricAnswer.mjs`: a new `ask`, `"parametric"`, with `"relation": "y = 2x + 1"`, the equation the prompt gives. The student types x = t, y = 2t + 1. The key is one right answer.
+    - Two things are asked. Put into the relation, x and y make it true for every t: the exact algebra settles that. And they reach what the key reaches: x = t², y = 2t² + 1 is only half of the line, and wrong.
+    - Reaching is looked for in decimals, at 43 points near zero and ten far out. More than an eighth missing near zero, or a curve that stops short of the far ones, is wrong. One or two missing, as x = 1/t leaves out one point of a line, goes to the teacher.
+    - Not caught: a curve that leaves out one point and comes so near it that a decimal can't tell, as (eᵗ − 1)/(eᵗ + 1) with 1.
+    - `ln(−x)` is still not read, and no longer says that it takes the log of a negative number.
 
 ## Checks
 
@@ -195,7 +206,11 @@ Everything not named here is the audited code, moved.
 | Patch 68: browser | `compositeAnswer.mjs` (new: typed on a laptop, tapped on a phone's pad, held at the box) and `exactAnswers.mjs` pass |
 | Patches 68 and 69: switch ledger, lint, build | ledger exit 0 for 68 from the tree under it, and over the whole set with 69; lint 0; switches off, built, the same as the base, file by file |
 | Patches 70 and 71 | each repair's test goes red with the repair taken out, 4 of 4; the most any answer in the tests uses is a quarter of the steps allowed; ledger 0, lint 0; switches off, built, the same as the base, file by file |
-| Patches 68 to 71: full platform suite, tool tests, `polish-screens` | on the joined tree e664fd7bbb4e: going |
+| Patch 73: planted faults | 32 planted, 30 red. The other two change no mark: a limit on how many far-out points of a wave are looked at closely, and the wider steps for degrees |
+| Patch 73: tests | 90 made lines, parabolas and ellipses, each at another speed or start (right) and as a part or another curve (wrong); 45 worked by hand on eight relations; six imported questions marked alike by the lesson, its screen and My Math Path |
+| Patch 73: browser | `compositeAnswer.mjs` has parametric equations too, typed, tapped on a phone's pad and held: passes |
+| Patches 72 to 74: switch ledger, lint, build | ledger exit 0 for each, and over the whole set with 74; lint 0; switches off, built, the same as the base, file by file |
+| Patches 68 to 74: full platform suite, tool tests, `polish-screens` | on the joined tree 6727c6cbac8a: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |
