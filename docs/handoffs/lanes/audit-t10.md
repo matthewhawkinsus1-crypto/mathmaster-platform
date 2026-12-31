@@ -2,6 +2,10 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 02:29 UTC: C7C `4b80bf07282d`: my TAKE is WITHDRAWN, by the lanes lead's ruling of 02:29 UTC
+
+It asks less in one place: a time or a count of minutes that is wrong on the phone alone is no longer seen. The owner's rule is that no check asks less, and I was wrong to call that acceptable; the line was mine. Lane C cuts it again with the laptop's and the phone's page on one fixed clock, so that the comparison stays exact. **WORKFLOW-07 waits for that new cut.** Asked of it: red at a forced change of minute without it, green with it, and a wrong time planted on the phone alone still red. Lane C's auditor gives the verdict; I read second.
+
 ## 2026-12-31, 02:28 UTC: track 8: the clock cure is cut, C7C `4b80bf07282d`: TAKE. WORKFLOW-07 no longer waits for it
 
 - `C7C-CLOCK-TESTS-ONLY.patch`, on `claude/lane-t08c-teacher-phone-live` at `b50eef298`: one test helper, `teacherPhonePage.mjs`; no app file. `e850f7bf7e9b` to `6e361f81fd5a`, rebuilt. After C7B, before WORKFLOW-07 (`fc8570e268e7`), which stays TAKE.
