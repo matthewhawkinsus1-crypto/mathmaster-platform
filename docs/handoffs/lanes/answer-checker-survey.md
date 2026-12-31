@@ -101,6 +101,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 23:15 UTC. Track 16: the answer forms, off and on, compared on `main` `39c9edb0c258`.** Off, not one of 856,987 answers is marked otherwise than without the files. On, no Test answer changes. The remaining browser jobs on `e8899d5488cc` are running; not ready until they are in.
 - **2026-12-31 22:59 UTC. Track 16: `unworked-answers` 00 to 08 has every run asked of it, on `main` `39c9edb0c258`** (end `974c0b1a035e`): whole suite 25,143 tests, 0 fail, 2 skipped; tools 2,165, 0 fail; two emulator suites; thirteen browser jobs, all green; both audits.
   - First load from this `main`: 0 at sign-in, +5 bytes on each Home, with `fractions-as-typed` in it.
   - It waits for the owner: the wording of the two sentences, the eleventh box (08), then the merge and the release, each by number.

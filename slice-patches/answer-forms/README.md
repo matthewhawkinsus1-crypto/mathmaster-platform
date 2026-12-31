@@ -38,8 +38,22 @@ lead recommend this; the owner is asked (AC13). 02 to 04 are the same code carri
 
 - **Failing first and broken on purpose:** four breaks of the new rule, four seen. **Tests:** the eight answer-forms files and the ledger's test, 97, 0 fail.
 - **Off, the built site is the one without these files, in every file and byte.** 01's cut before added 22 bytes to two files; audit two found it.
-- **Ledger** 0 on each tree. **Not run yet on these cuts:** the comparison of every answer with the switch off and on, lint, the whole suite, emulator suites,
-  browser jobs.
+- **Ledger** 0 on each tree.
+
+**Every answer marked with the switch off and on,** on `main` `39c9edb0c258`, end `e8899d5488cc`, against the tree without these files (`974c0b1a035e`):
+
+| | Answers | Off: change | On: change | from right to wrong |
+| --- | ---: | ---: | ---: | ---: |
+| 01, sets and points (lessons, My Math Path, Tests) | 267,964 | 0 | 1,512 | 0 |
+| of them on Tests | 97,498 | 0 | **0** | 0 |
+| 02, the Radical Equation workspace | 131,612 | 0 | 4,301 | 0 |
+| 03, synthetic division | 338,042 | 0 | 3,941 | 0 |
+| 04, representations board and Matrix Lab | 119,369 | 0 | 18,980 | 25, as in 04's own section |
+
+`verdicts.mjs` now marks a Test item as the server marks one; the older script did not, so its 6,981 counted Tests too. Each change of 01 to 03 was judged again by a reader of its own: all right. In 04
+every form is marked as the same value written plainly is marked today, with 0 exceptions.
+
+**Browser jobs** on `e8899d5488cc`, switch off: `student-runtime-4` and `teacher-case-review` green; the other named ones are running.
 
 ## 01
 
