@@ -1,5 +1,36 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## The cut of 03:23 UTC, 31 December: TAKE on all
+
+**Read:** 31 December 2026, at `4377bfb270`. Base `0dfd339e0660`. Every tree rebuilt here with `git apply --index`.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01, the form and its checker | `10461c354bd9` | `6dfb800e415c` | **TAKE** |
+| 02, the player shows one | `a8f3c856fcae` | `d6b829a83459` | **TAKE** |
+| 03, Algebra 1, Module 3, Lesson 1 | `d43525c2b66f` | `f68825d3461e` | **TAKE, with 07**, which mends its opening page |
+| 04, a test below -60 | `0008e4ca0e0f` | `b207024dc7dc` | **TAKE** |
+| 05, the form reads `4x(x - 1)` | `a0472bec8afb` | `24137b721f5d` | **TAKE** |
+| 06, the guard | `1cbbcf99b349` | `e51b0da8ae9b` | **TAKE** |
+| 07, what is drawn right | `d0e05e28bde4` | `829e07d278b9` | **TAKE** |
+| 08, the walk sees more | `16264da06117` | `2a2fe2c54947` | **TAKE** |
+| 09, second examples for Warm-Ups | `9fd3754c5872` | `aeb205b8cd19` | **TAKE** |
+| 10, the parts of a plan agree | `8f3342370d93` | `635a252a2b22` | **TAKE** |
+| 11, not near another question of theirs | `3e451a7792e0` | `0d738981c595` | **TAKE** for what it does; its limit is with the lanes lead |
+| 12, what a plane shows | `6c2d906b7ffe` | `17d7849718ee` | **TAKE** |
+| workflow, the CI step | `cf807cce5201` | `096248fe5f47` | **TAKE**; needs the owner's yes, by number |
+
+**Owed before READY:** the whole suite and `tests/tools` on `096248fe5f47`. **Owed before some other lessons join:** a small follow-up to 06, for three ways of writing a number; detail with the owner. This lesson uses none of them.
+
+- **Tests:** 2,563 of 2,563, none skipped, in the 211 files that name a file these patches change. Eight breaks of the new parts, each red. Lint: no error. Ledger 0, in one step from `9c9f13f819e7`.
+- **Switch off:** the base's site, byte for byte, 746 files.
+- **120 assignments, seven made-up students across them, letters renamed: 7,920 looks.** No example shows the answer of the question it stands beside.
+- **Sealed rig, on this exact cut:** the opening page of all 37 examples fits at 360 px; before, two did not. 74 watches to the end, laptop and phone, and the edge cases. All passed.
+- **The mathematics:** no new problem since the last cut. All 37 are solved by my own hand.
+- **Not run by me:** the whole suite, `tests/tools`, the CI job itself, Safari, Firefox, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish.
+
+# The cut of 23:51, as read before
+
 ## The cut of 23:51 UTC: 01, 02, 04 and 05 TAKE; one change owed in 03; 06 still held
 
 **Read:** 30 December 2026, at `dd9d9f109`. Trees rebuilt here from the files, all the lane's.
