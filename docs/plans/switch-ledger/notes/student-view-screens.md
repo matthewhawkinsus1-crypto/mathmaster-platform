@@ -47,3 +47,9 @@ visit, after it has painted and the browser is idle, so that an open Late Pass
 is on Home as the design draws it (the integrator's ruling, 22 December). It
 does not read the policy: Home offers no pass. The TEAMS answer is the one
 `useReopenedWork.js` already asks for.
+
+## The "Hide grade" join (after the frame lane's slice 2b): every hunk is (b)
+
+Home, Assignments and the assignment page read the one choice in
+`studentGradeHidden.js`, and Home on a phone has a "Hide" button beside the
+grade. No hunk is in a shared file, and there is no new read.

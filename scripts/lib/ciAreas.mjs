@@ -329,6 +329,9 @@ export const CI_AREAS = {
     // Closing MathMaster: the notice and the closed screen (the same job).
     'tests/browser/maintenanceNotice.mjs',
     'tests/browser/teacherWorkflow/maintenance.vite.config.mjs',
+    'tests/browser/newStudentViewGrades.mjs',
+    'tests/browser/newStudentGradesQa.html',
+    'tests/browser/newStudentGradesQaMain.jsx',
     'tests/browser/support/newStudentViewHarness.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     // Grab the Graph (pass3-student-screens-2): the driver, its page and its two configs, the switch forced on.

@@ -137,7 +137,10 @@ const scenes = {
     await page.waitForTimeout(500);
     check(await inFullScreen(page), 'full: the first press after a reload takes the remembered choice up');
     // A result opened from Grades has an Up; it leaves full screen and keeps the choice.
-    await page.locator('[data-student-screen-main] button').filter({ hasText: /^See results/ }).first().click();
+    // In the new Grades it is in the open grade (slice 2b), whose own Up closes it: so it is the result's Up that is waited for.
+    await page.locator('[data-grade-status="graded"] [data-open-grade], [data-grade-status="completed"] [data-open-grade]').first().click();
+    await page.locator('[data-grade-panel] button').filter({ hasText: /^See results/ }).click();
+    await page.locator('[data-grade-panel]').waitFor({ state: 'detached', timeout: 30000 });
     await page.waitForSelector('button[data-student-up]', { timeout: 30000 });
     check(await inFullScreen(page), 'full: going to a result stays in full screen');
     await page.locator('button[data-student-up]').click();

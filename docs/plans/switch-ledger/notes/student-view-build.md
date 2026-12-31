@@ -145,3 +145,34 @@ Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
   the student's home. Handed over, no first-load path has a file more.
 - **`studentFrameAccount.js`**: a new later file, read by nothing until the
   question's strip draws Log Out (05-E). It keeps nothing on the device.
+
+## Slice 2a: every hunk is (b)
+
+- **`src/components/student/next/LatePassOpenWindows.jsx`**: a new later file,
+  read by nothing until slice 2c. A copy, on purpose, of the open Late Passes
+  and "End my Late Pass" of `StudentRewardsCenter.jsx`. Moving them into a file
+  both views import changed the build today's students have (the build names a
+  shared file differently), and the switch-off build must stay `main`'s.
+- The two are held alike by `newStudentViewLatePassWindows.test.mjs`, which
+  mounts both, presses them the same way and compares them after every step.
+  When today's My Rewards goes, its copy goes with it.
+
+## Slice 2b: every hunk is (b), behind NEW_STUDENT_VIEW
+
+- **`src/app/lazyScreens.js`**: one more line in the folded block that mounts
+  the new view's screens (slice 3's `withNextScreen`). Off, the build drops the
+  block, the new Grades and everything it imports. On, one Grades is drawn,
+  never both: a hidden copy of today's would ask the server for the TEAMS
+  grades a second time.
+- **`src/App.jsx`**: one more name, `studentWaysToRaiseNow`, in the folded
+  `routes` statement (the count beside Grades is the length of the list Grades
+  draws), and one folded spread that tells the mount which student it is.
+- **New later files:** `StudentGradesNext.jsx`, `studentGradesNext.css`,
+  `StudentReportCardNext.jsx`, `studentGradesView.js`, `studentGradeHidden.js`
+  and `studentFrameInside.js`. They compute nothing about a grade: every
+  number is a field of the Grade Center entry, the Recovery list, the ways to
+  raise the grade or the TEAMS answer.
+- **Held grades.** While an assignment is Pending Grade no cell of it has a
+  number, not even a section that marked itself.
+- **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
+  builds).

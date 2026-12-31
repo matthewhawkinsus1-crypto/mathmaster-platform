@@ -561,6 +561,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/maintenanceNotice.mjs
+      - name: The new student view's Grades, held and hidden grades included (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewGrades.mjs
 
   # Student pass 3's drivers, continued (see pass3-student-screens).
   pass3-student-screens-2:
