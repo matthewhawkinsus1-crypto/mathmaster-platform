@@ -35,6 +35,10 @@
 - The checker: 0 faults in all eight.
 - **The check at 400 made-up students,** with track 13's 22 to 24 applied in scratch (`--times=400`): 0 faults in all eight. Of 400 askings, one question found no safe example once and one four times, inside the lanes lead's limit of 1 in 100; a student then sees today's example. Every other question: none.
 - Every step drawn at a phone's width on the sealed rig ("proved"), with the real fonts: no line wider than the frame drawn round it by more than a pixel.
-- **Running now, not counted yet:** the whole suite, lint, the switch-off build, and the walk with movement at both sizes.
+- **The ledger in one step,** from `fcb982075cc0` to the end tree with all files in one merge, and again in one single commit: `node scripts/switch-ledger.mjs --base <track 13's end>`, exit 0 both times. No records-only file is needed.
+- **The whole suite:** `tests/platform` 26,207 tests, 26,205 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174.
+- Lint: no error, and nothing said of these files.
+- **Switch off: the built site is the base's, byte for byte,** 746 files. The build's own time and commit stamps were held the same for both.
+- **Running now, not counted yet:** the first lane's walk of every example with movement, on the sealed rig.
 - **Not run:** Safari, Firefox, the other browser jobs, the emulator suites, the launch line's posted end. No Spanish-speaking teacher has read the Spanish.
 - **Withdrawn:** the sums pushed at `b932816ef`, `026d7d8bd`, `695435d97`, `95961547a`, `b0348c118` and `c607feb09`.
