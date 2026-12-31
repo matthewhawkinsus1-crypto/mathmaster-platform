@@ -1,0 +1,911 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index e29ad581c6..15afb6170d 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -149,7 +149,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_TENANCY.readDistrictSettings` | same | on (the second settings release, with the screens' `OWN_SETTINGS` `readOwn`; cutting is not a yes to merge or release) | read a district's own copy of a settings document; only the district the shared ones belong to falls back to them | One read, as before, of the copy instead of the shared document; the two are compared equal before the release (docs/plans/2026-12-26-shared-settings-by-district.md). Off, the undo, stays proven: `sharedSettingsStep3.test.mjs` ("SWITCHES OFF", "BEFORE THE SECOND SETTINGS RELEASE"), `tests/integration/districtSettingsRead` |
+ | `DISTRICT_TENANCY.dualWriteDistrictSettings` | same | on (R1, with `stampNewWrites`) | write a settings document to the district's copy and the shared one | It keeps both copies equal: before the second settings release nobody read the second one; since it, nobody of the first district reads the shared one while the copy is there. Off, the undo, stays proven: `sharedSettingsStep3.test.mjs` ("SWITCHES OFF", run with it set off), `tests/integration/districtSettingsRead` |
+ | `DISTRICT_TENANCY.calendarFollowsDistrict` | same | off (a pair with `CALENDAR_FOLLOWS_DISTRICT`: both or neither) | read the built-in closed days and course calendars as the current district's alone: another district's request, or a job's pass for it, counts weekends as the only closed days and plans a week with no course calendar | `calendarFollowsDistrict.test.mjs`: off, every district's dates are the current district's, as today; on, the current district's are the same |
+-| `DISTRICT_TENANCY.districtHoldsItsCalendar` | same | off | stop the yearly cut of answer histories from using the current district's last day of school for another district: that district's year is not known, so nothing of it is cut | `answerHistoryYearByDistrict.test.mjs`: off, every district's records are cut as today; on, the current district's are cut the same |
++| `DISTRICT_TENANCY.districtHoldsItsCalendar` | same | off | read another district's own school calendar from its profile (`settings.schoolCalendar`): its answer histories are cut after its own last day of school, or never while it holds none, instead of after the current district's; and, with `calendarFollowsDistrict` on too, its closed days are its own on the server and in the browser | `answerHistoryYearByDistrict.test.mjs`, `districtOwnCalendar.test.mjs`: off, every district's records are cut as today and nobody is told a calendar; on, the current district's dates are the same |
+ | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
+ | `DISTRICT_TENANCY.scopeJobWalks` | same | on (R6: cut on the owner's "Start lanes on the rules promotion and last three switches", 2026-12-20; cutting is not a yes to merge or release) | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is the unscoped one); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection | It changes which records a scheduled job finds, not a screen: with one district and every walked record stamped (readiness line 9 READY before the release), each job finds the same records it found before. A walked record with no district is found by no job (no finalize, archive or expiry for it), which is why line 9 must read READY first and line 11 must show no record overdue. Off, the undo (a release with it off), stays proven: `districtJobWalksSwitch.test.mjs` ("with the switch off"), `jobWalkScope.test.mjs` ("off") |
+ | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
+diff --git a/docs/plans/switch-ledger/functions/lib/districtScreens.js.json b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
+index 11de0c7114..21baa4e620 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"295fbfbce0717b4e","at":"+1,27 (added)","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"}
++{"key":"295fbfbce0717b4e","at":"+1,27 (added)","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
++{"key":"339c371c20a41959","at":"+20","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"bfc37ab9b85fc900","at":"+14","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"c263283518d671cc","at":"+25,2","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json b/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
+index 37d83e8ab9..c391bb8aa5 100644
+--- a/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"08eca2dc53042ab9","at":"+25","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
+-{"key":"df93ace8502f5fa3","at":"+176,2","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
++{"key":"9b7fe63fcb4efd0d","at":"+177","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"df93ace8502f5fa3","at":"+176,2","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"f330a3ed50c8dd8e","at":"+25","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
+new file mode 100644
+index 0000000000..783f63e5d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e0f7a33146156b47","at":"+1,131 (added)","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+new file mode 100644
+index 0000000000..a02791fc3c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"714465a5f7a3a284","at":"+30","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"78b4a19f1ca353f1","at":"+304","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"f81987cea36a9ce5","at":"+126,4","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+index 1a2b339597..3df211f02a 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -2,6 +2,7 @@
+ {"key":"07742184b8f912ea","at":"+122,8","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
+ {"key":"12b4309c5a916e7f","at":"+377,2","box":"c","what":"The rule for an empty district, as a function; nothing by itself"},
+ {"key":"12d554ba18bc169d","at":"+501","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the tenancy module is told where a request's own answer is kept"},
++{"key":"1b1d086556b6f336","at":"+131,8","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"23b4cfa2a0eb4687","at":"+300","box":"b","what":"R2: an empty district on an account's record is none (the integrator's ruling of 2026-12-27); asked only with issueDistrictClaim or requestDistrictFromAccount on"},
+ {"key":"27508417342d5f95","at":"+75","box":"a","what":"R2: requestDistrictFromAccount on (with issueDistrictClaim): each request is in its caller's own record's district; the owner's go-ahead G4 is NOT yet given, so this is cut on the lead's order \"Cut R2\" (2026-12-19) and held until G4; docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+ {"key":"2bc41d9aa30c13ec","at":"+53","box":"c","what":"R2: a comment only, the shipped switches' comment names what R1 and R2 turn on"},
+@@ -12,6 +13,7 @@
+ {"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
+ {"key":"549b5560a51a3cc1","at":"+499","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: useRequestContextForDistrict takes the request's own answer as a second provider"},
+ {"key":"59ec21c0883605e3","at":"+139","box":"a","what":"the new scheduled job's collection joins the list the jobs walk (tests/platform/districtJobWalksSwitch.test.mjs)"},
++{"key":"5ec933b76035ebf7","at":"+534","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"6189cde0f9f850e6","at":"+318","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): a caller with no label, or an empty one with the switch on, is decided by the one known district; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+ {"key":"6bde009b5ba43308","at":"+285,30","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: no label is the one known district's while one is known; a request decides on its own answer, never on one a later request handed in; a failed read is 'try again'"},
+ {"key":"73171631bc74eb07","at":"+118,2","box":"a","what":"readDistrictSettings on, the second settings release (the owner's yes to this release is asked by number and not yet given; held until then): the server reads the first district's own copy, compared equal to the shared document before the release (notes/own-settings.md)"},
+@@ -23,6 +25,7 @@
+ {"key":"a88f1e6a61c20ad0","at":"+363","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"a8b4cfec0b13684c","at":"+105","box":"a","what":"R7 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): knownDistrictsFromRecords on; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+ {"key":"aafad1d989ed6ea4","at":"+53","box":"c","what":"a comment only: the shipped switches comment names the second settings release"},
++{"key":"c52900995b4a71fc","at":"+542,10","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"cfcf028b9465bdb2","at":"+129,3","box":"c","what":"R6: a comment only, the switch's comment says the way back is a release with it off and which tests hold it off"},
+ {"key":"d159bed5468d6277","at":"+115,3","box":"c","what":"R6: a comment only, \"it must not go on yet\" becomes \"on since release R6\" and what had to be true first"},
+ {"key":"d39bdb274649d812","at":"+521,9","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
+index 4cb01c95d3..c3e763e25b 100644
+--- a/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"deaeb90207a0e8e4","at":"+133,17","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
++{"key":"339837fd4045489d","at":"+150,15","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"48254b8ee928a386","at":"+51,2","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"deaeb90207a0e8e4","at":"+133,17","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"fc9cd55f43056b10","at":"+139,2","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+index 471159411e..cbeac96aeb 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+@@ -1,9 +1,15 @@
+ [
+ {"key":"3d1e47d714292cbf","at":"+371","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
+ {"key":"3de59d61bcc6b798","at":"+369,0","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"43dfb964f7d4d29c","at":"+24,2","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"46de050963a0aec1","at":"+370,4","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"63acecb49e4138d2","at":"+366,3","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
+ {"key":"6dcdbffe31141f83","at":"+23,2","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
+ {"key":"70b1551e173378c2","at":"+411","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"9e5f39ce1e46d8d7","at":"+350,3","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"b7a73b551074d462","at":"+385","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"c2c1866c5c904b7f","at":"+348,4","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
+-{"key":"caf2c829e4cc02da","at":"+417","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."}
++{"key":"caf2c829e4cc02da","at":"+417","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"ecffabe058d8186f","at":"+399","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"fed52f543df39ff5","at":"+375,4","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
+index 100fc2061c..070296bd63 100644
+--- a/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"3f60d321cce3d2bb","at":"+31","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"472443449989aac2","at":"+31","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
+ {"key":"83cae84ae6de002a","at":"+94,2","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"876b0e218d0df84d","at":"+98","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"989e539f57743611","at":"+95","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"f415d420c4a6d6db","at":"+97,3","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
+index f1952482c5..c64c291d84 100644
+--- a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
++++ b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
+@@ -13,3 +13,15 @@ Once a school year has ended, a nightly job cuts each answer history record of t
+ Turn it on before 21 May 2027 if a second district is open by then. It stands alone: it needs no other switch.
+ 
+ Held by `tests/platform/answerHistoryYearByDistrict.test.mjs`.
++
++## The second part: the dates themselves
++
++A district's profile may hold its own school years: `settings.schoolCalendar`, `null` by default. Its shape and its rules are `functions/shared/districtCalendar.mjs`. A stored record with none is what it was, and stays valid.
++
++With this switch on, another district's year ends on its own last day. With `calendarFollowsDistrict` on as well, its closed days are its own: for support dates, attendance, class time, raised hands and the conduct rule. The server reads them from the profile. The browser is told them by the sign-in, so the two always agree.
++
++The browser needs no switch of its own. The setting and its rules are the server's to check, and are left out of every browser build. While `CALENDAR_FOLLOWS_DISTRICT` is off the built site is the same byte for byte.
++
++The current district's dates are the built-in ones. A calendar written in its own profile is checked and read by nothing.
++
++Held by `tests/platform/districtOwnCalendar.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json b/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json
+index e7792b9e1b..7c9b3680ae 100644
+--- a/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json
++++ b/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"6da8fc24ad2edf4f","at":"+6,3","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"ed3730b4ab96a1a6","at":"+6,2","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json b/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json
+index ae8fff0120..97da9a208c 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"2b8fa81a4e842957","at":"+7","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"697d2c22bf959e0b","at":"+121","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"78b21de49b66c5cb","at":"+7","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"d371f838728a826f","at":"+120,3","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json b/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json
+index 7db8aab19c..4eb42f0228 100644
+--- a/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json
++++ b/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json
+@@ -1,5 +1,10 @@
+ [
+ {"key":"0d5d4e7e94b73bd5","at":"+96,4","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"33d7058c591d4ae2","at":"+102,0","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"54a63bc21458b303","at":"+104","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"6972b90cc8704152","at":"+63,7","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
++{"key":"79b9a25cf73e09dd","at":"+31","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"902b4d41abe4f1c3","at":"+64","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
++{"key":"d922256814bb4201","at":"+71","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."},
+ {"key":"f891a74bb3a68358","at":"+31","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
+ ]
+diff --git a/functions/lib/districtScreens.js b/functions/lib/districtScreens.js
+index 1c2e4c8412..fbb30deba0 100644
+--- a/functions/lib/districtScreens.js
++++ b/functions/lib/districtScreens.js
+@@ -11,16 +11,19 @@
+  * It draws screens and guards nothing: every callable asks for its own switch (functions/shared/districtFeatureGate.mjs).
+  */
+ async function screensOfAnotherDistrict(auth) {
+-  const [{ districtProfileOf, requestDistrict }, { resolveDistrictProfile, DISTRICT_FEATURE_IDS }] = await Promise.all([
++  const [{ calendarHeldBy, districtProfileOf, requestDistrict }, { resolveDistrictProfile, DISTRICT_FEATURE_IDS }] = await Promise.all([
+     import("../shared/districtTenancy.mjs"), import("../shared/districtProfile.mjs"),
+   ]);
+   const district = requestDistrict(auth);
+   if (district === resolveDistrictProfile().id) return null;
+   const { features, gradebook, settings } = districtProfileOf(district);
++  const schoolCalendar = calendarHeldBy(district);
+   return {
+     features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, features[id] === true])),
+     gradebook,
+     settings: { termName: settings.termName, passingScore: settings.passingScore },
++    // Its own school years, for the days its class does not meet (districtHoldsItsCalendar, off as shipped: not said).
++    ...(schoolCalendar ? { schoolCalendar } : null),
+   };
+ }
+ 
+diff --git a/functions/shared/disciplineTracker.mjs b/functions/shared/disciplineTracker.mjs
+index fcc9415bc4..fb1ea2fef0 100644
+--- a/functions/shared/disciplineTracker.mjs
++++ b/functions/shared/disciplineTracker.mjs
+@@ -22,7 +22,7 @@
+ 
+ import { resolvePeriodWindow } from './classSchedule.mjs';
+ import { zonedDateKey, zonedTimeOnDate } from './instructionalCalendar.mjs';
+-import { calendarIsAnothers, schoolYearClosedDateKeys } from './schoolYearCalendar.mjs';
++import { anothersClosedDays, calendarIsAnothers, schoolYearClosedDateKeys } from './schoolYearCalendar.mjs';
+ import { effectiveDistrictStudentId, isValidDistrictStudentId } from './studentDistrictId.mjs';
+ import { naturalStudentName, resolveStudentIdentity, studentNamePartsFromIdentity } from './studentIdentity.mjs';
+ 
+@@ -174,7 +174,7 @@ const isSchoolDay = (dateKey) => {
+   if (utc === null) return false;
+   const weekday = new Date(utc).getUTCDay();
+   return weekday !== 0 && weekday !== 6
+-    && ((globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers()) || !CLOSED.has(dateKey));
++    && !(globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() ? anothersClosedDays() : CLOSED).has(dateKey);
+ };
+ /** The last `count` school days ending on `dateKey` (weekends and district closures skipped). */
+ export const schoolDaysEndingOn = (dateKey, count) => {
+diff --git a/functions/shared/districtCalendar.mjs b/functions/shared/districtCalendar.mjs
+new file mode 100644
+index 0000000000..29e6e66d82
+--- /dev/null
++++ b/functions/shared/districtCalendar.mjs
+@@ -0,0 +1,131 @@
++/*
++ * A DISTRICT'S OWN SCHOOL CALENDAR (docs/plans/2026-12-31-a-districts-own-calendar.md): settings.schoolCalendar of its
++ * profile. null, the default: none. The current district's dates are the built-in ones (schoolYearCalendar.mjs); a
++ * calendar given in its own profile is checked like any other and read by nothing.
++ *
++ *   { years: [{ id: '2027-28', firstDay, lastDay, breaks: [{ start, end, label }], staffDays: [], termStarts: [] }] }
++ *
++ * Every date is `YYYY-MM-DD`. firstDay and lastDay: the first and last day students attend. A holiday of one day is a
++ * break that starts and ends on it. staffDays: single days with staff and no students. termStarts may be left out.
++ *
++ * It imports nothing: the browser's copy of the profile's rules reads it too.
++ */
++const DATE_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
++const DAY_MS = 86_400_000;
++const YEAR_FIELDS = ['id', 'firstDay', 'lastDay', 'breaks', 'staffDays', 'termStarts'];
++const BREAK_FIELDS = ['start', 'end', 'label'];
++// Plain values, nothing made as the file loads: so a browser build that asks nothing of it leaves the whole file out.
++const LIMITS = { years: 10, shortestYearDays: 120, longestYearDays: 366, longestBreakDays: 30, labelLength: 40 };
++
++const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++/** The day as a time in UTC, or null when it is not a real day written YYYY-MM-DD. */
++const dayTime = (key) => {
++  const match = typeof key === 'string' ? DATE_KEY.exec(key) : null;
++  if (!match) return null;
++  const time = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
++  return new Date(time).toISOString().slice(0, 10) === key ? time : null;
++};
++const isDay = (key) => dayTime(key) !== null;
++/** How many days from `first` to `last`, both counted. */
++const daysFrom = (first, last) => Math.round((dayTime(last) - dayTime(first)) / DAY_MS) + 1;
++const isWeekend = (key) => [0, 6].includes(new Date(dayTime(key)).getUTCDay());
++
++const yearProblems = (year, name) => {
++  if (!isRecord(year)) return [`${name} must be an object.`];
++  const problems = [];
++  const say = (message) => problems.push(`${name}: ${message}`);
++  Object.keys(year).filter((key) => !YEAR_FIELDS.includes(key)).forEach((key) => say(`unknown field "${key}".`));
++  const span = /^(\d{4})-(\d{2})$/.exec(String(year.id ?? ''));
++  const starts = span ? Number(span[1]) : null;
++  if (typeof year.id !== 'string' || !span || Number(span[2]) !== (starts + 1) % 100) say('id must name two years in a row (for example 2027-28).');
++  ['firstDay', 'lastDay'].filter((key) => !isDay(year[key])).forEach((key) => say(`${key} must be a real day written YYYY-MM-DD.`));
++  if (problems.length) return problems;
++
++  const { firstDay, lastDay } = year;
++  const { shortestYearDays, longestYearDays, longestBreakDays, labelLength } = LIMITS;
++  if (!firstDay.startsWith(`${starts}-`) || !lastDay.startsWith(`${starts + 1}-`)) say(`firstDay must be in ${starts} and lastDay in ${starts + 1}.`);
++  const length = daysFrom(firstDay, lastDay);
++  if (length < shortestYearDays || length > longestYearDays) say(`it is ${length} days from firstDay to lastDay, and must be ${shortestYearDays} to ${longestYearDays}.`);
++  const inside = (key) => key >= firstDay && key <= lastDay;
++
++  const breaks = Array.isArray(year.breaks) ? year.breaks : [];
++  if (!Array.isArray(year.breaks)) say('breaks must be a list ([] for none).');
++  const good = breaks.filter((entry, index) => {
++    const which = `break ${index + 1}`;
++    if (!isRecord(entry) || !isDay(entry.start) || !isDay(entry.end)) { say(`${which} must be { start, end, label } with real days written YYYY-MM-DD.`); return false; }
++    Object.keys(entry).filter((key) => !BREAK_FIELDS.includes(key)).forEach((key) => say(`${which}: unknown field "${key}".`));
++    if (typeof entry.label !== 'string' || !entry.label.trim() || entry.label.length > labelLength) say(`${which}: label must be text of 1 to ${labelLength} characters.`);
++    if (entry.start > entry.end) { say(`${which}: it ends before it starts.`); return false; }
++    if (daysFrom(entry.start, entry.end) > longestBreakDays) say(`${which}: it is longer than ${longestBreakDays} days.`);
++    if (!inside(entry.start) || !inside(entry.end)) say(`${which}: it is not inside the school year.`);
++    return true;
++  }).sort((left, right) => left.start.localeCompare(right.start));
++  good.forEach((entry, index) => { if (index && entry.start <= good[index - 1].end) say(`the break from ${entry.start} overlaps the one from ${good[index - 1].start}.`); });
++
++  if (!Array.isArray(year.staffDays)) say('staffDays must be a list of days ([] for none).');
++  else {
++    year.staffDays.forEach((key, index) => {
++      if (!isDay(key)) { say(`staff day ${index + 1} must be a real day written YYYY-MM-DD.`); return; }
++      if (year.staffDays.indexOf(key) !== index) say(`staff day ${key} is listed twice.`);
++      if (!inside(key)) say(`staff day ${key} is not inside the school year.`);
++      if (isWeekend(key)) say(`staff day ${key} is a Saturday or Sunday.`);
++      if (good.some((entry) => key >= entry.start && key <= entry.end)) say(`staff day ${key} is inside a break.`);
++    });
++  }
++  if (year.termStarts !== undefined) {
++    const terms = year.termStarts;
++    if (!Array.isArray(terms) || !terms.length || !terms.every(isDay)) say('termStarts must be a list of days written YYYY-MM-DD, or left out.');
++    else {
++      if (terms[0] !== firstDay) say('the first of termStarts must be firstDay.');
++      if (terms.some((key, index) => !inside(key) || (index && key <= terms[index - 1]))) say('termStarts must be in order, each once, and inside the school year.');
++    }
++  }
++  // A first or last day with no school on it is a day typed wrong.
++  [['firstDay', firstDay], ['lastDay', lastDay]].forEach(([field, key]) => {
++    if (isWeekend(key) || (Array.isArray(year.staffDays) && year.staffDays.includes(key)) || good.some((entry) => key >= entry.start && key <= entry.end)) say(`${field}, ${key}, is not a day with school.`);
++  });
++  return problems;
++};
++
++/** Everything wrong with a district's calendar, as sentences; [] when it is valid. null is valid: the district has none. */
++export const districtCalendarProblems = (calendar) => {
++  if (calendar === null) return [];
++  if (!isRecord(calendar)) return ['settings.schoolCalendar must be an object, or null for a district with no calendar.'];
++  const problems = Object.keys(calendar).filter((key) => key !== 'years').map((key) => `settings.schoolCalendar: unknown field "${key}".`);
++  const { years } = calendar;
++  if (!Array.isArray(years) || !years.length || years.length > LIMITS.years) return [...problems, `settings.schoolCalendar: years must be a list of 1 to ${LIMITS.years} school years.`];
++  years.forEach((year, index) => problems.push(...yearProblems(year, `settings.schoolCalendar year ${typeof year?.id === 'string' && year.id ? year.id : index + 1}`)));
++  if (problems.length) return problems;
++  years.forEach((year, index) => {
++    if (index && year.firstDay <= years[index - 1].lastDay) problems.push(`settings.schoolCalendar: year ${year.id} must come after ${years[index - 1].id}, and begin after it ends.`);
++  });
++  return problems;
++};
++
++/** Every closure of every year as a range { start, end, label }, a staff day as a range of one day. The shape the built-in calendar's readers take. */
++export const calendarClosedRanges = (calendar) => (calendar?.years ?? []).flatMap((year) => [
++  ...year.breaks.map(({ start, end, label }) => ({ start, end, label })),
++  ...year.staffDays.map((day) => ({ start: day, end: day, label: 'Staff day' })),
++]);
++
++/** Every closed day as a key, weekends inside a break among them. */
++export const calendarClosedKeys = (calendar) => new Set(calendarClosedRanges(calendar).flatMap(({ start, end }) => (
++  Array.from({ length: daysFrom(start, end) }, (_, index) => new Date(dayTime(start) + index * DAY_MS).toISOString().slice(0, 10))
++)));
++
++/** Each school year's last day, by its id. */
++export const calendarYearEnds = (calendar) => Object.fromEntries((calendar?.years ?? []).map((year) => [year.id, year.lastDay]));
++
++/** The calendar in words, for a person to hold beside the district's own: one line each. */
++export const calendarInWords = (calendar) => (calendar?.years ?? []).flatMap((year) => {
++  const say = (key) => new Date(dayTime(key)).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
++  const closed = calendarClosedKeys({ years: [year] });
++  const days = Array.from({ length: daysFrom(year.firstDay, year.lastDay) }, (_, index) => new Date(dayTime(year.firstDay) + index * DAY_MS).toISOString().slice(0, 10))
++    .filter((key) => !isWeekend(key) && !closed.has(key)).length;
++  return [
++    `School year ${year.id}: first day ${say(year.firstDay)}, last day ${say(year.lastDay)}, ${days} days of school.`,
++    ...year.breaks.map((entry) => `  ${entry.label}: ${entry.start === entry.end ? say(entry.start) : `${say(entry.start)} to ${say(entry.end)}`}.`),
++    ...year.staffDays.map((key) => `  Staff only: ${say(key)}.`),
++    ...(year.termStarts ?? []).map((key, index) => `  Marking period ${index + 1} begins ${say(key)}.`),
++  ];
++});
+diff --git a/functions/shared/districtProfile.mjs b/functions/shared/districtProfile.mjs
+index 35f15c905d..8d1c4249f2 100644
+--- a/functions/shared/districtProfile.mjs
++++ b/functions/shared/districtProfile.mjs
+@@ -27,6 +27,7 @@
+ // No Firestore, no React, no Node built-ins.
+ 
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from './districtProfileData.mjs';
++import { districtCalendarProblems } from './districtCalendar.mjs';
+ import { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS } from './districtFeatures.mjs';
+ import { SERVER_ONLY_FEATURES, SERVER_ONLY_FEATURE_IDS } from './districtServerFeatures.mjs';
+ 
+@@ -122,6 +123,10 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
+     // not to be turned on for any district until the readiness report reads the
+     // time-to-live policy that deletes the words as ACTIVE (line 14).
+     studentGoalOwnWords: false,
++    // The district's own school years (its shape and its rules: districtCalendar.mjs). With none (the default) the
++    // current district has the built-in calendar and any other has weekends alone. The browser's build always
++    // leaves the setting and its rules out (vite.config.js): it holds the current district's profile alone.
++    ...(globalThis.__DISTRICT_CALENDAR_RULES__ !== false ? { schoolCalendar: null } : null),
+   }),
+   // Every switch off. A stored record that names none of the server-only ones reads them as off and stays valid.
+   features: Object.freeze(Object.fromEntries([...DISTRICT_FEATURE_IDS, ...SERVER_ONLY_FEATURE_IDS].map((id) => [id, false]))),
+@@ -296,6 +301,7 @@ export const districtProfileProblems = (profile) => {
+   if (typeof settings.familyGradebookName !== 'string' || !settings.familyGradebookName.trim() || settings.familyGradebookName.length > 60) say('settings.familyGradebookName must be text of 1 to 60 characters.');
+   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
+   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
++  if (globalThis.__DISTRICT_CALENDAR_RULES__ !== false) districtCalendarProblems(settings.schoolCalendar).forEach(say);
+   if (typeof settings.studentGoalOwnWords !== 'boolean') say('settings.studentGoalOwnWords must be true or false.');
+ 
+   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key] && !SERVER_ONLY_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index 4e9ba28e56..64a8fab513 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -128,10 +128,14 @@ export const DISTRICT_TENANCY = Object.freeze({
+    */
+   calendarFollowsDistrict: false,
+   /**
+-   * Server: a district's own school year (docs/plans/2026-12-31-a-districts-own-calendar.md). Its first reader is the
+-   * yearly reduction of answer histories (studentAnswerHistory.mjs schoolYearEndDate): the last days it knows are the
+-   * current district's, so with this on they end no other district's year, and none of its records is cut. Off, and for
+-   * the current district on or off: every date is what it was (tests/platform/answerHistoryYearByDistrict.test.mjs).
++   * Server: a district's own school years (settings.schoolCalendar of its profile, districtCalendar.mjs;
++   * docs/plans/2026-12-31-a-districts-own-calendar.md). Two readers:
++   *   - the yearly reduction of answer histories (studentAnswerHistory.mjs schoolYearEndDate) ends another district's
++   *     year by its own last day, or never while it holds none: not by the current district's;
++   *   - with calendarFollowsDistrict on too, another district's closed days are its own, on the server and, told by the
++   *     sign-in (functions/lib/districtScreens.js), in the browser.
++   * Off, and for the current district on or off: every date is what it was
++   * (tests/platform/answerHistoryYearByDistrict.test.mjs, tests/platform/districtOwnCalendar.test.mjs).
+    */
+   districtHoldsItsCalendar: false,
+   /**
+@@ -527,7 +531,7 @@ export const useRequestContextForDistrict = (provider, ownAnswer = null) => {
+   requestOwnAnswer = typeof ownAnswer === 'function' ? ownAnswer : () => null;
+   // Asked by the calendar's readers (schoolYearCalendar.mjs calendarIsAnothers), the weekly planner's copy among them.
+   // Object.assign: the browser's build turns the first name, written out, into the switch's value.
+-  Object.assign(globalThis, { __CALENDAR_FOLLOWS_DISTRICT__: true, mathmasterServesAnotherDistrict: servesAnotherDistrict });
++  Object.assign(globalThis, { __CALENDAR_FOLLOWS_DISTRICT__: true, mathmasterServesAnotherDistrict: servesAnotherDistrict, mathmasterServedCalendar: servedCalendar });
+ };
+ /** calendarFollowsDistrict on, and the request now running is of a district that is not the current one. Never throws; outside a request, no. */
+ const servesAnotherDistrict = () => {
+@@ -535,6 +539,16 @@ const servesAnotherDistrict = () => {
+   const district = requestContext()?.district;
+   return isText(district) && district !== resolveDistrictProfile().id;
+ };
++/**
++ * districtHoldsItsCalendar on: the calendar `district` holds in its profile (districtCalendar.mjs), or null: it holds
++ * none, or is not known here. Off: null. Never throws.
++ */
++export const calendarHeldBy = (district) => {
++  if (!districtTenancy().districtHoldsItsCalendar || !isText(district)) return null;
++  try { return districtProfileOf(district).settings.schoolCalendar ?? null; } catch { return null; }
++};
++/** The calendar of the other district the request now running is of, or null. */
++const servedCalendar = () => (servesAnotherDistrict() ? calendarHeldBy(requestContext()?.district) : null);
+ /** What the wrapper read for the request now running (claimRequired on): { oneKnown, districtUnavailable } or null (functions/lib/districtGuard.js currentRequestOwnAnswer). */
+ let requestOwnAnswer = () => null;
+ 
+diff --git a/functions/shared/schoolYearCalendar.mjs b/functions/shared/schoolYearCalendar.mjs
+index 0bcc196c6a..680f8997bb 100644
+--- a/functions/shared/schoolYearCalendar.mjs
++++ b/functions/shared/schoolYearCalendar.mjs
+@@ -48,6 +48,8 @@
+ // rule that held before the calendar was shared. Add the next year's dates as a
+ // second year object and extend schoolYearClosedDateKeys' default to read both.
+ 
++import { calendarClosedKeys, calendarClosedRanges } from './districtCalendar.mjs';
++
+ export const SCHOOL_YEAR_2026_27 = {
+   id: '2026-27',
+   label: '2026-27 district instructional calendar',
+@@ -134,7 +136,8 @@ export const schoolYearClosedDateKeys = (year = SCHOOL_YEAR_2026_27) => {
+  * THIS CALENDAR IS ONE DISTRICT'S (CALENDAR_FOLLOWS_DISTRICT, src/platform/district/calendarSwitch.js, and
+  * DISTRICT_TENANCY.calendarFollowsDistrict, functions/shared/districtTenancy.mjs: a pair, off as shipped). Whether the
+  * person signed in, or the request the server is answering, is of ANOTHER district: then no course calendar is theirs,
+- * and weekends are the only closed days, until a district can hold its own dates.
++ * and the closed days are their own district's (settings.schoolCalendar of its profile, districtHoldsItsCalendar), or
++ * weekends alone while it holds none.
+  *
+  * Asked only as `globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers()`, so that the browser's switch off
+  * folds it away. In the browser the answer is the list the sign-in kept for another district's people (AuthProvider.jsx);
+@@ -144,7 +147,20 @@ export const schoolYearClosedDateKeys = (year = SCHOOL_YEAR_2026_27) => {
+  */
+ export const calendarIsAnothers = () => Boolean(globalThis.mathmasterDistrict) || globalThis.mathmasterServesAnotherDistrict?.() === true;
+ 
+-/** `keys`, the built-in closed days, for whoever is asking: none of them another district's. Read by `.has` alone. */
+-export const closedDaysAsked = (keys) => ({ has: (key) => !calendarIsAnothers() && keys.has(key) });
++/** The other district's own calendar (districtCalendar.mjs), or null: in the browser from the kept list, on the server from the request's district. */
++export const anothersCalendar = () => globalThis.mathmasterDistrict?.schoolCalendar ?? globalThis.mathmasterServedCalendar?.() ?? null;
++/** The other district's closures as ranges, as schoolYearNonInstructionalRanges gives the built-in ones. */
++export const anothersClosedRanges = () => calendarClosedRanges(anothersCalendar());
++const keysOfCalendar = new WeakMap();
++/** The other district's closed days: its own, or none. Worked out once for a calendar. */
++export const anothersClosedDays = () => {
++  const calendar = anothersCalendar();
++  if (!calendar) return new Set();
++  if (!keysOfCalendar.has(calendar)) keysOfCalendar.set(calendar, calendarClosedKeys(calendar));
++  return keysOfCalendar.get(calendar);
++};
++
++/** `keys`, the built-in closed days, for whoever is asking: another district's are its own. Read by `.has` alone. */
++export const closedDaysAsked = (keys) => ({ has: (key) => (calendarIsAnothers() ? anothersClosedDays() : keys).has(key) });
+ 
+ export default SCHOOL_YEAR_2026_27;
+diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
+index 73e9f77516..7999c19e68 100644
+--- a/functions/shared/studentAnswerHistory.mjs
++++ b/functions/shared/studentAnswerHistory.mjs
+@@ -21,7 +21,8 @@
+ 
+ import { isChoiceOnlyQuestion } from './attemptPolicy.mjs';
+ import { resolveDistrictProfile } from './districtProfile.mjs';
+-import { districtTenancy } from './districtTenancy.mjs';
++import { calendarYearEnds } from './districtCalendar.mjs';
++import { calendarHeldBy, districtTenancy } from './districtTenancy.mjs';
+ 
+ export const STUDENT_ANSWER_HISTORY_COLLECTION = 'studentAnswerHistory';
+ export const ANSWER_HISTORY_SCHEMA_VERSION = 1;
+@@ -346,9 +347,9 @@ export const combineHistoryRecords = ({ keepRecord = null, retireRecord, keepStu
+  * calendar (functions/shared/schoolYearCalendar.mjs). This is the ONE place
+  * the reduction asks, so a district's own date can replace it later.
+  *
+- * THE TABLE IS THE CURRENT DISTRICT'S. With DISTRICT_TENANCY.districtHoldsItsCalendar on (off as shipped), no year of
+- * it is known for another district, so none of that district's records is ever reduced by these dates. A record is
+- * its own district's, whichever pass has read it.
++ * THE TABLE IS THE CURRENT DISTRICT'S. With DISTRICT_TENANCY.districtHoldsItsCalendar on (off as shipped), another
++ * district's years are those of its own calendar (settings.schoolCalendar of its profile). While it holds none, no year
++ * of it is known and none of its records is ever reduced. A record is its own district's, whichever pass has read it.
+  */
+ export const SCHOOL_YEAR_ENDS = Object.freeze({
+   '2026-27': '2027-05-21',
+@@ -366,17 +367,22 @@ export const standInSchoolYearEndsForTest = (table) => {
+ /** Whether `district` is one these dates are not for. No district named: the current one's, as before. */
+ const tableIsAnothers = (district) => Boolean(district) && district !== resolveDistrictProfile().id && districtTenancy().districtHoldsItsCalendar === true;
+ 
++/** The years known for `district`, and another district's own last days. */
++const yearsOf = (district) => (tableIsAnothers(district) ? Object.keys(anothersEnds(district)) : Object.keys(yearEnds));
++const anothersEnds = (district) => calendarYearEnds(calendarHeldBy(district));
++
+ /** The last day of `schoolYear` as an ISO date, or null when it is not known (an unknown year is never reduced). */
+-export const schoolYearEndDate = ({ schoolYear, district = null } = {}) => (
+-  !tableIsAnothers(district) && Object.hasOwn(yearEnds, String(schoolYear)) ? yearEnds[String(schoolYear)] : null
+-);
++export const schoolYearEndDate = ({ schoolYear, district = null } = {}) => {
++  if (tableIsAnothers(district)) return anothersEnds(district)[String(schoolYear)] ?? null;
++  return Object.hasOwn(yearEnds, String(schoolYear)) ? yearEnds[String(schoolYear)] : null;
++};
+ 
+ /** The school year a moment belongs to: the first known year that has not ended by then, or null. */
+ export const schoolYearOf = (moment = Date.now(), { district = null } = {}) => {
+   const at = millis(moment);
+   if (at === null) return null;
+   const day = new Date(at).toISOString().slice(0, 10);
+-  const found = Object.keys(yearEnds)
++  const found = yearsOf(district)
+     .map((year) => [year, schoolYearEndDate({ schoolYear: year, district })])
+     .filter(([, end]) => end !== null)
+     .sort(([, left], [, right]) => left.localeCompare(right))
+@@ -390,7 +396,7 @@ export const schoolYearOf = (moment = Date.now(), { district = null } = {}) => {
+  */
+ export const endedSchoolYears = ({ now = Date.now(), district = null } = {}) => {
+   const today = new Date(millis(now)).toISOString().slice(0, 10);
+-  return Object.keys(yearEnds).filter((year) => {
++  return yearsOf(district).filter((year) => {
+     const end = schoolYearEndDate({ schoolYear: year, district });
+     return end !== null && today > end;
+   });
+diff --git a/functions/shared/supportDeadline.mjs b/functions/shared/supportDeadline.mjs
+index 7be4965285..8f83c77b99 100644
+--- a/functions/shared/supportDeadline.mjs
++++ b/functions/shared/supportDeadline.mjs
+@@ -28,7 +28,7 @@
+ //   * the governing profile is the one in effect on the CLASS DUE DATE, so a
+ //     later profile change does not rewrite past work.
+ import { parseInstant, zonedDateKey, zonedInstant } from './instructionalCalendar.mjs';
+-import { calendarIsAnothers, schoolYearClosedDateKeys } from './schoolYearCalendar.mjs';
++import { anothersClosedDays, calendarIsAnothers, schoolYearClosedDateKeys } from './schoolYearCalendar.mjs';
+ 
+ /** The school's wall clock (same value as sectionDeadline.mjs SCHOOL_TIME_ZONE). */
+ export const SUPPORT_DEADLINE_TIME_ZONE = 'America/Chicago';
+@@ -92,10 +92,10 @@ const DISTRICT_CLOSED_DATE_KEYS = schoolYearClosedDateKeys();
+  * are, and the bell schedule is not known here (see the status note under
+  * Known limitations in docs/handoffs/IEP_SUPPORT_EVIDENCE_STATUS.md).
+  *
+- * Another district's student: weekends alone, for the closed days here are not theirs (CALENDAR_FOLLOWS_DISTRICT, off).
++ * Another district's student: their own district's closed days, or weekends alone while it holds none (CALENDAR_FOLLOWS_DISTRICT, off).
+  */
+ export const addSchoolDays = (dateKey, count, {
+-  closedDateKeys = globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() ? new Set() : DISTRICT_CLOSED_DATE_KEYS,
++  closedDateKeys = globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() ? anothersClosedDays() : DISTRICT_CLOSED_DATE_KEYS,
+ } = {}) => {
+   const match = String(dateKey || '').match(DATE_KEY);
+   if (!match) return null;
+diff --git a/scripts/write-district-record.mjs b/scripts/write-district-record.mjs
+index 202591af64..d535c561b9 100644
+--- a/scripts/write-district-record.mjs
++++ b/scripts/write-district-record.mjs
+@@ -39,6 +39,7 @@
+  */
+ import './lib/operatorLoadGuard.mjs';
+ import fs from 'node:fs';
++import { calendarInWords } from '../functions/shared/districtCalendar.mjs';
+ import { DistrictProfileError, resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+ import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+ import { DISTRICT_FROM_FILE_NOTE, profileFilePlanFingerprint, readDistrictProfileFile } from './lib/districtProfileFile.mjs';
+@@ -155,4 +156,8 @@ if (!execute && project) {
+   console.log('\nDry run: nothing was read or written. The plan fingerprint is for one project: run this again with --project <project-id> to get it.');
+ }
+ if (execute) console.log(`\nReceipt: ${receiptFile}`);
++// Written once, so a day typed wrong stays: the dates in words, to hold beside the district's own calendar.
++const inWords = calendarInWords(profile.settings.schoolCalendar);
++if (inWords.length) console.log(`\nTHE SCHOOL CALENDAR. Compare it with the district's own before it is written: it cannot be changed afterwards.\n${inWords.join('\n')}`);
++else if (profileFile) console.log('\nSCHOOL CALENDAR: none in this file. It cannot be added to the record afterwards.');
+ if (profileFile) console.log(`\n${DISTRICT_FROM_FILE_NOTE}`);
+diff --git a/src/curriculum/calendars/schoolYear2026-2027.js b/src/curriculum/calendars/schoolYear2026-2027.js
+index 22b9915964..0bbf8b8a5f 100644
+--- a/src/curriculum/calendars/schoolYear2026-2027.js
++++ b/src/curriculum/calendars/schoolYear2026-2027.js
+@@ -3,6 +3,9 @@
+ // closures the browser does (TT17: an individual "next school day" skips
+ // them); this file keeps the path every course calendar and screen imports.
+ export {
++  anothersCalendar,
++  anothersClosedDays,
++  anothersClosedRanges,
+   calendarIsAnothers,
+   closedDaysAsked,
+   SCHOOL_YEAR_2026_27,
+diff --git a/src/platform/admin/studentControlsMigration.js b/src/platform/admin/studentControlsMigration.js
+index e1ecf4e5c4..afd48d5e10 100644
+--- a/src/platform/admin/studentControlsMigration.js
++++ b/src/platform/admin/studentControlsMigration.js
+@@ -4,7 +4,7 @@ import {
+   RETIREMENT_GATE,
+   firstFullSchoolDayAfter,
+ } from '../../../functions/shared/overrideRetirementGate.mjs';
+-import { calendarIsAnothers, schoolYearNonInstructionalRanges } from '../../curriculum/calendars/schoolYear2026-2027.js';
++import { anothersClosedRanges, calendarIsAnothers, schoolYearNonInstructionalRanges } from '../../curriculum/calendars/schoolYear2026-2027.js';
+ import { buildNonInstructionalSet } from '../path/curriculumCalendar.js';
+ 
+ /*
+@@ -118,7 +118,7 @@ export const GATE_LABELS = Object.freeze({
+  * administrator's attestation; the server's own floor is the first weekday.
+  */
+ export const firstFullDistrictSchoolDay = (confirmedAtMs, {
+-  ranges = globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() ? [] : schoolYearNonInstructionalRanges(),
++  ranges = globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() ? anothersClosedRanges() : schoolYearNonInstructionalRanges(),
+ } = {}) => (
+   // Nothing recorded (null, '', 0) is no moment at all — never the epoch.
+   typeof confirmedAtMs === 'number' && Number.isFinite(confirmedAtMs) && confirmedAtMs > 0
+diff --git a/src/platform/signals/classTimeFact.js b/src/platform/signals/classTimeFact.js
+index 809d0fad8f..db0ceadfa6 100644
+--- a/src/platform/signals/classTimeFact.js
++++ b/src/platform/signals/classTimeFact.js
+@@ -28,7 +28,7 @@
+ import { normalizeSchedule, resolvePeriodWindow, resolveScheduleDayType } from '../../../functions/shared/classSchedule.mjs';
+ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
+ import { buildNonInstructionalSet } from '../path/curriculumCalendar.js';
+-import { SCHOOL_YEAR_2026_27, calendarIsAnothers, schoolYearNonInstructionalRanges } from '../../curriculum/calendars/schoolYear2026-2027.js';
++import { SCHOOL_YEAR_2026_27, anothersCalendar, anothersClosedDays, calendarIsAnothers, schoolYearNonInstructionalRanges } from '../../curriculum/calendars/schoolYear2026-2027.js';
+ 
+ export const SCHOOL_TIME_ZONE = 'America/Chicago';
+ 
+@@ -60,8 +60,15 @@ export const schoolYearCoverage = (year = SCHOOL_YEAR_2026_27) => {
+   return { from: `${start.slice(0, 4)}-07-01`, to: `${end.slice(0, 4)}-06-30`, firstDay: start, lastDay: end };
+ };
+ 
++/** Another district's year for this date: its own that covers it. One that holds no calendar at all: any day may be school. */
++const anothersYear = (dateKey) => {
++  const calendar = anothersCalendar();
++  if (!calendar) return { from: '', firstDay: '', to: '9999', lastDay: '9999' };
++  return calendar.years.map((year) => schoolYearCoverage({ startDate: year.firstDay, endDate: year.lastDay })).find((year) => year && dateKey >= year.from && dateKey <= year.to);
++};
++
+ let closedDays = null;
+-const schoolClosedDays = () => (globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() ? null : closedDays ||= buildNonInstructionalSet(schoolYearNonInstructionalRanges()));
++const schoolClosedDays = () => (globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers() ? anothersClosedDays() : closedDays ||= buildNonInstructionalSet(schoolYearNonInstructionalRanges()));
+ 
+ const periodOn = (entry) => Boolean(entry?.enabled && entry.start && entry.end);
+ const anyPeriodOn = (periods) => Object.values(periods || {}).some(periodOn);
+@@ -93,9 +100,8 @@ export const classTimeFact = ({
+   const ownDay = normalized.modifiedSchedules?.[dateKey]?.periods || null;
+   if (!ownDay) {
+     // Which days are school at all is the district calendar's to say.
+-    // Another district's year is not this one: any day may be school (CALENDAR_FOLLOWS_DISTRICT, off).
+     const year = globalThis.__CALENDAR_FOLLOWS_DISTRICT__ && calendarIsAnothers()
+-      ? { from: '', firstDay: '', to: '9999', lastDay: '9999' }
++      ? anothersYear(dateKey)
+       : schoolYearCoverage(schoolYear);
+     if (!year || dateKey < year.from || dateKey > year.to) return unknown(CLASS_TIME_UNKNOWN.NO_CALENDAR);
+     if (dateKey < year.firstDay || dateKey > year.lastDay) return { duringClass: false, reason: '' };
+diff --git a/tests/platform/districtOwnCalendar.test.mjs b/tests/platform/districtOwnCalendar.test.mjs
+new file mode 100644
+index 0000000000..e8e6067b42
+--- /dev/null
++++ b/tests/platform/districtOwnCalendar.test.mjs
+@@ -0,0 +1,209 @@
++// A DISTRICT'S OWN SCHOOL CALENDAR (settings.schoolCalendar; DISTRICT_TENANCY.districtHoldsItsCalendar, off as shipped).
++//
++//   - the rules: a calendar with any day wrong is refused, every problem named, and the built-in year written in this
++//     shape passes them;
++//   - with the switch on, another district's closed days, school year and last day are its own, on the server and in the
++//     browser together; one that holds no calendar has weekends alone, and no year that ends;
++//   - the current district's dates are the built-in ones, off and on;
++//   - off, a calendar in a record is told to nobody.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { calendarClosedKeys, calendarInWords, districtCalendarProblems } from '../../functions/shared/districtCalendar.mjs';
++import { schoolDaysEndingOn } from '../../functions/shared/disciplineTracker.mjs';
++import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
++import { PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, districtProfileProblems, mergeDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
++import * as tenancy from '../../functions/shared/districtTenancy.mjs';
++import { SCHOOL_YEAR_2026_27, schoolYearClosedDateKeys } from '../../functions/shared/schoolYearCalendar.mjs';
++import { endedSchoolYears, schoolYearOf } from '../../functions/shared/studentAnswerHistory.mjs';
++import { addSchoolDays } from '../../functions/shared/supportDeadline.mjs';
++import { standInOver } from './helpers/claimNotRequired.mjs';
++
++const require = createRequire(import.meta.url);
++const { currentRequestIdentity, currentRequestOwnAnswer, runWithDistrictRequest } = require('../../functions/lib/districtGuard.js');
++const { screensOfAnotherDistrict } = require('../../functions/lib/districtScreens.js');
++const repo = fileURLToPath(new URL('../../', import.meta.url));
++tenancy.useRequestContextForDistrict(currentRequestIdentity, currentRequestOwnAnswer);
++
++/** A made-up year: Monday 11 January is a holiday, Monday 18 January is not, Tuesday 19 January is a staff day. */
++const YEAR = Object.freeze({
++  id: '2026-27', firstDay: '2026-08-24', lastDay: '2027-06-11',
++  breaks: [{ start: '2026-12-24', end: '2027-01-01', label: 'Winter break' }, { start: '2027-01-11', end: '2027-01-11', label: 'Founders Day' }],
++  staffDays: ['2027-01-19'], termStarts: ['2026-08-24', '2027-01-04'],
++});
++const CALENDAR = Object.freeze({ years: [YEAR] });
++const [WITH, WITHOUT] = ['dated-district', 'dateless-district'];
++const own = DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID];
++test.after(standInOver({ knownDistrictsFromRecords: false }));
++test.after(tenancy.standInDistrictProfilesForTest({
++  ...DISTRICT_PROFILE_DATA,
++  // A calendar given for the current district is read by nothing.
++  [CURRENT_DISTRICT_ID]: { ...own, settings: { ...own.settings, schoolCalendar: CALENDAR } },
++  [WITH]: { name: 'Dated District', shortName: 'Dated', settings: { schoolCalendar: CALENDAR } },
++  [WITHOUT]: { name: 'Dateless District', shortName: 'Dateless' },
++}));
++const inRequestOf = (district, run) => runWithDistrictRequest({ district, name: 'aTest' }, run);
++const withSwitches = (switches, run) => { const restore = standInOver(switches); try { return run(); } finally { restore(); } };
++const BOTH = { calendarFollowsDistrict: true, districtHoldsItsCalendar: true };
++
++test('the setting: none by default, kept off a record that has none, and a valid one is carried whole', () => {
++  assert.equal(tenancy.DISTRICT_TENANCY.districtHoldsItsCalendar, false);
++  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.schoolCalendar, null);
++  // The browser's build alone leaves the rules out; a server that did would take any calendar.
++  assert.match(readFileSync(`${repo}vite.config.js`, 'utf8'), /'globalThis\.__DISTRICT_CALENDAR_RULES__': 'false'/);
++  assert.equal(globalThis.__DISTRICT_CALENDAR_RULES__, undefined);
++  const values = (settings) => districtRecordFromProfile(buildDistrictProfile('plain-district', { name: 'Plain', shortName: 'Plain', state: 'TX', settings })).settings.values;
++  assert.deepEqual(values({}), {});
++  assert.deepEqual(values({ schoolCalendar: CALENDAR }), { schoolCalendar: CALENDAR });
++  assert.match(districtProfileProblems(mergeDistrictProfile({ settings: { schoolCalendar: { years: [] } } })).join(' '), /settings\.schoolCalendar: years must be a list/);
++});
++
++test('the rules pass the built-in year written in this shape, day for day', () => {
++  const builtIn = { years: [{
++    id: SCHOOL_YEAR_2026_27.id, firstDay: SCHOOL_YEAR_2026_27.startDate, lastDay: SCHOOL_YEAR_2026_27.endDate,
++    breaks: SCHOOL_YEAR_2026_27.breaks.map(({ start, end, label }) => ({ start, end, label })), staffDays: [...SCHOOL_YEAR_2026_27.nonInstructionDays],
++  }] };
++  assert.deepEqual(districtCalendarProblems(builtIn), []);
++  assert.deepEqual([...calendarClosedKeys(builtIn)].sort(), [...schoolYearClosedDateKeys()].sort());
++});
++
++test('the rules refuse each thing a person can type wrong, by name', () => {
++  const next = { id: '2027-28', firstDay: '2027-08-23', lastDay: '2028-06-09', breaks: [], staffDays: [] };
++  const oneBreak = (entry) => ({ breaks: [{ start: '2026-11-23', end: '2026-11-27', label: 'Fall break', ...entry }] });
++  assert.deepEqual(districtCalendarProblems({ years: [YEAR, next] }), []);
++  assert.deepEqual(districtCalendarProblems(null), []);
++  for (const [change, words] of [
++    [{ lastDays: '2027-06-11' }, /unknown field "lastDays"/],
++    [{ id: '2026-28' }, /two years in a row/],
++    [{ id: undefined }, /two years in a row/],
++    [{ firstDay: '2026-02-30' }, /firstDay must be a real day/],
++    [{ lastDay: '6/11/2027' }, /lastDay must be a real day/],
++    [{ firstDay: '2025-08-25' }, /firstDay must be in 2026/],
++    [{ firstDay: '2026-12-14', lastDay: '2027-03-12', staffDays: [], breaks: [], termStarts: undefined }, /to lastDay, and must be 120 to 366/],
++    [{ firstDay: '2026-08-23', termStarts: undefined }, /firstDay, 2026-08-23, is not a day with school/],
++    [{ breaks: null }, /breaks must be a list/],
++    [oneBreak({ start: '2026-11-31' }), /break 1 must be/],
++    [oneBreak({ start: '2026-11-28' }), /it ends before it starts/],
++    [oneBreak({ end: '2027-01-27' }), /longer than 30 days/],
++    [oneBreak({ start: '2027-07-01', end: '2027-07-05' }), /not inside the school year/],
++    [oneBreak({ label: ' ' }), /label must be text/],
++    [oneBreak({ kind: 'holiday' }), /unknown field "kind"/],
++    [{ breaks: [...oneBreak().breaks, { start: '2026-11-27', end: '2026-11-30', label: 'Again' }] }, /overlaps the one from 2026-11-23/],
++    [{ staffDays: 'none' }, /staffDays must be a list/],
++    [{ staffDays: ['2027-01-16'] }, /is a Saturday or Sunday/],
++    [{ staffDays: ['2027-01-19', '2027-01-19'] }, /listed twice/],
++    [{ staffDays: ['2026-12-28'] }, /is inside a break/],
++    [{ staffDays: ['2027-07-01'] }, /not inside the school year/],
++    [{ termStarts: ['2027-01-04'] }, /first of termStarts must be firstDay/],
++    [{ termStarts: ['2026-08-24', '2027-01-04', '2026-10-05'] }, /termStarts must be in order/],
++    [{ termStarts: [] }, /termStarts must be a list/],
++  ]) assert.match(districtCalendarProblems({ years: [{ ...YEAR, ...change }] }).join(' '), words, JSON.stringify(change));
++  assert.match(districtCalendarProblems({ years: [next, YEAR] }).join(' '), /must come after 2027-28/);
++  assert.match(districtCalendarProblems({ years: [YEAR, YEAR] }).join(' '), /must come after 2026-27/);
++  assert.match(districtCalendarProblems({ years: [YEAR], note: 'x' }).join(' '), /unknown field "note"/);
++  for (const bad of [undefined, [], 'none', {}]) assert.ok(districtCalendarProblems(bad).length, JSON.stringify(bad));
++});
++
++test('the calendar in words, with each weekday, for a person to compare', () => {
++  assert.deepEqual(calendarInWords(null), []);
++  const words = calendarInWords(CALENDAR);
++  assert.match(words[0], /^School year 2026-27: first day Monday, August 24, 2026, last day Friday, June 11, 2027, \d+ days of school\.$/);
++  // 210 weekdays, less 7 in the winter break, Founders Day and the staff day.
++  assert.match(words[0], /, 201 days of school/);
++  assert.ok(words.includes('  Founders Day: Monday, January 11, 2027.'));
++  assert.ok(words.includes('  Staff only: Tuesday, January 19, 2027.'));
++});
++
++/** What the server answers: a school day after Fri 8 and Fri 15 January, the school days up to the 20th, and the year. */
++const server = () => ({
++  after8: addSchoolDays('2027-01-08', 1), after15: addSchoolDays('2027-01-15', 1), upTo20: schoolDaysEndingOn('2027-01-20', 4),
++});
++const EXPECTED = Object.freeze({
++  [CURRENT_DISTRICT_ID]: { after8: '2027-01-11', after15: '2027-01-19', upTo20: schoolDaysEndingOn('2027-01-20', 4) },
++  [WITH]: { after8: '2027-01-12', after15: '2027-01-18', upTo20: ['2027-01-14', '2027-01-15', '2027-01-18', '2027-01-20'] },
++  [WITHOUT]: { after8: '2027-01-11', after15: '2027-01-18', upTo20: ['2027-01-15', '2027-01-18', '2027-01-19', '2027-01-20'] },
++});
++const sorted = (answer) => ({ ...answer, upTo20: [...answer.upTo20].sort() });
++
++test('on the server: another district\'s closed days are its own, two districts at once included; off, its calendar is not read', async () => {
++  for (const district of Object.keys(EXPECTED)) {
++    assert.deepEqual(withSwitches(BOTH, () => sorted(inRequestOf(district, server))), sorted(EXPECTED[district]), district);
++    // With the days asked by district but none held: weekends alone, as before this switch.
++    const before = district === CURRENT_DISTRICT_ID ? CURRENT_DISTRICT_ID : WITHOUT;
++    assert.deepEqual(withSwitches({ calendarFollowsDistrict: true }, () => sorted(inRequestOf(district, server))), sorted(EXPECTED[before]), `${district}, off`);
++    assert.deepEqual(sorted(inRequestOf(district, server)), sorted(EXPECTED[CURRENT_DISTRICT_ID]), `${district}, both off`);
++  }
++  const restore = standInOver(BOTH);
++  try {
++    const later = (district) => inRequestOf(district, async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); return server().after8; });
++    assert.deepEqual(await Promise.all([WITH, CURRENT_DISTRICT_ID, WITHOUT, WITH].map(later)), ['2027-01-12', '2027-01-11', '2027-01-11', '2027-01-12']);
++  } finally { restore(); }
++});
++
++test('the yearly cut: another district\'s year ends on its own last day, and never while it holds none', () => {
++  const ended = (district, day) => endedSchoolYears({ now: Date.parse(`${day}T09:23:00Z`), district });
++  withSwitches({ districtHoldsItsCalendar: true }, () => {
++    assert.deepEqual([ended(WITH, '2027-06-11'), ended(WITH, '2027-06-12')], [[], ['2026-27']]);
++    assert.deepEqual([ended(WITHOUT, '2030-01-10'), ended('unknown-district', '2030-01-10')], [[], []]);
++    assert.deepEqual([ended(CURRENT_DISTRICT_ID, '2027-05-21'), ended(CURRENT_DISTRICT_ID, '2027-05-22')], [[], ['2026-27']]);
++    const yearOf = (district) => schoolYearOf(Date.parse('2027-06-01T15:00:00Z'), { district });
++    assert.deepEqual([yearOf(WITH), yearOf(WITHOUT), yearOf(CURRENT_DISTRICT_ID)], ['2026-27', null, null]);
++  });
++  assert.deepEqual(ended(WITH, '2027-05-22'), ['2026-27'], 'off, as before');
++});
++
++const asked = (district) => ({ uid: `teacher-${district}`, token: { role: 'teacher', email: 'teacher@example.org', district } });
++const listOf = async (district, switches) => {
++  const restore = standInOver(switches);
++  try { return await screensOfAnotherDistrict(asked(district)); } finally { restore(); }
++};
++
++test('the sign-in tells another district\'s people its calendar with the switch on, and nobody anything with it off', async () => {
++  assert.deepEqual((await listOf(WITH, BOTH)).schoolCalendar, CALENDAR);
++  for (const [district, switches] of [[WITH, {}], [WITH, { calendarFollowsDistrict: true }], [WITHOUT, BOTH]]) assert.equal(Object.hasOwn(await listOf(district, switches), 'schoolCalendar'), false);
++  assert.equal(await listOf(CURRENT_DISTRICT_ID, BOTH), null);
++});
++
++/** The browser's readers on a page of its own, with the list the sign-in kept. */
++const aPage = (list) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  globalThis.__CALENDAR_FOLLOWS_DISTRICT__ = true;
++  const { SCHOOL_NON_INSTRUCTIONAL_KEYS } = await import('./src/app/shell/schoolCalendarKeys.js');
++  const { classTimeFact } = await import('./src/platform/signals/classTimeFact.js');
++  const { firstFullDistrictSchoolDay } = await import('./src/platform/admin/studentControlsMigration.js');
++  const { addSchoolDays } = await import('./functions/shared/supportDeadline.mjs');
++  const { schoolDaysEndingOn } = await import('./functions/shared/disciplineTracker.mjs');
++  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
++  const periods = { 'Period 1': { enabled: true, start: '08:15', end: '09:00' } };
++  const schedule = { version: 2, daySchedules: { A: { periods }, B: { periods } }, weeklyDayTypes: { 1: 'A', 2: 'B', 3: 'A', 4: 'B', 5: 'A' } };
++  const inClass = (day) => classTimeFact({ schedule, classPeriod: 'Period 1', nowValue: Date.parse(day + 'T14:30:00Z') });
++  console.log(JSON.stringify({
++    after8: addSchoolDays('2027-01-08', 1), after15: addSchoolDays('2027-01-15', 1), upTo20: schoolDaysEndingOn('2027-01-20', 4),
++    closed: ['2027-01-11', '2027-01-18', '2027-01-19'].filter((day) => SCHOOL_NON_INSTRUCTIONAL_KEYS.has(day)),
++    firstFull: firstFullDistrictSchoolDay(Date.parse('2027-01-08T18:00:00Z')),
++    inClass: Object.fromEntries(['2027-01-11', '2027-01-18', '2027-01-19', '2026-08-20', '2028-01-11'].map((day) => [day, inClass(day)])),
++  }));
++`], { cwd: repo, encoding: 'utf8', env: { ...process.env, TZ: 'America/Chicago' } }));
++
++test('in the browser: the same days as the server\'s, for a district that holds a calendar, one that holds none, and the current one', async () => {
++  const [yes, no] = [{ duringClass: true, reason: '' }, { duringClass: false, reason: '' }];
++  const pages = {};
++  for (const district of Object.keys(EXPECTED)) {
++    const { closed, firstFull, inClass, ...same } = aPage(await listOf(district, BOTH));
++    assert.deepEqual(sorted(same), sorted(EXPECTED[district]), district);
++    pages[district] = { closed, firstFull, inClass };
++  }
++  assert.deepEqual(pages[WITH].closed, ['2027-01-11', '2027-01-19']);
++  assert.deepEqual(pages[WITHOUT].closed, []);
++  assert.deepEqual(pages[CURRENT_DISTRICT_ID].closed, ['2027-01-18']);
++  assert.notDeepEqual(pages[WITH].firstFull, pages[WITHOUT].firstFull, 'the Monday is a holiday to one of them');
++  const { inClass } = pages[WITH];
++  assert.deepEqual([inClass['2027-01-11'], inClass['2027-01-18'], inClass['2027-01-19']], [no, yes, no]);
++  // Before its first day no class meets; a year its calendar does not cover is not known.
++  assert.deepEqual([inClass['2026-08-20'], inClass['2028-01-11'].reason], [no, 'no-calendar']);
++  assert.deepEqual(pages[WITHOUT].inClass['2028-01-11'], yes, 'with no calendar any weekday may be school');
++});
+diff --git a/vite.config.js b/vite.config.js
+index abcda09326..3c9a8a19df 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -79,6 +79,8 @@ export default defineConfig(() => {
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
+       // The built-in calendar is the current district's alone (src/platform/district/calendarSwitch.js), OFF as shipped: folded away.
+       'globalThis.__CALENDAR_FOLLOWS_DISTRICT__': JSON.stringify(CALENDAR_FOLLOWS_DISTRICT),
++      // The rules of a district's own calendar are the server's to check (functions/shared/districtProfile.mjs): never in the browser.
++      'globalThis.__DISTRICT_CALENDAR_RULES__': 'false',
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),

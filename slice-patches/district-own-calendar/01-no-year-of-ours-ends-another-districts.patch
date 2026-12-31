@@ -46,16 +46,16 @@ index 5c7270a297..1a2b339597 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
 new file mode 100644
-index 0000000000..f46930062a
+index 0000000000..471159411e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
 @@ -0,0 +1,9 @@
 +[
-+{"key":"114f4d6f9d611df6","at":"+23,2","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"3d1e47d714292cbf","at":"+371","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"3de59d61bcc6b798","at":"+369,0","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"63acecb49e4138d2","at":"+366,3","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
++{"key":"6dcdbffe31141f83","at":"+23,2","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"70b1551e173378c2","at":"+411","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
-+{"key":"7ae8380255f3ff4e","at":"+366,3","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"c2c1866c5c904b7f","at":"+348,4","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
 +{"key":"caf2c829e4cc02da","at":"+417","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."}
 +]
@@ -147,14 +147,14 @@ index 6a099637a6..4e9ba28e56 100644
     * Scheduled jobs: limit each pass's walks to its own district
     * (docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 3). Off:
 diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
-index 6030c78ea3..c64d692a2d 100644
+index 6030c78ea3..73e9f77516 100644
 --- a/functions/shared/studentAnswerHistory.mjs
 +++ b/functions/shared/studentAnswerHistory.mjs
 @@ -20,6 +20,8 @@
  // functions/lib/studentAnswerHistoryStore.js binds it to the database.
  
  import { isChoiceOnlyQuestion } from './attemptPolicy.mjs';
-+import { CURRENT_DISTRICT_ID } from './districtProfileData.mjs';
++import { resolveDistrictProfile } from './districtProfile.mjs';
 +import { districtTenancy } from './districtTenancy.mjs';
  
  export const STUDENT_ANSWER_HISTORY_COLLECTION = 'studentAnswerHistory';
@@ -175,7 +175,7 @@ index 6030c78ea3..c64d692a2d 100644
  };
  
 +/** Whether `district` is one these dates are not for. No district named: the current one's, as before. */
-+const tableIsAnothers = (district) => Boolean(district) && district !== CURRENT_DISTRICT_ID && districtTenancy().districtHoldsItsCalendar === true;
++const tableIsAnothers = (district) => Boolean(district) && district !== resolveDistrictProfile().id && districtTenancy().districtHoldsItsCalendar === true;
 +
  /** The last day of `schoolYear` as an ISO date, or null when it is not known (an unknown year is never reduced). */
 -// eslint-disable-next-line no-unused-vars

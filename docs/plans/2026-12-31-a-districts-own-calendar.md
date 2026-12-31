@@ -1,6 +1,6 @@
-# A district's own calendar (part 1 is built and off; the rest is planned)
+# A district's own calendar (parts 1 and 2 are built and off; the rest is planned)
 
-**In short.** MathMaster has one school calendar built in: the current district's. Step 1 (its own patch, off) stops it from being used for any other district. This page is step 2: a district's own dates, kept with its record. **The owner said yes to the direction on 31 December 2026 (Q908).** Part 1 of the three below is cut: `slice-patches/district-own-calendar/`. Each part's merge, and its turning on, come back to him.
+**In short.** MathMaster has one school calendar built in: the current district's. Step 1 (its own patch, off) stops it from being used for any other district. This page is step 2: a district's own dates, kept with its record. **The owner said yes to the direction on 31 December 2026 (Q908).** Parts 1 and 2 of the three below are cut: `slice-patches/district-own-calendar/`. Each part's merge, and its turning on, come back to him.
 
 One thing must come first: **the yearly cut of answer histories (below) must not use the built-in last day for another district. It deletes attempts.**
 
@@ -52,13 +52,14 @@ The profile's validator (`functions/shared/districtProfile.mjs`) lists every pro
 9. A staff day is a weekday inside the year, listed once, and not inside a break.
 10. A break's name is text of 1 to 40 characters. Students may read it.
 11. `termStarts`, when given, are in order, inside the year, and begin on `firstDay`.
+12. `firstDay` and `lastDay` are days with school: not a weekend, a break or a staff day.
 
 ## What "at the district's birth" means for the record's writer
 
 `scripts/write-district-record.mjs` **writes a district's record once.** Run again with anything different, it refuses. No tool changes a record today. So:
 
 - The dates go into the district's profile file **before** its first write. The dry run prints them, and its fingerprint covers them, so what is written is what was read.
-- The tool should print the dates in words too (first day, last day, each closure with its weekday, the number of school days), for a person to compare with the district's own calendar.
+- The tool prints the dates in words too (first day, last day, each closure with its weekday, the number of school days), for a person to compare with the district's own calendar.
 - Left out at birth, they cannot be added later without a new tool. **The demo's record is written without them unless this step comes first.** The demo does not need them.
 
 **Every district needs new dates each summer, so a real one also needs that tool before its first August.** It would only add a year, or change days not yet reached. It would print what moves, need the dry run's fingerprint typed back, keep a receipt, and refuse to change a day already past.
@@ -73,7 +74,7 @@ The profile's validator (`functions/shared/districtProfile.mjs`) lists every pro
 
 ## The three parts, in order
 
-1. **The yearly cut first.** `functions/shared/studentAnswerHistory.mjs` is handed the district and ignores it on main. With part 1's switch on, no year is known for another district, so nothing of it is cut. The dates of part 2 then give it its own.
+1. **The yearly cut first.** `functions/shared/studentAnswerHistory.mjs` is handed the district and ignores it on main. With the switch on, another district's records are cut after its own last day, and never while it holds no dates.
 2. **The field, its rules, the closed days and the class-time year**, on server and browser together, behind a switch.
 3. **The late pass's start of the marking period**, from `termStarts`.
 
@@ -81,4 +82,4 @@ The tool that adds a year is a fourth part, needed before a real district's firs
 
 ## Not checked
 
-Parts 2 and 3 were read from the code on 31 December 2026; no code was written or run for them. Not looked at: how long a list of closed days makes the sign-in's answer, and what the readiness report should say of a district with no calendar.
+Part 3 was read from the code on 31 December 2026; no code was written or run for it. Not looked at: how long a list of closed days makes the sign-in's answer, and what the readiness report should say of a district with no calendar.
