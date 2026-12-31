@@ -88,7 +88,7 @@ What 0011b does:
 - What they hold is asked of the moving example too, as audit seven wished: the lesson's own moves in order, each from the line before; the check in the first equation; "Step 1 of 4" on the shortened example; each graph's points, line and shading; what a screen reader hears; an edge in forced colours; contrast in both themes; 200% text at 320 px; the keyboard; Read aloud.
 - They found one real fault. In the light theme a crossed-out term faded to 3.4:1 contrast. It now fades less and stays at 4.5:1 or more. That is the one line of the app that changes.
 
-On tree `35e1a291921c`: all four browser checks, 3,346 platform tests that read the browser scripts or the CI files, lint, the switch ledger. First load is as below, to the byte. **The whole platform suite is running again**, on the first cut of 0011b, which differs only in the two moving browser checks, as does the cut those 3,346 tests ran on.
+**With 0011b:** the whole platform suite, 25,088 passed, 2 skipped, 0 failed. It ran on the first cut of 0011b; the last cut (tree `35e1a291921c`) differs only in the two moving browser checks. On that tree: all four browser checks, the 3,346 platform tests that read browser scripts or CI files, lint and the switch ledger, all clean. Tools, rules and the emulator suites were not run again: 0011b changes no file they read. First load is as below, to the byte.
 
 **Audit seven** (31 December): TAKE for 0001 to 0008, 0010, 0011, and for 0012 once the keypad set is on main. **0009 is on hold** until it has read 0011b.
 
