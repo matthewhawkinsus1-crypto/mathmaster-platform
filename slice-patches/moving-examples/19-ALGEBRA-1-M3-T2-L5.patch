@@ -1,6 +1,6 @@
-From 6524d75cf232cf441b93338042e9e78eeb63a2bf Mon Sep 17 00:00:00 2001
+From d18d82c0bae95d6f7ec8997c3a78a3b23a5de88e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 04:59:30 +0000
+Date: Thu, 31 Dec 2026 05:52:38 +0000
 Subject: [PATCH] Moving examples: Algebra 1, Module 3, Topic 2, Lesson 5
 
 26 examples for all 43 questions of the lesson and its Honors copy: a point
@@ -19,16 +19,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js.json
 new file mode 100644
-index 0000000000..b4dcd9fdd9
+index 0000000000..9b694f9399
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"31e241213d101a15","at":"+1,465 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"a2a635904380e8cf","at":"+1,465 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js
 new file mode 100644
-index 0000000000..e765f7f445
+index 0000000000..252001ddbe
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js
 @@ -0,0 +1,465 @@
@@ -350,7 +350,7 @@ index 0000000000..e765f7f445
 +      steps: [
 +        { line: { from: '3x - y > 6', doing: '3x - y - 3x > 6 - 3x', gives: '-y > 6 - 3x' }, keeps: 'solutions', ...w('Subtract $3x$ from both sides of the first.', 'This leaves the $y$-term alone.', 'Resta $3x$ de los dos lados de la primera.', 'Esto deja solo el término con $y$.') },
 +        { line: { doing: '\\frac{-y}{-1} < \\frac{6 - 3x}{-1}', gives: 'y < 3x - 6' }, keeps: 'solutions', ...w('Divide both sides by -1. The sign turns around.', 'Dividing by a negative number always turns it.', 'Divide los dos lados entre -1. El signo se voltea.', 'Dividir entre un número negativo siempre lo voltea.') },
-+        { plane: { points: [[0, -6], [0, 1]], on: ['y = 3x - 6', 'y = 3x + 1'], lines: [{ is: 'y = 3x - 6', dashed: true }, { is: 'y = 3x + 1', dashed: true }], arrows: [[[0, -6], [0, -9]], [[0, 1], [0, 4]]] }, because: 'the arrows show which side of each line is wanted', ...w('Draw both lines. The arrows show the side that each asks for.', 'Below the lower line, and above the higher line.', 'Dibuja las dos rectas. Las flechas muestran el lado que pide cada una.', 'Debajo de la recta baja y arriba de la recta alta.') },
++        { plane: { points: [[3, 3], [-3, -8]], on: ['y = 3x - 6', 'y = 3x + 1'], lines: [{ is: 'y = 3x - 6', dashed: true }, { is: 'y = 3x + 1', dashed: true }], arrows: [[[3, 3], [3, -4]], [[-3, -8], [-3, -1]]] }, because: 'each dotted line goes from a boundary into the side that is wanted', ...w('Draw both lines. A dotted path goes from each to the side it asks for.', 'Down from the lower line, and up from the higher line.', 'Dibuja las dos rectas. Un camino de puntos va de cada una al lado que pide.', 'Hacia abajo desde la recta baja y hacia arriba desde la recta alta.') },
 +        { check: { put: { x: '0', y: '0' }, fails: true }, ...w('Test (0, 0), from the middle.', 'Both are false there. The sides point away from each other.', 'Prueba (0, 0), del centro.', 'Las dos son falsas ahí. Los lados se alejan uno del otro.') },
 +      ],
 +      answer: 'y < 3x - 6',
@@ -399,19 +399,19 @@ index 0000000000..e765f7f445
 +    {
 +      id: 'a-triangle-and-its-corners',
 +      covers: ['h:m3t2l5h-p-13'],
-+      problem: 'The region $x \\ge 0$, $y \\ge 0$ and $3x + y \\le 12$ is a triangle. Find its area and the greatest $x + y$ in it. Is $(2, 5)$ in it?',
-+      es: { problem: 'La región $x \\ge 0$, $y \\ge 0$ y $3x + y \\le 12$ es un triángulo. Halla su área y el mayor $x + y$ en él. ¿Está $(2, 5)$ en él?', answer: 'El área es 24. El mayor $x + y$ es 12. $(2, 5)$ sí está en él.' },
-+      start: '3x + y \\le 12',
++      problem: 'The region $x \\ge 0$, $y \\ge 0$ and $5x + 2y \\le 20$ is a triangle. Find its area and the greatest $x + y$ in it. Is $(2, 4)$ in it?',
++      es: { problem: 'La región $x \\ge 0$, $y \\ge 0$ y $5x + 2y \\le 20$ es un triángulo. Halla su área y el mayor $x + y$ en él. ¿Está $(2, 4)$ en él?', answer: 'El área es 20. El mayor $x + y$ es 10. $(2, 4)$ sí está en él.' },
++      start: '5x + 2y \\le 20',
 +      steps: [
-+        { plane: { bounds: { xMin: -2, xMax: 14, yMin: -2, yMax: 14 }, points: [[0, 0], [4, 0], [0, 12]], on: ['x = 0', '3x + y = 12', '3x + y = 12'], lines: ['3x + y = 12'], shade: ['x \\ge 0', 'y \\ge 0', '3x + y \\le 12'] }, ...w('Draw the line through 4 and 12. Shade down to the axes.', 'The axes are the other two sides.', 'Dibuja la recta por 4 y 12. Sombrea hasta los ejes.', 'Los ejes son los otros dos lados.') },
-+        { line: { from: '\\frac{1}{2} \\cdot 4 \\cdot 12', doing: '\\frac{48}{2}', gives: '24' }, keeps: 'value', ...w('Area: half of the base times the height.', 'The base is 4 and the height is 12, along the axes.', 'Área: la mitad de la base por la altura.', 'La base es 4 y la altura es 12, sobre los ejes.') },
-+        { line: { from: ['0 + 0', '4 + 0', '0 + 12'], doing: ['0 + 0', '4 + 0', '0 + 12'], gives: ['0', '4', '12'] }, keeps: 'value', ...w('Find $x + y$ at each corner.', 'As you slide $x + y$ up, the last point it leaves is a corner.', 'Halla $x + y$ en cada esquina.', 'Al deslizar $x + y$ hacia arriba, el último punto que deja es una esquina.') },
-+        { check: { in: '3x + y \\le 12', put: { x: '2', y: '5' } }, ...w('Test (2, 5).', '11 is not more than 12, and neither number is negative.', 'Prueba (2, 5).', '11 no es más que 12, y ningún número es negativo.') },
++        { plane: { bounds: { xMin: -2, xMax: 14, yMin: -2, yMax: 14 }, points: [[0, 0], [4, 0], [0, 10]], on: ['x = 0', '5x + 2y = 20', '5x + 2y = 20'], lines: ['5x + 2y = 20'], shade: ['x \\ge 0', 'y \\ge 0', '5x + 2y \\le 20'] }, ...w('Draw the line through 4 and 10. Shade down to the axes.', 'The axes are the other two sides.', 'Dibuja la recta por 4 y 10. Sombrea hasta los ejes.', 'Los ejes son los otros dos lados.') },
++        { line: { from: '\\frac{1}{2} \\cdot 4 \\cdot 10', doing: '\\frac{40}{2}', gives: '20' }, keeps: 'value', ...w('Area: half of the base times the height.', 'The base is 4 and the height is 10, along the axes.', 'Área: la mitad de la base por la altura.', 'La base es 4 y la altura es 10, sobre los ejes.') },
++        { line: { from: ['0 + 0', '4 + 0', '0 + 10'], doing: ['0 + 0', '4 + 0', '0 + 10'], gives: ['0', '4', '10'] }, keeps: 'value', ...w('Find $x + y$ at each corner.', 'As you slide $x + y$ up, the last point it leaves is a corner.', 'Halla $x + y$ en cada esquina.', 'Al deslizar $x + y$ hacia arriba, el último punto que deja es una esquina.') },
++        { check: { in: '5x + 2y \\le 20', put: { x: '2', y: '4' } }, ...w('Test (2, 4).', '18 is not more than 20, and neither number is negative.', 'Prueba (2, 4).', '18 no es más que 20, y ningún número es negativo.') },
 +      ],
-+      answer: '24',
-+      answerSays: 'The area is 24. The greatest $x + y$ is 12. $(2, 5)$ is in it.',
++      answer: '20',
++      answerSays: 'The area is 20. The greatest $x + y$ is 10. $(2, 4)$ is in it.',
 +      proof: 'words',
-+      because: 'half of 4 times 12 is 24; x + y at the corners is 0, 4 and 12; 3(2) + 5 = 11',
++      because: 'half of 4 times 10 is 20; x + y at the corners is 0, 4 and 10; 5(2) + 2(4) = 18',
 +    },
 +    {
 +      id: 'corners-to-the-nearest-hundredth',
@@ -472,7 +472,7 @@ index 0000000000..e765f7f445
 +      start: 'y \\ge 3(6) - 40',
 +      steps: [
 +        { line: { from: 'y \\ge 3x - 40', doing: 'y \\ge 3(6) - 40', gives: 'y \\ge -22' }, keeps: 'words', because: 'x is 6, and 18 - 40 = -22', ...w('Put in 6 for x.', '18 less 40 is -22, so $y$ starts at -22.', 'Pon 6 en lugar de x.', '18 menos 40 es -22, así que $y$ empieza en -22.') },
-+        { line: { from: '-22 \\le y \\le -15', doing: '-22, -21, -20, -19, -18, -17, -16, -15', gives: '8' }, keeps: 'words', because: 'the integers from -22 to -15, both included, are 8', ...w('List them from $-22$ to $-15$. Count both ends.', 'Both signs allow equal, so the ends are in.', 'Escríbelos de $-22$ a $-15$. Cuenta los dos extremos.', 'Los dos signos permiten igual, así que los extremos cuentan.') },
++        { line: { from: '-22 \\le y \\le -15', doing: ['-22, -21, -20, -19', '-18, -17, -16, -15'], gives: '8' }, keeps: 'words', because: 'the integers from -22 to -15, both included, are 8', ...w('List them from $-22$ to $-15$. Count both ends.', 'Both signs allow equal, so the ends are in.', 'Escríbelos de $-22$ a $-15$. Cuenta los dos extremos.', 'Los dos signos permiten igual, así que los extremos cuentan.') },
 +      ],
 +      answer: '8',
 +      answerSays: '8 integers, from $-22$ to $-15$.',

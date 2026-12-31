@@ -1,0 +1,256 @@
+From 13979235d2590de6ad0ed4d53f13084492f17ece Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 05:53:17 +0000
+Subject: [PATCH] Moving examples: the middle line is read like the others, and
+ what writers met
+
+An answer in the middle line of a step was not seen in three cases: 0, 1 or -1
+said of a letter, a number beside words, and a number in braces. A number that
+is a part of a longer side is still not one.
+
+Two more kinds of question have an answer that can be read: what a point means
+and what a part of an expression means.
+
+A lesson's own card made to move is no longer refused for its problem: the card
+in words has been asked that. `withoutWritten` is for a caller that has turned
+every written example down and wants what is behind them.
+
+The browser walk no longer takes a price for a formula, and fails where the
+mathematics is not drawn in its own fonts, since every width rests on them.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../movingExamples/knownAnswers.js.json       |  2 +-
+ .../movingExamples/planForm.js.json           |  2 +-
+ .../movingExamples/writtenExamples.js.json    |  2 +-
+ .../movingExamples/knownAnswers.js            |  9 +++++++-
+ .../workedExample/movingExamples/planForm.js  |  9 +++++---
+ .../movingExamples/writtenExamples.js         |  6 +++++
+ tests/browser/movingExamplesWritten.mjs       | 11 ++++++++--
+ .../movingExamplesInThePlayer.test.mjs        | 22 ++++++++++++++++++-
+ tests/platform/movingExamplesPlans.test.mjs   | 20 +++++++++++++++++
+ 9 files changed, 73 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+index 5041413180..511e72ac6a 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1d34a307cb5440a2","at":"+1,108 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"}
++{"key":"0dcdbb64c2bd1b8f","at":"+1,115 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index a802106205..6368bf901e 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"359564441d4ec71b","at":"+1,426 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"9fe9bd8aaf48c7e6","at":"+1,429 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+index 97dd058e7f..9f99146771 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"80fdcb5e6fa2b22b","at":"+1,45 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
++{"key":"e93cafdfffe6fcb7","at":"+1,51 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/knownAnswers.js b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+index dc6a4949db..7d3c391b36 100644
+--- a/src/platform/supports/workedExample/movingExamples/knownAnswers.js
++++ b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+@@ -77,6 +77,13 @@ const constraintAnswers = ({ expectedConstraints, modeling }) => [expectedConstr
+     return `${terms.replace(/^\+ /, '').replace(/^- /, '-')} ${relation} ${number(C ? -C : 0)}`;
+   });
+ 
++// What each number of a point means; what each part of an expression means. The question says the numbers and asks for the meaning.
++const meaningAnswers = ({ type, quantities, target, expressions }) => {
++  if (type === 'contextInterpretation') return [Array.isArray(target?.coordinates) ? `(${target.coordinates.join(', ')})` : '', quantities?.x?.name, quantities?.y?.name];
++  if (type !== 'expressionMeaning' || !Array.isArray(expressions)) return [];
++  return expressions.flatMap(({ expression, contextMeaning }) => [/\d/.test(expression) ? expression : '', contextMeaning]);
++};
++
+ // Cards to sort: where a card goes is the answer, so an example keeps away from every card. Words on a card are no mathematics to keep away from.
+ const cardAnswers = ({ type, items, workflow }) => [
+   ...(type === 'openSortBoard' && Array.isArray(items) ? items : []).flatMap(({ label }) => String(label ?? '').split(' and ')),
+@@ -100,7 +107,7 @@ const reviewed = ({ solutionReview }) => {
+ /** The question's answers as text (none, where they are only places on the screen), or null where it has one and nothing here can tell it. */
+ export const knownAnswers = (question) => {
+   const told = [...questionAnswerValues(question), ...exampleOnlyAnswers(question)];
+-  const all = told.length ? told : [radicalAnswers, syntheticAnswers, systemAnswers, boundaryAnswers, constraintAnswers, cardAnswers, lineAnswers, chosenAnswers, reviewed].flatMap((read) => read(question || {}));
++  const all = told.length ? told : [radicalAnswers, syntheticAnswers, systemAnswers, boundaryAnswers, constraintAnswers, meaningAnswers, cardAnswers, lineAnswers, chosenAnswers, reviewed].flatMap((read) => read(question || {}));
+   const answers = [...new Set(all.map((value) => String(value).replace(/\$/g, '').trim()).filter(Boolean))];
+   // Figures sorted by kind, and nothing more in the review: the answer is known, and it is no mathematics an example could tell.
+   const onlyPlaces = question?.type === 'figureMatch' && String(question.solutionReview?.answerSummary || '').search(PLACES) >= 0;
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index 5aaad03da8..5e979423bf 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -302,7 +302,7 @@ const writes = (line, wanted) => {
+   return false;
+ };
+ 
+-const PIECE = /\\text\{ or \}|\\(?:quad|to)(?![a-z])|\\begin\{[a-z]+\}(?:\{[a-z]*\})?|\\end\{[a-z]+\}|\\\\(?:\[[^\]]*\])?|\\overset\{\?\}\{=\}|[,;&]/;
++const PIECE = /\\text\{[^{}]*\}|\\[{}%]|\\(?:quad|to)(?![a-z])|\\begin\{[a-z]+\}(?:\{[a-z]*\})?|\\end\{[a-z]+\}|\\\\(?:\[[^\]]*\])?|\\overset\{\?\}\{=\}|[,;&]/;
+ const BUILT = /-?\s*\d+\s*\\[dt]?frac\{\d+\}\{\d+\}|-?\s*\\frac\{(?:[^{}]|\{[^{}]*\})*\}\{(?:[^{}]|\{[^{}]*\})*\}|\\sqrt(?:\[\d+\])?\{[^{}]*\}|-?\d+(?:\.\d+)?\/\d+/g;
+ const sidesOf = (formula) => formula.split(PIECE).flatMap((part) => part.split(SIGN).filter((_, index) => index % 2 === 0));
+ const formulasOf = (text) => [...String(text ?? '').matchAll(/\$([^$]+)\$/g)].map(([, formula]) => formula);
+@@ -331,8 +331,10 @@ export const saysTheAnswer = (question, example) => {
+   // 1. By what it comes to. On the way every true line can come to 0 or 1 (a zero checked, a slope times its opposite), so there those are
+   //    left to what is written. As the example's own answer they count.
+   const known = new Map(answers.filter((answer) => !/^[([].*,/.test(answer)).flatMap((answer) => worths(thousands(answer).replace(NAMED, '')).map((key) => [key, answer])));
++  //    So does what a letter alone is said to be: x = 1.
+   const found = (text, all) => formulasOf(text).flatMap((formula) => [...sidesOf(formula), ...(formula.match(BUILT) || [])]).find((piece) => worths(piece).some((key) => known.has(key) && (all || !/^:(?:0|1|-1)$/.test(key))));
+-  const piece = lines.map((line) => found(line, false)).find(Boolean) ?? found(example.answer, true);
++  const named = (text) => formulasOf(text).flatMap((formula) => formula.split(PIECE)).filter((part) => /=/.test(part) && /[a-z]/i.test(part) && part.split(SIGN).every((side, place) => place % 2 || PLAIN.test(side.trim()) || /^\s*[a-z]\s*$/i.test(side))).map((part) => `$${part}$`).join(' ');
++  const piece = lines.map((line) => found(line, false) ?? found(named(line), true)).find(Boolean) ?? found(example.answer, true);
+   if (piece) return `it writes ${piece.trim()}, the value of this question's answer “${known.get(worths(piece).find((key) => known.has(key)))}”`;
+   // 2. As it is written, for every answer that is more than a number: an expression, an equation, a point.
+   const written = answers.filter((answer) => !PLAIN.test(answer) && /[\d=^√/]/.test(answer) && flat(answer).length >= 3);
+@@ -411,6 +413,7 @@ const isTooNear = (plan, example, questions) => {
+ 
+ /**
+  * The first of a question's plans that can be shown to THIS student, or null.
++ * A lesson's own card is shown or withheld as a card; made to move, its problem is not asked about again.
+  * Where each student has their own numbers no one example is safe for all of
+  * them, so a question may have two or three.
+  */
+@@ -420,7 +423,7 @@ export const movingExampleFor = (question, plans, { isTaken = () => false, probl
+   const from = plans.length ? Math.abs(Math.trunc(Number(seed) || 0)) % plans.length : 0;
+   for (const plan of [...plans.slice(from), ...plans.slice(0, from)]) {
+     const example = buildMovingExample(plan);
+-    if (!isTaken(example.prompt) && !isTheirOwn(example, problems) && !givesAway(question, example) && !isTooNear(plan, example, questions ??= theirs())) return example;
++    if (!isTaken(example.prompt) && (plan.card || !isTheirOwn(example, problems)) && !givesAway(question, example) && !isTooNear(plan, example, questions ??= theirs())) return example;
+   }
+   return null;
+ };
+diff --git a/src/platform/supports/workedExample/movingExamples/writtenExamples.js b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+index cdf2cb0034..9b785d56a2 100644
+--- a/src/platform/supports/workedExample/movingExamples/writtenExamples.js
++++ b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+@@ -30,6 +30,12 @@ export const writtenInPlaceOf = (today, plans, pick) => {
+ export const knowWritten = (question, found, theirs) => { if (question && typeof question === 'object') known.set(question, { ...found, theirs }); };
+ 
+ let asking = false;
++/** What `ask` gives with no plan written for any question: for a caller that has turned every one of them down and wants what is behind them. */
++export const withoutWritten = (ask) => {
++  const before = asking;
++  asking = true;
++  try { return ask(); } finally { asking = before; }
++};
+ /** The example for a question that has been looked up; undefined for any other, and while today's is being asked for. */
+ export const writtenExampleFor = (question, { todays, isTaken, problems, seed = 0 }) => {
+   const found = question && typeof question === 'object' && !asking ? known.get(question) : null;
+diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
+index edfa33e9de..583d3b8c74 100644
+--- a/tests/browser/movingExamplesWritten.mjs
++++ b/tests/browser/movingExamplesWritten.mjs
+@@ -109,9 +109,12 @@ const putFirst = (plan) => (page) => page.route(/movingExamples\/[^/]+\/[^/]+\.j
+   const body = (await answer.text()).replace(/^export default \{/m, 'const unit = {');
+   await route.fulfill({ response: answer, body: `${body}\nunit.plans.sort((a, b) => (b.id === ${JSON.stringify(plan.id)}) - (a.id === ${JSON.stringify(plan.id)}));\nexport default unit;\n` });
+ });
++// "It costs $5." has a price in it, and no formula.
++const hasFormula = (text) => text.replace(/\$\d[\d,.]*(?=[\s,.;:?!)]|$)/g, '').includes('$');
+ const digits = (text) => text.replace(/\\frac/g, '').replace(/\D/g, '');
+ 
+ let watched = 0;
++let withFonts = 0;
+ const notSafe = [];
+ // Where one student's own numbers clash with this one, the player rightly shows another: then the next student is asked.
+ const STUDENTS = ['student-a', 'student-b', 'student-c', 'student-d', 'student-e', 'student-f'];
+@@ -127,8 +130,12 @@ const watch = async ({ unit, plan, device }, [student, ...others] = STUDENTS) =>
+     const first = await state(page);
+     check(first.past <= 0, `${where}: the whole problem is on its opening page`, first.past <= 0 ? '' : `${first.past} px are cut`);
+     // A problem can be all words.
+-    const drawn = first.formulas > 0 || !plan.problem.includes('$');
++    const drawn = first.formulas > 0 || !hasFormula(plan.problem);
+     check(drawn && !first.halves.length, `${where}: every bracket of the problem has its other half`, drawn && !first.halves.length ? '' : `${first.formulas} formulas; ${first.halves.join(' | ')}`);
++    // A stand-in font has other widths, and every measure here rests on them.
++    const fonts = await page.evaluate(() => [...document.fonts].filter((font) => font.family.replace(/"/g, '').startsWith('KaTeX_') && font.status === 'loaded').length);
++    if (!fonts && first.formulas) check(false, `${where}: the mathematics is drawn in its own font`, 'no KaTeX font was loaded');
++    withFonts += fonts > 0;
+     check(first.source === 'written', `${where}: the question shows an example written for it`, first.source === 'written' ? '' : `${first.source}: ${first.problem}`);
+     if (!digits(first.problem).includes(digits(plan.problem))) { another = others.length > 0; if (!another) notSafe.push(where); return; }
+     for (let step = 1; step <= plan.steps.length; step += 1) {
+@@ -159,7 +166,7 @@ const all = units.flatMap((unit) => unit.plans.filter((plan) => coverIn(unit, pl
+ const waiting = (folder ? all : all.slice(0, 2)).flatMap((each) => [LAPTOP, PHONE].map((device) => ({ ...each, device })));
+ await Promise.all(Array.from({ length: pages }, async () => { while (waiting.length) await watch(waiting.shift()); }));
+ if (notSafe.length) console.log(`Not watched, as each of ${STUDENTS.length} students is rightly shown another: ${notSafe.join('; ')}`);
+-console.log(`${watched} watched to the end.`);
++console.log(`${watched} watched to the end, ${withFonts} opening pages with the mathematics' own fonts loaded.`);
+ 
+ /* ------------------------------------------------------------- the edges */
+ const unit = units.find((each) => each.plans.some((plan) => coverIn(each, plan)));
+diff --git a/tests/platform/movingExamplesInThePlayer.test.mjs b/tests/platform/movingExamplesInThePlayer.test.mjs
+index d908d8ecf5..312f472f7a 100644
+--- a/tests/platform/movingExamplesInThePlayer.test.mjs
++++ b/tests/platform/movingExamplesInThePlayer.test.mjs
+@@ -21,7 +21,7 @@ import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, workedExampleFor } fro
+ import { buildMovingExample, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { theirQuestions } from '../../src/platform/supports/workedExample/movingExamples/useWrittenExamples.js';
+ import { questionMark } from '../../src/platform/supports/workedExample/movingExamples/questionMark.js';
+-import { knowWritten, writtenInPlaceOf } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
++import { knowWritten, withoutWritten, writtenInPlaceOf } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
+ import { writtenWordsFor } from '../../src/platform/supports/workedExample/movingExamples/writtenWords.js';
+ import { lessonFiles, lessonQuestions, readLessonsFrom, readUnit, storedQuestions, unitFiles } from './helpers/movingExamplesCheck.mjs';
+ import { mathSpeechLabel } from '../../src/platform/language/mathSpeechLabel.js';
+@@ -231,3 +231,23 @@ test('where the lesson\'s own card is withheld, a written example stands in for
+   const taken = new Set([`solve${'x+80808=161617'}`]);
+   assert.equal(workedExampleFor(question, { ...asked, seed: 1, assignmentProblems: taken })?.id, 'stand-in-one');
+ });
++
++test('the lesson\'s own card made to move is not refused for a problem the card in words has too', () => {
++  const question = { type: 'multiAnswer', prompt: 'made up', answerFields: [{ id: 'a', answer: '4141' }] };
++  const plan = { id: 'moves', covers: [], problem: 'Solve $x + 900 = 977$.', es: { problem: '…' }, start: 'x + 900 = 977', steps: [{ move: { do: 'subtract', by: '900' }, say: 'Take it away.', es: { say: '…' } }, { check: { put: { x: '77' } }, say: 'Check.', es: { say: '…' } }], answer: 'x = 77' };
++  const problems = new Set(['findxwhenx+900=977']);
++  assert.equal(movingExampleFor(question, [plan], { problems }), null, 'any other is');
++  assert.equal(movingExampleFor(question, [{ ...plan, card: 'the-card' }], { problems })?.id, 'moves');
++});
++
++test('asked without the written ones, a question gives what it would with no plan', () => {
++  const found = lessonFiles().flatMap((name) => lessonQuestions(name)).find((question) => workedExampleFor(question, { sectionRole: 'practice' })?.source === 'family');
++  const question = { ...found };
++  const plan = { id: 'only-one', covers: [], problem: 'Solve $x + 70707 = 141415$.', es: { problem: '…' }, start: 'x + 70707 = 141415', steps: [{ move: { do: 'subtract', by: '70707' }, say: 'Take it away.', es: { say: '…' } }, { check: { put: { x: '70708' } }, say: 'Check.', es: { say: '…' } }], answer: 'x = 70708' };
++  const today = workedExampleFor(question, { sectionRole: 'practice', seed: 3 });
++  knowWritten(question, { plans: [plan], pick: movingExampleFor });
++  assert.equal(workedExampleFor(question, { sectionRole: 'practice', seed: 3 }).id, 'only-one');
++  assert.deepEqual(JSON.parse(JSON.stringify(withoutWritten(() => workedExampleFor(question, { sectionRole: 'practice', seed: 3 })))), JSON.parse(JSON.stringify(today)));
++  assert.throws(() => withoutWritten(() => { throw new Error('asked in vain'); }));
++  assert.equal(workedExampleFor(question, { sectionRole: 'practice', seed: 3 }).id, 'only-one', 'and after it, the plan again');
++});
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index b3c6c7303e..15860bd5c6 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -691,3 +691,23 @@ test('a plan may stand in for a card that is withheld, and only where there is a
+   const card = { ...of({ card: asked(ROOTS, 'm4t1l4-cw-2').example }), id: 'the-card' };
+   assert.match(safetyFaults({ ...lesson, plans: [card, telling] }, [card, telling]).join('\n'), /\\sqrt\{75\}/);
+ });
++
++test('an answer in the middle line of a step is seen; a number that is a part of a longer side is not one', () => {
++  const says = (answer, applied) => givesAway({ prompt: 'Solve the equation.', answerFields: [{ id: 'x', answer }] }, { prompt: 'Another problem.', steps: [{ show: 'Look.', why: '', board: { applied } }], answer: '$z = 88$' });
++  ['x = 7', '10 - 3 = 7', '7 \\text{ dollars}', 'x = 7 \\text{ dollars}', '\\text{So } 7', '7\\%', '\\{3, 7\\}'].forEach((line) => assert.ok(says('7', line), line));
++  [['1', 'x = 1'], ['-1', 'x = -1'], ['0', '0 = x']].forEach(([answer, line]) => assert.ok(says(answer, line), line));
++  // On the way a true line can come to 0 or 1, and any number is a part of some line.
++  [['7', '3x + 7'], ['1', '4 - 3 = 1'], ['0', 'k = 38 - 50 + 12'], ['0', '0 = x^{2} - 9']].forEach(([answer, line]) => assert.equal(says(answer, line), null, line));
++});
++
++test('what a point means, and what a part of an expression means, are answers that can be read', () => {
++  const find = (id) => lessonFiles().flatMap((name) => lessonQuestions(name)).find((question) => question.questionId === id);
++  assert.deepEqual(knownAnswers(find('m3t2l1-cw-8')), ['(300, 150)', 'Student tickets sold', 'Adult tickets sold']);
++  const parts = knownAnswers(find('m3l3-cw-2'));
++  assert.ok(parts.includes('3.75') && parts.includes('the price of one box of popcorn'));
++  assert.ok(!parts.includes('b'), 'a letter alone is no answer to keep away from');
++  const says = (id, show) => givesAway(find(id), { prompt: 'Another problem.', steps: [{ show, why: '' }], answer: '$z = 88$' });
++  assert.equal(says('m3t2l1-cw-8', 'At $(40, 90)$, 40 is the number of cats.'), null);
++  assert.ok(says('m3t2l1-cw-8', 'So it is $(300, 150)$.'));
++  assert.ok(says('m3l3-cw-2', 'This is the price of one box of popcorn.'));
++});
+-- 
+2.43.0
+

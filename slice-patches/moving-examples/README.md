@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**NOT READY:** 14 to 19 wait for the audit, and the whole suite is running on the end with the workflow file. **Lanes that build on these: stand on 01 to 17, tree `f4d827c0a726` after 17.** The audit said TAKE on 01 to 13 as they are here.
+**NOT READY:** 14 to 20 wait for the audit, and the whole suite is running on the end with the workflow file. **Lanes that build on these: stand on 01 to 17, tree `f4d827c0a726` after 17.** The audit said TAKE on 01 to 13 as they are here.
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -38,8 +38,9 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `16-LABELS-STAY-READABLE.patch` | `0fcde8d56c7590e1bceec251f038ee64aeb7ff74b208e3e2826e7654dfa800a4` | `edcf21df69fc` | the checker refuses labels of a plane that cover each other or a dot, or do not fit, and a plane of more than 40 squares. The walk asks up to six students before it says that an example was not watched |
 | `17-A-STAND-IN-FOR-A-CARD.patch` | `3d745c5aa12cb64758d138a223dd3bcb688793705b4fb72bb4ff5b06cbafd4c2` | `f4d827c0a726` | a plan marked `standIn` may be shown where the lesson's own card is withheld (track 14's switch decides that), and nowhere else |
 | `18-ALGEBRA-1-M3-T2-L4.patch` | `26a562eb4354b3746f0883bd45b52797b8328bf65915857c8e80fa3fd562a02b` | `08bb49665511` | **a lesson:** 31 examples for 46 of the 48 questions of Module 3, Topic 2, Lesson 4 and its Honors copy. Two Warm-Ups need a number line, which the board cannot draw |
-| `19-ALGEBRA-1-M3-T2-L5.patch` | `079e1357dfb6a7090dca2b8b4310d320288719766471f8cf602ebe025b75285a` | `3a9e70feaf28` | **a lesson:** 26 examples for all 43 questions of Module 3, Topic 2, Lesson 5 and its Honors copy |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `9999870e588a` on 19 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `19-ALGEBRA-1-M3-T2-L5.patch` | `709865e86eb19d2830a87e2d01ff38d7cf06e91692e6fb68045e9649db0f0744` | `ab1b5e84987e` | **a lesson:** 26 examples for all 43 questions of Module 3, Topic 2, Lesson 5 and its Honors copy. Cut again: a list too wide for a phone, dotted lines that lay on an axis, and other numbers for a triangle |
+| `20-THE-MIDDLE-LINE-AND-WHAT-WRITERS-MET.patch` | `23a64fa3fa99e3ece69e7f1c6f25568590a390e4c440a76fc2384cacf3072fc7` | `7cb499aa1f4b` | **new.** The guard reads the middle line of a step in three more cases, and two more kinds of question. A lesson's own card made to move is not refused for its problem. `withoutWritten` gives what is behind the written ones. The walk does not take a price for a formula, and proves its fonts |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `3489895e67c8` on 20 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 **The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 
@@ -66,12 +67,14 @@ Audit of track 13, 30 December, 19:17 UTC: TAKE WITH CHANGES on the cuts before 
 
 Its "not conditions" are made too, but for the CI line, which is with the lanes lead.
 
-## Ran on 13 to 19, 31 December, 05:07 UTC
+## Ran on 13 to 20, 31 December, 05:56 UTC
 
-- The 58 tests of the plans and the player. Each new part was broken once and its test was red. The checker finds no fault in the three lessons.
-- **Trees:** `git apply --index` and `git am` give the same one. On the launch line's posted end (`d2941fbe7e47`): `15ebaed56a1d` after 12, `414c0bbb96bf` after 13, `73b99a8416a5` after 17, `00f3a500ed9f` after 19, `00021bb0b5b3` with the workflow file. Ledger 0 from both bases.
-- **Running, one after the other:** the switch-off build against the base's; the walk of all 94 examples on the sealed rig; the whole suite with `tests/tools` on `9999870e588a`.
-- **An earlier walk of the two new lessons was cut off** by the rig's limit of 20 minutes. Nothing had failed before that. Its pictures showed two labels on each other and a grid too fine to read; 16 now refuses both.
+- The 62 tests of the plans and the player. Each new part was broken once and its test was red. The checker finds no fault in the three lessons.
+- **Trees:** `git apply --index` and `git am` give the same one. On the launch line's posted end (`d2941fbe7e47`): `73b99a8416a5` after 17, `4007f53a4719` after 20, `24600977aec1` with the workflow file. Ledger 0 from both bases.
+- **Switch off, on that end, with all 20:** the built site is the base's, byte for byte, 746 files. A first cut of 20 was not (192 files differed), and was mended before it was sent.
+- **The walk of all 94 examples,** on 01 to 19 as they were at 05:02 UTC (`3a9e70feaf28`), sealed rig, nothing outside reached: all 94 played to the end at 1366 by 768 and at 360 by 740, 188 watches. **One fault:** a list of eight numbers in lesson 5 was 13 to 17 px too wide on a phone. Mended in 19.
+- **Fonts:** the folder the walks run in has its own `node_modules`, not a link, and "outside of Vite" is in none of their logs. From 20 on the walk itself fails where the mathematics is not drawn in its own fonts.
+- **Running, one after the other:** the walk of lesson 5 again; 60 against 400 assignments; the whole suite with `tests/tools` on `3489895e67c8`.
 
 ## Ran on 01 to 12, 31 December, 03:00 UTC
 

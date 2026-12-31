@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 05:56 UTC: all 94 moving examples watched; 19 cut again; 20 new; the fonts are right
+
+- **The walk of all 94,** both sizes, 188 watches: one fault, a list too wide on a phone in lesson 5, mended. I looked at ten of its planes myself and found one more: dotted lines that lay on an axis and could not be seen, mended.
+- **Fonts, asked by the lanes lead at 04:55 UTC:** no link where I walk; "outside of Vite" 0 in all of my walks. The walk now proves it by itself.
+- **19 `709865e86eb1`, 20 `23a64fa3fa99`,** to `7cb499aa1f4b`, `3489895e67c8` with the workflow file. NOT READY.
+- **The lanes lead, 04:55 and 05:08 UTC, in short:** can the guard read seven more questions of the integrator's lessons; is a number inside the drawn working line looked for; are 60 assignments enough; stop vite by its process group; prove the fonts. After that, Module 3, Topic 1, Lesson 2, if the integrator's lane has nothing for it; not the two square roots lessons. **I take Lesson 2 next:** its branch has nothing for it at `136ad3757e`.
+- **Keypad:** the lead lists it READY as row 118.
+- **Running:** the walk of lesson 5 again, the measurement of 60 against 400, the whole suite with `tests/tools`.
+
 ## 31 December, 05:07 UTC: the keypad is ready; track 13 has its TAKE on 01 to 13; 14 to 19 cut for the audit's changes, with two new lessons
 
 - **The keypad mark, `af28d6324600` to `9e91f66743f4`: READY.** TAKE, and the whole suite with `tests/tools` is green: 28,358 tests, 0 fail, 2 skipped.
