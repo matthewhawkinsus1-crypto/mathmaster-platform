@@ -44,8 +44,8 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `22-ASK-400-TIMES.patch` | `d69f2c4319bdd622b1c0ecb5f5257a35109e541d1836a9f45d1ddb93daeb7cd1` | `3b147cf4e5cf` | **new, asked for by the lanes lead.** `check-moving-examples --times=400`: once before a lesson is called ready. It prints for each question how often no example was safe; more than 1 in 100 is a fault. Tests, checker and guide only |
 | `23-TWO-MORE-FOR-LESSON-ONE.patch` | `b10027a8d398436a733ccbda2b21f372e0d0f8e9e9b9f969fa99e5b6f029a626` | `c259265803b4` | **new.** Two more examples for the first lesson. With 22's run three of its questions were over the limit; now none is |
 | `24-FOUR-MORE-FORMS-AND-WIDE-ANSWERS.patch` | `191d093cf5e0dd6d419b8188623b5af8fd4c6e35fef1a842afecba484d816032` | `f253880512ab` | **new, asked for by the audit and by a writer.** The guard reads four more ways of telling an answer. The checker holds the answer page to a phone's width too. The guide says what to write down after the run of 400 |
-| `25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch` | `9b3a4849bbc935fbc6c3d8fe6ebf130b565fd549f8a52bad64f040020122899b` | `ab90ca050b01` | **new, asked for by the lanes lead.** The box under an answer page stays closed after a written example where today's app plays none. Everywhere else it is as it was. One line of `WorkedExamplePlayer.jsx`, its test, two cases in the browser walk, one line of the guide |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21, `8c1a565ce579` on 24, `978c0ec923c3` on 25 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch` | `11140d6af8ad9e6a9eae3cdb623d6c90a16e66042535600dc4f561508b7aafbc` | `79091b19640e` | **new, asked for by the lanes lead.** The box under an answer page stays closed after a written example where today's app plays none. Everywhere else it is as it was. One line of `WorkedExamplePlayer.jsx`, its test, two cases in the browser walk, one line of the guide |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `4245bb23514c` on 21, `8c1a565ce579` on 24, `48a86eac203a` on 25 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 **The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 
@@ -77,11 +77,12 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 ## Ran on 25, 31 December, 10:55 UTC
 
 - **Its test** runs the player's own two lines on every question of every lesson that shows examples. Red without the change; five breaks, each red. 298 of 298 near tests.
-- **Trees:** `git apply --index` and `git am` give the same one. On the posted end `f46bdab4e506`, `85bba245b364` with the workflow file. Ledger 0 as one commit on the trial base, on the posted end and on main. The file of records for 01 landing first still works, on top of 25.
-- **Switch off, on the posted end, with all 25:** the built site is the base's, byte for byte, 746 files. One line of the guide changed after it.
+- **Trees:** `git apply --index` and `git am` give the same one. On the posted end `b12a84ca3e22`, `061f818cf0e1` with the workflow file. Ledger 0 as one commit on the trial base, on the posted end and on main. The file of records for 01 landing first still works, on top of 25.
+- **Switch off, on the posted end, with all 25:** the built site is the base's, byte for byte, 746 files. One line of the guide and the walk itself changed after it.
 - **Browser** (sealed rig, nothing outside reached, 1366 by 768, the real question screen on the check's own page): the walk's two new cases pass, one question with no example today and one with one. Also every question of one lesson of another lane, where today's app plays none: closed at all 30.
 - **`QuestionEngine.jsx` is not touched by 25.**
-- **Queued:** the whole suite with `tests/tools` on `978c0ec923c3`.
+- **Two auditors:** TAKE; and TAKE WITH ONE CHANGE, in the browser walk only: its two new cases now open in their own lesson, whatever unit is watched. Before, the walk of any other unit stopped there. That change waits for their look, and for a walk of another lane's unit.
+- **Queued:** the whole suite with `tests/tools` on `48a86eac203a`.
 
 ## If 01 lands before the rest: one file of records, for that way only
 

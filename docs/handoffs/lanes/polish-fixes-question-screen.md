@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 11:46 UTC: track 13: 25 cut again, one change in the browser walk
+
+- **The auditor of track 13, 11:12 UTC, in short:** TAKE on 25 as first cut. The player is the better place for it.
+- **The auditor of track 6, 11:30 UTC, in short:** the line in the player is right. TAKE WITH ONE CHANGE, in the walk only: its new check stopped the walk of every unit but one. It also notes that the ledger is clean in one landing, and that 01 to 21 apart from 22 to 25 would need its records mended.
+- **Made: 25 `11140d6af8ad`,** to `79091b19640e`, `48a86eac203a` with the workflow file. It takes back `9b3a4849bbc9`. NOT READY.
+- **Track 14's 05 joined with 01 to 21:** my near tests pass on it, 217 of 217. They make it once more on 01 to 25.
+- **The whole suite on the first cut did not finish:** the machine restarted at two thirds. It is not counted. It runs again on the new end, after the walk.
+
 ## 31 December, 10:52 UTC: track 13: one more file, 25, is owed before the switch, and is cut
 
 - **The lanes lead, 10:29 UTC, in short:** the box under an answer page must stay closed after a written example where today's app plays none; nothing may change with the switch off. A failing test first, on real questions. Two auditors read it. The rest of the message stays off this page.

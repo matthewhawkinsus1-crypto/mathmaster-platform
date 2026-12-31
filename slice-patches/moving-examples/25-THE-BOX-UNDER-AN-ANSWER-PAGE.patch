@@ -1,6 +1,6 @@
-From 27a245e6001e29651bf9b3553b2cf0593df6eca5 Mon Sep 17 00:00:00 2001
+From 3a98ea71a6dcf2ffd4fd219be9bc1673b3f0aa6e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 10:45:55 +0000
+Date: Thu, 31 Dec 2026 11:41:01 +0000
 Subject: [PATCH] Moving examples: the box under an answer page
 
 The box under an answer page stays closed after a written example where today's
@@ -56,7 +56,7 @@ index a81525d3fa..3bc68f59ea 100644
            MathText={MathText}
            SupportedTextActions={SupportedTextActions}
 diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
-index 583d3b8c74..fa7de3c874 100644
+index 583d3b8c74..09ebe89f0d 100644
 --- a/tests/browser/movingExamplesWritten.mjs
 +++ b/tests/browser/movingExamplesWritten.mjs
 @@ -6,7 +6,7 @@
@@ -72,7 +72,7 @@ index 583d3b8c74..fa7de3c874 100644
  const ONE = 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json';
  const folder = process.argv.find((word) => word.startsWith('--lessons='))?.slice('--lessons='.length);
  const fileOf = (lesson) => (folder ? path.resolve(folder, lesson) : ONE.endsWith(`/${lesson}`) ? path.join(here, '../..', ONE) : null);
-+// Two questions of that lesson that have the box today or would have it: the first has no example today, the second has one.
++// Two questions of that lesson, opened there whatever unit is watched, that have the box today or would have it: the first has no example today, the second has one.
 +const BOXES = ['m3l1-pr-8', 'm3l1-cw-11'];
 +const boxes = new Set();
  const everyShot = process.argv.includes('--shots');
@@ -84,7 +84,7 @@ index 583d3b8c74..fa7de3c874 100644
  }
 +// The box under the answer page: with a written example it is there where today's app has an example too, and only there.
 +for (const id of BOXES) {
-+  const at = { ...query, id, role: 'practice' };
++  const at = { lesson: ONE.slice(ONE.indexOf('/') + 1), id, role: 'practice' };
 +  const { page: without, context: today } = await open(LAPTOP, at, { before: noFiles });
 +  await without.waitForTimeout(1900);
 +  const hasOne = await offered(without);
