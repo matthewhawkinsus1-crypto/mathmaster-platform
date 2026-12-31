@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**01 to 21 with the workflow file: READY** (the auditor, 31 December, 08:13 UTC: TAKE on all, and the counts of the whole suite checked). **22 to 24: TAKE** (the auditor, 08:41 UTC, on the sums here), and the whole suite is green. READY when the auditor has checked the counts. Lesson 1 is owed 23 before the switch is turned on (the lanes lead). The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
+**01 to 21 with the workflow file: READY** (the auditor, 31 December, 08:13 UTC: TAKE on all, and the counts of the whole suite checked). **22 to 24: READY too** (the auditor, 09:19 UTC: TAKE on the sums here, and the counts of the whole suite checked). So 01 to 24 are one row. Lesson 1 is owed 23 before the switch is turned on (the lanes lead). The workflow file needs the owner's yes, which was given. **Lanes that build on these: stand on 01 to 21, tree `fcb982075cc0`.**
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -72,6 +72,14 @@ Audit of track 13, 30 December, 19:17 UTC: TAKE WITH CHANGES on the cuts before 
 Its "not conditions" are made too, but for the CI line, which is with the lanes lead.
 
 **Which forms the guard reads (21).** Fractions, mixed numbers and decimals; roots from the square root to the sixth, with a number or a letter in front; powers; products; thousands with a comma; each in LaTeX, typed as in an answer box, or in the words of a sentence. The list itself is `FORMS` in `tests/platform/movingExamplesPlans.test.mjs`. It is the list of track 14's rule for examples and a student's own questions, so the two read alike. A matrix's size, 3 × 4, is read as a size and not as 12. **Not read:** an answer that is a whole sentence, a unit, or the role of one part. The guide tells writers so.
+
+## The emulator jobs: which ones CI would choose, and that none has run
+
+`node scripts/ci-changed-areas.mjs --base <the posted end>` on the tree of 01 to 24, as one commit on it:
+
+- `git diff --name-only <the posted end> HEAD -- functions firestore.rules firestore.indexes.json storage.rules firebase.json` prints **0 files,** of 41 changed (44 with the workflow file).
+- **The planner chooses its emulator jobs all the same.** `full-platform-suite` runs on every pull request, with its Firestore, Auth and Storage certifications. `student-pass3-emulator-journeys`, six jobs, is chosen because `src/QuestionEngine.jsx` changed. With the workflow file every workflow runs, as any change under `.github/` does.
+- **None of them has run on these patches.** The server and the rules are the base's, file for file, and with the switch off so is the built site.
 
 ## Ran on 22 to 24, 31 December, 08:05 UTC
 

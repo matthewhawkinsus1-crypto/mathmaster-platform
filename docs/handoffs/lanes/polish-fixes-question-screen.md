@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 09:21 UTC: track 13: 01 to 24 READY as one row; a design for a curve; the emulator jobs named
+
+- **The auditor, 09:19 UTC, in short:** 01 to 24 with the workflow file, `8c1a565ce579`: READY, but for the owner's yes for the workflow file. The count is checked.
+- **The lanes lead, 09:19 UTC, in short:** row 121 is now 01 to 24. Next, no code in ask-first files: stand by track 14, whose 05 is on a third cut, and run the near tests on the join; answer the sister lanes' questions on the checker first; look at a curve on the plane, reading only; say which emulator jobs CI's planner would choose.
+- **The curve:** `docs/plans/2026-12-31-curve-in-moving-examples-design.md`. It would free 33 questions. It touches the player by the same one line that the number line asks for, and nothing more there. No code.
+- **The emulator jobs:** not none. No file of the server or the rules changes, but the planner chooses its emulator jobs all the same, and none has run on these patches. The README says which and why.
+- **Waiting:** track 14's 05.
+
 ## 31 December, 09:19 UTC: track 13: TAKE on 22 to 24, and the whole suite green
 
 - **The whole suite** with `tests/tools` on `8c1a565ce579` (01 to 24 with the workflow file): 3,006 files, 28,379 tests, 28,377 pass, 0 fail, 2 skipped; lint 0. The five more than before are the tests of 22 and 24.
