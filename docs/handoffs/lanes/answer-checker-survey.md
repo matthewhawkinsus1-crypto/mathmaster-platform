@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 00:41 UTC. Track 16: 09 is new, a fault of `main` mended apart: a right mixed number in brackets was marked wrong.** It waits for the owner's yes. 02c stands alone on `main` `666581f983f9` (tree `80a2922d6945`).
+  - **The counts for 01 and 02 on the newest cuts did not move.** **Running:** the whole suite on `db35410ca8f9`.
 - **2026-12-31 00:26 UTC. Track 16: audit one's first findings are in; 01, 02 and 02c to 08 are cut again.** The math editor writes a fraction of single digits without braces, and three of the rules did not know it: right answers were held back. New end `db35410ca8f9` (answer forms `b6cb94b6ff66`).
   - **Running:** the whole suite on that end, the counts, and the breaks on purpose. Nothing is READY.
 - **2026-12-31 00:12 UTC. Track 16: 02b and 07 cut again; the other sums stand.** The whole suite turned two tests red under 02b, both pins of a line's wording; the patch now carries them. Breaking the new patches on purpose showed six gaps in their tests; they are closed, 23 of 23.
