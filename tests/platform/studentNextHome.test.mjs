@@ -382,3 +382,54 @@ test('the updates open where they are pressed, and stay while they are read', as
     assert.match(container.textContent, /What changed/);
   });
 });
+
+test('late answers that wait for the teacher have a card on Home, a row an assignment, and each row opens its page', async () => {
+  const frozen = week.gradeCenter.entries.filter((entry) => entry.frozen && !entry.excused);
+  assert.ok(frozen.length > 0, 'fixture check: the week has closed work');
+  const { assignmentId, title } = frozen[0];
+  const listened = [];
+  const watchOf = (counts) => (studentId, onCounts) => { listened.push(studentId); onCounts(counts); return () => listened.push('stopped'); };
+  const student = { id: STUDENT_ID, classId: CLASS_ID };
+  for (const phone of [false, true]) {
+    listened.length = 0;
+    await drawn({ next: { student, watchLateAnswers: watchOf({ [assignmentId]: 3, 'not-this-student-s': 2 }) } }, async ({ container, calls, press }) => {
+      const [card] = find(container, 'data-next-waiting');
+      assert.equal(card.textContent, `Waiting for your teacher${title}3 of your answers arrived after this assignment closed. Your teacher will decide if they count.›`);
+      await press(find(card, 'data-late-answers', assignmentId)[0]);
+      assert.deepEqual(calls, [['open', assignmentId]]);
+      assert.deepEqual(listened, [STUDENT_ID]);
+    }, { phone });
+    assert.deepEqual(listened, [STUDENT_ID, 'stopped'], 'it stops listening when Home closes');
+    await drawn({ next: { student, watchLateAnswers: watchOf({}) } }, async ({ container }) => {
+      assert.equal(find(container, 'data-next-waiting').length, 0, 'nothing waits: no card');
+      assert.doesNotMatch(container.textContent, /Waiting for your teacher/);
+    }, { phone });
+  }
+  // Like today's Home: no listener without closed work, nor before anyone has signed in.
+  const open = { ...week.gradeCenter, entries: week.gradeCenter.entries.filter((entry) => !entry.frozen) };
+  for (const next of [{ student, gradeCenter: open }, { student: null }]) {
+    listened.length = 0;
+    await drawn({ next: { ...next, watchLateAnswers: watchOf({ [assignmentId]: 3 }) } }, async ({ container }) => assert.equal(find(container, 'data-next-waiting').length, 0));
+    assert.deepEqual(listened, []);
+  }
+});
+
+test('excused work never says it, a recorded grade does, and the next student never sees the last one\'s waiting answers', async () => {
+  const Waiting = (await server.ssrLoadModule('/src/components/student/next/StudentNextHomeWaiting.jsx')).default;
+  const [entry] = week.gradeCenter.entries.filter((one) => one.frozen && !one.excused);
+  const container = document.createElement('div');
+  const reactRoot = createRoot(container);
+  const watchLateAnswers = (studentId, onCounts) => { if (studentId === 'first') onCounts({ [entry.assignmentId]: 2 }); return () => {}; };
+  const draw = (id, changes = {}) => React.act(async () => { reactRoot.render(React.createElement(Waiting, { next: { student: { id }, gradeCenter: { entries: [{ ...entry, ...changes }] }, watchLateAnswers } })); });
+  try {
+    await draw('first');
+    assert.match(container.textContent, /^Waiting for your teacher.*2 of your answers/);
+    await draw('first', { excused: true });
+    assert.equal(container.textContent, '');
+    await draw('first', { displayGrade: 80 });
+    assert.match(container.textContent, /2 of your answers/, 'a recorded grade can still change');
+    assert.doesNotMatch(container.textContent, /80/, 'Home shows no closed grade here, so Hide grade has nothing to miss');
+    await draw('second');
+    assert.equal(container.textContent, '');
+  } finally { await React.act(async () => { reactRoot.unmount(); }); }
+});

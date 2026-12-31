@@ -81,3 +81,12 @@ only), so with the switch off no shared file is built differently:
 What saves a student's answer stays in the first load (the owner's call,
 `tests/platform/firstLoadStudentScreens.test.mjs`). No new read: Home still
 asks once for its own Late Pass uses, and shares the one TEAMS answer.
+
+## Late answers that wait, on the new Home (after "never mounted again"): every hunk is (b)
+
+`StudentNextHomeWaiting.jsx` is new and reached only through Home's later parts
+(`studentNextHomeLater.js`), so neither it nor its listener is in the first
+load. Today's Home says on a closed card that late answers wait for the
+teacher; the new Home lists only work still to do, so it says it in a card of
+its own, in the same words. **With the switch on** it listens to the student's
+own waiting receipts, as today's Home does, and only when they have closed work.

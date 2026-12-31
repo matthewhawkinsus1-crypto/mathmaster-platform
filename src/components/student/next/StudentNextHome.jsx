@@ -44,6 +44,7 @@ export default function StudentNextHome({
   const [hidden, toggleHidden] = useGradesHidden(next?.student?.id);
   const nowValue = dashboard?.nowValue;
   const { later, teams, windows } = useStudentNextHomeLater({ next, nowValue, studentId: next?.student?.id || student?.id || null });
+  const waiting = later && <later.StudentNextHomeWaiting next={next} phone={phone} onOpenResult={onOpenResult} />;
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const updatesRef = useRef(null);
   useEffect(() => { if (updatesOpen) updatesRef.current?.querySelector('#mm-what-changed-heading')?.focus(); }, [updatesOpen]);
@@ -163,6 +164,7 @@ export default function StudentNextHome({
             ) : empty}
           </div>
         </section>
+        {waiting}
         <div className="svn-card svn-card--flush">
           <ul className="svn-list">
             {(ways.count > 0 || ways.rows.length > 0) && (
@@ -245,6 +247,7 @@ export default function StudentNextHome({
               </table>
             ) : empty}
           </section>
+          {waiting}
         </div>
         <div className="svn-column">
           {glance}

@@ -332,7 +332,35 @@ const firstDraw = async () => {
 };
 
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
+// Answers that came in after the work closed wait for the teacher, and Home says so as soon as one arrives, by the
+// student's own receipts alone; once the teacher decides, the card is gone.
+const homeLateAnswers = async () => {
+  for (const [name, size, least] of [['laptop', { width: 1366, height: 768 }, 32], ['laptop, dark', { width: 1366, height: 768, dark: true }, 32], ['phone', { width: 390, height: 844 }, 44], ['small phone, 200% text', { width: 360, height: 740, scale: 2 }, 44]]) {
+    const { page, context, errors } = await open(size);
+    const card = page.locator('[data-next-waiting]');
+    check(`Home, ${name}: nothing waits, no card`, await card.count() === 0);
+    await page.evaluate(() => [['one', '910002', 'a-lastweek'], ['two', '910002', 'a-lastweek'], ['three', '910002', 'a-mp1'], ['other', '910005', 'a-p1-ready']]
+      .forEach(([id, studentId, assignmentId]) => window.__mmHarnessStore.set(`studentSubmissionReceipts/${id}`, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId })));
+    await card.waitFor({ timeout: 20000 });
+    const said = (await card.innerText()).replace(/\s+/g, ' ');
+    check(`Home, ${name}: a row for each assignment with an answer that waits`, await card.locator('li').count() === 2 && said.includes('Linear Functions — Review 2 of your answers arrived after this assignment closed. Your teacher will decide if they count.') && said.includes('Unit 1 — Test Review 1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), said);
+    const { small, sideways } = await measure(page, { least });
+    check(`Home, ${name}: the card fits, and its rows are tall enough`, sideways <= 0 && !small.length, `${sideways}px sideways; ${small.join('; ')}`);
+    const { counts } = await auditAccessibility(page, { name: 'home, late answers', viewport: name });
+    check(`Home, ${name}: axe finds nothing with the card there`, !Object.keys(counts).length, Object.keys(counts).join(', '));
+    if (SHOTS) { await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `home-waiting-${name.replace(/[^a-z0-9]+/g, '-')}.png`) }); }
+    await page.evaluate(() => ['one', 'two'].forEach((id) => window.__mmHarnessStore.set(`studentSubmissionReceipts/${id}`, { disposition: 'counted', classId: 'c-alg2-p3', studentId: '910002', assignmentId: 'a-lastweek' })));
+    await page.waitForFunction(() => document.querySelectorAll('[data-next-waiting] li').length === 1, null, { timeout: 20000 }).catch(() => {});
+    check(`Home, ${name}: decided, that row is gone`, await card.locator('li').count() === 1);
+    await card.getByRole('button').press('Enter');
+    await page.waitForSelector('[data-student-next="assignment"]', { timeout: 20000 });
+    check(`Home, ${name}: Enter on the row opens that assignment's page`, /Unit 1 — Test Review/.test(await page.locator('[data-student-next="assignment"]').innerText()));
+    check(`Home, ${name}: no page error`, !errors.length, errors.join('; '));
+    await context.close();
+  }
+};
+
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['home, late answers', homeLateAnswers], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;
