@@ -1587,6 +1587,8 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 
 **Asked for, not blocking: a steadier test.** The new scene `keypad-slow` depends on timing. With the repair taken out it still passed on my machine once in one run. A steady one: with the keypad up and settled, scroll the view to its top, set the step's `data-step-room` again, and look for the box above the keys. Main failed that 4 of 4, the patch passed 4 of 4, at full speed.
 
+**The steadier test came: `main-2b-STEADY-CHECK.patch` (`63ea9f39b731`): TAKE.** Straight after `main-2`, tree `568e69d9ca01`; one browser test file, only added to. It first checks that the box really is under the keys, so it cannot pass by luck. Run by me 3 times each way: with the repair it passes 3 of 3, on main's code it fails 3 of 3. All six patches for main in the lane's order (`main-1`, `1b`, `1c`, `2`, `2b`, `3-after-2`) give tree `4c896d4710bc`, as the lane says; ledger and lint exit 0 there. I did not audit `main-1`, `1b` or `1c`.
+
 **Numbers.** 446 near tests pass; scenes `keypad-slow`, `keypad-short` and `keypad-done` pass; ledger and lint 0; first-load raw bytes the same; test names removed 0. Not run by me: the full suite, and the other 14 scenes.
 
 ## Watched re-check, patch 5, third cut with the phone layout (31 December): TAKE WITH CHANGES
