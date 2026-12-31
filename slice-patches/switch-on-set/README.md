@@ -80,17 +80,17 @@ On the tree with all eleven, `caa8338bd4b3`, after a clean install, 31 December:
 | Lint, switch ledger, data map | clean |
 | Every rules and emulator suite in CI's four groups, as CI runs them | 36 of 36 steps, 1,240 tests passed, 0 failed |
 
-These numbers are for 0001 to 0011. The Monday candidate, which has this set in it, runs all of CI's browser checks. It found two that fail on this set and pass on main: `stepAlgebraReplay.mjs` and `planeReplay.mjs`, both written for the still worked example. **0011b mends that.** With it the tree is `e927dbb37653`.
+These numbers are for 0001 to 0011. The Monday candidate, which has this set in it, runs all of CI's browser checks. It found two that fail on this set and pass on main: `stepAlgebraReplay.mjs` and `planeReplay.mjs`, both written for the still worked example. **0011b mends that.** With it the tree is `212c52a548c2`.
 
 What 0011b does:
 
 - The two checks run in a server of their own with the switch off, and pass there in full (1,074 lines). That is the example a student gets if the switch is turned back off.
-- The moving example's own checks cover more: contrast in both themes, 200% text at 320 px, the keyboard, what a screen reader hears, and four more kinds of graph.
+- What they hold is asked of the moving example too, as audit seven wished: the lesson's own moves in order, each from the line before; the check in the first equation; "Step 1 of 4" on the shortened example; each graph's points, line and shading; what a screen reader hears; an edge in forced colours; contrast in both themes; 200% text at 320 px; the keyboard.
 - They found one real fault. In the light theme a crossed-out term faded to 3.4:1 contrast. It now fades less and stays at 4.5:1 or more. That is the one line of the app that changes.
 
-On tree `e927dbb37653` so far: the changed browser checks, the CI workflow tests, lint, the switch ledger. First load is as below, to the byte. **The whole platform suite is running again there.**
+On tree `212c52a548c2`: all four browser checks, 3,346 platform tests that read the browser scripts or the CI files, lint, the switch ledger. First load is as below, to the byte. **The whole platform suite is running again**, on the first cut of 0011b, which differs only in the two moving browser checks.
 
-**Audit seven: TAKE** for 0001 to 0011, and for 0012 once the keypad set is on main (31 December). 0011b came after that verdict; audit seven has it now.
+**Audit seven** (31 December): TAKE for 0001 to 0008, 0010, 0011, and for 0012 once the keypad set is on main. **0009 is on hold** until it has read 0011b.
 
 First load, compressed, sign-in / student Home / teacher Home, each patch on top of the ones before it:
 

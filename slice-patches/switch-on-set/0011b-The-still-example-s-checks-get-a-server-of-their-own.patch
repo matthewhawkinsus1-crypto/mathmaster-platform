@@ -1,30 +1,33 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 18:25:55 +0000
+Date: Thu, 31 Dec 2026 18:44:06 +0000
 Subject: [PATCH] The still example's checks get a server of their own; a
  crossed-out term is easier to read
 
 With the moving worked examples on, two browser checks that were written for
 the still example failed. They now run with the switch off, as what a student
-gets if it is turned back off, and the moving example's own checks cover more:
-contrast in both themes, 200% text at 320 px, the keyboard, what a screen
-reader hears, and four more kinds of graph.
+gets if it is turned back off.
+
+What they hold is now asked of the moving example too: the lesson's own moves
+in order, the check in the first equation, the shortened example, each graph's
+points, line and shading, what a screen reader hears, an edge in forced
+colours, contrast in both themes, 200% text at 320 px, and the keyboard.
 
 In the light theme a crossed-out term faded to 3.4:1 contrast. It now stays at
 4.5:1 or more.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
- .../workflows/student-teacher-journeys.yml    | 16 +++-
- .../workedExample/MovingBoard.jsx.json        |  1 +
- .../supports/workedExample/MovingBoard.jsx    |  2 +-
- tests/browser/planeReplay.mjs                 |  4 +-
- tests/browser/planeReplayMoving.mjs           | 33 ++++++++-
- tests/browser/stepAlgebraReplay.mjs           |  4 +-
- tests/browser/stepAlgebraReplayMoving.mjs     | 74 ++++++++++++++++++-
- .../stepAlgebraReplayStill.vite.config.mjs    | 26 +++++++
- .../platform/pass3BrowserDriversInCi.test.mjs | 20 ++++-
- 9 files changed, 166 insertions(+), 14 deletions(-)
+ .../workflows/student-teacher-journeys.yml    |  16 ++-
+ .../workedExample/MovingBoard.jsx.json        |   1 +
+ .../supports/workedExample/MovingBoard.jsx    |   2 +-
+ tests/browser/planeReplay.mjs                 |   4 +-
+ tests/browser/planeReplayMoving.mjs           |  88 +++++++++++-
+ tests/browser/stepAlgebraReplay.mjs           |   4 +-
+ tests/browser/stepAlgebraReplayMoving.mjs     | 136 +++++++++++++++++-
+ .../stepAlgebraReplayStill.vite.config.mjs    |  26 ++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  20 ++-
+ 9 files changed, 282 insertions(+), 15 deletions(-)
  create mode 100644 tests/browser/stepAlgebraReplayStill.vite.config.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
@@ -107,10 +110,10 @@ index 193f374b3c..37a4fcb00d 100644
  // Solving Systems by Graphing), in the real QuestionEngine (the
  // feedbackTeaches harness), through rendered controls only, at 1366×768 and
 diff --git a/tests/browser/planeReplayMoving.mjs b/tests/browser/planeReplayMoving.mjs
-index 32b1266207..71e5a12578 100644
+index 32b1266207..a477527a00 100644
 --- a/tests/browser/planeReplayMoving.mjs
 +++ b/tests/browser/planeReplayMoving.mjs
-@@ -4,7 +4,7 @@
+@@ -4,11 +4,13 @@
  //   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
  //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/planeReplayMoving.mjs
  //
@@ -119,7 +122,14 @@ index 32b1266207..71e5a12578 100644
  // and a system of lines, in the real QuestionEngine, on a laptop and a 360 px
  // phone: each step's new parts start out of sight, come in one at a time and
  // end drawn; what an earlier step drew never moves; a step that adds nothing
-@@ -30,13 +30,18 @@ const check = (ok, label, detail = '') => {
+-// is still; with reduce motion every part is there at once; it all fits.
++// is still; with reduce motion every part is there at once; it all fits. And
++// what planeReplay.mjs holds of the still example: the tool's own moves, in
++// order, each with the right points, line and shading, said in words with why.
+ //
+ // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/planeReplayMoving.
+ import { mkdirSync } from 'node:fs';
+@@ -30,13 +32,18 @@ const check = (ok, label, detail = '') => {
  };
  const LAPTOP = { name: 'laptop', viewport: { width: 1366, height: 768 } };
  const PHONE = { name: 'phone', viewport: { width: 360, height: 740 } };
@@ -140,10 +150,61 @@ index 32b1266207..71e5a12578 100644
    await player.waitFor();
    return { page, context, player };
  };
-@@ -90,6 +95,28 @@ for (const [device, q] of [[LAPTOP, 'plane'], [PHONE, 'plane'], [LAPTOP, 'planes
+@@ -90,6 +97,79 @@ for (const [device, q] of [[LAPTOP, 'plane'], [PHONE, 'plane'], [LAPTOP, 'planes
    check(state.hidden === 0 && state.beat === state.last, 'reduce motion: every part is there at once', JSON.stringify(state));
    await context.close();
  }
++// What the step added, and what is on the plane at its end: points, lines (d dashed, s solid), regions.
++const told = (player) => player.evaluate((root) => {
++  const svg = root.querySelector('[data-example-plane]');
++  const box = svg?.getBoundingClientRect();
++  const own = root.getBoundingClientRect();
++  const words = (element) => (element?.innerText || '').replace(/\s+/g, ' ').trim();
++  const all = (what) => [...(svg?.querySelectorAll(`[data-example-plane-${what}]`) || [])];
++  const region = root.querySelector('[data-example-slide]');
++  const says = region.querySelector('[data-moving-words]');
++  return {
++    kind: root.dataset.exampleSlideKind, faded: root.hasAttribute('data-example-faded'), label: words(root.querySelector('[data-example-slide-label]')),
++    drawn: `${all('point').length} ${all('line').map((line) => (line.getAttribute('stroke-dasharray') ? 'd' : 's')).join('') || '-'} ${all('region').length}${all('move').length ? ` ${all('move').length} arrows` : ''}`,
++    named: all('line').every((line) => (line.dataset.examplePlaneLine === 'dashed') === Boolean(line.getAttribute('stroke-dasharray'))),
++    regionEdges: all('region').filter((region) => getComputedStyle(region).stroke !== 'none').length,
++    picture: svg?.getAttribute('role') === 'img' && /^Coordinate plane\./.test(svg.getAttribute('aria-label') || '') && box.width >= 180 && Math.abs(box.width - box.height) <= 2 && box.left >= own.left - 1 && box.right <= own.right + 1,
++    says: words(says), heard: region.getAttribute('aria-live') === 'polite' && region.getAttribute('aria-atomic') === 'true' && Boolean(says) && !says.closest('[aria-hidden="true"]'),
++    text: words(region), next: words(root.querySelector('[data-example-next]')),
++  };
++});
++const INEQUALITY = [['1 - 0', /the y-intercept is .* Plot the point/], ['2 - 0 2 arrows', /The slope is .* go up .* and right .* Plot the point/], ['2 d 0', /Draw the dashed line through/], ['1 d 0', /Test the point .* is (true|false)/], ['1 d 1', /shade the side/], ['1 d 1', /Check the point .* (So it is a solution|not a solution)/]];
++const LINE = (before) => [[`1 ${before || '-'} 0`, /the y-intercept is .* Plot the point/], [`2 ${before || '-'} 0 2 arrows`, /The slope is .* go (up|down) .* and right .* Plot the point/], [`2 ${before}s 0`, /Draw the line through/]];
++const SYSTEM = [...LINE(''), ...LINE('s'), ['1 ss 0', /cross at a single point/], ['1 ss 0', /Check: put .* into each equation/]];
++for (const [q, name, expected] of [['plane', 'an inequality', INEQUALITY], ['planesys', 'a system', SYSTEM]]) {
++  for (const device of [LAPTOP, PHONE]) {
++    const { page, context, player } = await open(device, q, { reducedMotion: 'reduce' });
++    const steps = [];
++    let state;
++    for (let guard = 0; guard < 16; guard += 1) {
++      await next(player);
++      await page.waitForTimeout(120);
++      state = await told(player);
++      if (state.kind !== 'step') break;
++      steps.push(state);
++    }
++    const where = `${device.name}, ${name}`;
++    check(steps.length === expected.length && steps.every((step, index) => step.drawn === expected[index][0] && expected[index][1].test(step.says) && step.label === `Step ${index + 1} of ${expected.length}`), `${where}: the tool's own moves, in order, each with what it draws`, steps.map((step) => `${step.drawn}: ${step.says}`).join(' | '));
++    check(steps.every((step) => step.picture && step.named && step.regionEdges === 0), `${where}: each step has a square, named picture; a dashed line stays dashed and the shading has no edge`);
++    check(steps.every((step) => step.heard && /Why:/.test(step.text)), `${where}: the live region reads each step whole, and it says why`);
++    check(/Answer:/.test(state.text) && state.next === 'Your turn', `${where}: then the answer and "Your turn"`);
++    if (q === 'planesys') check(!/one solution|no solution|infinitely many/i.test(steps.map((step) => step.text).join(' ')), `${where}: it never says how many solutions a system has: that is the student's to decide`);
++    await context.close();
++  }
++}
++{
++  const { page, context, player } = await open(LAPTOP, 'plane2', { reducedMotion: 'reduce' });
++  await next(player);
++  await page.waitForTimeout(120);
++  const state = await told(player);
++  check(state.faded && state.drawn === '1 - 0' && /^Step 1 of \d$/.test(state.label) && /The rest is yours/.test(state.text) && state.next === 'Your turn', 'the next inequality: only the y-intercept is plotted, the rest is left to the student', JSON.stringify([state.drawn, state.label]));
++  await context.close();
++}
 +// The other forms, each step finished: a figure, its words, nothing sideways.
 +for (const [q, role] of [['planestd', 'classwork'], ['planerw', 'practice'], ['planeps', 'practice'], ['planethree', 'practice']]) {
 +  for (const device of [LAPTOP, PHONE]) {
@@ -186,7 +247,7 @@ index 43a1bed689..de3aabffbb 100644
  // QuestionEngine (the feedbackTeaches harness), through rendered controls
  // only, at 1366×768 and on a 390×844 touch phone:
 diff --git a/tests/browser/stepAlgebraReplayMoving.mjs b/tests/browser/stepAlgebraReplayMoving.mjs
-index 82900fc29f..bb2ae26771 100644
+index 82900fc29f..d1e872450a 100644
 --- a/tests/browser/stepAlgebraReplayMoving.mjs
 +++ b/tests/browser/stepAlgebraReplayMoving.mjs
 @@ -4,7 +4,7 @@
@@ -198,7 +259,7 @@ index 82900fc29f..bb2ae26771 100644
  // the real QuestionEngine (the feedbackTeaches harness), on a laptop and a
  // 360 px phone:
  //
-@@ -15,7 +15,11 @@
+@@ -15,7 +15,15 @@
  //   "reduce motion" and "No movement": the finished step at once;
  //   on the DOL there is none of it;
  //   nothing scrolls sideways or is cut off on the phone, at 200% text, in the
@@ -207,11 +268,15 @@ index 82900fc29f..bb2ae26771 100644
 +//   the words, the terms (a crossed-out one too), the tile and the lines have
 +//     4.5:1 contrast in the light and the dark theme;
 +//   Enter on Next plays a step, focus stays on Next, and the polite live region
-+//     holds the move and its result, whole.
++//     holds every step whole: the move, on both sides, and the line it ends on;
++//   the lesson's own moves come in order, each from the line the last one ended
++//     on, and the check puts the value into the first equation;
++//   the next question on the skill gets the first move only, "Step 1 of 4";
++//   in forced colours the tile, the line crossing out and the new line keep an edge.
  //
  // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/stepAlgebraReplayMoving.
  import { mkdirSync } from 'node:fs';
-@@ -184,6 +188,72 @@ for (const [name, options] of [
+@@ -184,6 +192,130 @@ for (const [name, options] of [
    await context.close();
  }
  
@@ -258,6 +323,64 @@ index 82900fc29f..bb2ae26771 100644
 +      check(problems.length === 0, `${name}, step ${slide - 1}: 4.5:1 contrast, what is crossed out too`, problems.join('; '));
 +    }
 +  }
++  await context.close();
++}
++
++// What stepAlgebraReplay.mjs holds of the still example, asked of the moving one.
++const told = (player) => player.evaluate((root) => {
++  const flat = (element) => (element?.textContent || '').replace(/\s+/g, ' ').trim();
++  const words = (element) => (element?.innerText || '').replace(/\s+/g, ' ').trim();
++  const region = root.querySelector('[data-example-slide]');
++  const spoken = region.querySelector('[data-moving-spoken]');
++  const edge = (element, side) => { const style = getComputedStyle(element); return style[`border${side}Style`] !== 'none' && parseFloat(style[`border${side}Width`]) >= 1; };
++  return {
++    board: root.querySelector('[data-moving-board]')?.dataset.movingBoard || '',
++    label: words(root.querySelector('[data-example-slide-label]')), move: words(root.querySelector('[data-moving-words]')),
++    text: words(region), next: words(root.querySelector('[data-example-next]')), faded: root.hasAttribute('data-example-faded'), count: Number(root.dataset.exampleSlideCount),
++    spoken: flat(spoken), heard: region.getAttribute('aria-live') === 'polite' && region.getAttribute('aria-atomic') === 'true' && Boolean(spoken) && !spoken.closest('[aria-hidden="true"]') && getComputedStyle(spoken).display !== 'none',
++    // Each side's terms, then the line it ends on, as drawn, no spaces: "5x+3=2x-9".
++    from: [...root.querySelectorAll('[data-moving-side]')].map((side) => [...side.querySelectorAll('math-span')].map(flat).join('').replace(/[\s{}]/g, '')).join('='),
++    to: [...(root.querySelector('[data-moving-line="after"]')?.querySelectorAll('math-span') || [])].map(flat).join('').replace(/[\s{}]/g, ''),
++    tiles: [...root.querySelectorAll('[data-moving-tile]')].map((tile) => edge(tile, 'Left')), strikes: [...root.querySelectorAll('[data-moving-strike="on"]')].map((line) => edge(line, 'Top')),
++    after: root.querySelector('[data-moving-line="after"]') ? edge(root.querySelector('[data-moving-line="after"]'), 'Left') : false,
++  };
++});
++for (const [device, forced] of [[LAPTOP, false], [PHONE, false], [LAPTOP, true]]) {
++  const { page, context, player } = await open(device, { contextOptions: { reducedMotion: 'reduce', ...(forced ? { forcedColors: 'active' } : {}) } });
++  await player.waitFor();
++  const where = `${device.name}${forced ? ', forced colours' : ''}, the whole example`;
++  const steps = [];
++  for (let slide = 2; slide <= 5; slide += 1) {
++    await next(player);
++    await page.waitForTimeout(150);
++    steps.push(await told(player));
++  }
++  if (forced) {
++    check(steps.every((step) => step.after && step.tiles.every(Boolean) && step.strikes.every(Boolean)) && steps[0].tiles.length === 2 && steps[0].strikes.length === 2, `${where}: the tile, the line crossing out and the new line keep an edge`, JSON.stringify(steps.map(({ after, tiles, strikes }) => ({ after, tiles, strikes }))));
++    await context.close();
++    continue;
++  }
++  check(steps.map((step) => step.label).join(' | ') === 'Step 1 of 4 | Step 2 of 4 | Step 3 of 4 | Step 4 of 4' && steps.map((step) => step.board).join(' ') === 'move move move check', `${where}: three moves, then the check`, steps.map((step) => `${step.label} ${step.board}`).join(' | '));
++  check(/^Subtract .* on both sides \| Subtract .* on both sides \| Divide by .* on both sides \| Check .* in the first equation$/.test(steps.map((step) => step.move).join(' | ')), `${where}: the lesson's own moves, in order, and the check goes back to the first equation`, steps.map((step) => step.move).join(' | '));
++  check(steps[0].from.length > 3 && steps[1].from === steps[0].to && steps[2].from === steps[1].to, `${where}: each move starts from the line the last one ended on`, steps.slice(0, 3).map((step) => `${step.from} to ${step.to}`).join(' | '));
++  check(steps[0].from.includes('=') && !/4x\+7/.test(steps.map((step) => step.from + step.to).join(' ')), `${where}: it is a sibling, not the student's equation`);
++  check(steps.every((step) => step.heard && /=/.test(step.spoken)) && steps.slice(0, 3).every((step) => /on both sides:/.test(step.spoken)) && /^Check: .* into .* Both sides equal /.test(steps[3].spoken), `${where}: the live region reads each step whole, the move and its result`, steps.map((step) => step.spoken).join(' | '));
++  check(steps.every((step) => /Why:/.test(step.text)), `${where}: every step says why`);
++  await next(player);
++  await page.waitForTimeout(150);
++  const last = await told(player);
++  check(/Answer:/.test(last.text) && last.next === 'Your turn', `${where}: then the answer and "Your turn"`, last.text.slice(0, 80));
++  await context.close();
++}
++for (const device of [LAPTOP, PHONE]) {
++  const { page, context, player } = await open(device, { q: 'replay2', contextOptions: { reducedMotion: 'reduce' } });
++  await player.waitFor();
++  const first = await told(player);
++  await next(player);
++  await page.waitForTimeout(150);
++  const state = await told(player);
++  check(first.faded && first.count === 2 && state.board === 'move' && state.label === 'Step 1 of 4', `${device.name}, the next question on the skill: the first move only, "Step 1 of 4"`, JSON.stringify([first.count, state.label]));
++  check(/The rest is yours/.test(state.text) && state.next === 'Your turn' && !/Answer:/.test(await player.innerText()), `${device.name}, the next question on the skill: the rest is left to the student, and no answer is shown`);
 +  await context.close();
 +}
 +
