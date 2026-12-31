@@ -3,6 +3,15 @@
 By track 1's auditor, standing in on the lanes lead's word of 30 December 2026. Branch of this page: `claude/lane-audit-t01`.
 **Read:** `claude/lane-review-student-chromebook-day` at `91927d1a9`, `slice-patches/low-memory-chromebook/`. Base `225bf1b91d64`, tree `73912a073639`.
 
+## The browser jobs, and file 4 cut for the line's newer tip: TAKE
+
+31 December 2026, at `b11002576`.
+
+- **File 4 on the tip,** `4-ON-THE-TIP-293a25167`, sha256 `8a2c5623410c`: **TAKE.** Its app and test lines, and its ledger rows, are the same as those of the file I passed (`cf6363604e89`). Only the place of the rows moved.
+- **All six on `293a25167`** (tree `fed0db34ca8d`), rebuilt here in order, with 5 as cut over the trial: `690c6e28c31c`, `2337f48b62c0`, `bd6a6ae1f4af`, `6596066f596b`, `f0ae4ab15a99`, `e42ced6aff76`. All are the lane's. On the last one: ledger 0; lint, no error; the 372 test files that name a changed file, 4,094 of 4,094, none skipped.
+- **Browser jobs, by the lane's word and not seen by me:** 60 of the planner's 84, all passed, on `a1a788f586fc`. The other 24 were not run, and the lane's page names them. They were not run again on this tip.
+- **Still running, the lane's:** the whole unit suite on the tip. I did not run it, nor the order over the trial's 34 to 61 (end tree `35e04280973e`).
+
 ## Verdicts
 
 | Patch | sha256 | Verdict |
