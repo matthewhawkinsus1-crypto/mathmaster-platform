@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 02:11:11 +0000
+Subject: [PATCH] Test only: the phone sheets' test knows the Live room asks
+ for its sheet inside a loader
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ tests/platform/teacherPhoneOverlaySheets.test.mjs | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/tests/platform/teacherPhoneOverlaySheets.test.mjs b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+index bc19089e26d7cd5206b899d5ea53107abc03bafa..b37b4a3ec3b4c113be91532931cc598acc4c3052 100644
+--- a/tests/platform/teacherPhoneOverlaySheets.test.mjs
++++ b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+@@ -22,8 +22,17 @@ test('the editor asks for its own sheet', () => {
+   assert.deepEqual(ask('AssignmentQuestionEditor.jsx'), ['questionEditorPhone.css']);
+ });
+ 
++const LIVE_ROOM = 'components/teacher/next/NewTeacherHome.jsx';
+ test('every such line is behind the switch, fetched when the screen opens, and a failed fetch is not an error', () => {
+-  for (const { name, line } of askers) assert.match(line, /^if \(globalThis\.__TEACHER_PHONE_LAYOUT__\) import\('[^']+'\)\.catch\(\(\) => \{\}\);$/, `${name}: ${line}`);
++  for (const { name, line } of askers.filter((entry) => entry.name !== LIVE_ROOM)) assert.match(line, /^if \(globalThis\.__TEACHER_PHONE_LAYOUT__\) import\('[^']+'\)\.catch\(\(\) => \{\}\);$/, `${name}: ${line}`);
++  // The Live room waits for its sheet, so it asks inside a loader; the loader is named twice, where it is made and behind the switch.
++  const room = files.find(({ name }) => name === LIVE_ROOM).text;
++  const asks = askers.filter((entry) => entry.name === LIVE_ROOM);
++  assert.equal(asks.length, 1, 'the Live room asks once, in that loader');
++  for (const { line } of asks) assert.match(line, /^Promise\.all\(\[import\(.*\.catch\(\(\) => \{\}\),$/, line);
++  assert.equal(room.match(/\broomInItsLayout\b/g).length, 2);
++  assert.match(room, /^const roomInItsLayout = \(\) => /m);
++  assert.match(room, /globalThis\.__TEACHER_PHONE_LAYOUT__ \? roomInItsLayout : classicHome\b/);
+ });
+ 
+ test('every sheet is asked for by somebody', () => {
+-- 
+2.43.0
+
