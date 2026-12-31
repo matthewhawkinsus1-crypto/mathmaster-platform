@@ -1,6 +1,6 @@
 # The five demo and calendar groups, on the Monday candidate
 
-**31 December 2026. A trial. NOT APPLIED anywhere, and the runs are not finished. Audit four (31 December): TAKE for all five as they are here, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. 5 also waits for the owner's own yes.** One patch for each pull request. Each merge and each turning on is the owner's.
+**31 December 2026. A trial. NOT APPLIED anywhere, and the runs with all five are not finished (those with 1 and 2 are, and are clean). Audit four (31 December): TAKE for all five as they are here, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. 5 also waits for the owner's own yes.** One patch for each pull request. Each merge and each turning on is the owner's.
 
 Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012.
 
@@ -13,7 +13,7 @@ Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbb
 | on `ff3247690ee7` | `c34bab70b762` | `bba8cb069317` | `9e6a4a106ec9` | `202ab4577c5f` | `a1b4d98a352b` |
 | on `04376e83b934` | `e6a2ed888b82` | `b07ea5491b27` | `e37a65c87873` | `1ec993fe8c51` | `7ca1626fe313` |
 
-The build, the rehearsal, the walk and the whole suite are queued on `ff3247690ee7`: first with 1 and 2, then with all five. Nothing more is run on `04376e83b934`.
+**With 1 and 2 on `ff3247690ee7` every run is finished and clean** (the table below). With all five the same runs are going now. Nothing more is run on `04376e83b934`.
 
 | Order | Patch | sha256 | Tree after |
 |---|---|---|---|
@@ -51,10 +51,14 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 | Those tests on `306c72450330` with 1 and 2 on it | 9 of 9 |
 | The tools suite, on the tree after 2 | 2,165 of 2,165 |
 | The mended tests, with the student Grades and TEAMS tests beside them, on the second pass | 6 of 6, and 186 of 186 |
-| The whole suite with the older 4 on `306c72450330` | running; the audit's one test fails there |
-| The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | queued, after the same runs with 1 and 2 |
+| **The rehearsal, with 1 and 2 on `ff3247690ee7`** | 13 of 13 |
+| **The walk there, 1280 by 800 and 390 by 844** | 54 checks each, 0 findings |
+| **The whole suite there** | platform 25,238 tests: 25,236 pass, 0 fail, 2 skipped (they need an emulator). Tools 2,165 of 2,165 |
+| **The built site there, switches off, after 2 and after 4** | 916 files, every one the same as the candidate's |
+| The whole suite with the older 4 on `306c72450330` | 25,247 tests, 1 fail: the test the audit had found, mended in the 4 here. Tools 2,165 of 2,165 |
+| The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | running |
 
 ## Not run
 
-- The whole suite on the trees after 3 and after 5, and on `306c72450330` with only 1 and 2.
+- The whole suite after 3 alone. Anything but the ledger on `04376e83b934`.
 - Safari, Firefox, a real phone, a real sign-in with Google, anything on a real project.
