@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 02:51 UTC: track 8, lane C, C7C, the phone checks and the clock (tests only): TAKE, after C7B and before lane A's workflow file
+
+`claude/lane-t08c-teacher-phone-live` at `b50eef2988bb`, `C7C-CLOCK-TESTS-ONLY.patch`, sha256 `4b80bf07282d`. One helper of the browser checks, `wordsOf`. Tree `e850f7bf7e9b` to `6e361f81fd5a`, ledger 0; C8 (`720f564d6b45`, unchanged) on top: `d7e43c8137cf`.
+
+- **The fault, made on purpose** by setting the phone's clock ahead of the laptop's in a scratch copy, sealed rig. One minute ahead, old helper: Class page, Files and Failure notices red at 390 and at 360, "9:02 AM" against "9:01 AM". New helper: 23, 39 and 85, all pass; Attendance and Conduct 54, Live Challenge 59 and the Live room 68 with them.
+- **Five minutes ahead** (a slow machine): Class page 23, Files 39, Setup and Families 85, Live room 68, all pass. With no shift: 23, 39, 85.
+- **What it stops seeing: a wrong time of day, or a wrong count of minutes, on the phone alone.** That is safe here: a phone layout is a stylesheet and a change of order, which cannot write a different time. A time that is **missing** is still seen (its place in the words is gone), and one that is cut or hangs off the screen is held by another check, which reads the page itself. Every other word is compared as before.
+- **It also answers a red the lane could not explain** (Failure notices at 360, once): that page says when TEAMS was read, to the minute.
+- **Left:** `teacherPhoneStaysPutJourneys` has a guard of its own for "9:01" but none for "12 min". It measures its two pages within seconds of each other, so a red by the clock is possible and unlikely. Nothing asked now.
+
+**Not run:** the four CI jobs again, the whole suites (no unit test reads this file's words).
+
 ### 31 December 2026, 02:16 UTC: the same test, two cures: TAKE lane B's 14; lane A's file is withdrawn
 
 **THE LEAD'S LAST WORD, 02:17 UTC: lane B's 14, `bf6082d257c7`, is the cure, after its 13. Lane A's `3f27672cdb00` is withdrawn; do not place it.** The TAKE holds for that sum. Lane B had taken the file off its branch; it is back at `a80cd5f2d4`, the same sum, checked here.
