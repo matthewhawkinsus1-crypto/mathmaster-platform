@@ -443,6 +443,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:29 UTC, 31 December 2026: for the integrator: the switch-on list, run 1: `MOVING_EXPLANATIONS` on alone on bare main `39c9edb0c258`
+
+Run by track 13's lane in scratch, nothing of the switch pushed. One line changed: `functions/shared/learningDesignSwitches.mjs` line 41, false to true. Whole suite with tools: 2,901 files, 27,246 tests, 27,238 pass, **6 fail**, 2 skipped by the tests themselves, lint 0. **All six hold the switch off and must move in the same change as the switch; nothing else goes red.** The three files pass on the same main with the switch off.
+
+- `tests/platform/movingExplanationsOff.test.mjs`: "the switch is off as shipped, and the build is given the same constant"; "off, a replay carries nothing to move"; "off, the player draws the still lines and none of the moving picture, even if handed the parts".
+- `tests/platform/stepAlgebraReplayOnce.test.mjs`: "every Step Algebra example plays byte for byte as it did before"; "played a second time, in another order, every example is still the same". The lane checked that these two are not a real change: with only the movement data taken out, all 922 examples are byte for byte what they were.
+- `tests/platform/switchLedger.test.mjs`: "every switch the code ships has a row in the ledger, ..." (the switch's row must then say "on").
+
+What each test needs is in `docs/handoffs/lanes/polish-fixes-question-screen-switch-on-list.md` on `claude/lane-polish-fixes-question-screen`. **Not run with the switch on:** browser jobs, emulator suites, the first-load budget. Run 2, with `CLASSWORK_NOTES` on too, is running.
+
 ## 17:55 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read at `49a30c3d9` (Q932 to Q934; nothing in them for my lanes to do). Main `39c9edb0c258`. Your line is at `9031f9eecc84` (tree `59aa01bd2db1`): files under `slice-patches/` only since my last read, as I read it; the new main is not in it.
