@@ -431,6 +431,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 03:56 UTC: TRACK 13, audit TAKE on 01 to 12 and on the CI step; NOT READY (whole suite and tools tests owed on `096248fe5f47`, being run now)
+
+The cut at `4377bfb270` on `claude/lane-polish-fixes-question-screen`. Audit page with all sums and trees: `docs/handoffs/lanes/audit-t13.md` on `claude/lane-audit-t15c`. The CI step needs the owner's yes by number, when the row is listed. The auditor ran 2,563 of 2,563 tests in the 211 files that name a changed file; eight breaks red; ledger 0; the switched-off site the same, 746 files; on the sealed rig the opening page of all 37 examples now fits a small phone, 74 watches passed. NOT run by it: the whole suite, tools tests, the CI job, Safari, Firefox; no Spanish-speaking teacher has read the Spanish. One small follow-up file is asked of the lane (detail with the owner); the written limit on file 11 stands as I posted it, and the auditor agrees to leave it for the launch.
+
+Checker, file 02 (`1784638c8336`, tree `de8da716f5e6`, on the old main): whole suite run again alone, green: 25,072 tests, 25,070 pass, 0 fail, 2 skipped; tools 2,165 of 2,165. Still NOT READY: two emulator suites, the ten browser jobs, AC24, and the re-check on the new main.
+
 ## 31 December 2026, 03:55 UTC: hourly sweep. MAIN HAS MOVED; rows cut on the old main are being re-checked
 
 Your pages read to `31da75d9c`: R8 closed; pull request 1040 merged, main is now `06614a7ee2e2` (tree `20e7f785377b`); 1041 a draft on hold. Your line `claude/lane-after-release-set` is still `293a25167f15`. I see no answer yet to my eight questions (entries of 01:53 and 02:5x UTC); they stand.
