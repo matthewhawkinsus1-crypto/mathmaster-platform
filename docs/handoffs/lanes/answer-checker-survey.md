@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 22:59 UTC. Track 16: `unworked-answers` 00 to 08 has every run asked of it, on `main` `39c9edb0c258`** (end `974c0b1a035e`): whole suite 25,143 tests, 0 fail, 2 skipped; tools 2,165, 0 fail; two emulator suites; thirteen browser jobs, all green; both audits.
+  - First load from this `main`: 0 at sign-in, +5 bytes on each Home, with `fractions-as-typed` in it.
+  - It waits for the owner: the wording of the two sentences, the eleventh box (08), then the merge and the release, each by number.
 - **2026-12-31 20:55 UTC. Track 16, on `main` `39c9edb0c258`: both whole suites green; one browser check of `main` has to follow 02b.** `883ef6cebbdd`: 25,143 tests, 0 fail. `170989946170`: 25,226, 0 fail. Emulator suites 870 and 168 on each, 0 fail.
   - Nine of the ten browser jobs green. The tenth failed because an old check expects a question typed back to be sent and graded wrong; it is now held (Q846). 02b carries the check, new sum `68b1040e7ab6`; ends `974c0b1a035e` and, with the answer forms, `e8899d5488cc`.
   - Both new sentences seen on My Math Path, a lesson, Live Challenge and a Test. The jobs that type a question back are running on both ends. Nothing past `fractions-as-typed` is ready.

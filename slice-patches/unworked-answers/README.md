@@ -26,7 +26,7 @@ questions, and how, is with the owner.
 
 **The owner has said yes** to each rule: 00 (Q848), 01 (Q846), 02 (Q847), 03 (Q853, ten boxes), 04 (Q854), 05 (Q850), 06
 (Q851), 07 (Q852, and the integrator rules that it needs no switch). 08 is asked for (AC23). Two figures he was given have changed: 02 was asked as 70 boxes and is 43 (47 with 04);
-00 was asked as 23 bytes on the first load and is 1 on the teacher's Home. **He has not yet been told the first load of the whole set:** from `main` to the end of 08, +1 at sign-in,
+00 was asked as 23 bytes on the first load and is 1 on the teacher's Home. **He has not yet been told the first load of the whole set** (on the `main` of 30 December; the figures of today are under Runs)**:** from `main` to the end of 08, +1 at sign-in,
 +6 on the student's Home and +4 on the teacher's. `fractions-as-typed` 01 and 02 alone add 16 to each Home.
 
 **What each still waits for:** an audit's TAKE on these cuts, the runs named at the end, and his yes to the merge and the release by number. 02b: his yes to the
@@ -101,12 +101,13 @@ Taken on the cuts before the last, on `main` `666581f983f9`. 02 has since been p
 
 ## Runs
 
-On `main` `39c9edb0c258`, 31 December, each alone:
+On `main` `39c9edb0c258`, 31 December, each alone. The end is `974c0b1a035e`; `883ef6cebbdd` is the same tree without the one browser check of 02b.
 
-- **Whole unit suite,** after a fresh install, on `883ef6cebbdd`: 25,143 tests, 25,141 pass, 0 fail, 2 skipped; tools 2,165, 0 fail. The end is now `974c0b1a035e`: it differs from that tree by the one browser
-  check above and nothing else, so the unit suite was not run again.
+- **Whole unit suite,** after a fresh install, on `974c0b1a035e`: 25,143 tests, 25,141 pass, 0 fail, 2 skipped; tools 2,165, 0 fail.
 - **Emulator suites** on `883ef6cebbdd`: `test:challenge-finish` 870, `test:callable-boundaries:emulator` 168, 0 fail.
-- **Browser jobs** on `883ef6cebbdd`: nine of ten green. `student-runtime-4` failed in the one check above; it is run again on the new end, with every other job whose checks type a question back.
-- **Ledger** as ONE merge: passes. **Lint** 0.
-- **Audits, on the cuts before this one:** audit two, 00, 01, 01b, 02, 02b and 07: TAKE once the whole suite and the browser jobs are green. Audit one, 03 to 06 and 08: TAKE. **02b's new sum is still to be read.**
+- **Browser jobs, all green.** On `974c0b1a035e`: `student-runtime-4`, `teacher-case-review`, `student`, `student-teaching`. On `883ef6cebbdd`: `student-runtime`, `pass3-student-screens`,
+  `pass3-student-screens-2`, `pass3-secure-screens`, `submit-and-finish`, `restored-draft-focus`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `radical-step-algebra/solves`.
+- **The answer-acceptance check** passes on the end with the answer forms on top. **Ledger** as ONE merge: passes. **Lint** 0.
+- **First load** (sign-in / student Home / teacher Home, gzip bytes, change from this `main`, build stamp and file names held fixed): after `fractions-as-typed` 0 / +15 / +15; after 08, 0 / +5 / +5.
+- **Audits:** audit two, 00, 01, 01b, 02, 07: TAKE; 02b `68b1040e7ab6`: confirmed. Audit one, 03 to 06 and 08: TAKE.
 - **Not run:** the other browser jobs CI plans, and the other emulator suites.
