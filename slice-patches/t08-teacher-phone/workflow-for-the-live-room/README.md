@@ -15,6 +15,6 @@
 
 - The test is red with C8 and without this file, green with it. 6 breaks (no step, the step twice, stops after an earlier failure, the plain harness, a failure let through, C8 not there): 6 red.
 - 587 of 587 tests that read the workflows.
-- The job `teacher-phone-class` as CI would run it, sealed rig: UNDER WAY.
+- The job `teacher-phone-class` as CI would run it, sealed rig: PASSES, 6 of 6 checks, about 7.5 minutes of checks (the Live room's 82 seconds); under the ten `docs/ci.md` asks for.
 
 **Not run:** the whole suites on this, GitHub's own runners. **Not audited.** Lane C's helper cure is not beneath these runs, so the Class page and Files can still go red here by the clock.
