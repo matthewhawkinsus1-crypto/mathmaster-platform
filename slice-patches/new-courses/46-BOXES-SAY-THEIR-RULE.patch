@@ -1,0 +1,57 @@
+From e3e1818309aa43f9877b77e34173f1854ca7ea63 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:13:29 +0000
+Subject: [PATCH] Reading a graph: the browser checks hold the rule beside a
+ box to its screen-reader description
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/pieceReading.mjs | 3 +++
+ tests/browser/waveReading.mjs  | 3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/tests/browser/pieceReading.mjs b/tests/browser/pieceReading.mjs
+index 9d635c4acd89dd4b0a90b8d83c2dbb8b79046041..b55bcb7fc7a3976980c4b00a1361ef6309da8e14 100644
+--- a/tests/browser/pieceReading.mjs
++++ b/tests/browser/pieceReading.mjs
+@@ -27,6 +27,8 @@ if (shots) mkdirSync(shots, { recursive: true });
+ 
+ const GRID = '[data-piece-grid]';
+ const box = (page, ask) => page.locator(`[data-piece-box="${ask}"]`);
++/** What a screen reader says after the box's name. */
++const described = (page, ask) => box(page, ask).evaluate((node) => document.getElementById(node.getAttribute('aria-describedby'))?.textContent);
+ const check = async (page, count) => {
+   // Submit opens a moment after the first entry (ToolRuntimeContext.jsx); this is faster than a hand.
+   await page.waitForFunction(() => !document.querySelector('[data-mm-enter-action="submit"]').hasAttribute('data-mm-blank-submit'));
+@@ -182,6 +184,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await matches(page, { dots: ['-7 1 filled', '-4 4 filled', '-4 4 filled', '1 -1 filled', '1 -1 filled', '4 2 open', '4 5 filled', '8 1 filled'], rules: [(x) => x + 8, (x) => -x, (x) => x - 2, (x) => 9 - x], heads: 0 }, where);
+     assert.equal(await page.locator('[data-piece-symbol]').count(), 0, `${where}: no box takes an interval, so no ∞ or ∪`);
+     await page.getByText('For a relative maximum or minimum, give the y-value. Put a comma between two. If there is none, write none.').first().waitFor();
++    for (const ask of ['relativeMaximum', 'relativeMinimum']) assert.equal(await described(page, ask), 'For a relative maximum or minimum, give the y-value. Put a comma between two. If there is none, write none.', `${where}: ${ask}`);
+     await box(page, 'relativeMaximum').fill('(-4, 4)');
+     await box(page, 'relativeMinimum').fill('-1');
+     assert.equal((await check(page, 1)).isCorrect, false, where);
+diff --git a/tests/browser/waveReading.mjs b/tests/browser/waveReading.mjs
+index f443fdb9db9771ea925a9398cc7896e1b2243ec2..e3c6877bbd304b2ecba2546efd4692351a4f7819 100644
+--- a/tests/browser/waveReading.mjs
++++ b/tests/browser/waveReading.mjs
+@@ -27,6 +27,8 @@ if (shots) mkdirSync(shots, { recursive: true });
+ const GRID = '[data-wave-grid]';
+ const box = (page, field) => page.locator(`[data-wave-box="${field}"]`);
+ const number = (says) => { const [, minus, top, pi, under] = /^(−?)(\d*(?:\.\d+)?)(π?)(?:\/(\d+))?$/.exec(says); return ((minus ? -1 : 1) * Number(top || 1) * (pi ? Math.PI : 1)) / Number(under || 1); };
++/** What a screen reader says after the box's name. */
++const described = (page, field) => box(page, field).evaluate((node) => document.getElementById(node.getAttribute('aria-describedby'))?.textContent);
+ const check = async (page, count) => {
+   // Submit opens a moment after the first entry (ToolRuntimeContext.jsx); this is faster than a hand.
+   await page.waitForFunction(() => !document.querySelector('[data-mm-enter-action="submit"]').hasAttribute('data-mm-blank-submit'));
+@@ -173,6 +175,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     const view = await open('zeros'); const { page } = view;
+     await matches(page, (x) => 2 * Math.sin(x - Math.PI / 4), where);
+     await page.getByText('Every zero from x = −π to x = 3π. Put a comma between two. If there is none, write none.').first().waitFor();
++    assert.equal(await described(page, 'zeros'), 'Every zero from x = −π to x = 3π. Put a comma between two. If there is none, write none.', where);
+     await box(page, 'amplitude').fill('2');
+     await box(page, 'zeros').fill('-3π/4 π/4');
+     assert.equal((await check(page, 1)).isCorrect, false, where);
+-- 
+2.43.0
+

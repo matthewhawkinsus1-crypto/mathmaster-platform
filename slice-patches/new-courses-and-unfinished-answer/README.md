@@ -47,7 +47,7 @@ On that last tree: full suite 25,872 tests, 25,869 pass, 2 skipped, 1 fails (`re
 |---|---|---|---|---|
 | 1 | Tests that the new boxes are named when missing, and the switch ledger | `9e10fa33f06ad44c86f802ff1180c979c17567cb` | `5b123e3b7bcde64ae7f53a43270b512feaf43df7` | `dafd4c77efbb766f9f2e2512bbbb2605e1b53c18ce8049f01b8a29f81ec82c5b` |
 
-The full suite was run on this tree's first cut (25,876 tests, 1 fails, the base's own). It is running again on the last tree below, which holds the second cut.
+The full suite was run on this tree's first cut (25,876 tests, 1 fails, the base's own). It was run again on the tree of 44 below, which holds the second cut.
 
 **With 44 too** (reading an arcsine or arccosine graph), after those `git am` the two in [`with-reading-arcsine/`](with-reading-arcsine/), not 44 or 45. The first is 44 with one switch-ledger file joined by hand; its code is the same.
 
@@ -56,7 +56,9 @@ The full suite was run on this tree's first cut (25,876 tests, 1 fails, the base
 | 1 | 44, on this tree | `aa3100105ac10dc632d6633e121e8f5dd829de74` | `84c2bedc4c85b26a5f05ecc08cc3ef9bea7c48d3` | `e95eff3c21b192afa0962f0451416292213e219c7456f49ccfca66290e599c98` |
 | 2 | The new boxes are named when missing, and the switch ledger | `98582a13cc4ba2b4894a817d97a37c42f2c9ea5b` | `732ec780b9abff65260235a2db30b23d4642f4cd` | `bdfc463799cae6f4113087bf98bbc436c0df41d37361505f2c695e20b13cb3a1` |
 
-On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --new-courses` 344 ok; the rest of the last run is going.
+On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --new-courses` 344 ok; full suite 25,891 tests, 25,888 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, which fails on the base without these patches too); tools tests 2,165 of 2,165; the switches-off build is the same as the base's, file by file; CI job `polish-screens`, all 59 checks pass.
+
+46 (tests only) goes on after those as it is, and gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`; ledger 0. The full suite was not run again for it.
 
 Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 

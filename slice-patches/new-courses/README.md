@@ -1,10 +1,10 @@
-# Geometry and Precalculus: 45 patches, in order
+# Geometry and Precalculus: 46 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 45. Applied in order, they give the last tree below.
-- **44 and 45 are new, for both audits** (item 19 below). 1 to 40 are the same files.
-- **41 to 43 are cut again** after both audits' first reading: one marking repair in 41, with its test, and one way of writing a set that 41 had stopped reading. 42 is unchanged; 43 is counted again. For both audits (items 16 to 18 below).
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 46. Applied in order, they give the last tree below.
+- **44 to 46 are new, for both audits** (items 19 and 20 below). 1 to 40 are the same files.
+- **41 to 43 are cut again** after both audits' first reading: one marking repair in 41, with its test, and one way of writing a set that 41 had stopped reading. 42 is unchanged; 43 is counted again. Audits eight and ten: TAKE, nothing owed (items 16 to 18 below).
 - **37 to 40** (items 13 to 15 below). Audits eight and ten: TAKE, with the two in `with-arcsine-graphs/`.
 - **35 and 36** (reading a drawn step or piecewise graph, item 12). Audits eight and ten: TAKE, with the two in `with-read-a-piecewise-graph/`.
 - **31 and 32** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
@@ -60,6 +60,7 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 43 | New courses: the switch ledger with relative maximums and zeros of a wave | `ceb7cb56a470dbed55b443edeb69228dd3cc32ed` | `6b707a0f4dd903f39db18f1706943d2567dc07b5` | `d1cc539eef8a8693e19e10ebd001d1592e908c5b01de6525ac2cf2e355c5aff6` |
 | 44 | Reading a graph: an arcsine or an arccosine (P.2I) | `623f64c06d424186f7d60eb56c13fef1db044995` | `69c2eb380d339a4742f73e6decea6b77f9318c7d` | `c84016db94b245a37c5db9a4fe5db9c3e0113402e0c6c6d5821ddd6c5172a038` |
 | 45 | New courses: the switch ledger with an arcsine or an arccosine to read | `1b7eb929e76accd9a5e1bf1df83107a70c616192` | `a24540cf74bb571c208a7c05ee4f94faf757cefd` | `978236596bf799437d0c6f65e3df879485a41c5be1c0f1b6f0f637d1f8f991f1` |
+| 46 | Reading a graph: the browser checks hold the rule beside a box to its screen-reader description | `e3e1818309aa43f9877b77e34173f1854ca7ea63` | `c5cf6a9ea9e4ffac928782c3feae08692630264c` | `07fd2fde30aa7fe102dd711ce80932739e556c356cb17f14e53c145076a1571e` |
 
 ## What is not as the audits read it
 
@@ -89,6 +90,7 @@ Everything not named here is the audited code, moved.
     - The piecewise graphs' reader and marks are shared, with the number reader handed in, and their panel is `ReadGraph.jsx` (it was `DescribePieces.jsx`, which now holds only its own drawing and words). Two tests that named the old file name the new one.
     - An interval may hold brackets inside its ends: [−(1/2)π, (1/2)π], and [(−12/2), ∞) for a piecewise graph. Before, that was "not readable", never wrong.
     - A repair to 38: My Math Path's quality check said an arcsine question had no answer key, because it looked for a wave's field alone.
+20. **The rule beside a box is what a screen reader says for it** (46), audit eight's idea: one line in `waveReading.mjs` and one in `pieceReading.mjs` hold it. Tests only.
 
 ## Checks
 
@@ -111,7 +113,8 @@ Everything not named here is the audited code, moved.
 | Patch 44: generated test | 660 arcsine and arccosine graphs against `Math.asin` and `Math.acos`: domain, range, which way, greatest, least, symmetry, and the zero found by halving |
 | Patch 44: browser | `inverseReading.mjs` (new), `pieceReading.mjs`, `waveReading.mjs` and `inverseGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 57 questions, student 55 pages, answer key 54, teacher copy 54, nothing cut off |
 | Patches 44 and 45: switch ledger, lint, builds | ledger exit 0 for 44 from the tree under it and over the whole set with 45; lint 0; switches off, built, the same as the base, file by file; switches on, student Home 651.3 KB, teacher Home 774.7 KB |
-| Patches 44 and 45: full platform suite, tool tests, `polish-screens` | the last run is going, on the joined tree |
+| Patches 41 to 45: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
+| Patch 46: tests only | the two browser files pass at every size; each goes red when its box's description is taken away; ledger 0, lint 0 |
 | Patch 35: switches off, built | the same as the base, file by file |
 | Patch 35: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as with 34 |
 | Patches 35 and 36: switch ledger | exit 0 for 35 against 34, and over the whole set with 36 |
