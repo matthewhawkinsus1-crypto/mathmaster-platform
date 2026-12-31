@@ -4,7 +4,16 @@
 
 Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012.
 
-**On the candidate's second pass, tree `67103424fd19` (31 December): the same five patches, the same sums, no clash.** No file of theirs is one the second pass changed, and the switch ledger is clean after each. Trees after 1 to 5: `64ce6e1fd9d6`, `34d10c29d3b1`, `1e2d621f261e`, `a2c1d60644ef`, `7ba389e80c41`. 5 can also go straight after 2 (`23948ff89857`), with 3 and 4 after it to the same last tree. The build, the rehearsal, the walk and the whole suite with 1 and 2 are queued there, not finished.
+**On the candidate's second pass, tree `67103424fd19` (31 December): the same five patches, the same sums, no clash.** No file of theirs is one the second pass changed, and the switch ledger is clean after each. Trees after 1 to 5: `64ce6e1fd9d6`, `34d10c29d3b1`, `1e2d621f261e`, `a2c1d60644ef`, `7ba389e80c41`. 5 can also go straight after 2 (`23948ff89857`), with 3 and 4 after it to the same last tree.
+
+**The candidate's end tree is now `ff3247690ee7`** (two browser checks of its own differ, no file of these five). If its 0009 is left out it is `04376e83b934`. The same five apply on both with no clash, and the ledger is clean after each:
+
+| Trees after | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| on `ff3247690ee7` | `c34bab70b762` | `bba8cb069317` | `9e6a4a106ec9` | `202ab4577c5f` | `a1b4d98a352b` |
+| on `04376e83b934` | `e6a2ed888b82` | `b07ea5491b27` | `e37a65c87873` | `1ec993fe8c51` | `7ca1626fe313` |
+
+The build, the rehearsal, the walk and the whole suite are queued on `ff3247690ee7`: first with 1 and 2, then with all five. Nothing more is run on `04376e83b934`.
 
 | Order | Patch | sha256 | Tree after |
 |---|---|---|---|
@@ -43,7 +52,7 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 | The tools suite, on the tree after 2 | 2,165 of 2,165 |
 | The mended tests, with the student Grades and TEAMS tests beside them, on the second pass | 6 of 6, and 186 of 186 |
 | The whole suite with the older 4 on `306c72450330` | running; the audit's one test fails there |
-| The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on the second pass | queued, after the same runs with 1 and 2 |
+| The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | queued, after the same runs with 1 and 2 |
 
 ## Not run
 
