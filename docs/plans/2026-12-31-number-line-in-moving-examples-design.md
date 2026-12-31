@@ -53,4 +53,4 @@ The step's own sentence comes first, as now. Then the picture's name, for exampl
 
 ## What is asked
 
-The integrator's word on the one line in `WorkedExamplePlayer.jsx`, and on the kind of step being called `plane` inside while it draws a number line. If a kind of its own is preferred, `MovingBoard.jsx` needs one line more, where it asks for the plane (now line 138).
+The integrator's word on the one line in `WorkedExamplePlayer.jsx`, and on the kind of step being called `plane` inside while it draws a number line. If a kind of its own is preferred, four lines more change: `MovingBoard.jsx` line 138, `movingPlan.js` lines 23 and 44, and `WorkedExamplePlayer.jsx` line 554. I recommend the first way.
