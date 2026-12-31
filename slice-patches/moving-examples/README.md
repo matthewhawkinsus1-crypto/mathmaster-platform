@@ -76,6 +76,15 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 
 **Which forms the guard reads (21).** Fractions, mixed numbers and decimals; roots from the square root to the sixth, with a number or a letter in front; powers; products; thousands with a comma; each in LaTeX, typed as in an answer box, or in the words of a sentence. The list itself is `FORMS` in `tests/platform/movingExamplesPlans.test.mjs`. It is the list of track 14's rule for examples and a student's own questions, so the two read alike. A matrix's size, 3 × 4, is read as a size and not as 12. **Not read:** an answer that is a whole sentence, a unit, or the role of one part. The guide tells writers so.
 
+## For whoever turns the switches on
+
+Tried on 01 to 28 (`9bd212e2330d`) with the tests nearest to the two switches, 411 of them. A test that holds a switch off goes red when it is turned on. That is its work: it moves in the same change, with its reason.
+
+- **`MOVING_EXPLANATIONS` alone: 6 go red, none of them from this lane.** Three in `movingExplanationsOff.test.mjs`; two that hold every Step Algebra example byte for byte; and the list of switches, whose row must say "on".
+- **`WRITTEN_EXAMPLES` as well: 2 more, both ours.** "The written examples have a switch of their own, off" in `movingExamplesInThePlayer.test.mjs`; and, with 28 in, "the moving pictures are tried alone" in `pass3BrowserDriversInCi.test.mjs`. For the second, name `'globalThis.__WRITTEN_EXAMPLES__': 'false'` in `stepAlgebraReplayMoving.vite.config.mjs`, so that its server stays with the first switch alone. The switch's own row must say "on" too.
+- **With track 14's `EXAMPLES_KEEP_CLEAR` on as well:** the walk's page, `movingExamplesWrittenMain.jsx`, does not call `keepOwnContext`, so it can show an example that the app holds back. Add that call before the walk is run with all three on.
+- Only the tests nearest were run so, not the whole suite.
+
 ## 28: CI tries the moving pictures alone too. A separate file; 01 to 27 land without it
 
 **NOT READY. It changes `.github/workflows/student-teacher-journeys.yml`: it needs the owner's own yes, through the integrator.** `workflow-28/28-CI-TRIES-THE-MOVING-PICTURES-ALONE.patch`, sha256 `32962bdd3d438c51df2a40cf88b63674e0c46ad04b8a2e19e87b9b14f4224e1f`, on 01 to 27 **and the workflow file**: `1ceccc9b0b9d` to `9bd212e2330d`; on the posted end `68b44b11bd10`.

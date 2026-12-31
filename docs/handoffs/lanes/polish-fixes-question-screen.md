@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 16:47 UTC: track 13: TAKE on 28 by one auditor; a note for whoever turns the switches on
+
+- **The auditor of track 6, 16:36 UTC, in short:** TAKE on 28 `32962bdd3d43`. A suggestion: on the day both switches go on, its new test goes red. Not cut again for that: it is in a note in `slice-patches/moving-examples/README.md`, with every test that goes red, tried.
+- **From the same auditor, by track 14, 16:29 UTC:** TAKE on the join; the walk's page does not hold back what the app holds back when track 14's switch is on. In the same note.
+- **Running:** the whole suite on 28's end.
+
 ## 31 December, 16:25 UTC: track 13: 28 measured, with both auditors; track 14's join on 01 to 27 is green
 
 - **28 adds about 10 seconds** to CI's job `student-replays`; three whole runs, all green. Its whole suite runs now on `9bd212e2330d`.
