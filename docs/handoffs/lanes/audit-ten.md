@@ -1558,7 +1558,17 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
-## Watched re-check, patch 5, the student's way out (31 December): TAKE WITH CHANGES
+## Watched re-check, patch 5, recut (31 December): TAKE, switches off
+
+`patch-5-the-students-way-out.patch` (`53a3a747d1b1`) at `d41d709b0bec`. End tree `983097ee0a5b` matches. Nothing is owed, and all five patches can be taken together.
+
+Both things owed on the first cut are done. A question that could not be shown now has "Back to my work", which closes it and records nothing; the browser journey reaches that screen. The teacher's card no longer says the question is on the screen after the student has pressed the button. No server file changed since my read.
+
+My three faults (the old button back, the close made to record, the old line back) each turn a test red. 189 near tests pass; the journey's 96 checks pass; ledger and lint 0. Switches off, the build is the same but for its date and commit, and no first load grows. Not run by me: the full suite (the lane's: 25,087 of 25,089 pass, 2 skipped, 0 fail).
+
+Still raised, not owed: on a phone the button is far below the answer box.
+
+## Watched re-check, patch 5, first cut, the student's way out (31 December): TAKE WITH CHANGES
 
 `patch-5-the-students-way-out.patch` (`241ef6b45c10`) at `551e175bf1a3`, on the four taken below. End tree `3f4595905d74` matches. One small thing is owed; patches 1 to 4 can still be taken without it.
 
