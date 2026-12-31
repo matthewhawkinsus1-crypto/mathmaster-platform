@@ -13,7 +13,8 @@ import { latePassCandidates, openLatePassWindows } from '../../src/platform/rewa
 import { formatWhenTime } from '../../src/platform/student/studentWhen.js';
 import { questionAddressFor, studentQuestionEntries } from '../../src/app/routes/questionAddress.js';
 import { describeResultNextStep } from '../../src/platform/student/studentResultNextStep.js';
-import { HELD_BY_TEACHER, NEXT_TAB, NEXT_TAB_ORDER, buildNextAssignments, nextDueText, nextGradeCell } from '../../src/platform/student/nextView/studentNextWork.js';
+import { TEST_CYCLE_DISCOVERY } from '../../src/platform/student/testCycleDiscovery.js';
+import { HELD_BY_TEACHER, NEXT_TAB, NEXT_TAB_ORDER, buildNextAssignments, nextChipFor, nextDueText, nextGradeCell } from '../../src/platform/student/nextView/studentNextWork.js';
 import { nextContinueLabel, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf } from '../../src/platform/student/nextView/studentNextPage.js';
 
 const week = buildScreens();
@@ -88,6 +89,24 @@ test('each row has one chip in words, and one button that does what it says', ()
     assert.match(rowOf(view, id).chip.text, /opens/i, id);
   }
   for (const row of view.tabs.flatMap((tab) => tab.entries)) assert.ok(/[A-Za-z]/.test(row.chip.text), `${row.assignmentId}: a chip is never a symbol alone`);
+});
+
+test('a phone row, which has no Due column, says when started work and a Test still to take are due', () => {
+  const phoneText = (row) => nextChipFor(row, { nowValue: NOW, dueInChip: true }).text;
+  const started = { questionsAttempted: 1, entry: { actionable: true }, dueAt: inHours(60) };
+  assert.equal(phoneText(started), `In progress · due ${nextDueText(started.dueAt, { nowValue: NOW })}`);
+  assert.equal(nextChipFor(started, { nowValue: NOW }).text, 'In progress', 'a laptop row has the Due column');
+  assert.equal(phoneText({ ...started, dueAt: null }), 'In progress');
+  const cycle = (testCycleKey, dueAt = inHours(4)) => ({ isTestCycle: true, statusLabel: 'Test ready', testCycleKey, dueAt });
+  for (const key of ['review', 'testPending', 'testReady', 'testInProgress']) {
+    assert.equal(phoneText(cycle(key)), `Test ready · due today ${formatWhenTime(new Date(inHours(4)))}`, key);
+    assert.match(phoneText(cycle(key, inHours(-60))), /^Test ready · was due [A-Z]/, key);
+    assert.equal(nextChipFor(cycle(key), { nowValue: NOW }).text, 'Test ready', key);
+  }
+  // Turned in, or on to corrections and a retest: the Test's own due date asks nothing of them.
+  for (const key of ['awaitingResults', 'corrections', 'retestReady', 'complete', 'opensLater']) assert.equal(phoneText(cycle(key)), 'Test ready', key);
+  // The keys are the ones the list's rows carry.
+  assert.deepEqual(['review', 'testPending', 'testReady', 'testInProgress'].filter((key) => !Object.values(TEST_CYCLE_DISCOVERY).includes(key)), []);
 });
 
 test('closed work with nothing answered says Missing, not only Closed', () => {

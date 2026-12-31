@@ -20,6 +20,7 @@ import { createPortal, flushSync } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
 import { DUE_WORDS } from '../../../platform/student/studentWords.js';
 import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
+import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { StudentLogOut } from './StudentFrameParts.jsx';
 import { useStudentFrameAccount } from './studentFrameAccount.js';
@@ -304,6 +305,10 @@ export default function StudentQuestionFrame({ host, touched }) {
 
   // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
   const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
+  // Where the top bar is not drawn, the strip says a lost connection, with the due time.
+  const connectionLost = useConnectionLost();
+  const lost = connectionLost && (layout === QUESTION_LAYOUT.PHONE || short || full.on)
+    ? <span className="sv-q-lost" role="status" data-question-connection-lost="">{NO_CONNECTION_WORDS}</span> : null;
 
   return (
     <>
@@ -318,7 +323,7 @@ export default function StudentQuestionFrame({ host, touched }) {
         </>,
         panel,
       )}
-      {strip && due && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
+      {strip && (due || lost) && createPortal(<span className="sv-q-due" data-question-due={due ? '' : undefined}>{due}{lost}</span>, strip)}
       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
         <>
           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}

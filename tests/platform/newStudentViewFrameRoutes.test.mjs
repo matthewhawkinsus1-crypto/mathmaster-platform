@@ -537,3 +537,38 @@ test('the account and the Rewards note say only what is known', async () => {
     assert.equal(studentRewardsNote({ inventoryUnavailable: true, grants: [] }, null, now), '');
   });
 });
+
+test('the top bar says a lost connection while it is lost, in place of "Saved", and never over what it says of the work', async () => {
+  const React = (await import('react')).default;
+  for (const wide of [true, false]) {
+    await withChrome(async ({ draw, container }) => {
+      let onLine = true;
+      Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => onLine });
+      const heard = { online: new Set(), offline: new Set() };
+      window.addEventListener = (type, run) => { heard[type]?.add(run); };
+      window.removeEventListener = (type, run) => { heard[type]?.delete(run); };
+      const turn = (type, to) => React.act(async () => { onLine = to; heard[type].forEach((run) => run()); });
+      const said = () => find(container.querySelectorAll('header')[0], (element) => element.getAttribute('class') === 'sv-saved').map((element) => [element.getAttribute('data-save-tone'), element.textContent]);
+      // On a phone the top bar says only what is wrong.
+      const saved = wide ? [['saved', '✓ Saved']] : [];
+      const lost = [['offline', 'No internet connection']];
+      const routes = routesFor('connection', {});
+      await draw(frameWith(routes));
+      assert.deepEqual(said(), saved);
+      await turn('offline', false);
+      assert.deepEqual(said(), lost, 'at once, with no new draw by App');
+      // Work that is waiting, or needs the student, says more: its own words stay.
+      for (const saveStatus of [{ tone: 'offline', text: 'Offline, one answer is waiting' }, { tone: 'attention', text: 'Not saved yet' }]) {
+        await draw(frameWith(routes, { saveStatus }));
+        assert.deepEqual(said(), [[saveStatus.tone, saveStatus.text]]);
+      }
+      await draw(frameWith(routes, { saveStatus: null }));
+      assert.deepEqual(said(), lost);
+      await draw(frameWith(routes));
+      await turn('online', true);
+      assert.deepEqual(said(), saved, 'and gone when the connection is back');
+      await turn('offline', undefined);
+      assert.deepEqual(said(), saved, 'a browser that cannot say is never called offline');
+    }, { wide });
+  }
+});

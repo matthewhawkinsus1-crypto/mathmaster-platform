@@ -304,6 +304,19 @@ const scenes = {
       await context.close();
     }
   },
+  // A place with little on it ends at the bottom of the window: it once scrolled by the top bar's height, with nothing there.
+  short: async () => {
+    for (const [name, size] of [['laptop', LAPTOP], ['phone', { ...PHONE, viewport: { width: 390, height: 844 } }]]) {
+      const { context, page } = await openStudent({ studentId: PLAIN, ...size });
+      if (name === 'phone') await page.locator('.sv-bar [data-place="more"]').click();
+      await page.locator('[data-place="secureExams"]:visible').first().click();
+      await page.getByRole('heading', { level: 1, name: 'Tests & Exams' }).waitFor({ state: 'attached' });
+      await page.waitForTimeout(500);
+      const seen = await page.evaluate(() => ({ page: document.documentElement.scrollHeight, window: window.innerHeight }));
+      check(seen.page <= seen.window, `short ${name}: a place that fits does not scroll`, seen);
+      await context.close();
+    }
+  },
   // The skip link is the first Tab stop, and every page opens at its top with focus on its heading.
   top: async () => {
     for (const [name, size] of [['phone', { ...PHONE, viewport: { width: 390, height: 844 } }], ['laptop', LAPTOP]]) {

@@ -65,6 +65,11 @@ html[data-student-frame='drawn'][data-question-layout='columns'] .svp [data-plac
 
 /* A question with no other to go to (a Recovery's practice, a Path session) has no arrows in the phone's dock. */
 html[data-student-frame='drawn'] .svp [data-place-question='one'] .sv-q-dock[aria-label] { display: none; }
+/* On a phone today's question is a screen tall and starts below this page's own heading, so its bar, Submit with it, waited
+   under a blank stretch, past the bottom. Here it is as tall as its work, the page scrolls, and the bar stays in view. */
+html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait { height: auto !important; max-height: none !important; overflow: visible !important; }
+html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait .math-tool-workspace { flex: 0 0 auto !important; overflow: visible !important; }
+html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait .portrait-action-bar { position: sticky; bottom: 0; }
 /* A Recovery's title and its question numbers share one line, so the question starts higher. */
 html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] { display: flex !important; flex-wrap: wrap; align-items: center; }
 html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > * { order: 1; flex: 1 0 100%; box-sizing: border-box; min-width: 0; }

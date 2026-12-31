@@ -24,6 +24,7 @@ import {
   buildStudentAssignmentsCenter,
 } from '../studentAssignmentsCenterModel.js';
 import { STANDING } from '../assignmentStanding.js';
+import { TEST_CYCLE_DISCOVERY } from '../testCycleDiscovery.js';
 import { GRADE_STATUS } from '../studentGradeCenterModel.js';
 import { CLOSED_WORK, DUE_WORDS, SEE_RESULTS } from '../studentWords.js';
 import { formatWhenDate, formatWhenDateTime, formatWhenTime, toWhenDate } from '../studentWhen.js';
@@ -101,10 +102,21 @@ export const recoveryWords = (phase) => (phase === 'inProgress' ? 'Recovery star
 /** A chip: `icon` is for the eye only, `text` says the same thing. */
 export const chip = (kind, icon, text) => ({ kind, icon, text });
 
+// A Test the student has still to turn in (testCycleDiscovery.js): after that, its due date asks nothing of them.
+const TEST_STILL_TO_TAKE = new Set([
+  TEST_CYCLE_DISCOVERY.REVIEW, TEST_CYCLE_DISCOVERY.TEST_PENDING, TEST_CYCLE_DISCOVERY.TEST_READY, TEST_CYCLE_DISCOVERY.TEST_IN_PROGRESS,
+]);
+/** What a phone row's chip adds, having no Due column: " · due Thu, Dec 17", or nothing. */
+const dueAfter = (row, nowValue) => {
+  if (!toWhenDate(row.dueAt)) return '';
+  const words = nextDueText(row.dueAt, { nowValue });
+  return ` · ${words.startsWith('Was ') ? `was due ${words.slice(4)}` : words.startsWith('Today ') ? `due today ${words.slice(6)}` : `due ${words}`}`;
+};
+
 /**
  * The one chip that matters most on a row. `dueInChip`: a phone row has no Due
- * column, so its plain "To do" says when it is due instead. `waiting`: how
- * many late answers wait for the teacher.
+ * column, so its chip says when unfinished work is due as well. `waiting`:
+ * how many late answers wait for the teacher.
  */
 export const nextChipFor = (row, { window = null, hideCountdowns = false, nowValue = Date.now(), dueInChip = false, waiting = 0 } = {}) => {
   const now = toWhenDate(nowValue) || new Date();
@@ -112,7 +124,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
   if (window) return chip('pass', '⏰', `Late Pass · ${latePassLeftText(window, { hideCountdowns, nowValue })}`);
   const offer = list(row.reopened)[0];
   if (offer) return chip('recovery', '↻', offer.line || offer.chip);
-  if (row.isTestCycle) return chip(row.finished ? 'done' : 'progress', row.finished ? '✓' : '◆', row.statusLabel || 'Test');
+  if (row.isTestCycle) return chip(row.finished ? 'done' : 'progress', row.finished ? '✓' : '◆', `${row.statusLabel || 'Test'}${dueInChip && TEST_STILL_TO_TAKE.has(row.testCycleKey) ? dueAfter(row, nowValue) : ''}`);
   const recovery = list(row.recovery)[0];
   if ((recovery || row.canRecover) && !row.canContinue) return chip('recovery', '↻', recoveryWords(recovery?.phase));
   if (isClosed(row)) {
@@ -131,7 +143,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
     const due = toWhenDate(row.dueAt);
     return chip('soon', '◷', due ? `Due today ${formatWhenTime(due)}` : 'Due today');
   }
-  if (Number(row.questionsAttempted) > 0) return chip('progress', '▸', 'In progress');
+  if (Number(row.questionsAttempted) > 0) return chip('progress', '▸', `In progress${dueInChip ? dueAfter(row, nowValue) : ''}`);
   const due = toWhenDate(row.dueAt);
   return chip('todo', '○', dueInChip && due ? `Due ${formatWhenDate(due, { now })}` : 'To do');
 };

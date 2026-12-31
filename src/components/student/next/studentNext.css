@@ -28,6 +28,9 @@ html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
   min-height: 100vh; background: var(--mm-page-bg);
 }
 html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
+/* The frame is already a whole window tall. A window's height again below the top bar, today's inline one, made every page scroll
+   by the bar's height with nothing there; the row stretches to the bottom without it. */
+html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { min-height: 0 !important; }
 html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
   grid-column: 1; padding-bottom: var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom)));

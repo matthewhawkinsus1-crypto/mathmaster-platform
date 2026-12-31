@@ -52,6 +52,7 @@ import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform
 import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
 import { LEVEL } from '../../../platform/student/navigationModel.js';
 import { useStudentFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
+import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { openExitTicket, studentLiveSection } from '../../../platform/student/nextView/studentLiveSection.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
@@ -70,7 +71,7 @@ export const STUDENT_TOP_HEIGHT = '--sv-top-height';
 export const STUDENT_STACK_HEIGHT = '--sv-stack-height';
 
 /** What the frame draws for what the shell handed it, or null when it draws nothing. */
-export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0 } = {}) => {
+export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0, offline = false } = {}) => {
   // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
   if (!frame || frame.secureExam || !frame.routes) return null;
   const { routes } = frame;
@@ -83,7 +84,10 @@ export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0
   const place = studentFramePlaceFor(where.level, { origin: where.origin });
   const support = studentFrameSupport(frame.support);
   const phone = layout === STUDENT_LAYOUT.PHONE;
-  const save = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
+  const told = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
+  // Offline with nothing waiting, the save status is still "Saved": the lost connection is said in its place. What it
+  // says of work that is waiting or needs the student says more, and stays.
+  const save = offline && !SAVE_PROBLEM.has(told?.tone) ? NO_CONNECTION : told;
   // What the screen itself has open below its place (one assignment's grade): the Up place closes that first.
   const below = inside && inside.level === where.level ? inside : null;
   const crumbs = support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [];
@@ -106,6 +110,7 @@ export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0
 };
 
 const SAVE_PROBLEM = new Set(['offline', 'attention']);
+const NO_CONNECTION = Object.freeze({ tone: 'offline', text: NO_CONNECTION_WORDS });
 const count = (value, one, many) => `${value} ${value === 1 ? one : many}`;
 
 /** Who is signed in, as the account button and the More sheet say it. */
@@ -153,7 +158,7 @@ export default function StudentFrameChrome({ frame = null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [frame?.live?.assignments, frame?.live?.tracker, frame?.live?.now, frame?.activeView, frame?.routes?.studentDashboardMode, frame?.secureExam],
   );
-  const view = studentFrameView(frame, layout, { inside, waysToRaise });
+  const view = studentFrameView(frame, layout, { inside, waysToRaise, offline: useConnectionLost() });
   // A page opens at its top: they share one page, so one opened from a scrolled page would start part-way down. The
   // shell puts focus on its heading (screenChange.js), and a question comes into view its own way (useQuestionReveal.js).
   const page = view && view.where.level !== LEVEL.ASSIGNMENT ? `${view.where.level} ${frame.routes.assignmentResultRoute?.assignmentId || ''}` : null;

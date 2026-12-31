@@ -269,6 +269,16 @@ const audit = async (view) => {
         check(`${label}: no control smaller than the design that is not today's`, !worse.length, JSON.stringify(worse));
         await before.context.close();
       }
+      if (view.phone && place.question) {
+        // The question is a screen tall and starts below the page's own heading: its Submit once waited under a blank screen's end.
+        const send = await page.evaluate(() => {
+          const button = [...document.querySelectorAll('.portrait-action-bar button')].find((entry) => /^(Submit|Save answer)/.test(entry.textContent.trim()));
+          const box = button?.getBoundingClientRect();
+          const answer = document.querySelector('.portrait-action-bar')?.parentElement.querySelector('math-field')?.getBoundingClientRect();
+          return box && answer ? { answer: Math.round(answer.height), above: Math.round(box.top - answer.bottom), bottom: Math.round(box.bottom), window: window.innerHeight } : null;
+        });
+        check(`${label}: the answer's box and Submit under it are on the screen as the question opens`, send !== null && send.bottom <= send.window && send.answer >= 40 && send.above >= 0, JSON.stringify(send));
+      }
       const found = await auditAccessibility(page, { name: label, viewport: view.name });
       const violations = Object.values(found.details);
       check(`${label}: axe`, violations.length === 0, JSON.stringify(violations.map((entry) => [entry.ruleId, entry.targets, entry.examples[0]?.summary])).slice(0, 400));
