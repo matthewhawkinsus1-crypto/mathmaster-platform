@@ -346,6 +346,7 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *After the button:* "You read the graph." "Check: Constant. The rest is right." "Not yet. Take one piece at a time, from left to right."
   - *Not finished, or not readable:* "Answer every part first. Still to do: Constant." "Check how you wrote Domain. Use intervals such as (−2, 3]." "Check how you wrote Zeros. Use numbers such as −3, 1, or none."
   - *Printed:* a table under the graph, headed "Read the graph" and "Your answer", with a row for each answer and room to write. Above the graph: "If there is none, write none." For symmetry: "Symmetry (circle one)", with "about the y-axis", "about the origin" and "neither".
+  - *On the printed answer key, for the teacher only:* where round and square brackets are both right, the key gives both: "Decreasing: (−5, 0), or [−5, 0]".
 
 #### As a Live Challenge round
 

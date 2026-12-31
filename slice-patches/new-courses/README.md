@@ -96,9 +96,10 @@ Everything not named here is the audited code, moved.
 | Patches 41 to 43: switch ledger, lint | exit 0 for each patch from the tree under it, and over the whole set with 43; lint 0 |
 | Patches 41 to 43: planted faults | 41: 37 of 37 red. 42: 3 of 3 red |
 | Patches 41 to 43: generated tests | relative maximums and minimums on up to 800 made graphs, with jumps, gaps and open ends, against the graph's own values close by; zeros on 756 waves against `Math.sin` and `Math.cos` |
-| Patch 41: browser | `pieceReading.mjs` and `waveReading.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 53 questions, student 51 pages, answer key 50, teacher copy 50, nothing cut off (before 42's words on the key) |
+| Patches 41 to 43: browser | on 41, `pieceReading.mjs` and `waveReading.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet, run again with 42 in: 53 questions, student 51 pages, answer key 50, teacher copy 50, nothing cut off |
 | Patch 41: switches on, built | student Home 651.3 KB, teacher Home 774.6 KB |
-| Patches 41 to 43: switches off, full platform suite, tool tests, `polish-screens` | the last run is going |
+| Patches 41 to 43: switches off, built | the same as the base, file by file |
+| Patches 41 to 43: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
 | Patch 35: switches off, built | the same as the base, file by file |
 | Patch 35: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as with 34 |
 | Patches 35 and 36: switch ledger | exit 0 for 35 against 34, and over the whole set with 36 |
