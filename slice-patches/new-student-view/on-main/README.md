@@ -17,14 +17,15 @@ Cut on **main `39c9edb0c258`**, tree `64c2a6711931`, 31 December 2026. Plain `gi
 | `11-CI-PLACES-STEP-MOVES-AND-HIDE-CORNER.patch` | `2bbcefc2fb8284c944f98e53bf6c5c91318ad0f9d4e0b0f3c00d037c9c80e127` | `739c6910028dff3cd055960e7ddccf9c6f60e499` |
 | `12-RECORDS-FOR-ALL-ELEVEN.patch` | `b7d514f0e63a14257fca4de106f18eed6452e6fc407dc90792a788537c90e9b7` | `937f314405d7c153b5cf6f854171f98031cc1c3c` |
 | `13-SWITCH-ON.patch` | `46ccfb7e4ef1efcf387f51e091ef18fd92f1c913adc3136bf71fbf538d8a15d1` | `33846a66f5bbb0cc3d84b5c85e7f7b2184f7c55c` |
-| `14-FOR-EVERY-STUDENT.patch` | `f664778c670bb16555da0d072d114cafe53be08872ed439b8d6ae62b7e56c34f` | `c4bba5c7dbb19d69975a30a4ff0f78e33c40e9bd` |
+| `14-FOR-EVERY-STUDENT.patch` | `21d6268dd01607c9267d8373da19784b15d23899f72ad679ca28c2c936bed786` | `ea8fc09c979d0493c1eed6e12e886930b70fb131` |
 
 - **01 to 10** are 34 to 44 of the launch list (audit six: TAKE). No line of the app's code was changed to fit main. Joined by hand: `student-runtime-browser-gates.yml` and `ciAreas.mjs`, without the lines of a patch that is not on main (`maintenanceNotice`). **11** is 53b. **12** is ledger records only.
 - **13** turns the switch on. By itself it reaches only a device opened with `?studentView=new`.
 - **14** makes the new view where every student starts. It goes last.
 - **Switch ledger:** 0 from main after 12, after 13 and after 14.
-- **With the keypad set** (`main-2`, `2b`, `2c`, `3-after-2` of `claude/lane-tool-sample-never-graded`) under them, all 14 apply unchanged: tree `87f70b9af6f8`, ledger 0. `main-1`, `1b` and `1c` were not under them: `main-1` does not apply to this main in one file, `realRules/districtSwitchesJourney.mjs`. The new browser checks here open the browser through `newStudentViewHarness.mjs`, which `main-1` already changes, so nothing should be owed for them.
-- **With the switch-on set** (`claude/lane-support-records`, 0001 to 0011) the join has no clash: tree `4f4ac639bae3`, keypad set included. Not run.
+- **14 was cut again on 31 December, 16:50 UTC.** Tests only: two browser checks opened today's view with a plain address, which is the new view after 14. They now ask with `?classic=1`. No line of the app differs from the first cut.
+- **With the keypad set** (`main-1`, `1b`, `1c`, `2`, `2b`, `2c`, `2d`, `3-after-2` and `4`, Q931, of `claude/lane-tool-sample-never-graded`) under them, tree `9bcf456a8698`, all 14 apply unchanged: tree `dad6e5712c1f`, ledger 0. The final runs are on this tree.
+- **With the switch-on set** (`claude/lane-support-records`, 0001 to 0011) the join has no clash. The records lane ran it on the first cut of 14: ledger clean, 661 of 661 tests in the files either lane changed.
 - **No server file changes.** Website only.
 
 ## For every student (14): what happens

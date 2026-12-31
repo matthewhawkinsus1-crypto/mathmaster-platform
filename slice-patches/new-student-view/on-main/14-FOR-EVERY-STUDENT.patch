@@ -13,10 +13,10 @@ index 0c823c3711550f5aecc3383aa769969fac469436..c113711cf04fea5bb39c60a2e7a28918
  | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
 diff --git a/docs/plans/switch-ledger/notes/new-student-view-for-everyone.md b/docs/plans/switch-ledger/notes/new-student-view-for-everyone.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..7ba5b2cfae8c2e5d2a087a0f4d7a06111da1190d
+index 0000000000000000000000000000000000000000..066bedd6f3e74bd12d6f66b694486873ff9f6828
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/new-student-view-for-everyone.md
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,14 @@
 +# The new student view, for every student
 +
 +Box **a**: the owner's yes is Q926 (31 December 2026), for the release of Monday 4 January 2027, only if neither this lane nor the audit finds that it stops a student working, loses work or makes a grade wrong.
@@ -29,6 +29,8 @@ index 0000000000000000000000000000000000000000..7ba5b2cfae8c2e5d2a087a0f4d7a0611
 +- A teacher's preview of a student is today's view, as before.
 +
 +Tests that hold the old default, and now the new one: `newStudentViewOptIn`, `newStudentViewGrades`, `studentFrameSlot`, `studentHomeOnDemand`, `studentNextScreens`, `studentNextTimeToHome`.
++
++Two browser checks opened today's view with a plain address, which is the new view now: `newStudentViewPlaces` and `newStudentViewScreens` ask for it with `?classic=1`.
 diff --git a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
 index 23daaa44e60ab7583e7b0795fa36649ec2908af6..80e6e5901b40c4c680c1422c40b9327e3ebaf58e 100644
 --- a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
@@ -161,6 +163,58 @@ index f573592619a42bc1e363a178039703d217dbb979..ec3e9f76ed0a372790f458367da3e502
    } catch {
      return false;
    }
+diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
+index add5a68c666fd65ac6535cb1c7af666cdcb26151..b52ab5b2504adda588d5a8ff1a446136976fa233 100644
+--- a/tests/browser/newStudentViewPlaces.mjs
++++ b/tests/browser/newStudentViewPlaces.mjs
+@@ -54,7 +54,7 @@ const openPage = async ({ size, dark = false, path, today = false, before = asyn
+   const errors = [];
+   await before(page);
+   page.on('pageerror', (error) => errors.push(error.message));
+-  await page.goto(`${origin}${path}${path.includes('?') ? '&' : '?'}${today ? 'today=1' : 'studentView=new'}`, { waitUntil: 'load', timeout: 180000 });
++  await page.goto(`${origin}${path}${path.includes('?') ? '&' : '?'}${today ? 'today=1&classic=1' : 'studentView=new'}`, { waitUntil: 'load', timeout: 180000 });
+   return { context, page, errors };
+ };
+ const SCHOOL = 'reset=1&as=student&studentId=910975&recovery=p0&innerScreens=1';
+@@ -533,7 +533,7 @@ const tryToLeave = async (kind, size) => {
+     seen.toldOnBack = await page.getByText('Your test is still open').first().isVisible().catch(() => false);
+     if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-${kind}-${size.width}-${today ? 'today' : 'new'}.png` });
+     // A typed address. The browser asks first, in both views, and a student who says yes has left, as today.
+-    await page.goto(`${origin}/grades?as=student&studentId=910975&innerScreens=1&${today ? 'today=1' : 'studentView=new'}`, { waitUntil: 'load' });
++    await page.goto(`${origin}/grades?as=student&studentId=910975&innerScreens=1&${today ? 'today=1&classic=1' : 'studentView=new'}`, { waitUntil: 'load' });
+     seen.asks = asks;
+     await context.close();
+     return seen;
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index 242fdf39affe682f361e2eb7deff79d1c250f21c..1c4bb49ee438bacaed79ecfaf413bb1a49b3112f 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -293,8 +293,8 @@ const hideEverywhere = async () => {
+ // With the switch on, a page fetches the Home it draws and not the other, and asks for it before the student's record is read.
+ const oneHome = async () => {
+   for (const [what, view, drawn, mine, other] of [
+-    ['opted in', '&studentView=new', '[data-student-next="home"]', 'StudentNextHome.jsx', 'StudentDashboardView.jsx'],
+-    ['not opted in', '', '#root nav', 'StudentDashboardView.jsx', 'StudentNextHome.jsx'],
++    ['on the new view', '', '[data-student-next="home"]', 'StudentNextHome.jsx', 'StudentDashboardView.jsx'],
++    ['sent back with ?classic=1', '&classic=1', '#root nav', 'StudentDashboardView.jsx', 'StudentNextHome.jsx'],
+   ]) {
+     const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+     await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+diff --git a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+index cf5b2e4eb78998af0936075169ef513b104159c4..34f8bccc3be7ed11c7e5d2ecaf13ae20c7c657ed 100644
+--- a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+@@ -3,8 +3,8 @@
+  * fakes) with the new student view's build switch defined ON, for the browser
+  * checks of the frame (tests/browser/newStudentViewBarText.mjs). Test only:
+  * the app's own vite.config.js defines the switch from
+- * src/platform/student/newStudentViewSwitch.js, which stays false
+- * (tests/platform/newStudentViewFold.test.mjs, test 1).
++ * src/platform/student/newStudentViewSwitch.js; the plain harness (vite.config.mjs)
++ * leaves it out, so its journeys are today's view.
+  *
+  *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
+  */
 diff --git a/tests/platform/newStudentViewGrades.test.mjs b/tests/platform/newStudentViewGrades.test.mjs
 index 1d401de299c633cf01a85e5954e565af46396997..efb301ed79310c80b921e3c1610a94a3ad0ce3c4 100644
 --- a/tests/platform/newStudentViewGrades.test.mjs
