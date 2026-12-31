@@ -46,6 +46,8 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 **READY (31 December): the nine without 4, on `d2941fbe7e47` to `eb744f5cef9d`.** In this order: 1, `on-end-…/2`, `on-end-…/3`, 5, 6, `7-after-3`, 8, 10, 11. Patch 4 joins, after 3, once the owner says yes to B2: `1e40dec09b85`. 9 is not in this batch.
 
+**The switch ledger in ONE landing,** each set as a single commit on the end (`node scripts/switch-ledger.mjs --base <the end's commit>`, 31 December): `eb744f5cef9d`, `1e40dec09b85`, `30cda97030c6` and `8cca95973208` all exit 0. With one record taken out it exits 1.
+
 **The long runs on all ten, `1e40dec09b85` (31 December, 07:01 UTC): CI's 88 browser jobs, 83 pass and 5 red, every red the base's own; `tests/platform` 26,190 pass, 0 fail, 2 skipped; `tests/tools` 2,175 of 2,175. Emulator suites NOT run, by the lead's ruling.** The status page names the five.
 
 **If `slice-patches/phone-keypad-mark/KEEP-THE-KEYPAD-MARK.patch` (`af28d6324600`) goes on the end first,** use `on-end-d2941fbe7e47/1-after-keypad-mark-SUBMIT-FIRST-IN-THE-PAGE.patch` in place of 1: the same source and tests, one switch record joined, to `de39f5620587`. One or the other, never both. All the other files are the same; the ten with it: `8cca95973208`; the nine without 4: `30cda97030c6`. Audit: TAKE.
