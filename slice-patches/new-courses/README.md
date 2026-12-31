@@ -152,7 +152,7 @@ Everything not named here is the audited code, moved.
 | Patches 44 and 45: switch ledger, lint, builds | ledger exit 0 for 44 from the tree under it and over the whole set with 45; lint 0; switches off, built, the same as the base, file by file; switches on, student Home 651.3 KB, teacher Home 774.7 KB |
 | Patches 41 to 45: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
 | Patch 58: planted faults | 59 planted: 58 red at once, and the last after a check was added |
-| Patch 58: tests | every pair of points on the grid for eight graphs, 480 functions made and compared with `Math.sin` and `Math.cos`, and six imported questions worked by hand |
+| Patch 58: tests | every pair of points on the grid for eight graphs, 312 functions made and compared with `Math.sin` and `Math.cos`, and six imported questions worked by hand |
 | Patch 58: browser | `secantGraph.mjs` (new), `tangentReading.mjs` and `arctanGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 78 questions, student 76 pages, answer key 75, teacher 75, nothing cut off |
 | Patches 58 and 59: switch ledger, lint | ledger exit 0 for 58 from the tree under it and over the whole set with 59; lint 0 |
 | Patches 58 and 59: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
