@@ -2,7 +2,7 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: 01, 02 and 05 are TAKE; 03 is being finished; 06 needs one change (31 December 2026)
+## State: 01, 02, 03 and 05 are TAKE; 03 waits for the integrator; 06 waits for its next cut (31 December 2026)
 
 The lane is on `claude/lane-coordinator-reports-design`.
 
@@ -11,8 +11,8 @@ The lane is on `claude/lane-coordinator-reports-design`.
 | 01, the role as rules, `4f23ef395543` | `d2941fbe7e47` to `432fa0334435` | **TAKE**, nothing owed |
 | 02, a sign-in held to a short list, `44cd0db079d8` | to `65252f45a2c6` | **TAKE**, nothing owed |
 | 05, giving the role, `9e83616fd1ff` (replaces `79bdcc80551d`, withdrawn) | on 02, `65252f45a2c6` to `1166082309ce` | **TAKE**, nothing owed. Every change this audit wanted is in |
-| 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | Read whole; the ledger is mended. Whole suite running. Still waits for the integrator's word on `districtRequest.js` |
-| 06, the administrator's box, `c6109b2e2740` | on 05, `1166082309ce` to `c9f30b0bf6ef`; with 03, `052f7cb881a3` | **One change wanted** (below). No verdict on this cut |
+| 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | **TAKE**, nothing owed. Not to be applied before the integrator's word on `districtRequest.js` |
+| 06, the administrator's box, `c6109b2e2740` | on 05, `1166082309ce` to `c9f30b0bf6ef`; with 03, `052f7cb881a3` | **One change wanted** (below). Withdrawn by the lane; the next cut is awaited |
 
 **Run by this audit on the first base (`ad2e1ba374aa`):**
 
@@ -36,6 +36,13 @@ The lane is on `claude/lane-coordinator-reports-design`.
 - With 03 as well: the callable emulator suite 231 of 231, nine of them this audit's own, with real sign-ins; lint 0; ledger 0 in one step.
 - 05 broken by hand: 26 of 26 red.
 - 05 adds one server function, `setCoordinator`. With the switch off it refuses everyone, and no page calls it.
+
+**Run with 03 in as well (tree `9113d4a022cd`):**
+
+- `tests/platform` 26,203 of 26,205, 2 skipped, 0 failed; `tests/tools` 2,175 of 2,175; the callable isolation suite 5 of 5; the callable emulator suite 231 of 231; lint 0.
+- 03 alone on 02: ledger 0 in one step from `23f5bdcca`; every deployed function defined as before.
+- 03 has no switch. It looks at the labels of every sign-in, and acts only on a coordinator's, which nobody carries.
+- **For whoever adds another short-list sign-in later:** a check that names a district must itself decide whether that district is one it may name. Track 3's visit does, by its lane's and its auditor's word.
 
 **06, as first cut:**
 
