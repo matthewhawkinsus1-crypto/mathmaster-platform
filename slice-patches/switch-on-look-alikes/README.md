@@ -1,6 +1,6 @@
 # Look-alike letters and digits (Q916): three patches, after the switch-on set
 
-**The second cut, for audit seven** (31 December, 22:45 UTC). The audit took 0001 and held the switch: a wrong answer in disguise became right. 0002 is new and mends that. **Not ready until the audit takes it and the runs below are in.** Not part of Monday's release.
+**The second cut, for audit seven** (31 December, 22:33 UTC). The audit took 0001 and held the switch: a wrong answer in disguise became right. 0002 is new and mends that. **Not ready until the audit takes it and the runs below are in.** Not part of Monday's release.
 
 An "x" or a "2" that is pasted, or typed on some keyboards, can look right and still be another character. Today the answer is marked wrong. With `FOLD_LOOK_ALIKE_CHARACTERS` on, it gets the mark its plain spelling gets, right or wrong.
 
