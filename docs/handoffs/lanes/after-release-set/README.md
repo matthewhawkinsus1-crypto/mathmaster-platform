@@ -153,6 +153,12 @@ The four first named are the only ones that ask MathMaster's project or Google f
 - **Checks:** `studentUxPlatform.mjs` whole, 17 scenes, all pass. Platform suite, 25,068 tests: 25,060 passed, 2 skipped, 6 failed; the 6 need the AI provider's package, which this machine lacks, and fail on main here too. Ledger exits 0; lint clean.
 - **First load,** by measure.mjs: sign-in 137,745 to 137,746, a student's Home 667,380 to 667,381, a teacher's Home 788,057 unchanged. The one file whose size changed is `ToolShell.js` (200 bytes before compression), which is not in the first load.
 
+**Audit ten: TAKE.** The same slowed tap 16 times each: main left the box under the keys 4 times, the patch 0. A box scrolled away on purpose, a turned phone, another box and Done all do what main does. For the notes: where a tapped button takes no focus (Safari, imitated), opening Help with the keypad up now also brings the box into view; the hint stays in view.
+
+`main-2b-STEADY-CHECK.patch`, sha256 `63ea9f39b731ca46b886f46e81b47c52415eb3272a72ed87f1d4c1e7e2891855`, straight after `main-2`; tree after it `568e69d9ca01`. One test file, asked for by audit ten: `keypad-slow` depends on timing and can pass without the mend. It now also puts the box under the keys at full speed, says the step's room again, and wants the box back up. On main's code that part failed at both sizes in 3 runs of 3, one of them a run the timed part missed; with the mend 3 of 3 pass.
+
+`main-1`, `main-1b`, `main-2`, `main-2b` and `main-3-after-2` go on `06614a7ee2e2` in that order; tree after all five `9548bf51f9f6`.
+
 ## For main: a tablet turned on its side and back keeps the keypad on its fraction boxes
 
 `main-3-TURNED-TABLET-KEEPS-THE-KEYPAD.patch`, sha256 `1d00de1de928b49d4ed48f6867a897a08ef54eed1cbc9ecaf3b9ea2c24e6b127`. Cut on main `06614a7ee2e2`; tree after it `26487a0ed8a4`. A fix, no switch.

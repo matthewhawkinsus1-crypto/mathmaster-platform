@@ -1,0 +1,39 @@
+diff --git a/tests/browser/studentUxPlatform.mjs b/tests/browser/studentUxPlatform.mjs
+index a3b38485c..f81d026df 100644
+--- a/tests/browser/studentUxPlatform.mjs
++++ b/tests/browser/studentUxPlatform.mjs
+@@ -63,7 +63,8 @@
+ //                 768×1024 tablet the row of actions sits above the keys.
+ //   keypad-slow   the same typing with the processor slowed 20×, at 390×664 and
+ //                 375×667: the box ends above the keys, though the step's room
+-//                 changes after the keypad opened; at 768×1024 and 844×390 the
++//                 changes after the keypad opened (then once more at full
++//                 speed, from under the keys); at 768×1024 and 844×390 the
+ //                 box is moved once and no more.
+ //   rail          where Graphing 2's seven Work View actions sit (PH08, PH11):
+ //                 on a phone on its side, all on screen at 844×390, 740×360
+@@ -1060,6 +1061,24 @@ const JOURNEYS = {
+       check(end?.clear, `${where}: the box being typed into ended under the keypad (${said})`);
+       if (!small) check(places.length <= 2, `${where}: the box was moved more than once (${said})`);
+       note(`${where}: ${said}`);
++      if (small) {
++        // The same without the race, at full speed. The box is put under the
++        // keys, and only then is the step's room said again: it comes back up.
++        const again = await page.evaluate(async () => {
++          const keys = document.querySelector('.mathmaster-mobile-numeric-keypad').getBoundingClientRect();
++          const under = () => document.activeElement.getBoundingClientRect().bottom > keys.top + 1;
++          const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
++          const step = document.activeElement.closest('.workflow-focus');
++          document.querySelector('.mathmaster-work-view-host[data-open="true"] .mathmaster-work-view-surface').scrollTop = 0;
++          await wait(400);
++          const before = under();
++          step.setAttribute('data-step-room', 'flow');
++          await wait(400);
++          return { before, after: under() };
++        });
++        check(again.before, `${where}: scrolled back to the top, the box is not under the keypad, so the next check would say nothing`);
++        check(!again.after, `${where}: the step's room changed and the box stayed under the keypad`);
++      }
+       await context.close();
+     }
+   },
