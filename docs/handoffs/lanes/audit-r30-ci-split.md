@@ -4,7 +4,7 @@
 
 ## Verdict: TAKE
 
-No change is owed. **Before READY:** the closing-notice check (`maintenanceNotice`) went red once in the lane's timing run. Its cause is not known, and the lane runs that job again. This patch does not touch that step or its settings. **Then the owner's yes, by number:** it changes CI and makes a new check name, `pass3-student-question`.
+No change is owed. **`maintenanceNotice`, explained (31 December, 01:50 UTC):** it was red a second time, and the cause is not the split. The closing screen's own clock can, by chance, show the closed screen up to a minute late. I read that file and ran the lane's proof: true, and the file is the same on the launch line. The closing is switched off as shipped, so nobody meets it today, but this check will be red now and then in CI, in whichever job runs it, until the maintenance lane mends it. **So: READY, but for the owner's yes, by number:** it changes CI and makes a new check name, `pass3-student-question`. Better landed with that mend, or after it.
 
 **A second file goes on after it: TAKE.** `WORKFLOW-SPLIT-THEN-ONE-TEST-LINE.patch`, sha256 `880be3d11fdc`, at `eb9f2fcc3a`. One test line, which closes the gap named under "Worth knowing": all thirteen breaks are red with it. The four ends with both files, rebuilt here: `0287d7674bee`, `50075240b592`, `c050f491495e`, `59cfdde520a7`. The two tests pass on each.
 
