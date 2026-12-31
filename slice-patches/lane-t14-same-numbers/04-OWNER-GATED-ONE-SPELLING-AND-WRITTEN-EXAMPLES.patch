@@ -1,0 +1,477 @@
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+index ec02d5217..3bc2477ee 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"857bebe86cd74a22","at":"+1,466 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"7699cc513db05040","at":"+1,531 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
+ ]
+diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
+index c09d71b9f..45c542854 100644
+--- a/src/platform/supports/workedExample/clearOfOwn.js
++++ b/src/platform/supports/workedExample/clearOfOwn.js
+@@ -79,11 +79,30 @@ const versionOf = (question, index, contextOf, studentProfile) => {
+ export const ownVersionsOf = ({ questions = [], except = -1, contextOf, studentProfile = null }) => list(questions).flatMap((question, index) => (
+   index === except || !question ? [] : versionOf(question, index, contextOf, studentProfile)));
+ 
++/*
++ * ONE SPELLING. "3∛2", "3cbrt(2)" and "3\\sqrt[3]{2}" are one root, "1 1/9" and "10/9" one number, "15,625" and
++ * "15{,}625" another. A box takes the first, a step is set in the second. An index goes before its root, "‹3›√2", so
++ * that what is under a root is read as it always was.
++ */
++const DIGITS_UP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
++const lowered = (marks) => [...marks].map((mark) => DIGITS_UP.indexOf(mark)).join('');
++const HALVES = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8' };
++const NAMED_ROOTS = { '∛': '‹3›√', '∜': '‹4›√', cbrt: '‹3›√', sqrt: '√' };
++const improper = (_, whole, top, under) => `${Number(whole) * Number(under) + Number(top)}/${under}`;
++const spelled = (value) => text(value)
++  .replace(/\\sqrt\s*\[\s*(\w+)\s*\]/g, '‹$1›\\sqrt').replace(/∛|∜|(?<![\\b-z])(?:cbrt|sqrt)(?=\s*\()/g, (name) => NAMED_ROOTS[name])
++  // "x²√5" is x² times √5; "2³√5" and "2 ³√5" are twice a cube root.
++  .replace(/(?<![\w)|\]}⁰¹²³⁴⁵⁶⁷⁸⁹])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√/g, (_, index) => `‹${lowered(index)}›√`).replace(/(?<=(?<![\w)^.])\d+)([³⁴⁵⁶⁷⁸⁹])√/g, (_, index) => `‹${lowered(index)}›√`)
++  .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, (part) => ` ${HALVES[part]}`).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/\\infty(?![a-z])/g, '∞').replace(/\\cup(?![a-z])/g, '∪')
++  // (15,625) and [0,300] are a point and an interval: two numbers, and nothing else in the brackets.
++  .replace(/(\d)\{,\}(?=\d{3}(?!\d))/g, '$1').replace(/([([]\s*[-−–]?\d{1,3},\d{3}\s*[)\]])|(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?!,?\d)/g, (number, pair) => pair || number.replace(/,/g, ''))
++  .replace(/\\([dt]?frac)\s*(\d)\s*(\d)(?!\d)/g, '\\$1{$2}{$3}').replace(/(?<![\w.}/^√)])(\d+)\s*\\[dt]?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}/g, improper).replace(/(?<![\w.}/^√),]|,\s)(\d+)\s+(\d+)\/(\d+)(?![\w/.])/g, improper);
++
+ // Relations and roots written as the equation reader reads them.
+-const plain = (value) => text(value).replace(/\\leq?(?![a-z])/g, '<=').replace(/\\geq?(?![a-z])/g, '>=').replace(/\\lt(?![a-z])/g, '<').replace(/\\gt(?![a-z])/g, '>')
+-  .replace(/\\sqrt\s*(?:\[(\d+)\])?/g, (_, index) => `√${index || ''}`).replace(/\\[,;: ]/g, ' ');
++const plain = (value) => spelled(value).replace(/\\leq?(?![a-z])/g, '<=').replace(/\\geq?(?![a-z])/g, '>=').replace(/\\lt(?![a-z])/g, '<').replace(/\\gt(?![a-z])/g, '>')
++  .replace(/\\sqrt\s*/g, '√').replace(/\\[,;: ]/g, ' ');
+ // A number that is no exponent: "x^3" and "a(x - h)^2 + k" are named in many problems, and are none.
+-const hasNumber = (key) => /\d/.test(key.replace(/\^\(?-?\w+(?:\/\w+)?\)?/g, ''));
++const hasNumber = (key) => /\d/.test(key.replace(/‹\w+›/g, '').replace(/\^\(?-?\w+(?:\/\w+)?\)?/g, ''));
+ // "x = 3" alone is a value, not a problem.
+ const VALUE = /^[a-z](?:=|<|>|<=|>=)-?[\d./]+$/;
+ const equationsIn = (value) => [...statedEquations(plain(value))].filter((key) => !VALUE.test(key) && (hasNumber(key) || new Set(key.match(/[a-z]/g)).size < 3));
+@@ -143,7 +162,7 @@ const TELLING = 10;
+ const NUMBERS = /\d+(?:\.\d+)?/g;
+ // "Question 16", "in 2 steps": the wording's numbers, not the problem's.
+ const WORDING = /\b(?:question|part|step|problem|activity|example|lesson|section|unit|day|card)\s*#?\d+(?:\.\d+)?|\b\d+\s+(?:steps?|parts?|ways?|answers?|questions?|decimal\s+places?)\b/gi;
+-const givenIn = (value) => [...new Set(text(value).replace(WORDING, ' ').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(NUMBERS) || [])];
++const givenIn = (value) => [...new Set(spelled(value).replace(WORDING, ' ').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(NUMBERS) || [])];
+ // One spelling: a product in one order, √6·√10 as √10·√6.
+ const inOrder = (key) => (/^[^+\-/(){}=<>]+\*[^+\-/(){}=<>]+$/.test(key.replace(/√\d*\([\w.]+\)/g, '√')) ? key.split('*').sort().join('*') : key);
+ const RAISED = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g;
+@@ -151,11 +170,12 @@ const oneSpelling = (value) => value.replace(BRACKETED_NUMBER, '$1').replace(/\\
+   .replace(RAISED, (run) => `^${[...run].map((mark) => '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(mark)).map((at) => (at === 10 ? '-' : at)).join('')}`);
+ const BRACKETED_NUMBER = /(?<![\w.)√])\((\d+(?:\.\d+)?)\)(?=\s*\^)/g;
+ const decolored = (value) => {
+-  let out = text(value).replace(/var\([^()]*\)/g, '');
++  let out = spelled(value).replace(/var\([^()]*\)/g, '');
+   for (let pass = 0; pass < 4; pass += 1) {
+     out = out.replace(/\\textcolor\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, '$1').replace(/\\(?:cancel|boxed|mathbf|text|mathrm)\s*\{([^{}]*)\}/g, '$1')
+-      .replace(/\^\s*\{(-?[\w.]+)\}/g, '^$1').replace(/\\sqrt\s*\{([\w.\s]*)\}/g, '√$1').replace(/\\sqrt\s*\{([^{}]*[-+−–][^{}]*)\}/g, '√($1)')
+-      .replace(/\^\s*\{([-−–]?\s*\(?\s*[\w.]+\s*\)?\s*\/\s*\(?\s*[\w.]+\s*\)?)\s*\}/g, '^($1)').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)');
++      .replace(/\^\s*\{(-?[\w.]+)\}/g, '^$1').replace(/\\sqrt\s*\{([\w.\s]*)\}/g, '√$1')
++      .replace(/\^\s*\{([-−–]?\s*\(?\s*[\w.]+\s*\)?\s*\/\s*\(?\s*[\w.]+\s*\)?)\s*\}/g, '^($1)').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)')
++      .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)');
+   }
+   return out;
+ };
+@@ -164,9 +184,12 @@ const uncolored = (value) => {
+   return oneSpelling(plain(decolored(value))).replace(/\.(?=\s)/g, ';').replace(/\\(?:left|right|[dt]?frac)/g, '').toLowerCase().replace(/[−–]/g, '-')
+     // Words stand apart from mathematics: "between 7 and 8" is not "7and8", nor is a word of TeX ("\to") part of what follows it.
+     .replace(/\$|\s*[a-z]{2,}\s*/g, (word) => `;${word.replace(/[$\s]/g, '')};`).replace(/[\s{}]+/g, '')
+-    .replace(/\(([\w.√]+)\)(?=\/)/g, '$1').replace(/([/^])\((-?[\w.√/]+)\)/g, '$1$2').replace(/([/^])\((-?[\w.√/]+)\)/g, '$1$2');
++    .replace(/√\(([\w.]+)\)(?!\^)/g, '√$1').replace(/(?<![\w)])\(-([\w.√‹›]+)\)(?=\/)/g, '-$1').replace(/\(([\w.√‹›]+)\)(?=\/)/g, '$1').replace(/([/^])\((-?[\w.√/‹›]+)\)/g, '$1$2').replace(/([/^])\((-?[\w.√/‹›]+)\)/g, '$1$2')
++    .replace(/(?<![\w)√])\((-?\d+(?:\/\d+)?)\)(?![\w(^/*√‹])/g, '$1').replace(/\\(?=[;%]|$)/g, '');
+ };
+-const shownBy = (example) => [...list(example?.steps).map((step) => (typeof step === 'string' ? step : step?.show)), example?.answer].map(uncolored).join('|');
++// What a step says, and the lines its moving board writes, where they are lines and not a picture.
++const saysOf = (step) => (typeof step === 'string' ? [step] : [step?.show, ...[step?.board?.before, step?.board?.applied, step?.board?.after].filter((line) => typeof line === 'string').map((line) => `$${line.replace(/\$/g, '')}$`)]);
++const shownBy = (example) => [...list(example?.steps).flatMap(saysOf), example?.answer].map(uncolored).join('|');
+ /**
+  * A question's answers in numbers, as { answers, unread }. From its boxes; else what its screen takes; else what its review
+  * says. `unread`: nothing says them. Then nobody can tell whether an example gives one away, and it counts as giving it.
+@@ -183,12 +206,43 @@ const answersOf = (question) => {
+     if (review) values = [review];
+     answers = uncolored(review).split(/[;,:]|\.(?!\d)/).flatMap((piece) => [piece, ...(/^[a-z]=/.test(piece) ? [piece.slice(2)] : [])]).filter((piece) => piece && !isShown(piece, asked));
+   }
+-  return { answers: [...new Set(answers.map((value) => value.replace(/^;+|;+$/g, '')).filter((value) => /\d/.test(value)))], unread: !values.length };
++  return { answers: [...new Set(answers.map((value) => value.replace(/^;+|[;.]+$/g, '')).filter((value) => /\d/.test(value)))], unread: !values.length };
+ };
++/** 0.75 is 3/4, and 3/4 is 0.75: a number a step may write either way. */
++const waysOf = (answer) => {
++  const [, sign = '', whole, part] = /^(-?)(\d*)\.(\d{1,4})$/.exec(answer) || [];
++  if (part) {
++    let [top, under] = [Number(`${whole}${part}`), 10 ** part.length];
++    for (const factor of [2, 5]) while (top % factor === 0 && under % factor === 0) [top, under] = [top / factor, under / factor];
++    return [`${sign}${Number(whole)}.${part}`, ...(whole === '0' || !whole ? [`${sign}.${part}`] : []), under === 1 ? `${sign}${top}` : `${sign}${top}/${under}`];
++  }
++  const [, minus = '', top, under] = /^(-?)(\d{1,6})\/(\d{1,4})$/.exec(answer) || [];
++  const value = Number(top) / Number(under);
++  return under ? [answer, `${minus}${value}`, ...(value < 1 ? [`${minus}${String(value).slice(1)}`] : [])] : [answer];
++};
++// "3 · ∛2" is 3∛2.
++const isNumberShown = (answer, shown) => waysOf(answer).flatMap((way) => (/^[‹›\d√]+\*-?\d+$/.test(way) ? [way, way.replace(/^(.+)\*(-?\d+)$/, '$2$1'), way.replace(/^(.+)\*(-?\d+)$/, '$2*$1')] : /\*[‹√]/.test(way) ? [way, way.replace(/^(-?\d+)\*(.+)$/, '$2*$1'), way.replace(/\*(?=[‹√])/g, '')] : [way, ...(/^-?\d+[‹√]/.test(way) ? [way.replace(/^(-?\d+)(.+)$/, '$2*$1')] : []), ...(/[\w)][‹√]/.test(way) ? [way.replace(/(?<=[\w)])(?=[‹√])/g, '*')] : [])])).some((way) => isWritten(way, shown));
++/** "12 ft", "25%": the number beside its unit. */
++const UNIT = /^(-?[\d.]+(?:\/\d+)?)(?:\\?%|;[a-z]+;*)$/;
++const POINT = /^\((-?[\d./]+),(-?[\d./]+)\)$/;
++/** "−5, 4" and "x = 4 or x = −5": two answers in one box, in either order. Not a point, nor an interval. */
++const inOneBox = (answer) => (/[()[\]|]/.test(answer) ? [] : answer.replace(/\\/g, '').split(/;(?:or|and);|[,;]/).filter(Boolean));
+ const isShown = (answer, shown) => {
++  if (isNumberShown(answer, shown)) return true;
++  const [, alone] = UNIT.exec(answer) || [];
++  if (alone) return isNumberShown(alone, shown);
++  const [, x, y] = POINT.exec(answer) || [];
++  if (x) return [`x=${x}`, `y=${y}`].every((part) => isNumberShown(part, shown));
++  const parts = inOneBox(answer);
++  if (parts.length < 2) return false;
++  const [across, up] = ['x', 'y'].map((letter) => parts.find((part) => part.startsWith(`${letter}=`))?.slice(2));
++  if (across && up) return isNumberShown(`(${across},${up})`, shown) || parts.every((part) => isNumberShown(part, shown));
++  return parts.every((part) => isNumberShown(part.replace(/^[a-z]=/, ''), shown));
++};
++const isWritten = (answer, shown) => {
+   for (let at = shown.indexOf(answer); at >= 0; at = shown.indexOf(answer, at + 1)) {
+     // The 2 of 2/3, of 3^-2 or of x = -2 is not 2; the 5√2 of 5√2/3 is worked out on the way.
+-    if (!/(?:[\w.√/^]|\^-|(?:^|[=(|<>;,±])-)$/.test(shown.slice(Math.max(0, at - 2), at)) && !(PLAIN_NUMBER.test(answer) ? /^(?:[\w√^/]|\.\d)/ : /^(?:[\w√^]|\.\d)/).test(shown.slice(at + answer.length))) return true;
++    if (!/(?:[\w.√/^›]|√\(|\^-|(?:^|[=(|<>;,:+*±])-)$/.test(shown.slice(Math.max(0, at - 2), at)) && !(PLAIN_NUMBER.test(answer) ? /^(?:[\w√^/‹›]|\.\d)/ : /^(?:[\w√^‹]|\.\d)/).test(shown.slice(at + answer.length))) return true;
+   }
+   return false;
+ };
+@@ -273,7 +327,8 @@ const movedOver = (one, other) => {
+   }));
+   const nameless = (rest) => rest.replace(/[a-z]/g, '~');
+   const left = [...sums].filter(([, count]) => Math.abs(count) > 1e-9).sort(([first], [second]) => (nameless(second) < nameless(first) ? -1 : Number(nameless(second) > nameless(first))));
+-  if (left.length < 2) return [];
++  // "12 + 6m = 3 + 6m" has no solution, as many do: no letter is left to tell it by.
++  if (!left.some(([rest]) => /[a-z]/.test(rest))) return [];
+   const [[, first]] = left;
+   const scale = powered ? first : Math.sign(first);
+   return [`${inOneShape(left.map(([rest, count]) => `${count / scale < 0 ? '-' : '+'}${Number(Math.abs(count / scale).toFixed(9))}:${rest}`).join(''))}=0`];
+@@ -345,7 +400,7 @@ const placesOf = (key, writes) => {
+     names.push(mark);
+     return '([a-z])';
+   });
+-  return [...writes.matchAll(new RegExp(`${/^[(|]/.test(key) ? '(?<![√^])' : '(?<![\\w.√^]|\\^-)'}${pattern}(?![\\w√^]|\\.\\d)`, 'g'))].map((found) => found.slice(1))
++  return [...writes.matchAll(new RegExp(`${/^[(|]/.test(key) ? '(?<![√^])' : '(?<![\\w.√^›]|\\^-)'}${pattern}(?![\\w√^‹]|\\.\\d)`, 'g'))].map((found) => found.slice(1))
+     .filter((letters) => new Set(letters).size === letters.length)
+     .map((letters) => (value) => value.replace(/[a-z]+/g, (word) => (word.length === 1 && names.includes(word) ? letters[names.indexOf(word)] : word)));
+ };
+@@ -364,12 +419,12 @@ export const exampleMatcher = (own) => {
+     const givens = givensOf(prompt);
+     const shown = once(() => shownBy(example));
+     const writes = once(() => `${uncolored(prompt)}|${shown()}`);
+-    const solvedIn = once(() => new Set(list(example?.steps).flatMap((step) => equationsIn(decolored(typeof step === 'string' ? step : step?.show)))));
++    const solvedIn = once(() => new Set(list(example?.steps).flatMap(saysOf).flatMap((line) => equationsIn(decolored(line)))));
+     // It writes the expression, and its steps show an answer: no number needs to be a telling one, nor be new to the example.
+     const states = (problem) => problem.stated().some((key) => placesOf(key, writes()).some((as) => problem.answers().unread || problem.answers().answers.some((answer) => !problem.stated().includes(answer) && isShown(as(answer), shown()))));
+     // It is about the same polynomial, function or equation; or comes to it in a step, and to an answer that is no number of it.
+     const about = once(() => new Set(objectsIn(prompt, true)));
+-    const passes = once(() => new Set(list(example?.steps).flatMap((step) => objectsIn(typeof step === 'string' ? step : step?.show, true))));
++    const passes = once(() => new Set(list(example?.steps).flatMap(saysOf).flatMap((line) => objectsIn(line, true))));
+     // The cards of a sort: "x^4 - 10x^2 + 9" there is that problem too, though a step may pass by it.
+     const isAbout = (problem) => problem.cards().some((key) => about().has(key)) || problem.about().some((key) => ((TWO_TERMS.test(key) || /^\*|=0$/.test(key)) && about().has(key)) || (!/[=<>]/.test(key) && passes().has(key) && (problem.answers().unread || problem.answers().answers.some((answer) => inOneShape(answer) !== key && !givenIn(key.replace(/#\d+/g, ' ')).includes(answer) && isShown(answer, writes())))));
+     const runs = runsIn(prompt);
+@@ -386,18 +441,28 @@ export const exampleMatcher = (own) => {
+ };
+ 
+ const NEXT_TRIES = 12;
++// The lesson's own example, or a moving one written for the question: one of a few, which may all be turned down.
++const WRITTEN_BY_HAND = ['authored', 'written'];
+ 
+-export const clearExampleFor = (question, options = {}, own = null) => {
+-  const example = workedExampleFor(question, options);
++export const clearExampleFor = (question, options = {}, own = null, ask = workedExampleFor) => {
++  const example = ask(question, options);
+   if (!example || !Array.isArray(own)) return example;
+   // The question on screen too, as it was dealt: an example is like it, and is neither it nor its answer.
+   const matches = exampleMatcher([question, ...own]);
+   if (!matches(example)) return example;
+   // The lesson's own example would be the same at every seed: from here the built-in ones.
+-  for (let turn = 1; turn <= NEXT_TRIES; turn += 1) {
+-    const next = workedExampleFor(question, { ...options, seed: (Number(options.seed) || 0) + turn, lessonSupports: null, coveringExample: null });
+-    if (!next) return null;
++  const others = { ...options, lessonSupports: null, coveringExample: null };
++  // The moving examples written for a question (movingExamples/, a switch of its own) come before those, in a list that goes round.
++  // Once one of them is back, all of them have been turned down: from there on, the built-in ones without them.
++  const turnedDown = new Set(example.source === 'written' ? [example.id] : []);
++  let left = NEXT_TRIES;
++  for (let turn = 1; left > 0; turn += 1) {
++    const next = ask(question, { ...others, seed: (Number(options.seed) || 0) + turn });
++    const again = next?.source === 'written' && turnedDown.has(next.id);
++    if (!next || (again && others.written === false)) return null;
++    if (again) { others.written = false; continue; }
+     if (!matches(next)) return next;
++    if (next.source === 'written') turnedDown.add(next.id); else left -= 1;
+   }
+   return null;
+ };
+@@ -420,18 +485,18 @@ const dealAhead = ({ questions, contextOf, studentProfile }) => {
+  * workedExampleFor for the question on screen. The student's other questions
+  * are dealt only once an example is wanted (`playStepAlgebra`): before that the
+  * screen asks only whether there is one, and none is shown. A lesson's own
+- * example is compared at once: it may have none to give way to, and a button
+- * that opens nothing is not offered.
++ * example, or one written for the question, is compared at once: it may have
++ * none to give way to, and a button that opens nothing is not offered.
+  */
+-export const clearExamples = ({ questions = null, question = null, studentProfile = null }) => (processed, options = {}) => {
+-  const asked = options.playStepAlgebra === false ? workedExampleFor(processed, options) : null;
++export const clearExamples = ({ questions = null, question = null, studentProfile = null, ask = workedExampleFor }) => (processed, options = {}) => {
++  const asked = options.playStepAlgebra === false ? ask(processed, options) : null;
+   // A path or a recovery section leaves no lesson: the question on screen is compared all the same.
+   const contextOf = ownContextOf(questions);
+-  if (options.playStepAlgebra === false && asked?.source !== 'authored') {
++  if (options.playStepAlgebra === false && !WRITTEN_BY_HAND.includes(asked?.source)) {
+     if (contextOf) dealAhead({ questions, contextOf, studentProfile });
+     return asked;
+   }
+-  return clearExampleFor(processed, options, contextOf ? ownVersionsOf({ questions, except: questions.indexOf(question), contextOf, studentProfile }) : []);
++  return clearExampleFor(processed, options, contextOf ? ownVersionsOf({ questions, except: questions.indexOf(question), contextOf, studentProfile }) : [], ask);
+ };
+ 
+ // Each start draws from a dozen seeds of its own, and each problem passed over is avoided from then on.
+diff --git a/tests/platform/examplesKeepClear.test.mjs b/tests/platform/examplesKeepClear.test.mjs
+index c369d88fb..e81f72505 100644
+--- a/tests/platform/examplesKeepClear.test.mjs
++++ b/tests/platform/examplesKeepClear.test.mjs
+@@ -364,6 +364,7 @@ test('an example that writes their expression in a step, and comes to its answer
+   assert.ok(holds(lessonExample('Evaluate $4^{1/2}$.', '$2$'), asks('Which is it? Look at $4^{1/2}$ and $25^{1/2}$.', '2', '5')), 'in its prompt, the answer in a step');
+   assert.ok(holds(lessonExample('Follow it.', '$3^{-2}$', '$\\frac{1}{9}$'), asks('Evaluate $3^{-2}.$', '1/9')), 'a full stop inside the mathematics');
+   assert.ok(holds(lessonExample('Follow it.', '$3^{-2}$', '$\\frac{1}{9}$'), asks('Evaluate $3^{-2},$ then stop.', '1/9')), 'or a comma');
++  assert.ok(holds(lessonExample('Follow it.', '(Look at 3^(-2).) It is 1/9'), asks('Evaluate $3^{-2}$.', '1/9')) && !holds(lessonExample('Follow it.', '3^2.5 is 9 and more'), asks('Evaluate $3^{2}$.', '9')), 'an expression before a full stop, and before a decimal');
+   // A full stop ends a sentence; only before a digit is it a decimal point.
+   for (const step of ['√64 is 8.', '√64 = 8. Then add.', '√64 = 8. 3 more is 11', 'It is √64. 8 it is', '√64 is 8.) Go on', '(Look at √64.) It is 8', '$\\sqrt{64}$. It is $8.$']) assert.ok(holds(lessonExample('Follow it.', step), asks('Evaluate $\\sqrt{64}$.', '8')), step);
+   for (const step of ['√64 = 8.5', 'It is √64, or .8', '√64.8 is near 8']) assert.ok(!holds(lessonExample('Follow it.', step), asks('Evaluate $\\sqrt{64}$.', '8')), step);
+@@ -441,6 +442,7 @@ test('the same polynomial, function or equation is the same problem, however it
+     ['Solve $x^2 + 6x = 2x + 5$.', 'Solve $x^2 + 4x - 5 = 0$.', 'and some of the letters'],
+     ['Solve $|x - 3| + 2 = 9$.', 'Solve $7 = |x - 3|$.', 'with bars'],
+     ['Solve $2x^2 + x + 3 = x + 11$.', 'Solve $2x^2 = 8$.', 'what is on both sides falls out'],
++    ['Solve $5x^2 + 2 = 3x^2 + 2$.', 'Solve $2x^2 = x^2$.', 'where one term is left'],
+     ['Solve $x^2 - x = 5$.', 'Solve $x^2 - 5 = x$.', 'a letter with no number'],
+     ['Solve $2\\sqrt{x + 1} = 2x - 4$.', 'Solve $\\sqrt{x + 1} = x - 2$.', 'both sides twice as much'],
+     ['Solve $10 - 8x = 2x^2$.', 'Solve $x^2 + 4x - 5 = 0$.', 'and the other way round'],
+@@ -469,6 +471,8 @@ test('the same polynomial, function or equation is the same problem, however it
+     ['Solve $x + 2 = 5$.', 'Find $4x$ when $x = 3$.', 'a value is no equation'],
+     ['Solve $x + y = 6$ and $x = 2y$.', 'Solve $x + y - 1 = 5$ and $y = x + 4$.', 'one line of a system'],
+     ['Graph $y = 2x^2 + 6$.', 'Graph $y = x^2 + 3$.', 'a function twice as much is another function'],
++    ['Solve $12 + 6m = 3 + 6m$.', 'Solve $9x - 8 + 25 = 9x + 8$.', 'only numbers are left: many equations have no solution'],
++    ['Is $x^2 + 3 = x^2 + 3$ always true?', 'Is $5x^2 = 5x^2$ always true?', 'where nothing is left'],
+     ['Multiply $3y^2 \\cdot 5y^7$.', 'Multiply $5x^2 \\cdot 3x^6$.', 'another power'],
+     ['Multiply $3y^2 \\cdot 5y^7$.', 'Multiply $15x^2 \\cdot x^7$.', 'other factors'],
+     ['Work out $2y^2 \\cdot 3 - 5y$.', 'Multiply $3x^2 \\cdot 2 \\cdot (-5x)$.', 'a difference is no product'],
+@@ -483,6 +487,7 @@ test('the same polynomial, function or equation is the same problem, however it
+   const sort = { ...nobodyTells('Sort each polynomial by the first step.'), items: [{ id: 'a', label: 'x⁴ − 10x² + 9' }, { id: 'b', label: 'Card G', text: 'Equation: y = x² − 3' }, { id: 'c', label: '$x^3$' }, { id: 'd' }] };
+   const board = (prompt, ...steps) => exampleMatcher([sort])(lessonExample(prompt, ...steps, '$1$'));
+   assert.ok(board('Factor $x^4 - 10x^2 + 9$ with $u = x^2$.') && board('Graph $f(x) = x^2 - 3$.'), 'on its label, or in its text');
++  assert.ok(!exampleMatcher([{ ...nobodyTells('Sort them.'), items: [{ id: 'a', label: '$5x^3$' }] }])(lessonExample('Look at $5x^3$.', '$1$')), 'one term, with a number in it');
+   assert.ok(!board('Factor $x^4 - 10x^2 + 16$.') && !board('Look at $x^3$.') && !board('Factor it.', '$x^4 - 10x^2 + 9$'), 'another; one term; or in a step only');
+   // In a step it is held only with an answer: a step passes through many things.
+   const table = lessonExample('Linear or exponential? A table gives $7, 35, 175, 875$.', '$35 \\div 7 = 5$', '$f(x) = 7 \\cdot 5^x$', '$f(2) = 175$');
+@@ -567,6 +572,15 @@ test('what a question is dealt from is worked out again only where something it
+     assert.equal(deal(changed).again, 1, name);
+     deal();
+   }
++  // By the assignment's own id, and by the student's profile (a support may draw other numbers).
++  deal();
++  assert.equal(deal({ assignment: { id: 'a2' } }).again, 1, 'another assignment under the same key');
++  const [plain, supported] = [{ supports: [] }, { supports: ['reduce-complexity'] }].map((studentProfile) => {
++    let asked = 0;
++    ownVersionsOf({ questions, contextOf: () => ({ generationKey: 'k|p', given: [], get familyContext() { asked += 1; return null; } }), studentProfile });
++    return asked;
++  });
++  assert.deepEqual([plain, supported], [1, 1], 'another profile');
+ });
+ 
+ test('a lesson that comes again as new objects is not read again', () => {
+diff --git a/tests/platform/examplesKeepClearSpellings.test.mjs b/tests/platform/examplesKeepClearSpellings.test.mjs
+new file mode 100644
+index 000000000..4aa3adc39
+--- /dev/null
++++ b/tests/platform/examplesKeepClearSpellings.test.mjs
+@@ -0,0 +1,95 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { exampleMatcher } from '../../src/platform/supports/workedExample/clearOfOwn.js';
++
++/*
++ * EXAMPLES_KEEP_CLEAR: one number, root or relation is written in several ways, in an answer box, in a question and in an
++ * example's step. Whichever way each side writes it, an example that shows a student's answer is held back.
++ */
++const own = (prompt, ...answers) => ({ questionId: 'o', type: 'multiAnswer', activityRole: 'practice', prompt, answerFields: answers.map((answer, index) => ({ id: `f${index}`, label: 'Answer', answer })) });
++const example = (prompt, ...shows) => ({ prompt, steps: shows.map((show) => ({ show })), answer: '' });
++const holds = (question, worked) => exampleMatcher([question])(worked);
++
++/** The question and the answer, each in every spelling, against an example that writes both in every spelling. */
++const EVERY_WAY = [
++  ['a cube root', ['$\\sqrt[3]{54}$', '∛54', '$\\sqrt[ 3 ]{ 54 }$'], ['3∛2', '3\\sqrt[3]{2}', '$3\\sqrt[3]{2}$', '3cbrt(2)', '3·∛(2)', '3³√2']],
++  ['a cube root of letters', ['$\\sqrt[3]{24a^4}$', '∛(24a^4)', '∛(24a⁴)'], ['2a∛(3a)', '2a\\sqrt[3]{3a}', '2acbrt(3a)', '2a ³√(3a)']],
++  ['a fourth root', ['$\\sqrt[4]{48}$', '∜48', '⁴√48'], ['2∜3', '2\\sqrt[4]{3}', '2 ⁴√3', '2∜(3)']],
++  ['a fourth root of a power', ['$\\sqrt[4]{16k^7}$', '∜(16k^7)'], ['2k∜(k^3)', '2k\\sqrt[4]{k^3}', '2k ⁴√(k³)', '2k\\sqrt[4]{k^{3}}']],
++  ['a sixth root', ['$5^{1/6}$', '5^(1/6)', '$5^{\\frac{1}{6}}$'], ['⁶√5', '\\sqrt[6]{5}', '⁶√(5)']],
++  ['a square root in brackets', ['$\\sqrt{490}$', '√490', '√(490)'], ['7√(10)', '7√10', '7\\sqrt{10}', '7sqrt(10)']],
++  ['a root of a fraction', ['$\\sqrt{\\frac{7}{25}}$', '√(7/25)'], ['√7/5', '\\frac{\\sqrt{7}}{5}', '(√7)/5', '\\dfrac{\\sqrt{7}}{5}']],
++  ['a cube root over a number', ['$\\sqrt[3]{\\frac{54}{125}}$', '∛(54/125)'], ['3∛2/5', '(3∛2)/5', '\\frac{3\\sqrt[3]{2}}{5}']],
++  ['a mixed number', ['$3^{-2} + 3^0$', '3^(-2) + 3^0'], ['10/9', '1 1/9', '1\\frac{1}{9}', '1\\dfrac{1}{9}', '\\frac{10}{9}', '1 \\tfrac{1}{9}']],
++  ['thousands', ['$5^6$', '5^6', '5⁶'], ['15625', '15,625', '15{,}625', '$15625$']],
++  ['millions', ['$10^6 + 5^6$'], ['1015625', '1,015,625', '1{,}015{,}625']],
++  ['a decimal and its fraction', ['$2^{-2} + 2^{-1}$', '2^(-2) + 2^(-1)'], ['0.75', '3/4', '\\frac{3}{4}', '¾', '.75']],
++  ['an inequality', ['$3^2 + x$', '3² + x'], ['x ≥ 7', 'x \\ge 7', 'x >= 7', 'x \\geq 7']],
++  ['a fraction below 0', ['$(-8)^{-1/3}$', '(-8)^(-1/3)'], ['-1/2', '−\\frac{1}{2}', '\\frac{-1}{2}', '-\\frac12', '\\dfrac{-1}{2}', '\\left(-\\tfrac{1}{2}\\right)', '(-1)/2', '-0.5']],
++  ['two answers in one box', ['$x^2 + x - 20 = 0$', 'x² + x − 20 = 0'], ['-5, 4', '4, -5', 'x = 4 or x = -5', '{−5, 4}', '\\{4, -5\\}', 'x = -5, x = 4', 'x = -5 and x = 4']],
++  ['a point', ['$3x^2 + 5$', '3x² + 5'], ['(3, 5)', '(3,5)', 'x = 3, y = 5', 'y = 5, x = 3', '\\left(3, 5\\right)', 'x = 3 and y = 5']],
++  ['a root and its number', ['$\\sqrt{50}$', '√50'], ['5√2', '5·√2', '√2·5', '5 \\cdot \\sqrt{2}', '\\sqrt{2} \\cdot 5', '5×√2']],
++  ['money', ['$2^2 \\cdot 3$', '2² · 3'], ['$12', '12', '\\$12', '12 dollars', '12.']],
++  ['a unit', ['$2^2 \\cdot 3$', '2² · 3'], ['12 ft', '12', '12 feet', '12 \\text{ ft}']],
++  ['a percent', ['$5^2$', '5²'], ['25%', '25', '25\\%', '25 percent']],
++  ['the other inequality', ['$3^2 - x$', '3² - x'], ['x ≤ 7', 'x \\le 7', 'x <= 7', 'x \\leq 7']],
++  ['two intervals', ['$4x^2 + 5$', '4x² + 5'], ['(-∞, 1] ∪ [4, ∞)', '(-\\infty, 1] \\cup [4, \\infty)']],
++  ['an interval', ['$3x^2 + 5$', '3x² + 5'], ['(-∞, -7]', '(-\\infty, -7]', '(−∞, −7]']],
++];
++
++for (const [name, questions, answers] of EVERY_WAY) {
++  test(`${name}: whichever way each side writes it`, () => {
++    const at = (value) => (/^\$|[\\]/.test(value) && !value.startsWith('$') ? `$${value}$` : value);
++    for (const asked of questions) for (const answer of answers) for (const shown of questions) for (const step of answers) {
++      assert.ok(holds(own(`Work out ${asked}.`, answer), example('Look at it.', at(shown), at(step))), `${asked}, ${answer} against ${shown}, ${step}`);
++    }
++  });
++}
++
++test('what looks alike and is not', () => {
++  const never = (asked, answer, step) => assert.ok(!holds(own(`Work out $${asked}$.`, answer), example('Look.', `$${asked}$`, step)), `${answer} is not in ${step}`);
++  never('2^{-2} + 2', '11/4', '2 of 3/4');
++  never('5^3', '35175875', 'the terms 35, 175, 875');
++  never('5^3', '3125', 'the point (3, 125)');
++  never('5^3', '3125', '(3,125)');
++  never('3^{-1}', '1/3', '0.3333');
++  never('3^{-1}', '0.3333', '1/3');
++  never('2^{-1}', '-1/2', '\\frac{1}{2}');
++  never('2^{-1}', '1/2', '-\\frac{1}{2}');
++  never('2^{-1}', '1/2', '\\frac{-1}{2}');
++  // One of two is not both; and in a point each number has its place.
++  never('x^2 + 3x', '-5, 4', '$x = 4$');
++  never('x^2 + 3x', '-5, 4', '$5$ and $4$');
++  never('3x^2 + 5', '(3, 5)', '(5, 3)');
++  never('3x^2 + 5', '(3, 5)', 'x = 5, y = 3');
++  never('3x^2 + 5', '(3, 5)', '3 and 5');
++  never('3x^2 + 5', '(3, 5)', 'x = 3, y = 8');
++  never('3x^2 + 5', 'x = 3, y = 5', '(5, 3)');
++  never('3x^2 + 5', '[2, 9)', '[2, 5) or (1, 9)');
++  never('2^2', '12 ft', '112 ft');
++  for (const point of ['(-15,625)', '(−15,625)']) never('5^3', '-15625', point);
++  for (const step of ['Check: (-3) + 4 = 1', '4 + (-3) = 1', '2 · (-3) = -6', 'It is −3.', '(-3)']) never('2^2 - 1', '3', step);
++});
++
++test('and it is not another number, another root or a list', () => {
++  const cube = own('Simplify $\\sqrt[3]{54}$.', '3∛2');
++  for (const step of ['$3\\sqrt[3]{5}$', '$3\\sqrt{2}$', '3∜2', '$3\\sqrt[3]{20}$', '3∛2.5']) assert.ok(!holds(cube, example('Look.', '$\\sqrt[3]{54}$', step)), step);
++  // The index of a root, what is under it and the number before it are none of them the number alone.
++  for (const [answer, step] of [['3', '$\\sqrt[3]{7}$'], ['7', '∛7'], ['5', '5∛7'], ['4', '∜7'], ['7', '$2\\sqrt[3]{7}$']]) assert.ok(!holds(own('Look at $\\sqrt[3]{54}$.', answer), example('Look.', '$\\sqrt[3]{54}$', step)), `${answer} in ${step}`);
++  // The index is no number of the problem: ∛x is named in many.
++  assert.ok(!holds({ type: 'openSortBoard', prompt: 'Which equal $\\sqrt[3]{x}$? Sort them.' }, example('Look.', '$\\sqrt[3]{x}$')), 'a cube root of a letter alone');
++  // √32 is not ∛2, x²√5 is x² times √5.
++  assert.ok(!holds(own('Look at $\\sqrt[3]{2}$.', '7'), example('Look.', '$\\sqrt{32}$', '7')), 'a square root of 32');
++  assert.ok(!holds(own('Look at $\\sqrt{12}$.', '7'), example('Look.', '$\\sqrt[3]{12}$', '7')), 'a cube root is no square root');
++  assert.ok(holds(own('Simplify $\\sqrt{5x^4}$.', 'x²√5'), example('Look.', '$\\sqrt{5x^4}$', '$x^2\\sqrt{5}$')), 'a power before a root');
++  const power = own('Evaluate $5^6$.', '15625');
++  for (const step of ['It is not in $15, 625$', 'the point (15,625)', 'from $[15,625]$', '15,6250', '0,15,625', '15,625,1', 'the point (-15,625)']) assert.ok(!holds(power, example('Look.', '$5^6$', step)), step);
++  for (const step of ['the point $(6, 15,625)$', 'all (15,625 of them)', '[15,625, or so]']) assert.ok(holds(power, example('Look.', '$5^6$', step)), step);
++  assert.ok(holds(own('Evaluate $5^6 + 2^{-1}$.', '15625.5'), example('Look.', '$5^6 + 2^{-1}$', '15,625.5')), 'thousands and a decimal');
++  assert.ok(holds(own('Evaluate $5^4$.', '625'), example('Look.', '$5^4$', 'the terms 0,625')), 'no number begins with 0');
++  assert.ok(!holds(own('Look at $\\sqrt[3]{54}$.', '√7'), example('Look.', '$\\sqrt[3]{54}$', '∛7')), 'a square root is not in a cube root');
++  const mixed = own('Evaluate $3^{-2} + 3^0$.', '10/9');
++  for (const step of ['1, 1/9', '1 + 1/9', '21 1/9', '$1\\frac{1}{8}$', '1.1/9']) assert.ok(!holds(mixed, example('Look.', '$3^{-2} + 3^0$', step)), step);
++  assert.ok(!holds(own('Evaluate $2^{-2} + 2^{-1}$.', '0.75'), example('Look.', '$2^{-2} + 2^{-1}$', '10.75 or 3/40')), 'another decimal, another fraction');
++  assert.ok(!holds(own('Evaluate $2^{-2} + 3^0$.', '1/3'), example('Look.', '$2^{-2} + 3^0$', '0.33')), 'a fraction with no decimal of its own');
++});
+diff --git a/tests/platform/examplesKeepClearWritten.test.mjs b/tests/platform/examplesKeepClearWritten.test.mjs
+new file mode 100644
+index 000000000..14e7ae184
+--- /dev/null
++++ b/tests/platform/examplesKeepClearWritten.test.mjs
+@@ -0,0 +1,91 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { clearExampleFor, clearExamples, exampleMatcher } from '../../src/platform/supports/workedExample/clearOfOwn.js';
++
++/*
++ * EXAMPLES_KEEP_CLEAR beside the written moving examples (MOVING_EXPLANATIONS): what workedExampleFor hands over may be
++ * one of a list written for the question, source 'written', each with an id of its own. `ask` stands in for it here.
++ */
++const asks = (prompt, ...answers) => ({ questionId: prompt, type: 'multiAnswer', activityRole: 'practice', prompt, answerFields: answers.map((answer, index) => ({ id: `f${index}`, label: 'Answer', answer })) });
++const question = asks('Solve $5x + 1 = 41$.', '8');
++const example = (source, id, prompt) => ({ source, id, prompt, steps: [{ show: 'So it is.' }], answer: '' });
++const written = (id, prompt) => example('written', id, prompt);
++/** A screen's list of written examples, taken round by the seed; the built-in ones behind it, asked for with `written: false`. */
++const asker = (plans, builtIn = () => null) => {
++  const asked = [];
++  const ask = (_, options = {}) => {
++    asked.push(options);
++    return plans.length && options.written !== false ? plans[(options.seed || 0) % plans.length] : builtIn(options.seed || 0);
++  };
++  return { ask, asked };
++};
++const THEIRS = asks('Solve $3x + 2 = 23$.', '7');
++const THEIRS_TOO = asks('Solve $4x + 5 = 29$.', '6');
++const mine = written('mine', 'Solve $3x + 2 = 23$.');
++const mineToo = written('mine-too', 'Solve $4x + 5 = 29$.');
++const free = written('free', 'Solve $9x + 4 = 49$.');
++
++test('a written example that is one of theirs gives way to the next one written, wherever the list begins', () => {
++  for (const seed of [0, 1, 2]) {
++    const { ask } = asker([mine, mineToo, free]);
++    assert.equal(clearExampleFor(question, { seed }, [THEIRS, THEIRS_TOO], ask).id, 'free', `from ${seed}`);
++  }
++});
++
++test('a long list is gone through to its end', () => {
++  const theirs = Array.from({ length: 14 }, (_, at) => `Solve $${at + 3}x + 2 = ${at + 50}$.`);
++  const { ask } = asker([...theirs.map((prompt, at) => written(`theirs-${at}`, prompt)), free]);
++  assert.equal(clearExampleFor(question, { seed: 0 }, theirs.map((prompt) => asks(prompt, '1')), ask).id, 'free');
++});
++
++test('where every written one is theirs, the built-in example plays, and only then', () => {
++  const builtIn = (seed) => example('family', null, `Solve $${seed + 60}x + 1 = 7$.`);
++  for (const plans of [[mine], [mine, mineToo]]) {
++    const { ask, asked } = asker(plans, builtIn);
++    const played = clearExampleFor(question, { seed: 0 }, [THEIRS, THEIRS_TOO], ask);
++    assert.equal(played?.source, 'family', `${plans.length} written`);
++    // Each of them was asked for before that, and the list went round once.
++    assert.deepEqual(asked.map((options) => options.written), [...plans.map(() => undefined), undefined, false]);
++  }
++  // The built-in ones are tried as many times as they are today.
++  let tries = 0;
++  const { ask } = asker([mine], () => { tries += 1; return tries < 12 ? example('family', null, 'Solve $3x + 2 = 23$.') : example('family', null, 'Solve $8x + 3 = 67$.'); });
++  assert.equal(clearExampleFor(question, { seed: 0 }, [THEIRS], ask)?.prompt, 'Solve $8x + 3 = 67$.');
++  // None behind it either: nothing plays.
++  assert.equal(clearExampleFor(question, { seed: 0 }, [THEIRS], asker([mine]).ask), null);
++});
++
++test('it stops where the written one still comes back', () => {
++  let asked = 0;
++  // An older player, that does not know `written: false`.
++  const ask = () => { asked += 1; if (asked > 50) throw new Error('it never stops'); return mine; };
++  assert.equal(clearExampleFor(question, { seed: 0 }, [THEIRS], ask), null);
++  assert.equal(asked, 3);
++});
++
++test('with none written, it asks exactly as before', () => {
++  let turn = 0;
++  const { ask, asked } = asker([], () => { turn += 1; return turn < 4 ? example('family', null, 'Solve $3x + 2 = 23$.') : example('family', null, 'Solve $8x + 3 = 67$.'); });
++  clearExampleFor(question, { seed: 5 }, [THEIRS], ask);
++  assert.deepEqual(asked.map((options) => options.seed), [5, 6, 7, 8]);
++  assert.ok(asked.every((options) => !('written' in options)));
++});
++
++test('"is there one?" compares a written example at once: a button that opens nothing is not offered', () => {
++  const offers = (plans, builtIn) => clearExamples({ questions: null, question, ask: asker(plans, builtIn).ask })(question, { playStepAlgebra: false });
++  assert.equal(offers([written('same', question.prompt)]), null);
++  assert.equal(offers([free]).id, 'free');
++  assert.equal(offers([written('same', question.prompt)], () => example('family', null, 'Solve $8x + 3 = 67$.')).source, 'family');
++});
++
++test('the lines a moving board writes are read as its steps are', () => {
++  const own = asks('Solve $7x - 14 = 21$.', '5');
++  const holds = (board) => exampleMatcher([own])({ prompt: 'What was done?', steps: [{ show: 'Look.', board }], answer: '$x = 5$' });
++  for (const line of ['before', 'applied', 'after']) assert.ok(holds({ [line]: '7x - 14 = 21' }), line);
++  assert.ok(!holds({ applied: '7x - 14 = 28' }), 'another equation');
++  for (const board of [undefined, null, {}, { before: null, applied: { left: '7x' }, after: ['x'] }]) assert.ok(!holds(board), 'nothing written');
++  const root = asks('Evaluate $3^{-2}$.', '1/9');
++  assert.ok(exampleMatcher([root])({ prompt: 'Look.', steps: [{ show: '$3^{-2}$', board: { after: '\\frac{1}{9}' } }], answer: '' }), 'an answer that is there only');
++  const value = asks('If $f(x) = x^2 + 6x + 1$, find $f(2)$.', '17');
++  assert.ok(exampleMatcher([value])({ prompt: 'Look.', steps: [{ show: 'It comes to $17$.', board: { applied: 'x^2 + 6x + 1' } }], answer: '' }), 'a polynomial');
++});

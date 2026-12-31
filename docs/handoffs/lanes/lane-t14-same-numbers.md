@@ -4,7 +4,7 @@ Branch `claude/lane-t14-same-numbers`. Base `ad2e1ba374aa` with the integrator's
 
 ## Where it stands (31 December 2026)
 
-Three pieces and two follow-ups to the first are cut, and all are READY. 01, 01b and 01c have TAKE. **02 and 03 have TAKE, nothing owed, from their auditor, and a yes from the second one; they are OWNER-GATED and NOT APPLIED: the owner's yes (WI6) is all they wait for.** In `slice-patches/lane-t14-same-numbers/`:
+Three pieces and two follow-ups to the first are cut and READY. 01, 01b and 01c have TAKE. 02 and 03 have TAKE from their auditor and a yes from the second one; they are OWNER-GATED and NOT APPLIED. **04 is new, on top of 03 and behind the same switch: cut, with both auditors, NOT READY. It is owed before this switch goes on at all, and WI6 waits for it.** In `slice-patches/lane-t14-same-numbers/`:
 
 | Patch | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ Three pieces and two follow-ups to the first are cut, and all are READY. 01, 01b
 | `01c-PROMPTS-INSIDE-A-QUESTION.patch` | `bde20251f905b61f367ca563ae1d20e34dc962c9363902efc54a754c571832b4` | `135d7059f56c` | `52720b9c1d95` |
 | `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `257b9ad3ea29db3e3841e18cfffc2d6e1e52b8e11d0f8d18ce6b9ddb7313f233` | `52720b9c1d95` | `616e2661134e` |
 | `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `3dc48b8b9093d85c7a3e0075e4a40dfd6f8c7bb1918d6de874997bf25042cc32` | `616e2661134e` | `6a026d90d06a` |
+| `04-OWNER-GATED-ONE-SPELLING-AND-WRITTEN-EXAMPLES.patch` | `1394eabd466a5c528c6fc730f13a9b913f355f9a7f203d7541fef59e096a7506` | `6a026d90d06a` | `6e2c1057efa8` |
 
 1. One example for everyone, clear of every version; switch off. 67 questions in 12 lessons becomes 95 in 13 (96 in 14 before 01b), with the switch on and the integrator's line. Of today's 67, 7 would lose the button.
    **01b** mends a gap the auditor found: a line another question gives only in words was not seen, so the same line could be drawn. Two points, a slope or an intercept, a row of x and a row of y, and a story's amount and rate are read now. **A line given in any other way is still not seen**, and the files' headers no longer say otherwise. **01c** reads a prompt inside a question the same way.
@@ -25,6 +26,11 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 
 | What | Where | Result |
 | --- | --- | --- |
+| 04: every test file the patches touch, and the switch ledger's | tree `6e2c1057efa8` | 131 of 131 pass |
+| 04: breaks made on purpose, each only after the clean copy passes | tree `6e2c1057efa8` | 74 of 74 red; the five gaps named below are among them |
+| 04: switch ledger in one step; built site, switches off; first load; lint | tree `6e2c1057efa8` | 0; the base's byte for byte, 745 files; unchanged; no error |
+| 04: whole unit suite, and `tests/tools` | tree `6e2c1057efa8` | running |
+| 04 together with track 13's files | | NOT RUN yet: it waits for their condition |
 | Every test file the patches touch, and the switch ledger's | tree `6a026d90d06a`, by a script that refuses any other tree or a changed file | 99 tests, 99 pass. On the cut before, `e21ca72d8a7e`, one FAILED (98 of 99), and this page said "75 of 75": that count was a run on the cut before that one |
 | Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; tree `6a026d90d06a`, each only after the clean copy passes | 3 of 3; 113, of which 111 red. The 2 others, and 3 more the auditor found, are gaps in the tests, not faults found in the code: they go with a later piece |
 | Breaks made on purpose in 01b | tree `135d7059f56c` | 17 of 17 red |
