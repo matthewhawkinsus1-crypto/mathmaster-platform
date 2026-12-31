@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| First sign-in mends 0001, the help under the code box (records lane, `ba45fbe9e1`) | `3c63a3994a45` | launch line `a3d74e2c1d` | `ffbfe19ff115` | **TAKE** (round 144); its new words wait for the owner's yes |
+| First sign-in mends 0002, a student's first sign-in and who may set it up | `f7550cd1030e` | on 0001 | `06d4c1e7ba3a` | **TAKE** (round 144) |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY re-joined for the launch list's third step (release line at `9379fd29c`, `slice-patches/launch-trial-waiting/`) | `043a680251a8…` | main's join `6899d1248` (tree `58c81d738f9b`) + `launch-trial-other-side/` 34 to 57z3, 63 files: tree `2a0e906bafb2` (matches) | `4650195cd6e8` (matches) | **TAKE the joining.** Every line added or removed is the lane's (`5478c9b90b99…`), 204 of 204 in the same order; only context rows of the switch table and the commit header differ. The lane's own file does not apply on this tree (the switch table, line 177), as the release line says. Ledger from main `23f5bdcca`: 0. Plane platform 61 of 61 on the joined tree. No build, browser or lint run on this tree (hundred-and-forty-second round) |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (Plane Space lane at `10e773531d`); replaces `b446dbc5558b…` | `5478c9b90b99…` | patch 15, tree `8da08b012705` | `591b7b138136` (matches) | **TAKE**, read before the lane's full gate ended. My one change is made: a new test holds the Test Cycle refusal (rule removed: 1 red; rule narrowed to the Test section: 1 red). Against the first cut only that test, `quiz` added to the screen check's two role lists, and one comment differ. Plane platform 61 of 61. Screen check passes with quiz. Switched-off build identical to the tree after 15 (830 files). Ledger 0. Lint 0. No test name removed (hundred-and-forty-first round) |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY: the tool allowed in an Exit Ticket and a Quiz, never a Test (Plane Space lane at `1ca917f3eb`; the lane says the owner's yes is Q766) | `b446dbc5558b…` | patch 15, tree `8da08b012705` | `1733d92c50ad` (matches) | **TAKE WITH ONE CHANGE**, read before the lane's full gate ended. The change: no test holds the Test Cycle refusal, and after this patch it is the only thing keeping the tool out of an Exit Ticket or Quiz section of a Test Cycle (rule removed: 21 of 21 still green; the rule itself works, checked here). Driven here as an exit ticket and as a quiz, before and after Submit: nothing on the page, in hidden text or in attributes says how the planes meet; no result line; no dot. Test rule removed: 5 red. Capability left false: 2 red. Switched-off build identical to the tree after 15 (830 files). Ledger 0. Lint 0. Three test names reworded, none lost (hundred-and-fortieth round) |
@@ -8470,6 +8472,38 @@ instead); 390 wide; a screen reader; the printed slips on paper.
 **Not done in this round:** I ran no whole suite on `f3d3a3201`: only the ledger and the runs named above.
 Equal lines show the line carries what an audit took; they do not show that the parts still work together,
 which is the release line's own full run.
+
+## Round 144, 31 December: the two mends to first sign-in (records lane)
+
+Both files fetched from `claude/lane-support-records` at `ba45fbe9e1`, sums checked, applied here on the launch
+line at `a3d74e2c1d` (tree `889640d1dd81`, whose `src/` and `functions/` equal `f3d3a3201`). Both trees rebuilt
+and equal to the lane's. Every hunk read.
+
+**0001, the help under the code box: TAKE.** It answers my one change of round 143. The help now ends "No code?
+Ask your teacher.", true with set-up codes on and off. One line of `src/LoginScreen.jsx`.
+- Its test, `tests/platform/loginCodeHelp.test.mjs`: 1 of 1; with the old sentence put back, red.
+- The new words are seen by students with everything off: they wait for the owner's yes, as the lane's page says.
+
+**0002, a student's first sign-in and who may set it up: TAKE.** It answers the point of round 143 that I sent
+to the integrator by message; by the integrator's word nothing more of it is written here. One file,
+`functions/classroomFunctions.js`: a block of steps is moved into one place, unchanged word for word, and run
+earlier only while set-up codes are on. With set-up codes off, as shipped, it runs where it always did.
+- The emulator suite on the mended tree: 40 of 40. With the server mend taken out: 39 and 1 red, the new test.
+- My own short test of round 143, run again on the mended tree, then removed: every answer is now the one it
+  should be. With set-up codes off the answer I tried is as before.
+
+**Both together.**
+- Switch ledger from main `666581f98`: clean at each patch.
+- Lint: exit 0. Test names removed: 0; added: 2.
+- Built here before and after: 744 files, two differ by content (the page's script and the manifest), which is
+  the help sentence. First load is smaller: 133,825 to 133,814, 628,896 to 628,888, 758,378 to 758,371. No byte
+  added. Within the budget.
+- The first sign-in journey in a real browser against the real rules: exit 0, 32 checks, none failed.
+
+**One note, sent to the integrator by message, not a condition.**
+
+**Not checked:** the whole suite and the lane's 2,513 platform tests (the lane's run, not mine); callable
+isolation; 390 wide; a screen reader; the live project.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
