@@ -40,7 +40,7 @@ The release tool keeps this order. **Name the indexes yourself:** `node scripts/
 - **To put it out:** the release tool with `indexes` named, as above. The step it runs is `firebase deploy --only firestore:indexes --project mathmaster-aleks --non-interactive`. Whoever runs the release runs it, in the owner's terminal. Without `--force` it deletes no index. It puts out everything in that file, so also the rule for `studentGoalWords`, which has nothing to delete while student goals are off, and any index not yet out.
 - **How long until it acts:** ten minutes or more to turn on. After that a record goes within about a day of its 14 days (Google's words: "typically deleted within 24 hours").
 - **Records written before it** are covered: each carries its own date, and the rule reads the date.
-- **A week with the switch on and no rule:** nothing breaks and nobody sees anything. About 6,250 records a day for one district, so 43,750 in the week, each about a third of a kilobyte by estimate: some 15 MB, and more with its index entries. They stay until the rule is on, and then go in their turn.
+- **A week with the switch on and no rule:** nothing breaks and nobody sees anything. About 6,250 records a day for one district, so 43,750 in the week. Each is about a third of a kilobyte, and its automatic index entries come to about ten times that (audit seven's sum, by Firestore's size rules): some 145 MB for the week, and about 290 MB once the 14-day rule holds it level. They stay until the rule is on, and then go in their turn.
 
 ## What was run with the switch on
 
@@ -88,7 +88,9 @@ What 0011b does:
 - The moving example's own checks cover more: contrast in both themes, 200% text at 320 px, the keyboard, what a screen reader hears, and four more kinds of graph.
 - They found one real fault. In the light theme a crossed-out term faded to 3.4:1 contrast. It now fades less and stays at 4.5:1 or more. That is the one line of the app that changes.
 
-On tree `e927dbb37653` so far: the changed browser checks, the CI workflow tests, lint, the switch ledger. **The whole platform suite is running again there.**
+On tree `e927dbb37653` so far: the changed browser checks, the CI workflow tests, lint, the switch ledger. First load is as below, to the byte. **The whole platform suite is running again there.**
+
+**Audit seven: TAKE** for 0001 to 0011, and for 0012 once the keypad set is on main (31 December). 0011b came after that verdict; audit seven has it now.
 
 First load, compressed, sign-in / student Home / teacher Home, each patch on top of the ones before it:
 

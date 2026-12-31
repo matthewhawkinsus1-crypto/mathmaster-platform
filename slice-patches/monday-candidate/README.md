@@ -71,10 +71,11 @@ Apply each with `git apply -3 --index`, in this order.
 - **The switch-on set's `0011b`** joins: the first pass found two of its browser checks red (job `student-replays`).
 - **One keypad mend is coming** (`main-1d`): the accommodation review check goes red with `main-1`. The journeys in it pass.
 - **The student view's 13 and 14** are cut again (sha256 starts `f47a9b23b152` and `ca68eb932885`), and **12b** joins between 12 and 13 (Q934).
-- **`main-4`** joins after `main-3-after-2` (Q931).
+- **`main-2d`** (Q906) joins after `main-2c`; **`main-4`**, **`main-5`** and **`main-6`** (Q931, Q935, Q936) after `main-3-after-2`.
+- **The second pass without `main-1d`** goes on with no clash and a clean ledger: tree `35ec8e45d394`, +340 / +1,840 / -27,753 bytes. It is not tested yet: it waits for `main-1d`.
 
 ## Checks
 
-- First load, compressed, against main (sign-in / student Home / teacher Home): +340 / -28,635 / -27,793 bytes.
+- First load, compressed, against main (sign-in / student Home / teacher Home): **+340 / +1,741 / -27,793** bytes. An earlier version of this page said -28,635 for student Home. That was wrong: it was measured with main's list of what that screen loads, which does not know the new Home.
 - Switch ledger clean, data map up to date, clean install.
 - Still running: the whole platform suite, tools, rules, lint, the emulator suites, the browser journeys and the phone scenes.
