@@ -1,6 +1,17 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## 31 December, 12:40 UTC: 25, cut again: TAKE. 01 to 25 wait only for the count of the whole suite
+## 31 December, 13:00 UTC: 01 to 25 are READY
+
+**End tree `0b36847ce1fd`; with the CI step `fe21c58b1ed9`. No change is owed.** The sums are in the entries below; 25 is `7a7b07934fee`.
+
+- **The whole suite with `tests/tools`, by the lane, on `fe21c58b1ed9` itself, nothing uncommitted:** 28,380 tests in 3,006 files, 28,378 pass, 0 fail, 2 skipped; lint 0. I checked the count: 28,379 on 24, and the one new test of 25. The same files, none skipped, none removed.
+- **The CI step, `cf807cce5201`:** the owner's yes is recorded (Q885); the integrator confirms it for this cut.
+- **Where 01 landed first,** the records-only file `f7dc0372f4e7` goes on top. Where all land together, it is left out.
+- **It lands switched off,** and the built site is then the base's, byte for byte.
+
+**Before the switch is turned on:** a Spanish-speaking teacher's reading, Safari and Firefox, and a signed-in student. None of these has been done.
+
+## 31 December, 12:40 UTC: 25, cut again: TAKE
 
 `25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch`, sha256 `7a7b07934fee`, at `6c0e11de7d`. On 24, `f253880512ab`, to `0b36847ce1fd`; with the CI step `fe21c58b1ed9`. The one change is made, and **no change is owed.** 01 to 24 have not moved.
 
