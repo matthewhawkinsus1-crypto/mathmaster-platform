@@ -4,7 +4,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 
 ## 31 December, the last cut of 02 and 03
 
-**Held from 05:15 to the end of a second sweep, and the TAKE stands.** The lanes lead asked whether the two auditors' own readers knew some typed ways of writing a number. Mine knew none of them. It is mended, tried with nine made-up cases that must match and five that must not, and the whole sweep below was run again on this tree with the same students: **no case, and not one number of the counts changed.** A search for those answers alone, with no question asked for, found none either; the same search on today's examples, switch off, finds one case, which 02 holds. The code itself does not know those ways of writing yet: a written limit, to be closed before the switch goes on. Track 6's auditor is running theirs again too; **their word is awaited.**
+**Held from 05:15 to the end of a second sweep, and the TAKE stands.** The lanes lead asked whether the two auditors' own readers knew some typed ways of writing a number. Mine knew none of them. It is mended, tried with nine made-up cases that must match and five that must not, and the whole sweep below was run again on this tree with the same students: **no case, and not one number of the counts changed.** A search for those answers alone, with no question asked for, found none either; the same search on today's examples, switch off, finds one case, which 02 holds. The code itself does not know those ways of writing yet: a written limit, to be closed before the switch goes on. Track 6's auditor ran both of theirs again, mended the same way: the same lists line for line, and **their yes stands too.**
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
