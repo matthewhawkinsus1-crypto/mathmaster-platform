@@ -110,6 +110,7 @@ Tree of that main: `64c2a6711931`. Apply in this order; the third column is the 
 | `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `3d40053c008c` |
 | `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` | `58c6b0df342ad599af8beadcba554b379db557ea10c1415afc482d0bbffbbb77` | `480135f5744c` |
 | `main-6-TASK-GIVES-ITS-SPACE.patch` | `9a1aebf5e880f2840677e6a62a48cfa8ecc21e938c1473a88f3bed9d142ba84b` | `d8c454e61115` |
+| `main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch` (Q942) | `96c1c337190af0a1bc414c77de0d20b7abdae471d09af94e0306a83bd3bfefe1` | `ac7ae5b9bf62` |
 
 - **`main-1` changed:** three context lines in `districtSwitchesJourney.mjs`, which that main rewrote just below the line the patch changes. The lines it adds and takes away are the same.
 - **`main-5` changed:** `exampleClosesPhone.mjs` loads the guarded browser the way `main-1`'s test asks (that test was red without it), and `newStudentViewQuestion.mjs` (in CI) looks on a phone for what Q905 decides: two checks named the answer box and Tools, now the step's heading, with no keypad up, and the work's first heading. A laptop's two are as they were. No code of the app changed.
@@ -283,7 +284,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For main, after Monday: `main-7`, the example's title and button at large text
 
-`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, sha256 `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`. On the set above, after `main-6` (`d8c454e61115`): tree `64e312839ba5`. A fix, no switch, no workflow. Found by audit seven. TAKE by audit ten (five title and button pairs, 15 widths, 100% to 300% text: 20 of 525 bad without, 0 with). It needs the owner's own yes. The full suite has not been run on it.
+`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, sha256 `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`. On the set above, after `main-8` (`ac7ae5b9bf62`): tree `4b5f75cb343e`, same patch. A fix, no switch, no workflow. Found by audit seven. TAKE by audit ten (five title and button pairs, 15 widths, 100% to 300% text: 20 of 525 bad without, 0 with). It needs the owner's own yes. The full suite has not been run on it.
 
 - **Fault:** with the browser's text at 150% or 200% on a phone, "Skip to my question" lay over "A similar problem, worked out", and at 320 wide at 200% it left the screen. The title could shrink to nothing; the button could not.
 - **Mend:** `SupportSheet.css`. The title is never narrower than its longest word; where the button does not fit beside that, it takes a row of its own, and it stays inside the screen. The Notes pop-up has the same header.
@@ -292,7 +293,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For main: `main-8`, a tap lost as the language tools arrive
 
-`main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch`, sha256 `96c1c337190af0a1bc414c77de0d20b7abdae471d09af94e0306a83bd3bfefe1`. A fix, no switch, no workflow. It applies as it is after `main-7` (tree `4b5f75cb343e`), after `main-6` (`ac7ae5b9bf62`) or on `39c9edb0` alone (`43882095bcf5`). It needs the owner's own yes. Found by the records lane.
+`main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch`, sha256 `96c1c337190af0a1bc414c77de0d20b7abdae471d09af94e0306a83bd3bfefe1`. A fix, no switch, no workflow. It applies as it is after `main-7` (tree `4b5f75cb343e`), after `main-6` (`ac7ae5b9bf62`) or on `39c9edb0` alone (`43882095bcf5`). The owner said yes: **Q942, in Monday's set after `main-6`**. Found by the records lane.
 
 - **Fault, on live main too:** "Language tools: Vocabulary" is a file of its own and can come after the question. On a phone the work then moves down 44px; a finger already on an operation comes up on something else, and nothing happens. A second tap works; no work is lost.
 - **Who, in a lesson:** a student whose own plan gives them a language tool, on the first question that has to fetch the row. Everyone else has the folded button on a phone, there from the start. **On a phone in either student view; on a laptop only in the new one** (44px, tap lost; 0 in today's view).
