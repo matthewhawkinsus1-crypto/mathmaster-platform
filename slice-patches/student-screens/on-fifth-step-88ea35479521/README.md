@@ -15,6 +15,27 @@ Trees after 21, 22, 23, 24, 24b, 25, 26, 27, 28, 29: `f21055f406f3`, `2da003eee8
 
 **The built site is the same byte for byte** on `93ba2fa1faeb` and on `f8e9426c8788` (748 files, `diff -r`, the build's stamp fixed), and nothing in `functions/` differs. So what runs in a browser on the first stands for the second.
 
+## TRACK 3'S END MOVED AGAIN BY ONE TEST FILE (31 December, 01:41 UTC): THE TREES TO USE NOW
+
+Track 3's end is `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e` (`T-TEAMS-ONE-CARD-CHECK`, one browser test). **These ten go on it unchanged, plain `git am`. END: `c255582ebd75b23c408d7a765e70307709bc8354`.** Ledger from `23f5bdcca` and from today's main: 0.
+
+| After | Tree |
+| --- | --- |
+| 21 | `32343b888f7a0b8e1a0d4731dbe6bda7e5f02ff1` |
+| 22 | `1e1b9e55e314b304229994d1e21d711fd474a633` |
+| 23 | `a3f913c33948793c53f5212d5d628aab0e982eee` |
+| 24 | `27b681383d462e91aea98b7154c881e66183c614` |
+| 24b | `27e60c1a4d0aef40e794381b6b24fe6b225efc15` |
+| 25 | `fe707464194eeff40fca10d54daa7c5df0ff0c56` |
+| 26 | `9d5783f21d6490edc51fa6fd6f9436637b97de68` |
+| 27 | `031175503781297af521fe8e2b229360b25fe6b8` |
+| 28 | `114ac5bc9675f67595a9f04c43e78156fdafc1f9` |
+| 29, **END** | `c255582ebd75b23c408d7a765e70307709bc8354` |
+
+With `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK` too (base `fbd4a48088fa`), before these or after: `365b7f5c63e8d89071ce7335026ed47bca43263c`.
+
+This end differs from `f8e9426c8788` in one file, `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, so what ran there stands for the app here. On this end itself: the unit test files these ten touch and `gradesIndexExemptions.test.mjs`, 90 of 90. Not run on it: the whole suite, and any browser job.
+
 ## The files, with the trees on `88ea35479521`
 
 | Patch | sha256 | Tree after | What moved in this cut |
