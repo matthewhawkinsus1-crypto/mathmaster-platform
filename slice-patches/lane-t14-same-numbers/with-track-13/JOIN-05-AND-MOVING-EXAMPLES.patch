@@ -1,63 +1,59 @@
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 1fdd88f31..97e74a71a 100644
+index 1fdd88f31..e0c02e1e8 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -4,7 +4,9 @@
- {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -5,6 +5,7 @@
  {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
  {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
-+{"key":"112635e0a657545a","at":"+2471,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;"},
  {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
-+{"key":"1495b54d2c20cba4","at":"+78","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -import { generateQuestion } from './problemGenerator';"},
++{"key":"1495b54d2c20cba4","at":"+78","box":"b","what":"WRITTEN_EXAMPLES, off (notes/moving-examples-plans.md): -import { generateQuestion } from './problemGenerator';"},
  {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
  {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-@@ -19,11 +21,11 @@
- {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
- {"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
-+{"key":"4fea69bcc05d8e18","at":"+136,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;"},
+@@ -22,8 +23,9 @@
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
  {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"57f3b4be28d04f03","at":"+2363,8","box":"b","what":"WRITTEN_EXAMPLES, off (notes/moving-examples-plans.md): +  const written = useWritten?.({"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 -{"key":"6338e9e62a939a35","at":"+2370,2","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
++{"key":"68616d9dd56d6416","at":"+136,2","box":"b","what":"WRITTEN_EXAMPLES, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__WRITTEN_EXAMPLES__ ? useWrittenExamples : null;"},
  {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
  {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
  {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
-@@ -40,6 +42,7 @@
- {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
- {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
- {"key":"a6dbef7173538b16","at":"+3594,2","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
-+{"key":"ad61d8878cefbed3","at":"+2363,8","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const written = useWritten?.({"},
- {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -49,6 +51,7 @@
+ {"key":"c420ef06e86a4d23","at":"+3687","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"d00e51914bc83c1e","at":"+2472,2","box":"b","what":"WRITTEN_EXAMPLES, off (notes/moving-examples-plans.md): +    if (globalThis.__WRITTEN_EXAMPLES__ && similarExample.onlyAsked) return;"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 @@ -59,11 +62,13 @@
  {"key":"dfaa4aa0bc1581d3","at":"+2360,2","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
  {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
-+{"key":"e6a0b35259769401","at":"+2382,4","box":"b","what":"When the example is built again: with MOVING_EXPLANATIONS (notes/moving-examples-plans.md), with EXAMPLES_KEEP_CLEAR (notes/examples-keep-clear.md), with both, and as it was; both are off: -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"},
++{"key":"e890d1532c5aa937","at":"+2382,5","box":"b","what":"When the example is built again: with WRITTEN_EXAMPLES (notes/moving-examples-plans.md), with EXAMPLES_KEEP_CLEAR (notes/examples-keep-clear.md), with both, and as it was; both are off: -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"},
  {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"ef2623ad5fa44027","at":"+182,2","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
  {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
  {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
-+{"key":"fe1919c5b2050de9","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';"},
++{"key":"fe1919c5b2050de9","at":"+34","box":"b","what":"WRITTEN_EXAMPLES, off (notes/moving-examples-plans.md): +import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';"},
  {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
-index 0c510a31a..7b544f98f 100644
+index 0c510a31a..6ea4b3fa7 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"dd2b7439d3b90775","at":"+1,589 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
-+{"key":"753c84ce5d86f4fc","at":"+1,593 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"ec873a19f43f46bf","at":"+1,593 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
  ]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 04aea817a..ad801ab35 100644
+index 04aea817a..6d3dd1df9 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -31,6 +31,7 @@ import { buildQuestionHints, diagnosisHint, hintLadderView, hintRelease } from '
@@ -82,7 +78,7 @@ index 04aea817a..ad801ab35 100644
  // only the played example knows (a Step Algebra example played when wanted).
  const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
 +// Off as shipped: the build folds this to nothing, and useWrittenExamples.js with it.
-+const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;
++const useWritten = globalThis.__WRITTEN_EXAMPLES__ ? useWrittenExamples : null;
  // A tool of the bar, drawn in its More menu (declutter).
  const FOLDED_TOOL_STYLE = { padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
  const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
@@ -90,7 +86,7 @@ index 04aea817a..ad801ab35 100644
      locked,
    });
    const playStepAlgebraExample = similarOpen || locked || exampleMayOpenByItself || exampleReplayFor === processedQuestion;
-+  // MOVING_EXPLANATIONS (off as shipped): the moving examples written for this question, once their file is here. From then on
++  // WRITTEN_EXAMPLES (off as shipped): the moving examples written for this question, once their file is here. From then on
 +  // workedExampleFor hands one over in place of today's words (movingExamples/writtenExamples.js).
 +  const written = useWritten?.({
 +    stored: question, question: processedQuestion, offered: exampleRule.offered, open: similarOpen,
@@ -101,30 +97,31 @@ index 04aea817a..ad801ab35 100644
    const similarExample = useMemo(
      // With EXAMPLES_KEEP_CLEAR, never one of the student's own other questions (clearOfOwn.js).
      () => (exampleRule.offered ? (globalThis.__EXAMPLES_KEEP_CLEAR__ ? clearExamples({ questions: lessonQuestions, question, studentProfile: stableStudentProfile }) : workedExampleFor)(processedQuestion, {
-@@ -2368,8 +2379,10 @@ function QuestionEngineBody({
+@@ -2368,8 +2379,11 @@ function QuestionEngineBody({
        subSkills: exampleRule.subSkills,
        playStepAlgebra: playStepAlgebraExample,
      }) : null),
 -    globalThis.__EXAMPLES_KEEP_CLEAR__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile]
 -      : [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
-+    globalThis.__MOVING_EXPLANATIONS__ && globalThis.__EXAMPLES_KEEP_CLEAR__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile, written] :
++    // A list for each case: with both switches on, what either one is built from.
++    globalThis.__EXAMPLES_KEEP_CLEAR__ && useWritten ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile, written] :
 +      globalThis.__EXAMPLES_KEEP_CLEAR__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile]
-+        : globalThis.__MOVING_EXPLANATIONS__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, written]
++        : globalThis.__WRITTEN_EXAMPLES__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, written]
 +          : [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
    );
    // SPOT THE MISTAKE (WE-F): after an example, wherever the section shows one
    // (so never on a DOL, quiz or test), built from this question's own common
-@@ -2455,6 +2468,8 @@ function QuestionEngineBody({
+@@ -2455,6 +2469,8 @@ function QuestionEngineBody({
    });
    useEffect(() => {
      if (!exampleOpensNow) return;
 +    // One written where there was none is for the asking: nothing opens by itself that did not before.
-+    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;
++    if (globalThis.__WRITTEN_EXAMPLES__ && similarExample.onlyAsked) return;
      setExampleOpenedByItself(true);
      setExampleReplayFor(processedQuestion);
      setSimilarOpen(true);
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
-index aea77d408..6bb15ec13 100644
+index aea77d408..e77d70742 100644
 --- a/src/platform/supports/workedExample/clearOfOwn.js
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
 @@ -31,6 +31,7 @@
@@ -140,10 +137,10 @@ index aea77d408..6bb15ec13 100644
  const WRITTEN_BY_HAND = ['authored', 'written'];
  
 -export const clearExampleFor = (question, options = {}, own = null, ask = workedExampleFor) => {
-+// Where MOVING_EXPLANATIONS is on too, `written: false` asks for what is behind the examples written for a question.
-+const askFor = (question, { written = true, ...options } = {}) => (globalThis.__MOVING_EXPLANATIONS__ && !written ? withoutWritten(() => workedExampleFor(question, options)) : workedExampleFor(question, options));
++// Where WRITTEN_EXAMPLES is on too, `written: false` asks for what is behind the examples written for a question.
++const pastTheWritten = (question, { written = true, ...options } = {}) => (written ? workedExampleFor(question, options) : withoutWritten(() => workedExampleFor(question, options)));
 +
-+export const clearExampleFor = (question, options = {}, own = null, ask = askFor) => {
++export const clearExampleFor = (question, options = {}, own = null, ask = globalThis.__WRITTEN_EXAMPLES__ ? pastTheWritten : workedExampleFor) => {
    const example = ask(question, options);
    if (!example || !Array.isArray(own)) return example;
    // The question on screen too, as it was dealt: an example is like it, and is neither it nor its answer.
@@ -152,27 +149,29 @@ index aea77d408..6bb15ec13 100644
   * none to give way to, and a button that opens nothing is not offered.
   */
 -export const clearExamples = ({ questions = null, question = null, studentProfile = null, ask = workedExampleFor }) => (processed, options = {}) => {
-+export const clearExamples = ({ questions = null, question = null, studentProfile = null, ask = askFor }) => (processed, options = {}) => {
++export const clearExamples = ({ questions = null, question = null, studentProfile = null, ask = globalThis.__WRITTEN_EXAMPLES__ ? pastTheWritten : workedExampleFor }) => (processed, options = {}) => {
    const asked = options.playStepAlgebra === false ? ask(processed, options) : null;
    // A path or a recovery section leaves no lesson: the question on screen is compared all the same.
    const contextOf = ownContextOf(questions);
 diff --git a/tests/platform/examplesKeepClearJoined.test.mjs b/tests/platform/examplesKeepClearJoined.test.mjs
 new file mode 100644
-index 000000000..ac822f398
+index 000000000..d0df62ebb
 --- /dev/null
 +++ b/tests/platform/examplesKeepClearJoined.test.mjs
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,59 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
 +import { clearExampleFor, clearExamples } from '../../src/platform/supports/workedExample/clearOfOwn.js';
 +import { workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
 +import { knowWritten } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
 +
 +/*
-+ * EXAMPLES_KEEP_CLEAR and MOVING_EXPLANATIONS together, with the real player: a written example that is one of the
++ * EXAMPLES_KEEP_CLEAR and WRITTEN_EXAMPLES together, with the real player: a written example that is one of the
 + * student's own questions gives way to the next one written, and where all of them do, to the built-in one of today.
 + */
 +globalThis.__MOVING_EXPLANATIONS__ = true;
++globalThis.__WRITTEN_EXAMPLES__ = true;
 +const question = { questionId: 'q', type: 'algebra', activityRole: 'classwork', prompt: 'Solve $5x + 1 = 41$.', equation: '5x + 1 = 41', answer: 'x = 8', answerFields: [{ id: 'a', label: 'x', answer: '8' }] };
 +const theirs = (prompt) => ({ questionId: prompt, type: 'multiAnswer', activityRole: 'practice', prompt, answerFields: [{ id: 'a', label: 'x', answer: '7' }] });
 +const written = (id, prompt) => ({ source: 'written', id, format: 'steps', prompt, steps: [{ show: 'So it is.', why: '' }], answer: '' });
@@ -194,4 +193,28 @@ index 000000000..ac822f398
 +  const offered = clearExamples({ questions: null, question })(question, { playStepAlgebra: false });
 +  assert.ok(offered && offered.source !== 'written');
 +  t.diagnostic(`${today.source}: ${today.prompt}`);
++});
++
++test('the example on offer is built again for all that either switch builds it from, and for no more than that', () => {
++  const engine = readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8');
++  const memo = engine.slice(engine.indexOf('const similarExample = useMemo('));
++  const lists = memo.slice(memo.indexOf('}) : null),') + '}) : null),'.length, memo.indexOf('\n  );')).replace(/,\s*$/, '');
++  // The list may ask by this name for the written examples: taken from its own line, never supposed.
++  const [, asksWritten] = engine.match(/^const useWritten = (.*);$/m);
++  /** What the list holds with the switches so, by name: each entry stands for itself. */
++  const listFor = (switches) => {
++    const useWritten = new Function('globalThis', 'useWrittenExamples', `return ${asksWritten};`)(switches, () => []);
++    const names = new Proxy({}, { has: (_, name) => name !== 'globalThis' && typeof name === 'string', get: (_, name) => (name === 'useWritten' ? useWritten : typeof name === 'string' ? new Proxy({}, { get: (__, part) => (part === 'toString' || part === Symbol.toPrimitive ? () => name : `${name}.${String(part)}`) }) : undefined) });
++    return new Function('names', 'globalThis', `with (names) { return (${lists.replace(/^\s*\/\/.*$/gm, '')}); }`)(names, switches).map(String);
++  };
++  const today = ['exampleRule.offered', 'exampleRule.subSkills', 'processedQuestion', 'record.variantIndex', 'workedExampleContext', 'playStepAlgebraExample'];
++  const own = ['lessonQuestions', 'question', 'stableStudentProfile'];
++  const on = (...names) => Object.fromEntries(names.map((name) => [`__${name}__`, true]));
++  assert.deepEqual(listFor({}), today);
++  assert.deepEqual(listFor(on('MOVING_EXPLANATIONS')), today, 'as main has it');
++  assert.deepEqual(listFor(on('EXAMPLES_KEEP_CLEAR')), [...today, ...own]);
++  assert.deepEqual(listFor(on('MOVING_EXPLANATIONS', 'EXAMPLES_KEEP_CLEAR')), [...today, ...own]);
++  assert.deepEqual(listFor(on('MOVING_EXPLANATIONS', 'WRITTEN_EXAMPLES')), [...today, 'written']);
++  // One side alone would leave an old example on the screen.
++  assert.deepEqual(listFor(on('MOVING_EXPLANATIONS', 'WRITTEN_EXAMPLES', 'EXAMPLES_KEEP_CLEAR')), [...today, ...own, 'written']);
 +});
