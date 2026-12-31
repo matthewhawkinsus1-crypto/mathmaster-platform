@@ -1,6 +1,6 @@
-From 78d8a3509c11286a0321f1c47af1557aa25917c2 Mon Sep 17 00:00:00 2001
+From 8f688f61d1974293b8da4c2e3cc908183cd38ff7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:45:54 +0000
+Date: Thu, 31 Dec 2026 02:08:39 +0000
 Subject: [PATCH] Moving examples: matrices stay whole, fractions do not touch,
  intervals are checked
 
@@ -10,12 +10,12 @@ is written without \left and \right: the app draws that one wrong.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- ...026-12-30-moving-examples-writers-guide.md |  9 ++++++-
+ ...026-12-30-moving-examples-writers-guide.md |  9 +++-
  .../movingExamples/planForm.js.json           |  2 +-
- .../workedExample/movingExamples/planForm.js  |  5 ++--
- .../platform/helpers/movingExamplesCheck.mjs  | 16 +++++++++++-
- tests/platform/movingExamplesPlans.test.mjs   | 25 ++++++++++++++++++-
- 5 files changed, 51 insertions(+), 6 deletions(-)
+ .../workedExample/movingExamples/planForm.js  | 43 ++++++++++++++++---
+ .../platform/helpers/movingExamplesCheck.mjs  | 19 +++++++-
+ tests/platform/movingExamplesPlans.test.mjs   | 43 ++++++++++++++++++-
+ 5 files changed, 105 insertions(+), 11 deletions(-)
 
 diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
 index 2e47b2e835..46c746720d 100644
@@ -47,19 +47,19 @@ index 2e47b2e835..46c746720d 100644
  
  Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-index 5fc3832458..2c9c6053db 100644
+index f4a4be68f6..b19193d4eb 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"2d020d0da9641837","at":"+1,271 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
-+{"key":"97b5d8d782c743f5","at":"+1,272 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+-{"key":"632bff47234ea045","at":"+1,340 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"2126d6c69cd91aa1","at":"+1,371 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
  ]
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
-index 36a4392aba..224b09d46e 100644
+index eb420eeff0..cda83fca94 100644
 --- a/src/platform/supports/workedExample/movingExamples/planForm.js
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
-@@ -90,14 +90,15 @@ const widthOf = (latex) => String(latex).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}
+@@ -92,14 +92,45 @@ const widthOf = (latex) => String(latex).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}
    .replace(/\\overset\{\?\}\{=\}|\\[a-z]+/gi, (name) => (/left|right/.test(name) ? '' : '*')).replace(/[\s{}]/g, '').replace(/[=+\-*<>]/g, '__').length;
  const BREAK = /^(.*?)(\\overset\{\?\}\{=\}|\\(?:leq?|geq?|neq?)(?![a-z])|[=<>])(.*)$/;
  const rowsOf = (line) => {
@@ -68,6 +68,36 @@ index 36a4392aba..224b09d46e 100644
 +  const [, left, sign, right] = (widthOf(line) > 25 && !/\\begin/.test(line) && String(line).match(BREAK)) || [];
    return sign ? [left.trim(), `\\quad ${sign} ${right.trim()}`] : [line];
  };
++// The problem and the answer are drawn larger, as text: there about 23 fits a 360 px phone. A longer formula is drawn as two or more, so that it
++// breaks: after its sign, then before a plus or a minus, or after a comma, that stands in no bracket. A matrix is never broken.
++export const FITS = 23;
++const partsOf = (formula) => {
++  const parts = [''];
++  let depth = 0;
++  for (const [token] of String(formula).matchAll(/\\left\s*.|\\right\s*.|\\[{}]|\\[A-Za-z]+|\\.|[\s\S]/g)) {
++    if (depth === 0 && parts.at(-1).trim() && /^[+\-−]$/.test(token) && !/(?:[=<>+\-−,(]|\\[A-Za-z]+)\s*$/.test(parts.at(-1))) parts.push(token);
++    else parts[parts.length - 1] += token;
++    if (/^(?:[([{]|\\left.*|\\\{)$/.test(token)) depth += 1;
++    if (/^(?:[)\]}]|\\right.*|\\\})$/.test(token)) depth -= 1;
++    if (depth === 0 && (token === ',' || SIGN.test(token))) parts.push('');
++  }
++  return parts.map((part) => part.trim()).filter(Boolean);
++};
++const broken = (formula) => {
++  if (widthOf(formula) <= FITS || /\\begin/.test(formula)) return [formula];
++  const rows = [];
++  let afterSign = true;
++  partsOf(formula).forEach((part) => {
++    const joined = `${rows.at(-1) ?? ''} ${part}`.trim();
++    if (!afterSign && widthOf(joined) <= FITS) rows[rows.length - 1] = joined;
++    else rows.push(part);
++    afterSign = SIGN.test(part);
++  });
++  return rows;
++};
++const folded = (text) => (text ? String(text).replace(/\$([^$]+)\$/g, (_, formula) => broken(formula).map((row) => `$${row}$`).join(' ')) : text);
++/** The widest formula of a text as it is drawn there, by the same count. */
++export const widestIn = (text) => Math.max(0, ...[...String(folded(text) ?? '').matchAll(/\$([^$]+)\$/g)].map(([, formula]) => (/\\begin/.test(formula) ? 0 : widthOf(formula))));
  const stacked = (lines) => {
    const rows = lines.flatMap(rowsOf);
    const widest = Math.max(...rows.map(widthOf));
@@ -77,19 +107,48 @@ index 36a4392aba..224b09d46e 100644
  };
  // First in its line, or right after an opening bracket or a sign such as =, a value needs no brackets of its own.
  const putIn = (latex, values) => String(latex).replace(/\\[A-Za-z]+|[A-Za-z]/g, (name, at, whole) => (!(name in values) ? name
+@@ -207,12 +238,12 @@ export const buildMovingExample = (plan) => {
+   // A faded example stops before the line that gives the answer.
+   const fadeLimit = Math.max(0, Math.min(plan.fade ?? 1, plan.steps.length - 1));
+   const example = {
+-    source: 'written', format: 'replay', id: plan.id, prompt: plan.problem,
++    source: 'written', format: 'replay', id: plan.id, prompt: folded(plan.problem),
+     steps: staged.map((step, index) => (steps[index].board.plane ? step : steps[index])),
+-    answer: plan.answerSays || `$${plan.answer}$`, handOverAfter: fadeLimit, fadeLimit,
++    answer: folded(plan.answerSays || `$${plan.answer}$`), handOverAfter: fadeLimit, fadeLimit,
+     ...(plan.card ? { card: plan.card } : {}),
+     // Each slide's words in Spanish, whole, as Translate asks for them (writtenWords.js).
+-    es: { problem: plan.es?.problem || '', steps: spanish, answer: plan.answerSays ? (plan.es?.answer ? `Respuesta: ${plan.es.answer}` : '') : `Respuesta: $${plan.answer}$` },
++    es: { problem: folded(plan.es?.problem) || '', steps: spanish, answer: plan.answerSays ? (plan.es?.answer ? `Respuesta: ${folded(plan.es.answer)}` : '') : `Respuesta: ${folded(`$${plan.answer}$`)}` },
+   };
+   // The player imports nothing for it: the example says its own words (WorkedExamplePlayer.jsx).
+   return { ...example, wordsFor: (at, translation) => writtenWordsFor(example, at, translation) };
+@@ -313,7 +344,7 @@ export const givesAway = (question, example) => authoredExampleLeak(question, ex
+  */
+ export const isTheirOwn = (example, problems) => {
+   if (!problems || typeof problems.forEach !== 'function') return false;
+-  const rules = formulasOf(example.prompt).filter((formula) => SIGN.test(formula)).map((formula) => flat(formula, false)).filter((rule) => /\d/.test(rule.replace(/\^\d+/g, '')) && rule.length >= 5 && !/^[a-z]=-?[\d./]+$/.test(rule)).map((rule) => rule.replace(/^[a-z](?=\([a-z]\)=)/, ''));
++  const rules = formulasOf(example.prompt.replace(/\$ \$/g, ' ')).filter((formula) => SIGN.test(formula)).map((formula) => flat(formula, false)).filter((rule) => /\d/.test(rule.replace(/\^\d+/g, '')) && rule.length >= 5 && !/^[a-z]=-?[\d./]+$/.test(rule)).map((rule) => rule.replace(/^[a-z](?=\([a-z]\)=)/, ''));
+   if (!rules.length) return false;
+   // The assignment's problems are kept with no spaces, so a word can stand against the rule. A digit or a sign there makes it another rule.
+   const states = (problem, rule) => {
 diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
-index bd33e52b01..e0bfe0b823 100644
+index bd33e52b01..322ce26bfd 100644
 --- a/tests/platform/helpers/movingExamplesCheck.mjs
 +++ b/tests/platform/helpers/movingExamplesCheck.mjs
-@@ -11,6 +11,7 @@ import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.j
+@@ -11,9 +11,10 @@ import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.j
  import { getStoredAssignmentQuestions, prepareAssignmentForRuntime } from '../../../src/platform/contract/storedAssignmentV5.js';
  import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
  import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, authoredExampleVerdict, workedExampleFor } from '../../../src/platform/supports/workedExample/examplePlayer.js';
 +import { looksLikeLatex } from '../../../src/mathDisplayFormat.js';
  import { authoredTranslationKeepsMath } from '../../../src/platform/language/authoredTranslation.js';
  import { exampleSlides, slideTranslationText } from '../../../src/platform/supports/workedExample/exampleSlides.js';
- import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
-@@ -179,9 +180,22 @@ const SIGNED = /[=<>≤≥≠]|\\(leq?|geq?|neq?|lt|gt)(?![a-z])/;
+-import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { FITS, buildMovingExample, givesAway, readLine, valueOf, widestIn } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ 
+ // As a build with the switch on: a move is then handed over in parts, for the picture (stepAlgebraReplay.js reads it when it plays).
+ globalThis.__MOVING_EXPLANATIONS__ = true;
+@@ -179,9 +180,23 @@ const SIGNED = /[=<>≤≥≠]|\\(leq?|geq?|neq?|lt|gt)(?![a-z])/;
  
  /* ---------------------------------------------------- is it written well? */
  
@@ -110,11 +169,12 @@ index bd33e52b01..e0bfe0b823 100644
  export const wordFaults = (plan) => {
 -  const faults = [];
 +  const faults = intervalFaults(plan);
++  [['its problem', plan.problem], ['`answerSays`', plan.answerSays]].forEach(([what, text]) => { if (widestIn(text) > FITS) faults.push(`${plan.id}: a formula of ${what} is too wide for a phone (${widestIn(text)} by the count, and ${FITS} fit): ${text}`); });
    if (!plan.problem || !plan.es?.problem) faults.push(`${plan.id}: needs its problem, and the problem in Spanish (\`es.problem\`)`);
    if (plan.steps.length < 2 || plan.steps.length > MOST.steps) faults.push(`${plan.id}: 2 to ${MOST.steps} steps, not ${plan.steps.length}`);
    plan.steps.forEach((step, index) => {
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
-index eeb6dd496e..99eab999f1 100644
+index 66c159789d..5854a80195 100644
 --- a/tests/platform/movingExamplesPlans.test.mjs
 +++ b/tests/platform/movingExamplesPlans.test.mjs
 @@ -8,7 +8,7 @@
@@ -123,10 +183,10 @@ index eeb6dd496e..99eab999f1 100644
  import test from 'node:test';
 -import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
 +import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles, wordFaults } from './helpers/movingExamplesCheck.mjs';
- import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { buildMovingExample, givesAway, isTheirOwn, movingExampleFor, readLine, saysTheAnswer, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
  import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
- 
-@@ -284,3 +284,26 @@ test('a lesson\'s card that moves is asked what the card in words is asked, and
+ import { questionAnswerValues } from '../../src/platform/supports/hints/questionHints.js';
+@@ -390,3 +390,44 @@ test('a lesson\'s card that moves is asked what the card in words is asked, and
    assert.deepEqual(safetyFaults({ lessons, plans: [] }, [last]), []);
    assert.match(safetyFaults({ lessons, plans: [] }, [plan('Here 3 is the exponent, and $x = 3$, $x = 4$, $x = 5$.')]).join(), /students have no safe example/, 'one who sees the card in words must see it move');
  });
@@ -152,6 +212,24 @@ index eeb6dd496e..99eab999f1 100644
 +  assert.match(wordFaults(line).join(), /good, step 1: .*interval/);
 +  const answer = good(); answer.answerSays = 'From $[0, 4)$.';
 +  assert.match(wordFaults(answer).join(), /good, the answer: .*interval/);
++});
++
++test('a long problem is broken at its sign on the opening page, and a side too wide for a phone is refused', () => {
++  const built = (problem, more = {}) => buildMovingExample({ ...good(), problem, ...more });
++  assert.equal(built('Solve $4(x - 9) = -12$ for $x$.').prompt, 'Solve $4(x - 9) = -12$ for $x$.', 'a short one is as it was');
++  const long = '0.4(2x + 15) + 0.1x = 0.6(x + 40)';
++  const example = built(`Solve $${long}$ for $x$.`, { es: { problem: `Resuelve $${long}$ para $x$.` }, answerSays: `From $${long}$.` });
++  assert.equal(example.prompt, 'Solve $0.4(2x + 15) + 0.1x =$ $0.6(x + 40)$ for $x$.');
++  assert.equal(example.es.problem, 'Resuelve $0.4(2x + 15) + 0.1x =$ $0.6(x + 40)$ para $x$.');
++  assert.equal(example.answer, 'From $0.4(2x + 15) + 0.1x =$ $0.6(x + 40)$.');
++  assert.equal(isTheirOwn(example, new Set([`solve${long.replaceAll(' ', '')}forx`])), true, 'and it is still that equation');
++  assert.equal(built('Factor $2x^{4} - 5x^{3} - 11x^{2} + 20x + 12$.').prompt, 'Factor $2x^{4} - 5x^{3} - 11x^{2} + 20x$ $+ 12$.');
++  assert.equal(built('Solve $x + 3(2x + 14) = 5 + 6(x + 4) + 2x$.').prompt, 'Solve $x + 3(2x + 14) =$ $5 + 6(x + 4) + 2x$.', 'the sign ends the first line, however short that is');
++  const matrix = 'A = \\begin{bmatrix} 11 & 12 & 13 \\\\ 14 & 15 & 16 \\end{bmatrix}';
++  assert.equal(built(`Look at $${matrix}$.`).prompt, `Look at $${matrix}$.`, 'a matrix is never broken');
++  const wide = (problem) => wordFaults({ ...good(), problem }).filter((fault) => /too wide for a phone/.test(fault));
++  assert.equal(wide('Simplify $(2(x + 14) + 3(x - 11) - 4(x + 12))^{2}$.').length, 1);
++  assert.deepEqual(wide(`Solve $${long}$ for $x$.`), []);
 +});
 -- 
 2.43.0

@@ -27,4 +27,8 @@ A phone stays phone-sized when it is turned, so it is not touched. The check is 
 
 **Ran.** Near tests: 333 of 333 in the 40 files that name the frame or the number box, `switchLedger` among them. Lint clean. Nothing outside was reached.
 
-**Not run:** the whole suite, first load (queued), other browser jobs, a real tablet.
+**First load:** 0 / 0 / 0, names held still.
+
+**Audit:** TAKE. Owed: the whole suite with `tests/tools` on `9e91f66743f4`.
+
+**Not run:** the whole suite, other browser jobs, a real tablet.

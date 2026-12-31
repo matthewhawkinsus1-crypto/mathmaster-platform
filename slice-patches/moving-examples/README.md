@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**NOT READY.** The audit said TAKE on all three at 19:39 UTC on 30 December, on 02 `e5430a2d6e25` and 03 `023cc5802dbf`. The whole suite then found one red on that tree, so 02, 03 and the workflow file were cut again. The whole suite has not run on the new cuts yet.
+**NOT READY.** 06 to 12 have no verdict yet, and the whole suite waits for it.
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -19,18 +19,28 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `d43525c2b66ff466c108a6a2c6564626889d3eb8bfeb756a70bfa88ffb5c7d05` | `f68825d3461e` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**The audit: TAKE on 01, 02, 04 and the workflow file, on the sums here.** 03 has the two small changes it asked for later and waits for its word, with 05 to 10.
+**The audit: TAKE on 01, 02, 04, 05 and the workflow file, on the sums here.** 03: TAKE WITH CHANGES, only for an opening page cut at 360 px, which 07 now cures, so 03's file is the same. 06 to 12 wait for its word.
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
 | `04-TEST-BELOW-MINUS-60.patch` | `0008e4ca0e0f4d6ada05991377f9325f8abba5c436a30037e027b67460b6a97e` | `b207024dc7dc` | tests only: the gap the audit named |
-| `05-FORM-READS-A-LETTER-BEFORE-A-BRACKET.patch` | `a0472bec8afb4901152bccd8d959d24b0aa6021591c191c72e44d22040188b09` | `24137b721f5d` | `4x(x - 1)` multiplies. `f`, `g` or `h` before a bracket with no rule is a fault (the audit's change). The checker is no longer slow on roots |
-| `06-A-NUMBER-ONLY-WHERE-IT-IS-ONE.patch` | `0a6734fbafc4488333e8c0830fcf9bf8397b9316da735c78f568eab4d3732b11` | `b87919b2495d` | **the guard: please read closely.** A number answer is not found in a power, unless the question asks for powers, or in "one over". A lesson's own card is asked what the card in words is asked. An answer is found however it is written: a root, a built fraction, a decimal |
-| `07-WHAT-IS-DRAWN-RIGHT.patch` | `c62e72c5aef7ef1f81730081340b0981b4d002587c0c14024eb3c84a5ca7f2dc` | `ffd132339d38` | matrices stay on one line, fractions do not touch, a half-open interval must be written so that the app draws it right |
-| `08-THE-WALK-SEES-MORE.patch` | `a04a4a662099d5c4aedc23a56f5ef0492f889af4d5c8ccb2031840f667e86677` | `b1100744d380` | the browser walk watches examples with powers and fractions, and sees a bracket with no other half. **Not run yet** |
-| `09-SECOND-EXAMPLES-FOR-WARM-UPS.patch` | `be3ffebd334204709a162004c12576e82cdc6c94b6ecfdefbaed450a58429e8d` | `e3afe35454fc` | three more examples: one was not enough for four Warm-Up questions |
-| `10-THE-PARTS-OF-A-PLAN-AGREE.patch` | `c2d3c1fcef3cf4b59371779a919763eeca3bbfc7a7be0ce483f0a88202173edf` | `bbfc6333b9b3` | the checker ties the problem, its working and the spoken answer; tries 60 assignments where a class shares its numbers; follows a borrowed card; keeps an example away from the lines of its own lesson |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `407be586f7b1` on 10 | **for the integrator to place, not before 02; needs the owner's yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `05-FORM-READS-A-LETTER-BEFORE-A-BRACKET.patch` | `a0472bec8afb4901152bccd8d959d24b0aa6021591c191c72e44d22040188b09` | `24137b721f5d` | `4x(x - 1)` multiplies. `f`, `g` or `h` before a bracket with no rule is a fault. The checker is no longer slow on roots |
+| `06-A-NUMBER-ONLY-WHERE-IT-IS-ONE.patch` | `1cbbcf99b349c5dd4e65d65ffc625f2393e7f5efcd3c642faa076c5c912ea1f7` | `e51b0da8ae9b` | **the guard: please read closely.** An answer is looked for in every line a student reads, by what it comes to and as it is written. The answers are the platform's own list, or worked out from the question (`knownAnswers.js`); where neither can tell, no written example is shown. An example that states a rule or an equation of the student's own work is passed over |
+| `07-WHAT-IS-DRAWN-RIGHT.patch` | `d0e05e28bde4580a33337b11622641c83c9736a918d2a541aa765f0166c450fe` | `829e07d278b9` | matrices stay on one line, fractions do not touch, a half-open interval must be written so that the app draws it right. A long formula of the problem or the answer is broken after its sign, so that the opening page fits 360 px |
+| `08-THE-WALK-SEES-MORE.patch` | `16264da061178bd39ae371d24f6932c63bda48b5eef7fb68f2effc7d1c93aa79` | `2a2fe2c54947` | the browser walk compares each formula with its text, sees a bracket with no other half, a line that sticks out of its frame, and an opening or answer page that is cut |
+| `09-SECOND-EXAMPLES-FOR-WARM-UPS.patch` | `9fd3754c5872a049f6683715c6c47299d98ae1b9dca6e15f60764e85725f7fe4` | `aeb205b8cd19` | three more examples: one was not enough for four Warm-Up questions |
+| `10-THE-PARTS-OF-A-PLAN-AGREE.patch` | `8f3342370d93237d180759ea4363a6be0d6af60d24d7f91c44c581b307748564` | `635a252a2b22` | the checker ties the problem, its working and the spoken answer; tries 60 assignments where a class shares its numbers; follows a borrowed card; keeps an example away from the lines of its own lesson; names the questions whose answer nothing can tell |
+| `11-NOT-NEAR-ANOTHER-QUESTION-OF-THEIRS.patch` | `3e451a7792e09c8810d5b18ea784382c1fed4be90002bce48d740fa192a675fe` | `0d738981c595` | **new.** The player passes over an example that has a side of an equation, worked out or not, and the answer of another question the student is given, exit ticket too. It asks about the questions that are the same for every student and the one on screen |
+| `12-WHAT-A-PLANE-SHOWS.patch` | `6c2d906b7ffe3951561a72d93bdf89ea3a3113718edb62cc3bcafc2c6cf71574` | `17d7849718ee` | **new.** Checker and guide: arrows, shading and words that draw are held to the drawing. `>=` is read as one sign |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `096248fe5f47` on 12 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+
+**What 11 cannot see.** Where each student has numbers of their own, which ones another question was given is known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), and that file is not mine to touch. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
+
+| | Passed over |
+| --- | --- |
+| by 11 as it is | 0 |
+| if the workspace handed those numbers over too | 7 (3 get another example, 4 see today's) |
+| no safe example at all, as before 11 | 20 |
 
 - **Switch:** `MOVING_EXPLANATIONS`, off. **No server function.**
 - **Changed in the app, by 02:** `QuestionEngine.jsx`, `examplePlayer.js`, `WorkedExamplePlayer.jsx`. `MovingBoard.jsx` and `movingStage.js` are not touched. No existing test was changed.
@@ -49,13 +59,24 @@ Audit of track 13, 30 December, 19:17 UTC: TAKE WITH CHANGES on the cuts before 
 
 Its "not conditions" are made too, but for the CI line, which is with the lanes lead.
 
-## Ran on the cuts of 23:50 UTC
+## Ran on the cuts of 31 December, 03:00 UTC
+
+- **Every test that names a file these patches change:** 7,261 of 7,261, in the files of a wider list than before, on `5508fc9e96ed`. One line of the writers' guide changed after it. The 47 tests of the plans and the player are among them.
+- **Each new part was broken once** and its test was red. Two breaks in 11 passed at first (their questions drawn more than once; the lesson's own card): its test now holds both.
+- **Trees:** `git apply --index` and `git am` give the same one. Ledger 0 after 12, from both bases.
+- **On the launch line's posted end** (`d2941fbe7e47`): all apply as they are, `15ebaed56a1d` after 12, `bce66a336bde` after the workflow file, ledger 0 from main (`23f5bdcca`).
+- **Switch off, on that end:** the built site is the base's, byte for byte, 746 files. First load 0 / 0 / 0.
+- **Browser, on `17d7849718ee`** (job `student-replays` with the new check, sealed rig `8590bdb9345e`, nothing outside reached): green. All 37 examples played to the end at 1366 by 768 and at 360 by 740, 74 watches. Every opening and answer page is whole at 360. Both edge cases and today's two moving checks pass. Reached by the check's own page, not by a signed-in student in the whole app.
+- **Every lane's plans on this checker:** 741 plans in 29 files. This lesson has no fault. The others have 72; each lane is told its own.
+- **Cost of 11:** about 25 ms the first time and 9 ms after, on this machine, only when an example is ready to be shown. Not measured on a Chromebook.
+- **Not run on these cuts:** the whole suite with `tests/tools` (the audit asked that it wait for its word), emulator suites, Safari, Firefox, the other browser jobs. No Spanish-speaking teacher has read the Spanish.
+
+## Ran on the cuts of 23:50 UTC, 30 December (withdrawn since)
 
 - The 30 tests of the plans and the player. Ledger 0 after 10 and after the workflow file, from both bases. `git apply --index` and `git am` give the same trees. Each new part was broken once and its test was red.
 - **Every lane's plans on this checker, 537 in 21 files:** eight faults left; each lane is told its own.
 - **On the launch line's posted end** (`d2941fbe7e47`): all apply as they are, `c0718f0f1028` after 10, `65284de127fa` after the workflow file, ledger 0 from main.
 - **Every test that names a file these patches change:** 224 files, 2,634 of 2,634.
-- **Queued on `407be586f7b1`:** the new walk, `student-replays`, the whole suite with `tests/tools`, the switch-off build.
 
 ## Ran on the cuts of 23:20 UTC (before the last changes in 03, 06 and 10)
 
@@ -76,4 +97,4 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 - **Rehearsed on the launch line's posted end** (`ae1bfe9d3e2f`, `eb49e40c0`): all three apply as they are, end tree `5af9fc001816`, ledger 0 from `23f5bdcca`, 58 of 58 near tests. No browser and no whole suite there.
 - **Not run:** emulator suites, Safari, Firefox, the other browser jobs, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish.
 
-**Withdrawn:** 01 `5e6276632736`, `628851e9a842`, `b5df0491a1d7`; 02 `a2c52ad39e01`, `e5430a2d6e25`; 03 `62306a5b5cd4`, `09e49fd22aad`, `023cc5802dbf`; workflow `a75c4c924bd2`; 03 `7dc9e1be421b`.
+**Withdrawn:** 01 `5e6276632736`, `628851e9a842`, `b5df0491a1d7`; 02 `a2c52ad39e01`, `e5430a2d6e25`; 03 `62306a5b5cd4`, `09e49fd22aad`, `023cc5802dbf`; workflow `a75c4c924bd2`; 03 `7dc9e1be421b`. 06 `0a6734fbafc4`; 07 `c62e72c5aef7`; 08 `a04a4a662099`; 10 `c2d3c1fcef3c`.

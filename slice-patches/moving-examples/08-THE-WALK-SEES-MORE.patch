@@ -1,6 +1,6 @@
-From 25a676d6c2ad2a128da3a1b04bb1bc1877a3a716 Mon Sep 17 00:00:00 2001
+From 26b2aca8e276266ecdcd237b5a4b2c8d732c823b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:36:07 +0000
+Date: Thu, 31 Dec 2026 02:09:21 +0000
 Subject: [PATCH] Moving examples: the browser walk sees a bracket with no
  other half
 
@@ -10,11 +10,11 @@ The Spanish is compared by its words, and --pages says how many at once.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- tests/browser/movingExamplesWritten.mjs | 34 +++++++++++++++++++------
- 1 file changed, 26 insertions(+), 8 deletions(-)
+ tests/browser/movingExamplesWritten.mjs | 56 +++++++++++++++++++++----
+ 1 file changed, 47 insertions(+), 9 deletions(-)
 
 diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
-index 8dc38d7caf..fafa1c44ef 100644
+index 8dc38d7caf..76711574b4 100644
 --- a/tests/browser/movingExamplesWritten.mjs
 +++ b/tests/browser/movingExamplesWritten.mjs
 @@ -1,11 +1,11 @@
@@ -27,7 +27,7 @@ index 8dc38d7caf..fafa1c44ef 100644
  // The switch is on in that server and nowhere else. Without --lessons it watches two examples of one lesson, named below.
  // For every plan, on a laptop (1366 by 768) and a 360 px phone: the
 -// question it was written for shows it, each step moves and ends on its line, and nothing goes sideways. Then the edges:
-+// question it was written for shows it, each step moves and ends on its line, every bracket drawn has its other half, and nothing goes sideways. Then the edges:
++// question it was written for shows it, each step moves and ends on its line, every bracket drawn has its other half, nothing goes sideways, and the problem and the answer are whole on their pages. Then the edges:
  // a changed question, an exit ticket, a file that comes late, reduce motion, and Spanish.
  //
  // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/movingExamplesWritten (every step with --shots).
@@ -39,44 +39,70 @@ index 8dc38d7caf..fafa1c44ef 100644
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
-@@ -67,6 +68,10 @@ const state = (page) => player(page).first().evaluate((root) => {
+@@ -67,18 +68,33 @@ const state = (page) => player(page).first().evaluate((root) => {
    const board = root.querySelector('[data-moving-board]');
    const stage = root.querySelector('[data-moving-stage]');
    const after = root.querySelector('[data-moving-line="after"]');
 +  // What the app was given to draw, beside what it drew: a formula's own text, without the words a screen reader is told.
 +  const given = (root.querySelector('[data-example-problem]') || root.querySelector('[data-example-show]'))?.cloneNode(true);
 +  given?.querySelectorAll('.mm-math-spoken').forEach((words) => words.remove());
++  // The card a formula stands in hides what is past its edge, and it cannot be swiped: how far the furthest goes past.
++  const card = root.querySelector('[data-example-slide]');
++  const edge = card ? card.getBoundingClientRect().left + card.clientLeft + card.clientWidth : Infinity;
++  const past = Math.max(0, ...[...(card?.querySelectorAll('math-span, math-div') || [])].filter((formula) => !formula.closest('.mm-visually-hidden')).map((formula) => formula.getBoundingClientRect().right - edge));
 +  const drawn = [...root.querySelectorAll('math-span, math-div')].map((formula) => formula.shadowRoot?.querySelector('[part="render"], .ML__latex, .ML__base')?.textContent || '');
    return {
      source: root.dataset.exampleSource, kind: root.dataset.exampleSlideKind, slides: Number(root.dataset.exampleSlideCount),
      beat: Number(board?.dataset.movingBeat ?? -1), last: Number(board?.dataset.movingLast ?? -1),
-@@ -76,7 +81,9 @@ const state = (page) => player(page).first().evaluate((root) => {
-     raw: /[$\\]/.test(root.innerText),
+     after: after ? Number(getComputedStyle(after).opacity) : 1,
+     broken: root.querySelectorAll('.ML__error').length,
+     // Raw mathematics left in the words would show a dollar sign or a backslash.
+-    raw: /[$\\]/.test(root.innerText),
++    raw: /\$(?!\d)|\\/.test(root.innerText),
      cut: stage ? stage.scrollWidth - stage.clientWidth : 0,
      wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 -    problem: (root.querySelector('[data-example-problem]') || root.querySelector('[data-example-show]'))?.innerText || '',
 +    problem: given?.textContent || '',
++    past: Math.round(past),
++    // Each line of the picture, beside the frame it is drawn in.
++    out: Math.round(Math.max(0, ...[...(stage?.querySelectorAll('math-span, math-div') || [])].map((formula) => { const frame = stage.getBoundingClientRect(); const line = formula.getBoundingClientRect(); return Math.max(line.right - frame.right, frame.left - line.left); }))),
 +    formulas: drawn.filter(Boolean).length,
 +    halves: drawn.filter((text) => (text.match(/[([]/g) || []).length !== (text.match(/[)\]]/g) || []).length).slice(0, 3),
    };
  });
++// Every formula of the page has its drawing.
++const drawnYet = (page) => page.waitForFunction(() => { const all = [...document.querySelectorAll('[data-worked-example-player] math-span, [data-worked-example-player] math-div')]; return all.every((formula) => formula.shadowRoot?.querySelector('[part="render"]')?.childElementCount); }, null, { timeout: 9000 }).then(() => true, () => false);
  const finished = (page) => page.waitForFunction(() => { const board = document.querySelector('[data-moving-board]'); return Boolean(board) && board.dataset.movingBeat === board.dataset.movingLast; }, null, { timeout: 9000 }).then(() => true, () => false);
-@@ -105,6 +112,7 @@ const watch = async ({ unit, plan, device }) => {
+ 
+ const files = readdirSync(PLANS, { recursive: true }).filter((name) => /[\\/].+\.js$/.test(name)).filter((name) => !asked || name === `${asked}.js`).sort();
+@@ -104,7 +120,12 @@ const watch = async ({ unit, plan, device }) => {
+   try {
      await page.waitForTimeout(400);
      await ask(page);
++    await drawnYet(page);
      const first = await state(page);
-+    check(first.formulas > 0 && !first.halves.length, `${where}: every bracket of the problem has its other half`, first.formulas > 0 && !first.halves.length ? '' : `${first.formulas} formulas; ${first.halves.join(' | ')}`);
++    check(first.past <= 0, `${where}: the whole problem is on its opening page`, first.past <= 0 ? '' : `${first.past} px are cut`);
++    // A problem can be all words.
++    const drawn = first.formulas > 0 || !plan.problem.includes('$');
++    check(drawn && !first.halves.length, `${where}: every bracket of the problem has its other half`, drawn && !first.halves.length ? '' : `${first.formulas} formulas; ${first.halves.join(' | ')}`);
      check(first.source === 'written', `${where}: the question shows an example written for it`, first.source === 'written' ? '' : `${first.source}: ${first.problem}`);
      // This made-up student's own numbers can clash with this one: the player then shows another, as it should.
      if (!digits(first.problem).includes(digits(plan.problem))) { notSafe.push(where); return; }
-@@ -117,16 +125,17 @@ const watch = async ({ unit, plan, device }) => {
+@@ -117,16 +138,24 @@ const watch = async ({ unit, plan, device }) => {
        const end = await state(page);
        const whole = end.after > 0.95 && !end.broken && !end.raw && end.wide <= 1;
        check(whole, `${where}, step ${step}: its line is there, drawn as mathematics, nothing sideways`, whole ? '' : JSON.stringify(end));
 +      if (end.halves.length) check(false, `${where}, step ${step}: a bracket is drawn without its other half`, end.halves.join(' | '));
++      if (end.out > 1) check(false, `${where}, step ${step}: a line sticks out of its frame`, `${end.out} px`);
++      if (end.past > 0 && !end.cut) check(false, `${where}, step ${step}: a formula goes past its card`, `${end.past} px`);
        if (end.cut > 1) check(false, `${where}, step ${step}: the picture is wider than its frame`, `${end.cut} px`);
        if (everyShot || step === 2) await page.screenshot({ path: path.join(ARTIFACTS, `${plan.id}-${device.name}-${step}.png`) });
      }
++    await next(page);
++    await drawnYet(page);
++    const last = await state(page);
++    check(last.kind === 'answer' && last.past <= 0 && !last.raw, `${where}: the whole answer is on its page`, last.kind === 'answer' && last.past <= 0 && !last.raw ? '' : JSON.stringify(last));
++    if (everyShot) await page.screenshot({ path: path.join(ARTIFACTS, `${plan.id}-${device.name}-answer.png`) });
      watched += 1;
    } catch (error) { check(false, `${where}: it could not be watched`, error.message.split('\n')[0]); } finally { await context.close(); }
  };
@@ -89,7 +115,7 @@ index 8dc38d7caf..fafa1c44ef 100644
  if (notSafe.length) console.log(`Not watched, as this student is rightly shown another: ${notSafe.join('; ')}`);
  console.log(`${watched} watched to the end.`);
  
-@@ -135,6 +144,8 @@ const unit = units.find((each) => each.plans.some((plan) => coverIn(each, plan))
+@@ -135,6 +164,8 @@ const unit = units.find((each) => each.plans.some((plan) => coverIn(each, plan))
  const plan = unit.plans.find((each) => coverIn(unit, each));
  const query = questionOf(unit, coverIn(unit, plan));
  const sourceNow = async (page) => ((await player(page).count()) ? (await state(page)).source : 'none');
@@ -98,7 +124,7 @@ index 8dc38d7caf..fafa1c44ef 100644
  const offered = async (page) => {
    const control = page.locator('[data-hint-control]:visible');
    if (!(await control.count())) return false;
-@@ -156,12 +167,17 @@ const offered = async (page) => {
+@@ -156,12 +187,17 @@ const offered = async (page) => {
    await context.close();
  }
  {
@@ -117,7 +143,7 @@ index 8dc38d7caf..fafa1c44ef 100644
    if (there) {
      const came = page.waitForResponse(/catalogue\.js/, { timeout: 15000 });
      await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).click();
-@@ -175,7 +191,7 @@ const offered = async (page) => {
+@@ -175,7 +211,7 @@ const offered = async (page) => {
    await context.close();
  }
  {
@@ -126,7 +152,7 @@ index 8dc38d7caf..fafa1c44ef 100644
    await page.waitForTimeout(1500);
    if (await offered(page)) { await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).click(); await player(page).first().waitFor(); }
    check(await sourceNow(page) !== 'written' && await page.locator('.mathmaster-question-stage').count() === 1, 'a file that cannot be fetched leaves the question as it is today', await sourceNow(page));
-@@ -200,7 +216,9 @@ const offered = async (page) => {
+@@ -200,7 +236,9 @@ const offered = async (page) => {
    await translate.click();
    await page.waitForTimeout(300);
    const said = await player(page).locator('[data-supported-text-actions]').innerText();

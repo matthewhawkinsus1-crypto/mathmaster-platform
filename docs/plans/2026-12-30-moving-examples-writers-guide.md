@@ -62,9 +62,19 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
 
 **How to write a line so that it is read and drawn right:**
 
+- The problem and the answer are drawn larger than the steps. A formula there wider than a phone is broken after its sign by itself. A side that is still too wide is refused: use shorter numbers.
 - `4x(x - 1)` multiplies. `f`, `g` or `h` right before a bracket is a function: give its rule in `functions`, or the program refuses the line. For a length `h`, write `h \cdot (3 + h)`.
 - An interval open at one end needs `\left(-2, 4\right]`. Written `(-2, 4]` it is drawn wrong, and the program refuses it.
 - A bar needs `\left|x + 2\right|`; the cube root of a negative is `\sqrt[3]{-8}`.
+
+**What a plane shows is held to its words.** The checker refuses:
+
+- an arrow that ends outside the plane, or where nothing is drawn. End it on a point, a line, an axis or another arrow, or say why (`because`);
+- shading that leaves nothing of the plane;
+- a step that says plot, draw, graph or shade and draws nothing new. A `line` step draws nothing;
+- a `line` step that speaks of "the shaded part" or "the dashed line". The plane is on screen only in a `plane` step.
+
+An arrow is gone in the next step. Repeat it where the student must still read it. Points, lines and shading stay.
 
 **Not possible yet** (section 9): a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
 
@@ -82,12 +92,13 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
    - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example. Small answers clash most: an answer of 2 is "shown" by any 2 in a step, and by `x = 20`, which begins with it. So make the second plan's numbers and its answer begin with other digits. Whether numbers vary is the platform's own answer (`canGenerateDistinctVariants`), the one track 14 reads.
    - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1.
    - **A Warm-Up needs two.** A whole class has the same numbers in it, and each assignment its own, so the program tries 60 assignments.
-   - **An answer counts however it is written.** A root, a built fraction or a decimal that comes to the student's answer is that answer.
+   - **An answer counts however it is written.** A root, a built fraction, a decimal or a product that comes to the student's answer is that answer. Every line counts: `from`, `doing`, `gives`, and what a plane shows.
    - **Keep away from the lesson's own lines.** Beside its question, an example must not show one of the student's sides worked out. It must not share a side and an answer with any question of the lesson.
 2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
    - **For a yes or no, or an either-or question, mix the cases.** If every example shows the other case, a student learns that the answer is the example's opposite.
-4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. A Classwork question that names no card can borrow one from an earlier question on its skill: the program says which. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
+   - **Some answers nothing can tell** (some matrix answers, a transformation to build). The player shows no written example there, and the program names the questions: `NEVER SHOWN`. Leave them out.
+4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. Its steps are your words, so they must say no answer that the card in words does not. A Classwork question that names no card can borrow one from an earlier question on its skill: the program says which. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
 5. **Exit tickets and tests show no example,** so nothing is written for them.
 
 Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.

@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 03:25 UTC: track 13's 06 to 10 cut again, 11 and 12 new; every example watched on the rig; the keypad has its TAKE
+
+- **New sums:** 06 `1cbbcf99b349`, 07 `d0e05e28bde4`, 08 `16264da06117`, 09 `9fd3754c5872`, 10 `8f3342370d93`, 11 `3e451a7792e0`, 12 `6c2d906b7ffe`, to `17d7849718ee`. 01 to 05 and the workflow file are the same files. What each is and what ran: `slice-patches/moving-examples/README.md`. NOT READY: the audit has not seen 06 to 12, and the whole suite waits for it.
+- **11, asked for by the lanes lead:** the player passes over an example that has a side and the answer of another of the student's own questions. Counted over 200 assignments of this lesson, 13,200 askings: 0 passed over as it is, 7 if the workspace handed over the numbers each student was given. That needs `src/app/student/assignmentWorkspaceView.jsx`, which is not mine. My recommendation: leave it.
+- **12, asked for by the lanes lead:** what a plane shows is held to its words.
+- **Keypad:** the auditor's word is TAKE. First load 0 / 0 / 0. Owed: the whole suite on `9e91f66743f4`, which runs next.
+- **The audit's word on track 13, in short:** TAKE on 01, 02, 04, 05 and the workflow file. 03 TAKE WITH CHANGES, only for the opening page being cut at 360 px; 07 cures it. 06 held. 07 to 10 read without fault, verdict with the next cut. "Please hold the whole suite until then".
+- **Today's own examples on that page at 360 px, no change made:** 9 of 868 questions have an opening page wider than the phone, 7 of them by more than 20 px, all built by the app; none of the 186 written in a lesson.
+
 ## 31 December, 00:14 UTC: the keypad defect shown in a built site; the four-function calculator looked at; my own end's five jobs
 
 - **Keypad:** `af28d6324600` to `9e91f66743f4` on `d2941fbe7e47`, now with a unit test. In a built site a 768 by 1024 tablet that is turned and turned back loses the keypad; a phone does not. `slice-patches/phone-keypad-mark/README.md`.

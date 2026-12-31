@@ -1,6 +1,6 @@
-From c0c54364f312372656ef9e6ba8ee9a280cda5a04 Mon Sep 17 00:00:00 2001
+From 08a0b1f78dfff2015900220f9eea08521c560b6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:45:12 +0000
+Date: Thu, 31 Dec 2026 02:07:57 +0000
 Subject: [PATCH] Moving examples: a number is an answer only where it is a
  number
 
@@ -12,36 +12,200 @@ fraction or a decimal that comes to it.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../movingExamples/planForm.js.json           |  2 +-
- .../workedExample/movingExamples/planForm.js  | 42 +++++++++-
- .../platform/helpers/movingExamplesCheck.mjs  | 14 +++-
- tests/platform/movingExamplesPlans.test.mjs   | 80 ++++++++++++++++++-
- 4 files changed, 129 insertions(+), 9 deletions(-)
+ .../workedExample/examplePlayer.js.json       |   2 +-
+ .../movingExamples/knownAnswers.js.json       |   3 +
+ .../movingExamples/planForm.js.json           |   2 +-
+ .../movingExamples/writtenExamples.js.json    |   2 +-
+ .../supports/workedExample/examplePlayer.js   |   1 +
+ .../movingExamples/knownAnswers.js            |  94 +++++++++
+ .../workedExample/movingExamples/planForm.js  | 121 ++++++++++-
+ .../movingExamples/writtenExamples.js         |   4 +-
+ .../platform/helpers/movingExamplesCheck.mjs  |  14 +-
+ tests/platform/movingExamplesPlans.test.mjs   | 188 +++++++++++++++++-
+ 10 files changed, 412 insertions(+), 19 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/knownAnswers.js
 
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+index 3b37b9d472..4ad0a13287 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"e121478579fdb00a","at":"+430,8","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__) {"},
++{"key":"20109ed941cf5054","at":"+430,9","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__) {"},
+ {"key":"e62c7993d9abf017","at":"+68","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { writtenExampleFor } from './movingExamples/writtenExamples.js';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+new file mode 100644
+index 0000000000..1225409a7c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8c440637cf174687","at":"+1,94 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-index 588d46089d..5fc3832458 100644
+index 588d46089d..f4a4be68f6 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"18466c142a5f949e","at":"+1,235 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
-+{"key":"2d020d0da9641837","at":"+1,271 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"632bff47234ea045","at":"+1,340 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+index 4243f232d0..2fc172da2e 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"a6e2a81465e4fd0e","at":"+1,44 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
++{"key":"01484206d32c485b","at":"+1,44 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/examplePlayer.js b/src/platform/supports/workedExample/examplePlayer.js
+index 494ca5714a..3162959b59 100644
+--- a/src/platform/supports/workedExample/examplePlayer.js
++++ b/src/platform/supports/workedExample/examplePlayer.js
+@@ -431,6 +431,7 @@ export const workedExampleFor = (question, { seed = 0, lessonSupports = null, se
+     if (globalThis.__MOVING_EXPLANATIONS__) {
+       const written = writtenExampleFor(question, {
+         isTaken: (prompt) => isAssignmentItem(prompt, assignmentProblems),
++        problems: assignmentProblems,
+         todays: () => workedExampleFor(question, { seed, lessonSupports, sectionRole, assignmentProblems, coveringExample, asReplay, playStepAlgebra, subSkills }),
+       });
+       if (written !== undefined) return written;
+diff --git a/src/platform/supports/workedExample/movingExamples/knownAnswers.js b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+new file mode 100644
+index 0000000000..50feedb5f6
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+@@ -0,0 +1,94 @@
++/*
++ * WHAT A QUESTION'S ANSWERS ARE, FOR THE GUARD OF THE WRITTEN MOVING EXAMPLES.
++ *
++ * The platform's own list first (questionHints.js questionAnswerValues). For some
++ * screens that list is empty though the question has an answer: a radical equation
++ * to solve, a synthetic division, a system in Matrix Lab. An empty list must not
++ * read as "nothing to give away", so here the answer is solved from the question's
++ * own numbers, and read from its review. Still nothing: `null`, cannot tell.
++ */
++import { questionAnswerValues } from '../../hints/questionHints.js';
++import { exampleOnlyAnswers } from '../similarProblem.js';
++
++const number = (value) => String(Number(value.toPrecision(10)));
++const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
++
++// c · ⁿ√(mx + b) + outside = Mx + B: every candidate, also one that fails the check, since the student is asked for it.
++const radicalAnswers = ({ radicalEquation: equation }) => {
++  if (!equation || Object.keys(equation).some((key) => !['radicand', 'outside', 'rhs', 'variable', 'index', 'coefficient', 'notation'].includes(key))) return [];
++  const { radicand, rhs, outside = 0, index = 2, coefficient = 1 } = equation;
++  if (![radicand?.m, radicand?.b, rhs?.m, rhs?.b, outside, index, coefficient].every(isNumber) || !radicand.m || !coefficient) return [];
++  const B = rhs.b - outside;
++  if (!rhs.m) return [number(((B / coefficient) ** index - radicand.b) / radicand.m)];
++  if (index !== 2) return [];
++  const [a, b, c] = [rhs.m ** 2, 2 * rhs.m * B - coefficient ** 2 * radicand.m, B ** 2 - coefficient ** 2 * radicand.b];
++  const under = b * b - 4 * a * c;
++  return under < 0 ? [] : [1, -1].map((sign) => number((-b + sign * Math.sqrt(under)) / (2 * a)));
++};
++
++const polynomial = (coefficients) => coefficients.map((value, index) => {
++  const power = coefficients.length - 1 - index;
++  if (!value) return '';
++  const letter = power === 0 ? '' : power === 1 ? 'x' : `x^${power}`;
++  return `${value < 0 ? '-' : '+'}${Math.abs(value) === 1 && letter ? '' : Math.abs(value)}${letter}`;
++}).join('').replace(/^\+/, '');
++const syntheticAnswers = ({ dividend, candidateRoot }) => {
++  if (!Array.isArray(dividend) || !dividend.every(isNumber) || !isNumber(candidateRoot)) return [];
++  const row = dividend.reduce((done, value) => [...done, value + (done.length ? done.at(-1) * candidateRoot : 0)], []);
++  return [polynomial(row.slice(0, -1)), number(row.at(-1))];
++};
++
++// A linear side as { x: 2, y: -1, '': 3 }, or null.
++const linear = (side) => {
++  const out = {};
++  const terms = side.replace(/[−–]/g, '-').replace(/\s/g, '').match(/[+-]?[^+-]+/g) || [];
++  for (const term of terms) {
++    const match = /^([+-]?)(\d+(?:\.\d+)?)?([a-z])?$/.exec(term);
++    if (!match || (!match[2] && !match[3])) return null;
++    out[match[3] || ''] = (out[match[3] || ''] || 0) + (match[1] === '-' ? -1 : 1) * Number(match[2] ?? 1);
++  }
++  return out;
++};
++const systemAnswers = ({ equations }) => {
++  if (!Array.isArray(equations) || equations.length < 2) return [];
++  const rows = equations.map((equation) => String(equation).split('=').map(linear));
++  if (rows.some((sides) => sides.length !== 2 || sides.includes(null))) return [];
++  const names = [...new Set(rows.flat().flatMap(Object.keys))].filter(Boolean).sort();
++  if (names.length !== rows.length) return [];
++  const grid = rows.map(([left, right]) => [...names.map((name) => (left[name] || 0) - (right[name] || 0)), (right[''] || 0) - (left[''] || 0)]);
++  for (let at = 0; at < names.length; at += 1) {
++    const best = grid.slice(at).reduce((most, row, index) => (Math.abs(row[at]) > Math.abs(grid[most][at]) ? at + index : most), at);
++    [grid[at], grid[best]] = [grid[best], grid[at]];
++    if (Math.abs(grid[at][at]) < 1e-9) return [];
++    grid.forEach((row, index) => { if (index !== at) { const times = row[at] / grid[at][at]; row.forEach((_, column) => { row[column] -= times * grid[at][column]; }); } });
++  }
++  const values = names.map((_, index) => number(grid[index].at(-1) / grid[index][index]));
++  return [`(${values.join(', ')})`, ...values];
++};
++
++const boundaryAnswers = ({ expectedConstraints }) => (Array.isArray(expectedConstraints) ? expectedConstraints : []).filter(({ m, b }) => isNumber(m) && isNumber(b))
++  .flatMap(({ m, b, relation }) => { const side = m ? `${m === 1 ? '' : m === -1 ? '-' : m}x${b ? (b > 0 ? `+${b}` : b) : ''}` : String(b); return [`y=${side}`, ...(relation ? [`y${relation}${side}`] : [])]; });
++
++// Cards to sort: where a card goes is the answer, so an example keeps away from every card. Words on a card are no mathematics to keep away from.
++const cardAnswers = ({ type, items, workflow }) => [
++  ...(type === 'openSortBoard' && Array.isArray(items) ? items : []).map(({ label }) => label),
++  ...(type === 'figureMatch' && Array.isArray(workflow) ? workflow : []).flatMap((part) => part.items || []).flatMap(({ math, text }) => String(math ?? text ?? '').split(' and ')),
++].map((label) => String(label ?? '')).filter((label) => /[\d=]/.test(label) && !/[A-Za-z]{3,}/.test(label.replace(/\\[A-Za-z]+/g, '')));
++const lineAnswers = ({ orientation, value }) => (isNumber(value) && ['horizontal', 'vertical'].includes(orientation) ? [`${orientation === 'horizontal' ? 'y' : 'x'}=${value}`] : []);
++const chosenAnswers = ({ workflow, grading }) => (Array.isArray(workflow) ? workflow : []).flatMap(({ id, choices }) => (Array.isArray(choices) ? choices : []).filter((choice) => choice.id === grading?.[id]).map(({ label }) => String(label ?? '')));
++
++// "−1 < x < 9, written (−1, 9)", "Quotient x + 5, remainder 0": what stands between the words.
++const reviewed = ({ solutionReview }) => {
++  const summary = String(solutionReview?.answerSummary || '').replace(/\$/g, '');
++  const pairs = summary.match(/[[(][^()[\]]*,[^()[\]]*[\])]/g) || [];
++  const rest = pairs.reduce((left, pair) => left.replace(pair, ';'), summary).split(/[;,:]|\.(?!\d)|(?<![A-Za-z\\])[A-Za-z]{2,}(?![A-Za-z(])|\s[–—]\s/).map((piece) => piece.trim());
++  return [...pairs, ...rest].filter((piece) => /\d/.test(piece));
++};
++
++/** The question's answers as text, or null where it has one and nothing here can tell it. */
++export const knownAnswers = (question) => {
++  const told = [...questionAnswerValues(question), ...exampleOnlyAnswers(question)];
++  const all = told.length ? told : [radicalAnswers, syntheticAnswers, systemAnswers, boundaryAnswers, cardAnswers, lineAnswers, chosenAnswers, reviewed].flatMap((read) => read(question || {}));
++  const answers = [...new Set(all.map((value) => String(value).replace(/\$/g, '').trim()).filter(Boolean))];
++  return answers.length ? answers : null;
++};
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
-index cd80dc4a08..36a4392aba 100644
+index cd80dc4a08..eb420eeff0 100644
 --- a/src/platform/supports/workedExample/movingExamples/planForm.js
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
-@@ -15,7 +15,8 @@ import { replayStepAlgebra } from '../stepAlgebraReplay.js';
- import { withPlaneStages } from '../movingStage.js';
+@@ -16,6 +16,9 @@ import { withPlaneStages } from '../movingStage.js';
  import { writtenWordsFor } from './writtenWords.js';
  import { authoredExampleLeak } from '../authoredExampleGuard.js';
--import { similarExampleIsSafe } from '../similarProblem.js';
-+import { exampleOnlyAnswers, similarExampleIsSafe } from '../similarProblem.js';
+ import { similarExampleIsSafe } from '../similarProblem.js';
 +import { questionAnswerValues } from '../../hints/questionHints.js';
++import { knownAnswers } from './knownAnswers.js';
++import { hintRevealsAnswer } from '../../../../../functions/shared/pathSolutionSupport.mjs';
  
  const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
  const fail = (what) => { throw new Error(what); };
-@@ -204,6 +205,7 @@ export const buildMovingExample = (plan) => {
+@@ -136,12 +139,15 @@ const regionOf = (inequalities, bounds) => inequalities.reduce((corners, inequal
+ 
+ const planeOf = (plane, before) => {
+   const bounds = plane.bounds || before.bounds || BOUNDS;
++  // What it says in words of mathematics, for the guard: the drawing itself has no text.
++  const says = [...list(plane.points).map(([x, y]) => `(${x}, ${y})`), ...list(plane.lines).map((line) => line.is || line), ...list(plane.shade)];
+   const points = list(plane.points).map(([x, y, label]) => ({ x, y, label: label || `(${String(x).replace('-', '−')}, ${String(y).replace('-', '−')})` }));
+   return {
+     bounds,
+     points: [...(before.points || []), ...points],
+     lines: [...(before.lines || []), ...list(plane.lines).map((line) => ({ ...lineOf(line.is || line), style: line.dashed ? 'dashed' : 'solid' }))],
+     regions: plane.shade ? [{ points: regionOf(list(plane.shade), bounds) }] : before.regions || [],
++    says,
+     arrows: list(plane.arrows).map(([from, to]) => ({ from, to })),
+   };
+ };
+@@ -204,6 +210,7 @@ export const buildMovingExample = (plan) => {
      source: 'written', format: 'replay', id: plan.id, prompt: plan.problem,
      steps: staged.map((step, index) => (steps[index].board.plane ? step : steps[index])),
      answer: plan.answerSays || `$${plan.answer}$`, handOverAfter: fadeLimit, fadeLimit,
@@ -49,54 +213,157 @@ index cd80dc4a08..36a4392aba 100644
      // Each slide's words in Spanish, whole, as Translate asks for them (writtenWords.js).
      es: { problem: plan.es?.problem || '', steps: spanish, answer: plan.answerSays ? (plan.es?.answer ? `Respuesta: ${plan.es.answer}` : '') : `Respuesta: $${plan.answer}$` },
    };
-@@ -214,11 +216,45 @@ export const buildMovingExample = (plan) => {
+@@ -213,12 +220,110 @@ export const buildMovingExample = (plan) => {
+ 
  /* ------------------------------------------------------ is it safe for this student? */
  
- /** What an example would give away on this student's own question, in words, or null. */
-+// What a piece comes to, as a lesson types it (5√3, −3/2) or in LaTeX. NaN with a letter or a word in it.
-+const POWERS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-+const typed = (piece) => piece.replace(/(√|∛)\s*(\([^()]*\)|\d+(?:\.\d+)?)/g, (_, root, inside) => ` ${root === '√' ? 'sqrt' : 'cbrt'}(${inside})`)
-+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((one) => POWERS.indexOf(one)).join('')}`);
-+const worth = (piece) => {
-+  try {
-+    const plain = piece.replace(/[−–]/g, '-').trim();
-+    const expression = plain.includes('\\') ? oneText(plain) : typed(plain);
-+    return /[a-z]/i.test(expression.replace(/sqrt|cbrt|nthRoot|abs|pi/g, '')) ? NaN : valueOf(expression);
-+  } catch { return NaN; }
-+};
-+const PIECE = /\\text\{ or \}|\\(?:quad|to)(?![a-z])|\\begin\{[a-z]+\}(?:\{[a-z]*\})?|\\end\{[a-z]+\}|\\\\|\\overset\{\?\}\{=\}|[,;&]/;
-+const BUILT = /-?\s*\\frac\{(?:[^{}]|\{[^{}]*\})*\}\{(?:[^{}]|\{[^{}]*\})*\}|\\sqrt(?:\[\d+\])?\{[^{}]*\}|-?\d+(?:\.\d+)?\/\d+/g;
-+const piecesOf = (formula) => [...formula.split(PIECE).flatMap((part) => part.split(SIGN).filter((_, index) => index % 2 === 0)), ...(formula.match(BUILT) || [])];
-+/** What an example writes that comes to one of the question's number answers, in whatever shape, or null. */
-+const sameWorth = (question, example) => {
-+  const answers = [...questionAnswerValues(question), ...exampleOnlyAnswers(question)].filter((value) => !value.includes(',')).map((value) => worth(value.replace(/\$/g, '').replace(/^\s*[a-z]\s*=/i, ''))).filter(Number.isFinite);
-+  if (!answers.length) return null;
-+  const lines = example.steps.flatMap(({ show, why, board }) => [show, why, ...[board?.before, board?.applied, board?.after].map((line) => (typeof line === 'string' ? `$${line}$` : ''))]);
-+  const pieces = (line) => [...String(line ?? '').matchAll(/\$([^$]+)\$/g)].flatMap(([, formula]) => piecesOf(formula));
-+  const among = (some) => (piece) => some.some((answer) => Math.abs(worth(piece) - answer) <= 1e-9 * Math.max(1, Math.abs(answer)));
-+  // Every true line can come to 0 or 1 (a zero checked, a slope times its opposite), so on the way those two are left to the guards that read
-+  // what is written. As the example's own answer they count.
-+  return lines.flatMap(pieces).find(among(answers.filter((answer) => ![0, 1, -1].includes(answer)))) ?? pieces(example.answer).find(among(answers)) ?? null;
-+};
- export const givesAway = (question, example) => {
-   const leak = authoredExampleLeak(question, example);
-   if (leak) return leak.reason;
+-/** What an example would give away on this student's own question, in words, or null. */
+-export const givesAway = (question, example) => {
+-  const leak = authoredExampleLeak(question, example);
+-  if (leak) return leak.reason;
 -  const plain = { prompt: example.prompt, steps: example.steps.map(({ show, why }) => `${show} ${why}`), answer: example.answer };
 -  return similarExampleIsSafe(question, plain) ? null : 'one of its answers is written in a step';
-+  // The lesson's own card is asked no more than that in words, so no more when it moves.
-+  if (example.card) return null;
-+  const written = sameWorth(question, example);
-+  if (written !== null) return `it writes ${written.trim()}, the value of this question's answer`;
++/* -------------------------------------- does it give the student's answer? */
++
++// What a piece comes to, typed as a lesson types it (5√3, root(4)(81), −3/2) or in LaTeX: its letters, and its value at three places.
++// The same for two ways of writing one thing. A second time by the order the letters come in, so √(mn) and √(xy) are one. Nothing for a word, for one letter alone, and for what cannot be read.
++const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
++const typed = (piece) => letterRunsAsProducts(piece
++  .replace(/root\s*\(([^()]*)\)\s*\(([^()]*)\)/g, ' nthRoot($2, $1)')
++  .replace(/(√|∛)\s*(\([^()]*\)|\d+(?:\.\d+)?|[a-z])/gi, (_, root, inside) => ` ${root === '√' ? 'sqrt' : 'cbrt'}(${inside})`)
++  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((one) => RAISED.indexOf(one)).join('')}`)
++  .replace(/·/g, '*'), letters);
++const PLACES = [1.7, 2.9, 0.6];
++const worths = (piece) => {
++  try {
++    const plain = String(piece).replace(/[−–]/g, '-').replace(/(?<!\\left|\\right)\|([^|]+)(?<!\\right)\|/g, '\\left|$1\\right|').trim();
++    if (!plain || /^(?:-?[a-z]|no|yes)$/i.test(plain) || /(?<![\\a-z])(?!root|cbrt|sqrt)[a-z]{4,}/i.test(plain)) return [];
++    const expression = /[\\{]/.test(plain) ? oneText(typed(plain)) : typed(plain);
++    const met = [...new Set(expression.replace(/sqrt|cbrt|nthRoot|abs|\bpi\b/g, ' ').match(/[a-z]/gi) || [])];
++    const at = (names) => PLACES.slice(0, names.length ? 3 : 1).map((place) => valueOf(expression, Object.fromEntries(names.map((name, index) => [name, place + index * 1.3]))));
++    const key = (names, values) => (values.every(Number.isFinite) ? [`${names}:${values.map((value) => (Math.abs(value) < 1e-9 ? 0 : Number(value.toPrecision(9))))}`] : []);
++    const byName = [...met].sort();
++    return [...key(byName.join(''), at(byName)), ...(met.length ? key('~'.repeat(met.length), at(met)) : [])];
++  } catch { return []; }
++};
++/** Its value by the names of its letters: one spelling for all the ways of writing it. */
++export const worth = (piece) => worths(piece)[0] ?? null;
++
++// One spelling for all: no spaces, braces, $ or \left; a/b for a fraction, sqrt for a root, ^ for a power.
++const flat = (text, apart = true) => {
++  let out = String(text ?? '').toLowerCase().replace(/[−–]/g, '-').replace(/\\left|\\right|\\[,;:! ]|\\cdot|\*|·/g, '');
++  // A word is not joined to the mathematics beside it: "So -8y^9".
++  if (apart) out = out.replace(/(?<![\\a-z])(?!sqrt|cbrt|root)(?:[a-z]{3,}|so|is|or|to|of|at|by|in|it|as|an|be|we)(?![a-z(])/g, ';');
++  out = out.replace(/\$/g, ';').replace(/\s/g, '');
++  for (let turn = 0; turn < 4; turn += 1) out = out.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\^\{([^{}]*)\}/g, '^$1');
++  return out.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((one) => RAISED.indexOf(one)).join('')}`).replace(/√\(([\w.]+)\)/g, '√$1').replace(/\((-?\w+\/\w+)\)(?=[a-z])/g, '$1').replace(/[{}]/g, '').replace(/\\leq?(?![a-z])/g, '≤').replace(/\\geq?(?![a-z])/g, '≥');
++};
++// Written whole, and not as a part of something longer: y=5x is not in y=5x+2, nor -8y^9 in x-8y^9.
++const writes = (line, wanted) => {
++  for (let at = line.indexOf(wanted); at >= 0; at = line.indexOf(wanted, at + 1)) {
++    const [before, after] = [line[at - 1] || '', line[at + wanted.length] || ''];
++    if (!(/[\w.^/√)]/.test(before) || (/[+-]/.test(before) && !/^[-+(]/.test(wanted) && wanted.includes('='))) && !/[\w^/(+-]/.test(after) && !(after === '.' && /\d/.test(line[at + wanted.length + 1] || ''))) return true;
++  }
++  return false;
++};
++
++const PIECE = /\\text\{ or \}|\\(?:quad|to)(?![a-z])|\\begin\{[a-z]+\}(?:\{[a-z]*\})?|\\end\{[a-z]+\}|\\\\(?:\[[^\]]*\])?|\\overset\{\?\}\{=\}|[,;&]/;
++const BUILT = /-?\s*\\frac\{(?:[^{}]|\{[^{}]*\})*\}\{(?:[^{}]|\{[^{}]*\})*\}|\\sqrt(?:\[\d+\])?\{[^{}]*\}|-?\d+(?:\.\d+)?\/\d+/g;
++const sidesOf = (formula) => formula.split(PIECE).flatMap((part) => part.split(SIGN).filter((_, index) => index % 2 === 0));
++const formulasOf = (text) => [...String(text ?? '').matchAll(/\$([^$]+)\$/g)].map(([, formula]) => formula);
++const PLAIN = /^[-−+]?(?:\d+(?:\.\d+)?|\.\d+)$/;
++// y = 5x and f(x) = 5x are answered by 5x.
++const NAMED = /^\s*[a-z](?:\([a-z]\))?\s*=(?!.*=)/i;
++
++/** Everything a student reads in an example: each step's words, and every line of its picture, the middle one too. */
++const linesOf = (example) => [...example.steps.flatMap(({ show, why, board }) => [
++  show, why, ...[board?.before, board?.applied, board?.after].filter((line) => typeof line === 'string').map((line) => `$${line}$`),
++  ...list(board?.plane?.says).map((line) => `$${line}$`),
++]), example.answer].map((line) => String(line ?? '').replace(/\\textcolor\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$1'));
++
++/** The way an example gives one of the question's answers, however it is written, or null. */
++export const saysTheAnswer = (question, example) => {
++  const answers = knownAnswers(question);
++  if (!answers) return 'its answer cannot be read here, so nothing can say that the example keeps it';
++  const lines = linesOf(example);
++  // 1. By what it comes to. On the way every true line can come to 0 or 1 (a zero checked, a slope times its opposite), so there those are
++  //    left to what is written. As the example's own answer they count.
++  const known = new Map(answers.filter((answer) => !/^[([].*,/.test(answer)).flatMap((answer) => worths(answer.replace(NAMED, '')).map((key) => [key, answer])));
++  const found = (text, all) => formulasOf(text).flatMap((formula) => [...sidesOf(formula), ...(formula.match(BUILT) || [])]).find((piece) => worths(piece).some((key) => known.has(key) && (all || !/^:(?:0|1|-1)$/.test(key))));
++  const piece = lines.map((line) => found(line, false)).find(Boolean) ?? found(example.answer, true);
++  if (piece) return `it writes ${piece.trim()}, the value of this question's answer “${known.get(worths(piece).find((key) => known.has(key)))}”`;
++  // 2. As it is written, for every answer that is more than a number: an expression, an equation, a point.
++  const written = answers.filter((answer) => !PLAIN.test(answer) && /[\d=^√/]/.test(answer) && flat(answer).length >= 3);
++  const whole = lines.map((line) => flat(line));
++  const spelled = written.find((answer) => whole.some((line) => writes(line, flat(answer))));
++  if (spelled) return `it writes “${spelled}”, an answer to this question`;
++  // 3. A plain number, wherever a number is written: not in a power, unless the question asks for one, and not as the 1 of "one over".
++  const powers = /exponent|power|\\square|\\placeholder|_{2,}|\^\s*\{?[^{}\s]*[a-z]/i.test(question?.prompt || '');
 +  const steps = example.steps.map(({ show, why }) => `${show} ${why}`);
-+  const safe = (lines) => similarExampleIsSafe(question, { prompt: example.prompt, steps: lines, answer: example.answer });
-+  // The guard above looks for every answer that is no number. A number is looked for where one is written: not in a power,
-+  // unless the question asks for powers, and not in "one over".
-+  const powers = /exponent|power|\\square|\\placeholder|_{2,}/i.test(question?.prompt || '');
 +  const numbers = steps.map((line) => (powers ? line : line.replace(/\^(?:\{\d+\}|\d)/g, '^{ }')).replace(/\\frac\{1\}/g, '\\frac{ }'));
-+  return safe(numbers) ? null : 'one of its answers is written in a step';
++  // Told or worked out, each is looked for as if it were the only one.
++  const asked = questionAnswerValues(question).length ? question : { ...question, answerFields: undefined, acceptedAnswers: answers };
++  const safe = (some) => similarExampleIsSafe(asked, { prompt: example.prompt, steps: some, answer: example.answer });
++  return safe(steps) || (safe(numbers) && !steps.some((line) => hintRevealsAnswer(line, answers.filter((answer) => !PLAIN.test(answer))))) ? null : 'one of its answers is written in a step';
++};
++
++/** Why an example must not stand beside this question for this student, or null. A lesson's own card that moves is asked what it is asked in words. */
++export const givesAway = (question, example) => authoredExampleLeak(question, example)?.reason ?? (example.card ? null : saysTheAnswer(question, example));
++
++/**
++ * Whether an example's problem states a rule or an equation of the student's own work, whatever the sentence around it:
++ * "Let f(x) = 2x + 3" and "For g(x) = 2x + 3, find…" are one. `problems`: the assignment's, as examplePlayer.js reads them.
++ */
++export const isTheirOwn = (example, problems) => {
++  if (!problems || typeof problems.forEach !== 'function') return false;
++  const rules = formulasOf(example.prompt).filter((formula) => SIGN.test(formula)).map((formula) => flat(formula, false)).filter((rule) => /\d/.test(rule.replace(/\^\d+/g, '')) && rule.length >= 5 && !/^[a-z]=-?[\d./]+$/.test(rule)).map((rule) => rule.replace(/^[a-z](?=\([a-z]\)=)/, ''));
++  if (!rules.length) return false;
++  // The assignment's problems are kept with no spaces, so a word can stand against the rule. A digit or a sign there makes it another rule.
++  const states = (problem, rule) => {
++    for (let at = problem.indexOf(rule); at >= 0; at = problem.indexOf(rule, at + 1)) {
++      if (!/[\d.+*/^(-]/.test(problem[at - 1] || '') && !/[\d+*/^(-]/.test(problem[at + rule.length] || '') && !/^\.\d/.test(problem.slice(at + rule.length))) return true;
++    }
++    return false;
++  };
++  const theirs = [...problems].map((problem) => flat(problem, false).replace(/;/g, ''));
++  return rules.some((rule) => theirs.some((problem) => states(problem, rule)));
  };
  
  /**
+@@ -226,10 +331,10 @@ export const givesAway = (question, example) => {
+  * Where each student has their own numbers no one example is safe for all of
+  * them, so a question may have two or three.
+  */
+-export const movingExampleFor = (question, plans, { isTaken = () => false } = {}) => {
++export const movingExampleFor = (question, plans, { isTaken = () => false, problems = null } = {}) => {
+   for (const plan of plans) {
+     const example = buildMovingExample(plan);
+-    if (!isTaken(example.prompt) && !givesAway(question, example)) return example;
++    if (!isTaken(example.prompt) && !isTheirOwn(example, problems) && !givesAway(question, example)) return example;
+   }
+   return null;
+ };
+diff --git a/src/platform/supports/workedExample/movingExamples/writtenExamples.js b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+index 5557428220..826a2030e6 100644
+--- a/src/platform/supports/workedExample/movingExamples/writtenExamples.js
++++ b/src/platform/supports/workedExample/movingExamples/writtenExamples.js
+@@ -30,7 +30,7 @@ export const knowWritten = (question, found) => { if (question && typeof questio
+ 
+ let asking = false;
+ /** The example for a question that has been looked up; undefined for any other, and while today's is being asked for. */
+-export const writtenExampleFor = (question, { todays, isTaken }) => {
++export const writtenExampleFor = (question, { todays, isTaken, problems }) => {
+   const found = question && typeof question === 'object' && !asking ? known.get(question) : null;
+   if (!found) return undefined;
+   asking = true;
+@@ -39,6 +39,6 @@ export const writtenExampleFor = (question, { todays, isTaken }) => {
+   // Nothing is shown until its file is here or given up: words must not turn into pictures under the student's eyes.
+   if (found.looking) return moves(today) ? today : null;
+   try {
+-    return writtenInPlaceOf(today, found.plans, (plans) => found.pick(question, plans, { isTaken }));
++    return writtenInPlaceOf(today, found.plans, (plans) => found.pick(question, plans, { isTaken, problems }));
+   } catch { return today; }
+ };
 diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
 index 00918ecee7..bd33e52b01 100644
 --- a/tests/platform/helpers/movingExamplesCheck.mjs
@@ -140,21 +407,26 @@ index 00918ecee7..bd33e52b01 100644
      });
      if (!left.length) return [];
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
-index 9edbbaa390..eeb6dd496e 100644
+index 9edbbaa390..66c159789d 100644
 --- a/tests/platform/movingExamplesPlans.test.mjs
 +++ b/tests/platform/movingExamplesPlans.test.mjs
-@@ -6,8 +6,9 @@
+@@ -6,10 +6,13 @@
   * second half breaks a good plan one way at a time: each check must see its own fault.
   */
  import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
  import test from 'node:test';
 -import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
+-import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
 +import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
- import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { buildMovingExample, givesAway, isTheirOwn, movingExampleFor, readLine, saysTheAnswer, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
  import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
++import { questionAnswerValues } from '../../src/platform/supports/hints/questionHints.js';
++import { knownAnswers } from '../../src/platform/supports/workedExample/movingExamples/knownAnswers.js';
  
-@@ -206,3 +207,80 @@ test('the letters of a line are its own, not those of a root\'s name', () => {
+ readLessonsFrom(new URL('../../teacher-import-jsons', import.meta.url));
+ const files = unitFiles();
+@@ -206,3 +209,184 @@ test('the letters of a line are its own, not those of a root\'s name', () => {
    assert.deepEqual(letters('2\\sqrt[3]{y} - 5\\left|z\\right| = 3\\pi'), ['y', 'z']);
    assert.deepEqual(letters('x\\sqrt{2x} = a'), ['a', 'x']);
  });
@@ -179,32 +451,136 @@ index 9edbbaa390..eeb6dd496e 100644
 +  assert.equal(givesAway(missing, showing(`$z^{${missing.prompt.match(/= x\^\{ (\d+) \}/)[1] - missing.prompt.match(/x\^\{ (\d+) \}/)[1]}}$`)), WRITTEN, 'its answers are exponents');
 +});
 +
++// A made-up question with one answer.
++const hides = (answer, prompt = 'Find the value of $m$.') => ({ questionId: 'made-up', prompt, answer });
++const GIVES = /this question's answer|an answer to this question|one of its answers/;
++
 +test('an answer is seen however it is written: as a root, a built fraction or a decimal', () => {
-+  const hides = (answer) => ({ questionId: 'made-up', prompt: 'Find the value of $m$.', answer });
-+  const MEANS = /the value of this question's answer|is an answer to this question/;
-+  // Each has the student's answer in another shape, and none of its digits need be in it.
-+  assert.match(givesAway(hides('7'), showing('$k = \\sqrt{49}$')), MEANS);
-+  assert.match(givesAway(hides('7'), showing('$k = \\frac{91}{13}$')), MEANS);
-+  assert.match(givesAway(hides('3/4'), showing('$k = 0.75$')), MEANS);
-+  assert.match(givesAway(hides('-1.5'), showing('$k = -\\frac{12}{8}$')), MEANS);
-+  assert.match(givesAway(hides('5√3'), showing('$k = \\sqrt{75}$')), MEANS);
-+  assert.match(givesAway(hides('5√3'), showing('$\\sqrt{25} \\cdot \\sqrt{3}$')), MEANS);
-+  assert.match(givesAway(hides('√15/8'), showing('$k = \\frac{\\sqrt{60}}{16}$')), MEANS);
-+  assert.match(givesAway(hides('x = 4'), showing('$k = \\sqrt[3]{64}$')), MEANS);
-+  assert.match(givesAway(hides('\\frac{3}{2}'), showing('$\\frac{9}{6}k + 11$')), MEANS, 'inside a longer line too');
-+  assert.match(givesAway(hides('2√5'), showing('$k = 88$', { answer: '$\\sqrt{20}$' })), MEANS, 'and in its answer');
-+  // Beside them, not the same.
++  assert.match(givesAway(hides('7'), showing('$k = \\sqrt{49}$')), GIVES);
++  assert.match(givesAway(hides('7'), showing('$k = \\frac{91}{13}$')), GIVES);
++  assert.match(givesAway(hides('3/4'), showing('$k = 0.75$')), GIVES);
++  assert.match(givesAway(hides('-1.5'), showing('$k = -\\frac{12}{8}$')), GIVES);
++  assert.match(givesAway(hides('5√3'), showing('$k = \\sqrt{75}$')), GIVES);
++  assert.match(givesAway(hides('5√3'), showing('$\\sqrt{25} \\cdot \\sqrt{3}$')), GIVES);
++  assert.match(givesAway(hides('√15/8'), showing('$k = \\frac{\\sqrt{60}}{16}$')), GIVES);
++  assert.match(givesAway(hides('root(4)(81)'), showing('$k = \\sqrt{9}$')), GIVES);
++  assert.match(givesAway(hides('x = 4'), showing('$k = \\sqrt[3]{64}$')), GIVES);
++  assert.match(givesAway(hides('\\frac{3}{2}'), showing('$\\frac{9}{6}k + 11$')), GIVES, 'inside a longer line too');
++  assert.match(givesAway(hides('2√5'), showing('$k = 88$', { answer: '$\\sqrt{20}$' })), GIVES, 'and in its answer');
 +  assert.equal(givesAway(hides('7'), showing('$k = \\sqrt{50} + \\frac{92}{13}$')), null);
 +  assert.equal(givesAway(hides('3/4'), showing('$k = 0.76$')), null);
 +  assert.equal(givesAway(hides('5√3'), showing('$k = \\sqrt{76}$')), null);
-+  // A letter's value is not known, and a word is no number.
-+  assert.equal(givesAway(hides('7'), showing('$\\sqrt{49k} = e$')), null);
-+  assert.equal(givesAway(hides('2.718281828459045'), showing('$k = e$')), null);
++  assert.equal(givesAway(hides('no solution'), showing('$k = \\sqrt{49}$')), null);
 +  // A check that comes to 0, or a product to -1, is no answer on the way; as the example's answer it is.
 +  assert.equal(givesAway(hides('0'), showing('$k = 38 - 50 + 12$')), null);
 +  assert.equal(givesAway(hides('-1'), showing('$\\frac{7}{2} \\cdot \\left(-\\frac{2}{7}\\right)$')), null);
-+  assert.match(givesAway(hides('0'), showing('$k = 88$', { answer: '$38 - 50 + 12$' })), MEANS);
-+  assert.equal(givesAway(hides('no solution'), showing('$k = \\sqrt{49}$')), null);
++  assert.match(givesAway(hides('0'), showing('$k = 88$', { answer: '$38 - 50 + 12$' })), GIVES);
++});
++
++test('an answer with letters is seen however it is written', () => {
++  assert.match(givesAway(hides('24x^3y^4√6'), showing('$24x^{3}y^{4}\\sqrt{6}$')), GIVES);
++  assert.match(givesAway(hides('24x^3y^4√6'), showing('$8x^{3} \\cdot 3y^{4}\\sqrt{6}$')), GIVES);
++  assert.match(givesAway(hides('1/x^8'), showing('$\\frac{1}{x^{8}}$')), GIVES);
++  assert.match(givesAway(hides('-8y^9'), showing('$-8y^{9}$')), GIVES);
++  assert.match(givesAway(hides('x + 4'), showing('$\\frac{2x + 8}{2}$')), GIVES);
++  assert.equal(givesAway(hides('24x^3y^4√6'), showing('$24x^{3}y^{3}\\sqrt{6}$')), null);
++  assert.equal(givesAway(hides('-8y^9'), showing('$x - 9y^{8}$')), null);
++});
++
++test('a colored number is read as the number it is', () => {
++  assert.match(givesAway(hides('6√2'), showing('$\\sqrt{\\textcolor{var(--mm-success-text)}{36} \\cdot \\textcolor{var(--mm-accent-text)}{2}}$')), GIVES);
++});
++
++test('the same radical in other letters is the same answer', () => {
++  assert.match(givesAway(hides('3x√(2xy)'), showing('$3m\\sqrt{2mn}$')), GIVES);
++  assert.equal(givesAway(hides('3x√(2xy)'), showing('$3m\\sqrt{2nn}$')), null);
++});
++
++test('an empty list of answers is not "nothing to give away"', () => {
++  const file = (part, id) => lessonFiles().find((name) => name.includes(part) && lessonQuestions(name).some(({ questionId }) => questionId === id));
++  const radical = asked(file('adical', 'srh-cw-1'), 'srh-cw-1');
++  assert.deepEqual([questionAnswerValues(radical), knownAnswers(radical)], [[], ['5', '0']], '√(x + 4) + 2 = x, and the 0 that fails its check');
++  const solved = (equation) => knownAnswers({ radicalEquation: equation });
++  assert.deepEqual(solved({ index: 3, coefficient: 2, radicand: { m: 1, b: 6 }, outside: -3, rhs: { m: 0, b: 5 } }), ['58'], '2 · ∛(58 + 6) - 3 = 5');
++  assert.deepEqual(solved({ index: 3, radicand: { m: 1, b: 3 }, rhs: { m: 0, b: -2 }, notation: 'exponent' }), ['-11']);
++  assert.deepEqual(knownAnswers({ type: 'figureMatch', workflow: [{ items: [{ math: '7x = 9x' }, { text: 'm₁ = 2 and m₂ = −1/2' }] }] }), ['7x = 9x', 'm₁ = 2', 'm₂ = −1/2']);
++  const cards = { type: 'openSortBoard', items: [{ label: '2x + 3 = 2x + 5' }, { label: 'Card A', text: 'A bus' }] };
++  assert.deepEqual(knownAnswers(cards), ['2x + 3 = 2x + 5']);
++  assert.match(givesAway(cards, showing('$2x + 3 = 2x + 5$')), GIVES);
++  assert.equal(givesAway(cards, showing('$7x + 3 = 2x + 9$')), null);
++  assert.deepEqual(knownAnswers({ orientation: 'horizontal', value: -2 }), ['y=-2']);
++  assert.deepEqual(knownAnswers({ workflow: [{ id: 'pick', choices: [{ id: 'a', label: 'y = 4' }, { id: 'b', label: 'x = 4' }] }], grading: { pick: 'b' } }), ['x = 4']);
++  assert.match(givesAway(radical, showing('$k = 5$')), GIVES);
++  assert.equal(givesAway(radical, showing('$k = 8$')), null);
++  const division = asked(file('emainder', 'rfh-cw-1'), 'rfh-cw-1');
++  assert.deepEqual([questionAnswerValues(division), knownAnswers(division)], [[], knownAnswers(division)]);
++  ['2x^3-x^2-3x-4', '-22'].forEach((answer) => assert.ok(knownAnswers(division).includes(answer), answer));
++  assert.match(givesAway(division, showing('$2x^{3} - x^{2} - 3x - 4$')), GIVES);
++  const system = lessonFiles().flatMap((name) => lessonQuestions(name)).find(({ questionId }) => questionId === 'l3m-cw-9');
++  assert.deepEqual(knownAnswers(system), ['(5, 1, -6)', '5', '1', '-6'], 'put them in: 10 - 3 = 7, 1 - 6 = -5, 5 + 2 - 24 = -17');
++  assert.deepEqual(knownAnswers({ solutionReview: { answerSummary: '−1 < x < 9, written (−1, 9)' } }), ['(−1, 9)', '−1 < x < 9']);
++  assert.deepEqual(knownAnswers({ solutionReview: { answerSummary: 'Quotient x + 5, remainder 10' } }), ['x + 5', '10']);
++  assert.equal(knownAnswers({ prompt: 'Sort these.' }), null);
++  assert.match(givesAway({ questionId: 'made-up', prompt: 'Sort these.' }, showing('$k = 8$')), /cannot be read here/, 'then none is shown');
++});
++
++test('an equation is seen with spaces in it or without, and not as a part of another', () => {
++  assert.match(givesAway(hides('y=5x'), showing('$y = 5x$')), GIVES);
++  assert.match(givesAway(hides('2x+3y=6'), showing('$2x + 3y = 6$')), GIVES);
++  assert.match(givesAway(hides('2x+3y=6'), showing('So 2x + 3y = 6.')), GIVES, 'in words as well');
++  assert.match(saysTheAnswer(hides('2x+3y=6'), showing('So 2x + 3y = 6.')), GIVES, 'a word beside it is no part of it');
++  assert.equal(givesAway(hides('2x+3y=6'), showing('$12x + 3y = 6$')), null);
++  assert.equal(givesAway(hides('2x+3y=6'), showing('$2x + 3y = 60$')), null);
++});
++
++test('every line a student reads is looked at: the middle one, and what is drawn on a plane', () => {
++  const step = (one) => buildMovingExample({ id: 'read', problem: 'Another problem.', start: 'z = 88', answer: 'z = 88', steps: [{ say: 'Look.', ...one }] });
++  assert.match(givesAway(hides('y=5x'), step({ line: { doing: 'y = 5x', gives: 'z = 88' } })), GIVES, 'the line between');
++  assert.match(givesAway(hides('y=5x'), step({ line: { from: 'y = 5x', doing: 'z = 88', gives: 'z = 88' } })), GIVES, 'the line before');
++  assert.match(givesAway(hides('(2, 5)'), step({ plane: { points: [[2, 5]], on: 'x = 2' } })), GIVES, 'a point');
++  assert.match(givesAway(hides('y=5x'), step({ plane: { lines: ['y = 5x'] } })), GIVES, 'a line');
++  assert.equal(givesAway(hides('(2, 5)'), step({ plane: { points: [[2, 6]], lines: ['y = 3x'], on: 'x = 2' } })), null);
++});
++
++// Each answer of each question that shows examples, put into one step as the lesson types it and as LaTeX (track 13's audit).
++test('no answer of any lesson gets past in a step', () => {
++  const inLatex = (answer) => answer.replace(/root\((\d)\)\(([^()]*)\)/g, '\\sqrt[$1]{$2}').replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√(\d+|[a-z])/g, '\\sqrt{$1}').replace(/cbrt\(([^()]*)\)/g, '\\sqrt[3]{$1}')
++    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^{${[...run].map((one) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(one)).join('')}}`).replace(/\^\(([^()]*)\)/g, '^{$1}').replace(/\^(-?\d+)/g, '^{$1}')
++    .replace(/(?<![\w)}])(\d+|[a-z])\/(\d+|[a-z](?:\^\{\d+\})?)(?![\w(])/g, '\\frac{$1}{$2}').replace(/·/g, ' \\cdot ');
++  const past = []; let tried = 0;
++  lessonFiles().forEach((file) => lessonQuestions(file).filter(({ activityRole }) => !/dol|quiz|test/.test(activityRole)).forEach((question) => {
++    const answers = [...new Set(questionAnswerValues(question).map((answer) => answer.replace(/\$/g, '').trim()))];
++    // A sentence is no answer to be spelled another way.
++    answers.filter((answer) => /[\d=]/.test(answer) && !/[a-z]{3,}/i.test(answer.replace(/root|cbrt|sqrt|frac|left|right|cdot|text/g, ''))).forEach((answer) => [answer, inLatex(answer)].forEach((written) => {
++      tried += 1;
++      if (givesAway(question, showing(`So $${written}$.`)) === null) past.push(`${question.questionId}: ${written}`);
++    }));
++  }));
++  assert.ok(tried > 15000, `${tried} tried`);
++  assert.deepEqual(past, []);
++});
++
++test('a question that asks for an exponent by a letter in one is asking for a power', () => {
++  const finds = asked('algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json', 'm4t1l1h-prh-1');
++  assert.doesNotMatch(finds.prompt, /power|exponent/i, 'the question this rests on');
++  const [answer] = questionAnswerValues(finds).filter((one) => /^\d+$/.test(one));
++  assert.match(givesAway(finds, showing(`$z^{${answer}}$`)), GIVES);
++});
++
++test('a rule or an equation of the student\'s own work is theirs whatever the sentence around it', () => {
++  const problems = new Set(['forg(x)=2x+3,findg(5)', 'solve4(x-9)=-12forx', 'graphy=5x+2']);
++  const states = (prompt) => isTheirOwn({ prompt }, problems);
++  assert.equal(states('Let $f(x) = 2x + 3$. Find $f(7)$.'), true);
++  assert.equal(states('Look at $4(x - 9) = -12$.'), true);
++  assert.equal(states('Draw $y = 5x + 2$.'), true);
++  assert.equal(states('Let $f(x) = 2x + 30$. Find $f(7)$.'), false);
++  assert.equal(states('Draw $y = 5x$.'), false);
++  assert.equal(states('What if $x = 4$?'), false);
++  assert.equal(isTheirOwn({ prompt: 'Solve $2x + 3 = 7$.' }, new Set(['solve12x+3=7'])), false, 'a longer number is another');
++  assert.equal(isTheirOwn({ prompt: 'Let $g(x) = x^{3}$.' }, new Set(['forg(x)=x^3,thedomain'])), false, 'a parent function is no one\'s own');
++  const plan = good();
++  assert.equal(movingExampleFor(hides('77'), [plan], { problems: new Set(['a sentence of its own: 4(x-9)=-12']) }), null);
++  assert.equal(movingExampleFor(hides('77'), [plan], { problems: new Set(['3(x-9)=-12']) }).id, 'good');
 +});
 +
 +test('one over a number is not the number one', () => {
