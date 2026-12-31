@@ -54,7 +54,7 @@ Already decided and not asked: one account, only the owner holds it, view-only i
 
 ### Coordinator (CO)
 
-A coordinator here is a district's instructional coordinator, who sees class results and no student's name.
+A coordinator here is a district's instructional coordinator, who sees class results and no student's name. **Added 02:14 UTC, 31 December: if he can answer only a few of these, CO1, CO2, CO3 and CO6 open the most work: after its next piece (the administrator's "Coordinators" box, with its auditor now) the coordinator track has nothing left it can build without them or without your two releases.**
 
 - **CO1.** "May a coordinator see each class under a number, such as 'Algebra I, Period 3, Class 14', without the teacher's name or the name someone typed for the class?" (Cost: a coordinator asks their administrator which class is number 14.) Recommended: yes. Numbers: none stated. Piece: READY row 106 holds the role's first two pieces, switched off; the results and Library parts are not built and wait for CO1 to CO10.
 - **CO2.** "May a class with fewer than 10 students show no numbers at all, with every other count rounded to the nearest 5?" Recommended: yes. Numbers: fewer than 10 students; nearest 5. Piece: not built.
