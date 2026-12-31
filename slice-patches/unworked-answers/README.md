@@ -9,24 +9,23 @@ cut and most of the proof below was run.
 | File | sha256 | Tree after, `666581f983f9` | Tree after, `4c57c407a3e5` | What |
 | --- | --- | --- | --- | --- |
 | `00-THE-GRADERS-READ-THE-QUESTION-AS-WRITTEN` | `16c39871bc7b65fc216e0fe1d42a00972bf1a7ab0f2f0c4d7da3d47c21ab702f` | `7b5b25cff620` | `21d31ddfc691` | the marking rules that read a question's words read them as authored |
-| `01-THE-QUESTION-TYPED-BACK` | `011b4b5ff331a55ee9fcf7b56ead81ef7d1fe196cd03add9ece6eca4b90c70f9` | `3212dadb2122` | `642c9b47fce6` | the question's own given is not its answer. **Lands with 01b, as one step** |
-| `01b-THE-ANSWER-CHECK-TEST-FOLLOWS-01` | `fd0d901efe65419873fa07a2ac3915be3e86925e219bbe05c3e30315d04b0c82` | `9158a4611146` | `b54be3e223fb` | one test of `main` follows 01 (below) |
-| `02-AN-INEQUALITY-IS-SOLVED` | `d558f326177ce3459f2dd5683585bd0d5e119b150b344949f9906c0b86ffe0bc` | `85497b127a88` | `8c03074d43c4` | where a solved inequality is asked for in words, the letter must stand alone |
-| `02b-WHAT-TO-DO-NEXT` | `1208a725ad79d6c3afb31fbba0c0737434f408b7f40ed4c27f938504d83a129f` | `49e49ab22291` | `c2a1d705f255` | the box tells the student what to do instead; no try is used |
-| `02c-A-FRACTION-IN-ITS-OWN-BRACKETS` | `c07559f7237143a347799e03eadaa903940c07fb66feb22882760dcef1fa14e7` | `44d86fcdc200` | `64b0f6a000f2` | a fraction in one pair of brackets is a fraction, before 03 puts the setting on more boxes |
-| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `5ed8cfc17eefe299544ed90fcd48496a33fc93a1505b3978a15ff9574f4f34d8` | `615db6272d4a` | `ef4d51082b51` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
-| `04-FOUR-LABELS-SAY-SOLVED` | `128ddc0342bf1c485b56895724703a2f02909e68136194c9b854a59357eaafaf` | `f95cdfcea33d` | `666e29c8035f` | content: four lesson labels say which letter to solve for |
-| `05-A-BOX-MAY-ASK-FOR-A-DECIMAL` | `dbd4a074a7b8e52c2e40e6eeb2993b6a11bfa1e28e53cbe30786f23eca4a44cd` | `b2ecad7db55b` | `93a047918635` | a setting, and the six boxes that ask for a decimal |
-| `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `2c1b64ad425ab52ba271fefcd94a8dcc45957a1edc439fceebc457a5a919d1f5` | `b443de9246ff` | `ed6858114371` | a setting, and the six boxes that ask for simplest form |
-| `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `4df3939259550499a3f376fd14b80538d690c6c496259e45645155191dfeac52` | `539e44db0905` | `7e73017a67f8` | > and < pasted from a typeset page are read as the signs |
-| `08-THE-ELEVENTH-BOX` | `f21fe070195e960da9ac96090441df2521537a78eb6ab9fcf179e4db8ae575a0` | `6c9f4b7822d2` | `cd2c29ac134d` | content: 03's setting on one box more. **Last, so that a no takes it out alone** |
+| `01-THE-QUESTION-TYPED-BACK` | `331ce6467416e4fb908703fec049512d9ace67118b5e3c830d382d9bb1d9bb7d` | `56c8a06f2545` | `51d874e5d964` | the question's own given is not its answer. **Lands with 01b, as one step** |
+| `01b-THE-ANSWER-CHECK-TEST-FOLLOWS-01` | `fd0d901efe65419873fa07a2ac3915be3e86925e219bbe05c3e30315d04b0c82` | `a1b6b35b54cb` | `8b56063b0bfe` | one test of `main` follows 01 (below) |
+| `02-AN-INEQUALITY-IS-SOLVED` | `1e74e18a5117bb9e90aa6807af2616f58e006c10d78cd2d176653c0db1c5d6cd` | `0d88b85d3bad` | `3450f9b50c48` | where a solved inequality is asked for in words, the letter must stand alone |
+| `02b-WHAT-TO-DO-NEXT` | `1208a725ad79d6c3afb31fbba0c0737434f408b7f40ed4c27f938504d83a129f` | `482c7fed8712` | `6d4f01fb669c` | the box tells the student what to do instead; no try is used |
+| `02c-A-FRACTION-IN-ITS-OWN-BRACKETS` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `a88189ee34b6` | `8eaa53f8dcae` | a fraction as the math editor writes it, before 03 puts the setting on more boxes |
+| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `9d85977ee1706038d262d04145676429bc8fc7f0d3bf6367280b343cfd4687d2` | `d6c2a6f6f46e` | `bf6a684e8502` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
+| `04-FOUR-LABELS-SAY-SOLVED` | `596482a1b7cecc89b8036533f49ea39a4dd31e4cd1f46d801c3933e7d0ba7b91` | `4a72d094c052` | `00d4bbf93b31` | content: four lesson labels say which letter to solve for |
+| `05-A-BOX-MAY-ASK-FOR-A-DECIMAL` | `1c3f9b75b4d11c5ca7c82a5e4759e8f8390fd285a4d36384fd80e66d7a6998f0` | `23ae6fdf2101` | `4dd8cd6c571f` | a setting, and the six boxes that ask for a decimal |
+| `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `2123f51c9fd3c2b5dc384bcbbf45074123e8ec6ad6ba1507052795e432accae6` | `d32f931e18a6` | `ababe6295a60` | a setting, and the six boxes that ask for simplest form |
+| `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `be7438c680cf0ab1dac398f14eb2d679c5034064452bfce2e05d90ce7bf63976` | `4e15afac1dde` | `b9d4e01c2dc6` | > and < pasted from a typeset page are read as the signs |
+| `08-THE-ELEVENTH-BOX` | `a908957efa475c8ead0c680cd35ad0c9e396a216789b45deae31168c34c00070` | `db35410ca8f9` | `f44bf12bba2a` | content: 03's setting on one box more. **Last, so that a no takes it out alone** |
 
 **On the queued launch list** (`launch-trial-other-side/` 34 to 61, tree `d2941fbe7e47`) the code of 00 to 02c, 04 and 07 applies as it is. The ledger's
 records are written again there, and 03, 05, 06 and 08 need the question bank's release built again (`npm run release:path:build`), because it is one generated file.
 
-**Withdrawn:** every earlier cut of 00, 01, 01b, 02 and 03: `8608b64420d6`, `c398f7ec3609` (00); `89ebf1a5b8ac`, `ad08226f7e0e`, `cb8cdde206c0`,
-`ca1010843625`, `f70a903b6aae` (01); `edc2ea60c882` (01b); `9d0d40a81a13`, `f36b17a14d80`, `360eba655012`, `21f318d13ee6` (02); `320dba8892c5`, `8f1f0e2ca507` (03); `2b21c9162f62` (04); `f00b9df69328` (05);
-`e4a6b5fb49f2` (06); `17f653d63c94`, `61731b0816fe` (07); `b0a9ff4f64ba` (02b). `8f1f0e2ca507` to `17f653d63c94` held the eleventh box inside 03.
+**Withdrawn:** every sum that is not in the table. The last to go, on audit one's findings: `011b4b5ff331` (01), `d558f326177c` (02), `c07559f72371` (02c), `5ed8cfc17eef`
+(03), `128ddc0342bf` (04), `dbd4a074a7b8` (05), `2c1b64ad425a` (06), `4df393925955` (07), `f21fe070195e` (08).
 
 **The owner has said yes** to each rule: 00 (Q848), 01 (Q846), 02 (Q847), 03 (Q853, ten boxes), 04 (Q854), 05 (Q850), 06
 (Q851), 07 (Q852, and the integrator rules that it needs no switch). 08 is asked for (AC23). Two figures he was given have changed: 02 was asked as 70 boxes and is 43 (47 with 04);
@@ -65,7 +64,7 @@ No other test of `main` changes its expectation under 01. Under 02 and 04, none 
 
 ## Proof, in counts
 
-Taken again on these trees.
+Taken on the cuts before the last. 01 and 02 have since learnt to read past brackets, so the counts are being taken again.
 
 | | 01 | 02 | 02 with 04 |
 | --- | ---: | ---: | ---: |
@@ -78,8 +77,8 @@ Taken again on these trees.
 | Boxes whose marking changes | 14 | 43 | 47 |
 | Questions the rule reads something in | 654 of 1,836 | | |
 
-- **Broken on purpose:** 01, 40 of 40 seen, and 02, 26 of 27, on the cuts before (the one not seen changes no verdict we could find). On these cuts: 05 and 06, 23 of 23;
-  02b, 02c and 07 together, 23 of 23. At first 6 of those were missed; tests were added for them.
+- **Broken on purpose:** on earlier cuts 01, 40 of 40 seen; 02, 26 of 27 (the one not seen changes no verdict we could find); 05 and 06, 23 of 23; 02b, 02c and 07, 23 of 23. Being
+  repeated on these.
 - **Ledger** from main (`--base 23f5bdcca`): 0 on every tree. **Lint** 0 on a tree that holds all eleven. **The answer-acceptance check** (`npm run audit:answer-acceptance`): passes on the tree after 06.
 - **First load** (sign-in / student Home / teacher Home, gzip bytes, change from `main`): 00, -1 / 0 / +1; after 01b and after 02, 0 / 0 / 0; after 02b,
   -1 / -10 / -9.
@@ -97,8 +96,9 @@ Taken again on these trees.
 
 ## Runs
 
-- **The whole unit suite, run on the end before this one** (`0db2d72b518f`), turned two tests of `typedEntryScreens.test.mjs` red under 02b. Both pin the wording of a line that
-  02b adds to; no student would have seen a fault. 02b now keeps one line as it was and carries the two pins, as strict as before. **Next:** the whole suite and
-  the tools tests on `6c9f4b7822d2`. Nothing is READY before that is green.
+- **An earlier end** (`0db2d72b518f`): the whole unit suite, 25,101 tests, 2 fail, both pins of a line's wording that 02b adds to; 02b now carries them. Tools tests 2,165, 0 fail.
+- **Audit one's first findings** are in: the math editor leaves the braces off a part of one digit, so a mixed number was held back where a fraction is asked for, and some fractions
+  that can still be simplified got past 06; a decimal in brackets was refused by 05; and a test now proves that the acceptance sweep reports a wrong mark.
+- **On `db35410ca8f9`:** the closest tests, 533, 0 fail; ledger 0; the answer-acceptance check passes. **Running:** the whole unit suite and the tools tests.
 - **The cut before, 00 to 02** (tree `fb449f09cc2e`): 26,206 tests, 26,204 pass, 0 fail, 2 skipped; tools 2,175, 0 fail.
 - **Not run yet on these cuts:** the emulator suites, the browser jobs, a paste in a real browser, the first load of 07 after its last cut, an audit.

@@ -93,12 +93,12 @@ index d1c73b3e5e..01f91a4aac 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
 new file mode 100644
-index 0000000000..532509d61f
+index 0000000000..1df7d7a269
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"035d9fcfd63fac86","at":"+1,42 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
++{"key":"f2559734f48b057f","at":"+1,44 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json
 new file mode 100644
@@ -289,10 +289,10 @@ index e36ef09a22..ddcee94c84 100644
    'complex-standard-form': 'this box asks for one complex number in standard form, a + bi.',
 diff --git a/functions/shared/solvedInequality.mjs b/functions/shared/solvedInequality.mjs
 new file mode 100644
-index 0000000000..971c968eae
+index 0000000000..40b4496330
 --- /dev/null
 +++ b/functions/shared/solvedInequality.mjs
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,44 @@
 +/*
 + * AN INEQUALITY IS SOLVED WHEN ITS LETTER STANDS ALONE.
 + *
@@ -303,8 +303,10 @@ index 0000000000..971c968eae
 + * is alone on one side and a number on the other, either way round. What the
 + * number is stays the comparison's own business.
 + *
-+ * It imports nothing, so answerUtils.mjs can read it.
++ * It imports only the brackets rule beside it (givenTypedBack.mjs, which imports nothing), so answerUtils.mjs can read it.
 + */
++import { withoutOuterBrackets } from './givenTypedBack.mjs';
++
 +const RELATION = /<=|>=|<|>/;
 +const LETTER = /^\+?(?:1\*?)?(?:\\[A-Za-z]+|[A-Za-z])(?:_(?:\w|\{\w+\}))?$/;
 +
@@ -316,7 +318,7 @@ index 0000000000..971c968eae
 +    // A letter or a number the editor has put in upright type.
 +    .replace(/\\(?:mathrm|mathit|mathbf|text|operatorname)\{\s*([^{}\s]+)\s*\}/g, '$1')
 +    .replace(/\s+/g, '');
-+  const sides = text.split(RELATION);
++  const sides = withoutOuterBrackets(text).split(RELATION);
 +  return sides.length === 2 && sides.every(Boolean) ? sides.map((side) => side.replace(/^[({]+([A-Za-z])[)}]+$/, '$1')) : null;
 +};
 +const hasLetter = (side) => /[A-Za-z]/.test(side.replace(/\\?(?:[dt]?frac|sqrt|cdot|times|div|pi)(?![A-Za-z])/g, ''));
@@ -453,10 +455,10 @@ index 39885b6a45..f09975471d 100644
    for (const [field, typed, rules, sentence] of cases) {
 diff --git a/tests/platform/solvedInequality.test.mjs b/tests/platform/solvedInequality.test.mjs
 new file mode 100644
-index 0000000000..21bb7e290e
+index 0000000000..bc99013448
 --- /dev/null
 +++ b/tests/platform/solvedInequality.test.mjs
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,84 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -489,6 +491,10 @@ index 0000000000..21bb7e290e
 +  for (const typed of ['g<=10', 'g\\le10', '10\\ge g', '10>=g', 'g≤10', '\\left(g\\right)\\le10', 'g<=20/2', 'g \\leq 10.', '1g<=10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
 +  assert.equal(await everywhere(PLAN, 'x>=1/2', 'x\\ge\\frac{1}{2}'), true);
 +  assert.equal(await everywhere(PLAN, 'x>=1/2', '\\frac{1}{2}\\le x'), true);
++});
++test('brackets around the whole entry change nothing; two pairs side by side are not one', async () => {
++  for (const typed of ['(g<=10)', '\\left(g\\le10\\right)', '((g<=10))', '(g)<=(10)']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
++  for (const typed of ['(5g<=50)', '(5g+25)<=(75)']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
 +});
 +test('the letter alone is read in the editor\'s upright type and beside a root', () => {
 +  for (const typed of ['x>=sqrt(2)', 'x\\ge\\sqrt{2}', 'sqrt(2)<=x']) assert.equal(isSolvedInequality(typed), true, typed);

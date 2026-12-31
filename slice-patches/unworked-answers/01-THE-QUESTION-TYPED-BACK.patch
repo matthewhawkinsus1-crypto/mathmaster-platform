@@ -30,12 +30,12 @@ index ff5c9c84f5..248f2f3580 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
 new file mode 100644
-index 0000000000..a0b55fae3b
+index 0000000000..c8ffba9ba9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9400238e95483ad8","at":"+1,91 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"fea72188de8a84ae","at":"+1,103 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json
 new file mode 100644
@@ -190,10 +190,10 @@ index 5630eeaf5d..5a6ba04635 100644
    // hour") is that number, graded exactly as the number alone. A different
 diff --git a/functions/shared/givenTypedBack.mjs b/functions/shared/givenTypedBack.mjs
 new file mode 100644
-index 0000000000..0e76c27bb7
+index 0000000000..86479431b8
 --- /dev/null
 +++ b/functions/shared/givenTypedBack.mjs
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,103 @@
 +/*
 + * READING A GIVEN OF THE QUESTION, AND AN ENTRY THAT TYPES IT BACK.
 + *
@@ -208,6 +208,18 @@ index 0000000000..0e76c27bb7
 +
 +const RELATION = /(<=|>=|<|>|=)/;
 +const TURNED = { '<=': '>=', '>=': '<=', '<': '>', '>': '<', '=': '=' };
++
++/** Brackets around the whole entry change nothing: `(3x + 4x)`. In `(x + 2)(x + 3)` the two pairs are not one. */
++export const withoutOuterBrackets = (text) => {
++  if (!/^\([^]*\)$/.test(text)) return text;
++  let depth = 0;
++  for (let at = 0; at < text.length - 1; at += 1) {
++    if (text[at] === '(') depth += 1;
++    if (text[at] === ')') depth -= 1;
++    if (depth === 0) return text;
++  }
++  return withoutOuterBrackets(text.slice(1, -1));
++};
 +
 +/** One spelling of the same characters, whoever typed them: the math editor, a keyboard or an author. */
 +const spelled = (value) => {
@@ -225,7 +237,7 @@ index 0000000000..0e76c27bb7
 +  for (let round = 0; round < 6 && /\\[dt]?frac/.test(text); round += 1) text = text.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
 +  // As a key may be written by a program: abs(x-(-3)) is |x+3|, sqrt(x) is \\sqrt{x}, 1x + 0 is x, x^2 + 0x is x^2.
 +  text = text.replace(/\\?sqrt(?=[({])/g, '√').replace(/\\?abs\(((?:[^()]|\([^()]*\))*)\)/g, '|$1|').replace(/\\[lr]?vert(?![A-Za-z])|\\mid(?![A-Za-z])/g, '|');
-+  return text
++  return withoutOuterBrackets(text
 +    .replace(/[{}]/g, (brace) => (brace === '{' ? '(' : ')'))
 +    .replace(/\((\d+(?:\.\d+)?|[A-Za-z])\)/g, '$1')
 +    .replace(/\((\d+\/\d+)\)/g, '$1')
@@ -234,7 +246,7 @@ index 0000000000..0e76c27bb7
 +    .replace(/\*(?=[-A-Za-z(\\])|(?<=[A-Za-z)])\*/g, '')
 +    .replace(/(?<![\d.\w)^/])1(?=[A-Za-z(])/g, '')
 +    .replace(/[+-]0(?:[A-Za-z](?:\^\d+)?)?(?![\d.\w(/^])/g, '')
-+    .replace(/(?:=\?*|[.,;?])$/, '');
++    .replace(/(?:=\?*|[.,;?])$/, ''));
 +};
 +
 +// (x+2)(x+3) and (x+3)(x+2): bracketed factors in a fixed order. A term with a division keeps the order it was written in.
@@ -564,10 +576,10 @@ index 6deeb8314c..9d9211d078 100644
      // writes the student's own values into its label. Its answer moves
 diff --git a/tests/platform/givenTypedBack.test.mjs b/tests/platform/givenTypedBack.test.mjs
 new file mode 100644
-index 0000000000..7707171ee3
+index 0000000000..a4bee54f00
 --- /dev/null
 +++ b/tests/platform/givenTypedBack.test.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,134 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -613,6 +625,12 @@ index 0000000000..7707171ee3
 +
 +test('a right answer to the same question stays right', async () => {
 +  for (const [prompt, key, , rights] of TASKS) for (const typed of rights) assert.deepEqual(await everywhere(prompt, key, typed), all(true), `${prompt} ${typed}`);
++});
++
++test('the question typed back in brackets is still the question; bracketed factors are not one pair', async () => {
++  for (const typed of ['(3x+4x-5)', '\\left(3x+4x-5\\right)', '((4x+3x-5))']) assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', typed), all(false), typed);
++  assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', '(7x-5)'), all(true));
++  assert.deepEqual(await everywhere('Factor $x^2+5x+6$.', '(x+2)(x+3)', '(x+3)(x+2)'), all(true));
 +});
 +
 +test('any other entry is marked as before: an answer half worked is not the given', async () => {

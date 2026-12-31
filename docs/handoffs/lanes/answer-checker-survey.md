@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 00:26 UTC. Track 16: audit one's first findings are in; 01, 02 and 02c to 08 are cut again.** The math editor writes a fraction of single digits without braces, and three of the rules did not know it: right answers were held back. New end `db35410ca8f9` (answer forms `b6cb94b6ff66`).
+  - **Running:** the whole suite on that end, the counts, and the breaks on purpose. Nothing is READY.
 - **2026-12-31 00:12 UTC. Track 16: 02b and 07 cut again; the other sums stand.** The whole suite turned two tests red under 02b, both pins of a line's wording; the patch now carries them. Breaking the new patches on purpose showed six gaps in their tests; they are closed, 23 of 23.
   - **Next:** the whole suite on the mended end `6c9f4b7822d2`, then on `227bcac4fa86` for the answer forms. Nothing is READY.
 - **2026-12-30 23:55 UTC. Track 16: every file applies unchanged to the new `main` `666581f983f9`; both audits are asked to read.** Trees on the two pages. Closest tests there: 489 and 97, 0 fail; ledger 0. The whole suite must run again on `242d6acb8827` and on `d30dc958371b` before anything is READY.
