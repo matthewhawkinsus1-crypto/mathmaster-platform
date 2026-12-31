@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 21:15 UTC: browser jobs with both switches on, on bare main `39c9edb0c258` (running)
+
+The lanes lead asked (19:14 UTC) for every CI browser job that opens a worked example or the notes, on the sealed rig, with `MOVING_EXPLANATIONS` and `CLASSWORK_NOTES` both on (scratch only), and the first load, both on against both off. At 20:52 UTC: "Do the two checks NEXT, before the remaining jobs ... Write nothing for the workflow; the fix is the integrator's."
+
+- **First load, both on against both off:** sign-in +15 bytes, student Home +1,722, teacher Home +1,738. The budget check passes.
+- **Browser jobs: 7 of 39 finished, 6 pass, 1 red.** The full list goes on the switch-on page when they are all done.
+- **The red one is `student-teacher-journeys/student-replays`:** 4 of 6 commands pass. `stepAlgebraReplay.mjs` and `planeReplay.mjs` fail because they read the still board. With both switches off, the same job passes, 6 of 6. They must be served with the switch held off; that fix is the integrator's.
+- **The graph examples with moving on, in a scratch check:** an inequality and a system of two lines, on a DOL, by keyboard, with Read aloud, at 200% text, and in light, dark and forced colours. 478 checks, 0 fail. This is the test page CI's replay checks use, not the whole app.
+- **Not checked yet with moving on:** the shorter (faded) graph example, Practice on request, the warm-up's line, and the other forms (standard form, point-slope, y = b, x ≥ a, three inequalities).
+
 ## 31 December, 19:13 UTC: the list for the switch-on release is done; idle
 
 - **On bare main `39c9edb0c258`:** `MOVING_EXPLANATIONS` alone turns 6 of 27,246 tests red; with `CLASSWORK_NOTES` too, 7. Each of them holds a switch off and must move with it; nothing else is red. The list, with what each needs, tried: `polish-fixes-question-screen-switch-on-list.md`. No patch.
@@ -2029,6 +2039,9 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- (31 December, seen on `39c9edb0c258` with the switches on and off) The example's pop-up on a 390 by 844 phone at 200% text: "Skip to my question" covers part of the title "A similar problem, worked out". Raised only.
+- (31 December, the same) The example's graph in dark forced colours: the point labels, such as (0, 2), are unreadable. Seen on the test page, which does not set the dark theme as the app does; not yet seen in the app itself. Raised only.
 
 - **A false line in a moving example stands in the result box like a finding** ("8 >= 10"). The words under it say it is false. A question mark over the sign in the middle line would be kinder (from the audit of track 13; not a condition).
 - **A half-open interval written `$(-2, 4]$` is drawn wrong anywhere in the app:** as `(-2, 4])`, and `$[-2, 4)$` loses its first bracket. A formula with no command in it is read as plain-typed mathematics (`mathDisplayFormat.js`). `\left(-2, 4\right]` is right. No lesson in our folder writes one as a whole formula. Told to the lanes lead, 21:52 UTC.
