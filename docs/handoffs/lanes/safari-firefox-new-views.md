@@ -2,7 +2,7 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
-**Where it stands: the long runs are done and no red comes from these patches. The audit says TAKE on all ten at `1e40dec09b85` and on the nine without patch 4 at `eb744f5cef9d`; its last word on the long runs is asked. The owner said yes to 5, 6, 10 and 11; patch 4 (B2) is not answered.**
+**READY, 31 December, 07:03 UTC: the nine patches 1, 2, 3, 5, 6, 7, 8, 10 and 11, on the integrator's end `d2941fbe7e47`, to `eb744f5cef9d`. The auditor: "READY without 4. Nothing more is owed to me." Patch 4 joins, to `1e40dec09b85`, when the owner says yes to B2. Patch 9 is not in this batch. With the keypad cure first: nine `30cda97030c6`, ten `8cca95973208`. Nobody has seen these in a real Safari.**
 
 ## 2026-12-31, 07:05 UTC: the long runs on all ten, `1e40dec09b85`, finished
 
