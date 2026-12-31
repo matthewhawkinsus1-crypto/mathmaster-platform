@@ -21,6 +21,15 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The new student view for every student, with the guard (polish fixes lane, 31 December)
+
+`slice-patches/new-student-view/on-main/14`, sha256 `e9d4ef0ed893`, tree `4921373f090a`, at `0a1da479c`. It replaces the 14 of the section below. **TAKE. All 14 and 57x may go in.** Of the owner's condition (Q926): I know of nothing in 14 that stops a student from working, loses work or gives a wrong grade.
+
+- **The change is made.** A browser without the CSS rule `:has()` keeps today's view, even when the link asks for the new one or the device had it before. Eight runs against the real rules, laptop and phone size: today's view in the six without the rule, the new view in the two with it, and the answer saved and right in all eight. The old browser was imitated, not a real one.
+- Only the guard, its test, the unit tests' own page and one note differ from the cut before. Sum and tree match, and the ledger is clean from main.
+- 379 of 379 tests in the files that reach it. With the guard taken out, its test turns red.
+- Not run by me: the tree with the keypad set under it, and the whole suites. The lane has those in hand.
+
 ## The new student view for 4 January, on main (polish fixes lane, 31 December)
 
 `slice-patches/new-student-view/on-main/`, 01 to 14, and `teacher-classic-choice/57x`, on main `39c9edb0c258`, tree `64c2a6711931`. Read at `2927bac8a6`, and 14 again as recut at `745d6274d` (`21d6268dd016`, end tree `ea8fc09c979d`). **01 to 13: TAKE. 57x: TAKE. 14: TAKE WITH CHANGES, one small guard.**
