@@ -156,6 +156,8 @@ A yes to a PH question is a yes to the design; turning it on is a separate decis
 
 ### Checker and written forms (AC)
 
+- **AC-BYTES.** (New, 01:32 UTC, 31 December; one question for the bytes of the whole checker set, so that he answers once.) "The checker mends together add a few bytes to the first load: 1 at sign-in, 6 on a student's Home, 4 on a teacher's Home. If the three fraction mends go out first, it is 15 or 16 on each Home until the rest follows. May they?" Recommended: yes. The lane cannot go lower without rewriting code the audit has just taken, for bytes near what an unrelated change shifts anyway. Numbers as given; measured from main `666581f983f9`.
+
 - **AC1.** "Should a set of answers count without the curly set marks, and as 'x = -8 or x = -6'?" Recommended: yes. Numbers: 87 boxes written as "x = -8 or x = -6"; 87 questions without the set marks (the survey's counts). Piece: not READY (cut, switched off; audit: take once the owner says yes and the owed runs are green; to be answered with AC13).
 - **AC2.** "Should ±5 count for the set -5 and 5?" Recommended: yes. Numbers: 20 questions. Piece: not READY. (The board notes a school keyboard has no plus-or-minus key, so a yes helps only a student who finds the sign.)
 - **AC3.** "Should a point count without brackets, and as 'x = 6, y = 1'?" Recommended: yes. Numbers: 63 questions without brackets; 119 boxes as "x = 6, y = 1" (the survey's counts). Piece: not READY (as AC1).
