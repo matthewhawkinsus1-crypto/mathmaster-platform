@@ -79,7 +79,7 @@ On that last tree: planted faults in the rule 2 of 2 red, ledger 0, lint 0; full
 | 1 | 54, on this tree; its code is the same, with switch-ledger files joined | `cdc6c9a6cef99b7b43ec123dd000065e2e90140a` | `2fc4258f582fa21fecc3f551262a0ddc2694e049` | `578100a353c28dddf131fcffa6f0cc312dac7a393990eede8b76827765e1ec5a` |
 | 2 | The new boxes are named when missing, and the switch ledger | `c4a831ffd007abbf1ac4a5dd468f1b39916ee599` | `5ff63dfe7c95331995ef0e4b6b7aeddc3a23ffe8` | `26c7c892a94fe9f7e68ab1a459dc05545f057ec56cde79cd2aa00d61cfde2c08` |
 
-On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the last full run is going.
+On that last tree: planted faults in the rule 3 of 3 red, ledger 0, lint 0; 25,915 platform tests, 25,912 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; `unfinishedAnswer.mjs --new-courses` 430 ok; the switches-off build is the base's, file by file.
 
 Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 

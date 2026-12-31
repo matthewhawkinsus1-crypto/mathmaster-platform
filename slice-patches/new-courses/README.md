@@ -3,7 +3,7 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 55. Applied in order, they give the last tree below.
-- **54 and 55 are new, and not ready for audit yet** (item 25 below): the last full run is going.
+- **54 and 55 are new** (item 25 below). With audits eight and ten.
 - **49 to 53** (items 22 to 24 below). Audits eight and ten: TAKE, nothing owed.
 - **47 and 48** (item 21 below): one sentence on the screen, and the ledger. Audits eight and ten: TAKE, nothing owed.
 - **44 to 46** (items 19 and 20 below). Audits eight and ten: TAKE, with the two in `with-reading-arcsine/`, nothing owed. 1 to 40 are the same files.
@@ -139,7 +139,7 @@ Everything not named here is the audited code, moved.
 | Patch 54: tests | every reading of every graph on 4 kinds of grid against `Math.tan`; six imported questions read by hand; 1,909 tests nearby pass |
 | Patch 54: browser | `tangentReading.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server; the five other files that draw or read these graphs pass. Printed worksheet: 65 questions, student 63 pages, answer key 62, teacher copy 62, nothing cut off |
 | Patches 54 and 55: switch ledger, lint, first load | ledger exit 0 for 54 from the tree under it and over the whole set with 55; lint 0; switches on, student Home 651.3 KB, teacher Home 774.6 KB, as before |
-| Patches 54 and 55: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
+| Patches 54 and 55: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 5ff63dfe7c95: 25,915 tests, 25,912 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59. Switches-off builds of the set and of the join: the base's, file by file |
 | Patch 49: planted faults | 41 of 41 red (one, a question's `up` written as text, after a test was added) |
 | Patch 49: tests | every pair of points on four grids against `Math.tan`; the drawn graph on 50 graphs, branch by branch, and its asymptotes; six imported questions worked by hand |
 | Patch 49: browser | `tangentGraph.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 61 questions, student 59 pages, answer key 58, teacher copy 58, nothing cut off |
