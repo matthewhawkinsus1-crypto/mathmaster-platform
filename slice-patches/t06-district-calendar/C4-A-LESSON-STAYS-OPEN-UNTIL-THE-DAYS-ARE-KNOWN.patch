@@ -1,0 +1,495 @@
+diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
+index a8d8d93ec889c73543bf0585dcbb0e69c6615fda..bdb0ce2b0add18c9fa129c475c588b948548ab8e 100644
+--- a/docs/plans/switch-ledger/notes/own-closed-days.md
++++ b/docs/plans/switch-ledger/notes/own-closed-days.md
+@@ -53,6 +53,11 @@ review is worked out again as its button is pressed: when the calendar has moved
+ the new date is shown. The sentences a teacher reads for these wait for the owner's yes.
+ Off, nothing of it is in a built file.
+ 
++**Piece C4.** While the calendar is not known, a student with extra days is not turned away on the screen: past the only date there is,
++the lesson stays open to credit and is not called late, for a month at most, and the server judges the answer. When the days come the
++screen follows them. What checks an extension's button, and what draws the
++app again, are fetched when they are needed and not with the first page.
++
+ When the calendar comes, or the hourly answer differs, the app is told (`mathmaster:closed-days`, `AppShell.jsx`) and drawn again: a
+ student's lessons are published again with their own dates, and each result a teacher's screen keeps takes the closed days as an input.
+ 
+diff --git a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+index 7b2dd7183c7e04dd8bae5c6cb6ed221faa940005..683fa8698f1f56d14ced85dda5db586b50244cfc 100644
+--- a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+@@ -1,12 +1,12 @@
+ [
+ {"key":"14b56c8b27aa46d8","at":"+24","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"1b415c3b5c66d4f7","at":"+41,13","box":"d","what":"Each person signed in on a page has an App of their own, and the messages of the one before are cleared (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"1d10a4acc30c4821","at":"+118","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
++{"key":"2d71822d68b43e34","at":"+21","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"34ab03a55832a53f","at":"+84","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"3ea68611fcea7b90","at":"+55,2","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"450289fa30302c95","at":"+31,8","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"5db33d1efe74da7c","at":"+23,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"6316a8ca05c5c075","at":"+9,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"cc0664a92163f5ce","at":"+41,11","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
++{"key":"c704daa9dba4aa9b","at":"+107","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentActivity.js.json b/docs/plans/switch-ledger/src/app/student/assignmentActivity.js.json
+index be004ea20afc6f7a07745da54e965499e7d4227d..3084fb6ea26ca460d9c7ff28b9296123b7a00bcd 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentActivity.js.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentActivity.js.json
+@@ -1,6 +1,6 @@
+ [
++{"key":"25c23097eee23340","at":"+12,12","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"3fa869fa742b2d84","at":"+8,2","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+-{"key":"49c73e84214c0749","at":"+12,12","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"d21bcd274ecdeb42","at":"+47","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"f67dba89e267abc5","at":"+38","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+index bcf1fc2d7c2eb8b8df80631df40f8820d53e55ba..e76d662a13d4156fc2f2166c0de3804cc5b579c0 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+@@ -2,21 +2,19 @@
+ {"key":"0240c0aabcdf2d36","at":"+136","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"0240c0aabcdf2d36#2","at":"+170","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"0240c0aabcdf2d36#3","at":"+210","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+-{"key":"12774eab6fc84464","at":"+123,24","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"14bf4f21397364a3","at":"+124","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"14bf4f21397364a3#2","at":"+158","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"312ffe2adf1c6ea1","at":"+20","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+-{"key":"5993465522379ac4","at":"+311,2","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
++{"key":"330d9bf06da46c55","at":"+280,16","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"5bc36df273c5c4e7","at":"+13","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+-{"key":"5db3d4f2ce488535","at":"+259,2","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"7382cfa2b0c74604","at":"+206","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+-{"key":"814ee3173f61cc3e","at":"+20,7","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+-{"key":"87e78f3ebb45ffbf","at":"+77","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"ae8c20fc4aace819","at":"+139","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"afe3b2793ef7cd2b","at":"+71","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"b74e1ebf36eaef25","at":"+17","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"bcb4c43477207bc2","at":"+96","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+ {"key":"cade702b2fd7d156","at":"+272","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"d40044bb9d15fbe4","at":"+189","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+-{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"d78716566c6cd1bb","at":"+251,2","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/assignmentLifecycle.js.json b/docs/plans/switch-ledger/src/assignmentLifecycle.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc204b268c558377d6ce290bafc705866fa6f677
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/assignmentLifecycle.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"8aab3fc240f00826","at":"+185,10","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
++{"key":"b7085b86284cab3d","at":"+204","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
++{"key":"bb41a295fae62d48","at":"+34","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/calendar/OnTheCalendar.js.json b/docs/plans/switch-ledger/src/platform/calendar/OnTheCalendar.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe1b9b53b99228ce62836e363f9385521aad9212
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/calendar/OnTheCalendar.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8d9a1fe427a1434a","at":"+1,12 (added)","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/calendar/calendarAwaited.js.json b/docs/plans/switch-ledger/src/platform/calendar/calendarAwaited.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1994f2ac263bc442f52490a8fecf751476eb870f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/calendar/calendarAwaited.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"35adc1ae6cc96d7b","at":"+1,29 (added)","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/calendar/signInCalendar.js.json b/docs/plans/switch-ledger/src/platform/calendar/signInCalendar.js.json
+index 6768abe0ed8ca9d2ec0bdb7a7fdc1455e3bcf44f..3564834e23b021e5bc179919a597b88719dd6be4 100644
+--- a/docs/plans/switch-ledger/src/platform/calendar/signInCalendar.js.json
++++ b/docs/plans/switch-ledger/src/platform/calendar/signInCalendar.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c1327329d4f95a5f","at":"+1,14 (added)","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
++{"key":"388e39e3ff3b41af","at":"+1,17 (added)","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
+ ]
+diff --git a/src/app/shell/AppShell.jsx b/src/app/shell/AppShell.jsx
+index 7ba5a3b6dbee484f05e636ea9a7c9ff30c3c95e5..d374b3a2a128da78328997712f4dae9b9cbb8be6 100644
+--- a/src/app/shell/AppShell.jsx
++++ b/src/app/shell/AppShell.jsx
+@@ -18,7 +18,7 @@
+  * The address the page opened at is untouched until App reads it
+  * (app/routes/urlArrival.js), so a deep link still waits through sign-in.
+  */
+-import { Suspense, lazy, useEffect, useState } from 'react';
++import { Suspense, createElement, lazy, useEffect, useState } from 'react';
+ import { useAuth } from '../../auth/AuthProvider.jsx';
+ import { useToast } from '../../ui/Toast.jsx';
+ import { forgetPerson } from '../../platform/runtime/personMemory.js';
+@@ -38,17 +38,6 @@ if (globalThis.__OWN_CALENDAR__) {
+ }
+ const App = lazy(loadApp);
+ 
+-/** The app, drawn again when the closed days it goes by come or change (signedInCalendar.js). OWN_CALENDAR, off: folded away. */
+-export function OnTheCalendar({ children }) {
+-  const [, drawAgain] = useState(0);
+-  useEffect(() => {
+-    const changed = () => { globalThis.mathmasterCalendarChanged?.(); drawAgain((times) => times + 1); };
+-    globalThis.addEventListener('mathmaster:closed-days', changed);
+-    return () => globalThis.removeEventListener('mathmaster:closed-days', changed);
+-  }, []);
+-  return children();
+-}
+-
+ const accountPresent = (status) => status === 'ready';
+ 
+ export default function AppShell() {
+@@ -115,7 +104,7 @@ export default function AppShell() {
+   return (
+     <Suspense fallback={<SessionGate authStatus="loading" hydrationError={null} hydrating launchAssignment={null} onSignOut={() => auth.signOut()} />}>
+       <AfterAnotherPerson.Provider value={person.turn > 1}>
+-        {globalThis.__OWN_CALENDAR__ ? <OnTheCalendar>{() => <App key={person.turn} />}</OnTheCalendar> : <App key={person.turn} />}
++        {globalThis.__OWN_CALENDAR__ ? createElement(globalThis.mathmasterOnTheCalendar, null, () => <App key={person.turn} />) : <App key={person.turn} />}
+       </AfterAnotherPerson.Provider>
+     </Suspense>
+   );
+diff --git a/src/app/student/assignmentActivity.js b/src/app/student/assignmentActivity.js
+index de10aa9dae2bd293a1918ec6710e80d21ce153c4..928c8af49ed24a6361b478b4c5715d105fbd50e0 100644
+--- a/src/app/student/assignmentActivity.js
++++ b/src/app/student/assignmentActivity.js
+@@ -15,7 +15,7 @@ import { reconcileAssignmentActivityProjection } from '../../services/submission
+  * good. The time itself is never lost, though the calendar may not come all lesson: it is written, with nothing of late or closed.
+  */
+ const dateNotHeard = (assignment, studentId) => Boolean(assignment.studentOverrides?.[studentId]?.supportDueAt)
+-  && !closedDaysKnown() && getAssignmentLifecycle(assignment, Date.now(), { studentId }).status !== 'onTime';
++  && !closedDaysKnown() && Date.now() > Number(getAssignmentLifecycle(assignment, Date.now(), { studentId }).dueAt);
+ const timeAlone = (activity, seconds) => {
+   const current = normalizeAssignmentActivity(activity);
+   return { ...current, totalTimeSeconds: current.totalTimeSeconds + Math.max(0, Math.floor(seconds)), lastActiveAt: new Date().toISOString() };
+diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
+index 1b17906a17b5622a1857f61262ecf278d2b338b8..541c4648e0711a5fa8e5bc3f9466e5a4faf55f5b 100644
+--- a/src/app/teacher/controls/attendanceExtensionControls.js
++++ b/src/app/teacher/controls/attendanceExtensionControls.js
+@@ -17,13 +17,6 @@ import { applyStudentAttendanceExtension } from '../../../platform/attendance/ex
+ import { refusedInWords } from '../refusedInWords.js';
+ import { sayIfNotSent } from '../sayIfNotSent.js';
+ 
+-/*
+- * With each district on its own calendar (OWN_CALENDAR, off: folded away), a browser may still be waiting to hear it. An
+- * extension worked out then could end on a day school is closed, and the server stores what it is sent: so it waits.
+- */
+-const CALENDAR_AWAITED = 'Your district’s closed days have not reached this device yet, so the new due date is not worked out. Check the connection, wait a minute, then try again.';
+-const CALENDAR_MOVED = 'Your district’s closed days have changed this date since it was shown. Look at the date again, then choose.';
+-
+ export function createAttendanceExtensionControls(
+   toastError, toastInfo, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
+   setAttendanceReviewBusyKey,
+@@ -75,7 +68,7 @@ export function createAttendanceExtensionControls(
+         const due = localDateKeyOf(assignment?.dueAt || assignment?.dueDate);
+         return due && event.evidence?.dateKey >= release && event.evidence?.dateKey <= due;
+       });
+-    if (globalThis.__OWN_CALENDAR__ && affectedAssignments.length && !closedDaysKnown()) throw Object.assign(new Error(CALENDAR_AWAITED), { calendarAwaited: true });
++    if (globalThis.__OWN_CALENDAR__ && affectedAssignments.length && !closedDaysKnown()) throw (await import('../../../platform/calendar/calendarAwaited.js')).calendarAwaited();
+     const windowStarts = affectedAssignments
+       .map((assignment) => localDateKeyOf(assignment?.releaseAt || assignment?.releaseDate))
+       .filter(Boolean);
+@@ -120,30 +113,6 @@ export function createAttendanceExtensionControls(
+     return reviewCount;
+   };
+ 
+-  /*
+-   * A review is drawn from the closed days held at that moment, and the calendar may come, or change, before the button is
+-   * pressed. So it is worked out again as it is pressed: true, with nothing saved, when it is not the one on the screen.
+-   * The busy key, set and let go, has the screen drawn again on what is held now.
+-   */
+-  const reviewWaits = async ({ student, assignment, resolution, classId, classPeriod, reviewKey, supportEvents }) => {
+-    if (!closedDaysKnown()) { toastError('Not changed yet', CALENDAR_AWAITED); return true; }
+-    setAttendanceReviewBusyKey(reviewKey);
+-    try {
+-      const { openAttendanceCorrectionReviewsForStudent } = await import('../../../platform/attendance/extensionReconciliation.js');
+-      const now = openAttendanceCorrectionReviewsForStudent({
+-        assignments: [assignment], studentId: student.id || student.studentId, classId, classPeriod, schedule: classSchedule,
+-        nonInstructionalKeys: closedDateKeysFor(), supportEvents,
+-      })[0]?.resolution;
+-      if (now && now.proposed.dateKey === resolution.proposed.dateKey && now.existing.dateKey === resolution.existing.dateKey) return false;
+-      toastError('Not changed yet', CALENDAR_MOVED);
+-    } catch (error) {
+-      console.error(error);
+-      toastError('Not changed yet', refusedInWords(error));
+-    }
+-    setAttendanceReviewBusyKey(null);
+-    return true;
+-  };
+-
+   /*
+    * "KEEP CURRENT EXTENSION" — the review is resolved, nothing is written to
+    * the assignment. Recording the resolution is what makes the open item on
+@@ -279,7 +248,7 @@ export function createAttendanceExtensionControls(
+           }
+           toastError(
+             'Attendance saved; extension update pending',
+-            globalThis.__OWN_CALENDAR__ && reconciliationError.calendarAwaited ? CALENDAR_AWAITED
++            globalThis.__OWN_CALENDAR__ && reconciliationError.calendarAwaited ? reconciliationError.calendarAwaited
+               : 'The attendance record is safe. Deadline reconciliation needs a retry and was added to the support audit trail.',
+           );
+           return record;
+@@ -308,7 +277,21 @@ export function createAttendanceExtensionControls(
+       return null;
+     }
+   };
+-  const checked = (act) => async (review) => { if (!await reviewWaits(review)) await act(review); };
++  // Both wait for the district's closed days (OWN_CALENDAR, off: folded away). What checks that is fetched as the button is
++  // pressed; when it cannot come, nothing is changed. The busy key, set at the press and let go, has the screen drawn again on
++  // the days held now.
++  const checked = (act) => async (review) => {
++    let waits = true;
++    setAttendanceReviewBusyKey(review.reviewKey);
++    try {
++      waits = (await import('../../../platform/calendar/calendarAwaited.js')).reviewWaits(review, { toastError, classSchedule });
++    } catch (error) {
++      console.error(error);
++      toastError('Not changed yet', refusedInWords(error));
++    }
++    if (waits) setAttendanceReviewBusyKey(null);
++    else await act(review);
++  };
+   if (globalThis.__OWN_CALENDAR__) return [checked(handleKeepAttendanceExtension), checked(handleApplyShorterAttendanceExtension), handleRecordStudentSupportEvent];
+   return [handleKeepAttendanceExtension, handleApplyShorterAttendanceExtension, handleRecordStudentSupportEvent];
+ }
+diff --git a/src/assignmentLifecycle.js b/src/assignmentLifecycle.js
+index 5a5015ddcaa2f63b9feba6e0fec17ebd68cc0756..ba1fcba04199977d94a8e8f5536ed4a8e3d73a71 100644
+--- a/src/assignmentLifecycle.js
++++ b/src/assignmentLifecycle.js
+@@ -31,6 +31,7 @@ import {
+   resolveWarmupInstructionDateKey,
+ } from '../functions/shared/sectionDeadline.mjs';
+ import { parseInstant, zonedDateKey } from '../functions/shared/instructionalCalendar.mjs';
++import { closedDaysKnown } from '../functions/shared/closedDays.mjs';
+ import { resolveStudentDeadlines, resolveStudentOverride } from '../functions/shared/studentAssignmentOverrides.mjs';
+ import { DUE_WORDS } from './platform/student/studentWords.js';
+ import { evaluateClassworkCompletionRule } from '../functions/shared/assignmentProjections.mjs';
+@@ -181,6 +182,16 @@ export const getAssignmentDate = (assignment, field, studentId = null, { private
+   return null;
+ };
+ 
++/*
++ * A STUDENT'S OWN DUE DATE, COUNTED IN SCHOOL DAYS THIS BROWSER HAS NOT HEARD YET (OWN_CALENDAR, off: folded away). The
++ * date it goes by meanwhile can be too early, and the student has the days by right. The server works the date out itself
++ * for every answer, so the screen is no stricter than it: the lesson stays open, and is not called late, until the days
++ * are heard. A lesson of a month ago is closed whatever they are: at most five school days, and the longest break.
++ */
++const LONGEST_WAIT_MS = 31 * 86_400_000;
++const ownDateNotHeard = (assignment, studentId, dueAt, now) => Boolean(studentId && assignment?.studentOverrides?.[studentId]?.supportDueAt)
++  && !closedDaysKnown() && now - dueAt < LONGEST_WAIT_MS;
++
+ export const getAssignmentLifecycle = (assignment, nowValue = Date.now(), { studentId = null, privateOverride = undefined } = {}) => {
+   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
+   const releaseAt = getAssignmentDate(assignment, 'release', studentId);
+@@ -190,6 +201,7 @@ export const getAssignmentLifecycle = (assignment, nowValue = Date.now(), { stud
+   if (releaseAt && now < releaseAt) status = 'scheduled';
+   else if (lateDueAt && now > lateDueAt) status = 'closed';
+   else if (dueAt && now > dueAt) status = 'late';
++  if (globalThis.__OWN_CALENDAR__ && (status === 'late' || status === 'closed') && ownDateNotHeard(assignment, studentId, dueAt, now)) status = 'onTime';
+ 
+   const target = status === 'scheduled' ? releaseAt : status === 'onTime' ? dueAt : status === 'late' ? lateDueAt : null;
+   return {
+diff --git a/src/platform/calendar/OnTheCalendar.js b/src/platform/calendar/OnTheCalendar.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..95c1ca43d54a2a6e612eeb0c8aebc99529a69eec
+--- /dev/null
++++ b/src/platform/calendar/OnTheCalendar.js
+@@ -0,0 +1,12 @@
++import { useEffect, useState } from 'react';
++
++/** The app, drawn again when the closed days it goes by come or change (signedInCalendar.js). Fetched with the sign-in's question. */
++export function OnTheCalendar({ children }) {
++  const [, drawAgain] = useState(0);
++  useEffect(() => {
++    const changed = () => { globalThis.mathmasterCalendarChanged?.(); drawAgain((times) => times + 1); };
++    globalThis.addEventListener('mathmaster:closed-days', changed);
++    return () => globalThis.removeEventListener('mathmaster:closed-days', changed);
++  }, []);
++  return children();
++}
+diff --git a/src/platform/calendar/calendarAwaited.js b/src/platform/calendar/calendarAwaited.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..1222cb2f14a7b71cb9d905c97a4be4eeef605cc2
+--- /dev/null
++++ b/src/platform/calendar/calendarAwaited.js
+@@ -0,0 +1,29 @@
++/*
++ * AN ATTENDANCE EXTENSION AND THE DISTRICT'S CLOSED DAYS (OWN_CALENDAR, off: in no built file). A browser may still be
++ * waiting to hear them. An extension worked out then could end on a day school is closed, and the server stores what it is
++ * sent: so it waits. Fetched when one is worked out or its button pressed, not with a teacher's first page.
++ */
++import { closedDateKeysFor, closedDaysKnown } from '../../../functions/shared/closedDays.mjs';
++import { openAttendanceCorrectionReviewsForStudent } from '../attendance/extensionReconciliation.js';
++
++const CALENDAR_AWAITED = 'Your district’s closed days have not reached this device yet, so the new due date is not worked out. Check the connection, wait a minute, then try again.';
++const CALENDAR_MOVED = 'Your district’s closed days have changed this date since it was shown. Look at the date again, then choose.';
++
++/** Why an extension is not worked out after a mark: the mark itself is saved. `calendarAwaited` is what the teacher reads. */
++export const calendarAwaited = () => Object.assign(new Error(CALENDAR_AWAITED), { calendarAwaited: CALENDAR_AWAITED });
++
++/**
++ * A review is drawn from the closed days held at that moment, and the calendar may come, or change, before the button is
++ * pressed. So it is worked out again as it is pressed: true, with nothing saved, when it is not the one on the screen.
++ */
++export const reviewWaits = (review, { toastError, classSchedule }) => {
++  if (!closedDaysKnown()) { toastError('Not changed yet', CALENDAR_AWAITED); return true; }
++  const { student, assignment, resolution } = review;
++  // The review says which class it is of, and carries the marks it was drawn from.
++  const now = openAttendanceCorrectionReviewsForStudent({
++    ...review, assignments: [assignment], studentId: student.id || student.studentId, schedule: classSchedule, nonInstructionalKeys: closedDateKeysFor(),
++  })[0]?.resolution;
++  if (now && now.proposed.dateKey === resolution.proposed.dateKey && now.existing.dateKey === resolution.existing.dateKey) return false;
++  toastError('Not changed yet', CALENDAR_MOVED);
++  return true;
++};
+diff --git a/src/platform/calendar/signInCalendar.js b/src/platform/calendar/signInCalendar.js
+index 773c3b307d9151a87fc1422b1b2b6b284d56c69d..cf6de69a76f36e08d8bac664e6cfbcccd1609602 100644
+--- a/src/platform/calendar/signInCalendar.js
++++ b/src/platform/calendar/signInCalendar.js
+@@ -1,10 +1,13 @@
+ /* The sign-in's one question about its district's closed days (functions/teachingSettingsFunctions.js districtCalendar). */
+ import { httpsCallable } from 'firebase/functions';
+ import { functions } from '../../firebaseApp.js';
++import { OnTheCalendar } from './OnTheCalendar.js';
+ import { holdSignedInCalendar, stopSignedInCalendar } from './signedInCalendar.js';
+ 
+ // For the sign-out (auth/AuthProvider.jsx), which does not fetch this file.
+ globalThis.mathmasterStopCalendar = stopSignedInCalendar;
++// Around the app (app/shell/AppShell.jsx), which is drawn only after this file has answered the sign-in.
++globalThis.mathmasterOnTheCalendar = OnTheCalendar;
+ 
+ /** Of the session, who it is and the district label of the sign-in, null when it carries none. */
+ export const signInCalendar = ({ uid, district }) => holdSignedInCalendar({
+diff --git a/tests/browser/teacherWorkflow/closedDaysJourneys.mjs b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
+index 3b3e5af384b93c65cb060c062417b20a765862dc..565f130a1ae96075ba90a2aa46c3d2f799b19485 100644
+--- a/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
++++ b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
+@@ -139,6 +139,25 @@ for (const device of [
+       await due('Dec 21').waitFor({ timeout: 45000 });
+       check((await goesBy()).known, say('and when the calendar comes, with no reload, the lesson is due on Monday the 21st: Friday is closed'));
+       await shot('later');
++      // The same student, a day past the only date the page can work out (due Monday the 14th, the 15th by weekends alone).
++      const lessonDue = (dueAt) => page.evaluate((given) => {
++        const store = window.__mmHarnessStore;
++        const place = store.paths().find((path) => /^assignments\/[^/]+$/.test(path) && /Lesson 3: Elimination/.test(store.get(path)?.title || ''));
++        const before = store.get(place).dueAt;
++        store.update(place, { dueAt: given, lateDueAt: given });
++        return before;
++      }, dueAt);
++      const usual = await lessonDue('2026-12-15T05:59:00.000Z');
++      await forget();
++      await record({ noAnswer: true });
++      await studentHome();
++      await due('Dec 15').waitFor();
++      check(await page.getByRole('button', { name: /^Continue/ }).first().isVisible(), say('past that date the lesson is still open to a student with a day more, while the days are not known'));
++      await shot('open');
++      await record({ courses: null, revision: 13, years: [{ ...year, closedDays: [] }] });
++      await due('Dec 15').waitFor({ state: 'hidden', timeout: 45000 });
++      check((await goesBy()).known, say('and it closes when the days come and it was the 15th after all'));
++      await lessonDue(usual);
+       await record(founders);
+     }
+ 
+diff --git a/tests/platform/calendarComesLater.test.mjs b/tests/platform/calendarComesLater.test.mjs
+index 6febc807121cefda5742c035cbfb79ae07af488b..cc9c26c908393d56b1a601b3f8ffe3ac34d85759 100644
+--- a/tests/platform/calendarComesLater.test.mjs
++++ b/tests/platform/calendarComesLater.test.mjs
+@@ -175,7 +175,7 @@ test('every result a teacher\'s screen keeps takes the calendar as one of its in
+ 
+ test('the shell draws the app again when it is told, for as long as somebody is signed in', async () => {
+   const { mount } = await load(RERENDERING_SHIM);
+-  const { OnTheCalendar } = await load('/src/app/shell/AppShell.jsx');
++  const { OnTheCalendar } = await load('/src/platform/calendar/OnTheCalendar.js');
+   let drawn = 0;
+   const view = mount(OnTheCalendar, { children: () => { drawn += 1; return `drawn ${drawn}`; } });
+   await settle();
+@@ -188,7 +188,8 @@ test('the shell draws the app again when it is told, for as long as somebody is
+   assert.ok(drawn > before);
+   assert.equal(changed, 2, 'and the lessons are published first');
+   assert.equal(view.output, `drawn ${drawn}`);
+-  assert.match(read('app/shell/AppShell.jsx'), /\{globalThis\.__OWN_CALENDAR__ \? <OnTheCalendar>\{\(\) => <App key=\{person\.turn\} \/>\}<\/OnTheCalendar> : <App key=\{person\.turn\} \/>\}/);
++  assert.match(read('app/shell/AppShell.jsx'), /\{globalThis\.__OWN_CALENDAR__ \? createElement\(globalThis\.mathmasterOnTheCalendar, null, \(\) => <App key=\{person\.turn\} \/>\) : <App key=\{person\.turn\} \/>\}/);
++  assert.match(read('platform/calendar/signInCalendar.js'), /\nglobalThis\.mathmasterOnTheCalendar = OnTheCalendar;\n/);
+ });
+ 
+ test('the discipline report, drawn before the calendar came: the violations were read far enough back, and the student is in it when it comes', async () => {
+@@ -216,7 +217,7 @@ test('the discipline report, drawn before the calendar came: the violations were
+   try {
+     assert.equal(disciplineDateKey(at), '2026-11-20');
+     const answers = await signInUnheard();
+-    const { OnTheCalendar } = await load('/src/app/shell/AppShell.jsx');
++    const { OnTheCalendar } = await load('/src/platform/calendar/OnTheCalendar.js');
+     assert.ok(OnTheCalendar);
+     const given = { classes: [{ classId: 'c3', name: 'Algebra I', period: 'Period 3', teacherOfRecord: TEACHER }], students: [{ id: 's1', classId: 'c3', firstName: 'Ada', lastName: 'Rivera' }], teacherEmail: TEACHER };
+     view = mount(Tracker, given);
+diff --git a/tests/platform/calendarNotKnownYet.test.mjs b/tests/platform/calendarNotKnownYet.test.mjs
+index f9613a0e83c79465da1d8a9018e8ea5d85a3035e..39cda436b6fad78770c551c5cea9da450b40d2be 100644
+--- a/tests/platform/calendarNotKnownYet.test.mjs
++++ b/tests/platform/calendarNotKnownYet.test.mjs
+@@ -120,6 +120,29 @@ test('a review drawn before the calendar came, pressed after it: nothing is save
+   }
+ });
+ 
++test('the busy mark is set at the press itself, before anything is waited for, so that the screen is drawn again', async () => {
++  waiting();
++  const drawn = [];
++  const pressed = (await controls({ said: [], drawn }))[1]({ student: { id: 's1' }, assignment: { id: 'a1' }, classId: 'c3', classPeriod: 'Period 3', reviewKey: 'k', resolution: { existing: {}, proposed: {} } });
++  assert.deepEqual(drawn, ['k']);
++  await pressed;
++  assert.deepEqual(drawn, ['k', null]);
++});
++
++test('what checks a review cannot come, or fails: nothing is recorded, nothing is sent, and the teacher is told', async () => {
++  heard();
++  for (const index of [0, 1]) {
++    const [said, sent, events, drawn] = [[], [], [], []];
++    await (await controls({ said, sent, events, drawn }))[index]({
++      student: { id: 's1' }, assignment: { id: 'a1', title: 'Slope' }, classId: 'c3', classPeriod: 'Period 3', reviewKey: 'k',
++      resolution: { existing: { dateKey: '2026-11-16' }, proposed: { dateKey: '2026-11-11', dueAt: new Date(2026, 10, 11) } },
++      get supportEvents() { throw new Error('it could not be checked'); },
++    });
++    assert.deepEqual([sent.length, events.length, said.length, said[0][0], said[0][1]], [0, 0, 1, 'error', 'Not changed yet']);
++    assert.deepEqual(drawn, ['k', null]);
++  }
++});
++
+ test('the teacher\'s screen hands both buttons the marks to work it out from again', async () => {
+   const { readFileSync } = await import('node:fs');
+   const workspace = readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8');
+@@ -141,6 +164,32 @@ test('a grade is not final for a student with extra days until the calendar is h
+   assert.deepEqual(until({ student: { id: 's2' }, assignment }), { deadline: null, reopened: false });
+ });
+ 
++test('a lesson stays open to a student with extra days until the calendar is heard: the server judges, and the screen is not stricter', async () => {
++  const { getAssignmentLifecycle, getSectionAccessState } = await loader.ssrLoadModule('/src/assignmentLifecycle.js');
++  const { withStudentSupportDates } = await loader.ssrLoadModule('/functions/shared/supportDeadline.mjs');
++  // Due Tuesday the 10th. One day more is the 11th by weekends alone, and Monday the 16th after the break.
++  const lesson = { id: 'a1', dueAt: '2026-11-10T23:59:00-06:00', lateDueAt: '2026-11-10T23:59:00-06:00' };
++  const at = (day, { days = 1, extra = {}, student = 's1' } = {}) => {
++    const own = withStudentSupportDates({ ...lesson, ...extra }, 's1', days ? profile(days) : null);
++    const { status, isOpen, isPracticeOnly, creditEligible, dueAt } = getAssignmentLifecycle(own, new Date(`${day}T12:00:00-06:00`), { studentId: student });
++    return { status, open: isOpen && creditEligible && !isPracticeOnly, due: dueAt.toISOString().slice(0, 10) };
++  };
++  for (const district of [OTHER, CURRENT_DISTRICT_ID]) {
++    waiting(district);
++    assert.equal(at('2026-11-10').status, 'onTime');
++    assert.deepEqual([at('2026-11-13').status, at('2026-11-13').open], ['onTime', true], 'past the only date there is: open, and not called late');
++    assert.deepEqual([at('2026-11-13', { days: 0 }).status, at('2026-11-13', { student: 's2' }).status], ['closed', 'closed'], 'closed as ever for everybody else');
++    assert.equal(at('2026-11-13', { extra: { lateDueAt: '2026-11-20T23:59:00-06:00' } }).status, 'onTime', 'nor late');
++    assert.equal(at('2026-11-05', { extra: { releaseAt: '2026-11-06T08:00:00-06:00' } }).status, 'scheduled', 'never before it opens');
++    assert.equal(at('2026-12-20').status, 'closed', 'a lesson of weeks ago does not come back');
++  }
++  assert.equal(getSectionAccessState({ assignment: withStudentSupportDates(lesson, 's1', profile(1)), activityRole: 'classwork', studentId: 's1', nowValue: new Date('2026-11-13T12:00:00-06:00') }).lifecycle.isPracticeOnly, false);
++  heard();
++  assert.deepEqual([at('2026-11-13'), at('2026-11-17').status], [{ status: 'onTime', open: true, due: '2026-11-17' }, 'closed'], 'and once heard, by the student\'s own date');
++  heard(OTHER, null);
++  assert.equal(at('2026-11-13').status, 'closed', 'a district known to have none: weekends only is then the answer');
++});
++
+ test('releasing feedback: the classes are named as not checked, never "every assigned student has finished"', async () => {
+   const { describeFeedbackRelease, releaseHoldReport } = await loader.ssrLoadModule('/src/app/teacher/feedbackReleaseHold.js');
+   const assignment = { id: 'q1', title: 'Quiz', assignedClassIds: ['c3'], sections: [] };
