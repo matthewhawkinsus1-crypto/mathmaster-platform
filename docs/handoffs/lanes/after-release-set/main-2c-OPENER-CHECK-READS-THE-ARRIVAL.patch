@@ -1,29 +1,5 @@
-diff --git a/.github/workflows/work-view-browser-matrix.yml b/.github/workflows/work-view-browser-matrix.yml
-index d44287163..1d0f28c44 100644
---- a/.github/workflows/work-view-browser-matrix.yml
-+++ b/.github/workflows/work-view-browser-matrix.yml
-@@ -166,6 +166,19 @@ jobs:
-           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
-         run: node tests/browser/workViewOpenerCover.mjs
- 
-+      # The room check once more on a built copy, what a student is given: the dev server runs every effect twice
-+      # (StrictMode), which had taken the keypad off a box a student finds it on. About two minutes with the build.
-+      - name: A phone question's room, and what is in reach as it opens, on a built copy
-+        env:
-+          PLAYWRIGHT_MODULE: playwright
-+          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5189"
-+          OPENER_COVER_ARTIFACTS: tests/browser/artifacts/workViewOpenerCover/built
-+        run: |
-+          OUT_DIR=/tmp/opener-cover-built SOURCEMAP=off npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs >/tmp/opener-cover-build.log 2>&1 || { cat /tmp/opener-cover-build.log; exit 1; }
-+          node scripts/serve-static-spa.mjs /tmp/opener-cover-built 5189 >/tmp/opener-cover-static.log 2>&1 &
-+          for i in {1..30}; do curl -fsS http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
-+          node tests/browser/workViewOpenerCover.mjs --check=room
-+
-       - name: Keep the opener sweep's report
-         if: always()
-         uses: actions/upload-artifact@v4
 diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
-index 8b453aeaa..c3d0fb61e 100644
+index 8b453aeaaf..c3d0fb61e7 100644
 --- a/tests/browser/workViewOpenerCover.mjs
 +++ b/tests/browser/workViewOpenerCover.mjs
 @@ -3,6 +3,7 @@
@@ -160,10 +136,10 @@ index 8b453aeaa..c3d0fb61e 100644
        ? `${Object.keys(result.scenes).length} Work Views${Object.values(result.scenes).some((scene) => scene.sideways?.length) ? `; sideways: ${[...new Set(Object.values(result.scenes).flatMap((scene) => scene.sideways || []))].join(', ')}` : ''}${result.known?.length ? `; left for the owner: ${result.known.join('; ')}` : ''}`
        : `${Object.keys(result.readings).length} states${result.workRoom?.['progress shown'] != null ? `; the question's work: ${result.workRoom['progress shown']}px with progress shown, ${result.workRoom['focus view']}px in Focus view` : ''}`;
 diff --git a/tests/platform/workViewOpenerCover.test.mjs b/tests/platform/workViewOpenerCover.test.mjs
-index c9fadbdcc..dc3975b9b 100644
+index c9fadbdcc7..95d0f217c7 100644
 --- a/tests/platform/workViewOpenerCover.test.mjs
 +++ b/tests/platform/workViewOpenerCover.test.mjs
-@@ -595,6 +595,18 @@ test('the sweep fails a phone question left without room for its work at a large
+@@ -595,6 +595,14 @@ test('the sweep fails a phone question left without room for its work at a large
    assert.match(reach, /reached: onScreen && !cut && onTop/);
    // The real App's lesson of one question of each kind.
    assert.match(room, /await page\.goto\(`\$\{origins\.app\}\$\{ROOM_APP\}`/);
@@ -175,10 +151,6 @@ index c9fadbdcc..dc3975b9b 100644
 +  assert.match(room, /if \(arrival\.plain\.keys\) problems\.push\(/, 'a keypad nobody asked for on an ordinary opening fails');
 +  assert.match(room, /problems\.push\(\.\.\.arrivalProblems\(arrival\.done,/);
 +  assert.match(room, /take \$\{size\.id\} out of KNOWN_ARRIVAL/, 'an entry that no longer happens fails');
-+  // CI reads it on a built copy too: the dev server's doubled effects hid a keypad a student gets.
-+  const matrix = read('.github/workflows/work-view-browser-matrix.yml');
-+  assert.match(matrix, /vite build --config tests\/browser\/teacherWorkflow\/vite\.production\.config\.mjs/);
-+  assert.match(matrix, /TEACHER_HARNESS_ORIGIN: "http:\/\/127\.0\.0\.1:5189"\s+OPENER_COVER_ARTIFACTS: [^\n]+[\s\S]{0,900}?node tests\/browser\/workViewOpenerCover\.mjs --check=room\n/);
    assert.match(sweep, /const ROOM_APP = '\/tests\/browser\/teacherWorkflow\/index\.html\?reset=1&as=student&studentId=910002&questions=room';/);
    const lesson = read('tests/browser/teacherWorkflow/textRoomLesson.js');
    assert.match(lesson, /studentActions: \['multipleResponses'\],\n\s+responses: \[\{ id: 'm', label: 'Slope'/, 'a typed answer');

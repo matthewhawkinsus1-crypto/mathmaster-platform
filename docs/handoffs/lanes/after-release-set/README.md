@@ -178,13 +178,20 @@ If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.p
 
 ## For main: the opener check reads the question as it opens (before or with `main-3`)
 
-`main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch`, sha256 `b95ec80ad0e81eb2f8fd2820cae7b5b71adce50e25eb16aca951e66c04cf32be`. A browser check, its platform test and one CI step; nothing a student meets. Tree after it: on main `06614a7ee2e2` alone `edc90d337a67`; after `main-1`, `1b`, `1c` `f476034ee20c`; after `main-2`, `2b` `dfc55b94597d`; after `main-2`, `2b`, `main-3-after-2` `632d5dfdab09`. It replaces the first cut (`ed808d32f622...`), which only pressed Done.
+Two patches, in this order. Nothing in either is met by a student.
+
+| Patch | sha256 | On main alone | After `main-1`, `1b`, `1c` | After `main-2`, `2b` | After `main-2`, `2b`, `main-3-after-2` |
+| --- | --- | --- | --- | --- | --- |
+| `main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch` | `88754edd6f4b59afcc839d0e43050117a40bdc0ec4f65f9a49f42e584a9eeb2f` | `f11ea0f00ab7` | `54bec11a3b03` | `8dea5ef787f8` | `2ff1c16b1d32` |
+| `main-2d-THE-SAME-ON-A-BUILT-COPY-IN-CI.patch` | `9d5663ac7fb2ca78d76125874f3613e09040b51d6bf331ad469262a30e2d0375` | `edc90d337a67` | `f476034ee20c` | `dfc55b94597d` | `632d5dfdab09` |
+
+`main-2c` is the browser check and its platform test, and is what `main-3` needs. **`main-2d` changes a workflow** (`work-view-browser-matrix.yml`, one step added, and the test that holds it), so it waits for the owner's own yes; `main-2c` and `main-3` do not need it. They replace two earlier cuts, `ed808d32f622...` and the undivided `b95ec80ad0e8...`; the end tree is the undivided one's.
 
 - **Without it `main-3` turns `workViewOpenerCover` red** (scene `room`, seven phone sizes, "no action bar to read"). That check runs in CI. The full platform run does not see it.
 - **Why CI was green:** the dev server runs each effect twice, and that set off the very fault `main-3` mends: the box had lost its keypad. CI read a bar that a student who has just skipped the example does not have. A built copy of main shows it today, with or without `main-3`.
 - **What it now asserts,** at the seven upright phone sizes, before anything is pressed: after the example is skipped, if the keypad is up, Done and the box being typed into are whole and in reach; after Done the keypad is gone and Submit is back; opened with no example, no keypad and Submit in reach. All the old readings follow, unchanged.
 - **One entry is named on every run, not passed over:** 320x568 at normal text (below). The run fails once it no longer happens, so the entry cannot go stale.
-- **A built copy as well, and why not StrictMode off:** a build is what a student is given. Turning the double run off in the harness would change every other journey that uses it. CI builds the harness with its own production config and runs `--check=room` on it, about two minutes.
+- **A built copy as well, and why not StrictMode off:** a build is what a student is given. Turning the double run off in the harness would change every other journey that uses it. `main-2d` has CI build the harness with its own production config and run `--check=room` on it: here 5 seconds to build and about 75 to run. Not timed on CI.
 - **Checks:** 9 of 9 sizes pass on four: main and main with `main-2`, `2b`, `main-3`, each on the dev server and built. The platform tests that read this check or the workflows pass, 299 of 299.
 
 ### What a student sees on arrival, on live's code today
