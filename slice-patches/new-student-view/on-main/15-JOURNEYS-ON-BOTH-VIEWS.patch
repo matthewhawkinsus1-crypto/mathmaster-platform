@@ -785,7 +785,7 @@ index 34f8bccc3be7ed11c7e5d2ecaf13ae20c7c657ed..a1caf44564f5e9651239467b65808a7c
    cacheDir: `${base.cacheDir}-new-student-view`,
  };
 diff --git a/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs b/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
-index 3de4adf8ab202a6bcba3ada19280bf169ad24b4b..f63b0e0d147de39746c12e3e76a8ae799400ca44 100644
+index 3de4adf8ab202a6bcba3ada19280bf169ad24b4b..1dc284dafa331a5efee0a66d1ce51732ae973aa3 100644
 --- a/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
 @@ -70,6 +70,7 @@
@@ -855,7 +855,7 @@ index 3de4adf8ab202a6bcba3ada19280bf169ad24b4b..f63b0e0d147de39746c12e3e76a8ae79
      await settle(page, setting);
      await watchDrains(page);
      await openFromAssignments(page, refusedOn, setting);
-@@ -480,14 +481,14 @@ const movingOn = async (setting) => {
+@@ -480,14 +481,16 @@ const movingOn = async (setting) => {
      const refusedAgain = await failASave(page, '6');
      check(refusedAgain === NEEDS_STUDENT_LINE, `M5 the device refused another save on ${refusedOn} (${setting.id})`, `"${refusedAgain}"`);
      await leaveAssignment(page);
@@ -866,6 +866,8 @@ index 3de4adf8ab202a6bcba3ada19280bf169ad24b4b..f63b0e0d147de39746c12e3e76a8ae79
      check(/hasn't been sent/.test(asked), `M5 Log Out asks first while that work is only on screen (${setting.id})`, asked.replace(/\s+/g, ' ').slice(0, 120) || 'no question');
      if (asked) await dialog.getByRole('button', { name: 'Log out anyway' }).click();
      await page.waitForTimeout(800);
++    // Signed in with no page load, so ?classic=1 is not read for them.
++    if (!NEW_VIEW) await page.evaluate((id) => window.localStorage.setItem(`mathmaster:newStudentView:${id}`, 'off'), next);
      await page.evaluate((id) => window.__mmHarnessAuth.signInStudent(id), next);
 -    await page.getByText('Log Out').first().waitFor({ timeout: 60000 });
 +    await studentSignedIn(page, 60000);

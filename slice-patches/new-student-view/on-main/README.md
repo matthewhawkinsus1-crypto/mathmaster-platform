@@ -24,11 +24,11 @@ Cut on **main `39c9edb0c258`**, tree `64c2a6711931`, 31 December 2026. Plain `gi
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `15-JOURNEYS-ON-BOTH-VIEWS.patch` | `d30a0eac5138fd0c38429b8367a75edcec4ed3f98e131f043eea6310f4b95d76` | `2966d2281ae290e381314e30f781c532b6b2b086` |
-| `16-A-THIRD-JOB-FOR-THE-JOURNEYS.patch` | `46e37156b7f40fd17cc10d0223f2994565388d358f3afb9e7f6ee215fd55b2a7` | `c5c285eb93982664b2ebaf6bf5443e11eefece47` |
-| `17-CALCULATOR-ON-A-SHORT-CHROMEBOOK.patch` | `59690fd06c405f48b602730efdbc5e8ec3a1600b9ff5a458c639f07763d53467` | `d4cd0b986476166de69a648cf4362b5391fec5a4` |
-| `18-GRAPHING-CALCULATOR-KEYS-IN-SIGHT.patch` | `86d448896ee1256e270ad41ec69c5deca1a480d4fd3cb40325094acf30ef254f` | `39b9b8fccd506fa4bf55bf34e4f574d2f8325dbf` |
-| `19-REAL-RULES-SEE-THE-SHIPPED-VIEW.patch` | `5f7e229b3376f579962ab887ce2c73b98c6d546f5258c3d8506a75d4a2929b29` | `210f0f735fb7514b78e5b4cf8c9ff6cd6d13b4be` |
+| `15-JOURNEYS-ON-BOTH-VIEWS.patch` | `45bef56851167d20d67d9fbff37e0b2302ab6067b4370710141e407e9fe5241c` | `04b6be3a3cb5498a2899cb0012fc8c42846160da` |
+| `16-A-THIRD-JOB-FOR-THE-JOURNEYS.patch` | `46e37156b7f40fd17cc10d0223f2994565388d358f3afb9e7f6ee215fd55b2a7` | `d693a9f4ad6d13f1caedd643b1e3b6bc397c303b` |
+| `17-CALCULATOR-ON-A-SHORT-CHROMEBOOK.patch` | `59690fd06c405f48b602730efdbc5e8ec3a1600b9ff5a458c639f07763d53467` | `59fa4cd90c34cefd73ece0ea46649ecf69e775be` |
+| `18-GRAPHING-CALCULATOR-KEYS-IN-SIGHT.patch` | `86d448896ee1256e270ad41ec69c5deca1a480d4fd3cb40325094acf30ef254f` | `8021ce79dc264de3deca7edc7f279fbc1aaa72db` |
+| `19-REAL-RULES-SEE-THE-SHIPPED-VIEW.patch` | `5f7e229b3376f579962ab887ce2c73b98c6d546f5258c3d8506a75d4a2929b29` | `b6bad0c87d161fd01a4816d4f813327bcdbe41f1` |
 
 - **01 to 10** are 34 to 44 of the launch list (audit six: TAKE). No line of the app's code was changed to fit main. Joined by hand: `student-runtime-browser-gates.yml` and `ciAreas.mjs`, without the lines of a patch that is not on main (`maintenanceNotice`). **11** is 53b. **12** is ledger records only.
 - **12b** (31 December, found by the journeys in the new view): on a phone the top bar is pinned, and a save problem is a line of its own in it. At 200% text on a 320 by 568 phone the line "Some work needs attention: … is not backed up …" made the bar 531 pixels tall, and no button on Home could be pressed. Today's view does not do this. Now a phone's top bar over half the window's height scrolls away with the page; at ordinary text it stays pinned. Pictures: `pictures/12b-before-320x568.png`, `pictures/12b-after-320x568.png`. **Cut again the same day:** scrolled to the top, the bar still lay over an assignment's Continue and over the places, because a part of a grid keeps its layer when it is not pinned. It gives the layer up now. Pictures: `pictures/12b-assignment-before-320x568.png`, `pictures/12b-assignment-after-320x568.png`. The owner's yes: Q934.
@@ -42,7 +42,7 @@ Cut on **main `39c9edb0c258`**, tree `64c2a6711931`, 31 December 2026. Plain `gi
 
 ## After 14: what 15 to 19 are
 
-- **15, tests only.** The 17 student journeys GitHub runs know the new view's own buttons, and each runs twice: on the new view, then with `?classic=1`. No line of the app and no workflow line. The three other journeys of the 20 are a teacher's and run once.
+- **15, tests only.** The 17 student journeys GitHub runs know the new view's own buttons, and each runs twice: on the new view, then with `?classic=1`. No line of the app and no workflow line. The three other journeys of the 20 are a teacher's and run once. **Cut again the same day** (found by audit six): in `phoneSaveLineJourneys` a second student signs in with no page load, so `?classic=1` was not read for them and the run in today's view waited for the wrong screen. The app was right; the journey sets their choice now. 16 to 19 are the same files, on new trees.
 - **16, workflow: needs the owner's yes by number.** 15 would take the job `pass3-student-journeys` from 18 minutes to 30, and 30 is its limit. The repository's own rule is that such a job is divided and never given more time. So two of its journeys (the draft notice after a reload, the save line on a phone) move, unchanged, to a new job `pass3-student-journeys-3`. No check is taken away and no limit is raised. The files: `.github/workflows/student-teacher-journeys.yml` and the test that holds the division. **15 must not land without 16.**
 - **17** is 57z, the ordinary calculator on a short Chromebook, in both views (Q744, and Q768 for its one CI step of about a minute). Joined by hand: one line of `newStudentViewHarness.mjs`, and the ledger records, whose words now name the yes.
 - **18, visible: needs the owner's yes.** The graphing calculator in the new view, window 650 tall or less: its last row (pi, e, 0, the point, =, + and Enter) was out of sight until it was scrolled. Its rows now share the height there is, never under 33 pixels, and every key is in sight at 768, 650, 633, 600 and 560. It still opens beside the work and covers nothing; today's place, which was the other way to mend it, covers the question. Today's view is unchanged. The new check fails at 650, 633, 600 and 560 without the mend. Pictures: `pictures/18-before-1366x633.png`, `pictures/18-after-1366x633.png`.
@@ -77,7 +77,36 @@ The first column is main's nightly run of 31 December; the second adds each jour
 
 On the tree after 19. **With the real rules, sign-in and callables, in the new view, 31 December: all six journeys pass** (a student signs in, opens a lesson, answers, submits and leaves the teacher a question; two students on one Chromebook; a late sign-in answer; a class made today; what a browser keeps; two districts). No refusal the app logged. Everything ran with no way out to the internet.
 
-The whole suite, the 20 journeys by name in both views, the drivers and the bytes are running, and are written here when they are read.
+**The 20 journeys, on the tree after 19.** The new view, then today's by `?classic=1`:
+
+| Journey | New view | Today's view |
+| --- | --- | --- |
+| `submitAndFinishJourneys` | pass | pass |
+| `staarModeJourneys` | pass | pass |
+| `studentScreenChange` | pass | pass |
+| `phoneSaveLineJourneys` | pass | pass |
+| `assignmentChromeJourneys` | pass | pass |
+| `latePassStepJourneys` | pass | pass |
+| `closedUnansweredJourneys` | pass | pass |
+| `connectionLostLine` | pass | pass |
+| `restoredDraftFocusRaceJourneys` | pass | pass |
+| `innerScreenBackJourneys` | pass | pass |
+| `askMyTeacherJourneys` | pass | pass |
+| `matrixLabPhoneJourneys` | pass | pass |
+| `calculatorKeypadJourneys` | pass | pass |
+| `draftSaveNoticeReloadJourneys` | pass | pass |
+| `dolExtraTimeJourneys` | pass | pass |
+| `sectionDoorJourneys` | pass | pass |
+| `secureExamToolFocus` | pass | pass |
+| `reviewFilledExampleJourneys` (teacher's) | runs once: pass | |
+| `practicePassSwitchJourneys` (teacher's) | runs once: pass | |
+| `studentNameJourneys` (teacher's) | runs once: pass | |
+
+`phoneSaveLineJourneys` is on the recut 15; the others ran on the tree before it, which differs only in that journey's two lines.
+
+**First-load bytes**, gzip, against main (`measure.mjs`): nothing until 13. Then sign-in +322, student Home **+588**, teacher Home -29,782. By patch, student Home: 13 +433, 14 +73, 12b +83 (counted only once the switch is on). 15 to 19 add nothing. An earlier figure of +463 was too low. The budget check: within baseline. Build, theme colours and lint pass.
+
+The whole suite on the final tree, the new view's own drivers, and the other student checks tried in the new view are running, and are written here when they are read.
 
 ## Teacher: the classic choice is saved (57x)
 
