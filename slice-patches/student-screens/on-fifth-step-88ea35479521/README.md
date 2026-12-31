@@ -34,6 +34,8 @@ Track 3's end is `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e` (`T-TEAMS-ONE-CARD-C
 
 With `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK` too (base `fbd4a48088fa`), before these or after: `365b7f5c63e8d89071ce7335026ed47bca43263c`.
 
+**Audit: TAKE, all ten together, on this end** (student-polish audit, 31 December; `docs/handoffs/lanes/ll-audit-student-polish.md` on `claude/lane-ll-audit-student-polish` at `aaa4372a04`, top entry): every tree exact, 3,231 of 3,231 tests here.
+
 This end differs from `f8e9426c8788` in one file, `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, so what ran there stands for the app here. On this end itself: the unit test files these ten touch and `gradesIndexExemptions.test.mjs`, 90 of 90. Not run on it: the whole suite, and any browser job.
 
 ## The files, with the trees on `88ea35479521`
