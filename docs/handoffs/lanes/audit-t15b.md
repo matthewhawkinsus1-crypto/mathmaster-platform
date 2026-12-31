@@ -331,7 +331,7 @@ Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my
 - An equation of an example planted in the lesson was found by the same test.
 - This is a test of what is given away, by one program. It is not a verdict on 05 to 10, which is with that lane's auditor.
 
-**The test was mended after this, and the lesson run again: the same result.** Lanes 13d and 13c found its gaps: it left out very short rules, did not read an exit ticket written in plain words, did not read a fraction in a power, and took inner ids for numbers. The version at `a69fe48d9` has all of these; use the newest.
+**The test was mended after this, and the lesson run again: the same result.** Lanes 13d and 13c found its gaps: it left out very short rules, did not read an exit ticket written in plain words, did not read a fraction in a power, and took inner ids for numbers. The version at `a69fe48d9` has all of these. **Mended once more on 31 December, 05:25 UTC:** it did not read typed roots with a small index (nor an odd root of a negative number), mixed numbers, or thousands with a comma. Seventeen made-up cases are read now. Lane 13d's ten lessons and this one were counted again with 360 made-up students over 120 assignments, 95,760 looks: no verdict changes. Use the newest version.
 
 The test is `docs/handoffs/lanes/audit-t15b/by-value.mjs`; its first lines say how to run it and how to read it.
 

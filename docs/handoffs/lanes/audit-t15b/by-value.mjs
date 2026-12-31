@@ -17,7 +17,15 @@ const [,,tree,unit,N='240']=process.argv;const load=p=>import(pathToFileURL(join
 const {parseAssignmentBlueprintText}=await load('src/assignmentBlueprint.js');const {teacherWorksheetEntries}=await load('src/platform/resources/teacherAssignmentWorksheetExport.js');
 const form=await load('src/platform/supports/workedExample/movingExamples/planForm.js');
 const u=(await load(`src/platform/supports/workedExample/movingExamples/${unit}.js`)).default;
-const flat=s=>{let t=String(s??'').replace(/−/g,'-').replace(/·|\\cdot|\\times/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁻¹/g,'^-1').replace(/\^\{-1\}/g,'^-1').replace(/\^\{(\w)\}/g,'^$1').replace(/⁴/g,'^4').replace(/⁵/g,'^5').replace(/∛\(([^()]*)\)/g,'($1)^(1/3)').replace(/∛(-?[\da-z]+)/g,'($1)^(1/3)').replace(/√\(([^()]*)\)/g,'sqrt($1)').replace(/√(\d+|[a-z])/g,'sqrt($1)').replace(/\\left|\\right|\\,|\\;|\\quad|\$/g,'').replace(/\\le(?![a-z])/g,'≤').replace(/\\ge(?![a-z])/g,'≥');
+// Forms a person types: thousands with a comma (never inside a point), a mixed number, and roots with their small index.
+const SMALL='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const typed=s=>{let t=String(s??'').replace(/−/g,'-').replace(/\{,\}/g,',').replace(/(?<![\d(,.])\d{1,3}(?:,\d{3})+(?![\d,.]*\d)(?!\))/g,m=>m.replace(/,/g,''))
+ .replace(/(?<![\d./^{])(\d+)\s+(\d+)\/(\d+)(?![\d/])/g,'($1+$2/$3)').replace(/(?<![\d.}^{])(\d+)\s*\\d?frac\{(\d+)\}\{(\d+)\}/g,'($1+$2/$3)')
+ .replace(/∛/g,'³√').replace(/∜/g,'⁴√').replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\s*(\((?:[^()]|\([^()]*\))*\)|-?\d+(?:\.\d+)?|[a-z](?:[²³⁴⁵⁶⁷⁸⁹]+)?)/gi,(m,n,x)=>root([...n].map(c=>SMALL.indexOf(c)).join(''),x))
+ .replace(/\\sqrt\[(\d+)\]\{(-?\d+)\}/g,(m,n,x)=>root(n,x));return t};
+// An odd root of a negative number is a number: taken out in front, because a power of it is not.
+const root=(n,x)=>{const inside=x.replace(/^\((.*)\)$/,'$1');return n%2&&/^\s*-\s*\d+(\.\d+)?\s*$/.test(inside)?`(0-(${inside.replace('-','')})^(1/${n}))`:`(${inside})^(1/${n})`};
+const flat=s=>{let t=typed(s).replace(/·|\\cdot|\\times/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁻¹/g,'^-1').replace(/\^\{-1\}/g,'^-1').replace(/\^\{(\w)\}/g,'^$1').replace(/⁴/g,'^4').replace(/⁵/g,'^5').replace(/√\(([^()]*)\)/g,'sqrt($1)').replace(/√(\d+|[a-z])/g,'sqrt($1)').replace(/\\left|\\right|\\,|\\;|\\quad|\$/g,'').replace(/\\le(?![a-z])/g,'≤').replace(/\\ge(?![a-z])/g,'≥');
  for(let i=0;i<4;i++)t=t.replace(/\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g,'($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g,'sqrt($1)').replace(/\\sqrt\[(\d+)\]\{([^{}]*)\}/g,'($2)^(1/$1)').replace(/\^\{([^{}]{2,})\}/g,'^($1)');
  return t.replace(/\{([^{}]*)\}/g,'$1').replace(/[\s]/g,'').toLowerCase();};
 // value of a piece at three x,y,z,...: the same three values = the same expression
@@ -28,12 +36,12 @@ const val=p=>{let t=flat(p).replace(/^[a-z](\^-1)?\(x\)=/,'').replace(/\|([^|]+)
 const eq=p=>{const s=flat(p).split('=');if(s.length!==2)return null;const a=val(s[0]),b=val(s[1]);if(!a||!b)return null;
  // one letter: any two equations with the same answer would look alike, so the two sides themselves must match
  if(new Set(flat(p).replace(/abs|sqrt/g,'').match(/[a-z]/g)||[]).size<2)return 'S'+[a,b].sort().join('=');const d=a.split(',').map((n,i)=>n-b.split(',')[i]);if(d.some(n=>Math.abs(n)<1e-9))return null;return 'E'+d.slice(1).map(n=>n/d[0]).map(n=>n.toPrecision(7)).join();};
-const id=p=>eq(p)||val(p);const pieces=s=>String(s??'').replace(/\\begin\{[a-z]+\}(\{l\})?|\\end\{[a-z]+\}/g,',').split(/\\\\|\\text\{[^}]*\}|,|&|\\to|→| or | and |;|\\leftrightarrow|[≤≥<>]|\\le |\\ge |\\ne |\\overset\{\?\}\{=\}/).filter(t=>t.trim());
+const id=p=>eq(p)||val(p);const pieces=s=>typed(s).replace(/\\begin\{[a-z]+\}(\{l\})?|\\end\{[a-z]+\}/g,',').split(/\\\\|\\text\{[^}]*\}|,|&|\\to|→| or | and |;|\\leftrightarrow|[≤≥<>]|\\le |\\ge |\\ne |\\overset\{\?\}\{=\}/).filter(t=>t.trim());
 const memo=f=>{const m=new Map();return s=>{const k=String(s??'');if(!m.has(k))m.set(k,f(k));return m.get(k)}};
 const idm=memo(p=>eq(p)||val(p));const all=memo(s=>pieces(s).flatMap(p=>{const e=flat(p).split('=');return e.length===2?[p,...e]:e.length>2?e:[p]}).map(p=>[flat(p),idm(p)]).filter(([,v])=>v));
 const KEYS=/^(answer|acceptedAnswers|correct|expected)$/;const keysOf=q=>{const k=[];(function w(o,path){if(Array.isArray(o))return o.forEach(x=>w(x,path));if(!o||typeof o!=='object')return;for(const [n,v] of Object.entries(o)){if(/hint|solutionReview|scaffold|Rationale|example/i.test(n))continue;if(KEYS.test(n))[v].flat().forEach(x=>typeof x!=='object'&&typeof x!=='boolean'&&k.push([String(x),!!o.options]));else w(v)}})(q);return k};
 // The mathematics in a text: between dollar signs, or, in plain words, each run of words that are mathematics.
-const spoken=t=>/\$/.test(t)?[...t.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]):t.split(/\s+/).map(w=>w.replace(/[.,;:?!]+$/,m=>' ;')).join(' ').split(' ').reduce((runs,w)=>{const ok=/^[-−+*/=·^|()[\]\d.²³⁻¹√a-z]+$/i.test(w)&&!/[a-z]{2,}/i.test(w)&&!/^[aI]$/.test(w);if(ok)runs.at(-1).push(w);else runs.push([]);return runs},[[]]).filter(r=>r.length).map(r=>r.join(' '));
+const spoken=s=>{const t=typed(s);return /\$/.test(t)?[...t.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]):t.split(/\s+/).map(w=>w.replace(/[.,;:?!]+$/,m=>' ;')).join(' ').split(' ').reduce((runs,w)=>{const ok=/^[-−+*/=·^|()[\]\d.²³⁻¹√⁰⁴⁵⁶⁷⁸⁹a-z]+$/i.test(w)&&!/[a-z]{2,}/i.test(w)&&!/^[aI]$/.test(w);if(ok)runs.at(-1).push(w);else runs.push([]);return runs},[[]]).filter(r=>r.length).map(r=>r.join(' '));};
 // A rule: a letter and something done to it. A letter or a number alone is no rule, and 2x alone is everywhere.
 const rule=t=>!/^[0-9a-f]{16}$/.test(t)&&/[a-z]/.test(t)&&/[-+/|^(]/.test(t.replace(/^-/,'').replace(/^[a-z](\^-1)?\([a-z]\)=/,''))&&!/^[a-z]=-?[\d.()/-]+$/.test(t)&&!/^[a-z](\^-1)?\([a-z]\)$/.test(t)&&!/^\([fgh][^)]*[fgh]\)\([a-z]\)$/.test(t)&&t.length>=3;
 const DIR=/(up|down|left|right)\s*(\d+)/gi;const out=new Map();const note=(k)=>out.set(k,(out.get(k)||0)+1);let looks=0;
