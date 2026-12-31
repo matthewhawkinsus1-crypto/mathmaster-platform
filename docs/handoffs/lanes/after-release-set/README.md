@@ -140,3 +140,14 @@ The four first named are the only ones that ask MathMaster's project or Google f
 - **The test, a new scene `keypad-slow`** in `studentUxPlatform.mjs`, slowed 20 times. On main it fails at 390x664. With the mend the box ends above the keys at 390x664 and 375x667, and at 768x1024 and 844x390 it is moved once, to the same place as on main. `keypad-short` is unchanged.
 - **Checks:** `studentUxPlatform.mjs` whole, 17 scenes, all pass. Platform suite, 25,068 tests: 25,060 passed, 2 skipped, 6 failed; the 6 need the AI provider's package, which this machine lacks, and fail on main here too. Ledger exits 0; lint clean.
 - **First load,** by measure.mjs: sign-in 137,745 to 137,746, a student's Home 667,380 to 667,381, a teacher's Home 788,057 unchanged. The one file whose size changed is `ToolShell.js` (200 bytes before compression), which is not in the first load.
+
+## For main: a tablet turned on its side and back keeps the keypad on its fraction boxes
+
+`main-3-TURNED-TABLET-KEEPS-THE-KEYPAD.patch`, sha256 `1d00de1de928b49d4ed48f6867a897a08ef54eed1cbc9ecaf3b9ea2c24e6b127`. Cut on main `06614a7ee2e2`; tree after it `26487a0ed8a4`. A fix, no switch.
+If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` instead, sha256 `e062d9521a0c4dae92f399417a02ff664ff66a4a2cf48881a5d826f790374626`: the same code, with one ledger record joined. Tree after both `7816c03dd4c3`.
+
+- **The fault, on main today:** upright, a tablet has the phone layout and MathMaster's keypad. Turned on its side the layout ends and the boxes are given back. A fraction box lost the mark that says it takes the keypad, so when the tablet was turned back it was not found: no MathMaster keypad on it for the rest of the question. Plain number boxes are found by their type and were not touched by this.
+- **Seen in a built app:** `linearTableWorkbench` at 768x1024, turned to 1024x768 and back, with and without the fix. Without it the keypad does not open after the turn; with it, it does. No real tablet tried.
+- **The mend:** `keypadBoxes` in `numberEntry.js` remembers each box as it came and gives it back so, its own mark included. `MobileViewportContainer.jsx` uses it.
+- **The test:** `fractionBoxKeepsKeypadAfterTurn.test.mjs`, which fails without the mend. `longSessionResources.test.mjs` reads the source, and now reads it where the code went.
+- **Checks on `06614a7ee2e2`:** the 307 platform tests in files that name this code pass, alone and after `main-2`; ledger exits 0 both ways; `keypad-slow` and `keypad-short` pass with both patches. First load by measure.mjs: 0, +1 and +1 byte. No full run on this one.
