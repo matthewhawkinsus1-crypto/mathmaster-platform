@@ -1,6 +1,6 @@
 # Track 8, lane B: making and giving work on a phone
 
-**06, 07, 09 and 10 NEVER WITHOUT `12b` AND `12c`** (the audit's findings, cured). Order: 06 to 12, 12b, 12c, then 13 when the integrator says so.
+**06, 07, 09 and 10 NEVER WITHOUT `12b` AND `12c`** (the audit's findings, cured). Order: 06 to 12, 12b, 12c, then 13.
 
 Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-set` at 20:01 UTC, 30 December 2026, **plus lane A's five files from `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`** (they apply unchanged; tree `735bc8d821c6`). `git am` in number order, after those five. OFF: `TEACHER_PHONE_LAYOUT` is false. Each piece is a stylesheet, its line in `phoneLayouts.js` and a browser check; no word is added. The question editor opens over any tab, so 10 puts one line, behind the switch, in its own file instead.
 
@@ -25,7 +25,7 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 | `12-PACING` | `121f107639d8` | Pacing, a skill's actions as an even block | the same (PH1, PH12) |
 | `12b-AFTER-AUDIT` | `57aec3faa31f` | the audit's findings on 06 and 07, cured, and the same cure in 09 and 10. **06, 07, 09 and 10 must not land without it. It goes after 12 and before 13** | the audit's TAKE is in |
 | `12c-AFTER-AUDIT-2` | `aa69b624c2fe` | the audit's three small points after 12b, and the keyboard under a notice | the whole suite; the audit's TAKE is in |
-| `13-REVIEW-OVER-ANY-TAB` | `309d3aa3ec3d` | **NOT BEFORE THE INTEGRATOR'S WORD.** One line in `LessonPreflightModal.jsx`, a file the priority list names | that word; then as 09 |
+| `13-REVIEW-OVER-ANY-TAB` | `309d3aa3ec3d` | the lesson review's layout over any tab: one line in `LessonPreflightModal.jsx`. The integrator's ruling, 31 December: that file is not ask-first, go on | the whole suite; its audit, seen over Home |
 
 **Without 13:** the review has its phone layout from the Assignments tab, where "Assign to class" lands. Opened from a lesson's details over another tab (Home, say), it is as it is today.
 

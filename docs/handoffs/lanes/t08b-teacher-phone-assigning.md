@@ -44,7 +44,7 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 | 5 | `10-QUESTION-EDITOR.patch` | `72d80802cca0` | `32ea9f766db4` | `f03abba4f14c` |
 | 6 | `11-WEEKLY-PATH.patch` | `c648dcaaf04d` | `f03abba4f14c` | `8ab2392ce800` |
 | 7 | `12-PACING.patch` | `4bd25e07fd29` | `8ab2392ce800` | `121f107639d8` |
-| 4b | `13-REVIEW-OVER-ANY-TAB.patch`, not before the integrator's word | `48f99868b8cd` | `121f107639d8` | `094d97b1336f` |
+| 4b | `13-REVIEW-OVER-ANY-TAB.patch` | `48f99868b8cd` | `121f107639d8` | `094d97b1336f` |
 
 **Cut again on the lanes lead's word:** 4 to 7 as first pushed (`f6a00bec1cea`, `7219aaca8747`, `f6ee24dfef18`, `3caef67e52fd`) are withdrawn. The priority list names `LessonPreflightModal.jsx`, so its one line is now 4b, by itself; piece 4 takes its sheet from the Assignments tab. Nothing else changed. Seen on the rig: opened from a lesson's details over Home, the review has the phone layout with 4b and not without it.
 
@@ -69,7 +69,7 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 ## The audit: TAKE on 06 to 12 with 12b and 12c, nothing owed by it; NOT READY until the whole suite is in
 
-`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`: TAKE on 06 to 12 with 12b. At `6e98f9bf6`: **TAKE on 06 to 12 with 12b and 12c, nothing asked;** it saw the foot's buttons free with a notice up at six sizes. 13's guard holds; it waits for the integrator. **06, 07, 09 and 10 never without 12b and 12c.**
+`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`: TAKE on 06 to 12 with 12b. At `6e98f9bf6`: **TAKE on 06 to 12 with 12b and 12c, nothing asked;** it saw the foot's buttons free with a notice up at six sizes. 13's guard holds; **the integrator ruled on 31 December that its file is not ask-first (`priority-list.md` at `6c182e583`), so it waits only for the auditor to see it over Home.** The steps: `t08b-teacher-phone-assigning/rig/review-over-home.mjs`. **06, 07, 09 and 10 never without 12b and 12c.**
 
 | File | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
