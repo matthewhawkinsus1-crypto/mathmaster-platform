@@ -9,6 +9,7 @@ Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248
 | `01-THE-ROLE-AS-RULES` | `4f23ef395543` | `432fa0334435` |
 | `02-A-SIGN-IN-HELD-TO-A-SHORT-LIST` | `44cd0db079d8` (same bytes) | `65252f45a2c6` |
 | `05-GIVING-THE-ROLE` | `9e83616fd1ff` | on 02: `1166082309ce` |
+| `06-THE-ADMINISTRATORS-BOX` | `c6109b2e2740` | on 05: `c9f30b0bf6ef` |
 | `03-THE-HOOK` | `d51ac31927b0` | on 02: `46323561170a`. **Not before the integrator's word** on `functions/lib/districtRequest.js` |
 
 05 goes on with or without 03 (with 03 under it, the tree after is `9113d4a022cd`). 03's ledger record is joined for one step from `main`: `--base 23f5bdcca` is 0; from its own parent alone it is not. 04, the sign-in, is not here: it waits for the integrator on `functions/accountsFunctions.js` and is not cut on this base yet.
@@ -27,6 +28,15 @@ One new server function, `setCoordinator` (05), refused while the switch is off.
 | `tests/platform/districtStamping.test.mjs`, `districtStampStoredUnmerged.test.mjs`, `callableIsolationCoverage.test.mjs`, `districtRequest.test.mjs`, `tenancy/tenancyInventory.mjs` | one entry more in each; no count |
 | `tests/integration/callableIsolation/` | one case; the switch stood in as on in the runner; one row in each of the two expected files, measured |
 | `docs/plans/2026-12-11-touched-before-refusing.md` | functions 178 to 179; refused calls 745 to 751 (572 to 577 for who the caller is, 173 to 174 by relationship); one row |
+
+## 06: the administrator's box "Coordinators", off
+
+In Administration's Sign-in Access, under the teachers, for today's administrator only: who is a coordinator, giving the role, taking it away. Behind `COORDINATOR_SCREENS` (`src/platform/admin/coordinatorSwitch.js`, a build constant), off: the built site is the base's byte for byte. Pictures with both switches on, on the sealed rig, made-up people: [1366 by 768](../pictures/coordinators-box-1366.png), [390 by 844](../pictures/coordinators-box-390.png).
+
+- **One new server function,** `listCoordinators`: today's administrator only, their own district only; it writes nothing. Refused while `COORDINATOR_SWITCHES.giveRole` is off. It keeps `listSignInAccess` as it is.
+- **Order of the switches:** `giveRole` first (it needs 03, 04 and the database rules' `rulesUntil`), then this one, and only once a coordinator has a page to see: the box says what a coordinator sees.
+- With 03 under 05, the tree after 06 is `052f7cb881a3`.
+- **It moves the same shared counts again** (joins): functions and wrapped, 263 to 264; the administrator's own, 36 to 37; driven functions 179 to 180, refused calls 751 to 756 (577 to 582 for who the caller is); one name in `tenancyInventory.mjs`; one case and one row in the isolation tables; one import and one constant in `vite.config.js`; one row in the every-switch-off table, after `COORDINATOR_SWITCHES.giveRole`.
 
 **05 as first cut (`79bdcc80551d`) is withdrawn:** its audit wanted changes, detail with the owner.
 

@@ -1,0 +1,832 @@
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index 922d20e77f..d098329ea3 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
+ - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
+ 
+ <!-- generated:touched-before-refusing:start -->
+-179 driven callables; 751 refused calls, 577 of them refused for who the caller is (signed out, or the wrong role), 174 by relationship.
+-Of the 577 refused for who the caller is: 575 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
++180 driven callables; 756 refused calls, 582 of them refused for who the caller is (signed out, or the wrong role), 174 by relationship.
++Of the 582 refused for who the caller is: 580 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+ 
+ ### The five worst (refused for who the caller is, touching something else first)
+ 
+@@ -344,6 +344,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ 
+ | callable | for | signed out | district B's teacher | district B's student | the administrator (district B) | district A's teacher | district A's student |
+ |---|---|---|---|---|---|---|---|
++| listCoordinators | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |
+ | setCoordinator | administrator | 0/0/0* | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |
+ 
+ #### disciplineFunctions.js
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 9a5375a631..714753de00 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -218,6 +218,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
+ | `COORDINATOR_SWITCHES.giveRole` | `functions/shared/coordinatorRole.mjs` (the coordinator's role, design `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign-in-design`, the owner's Q689) | off | let a district's instructional coordinator be given a role of their own: a sign-in that is no teacher's, carries `rulesUntil: 0` so the database's rules never let it in, and may ask only the functions on its own list. Not to go on while `signedIn()` in `firestore.rules` does not read `rulesUntil` | `coordinatorRole.test.mjs` ("off as shipped", "the switch cannot go on while the database's rules") |
++| `COORDINATOR_SCREENS` | `src/platform/admin/coordinatorSwitch.js` (the administrator's box "Coordinators", the owner's Q689) | off | draw, under the teachers in Administration's Sign-in Access and for today's administrator only, a box that says who is a coordinator, gives the role and takes it away. To go on after `COORDINATOR_SWITCHES.giveRole`, and once a coordinator has a page to see | `coordinatorsBox.test.mjs` ("off as shipped") |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json b/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
+index c4c55445df..2b3138ec39 100644
+--- a/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/coordinatorFunctions.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"a9696d42a098f7e3","at":"+1,150 (added)","box":"b","what":"Behind COORDINATOR_SWITCHES.giveRole, off: refused before a record is read; no page calls it."}
++{"key":"b6d2abeae50c7a8e","at":"+1,172 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
+index 64c8583b98..f45a7d45b5 100644
+--- a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
+@@ -4,11 +4,11 @@
+ {"key":"3589927f39710115","at":"+15,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"42202c5e5c35e8e3","at":"+121","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"6eee633a679185cf","at":"+158","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
++{"key":"746ef0b8dd6bb0eb","at":"+92,3","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."},
+ {"key":"a0e39552f054f3b4","at":"+43","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"bb5c1cc6e125220e","at":"+20,4","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"cf2b7cc6e222b64d","at":"+52","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"d07213f5c5fb2317","at":"+145","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+-{"key":"d363c01cede030a3","at":"+92,2","box":"b","what":"Behind COORDINATOR_SWITCHES.giveRole, off: refused before a record is read; no page calls it."},
+ {"key":"e1a532efa85e2ead","at":"+48","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"e1b0b04fa0f0b6dc","at":"+160","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"e726f59ae010e7f2","at":"+69,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/notes/coordinator-box.md b/docs/plans/switch-ledger/notes/coordinator-box.md
+new file mode 100644
+index 0000000000..309ce2a3f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/coordinator-box.md
+@@ -0,0 +1,9 @@
++# The administrator's box "Coordinators", off
++
++**Box b.** In Administration's Sign-in Access, for today's administrator only: who is a coordinator, giving the role and taking it away. Behind `COORDINATOR_SCREENS` (off; `src/platform/admin/coordinatorSwitch.js`).
++
++- As shipped: `vite.config.js` makes the switch a constant, so there is no box, nothing more is asked of the server, and no built file holds code for it. The built site is the base's byte for byte.
++- `listCoordinators`, new, in `functions/coordinatorFunctions.js`: today's administrator only, their own district only; it writes nothing. Refused while `COORDINATOR_SWITCHES.giveRole` is off, before a record is read. It exists so that the page's own list (`listSignInAccess`) is not changed.
++- The box is the last row of the staff list, under the teachers. On: a coordinator who does not teach is shown in the box, and not among the teachers as "Revoked" with a "Restore" button. If the server cannot say who holds the role, the rest of the page works and the box says so.
++- Order: the server's switch first, and this one only once a coordinator has a page to see. The box's words say what a coordinator sees, which is not true before that.
++- Held by `tests/platform/coordinatorsBox.test.mjs` and `tests/integration/callableBoundaries/setCoordinator.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index e2ebd13f5d..01116c944e 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -21,6 +21,7 @@
+ {"key":"29bec214daec4b35","at":"+699,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"2ff2d4290893a29a","at":"+149,6","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"3326e84083a93a54","at":"+592,6","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"37ec79a12d85e986","at":"+33,2","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."},
+ {"key":"37f130d580055660","at":"+694,3","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"3da72db96e62bcd5","at":"+338","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+@@ -37,9 +38,11 @@
+ {"key":"5c60e3992f9a5d74","at":"+479,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"6751188fc6c37684","at":"+552","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"67d92618de3c1daa","at":"+489","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"6ddbd2a1ad3559d1","at":"+167,4","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."},
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+ {"key":"70a279ec466cd6f6","at":"+612","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"74713fdefdd240f4","at":"+368","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"7acae6a9dfe4c792","at":"+740,4","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."},
+ {"key":"7c61770672607774","at":"+178","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/admin/Coordinators.jsx.json b/docs/plans/switch-ledger/src/components/admin/Coordinators.jsx.json
+new file mode 100644
+index 0000000000..166bcb2495
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/Coordinators.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d26c937c2eb8dd88","at":"+1,89 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/coordinatorStore.js.json b/docs/plans/switch-ledger/src/platform/admin/coordinatorStore.js.json
+new file mode 100644
+index 0000000000..85d2b7dc67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/coordinatorStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1e943b2407972280","at":"+1,27 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/coordinatorSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/coordinatorSwitch.js.json
+new file mode 100644
+index 0000000000..a342b63fc9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/coordinatorSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"62125eea84ecd9c4","at":"+1,11 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
++]
+diff --git a/functions/coordinatorFunctions.js b/functions/coordinatorFunctions.js
+index 6c3f9385f8..f04249c153 100644
+--- a/functions/coordinatorFunctions.js
++++ b/functions/coordinatorFunctions.js
+@@ -1,11 +1,12 @@
+ "use strict";
+ 
+ /*
+- * GIVING AND TAKING A COORDINATOR'S ROLE (functions/shared/coordinatorRole.mjs; the owner's Q689). One callable, today's
+- * administrator only, refused while COORDINATOR_SWITCHES.giveRole is off (as shipped) before it reads anything.
++ * GIVING AND TAKING A COORDINATOR'S ROLE (functions/shared/coordinatorRole.mjs; the owner's Q689), and who holds it.
++ * Today's administrator only, refused while COORDINATOR_SWITCHES.giveRole is off (as shipped) before anything is read.
+  *
+  *   setCoordinator({ email, on: true, teaches })   gives it, for the whole of the administrator's district
+  *   setCoordinator({ email, on: false })           takes it away
++ *   listCoordinators()                             who holds it in the administrator's district; reads only
+  *
+  * `teaches` is said each time a role is given: true for a teacher who stays one (their sign-in is not touched), false
+  * for a person who does not teach, whose staff record is then not a teacher's. Some schools only is not offered yet.
+@@ -72,10 +73,31 @@ async function endSignIn({ uid }) {
+   await getAuth().revokeRefreshTokens(uid);
+ }
+ 
+-exports.setCoordinator = onCall(withCallerDistrict("setCoordinator", async (request) => {
+-  const actor = await requireRootAdmin(request);
++/** The role's rules, once its switch is on. */
++async function roleOnceOn() {
+   const role = await import("./shared/coordinatorRole.mjs");
+   if (role.coordinatorSwitches().giveRole !== true) throw new HttpsError("failed-precondition", NOT_ON_YET);
++  return role;
++}
++
++/** Each holds the role in the administrator's own district; startsAtMs is null for a record half written. */
++exports.listCoordinators = onCall(withCallerDistrict("listCoordinators", async (request) => {
++  await requireRootAdmin(request);
++  const role = await roleOnceOn();
++  const { accountDistrictId, requestDistrict } = await import("./shared/districtTenancy.mjs");
++  const district = requestDistrict(request.auth);
++  const held = await getFirestore().collection(authLib.TEACHER_COLLECTION).where(`${role.COORDINATOR_FIELD}.on`, "==", true).get();
++  return {
++    coordinators: held.docs.filter((entry) => accountDistrictId(entry.data()) === district).map((entry) => {
++      const record = entry.data();
++      return { email: entry.id, teaches: record.active !== false, startsAtMs: role.coordinatorOf(record)?.startsAtMs };
++    }).sort((a, b) => a.email.localeCompare(b.email)),
++  };
++}));
++
++exports.setCoordinator = onCall(withCallerDistrict("setCoordinator", async (request) => {
++  const actor = await requireRootAdmin(request);
++  const role = await roleOnceOn();
+ 
+   let email;
+   try {
+diff --git a/functions/shared/rolePolicy.mjs b/functions/shared/rolePolicy.mjs
+index f7763cbe2f..b3acd0e461 100644
+--- a/functions/shared/rolePolicy.mjs
++++ b/functions/shared/rolePolicy.mjs
+@@ -91,6 +91,7 @@ export const ADMIN_ONLY_OPERATIONS = /* @__PURE__ */ Object.freeze([
+   'setAssignmentRepairerAccess',
+   // The coordinator's role (coordinatorFunctions.js), refused while its switch is off.
+   'setCoordinator',
++  'listCoordinators',
+   'saveClass',
+   'setClassStatus',
+   'migrateClassesFromPeriods',
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 49f4b6bf1c..f9f7406646 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -30,6 +30,8 @@ const SetupCodeSheet = lazy(() => import('./components/teacher/SetupCodeSheet.js
+ // "Paste a list": declared only while PASTED_LIST_ROSTERING is on, so with the
+ // switch off the build drops it and emits no chunk for it; loaded when opened.
+ const PastedRosterDialog = PASTED_LIST_ROSTERING ? lazy(() => import('./components/admin/PastedRosterDialog.jsx')) : null;
++// The coordinators' box (src/platform/admin/coordinatorSwitch.js), OFF as shipped: the build drops every line that asks.
++const Coordinators = globalThis.__COORDINATOR_SCREENS__ ? lazy(() => import('./components/admin/Coordinators.jsx')) : null;
+ 
+ const card = {
+   border: '1px solid var(--mm-border)',
+@@ -162,6 +164,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         teacherAdmin.listSignInAccess(),
+         teacherAdmin.listClassJoinCodes(),
+       ]);
++      if (globalThis.__COORDINATOR_SCREENS__ && mode === 'admin' && accessResult.authority?.isRootAdmin === true) {
++        const { markCoordinators } = await import('./platform/admin/coordinatorStore.js');
++        accessResult.teachers = await markCoordinators(accessResult.teachers || []);
++      }
+       setAccess({
+         students: accessResult.students || [],
+         classes: accessResult.classes || [],
+@@ -731,7 +737,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+           {(districtView ? access.loaded && access.teachers.length === 0 && !loading : access.teachers.length === 0 && !loading) && (
+             <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no teachers yet. Add the first one above.' : 'Your district has no teachers yet. The MathMaster administrator adds them.') : 'No teachers have been added in-app yet.'}</p>
+           )}
+-          {access.teachers.map((teacher) => {
++          {/* The coordinators' box is the list's last row, an entry with no address: written as a child of its own, the
++              build would keep a trace of it while it is off. A coordinator who does not teach is in the box alone. */}
++          {(globalThis.__COORDINATOR_SCREENS__ && adminMode ? [...access.teachers.filter((teacher) => !teacher.coordinator || teacher.coordinator.teaches), {}] : access.teachers).map((teacher) => {
++            if (globalThis.__COORDINATOR_SCREENS__ && !teacher.email) return <Suspense key="coordinators" fallback={null}><Coordinators people={access.teachers} pendingAction={pendingAction} runAction={runAction} styles={{ primaryButton, quietButton, inputStyle }} /></Suspense>;
+             const isSelf = signedInEmail && teacher.email === signedInEmail.toLowerCase();
+             const busy = pendingAction === `teacher:${teacher.email}`;
+             return (
+diff --git a/src/components/admin/Coordinators.jsx b/src/components/admin/Coordinators.jsx
+new file mode 100644
+index 0000000000..993a28b807
+--- /dev/null
++++ b/src/components/admin/Coordinators.jsx
+@@ -0,0 +1,89 @@
++/*
++ * COORDINATORS, under the teachers in Administration's Sign-in Access: who holds the role, and giving and taking it. Today's administrator
++ * only, and only while COORDINATOR_SCREENS is on (src/platform/admin/coordinatorSwitch.js). `people` is the staff list
++ * as markCoordinators gives it. What happened is said by the page's own answer box (`runAction`).
++ */
++import { useState } from 'react';
++import { giveCoordinator, takeCoordinator } from '../../platform/admin/coordinatorStore.js';
++
++const muted = { color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 };
++const time = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
++const hasStarted = (startsAtMs) => !(startsAtMs > Date.now());
++
++const givenWords = ({ email, teaches, startsAtMs }) => {
++  if (teaches) return `${email} is now a coordinator, and still signs in as a teacher.`;
++  if (hasStarted(startsAtMs)) return `${email} is now a coordinator and can sign in.`;
++  return `${email} can sign in as a coordinator from ${time(startsAtMs)}.`;
++};
++const takenWords = ({ email, teaches }) => (teaches
++  ? `${email} is no longer a coordinator. They still sign in as a teacher.`
++  : `${email} is no longer a coordinator and can no longer sign in. To let them teach, grant them teacher access.`);
++const rowWords = ({ teaches, startsAtMs }) => {
++  if (teaches) return 'Also teaches';
++  return hasStarted(startsAtMs) ? 'Does not teach' : `Does not teach · Can sign in from ${time(startsAtMs)}`;
++};
++
++export default function Coordinators({ people, pendingAction, runAction, styles }) {
++  const [email, setEmail] = useState('');
++  // Asked each time, with nothing chosen for them: true, false, or null until it is said.
++  const [teaches, setTeaches] = useState(null);
++  const known = people.every((person) => 'coordinator' in person);
++  const coordinators = people.filter((person) => person.coordinator);
++  const giving = pendingAction === 'coordinator:give';
++
++  const give = (event) => {
++    event.preventDefault();
++    if (!email.trim() || teaches === null) return;
++    runAction('coordinator:give', async () => {
++      const given = await giveCoordinator({ email: email.trim(), teaches });
++      // Emptied when it is done, not after the reload, and only of what was sent. Refused, all of it stays.
++      setEmail((current) => (current === email ? '' : current));
++      setTeaches(null);
++      return given;
++    }, givenWords);
++  };
++
++  return (
++    <section style={{ marginTop: 14, paddingTop: 18, borderTop: '1px solid var(--mm-border)' }} aria-labelledby="coordinators-heading">
++      <h4 id="coordinators-heading" style={{ margin: '0 0 6px', fontSize: 'calc(16 * var(--mm-px))' }}>Coordinators</h4>
++      <p style={{ ...muted, margin: '0 0 14px' }}>
++        A coordinator sees how each class in the district is doing, without any student’s name. They cannot change
++        classes, grades or accounts.
++      </p>
++      {!known ? (
++        <p role="alert" style={{ ...muted, margin: 0 }}>The list of coordinators could not be loaded. Refresh the page to try again.</p>
++      ) : (
++        <>
++          <form onSubmit={give} aria-label="Make someone a coordinator" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
++            <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="colleague@school.org" aria-label="Email of the new coordinator" autoComplete="off" style={{ ...styles.inputStyle, flex: '1 1 260px' }} />
++            <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 'calc(14 * var(--mm-px))' }}>
++              <legend style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>Does this person also teach?</legend>
++              {[[true, 'Also teaches'], [false, 'Does not teach']].map(([value, words]) => (
++                <label key={words} style={{ display: 'flex', gap: 7, alignItems: 'center', minHeight: 38 }}>
++                  <input type="radio" name="coordinator-teaches" required checked={teaches === value} onChange={() => setTeaches(value)} />{words}
++                </label>
++              ))}
++            </fieldset>
++            <button type="submit" disabled={giving} style={{ ...styles.primaryButton, opacity: giving ? 0.6 : 1 }}>{giving ? 'Working…' : 'Make coordinator'}</button>
++          </form>
++          {coordinators.length === 0 && people.length > 0 && <p style={{ ...muted, margin: 0 }}>There are no coordinators yet.</p>}
++          <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
++            {coordinators.map(({ email: address, coordinator }) => {
++              const key = `coordinator:${address}`;
++              const busy = pendingAction === key;
++              return (
++                <div key={address} data-coordinator={address} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '11px 15px', border: '1px solid var(--mm-border-soft)', borderRadius: 10 }}>
++                  <div style={{ minWidth: 0, wordBreak: 'break-word' }}>
++                    <strong>{address}</strong>
++                    <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{rowWords(coordinator)}</div>
++                  </div>
++                  <button type="button" disabled={busy} aria-label={`Remove ${address} as coordinator`} onClick={() => runAction(key, () => takeCoordinator(address), () => takenWords({ email: address, teaches: coordinator.teaches }))} style={{ ...styles.quietButton, opacity: busy ? 0.6 : 1 }}>{busy ? 'Working…' : 'Remove'}</button>
++                </div>
++              );
++            })}
++          </div>
++        </>
++      )}
++    </section>
++  );
++}
+diff --git a/src/platform/admin/coordinatorStore.js b/src/platform/admin/coordinatorStore.js
+new file mode 100644
+index 0000000000..04458c786b
+--- /dev/null
++++ b/src/platform/admin/coordinatorStore.js
+@@ -0,0 +1,27 @@
++/*
++ * The calls behind the box "Coordinators" (src/components/admin/Coordinators.jsx): listCoordinators and setCoordinator
++ * (functions/coordinatorFunctions.js), today's administrator only. The server decides everything.
++ * Loaded only while COORDINATOR_SCREENS is on, never with the app.
++ */
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../firebaseApp.js';
++
++const ask = (name, data) => httpsCallable(functions, name)(data).then((result) => result.data || {});
++
++export const giveCoordinator = ({ email, teaches }) => ask('setCoordinator', { email, on: true, teaches });
++export const takeCoordinator = (email) => ask('setCoordinator', { email, on: false });
++
++/**
++ * The staff list with who is a coordinator said on each row: `coordinator` is { teaches, startsAtMs }, or null for one
++ * who is not. When the server cannot say, the rows come back as they were, with no `coordinator` at all, so the rest of
++ * the page still works and the box says it does not know.
++ */
++export const markCoordinators = async (people) => {
++  try {
++    const { coordinators = [] } = await ask('listCoordinators', {});
++    const held = new Map(coordinators.map(({ email, teaches, startsAtMs }) => [email, { teaches, startsAtMs }]));
++    return people.map((person) => ({ ...person, coordinator: held.get(person.email) ?? null }));
++  } catch {
++    return people;
++  }
++};
+diff --git a/src/platform/admin/coordinatorSwitch.js b/src/platform/admin/coordinatorSwitch.js
+new file mode 100644
+index 0000000000..7138fea000
+--- /dev/null
++++ b/src/platform/admin/coordinatorSwitch.js
+@@ -0,0 +1,11 @@
++/*
++ * THE SWITCH FOR THE ADMINISTRATOR'S BOX "COORDINATORS" (Sign-in Access, in Administration), where the coordinator's
++ * role is given and taken (the owner's Q689).
++ *
++ * Off as shipped. The build turns it into the constant globalThis.__COORDINATOR_SCREENS__ (vite.config.js), which
++ * Sign-in Access asks: false, there is no such box, the server is asked nothing more, and the built files are byte for
++ * byte what they were. In node, where nothing defines it, it reads undefined: off. On, today's administrator sees it and no one else. It goes on only after the server's own switch,
++ * COORDINATOR_SWITCHES.giveRole, and once a coordinator has a page to see.
++ * Its row: "The switches" in docs/plans/2026-12-11-what-changes-with-every-switch-off.md.
++ */
++export const COORDINATOR_SCREENS = false;
+diff --git a/tests/integration/callableBoundaries/setCoordinator.test.mjs b/tests/integration/callableBoundaries/setCoordinator.test.mjs
+index 42987d9c80..c3025468ce 100644
+--- a/tests/integration/callableBoundaries/setCoordinator.test.mjs
++++ b/tests/integration/callableBoundaries/setCoordinator.test.mjs
+@@ -11,7 +11,8 @@
+  *   - refused, with nothing written: an administrator, a student's address, another district's staff, one who has a
+  *     class, a "teacher" who is not one;
+  *   - asked again after only part was done, it finishes, and never starts the role sooner; every account of the person ends;
+- *   - taken: the role is off, they are not made a teacher, and the labels are off the account.
++ *   - taken: the role is off, they are not made a teacher, and the labels are off the account;
++ *   - the list of who holds it: the same askers, only their own district, and nothing is written.
+  * Made-up people only.
+  */
+ import test, { after, before, beforeEach } from 'node:test';
+@@ -265,3 +266,25 @@ test('refused, and nothing is written', async () => {
+   const student = await signedIn({ label: 'student', email: NEW, claims: { role: 'student', studentId: 's-2', district: HERE } });
+   try { await refused({ email: NEW, ...not }, { code: 'failed-precondition', says: /is a student's/ }); } finally { await adminAuth.deleteUser(student.uid); }
+ });
++
++test('who holds the role: only those of the administrator\'s own district, only while it is on; asking writes nothing', async () => {
++  const list = async (who = administrator, giveRole = true) => {
++    const undo = standInCoordinatorSwitchesForTest({ giveRole });
++    try { return await who.call('listCoordinators', {}); } finally { undo(); }
++  };
++  assert.deepEqual(await list(), { coordinators: [] });
++  const { startsAtMs } = await ask({ email: TEACHER, on: true, teaches: true });
++  const given = await ask({ email: NEW, on: true, teaches: false });
++  await staff.doc(ELSEWHERE).set({ [COORDINATOR_FIELD]: { on: true, sees: 'district', schools: [], startsAtMs: 1 } }, { merge: true });
++  // Half written, with no address and no district named: it is this district's, and the administrator can see it to put it right.
++  await staff.doc(BUSY).set({ active: true, [COORDINATOR_FIELD]: { on: true } });
++  const before_ = await projectSnapshot();
++  assert.deepEqual(await list(), { coordinators: [
++    { email: BUSY, teaches: true, startsAtMs: null }, { email: NEW, teaches: false, startsAtMs: given.startsAtMs }, { email: TEACHER, teaches: true, startsAtMs },
++  ] });
++  assert.equal((await refusalOf(list(teacher)))?.code, 'functions/permission-denied');
++  assert.match((await refusalOf(list(administrator, false))).message, /not on yet/);
++  assert.deepEqual(changesBetween(before_, await projectSnapshot()), NOTHING_CHANGED);
++  await ask({ email: TEACHER, on: false });
++  assert.deepEqual((await list()).coordinators.map(({ email }) => email), [BUSY, NEW]);
++});
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 2b99faf262..6ecde68d12 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -6864,6 +6864,57 @@
+       },
+       "class": "onlyAdministrator"
+     },
++    "listCoordinators": {
++      "module": "coordinatorFunctions.js",
++      "takes": [],
++      "control": "administrator",
++      "teacher": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "student": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "administrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerTeacher": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerStudent": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "class": "acceptedNothingOfA"
++    },
+     "setCoordinator": {
+       "module": "coordinatorFunctions.js",
+       "takes": [
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 3ae9254c69..17212c6825 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -460,6 +460,7 @@ export const CALLABLES = Object.freeze({
+   setAssignmentRepairerAccess: { module: 'accountsFunctions.js', ...drive({ takes: ['email'], data: (A) => ({ email: A.secondTeacherEmail, enabled: true }), ...ADMIN_TOOL }) },
+   // Behind COORDINATOR_SWITCHES.giveRole, off as shipped; the runner turns it on, so the administrator's check is what is measured.
+   setCoordinator: { module: 'coordinatorFunctions.js', ...drive({ takes: ['email'], data: (A) => ({ email: A.secondTeacherEmail, on: true, teaches: true }), ...ADMIN_TOOL }) },
++  listCoordinators: { module: 'coordinatorFunctions.js', ...drive({ takes: [], data: () => ({}), ...ADMIN_TOOL, note: 'The platform administrator\'s tool. Takes nothing and lists the district\'s coordinators: driven because a listing can show another district\'s staff.' }) },
+   permanentlyDeleteStudent: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.doomedStudent, confirmation: `DELETE ${A.doomedStudent}` }), ...ADMIN_TOOL }) },
+   combineStudentAccounts: { module: 'accountsFunctions.js', ...drive({
+     takes: ['keepStudentId', 'retireStudentId'],
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index 78d5123d88..09cf3e9bae 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -5532,6 +5532,52 @@
+         }
+       }
+     },
++    "listCoordinators": {
++      "module": "coordinatorFunctions.js",
++      "audience": "administrator",
++      "refused": {
++        "signedOut": {
++          "outcome": "refused: unauthenticated",
++          "kind": "signedOut",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "teacher": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "student": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerTeacher": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerStudent": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        }
++      }
++    },
+     "setCoordinator": {
+       "module": "coordinatorFunctions.js",
+       "audience": "administrator",
+diff --git a/tests/platform/coordinatorsBox.test.mjs b/tests/platform/coordinatorsBox.test.mjs
+new file mode 100644
+index 0000000000..9854b396ad
+--- /dev/null
++++ b/tests/platform/coordinatorsBox.test.mjs
+@@ -0,0 +1,190 @@
++// THE ADMINISTRATOR'S BOX "COORDINATORS" (Sign-in Access, in Administration; COORDINATOR_SCREENS, off as shipped).
++//
++// The page and the box are drawn with hooks kept from render to render and no browser. Two loads of the page: as
++// shipped, and with the switch stood in as on. The box's two server calls are answered by helpers/coordinatorCallsStub.mjs.
++// Made-up people only.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { COORDINATOR_SCREENS } from '../../src/platform/admin/coordinatorSwitch.js';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { appGraph, firstLoadGraph, repo, signInGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
++
++const helper = (name) => path.join(repo, 'tests/platform/helpers', name);
++const AUTH = helper('pastedRosterAuthStub.mjs');
++const CALLS = helper('coordinatorCallsStub.mjs');
++const SERVICES = [
++  { find: /^firebase\/functions$/, replacement: CALLS },
++  { find: /^.*\/auth\/authService(?:\.js)?$/, replacement: AUTH },
++  { find: /^.*\/firebase(?:App)?\.js$/, replacement: helper('emptyModule.mjs') },
++];
++// The constant the build makes of the switch (vite.config.js), stood in as true; and that of a district administrator's own view of the page.
++const switchedOn = { name: 'coordinators-on', enforce: 'pre', transform: (code, id) => (id.endsWith('/src/SignInAccess.jsx') ? code.replaceAll(/globalThis\.__(?:COORDINATOR|DISTRICT_ADMIN)_SCREENS__/g, 'true') : null) };
++
++const TEACHER = 'both@example.test';
++const VISITOR = 'only-coordinates@example.test';
++const PLAIN = 'teaches@example.test';
++const row = (email, more = {}) => ({ email, active: true, accessLevel: 'teacher', hasSignedIn: true, ...more });
++const PEOPLE = [row(PLAIN), row(TEACHER), row(VISITOR, { active: false })];
++const LIST = { coordinators: [{ email: TEACHER, teaches: true, startsAtMs: 1 }, { email: VISITOR, teaches: false, startsAtMs: 1 }] };
++
++const load = async (loader) => ({
++  shim: await loader.ssrLoadModule(RERENDERING_SHIM), auth: await loader.ssrLoadModule(AUTH), calls: await loader.ssrLoadModule(CALLS), loader,
++});
++let shipped;
++let on;
++test.before(async () => {
++  shipped = await load(await startRerenderingLoader({ standIns: SERVICES }));
++  on = await load(await startRerenderingLoader({ standIns: SERVICES, plugins: [switchedOn] }));
++});
++test.after(async () => { await shipped?.loader.close(); await on?.loader.close(); });
++test.beforeEach(() => { for (const { calls } of [shipped, on]) { calls.asked.length = 0; Object.keys(calls.answers).forEach((name) => delete calls.answers[name]); } });
++
++const all = (node, match, found = []) => {
++  if (!node || typeof node !== 'object') return found;
++  if (Array.isArray(node)) { node.forEach((child) => all(child, match, found)); return found; }
++  if ('props' in node && match(node)) found.push(node);
++  all(node.props?.children, match, found);
++  return found;
++};
++const words = (node) => {
++  if (node === null || node === undefined || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(words).join('');
++  return typeof node === 'object' ? words(node.props?.children) : String(node);
++};
++const settle = async () => { for (let index = 0; index < 8; index += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
++
++/** The whole page, once its lists have loaded. */
++const drawPage = async (from, { mode = 'admin', isRootAdmin = true } = {}) => {
++  from.auth.setAccess({ students: [], classes: [], teachers: PEOPLE.map((person) => ({ ...person })), bootstrapTeachers: [], authority: { isRootAdmin } });
++  const { default: SignInAccess } = await from.loader.ssrLoadModule('/src/SignInAccess.jsx');
++  const view = from.shim.mount(SignInAccess, { signedInEmail: 'admin@example.test', mode });
++  const loaded = () => all(view.output, (node) => node.type === 'button' && words(node) === 'Refresh').length > 0;
++  for (const end = Date.now() + 20000; !loaded() && Date.now() < end;) await new Promise((resolve) => { setTimeout(resolve, 10); }); // eslint-disable-line no-await-in-loop
++  assert.ok(loaded(), 'the page has its lists');
++  return view;
++};
++const boxOf = (view) => all(view.output, (node) => node.props?.people && node.props?.runAction)[0] ?? null;
++const teacherRows = (view) => {
++  const section = all(view.output, (node) => node.type === 'section' && all(node, (inner) => inner.type === 'h3' && words(inner) === 'Teacher accounts').length)[0];
++  return all(section, (node) => node.type === 'strong').map(words);
++};
++
++/** The box alone. runAction is the page's own, in short: ask, then say what happened. */
++const drawBox = async (people) => {
++  const { default: Coordinators } = await on.loader.ssrLoadModule('/src/components/admin/Coordinators.jsx');
++  const said = [];
++  const runAction = async (_key, action, message) => {
++    try { const result = await action(); said.push(message(result)); return result; } catch (error) { said.push(`refused: ${error.message}`); return null; }
++  };
++  const view = on.shim.mount(Coordinators, { people, pendingAction: null, runAction, styles: { primaryButton: {}, quietButton: {}, inputStyle: {} } });
++  return { view, said };
++};
++const marked = (coordinator, email = VISITOR) => [{ ...row(PLAIN), coordinator: null }, { ...row(email), coordinator }];
++const field = (view) => all(view.output, (node) => node.props?.type === 'email')[0];
++const radios = (view) => all(view.output, (node) => node.props?.type === 'radio');
++const submit = async (view) => { all(view.output, (node) => node.type === 'form')[0].props.onSubmit({ preventDefault() {} }); await settle(); };
++const fill = (view, email, choice) => {
++  field(view).props.onChange({ target: { value: email } });
++  if (choice !== undefined) radios(view)[choice].props.onChange({});
++};
++
++test('off as shipped: no box, nothing asked of the server, and the staff list as it was', async () => {
++  assert.equal(COORDINATOR_SCREENS, false);
++  assert.match(readFileSync(path.join(repo, 'vite.config.js'), 'utf8'), /^\s*'globalThis\.__COORDINATOR_SCREENS__': JSON\.stringify\(COORDINATOR_SCREENS\),$/m);
++  const view = await drawPage(shipped);
++  assert.deepEqual(teacherRows(view), PEOPLE.map((person) => person.email));
++  assert.equal(boxOf(view), null);
++  assert.deepEqual(shipped.calls.asked, []);
++});
++
++test('on, today\'s administrator has the box; a coordinator who does not teach is not among the teachers', async () => {
++  on.calls.answers.listCoordinators = LIST;
++  const view = await drawPage(on);
++  assert.deepEqual(boxOf(view)?.props.people.map((person) => person.coordinator), [null, { teaches: true, startsAtMs: 1 }, { teaches: false, startsAtMs: 1 }]);
++  assert.deepEqual(teacherRows(view), [PLAIN, TEACHER]);
++});
++
++test('on, for anyone else: no box, and the server is not asked', async () => {
++  for (const who of [{ mode: 'teacher' }, { isRootAdmin: false }, { mode: 'teacher', isRootAdmin: false }, { mode: 'districtAdmin', isRootAdmin: false }, { mode: 'districtAdmin' }]) {
++    const view = await drawPage(on, who); // eslint-disable-line no-await-in-loop
++    if (who.mode === 'districtAdmin') assert.deepEqual(teacherRows(view), PEOPLE.map((person) => person.email), 'the view is drawn, with its teachers');
++    assert.equal(boxOf(view), null, JSON.stringify(who));
++  }
++  assert.deepEqual(on.calls.asked, []);
++});
++
++test('when the server cannot say who holds the role, the page still opens with every row, and the box says so and offers nothing', async () => {
++  on.calls.answers.listCoordinators = new Error('unavailable');
++  const page = await drawPage(on);
++  assert.deepEqual(teacherRows(page), PEOPLE.map((person) => person.email));
++  const { view } = await drawBox(boxOf(page).props.people);
++  assert.match(words(view.output), /could not be loaded/);
++  assert.doesNotMatch(words(view.output), /no coordinators yet/);
++  assert.deepEqual(all(view.output, (node) => node.type === 'form' || node.type === 'button'), []);
++});
++
++test('giving it asks whether they teach, with neither chosen, and sends what was said', async () => {
++  const { view, said } = await drawBox([{ ...row(PLAIN), coordinator: null }]);
++  assert.match(words(view.output), /There are no coordinators yet/);
++  assert.deepEqual(radios(view).map((node) => node.props.checked), [false, false]);
++  fill(view, VISITOR);
++  await submit(view);
++  assert.deepEqual(on.calls.asked, [], 'not sent until it is said');
++  for (const [choice, teaches] of [[0, true], [1, false]]) {
++    on.calls.asked.length = 0;
++    on.calls.answers.setCoordinator = { email: VISITOR, on: true, teaches, startsAtMs: 1 };
++    fill(view, ` ${VISITOR} `, choice);
++    await submit(view); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(on.calls.asked, [['setCoordinator', { email: VISITOR, on: true, teaches }]]);
++    assert.deepEqual([field(view).props.value, radios(view).map((node) => node.props.checked)], ['', [false, false]], 'emptied when it is done');
++  }
++  assert.match(said[0], /is now a coordinator, and still signs in as a teacher/);
++  assert.match(said[1], /is now a coordinator and can sign in/);
++});
++
++test('one who has to wait is said to start later, with the time, in the answer and in the list', async () => {
++  const startsAtMs = Date.now() + 60 * 60 * 1000;
++  const at = new Date(startsAtMs).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
++  on.calls.answers.setCoordinator = { email: VISITOR, on: true, teaches: false, startsAtMs };
++  const { view, said } = await drawBox(marked({ teaches: false, startsAtMs }));
++  assert.ok(words(view.output).includes(`Does not teach · Can sign in from ${at}`));
++  fill(view, VISITOR, 1);
++  await submit(view);
++  assert.equal(said[0], `${VISITOR} can sign in as a coordinator from ${at}.`);
++});
++
++test('refused: the server\'s reason is shown and what was typed stays; typed over while it was sent, the new address stays', async () => {
++  on.calls.answers.setCoordinator = new Error('That person still teaches a class.');
++  const { view, said } = await drawBox(marked(null));
++  fill(view, VISITOR, 1);
++  await submit(view);
++  assert.deepEqual(said, ['refused: That person still teaches a class.']);
++  assert.deepEqual([field(view).props.value, radios(view).map((node) => node.props.checked)], [VISITOR, [false, true]]);
++  on.calls.answers.setCoordinator = () => { fill(view, 'next@example.test'); return { email: VISITOR, teaches: false, startsAtMs: 1 }; };
++  await submit(view);
++  assert.equal(field(view).props.value, 'next@example.test');
++});
++
++test('the list shows only who holds it, and taking it away says what they are left with', async () => {
++  for (const [teaches, row_, after] of [[true, /Also teaches/, /They still sign in as a teacher/], [false, /Does not teach/, /can no longer sign in/]]) {
++    on.calls.asked.length = 0;
++    on.calls.answers.setCoordinator = { email: VISITOR, on: false };
++    const { view, said } = await drawBox(marked({ teaches, startsAtMs: 1 })); // eslint-disable-line no-await-in-loop
++    const rows = all(view.output, (node) => node.props?.['data-coordinator']);
++    assert.deepEqual(rows.map((node) => node.props['data-coordinator']), [VISITOR]);
++    assert.match(words(rows[0]), row_);
++    all(rows[0], (node) => node.type === 'button')[0].props.onClick();
++    await settle(); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(on.calls.asked, [['setCoordinator', { email: VISITOR, on: false }]]);
++    assert.match(said[0], after);
++  }
++});
++
++test('none of it is in any first load', () => {
++  for (const [name, graph] of Object.entries({ signIn: signInGraph(), student: firstLoadGraph(), teacher: teacherFirstLoadGraph(), app: appGraph() })) {
++    assert.ok(graph.size > 20, name);
++    for (const file of ['src/SignInAccess.jsx', 'src/components/admin/Coordinators.jsx', 'src/platform/admin/coordinatorStore.js', 'src/platform/admin/coordinatorSwitch.js']) assert.equal(graph.has(path.join(repo, file)), false, `${file} in ${name}`);
++  }
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 82a08ff0e0..400b088895 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -53,8 +53,8 @@ export const WRAPPED = Object.freeze([
+   'repairAssignmentQuestionWithAI',
+   // functions/lessonImportFunctions.js: three callables and the daily purge (Create from my lesson, first slice).
+   'discardLessonImport', 'draftAssignmentFromLesson', 'purgeExpiredLessonImports', 'startLessonImport',
+-  // functions/coordinatorFunctions.js: one callable (gives and takes a coordinator's role).
+-  'setCoordinator',
++  // functions/coordinatorFunctions.js: two callables (gives and takes a coordinator's role; who holds it).
++  'setCoordinator', 'listCoordinators',
+   // functions/teachingSettingsFunctions.js: two callables (a teacher's starting values for a new lesson; the built-in AI's proposals for them),
+   // the trigger that writes a class's rules onto a lesson given to it, and the one that gives late points back
+   // when a student's plan gives them more time.
+@@ -195,8 +195,8 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    // 262 until setCoordinator (functions/coordinatorFunctions.js).
+-    callable: { functions: 263, wrapped: 263 },
++    // 262 until setCoordinator and listCoordinators (functions/coordinatorFunctions.js).
++    callable: { functions: 264, wrapped: 264 },
+     event: { functions: 12, wrapped: 11 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/helpers/coordinatorCallsStub.mjs b/tests/platform/helpers/coordinatorCallsStub.mjs
+new file mode 100644
+index 0000000000..d2b2a0a7f4
+--- /dev/null
++++ b/tests/platform/helpers/coordinatorCallsStub.mjs
+@@ -0,0 +1,11 @@
++// In place of 'firebase/functions' for coordinatorsBox.test.mjs: a server that remembers what it was asked. Each answer
++// is what the test set for that function: a value, or an error to refuse with. Nothing set for it: the test is wrong.
++export const asked = [];
++export const answers = {};
++export const httpsCallable = (_functions, name) => async (data) => {
++  asked.push([name, data]);
++  if (!(name in answers)) throw new Error(`no answer was set for ${name}`);
++  const answer = typeof answers[name] === 'function' ? await answers[name](data) : answers[name];
++  if (answer instanceof Error) throw answer;
++  return { data: answer };
++};
+diff --git a/tests/platform/rolePolicy.test.mjs b/tests/platform/rolePolicy.test.mjs
+index 9f49c640fc..48928edae6 100644
+--- a/tests/platform/rolePolicy.test.mjs
++++ b/tests/platform/rolePolicy.test.mjs
+@@ -218,8 +218,8 @@ test('every root-admin callable in the server is declared administrative', async
+   // of the two codebases, so a callable that disappears from either scan, or
+   // loses its gate, fails here as surely as one added without being listed.
+   assert.deepEqual([...guarded, ...pathAdminCallables].sort(), [...ADMIN_ONLY_OPERATIONS].sort());
+-  // 32 in functions/ and 4 in functions-path-admin (2026-12-12); 33 with setStudentDataCaptureSwitch (2026-12-19); 34 with removeTestQuestionsFromPathBank (2026-12-23); 35 with setStudentSetupCodesSwitch (2026-12-29); 36 with setCoordinator (2026-12-30).
+-  assert.equal(guarded.length, 36, `root-admin callables in functions/: ${guarded.join(', ')}`);
++  // 32 in functions/ and 4 in functions-path-admin (2026-12-12); 33 with setStudentDataCaptureSwitch (2026-12-19); 34 with removeTestQuestionsFromPathBank (2026-12-23); 35 with setStudentSetupCodesSwitch (2026-12-29); 36 with setCoordinator (2026-12-30); 37 with listCoordinators (2026-12-30).
++  assert.equal(guarded.length, 37, `root-admin callables in functions/: ${guarded.join(', ')}`);
+   assert.equal(pathAdminCallables.length, 4, `callables in functions-path-admin: ${pathAdminCallables.join(', ')}`);
+ });
+ 
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 0ec49b75cd..105e2a3330 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -343,7 +343,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
+     joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom
+     listAdminAuditLog getClassNotesProgress listClassJoinCodes listClassTechniqueStages listClasses listClassroomCourseMappings listClassroomGradeSyncs
+-    listClassroomRosterLinks listClassroomStudents listDisciplineIncidents listGoogleCourses
++    listClassroomRosterLinks listClassroomStudents listCoordinators listDisciplineIncidents listGoogleCourses
+     listGradeTransferState listProctorExamSessions listPublishedAssignments listSignInAccess
+     listStudentSecureExamSessions listTeacherTestCycleRecords listTeamsNotices loadMyExtensionReasons
+     loadMyReviewWork loadStudentCaseEvidence loadStudentConductEvidence
+diff --git a/vite.config.js b/vite.config.js
+index 8b68dede59..6f533ad8d7 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -8,6 +8,7 @@ import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { TEACHER_FIRST_DAY } from './src/platform/teacher/firstDay/firstDaySwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
++import { COORDINATOR_SCREENS } from './src/platform/admin/coordinatorSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+@@ -101,6 +102,8 @@ export default defineConfig(() => {
+       'globalThis.__TEACHER_FIRST_DAY__': JSON.stringify(TEACHER_FIRST_DAY),
+       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
++      // The administrator's box "Coordinators" (src/platform/admin/coordinatorSwitch.js), OFF as shipped: folded out.
++      'globalThis.__COORDINATOR_SCREENS__': JSON.stringify(COORDINATOR_SCREENS),
+       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as
+       // shipped: folded out. On, it is the list itself: the browser asks no server and fetches no file for it.
+       'globalThis.__PACING_CALENDARS__': JSON.stringify(PACING_BY_DISTRICT ? DISTRICT_CALENDAR_SETS : false),

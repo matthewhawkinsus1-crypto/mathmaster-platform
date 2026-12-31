@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026: piece 6, the administrator's box "Coordinators", off, is with the auditor
+
+06, sha256 `c6109b2e2740`, tree `1166082309ce` to `c9f30b0bf6ef`, on 01, 02 and 05. What it is, its switch, its new server function (`listCoordinators`, reads only) and the counts it moves: `slice-patches/coordinator-role/README.md`.
+
+**Ran on 01 + 02 + 05 + 06:** `tests/platform` 26,208 of 26,210 (2 skipped, 0 failed), with this piece's 9; `tests/tools` 2,175 of 2,175; the callable emulator suite 219 of 219; the callable isolation suite 5 of 5; 32 of 32 breaks red (26 of the screen, 6 of the function); lint 0; ledger 0 in one step from `23f5bdcca`; the built site, switches off, is the base's byte for byte (746 files); first load 133,820 / 629,041 / 758,593, change 0 / 0 / 0.
+
+**Seen** on the sealed rig (`8590bdb9345e`, "proved"), the built app with both switches turned on in a scratch copy, signed in as the made-up administrator, Administration then Accounts & sign-in, at 1366 by 768 and 390 by 844: the role given to someone new; refused for a teacher with a class, what was typed kept; given to that teacher as one who also teaches; both taken away. Nothing runs off the side. The later start ("can sign in from") was seen in tests only.
+
+**Not run:** the repository's browser jobs; the other emulator suites; the whole unit suite with 03.
+
+**Nothing more of this track can be built before an answer,** but for 04 on this base and a database-rules test once track 3's `rulesUntil` is there: a coordinator's own page and its counts rest on CO1 to CO3 and CO6.
+
 ## 31 December 2026, 00:16 UTC: 05 is READY
 
 05, sha256 `9e83616fd1ff`, tree `65252f45a2c6` to `1166082309ce`, on 01 and 02. What ran here, and what did not: the entry below. One new server function, `setCoordinator`.
