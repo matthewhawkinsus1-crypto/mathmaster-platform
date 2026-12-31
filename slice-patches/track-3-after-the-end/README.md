@@ -11,3 +11,5 @@ It goes on with or without row 39's keypad patch `b3fa0cc64b9b`: after that one 
 **Ran, sealed rig, nothing real reached:** the check at 1366 by 768 and 390 by 844, light and dark, 4 of 4; the whole job `teacher-new-view`, 3 files, PASS; three unit files that name the walk, 15 of 15; lint 0. **Red with each of:** the button does nothing; it opens Outlook; it has lost the class's name; the one card names the linked class too. Those four at 1366 wide, light.
 
 No product file, no server function, no switch: the first load is as it was. Not run: the whole suite on this tree.
+
+**Audit one, 31 December 2026, 01:17 UTC: TAKE,** no condition.

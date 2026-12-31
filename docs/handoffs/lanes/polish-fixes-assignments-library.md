@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-31, 01:17 UTC: audit one says TAKE on the new check; nothing here is unaudited or running
+
+**Audit one, 01:17 UTC, in full:** "AUDIT ONE: T2-TEAMS-CLASS-JUST-UNLINKED-CHECK.patch, sha256 4a960d7435a3, at 7ebdb36269, on aba2c5f81edc: TAKE. Tree fbd4a48088fa built by me, ledger 0 from 23f5bdcca. Tests only, one new check, no existing check edited. It closes both gaps I named. Sealed: 'unlinkedNow' 4 of 4 and 'unlinked' 4 of 4 (laptop and phone, light and dark). Four breaks of mine, all red: the class's own button dead, that button without its name, the linked class named on the one card too, a linked class sent to Sync for its section. I ran these two journeys only, not the rest of the job."
+
+Waiting: the integrator's word on track 3's base; the owner's answers by number (PF1, WORKFLOW-01 to 04, rows 174, 198, 566, 624).
+
 ## 2026-12-31, 01:03 UTC: the check audit one named is made: a class just unlinked from TEAMS
 
 **The lead, 00:47 UTC, what binds:** track 3's row is listed, base `d2941fbe7e47`, END `aba2c5f81edc`. Make the small check at once, both halves (unlink one class and press its button; some classes linked and others not), tests only, shown red on a broken button, after the end, to audit one. The keypad patch `af28d6324600` has its audit's TAKE (track 13's auditor, 00:30 UTC); its join for this end carries the same source.
