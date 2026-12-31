@@ -2,6 +2,25 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 31 December 2026, 05:30 UTC: track 11, the red `pass3-student-journeys-2` job is not the track's either
+
+**Covers:** the second red the lane reported on its three patches (its run was on `915e9238c724`; I drove `475219002c55`, the three on the list's end), against their base `d2941fbe7e47`. Lane branch `claude/track-lightweight` at `8f8ad91ab`. No new patch is judged here.
+
+**Finding: the base is red the same way without track 11, and the keypad patch already on the lanes lead's board clears it on both.** The patch is `KEEP-THE-KEYPAD-MARK.patch`, sha256 `af28d6324600`, on `claude/lane-polish-fixes-question-screen`; I used it here as a tool and give no verdict on it.
+
+`tests/browser/teacherWorkflow/resizeLoopJourneys.mjs`, unchanged, on a phone's screen (390 by 844) in the teacher harness, behind the sealed rig:
+
+| Tree | Result |
+|---|---|
+| base `d2941fbe7e47` | red: stops waiting for a number box; keypad 0 of 3, Work View 0 of 3 |
+| the three, `475219002c55` | red, the same lines |
+| base with the keypad patch, `9e91f66743f4` | green, 3 of 3 and 3 of 3 |
+| the three with the keypad patch, `bbec911b0ca5` | green twice, 3 of 3 and 3 of 3 |
+
+**For the verdict on the three:** this red does not count against them. The TAKE still waits for the rest of the lane's 76 browser jobs. This job cannot be green on any tree that has the list's end without the keypad patch, so its green run has to be with that patch added.
+
+**Not run:** the other 11 commands of this job (the lane's passed).
+
 ## 31 December 2026, 02:00 UTC: track 11, the red `pass3-graph-feature-rush` job is not the track's
 
 **Covers:** the one red the lane reported on its three patches (`915e9238c724` in the lane's run; I drove the final tree `475219002c55`), against their base `d2941fbe7e47`. Lane branch `claude/track-lightweight` at `8f8ad91ab`. No new patch is judged here.
