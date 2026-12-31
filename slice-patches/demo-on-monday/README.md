@@ -1,6 +1,6 @@
 # The five demo and calendar groups, on the Monday candidate
 
-**31 December 2026. A trial. NOT APPLIED anywhere, and the runs are not finished. Audit four (31 December): 1, 2 and 3 TAKE. 4 and 5 are cut again below for what it asked, and are with it.** One patch for each pull request. Each merge and each turning on is the owner's.
+**31 December 2026. A trial. NOT APPLIED anywhere, and the runs are not finished. Audit four (31 December): TAKE for all five as they are here, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. 5 also waits for the owner's own yes.** One patch for each pull request. Each merge and each turning on is the owner's.
 
 Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012.
 
