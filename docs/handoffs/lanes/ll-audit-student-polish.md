@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 01:18 UTC: "Restore a student's saved work" follows the class at the top (NO SWITCH): TAKE once the owner says yes (CF2)
+
+`claude/lane-t08c-teacher-phone-live` at `5a2b4898619b`, `RESTORE-CLASS-NOT-APPLIED.patch`, sha256 `841f023182ea`. Seven lines of `ToReview.jsx`; every line read.
+
+- **Trees, the same file on all four:** main `666581f983f9` gives `e8cbc8e6764e`, the fourth step's end `d2941fbe7e47` gives `c48e6ec6dec7`; after Conduct's `75bf83ade041`, `516f7f97651c` and `33a572a25a31`. Ledger 0 on each.
+- **Run on the last one, both cures on the fourth step's end** (the lane ran its browser check on main only): sealed rig, 6 of 6, and Conduct's 10 of 10 beside it; without the seven lines, 2 of the 6 are red. All tests that read either page: 219 of 219 there, and on main with both. 4 breaks by hand, 4 red.
+- **(a) A recovery under way stays.** With an assignment chosen and another class chosen at the top, both boxes stand and the panel is the same one, not drawn anew, so what is typed in it stays. The panel sends its own class with every request, and names it in the box above it, so work cannot be restored to the class at the top by mistake.
+- **(b) "All classes" empties the box** and closes the assignment box, as the page does when it opens on all classes. **(c)** A class chosen in the box gives way at the next change at the top, as long as no assignment is chosen. Both are what a teacher would expect; no change asked.
+- **First load:** see the line on the byte in the entry below; only the two pages' own files differ in the build.
+
+**Not run:** the whole suites (the lane's are queued), a recovery run to its end after the class was changed (no report was asked for in the made-up school), emulators, any browser but Chromium.
+
 ### 31 December 2026, 01:11 UTC: Conduct follows the class at the top, cut once more: TAKE stands, once the owner says yes
 
 `CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `75bf83ade041` (`3a0a7de1dc6c`). `ec6ba908c79c` in the entry below is void; what that entry says of it holds here, as the page's lines are the same.
