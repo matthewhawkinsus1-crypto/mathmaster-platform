@@ -2,11 +2,34 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
-## 31 December, 05, on top of 04
+## 31 December, 05, third cut, on top of 04
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
-| 05, second cut | `07728769e19e` | `c79433aa2608` | **No verdict on this cut now.** Said TAKE at 08:31; the lane found a fault in it itself and is cutting it again |
+| 05, third cut | `08a9b67c7257` | `f9171cf34381` | **TAKE.** Same switch, off. To be in before the switch goes on |
+
+01 to 04 are unchanged. It takes the place of the two cuts before it; the fault the lane found in the second is mended. **Still owed, all from others:** the lane's whole suite, `tests/tools` and rig run on this tree, and the second reader's yes.
+
+| What ran, on this tree itself | Result |
+| --- | --- |
+| Hash; tree rebuilt from the file | equal to the lane's |
+| Every line changed since the second cut, source and tests | read |
+| Near tests | 243 of 243, nothing skipped |
+| Breaks by my own hand, after a clean pass | 28: 27 caught. The one that is not is a gap in a test, and goes to the lane; not a condition |
+| My sweep, 40 new made-up students with an assignment for each, all 55 lesson files, examples and practice problems; 32,385 and 78,284 | **no case.** I read every line no earlier sweep had raised |
+| The same with the 40 students I had used on 04; 32,416 and 78,331 | no case; in every file the counts are 04's: 05 costs nothing more |
+| What it costs in the first of these | 485 examples show none (1.5 in 100), 38 practice problems |
+| With track 13's written examples 01 to 21 joined on (`eeb250d09bc6`, equal to the lane's), 5,440 askings | 5,411 written ones play, 5,413 with 04. The two others get another example. By message; not a condition |
+| 60 cases of my own, 15 in words, 24,024 odd questions, 117,240 pairs by value | nothing thrown; never two different ones as one; what is held too much is known to the lane |
+| Built site, switches off; lint; ledger from `9c9f13f819e7` in one step | 745 files, byte for byte the base's; 0 errors; 0 |
+
+**Not run by me:** the long suites, and the rig, on this tree or with track 13's files. Somebody should look at 04 and 05 together with track 13's on the rig before either switch goes on.
+
+## 31 December, 05, the second cut, no longer used
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 05, second cut | `07728769e19e` | `c79433aa2608` | **Withdrawn.** Said TAKE at 08:31; the lane then found a fault in it itself. The third cut above takes its place |
 
 **Held.** The fault holds back too much and gives nothing away. It touches no example of today in the 55 lessons, by the lane's word, but some of track 13's written ones. My tests did not find it. The table below stays true of this cut; the verdict goes to the next one.
 
