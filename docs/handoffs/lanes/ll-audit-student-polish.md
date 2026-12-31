@@ -4,7 +4,9 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### 31 December 2026, 02:51 UTC: track 8, lane C, C7C, the phone checks and the clock (tests only): TAKE, after C7B and before lane A's workflow file
+### 31 December 2026, 02:51 UTC: track 8, lane C, C7C, the phone checks and the clock (tests only): WITHDRAWN by the lanes lead, do not place it
+
+**`4b80bf07282d` is withdrawn (02:44 UTC): it made the checks ask less.** The message came while this read was running. A new cut comes, with one clock for the laptop's page and the phone's and nothing masked; it needs its own read. What follows is kept for the fault it shows: how to make it on purpose, and which three checks turn red.
 
 `claude/lane-t08c-teacher-phone-live` at `b50eef2988bb`, `C7C-CLOCK-TESTS-ONLY.patch`, sha256 `4b80bf07282d`. One helper of the browser checks, `wordsOf`. Tree `e850f7bf7e9b` to `6e361f81fd5a`, ledger 0; C8 (`720f564d6b45`, unchanged) on top: `d7e43c8137cf`.
 
