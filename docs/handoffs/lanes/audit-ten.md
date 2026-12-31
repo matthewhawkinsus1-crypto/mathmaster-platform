@@ -1568,6 +1568,35 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## For main: the box being typed into is in sight above the keypad (31 December): TAKE
+
+`main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` (`4df034c1e195`) after the seven before it on `06614a7ee2e2`: tree `af52436069fa`. On the newer main `39c9edb0c258`, with the whole set to there, tree `9bcf456a8698`. Both match. No switch. It needs the owner's own yes, like every patch for main.
+
+**Boxes hidden while typing**, built copies, 63 boxes a size, tapped and typed in where the keypad opens:
+
+| Size | Without | With |
+| --- | --- | --- |
+| 320x568 | 38 | 0 |
+| 360x640 | 22 | 0 |
+| 375x667 | 16 | 0 |
+| 390x664 | 15 | 0 |
+| 390x844 | 7 | 0 |
+| 412x915 | 6 | 0 |
+| 667x375 | 19 | 0 |
+| 844x390 | 16 | 0 |
+| 768x1024 | 9 | 0 |
+| 820x1180 and 1366x768 | 0 | 0, and no box moved |
+
+**In the watched re-check, where the question is in a dialog**, by my box count: 0 hidden of 98 at 390x844 and 0 of 111 at 740x360, in both layouts. It was 2 and 1.
+
+**Does the page move when it need not?** Where my script called a box visible both ways, the page sometimes moves 10 to 100px more than before, and as often less. I looked at two in pictures, the largest move among them: the pinned graph cut off the top of one box, and the keypad cut off the other's outline. I did not picture the rest.
+
+**The inequality graph's pin.** At four sizes it lets go once as the keypad opens, stays let go through eight keys with nothing moving, and is pinned again after Done. At 768x1024 there is room, and it stays pinned throughout.
+
+**Numbers.** 508 near tests pass, 113 on the newer main; ledger 0 and lint 0 on both; first-load raw bytes the same on all three pages; test names removed 0, added 10; no existing test edited. 9 of 11 planted faults red. The two its tests do not see: leaving out the rule for a box taller than the room above the keys, and leaving out the rule that Work View's own scroller is not moved twice. Raised, not owed. Not run by me: the full suite, a real phone, a pinch-zoomed page.
+
+**`main-1` cut again for the newer main** (`6139750402c0`): the lines it adds and removes are the ones I read before; only lines around them changed. **TAKE** stands, and the other patches before `main-4` are byte for byte those audited.
+
 ## For the list: browser scripts stay on this machine, and the turned tablet (31 December): TAKE, both
 
 `list-14a-BROWSER-SCRIPTS-STAY-HERE.patch` (`9ea9135f4c37`) and `list-14b-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` (`2581df03da9e`). I built steps 2 to 4 from the list's own files on `58c81d738f9b`, every tree as listed. On step 3 (`9d1c79f0a314`) they give `d0b854155833` and `f88a0377992a`; on step 4 (`d2941fbe7e47`) `a92472d552db` and `6ee193b1afd5`. Nothing owed.
