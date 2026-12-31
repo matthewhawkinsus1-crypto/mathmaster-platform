@@ -301,10 +301,10 @@ index 0000000000..ab0ab191b4
 +</html>
 diff --git a/tests/browser/pathExampleCard.mjs b/tests/browser/pathExampleCard.mjs
 new file mode 100644
-index 0000000000..aa5f73b9bb
+index 0000000000..e8922982e0
 --- /dev/null
 +++ b/tests/browser/pathExampleCard.mjs
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,143 @@
 +// AFTER TWO MISSES IN MY MATH PATH: THE HINT, THEN A CARD THAT OFFERS AN EXAMPLE (1366x768 and 360x740).
 +//
 +//   npx vite --config tests/browser/pathExampleCard.vite.config.mjs --host 127.0.0.1 --port 5265 --strictPort &
@@ -318,6 +318,7 @@ index 0000000000..aa5f73b9bb
 +import { mkdirSync } from 'node:fs';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 +
 +const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5265';
 +const OFF = process.env.OFF_ORIGIN || 'http://127.0.0.1:5266';
@@ -365,7 +366,7 @@ index 0000000000..aa5f73b9bb
 +  const [hintBox, cardBox] = [await hint.boundingBox(), await card.boundingBox()];
 +  check(hintBox && cardBox && hintBox.y + hintBox.height <= cardBox.y, say('the card is under the hint'));
 +  check(cardBox && cardBox.x >= 0 && cardBox.x + cardBox.width <= device.viewport.width + 1, say('the card fits from side to side'));
-+  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-card.png`), fullPage: true });
++  await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${device.name}-card.png`), fullPage: true });
 +  await card.locator('[data-help-watch]').scrollIntoViewIfNeeded();
 +  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-card-in-view.png`) });
 +  const covered = await card.locator('button').evaluateAll((buttons) => buttons.filter((button) => { const box = button.getBoundingClientRect(); return !button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)); }).length);

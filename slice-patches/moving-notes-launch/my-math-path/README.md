@@ -5,7 +5,7 @@
 | Patch | sha256 | Tree after it | What it is |
 | --- | --- | --- | --- |
 | `01-MOVING-EXAMPLES.patch` | `3cf46d77a8b7330cb37042575e06bae33a1c9c44d2248e1fb9d5b0587cfabd7b` | `3235250c4d6c` | 37 examples for ten standards: data, tests, a browser check. New files only |
-| `02-CARD-UNDER-THE-HINT.patch` | `e87605b239cbe85dcb4f6bc70e96d4e1b4193f69a8e91704362295929f9fa456` | `7e70751d2737` | the card, behind `PATH_MOVING_EXAMPLES`, off |
+| `02-CARD-UNDER-THE-HINT.patch` | `a35065cfb5c90dbaeaa0f0e35458af47d5eb0b601c953bf3fbe9049f53c8c7a5` | `a38ca1120500` | the card, behind `PATH_MOVING_EXAMPLES`, off |
 
 The first cut, `b4115241947f` (ten examples), is withdrawn.
 
@@ -28,4 +28,6 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 
 **Answer boxes only:** a question answered in a tool has no card yet. That needs H-TOOL in the line first.
 
-**Not done:** the whole run is going on the cut before this one; the two differ only in those six steps, one Spanish word and the test. The audit has not read the six mended steps. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
+**Whole run, platform tests:** 26,249 tests, 1 red, 2 skipped, on the cut before this one. The red one was right: a browser check took a screenshot in a way that drops touch on a phone. It is mended in 02 (`e87605b239cb` is withdrawn), and that test file is green on the new cut. Between the two cuts only that check, the six steps, one Spanish word and one test file changed.
+
+**Not done:** the tools' half of the whole run is still going. The audit has not read the six mended steps. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
