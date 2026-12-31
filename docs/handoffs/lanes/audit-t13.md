@@ -1,15 +1,17 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## 31 December, 11:10 UTC: 25, the change that was owed: TAKE
+## 31 December, 11:35 UTC: 25, the change that was owed: TAKE WITH ONE CHANGE, in the browser walk only
 
-`25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch`, sha256 `9b3a4849bbc9`, at `560a4605cc`. On 24, `f253880512ab`, to `ab90ca050b01`; with the CI step `978c0ec923c3`. Trees rebuilt here. 01 to 24 have not moved. **No change is owed.**
+**The walk stops with an error at its end when it is told to walk any unit but Lesson 1.** Another auditor found it. I had run it only as CI does, without a unit, and there it passes; I have read the lines, and they are right. **The app's own change stands as it is.** The walk's last cases must open their own lesson.
+
+`25-THE-BOX-UNDER-AN-ANSWER-PAGE.patch`, sha256 `9b3a4849bbc9`, at `560a4605cc`. On 24, `f253880512ab`, to `ab90ca050b01`; with the CI step `978c0ec923c3`. Trees rebuilt here. 01 to 24 have not moved.
 
 - **It does what was asked.** On the sealed rig I opened all 85 questions of the three lessons that it could touch, each with the written examples and without. In 31 the change works. The other 54 are as they are today.
 - **Switch off:** the built site is the base's, byte for byte, 746 files.
 - **Tests:** 2,934 of 2,934, none skipped, in 246 files. Three breaks, each red. Lint: no error. The lane's walk of the edges passed.
 - **Ledger:** 0 in one step from `9c9f13f819e7`, from the trial's base, from the launch line's posted end and from main `23f5bdcca`. The records-only file, `f7dc0372f4e7`, still fits on top where 01 landed first: 0 on both bases (`530a1a2f5dcf`, `7b5cf2ccb5b6`), red without it.
 
-**Owed before 01 to 25 are READY:** the whole suite with `tests/tools` on `978c0ec923c3`, which the lane is running. For the CI step, `cf807cce5201`: the owner's yes is recorded (Q885); the integrator confirms it for this cut. **The switch stays off until 25 is in, for every lesson.**
+**Owed before 01 to 25 are READY:** that change, and the whole suite with `tests/tools`. The suite never runs the walk, so the run on `978c0ec923c3` counts, if after it only the walk moves and the two test files that name it pass on the new end. For the CI step, `cf807cce5201`: the owner's yes is recorded (Q885); the integrator confirms it for this cut. **The switch stays off until 25 is in, for every lesson.**
 
 ## 31 December, 10:50 UTC: READY is taken back. One change is owed in 02, or in a new file on top
 
