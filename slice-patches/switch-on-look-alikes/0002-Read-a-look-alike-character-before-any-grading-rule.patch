@@ -1,0 +1,531 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 22:31:19 +0000
+Subject: [PATCH 2/3] Read a look-alike character as the plain one before any
+ grading rule reads the answer
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+With the switch on, 2𝑥(-5) would have been right for 2x-5, where 2x(-5) is
+wrong: the rules that refuse such an answer read the typed text, and only the
+comparison after them read the look-alikes. Now the answer is read plain first,
+so in any disguise it gets the verdict of its plain spelling, right or wrong.
+The switch is still off, so nothing changes for anyone.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../functions/lib/mathPath.js.json            |   1 +
+ .../shared/answerEquivalence.mjs.json         |   6 +-
+ .../functions/shared/typedEntryGuard.mjs.json |   7 ++
+ functions/lib/mathPath.js                     |   3 +-
+ functions/shared/answerEquivalence.mjs        |  89 +--------------
+ functions/shared/typedEntryGuard.mjs          | 106 +++++++++++++++++-
+ .../helpers/lookAlikeFoldVerdicts.mjs         |  32 ++++--
+ tests/platform/lookAlikeFold.test.mjs         |  88 ++++++++++++++-
+ 9 files changed, 233 insertions(+), 101 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index cd32a26480..b19d543056 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -182,7 +182,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
+ | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+-| `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
++| `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/typedEntryGuard.mjs` | off | fold look-alike characters before any grading rule reads the answer (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so an answer with a pasted 𝑥 or ｘ gets the verdict its plain spelling gets; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+ | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index 178e7fcaea..b98de4f4ff 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -9,6 +9,7 @@
+ {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"8aa7023cc16ea53e","at":"+926,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 340afb78af..90ecc1e422 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -3,8 +3,8 @@
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"1f97bc5ec45f10d8","at":"+75,4","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+-{"key":"253bfb4bdc21ebf4","at":"+152,0","box":"b","what":"the division sign is left out of the look-alike fold; the switch is still off (lookAlikeFold.test.mjs)"},
+ {"key":"2c3117461d97c118","at":"+1095","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"2c423cf526f8330c","at":"+569,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"372430643e83de4e","at":"+1192,3","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+@@ -14,15 +14,15 @@
+ {"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+ {"key":"592e7061a8fef4d3","at":"+1054","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+-{"key":"789a499f70484dc2","at":"+89","box":"b","what":"the division sign is left out of the look-alike fold; the switch is still off (lookAlikeFold.test.mjs)"},
++{"key":"65c6c0622b00a392","at":"+30","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"98550e97ff1369b4","at":"+1038,5","box":"d","what":"brackets round a negative number, written with a plain or a long minus or a space, mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+-{"key":"997974d2c8f4af43","at":"+100,2","box":"b","what":"the division sign is left out of the look-alike fold; the switch is still off (lookAlikeFold.test.mjs)"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"c2d16a52afa68b86","at":"+80","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+diff --git a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+new file mode 100644
+index 0000000000..3f403d3c53
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"150b228e8434f3b4","at":"+53,94","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"507a4e44c6a03b04","at":"+282,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"5331a271bb40f215","at":"+278,3","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"b0abbe64acb7dbde","at":"+181","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"f2858756546bbea0","at":"+288,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"}
++]
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index f2ba59833d..210baf2f3c 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -923,7 +923,8 @@ async function valuesEquivalent(typedValue, field) {
+     const left = String(actual ?? '').trim();
+     const right = String(expected ?? '').trim();
+     if (field.caseSensitive && !Number.isFinite(Number(actual)) && !Number.isFinite(Number(expected))) {
+-      return left === right;
++      // A typed look-alike was read plain above, so the key is read plain too.
++      return left === right || left === equivalence.lookAlikesFolded(right);
+     }
+     const tolerance = Math.max(0, Number(field.numericTolerance) || 0);
+     // Job P: a Digital SAT student-produced response also takes the decimal
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 063f40121e..8654958ba7 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -27,7 +27,7 @@ import { sameLiteralFormula } from './literalFormulaEquivalence.mjs';
+ import { LINE_FORMS, LINE_FORM_ANY, pointSlopeParts, sameLine, wholeMultipleOfLine, writtenLineForm } from './linearEquationForm.mjs';
+ import { sameNonnegativeRadicalExpression as sameNonnegativeRadicalExpressionAsTyped } from './nonnegativeRadicalExpressionEquivalence.mjs';
+ import { sameRationalExpression as sameRationalExpressionAsTyped } from './rationalExpressionEquivalence.mjs';
+-import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
++import { lookAlikesFolded, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ 
+ // The entry rule, for the graders that load this module on demand (functions/lib/mathPath.js).
+ export { MAX_TYPED_ANSWER_LENGTH, hasDanglingOperator, isOverLongAnswer, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+@@ -72,89 +72,12 @@ const asEditorSpelling = (value) => String(value ?? '')
+   .replace(/×/g, '\\times ');
+ 
+ /*
+- * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (classroom faults, CF4;
+- * docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit three
+- * confirmed it; the owner's yes, 2026-12-18). A pasted equation, the
+- * character palette or a Japanese or Chinese input method can put 𝑥
+- * (U+1D465, mathematical italic) or ｘ (U+FF58, full width) into the field
+- * where a typed x would be. It looks right and was graded wrong. With
+- * FOLD_LOOK_ALIKE_CHARACTERS on, before anything else reads the text (and
+- * after asEditorSpelling, which keeps turning ² into ^{2}):
+- *
+- *   - U+1D400–1D7FF, the mathematical-alphanumeric block, each character on
+- *     its own to its plain letter or digit (NFKC of that one character:
+- *     𝑥 → x, 𝐱 → x, 𝟐 → 2); ℎ U+210E (the italic h the block leaves out) → h;
+- *   - U+FF01–FF5E, the full-width block, each to the ASCII character 0xFEE0
+- *     below it (ｘ → x, ＋ → +, １ → 1, ＾ → ^, ／ → /);
+- *   - ′ U+2032 and ‘ ’ → '; “ ” → ";
+- *   - \mathit{…}, \mathsf{…} and \mathcal{…} → their contents, as \mathrm{…}
+- *     already is (WORD_GROUP), nested braces and all (\mathit{x^{2}} →
+- *     x^{2}); a group whose closing brace is missing stays as typed (CF5).
+- *
+- * Its place, after asEditorSpelling, does not change a verdict: the two
+- * read disjoint characters and neither writes one the other reads, and
+- * lookAlikeFold.test.mjs grades every row and every key the fold touches in
+- * both orders (CF5).
+- *
+- * Never a whole-string NFKC: that would read 5² as 52, 2ⁿ as 2n, eˣ as ex
+- * and a₁ as a1. And never ÷ or \div: a division sign is not another face of
+- * a letter, and each grader keeps its own reading of it. Superscripts and subscripts other than the digits
+- * asEditorSpelling reads stay as they are, ± stays ± (answerUtils reads it
+- * for "±" answer lists), and ½ is not folded.
+- *
+- * The same text is folded for the key and for the student, in the browser's
+- * instant check and on the server alike (this module is both), so a key holds
+- * its meaning: tests/platform/lookAlikeFold.test.mjs sweeps every authored key
+- * and finds none the fold changes.
+- *
+- * OFF AS SHIPPED. It changes how every typed answer on the platform is read,
+- * and the browser's instant check and the server's grade must turn it on in
+- * the same release (hosting and functions together), or a student would be
+- * told "right" by one and "wrong" by the other. Off, the build drops it: the
+- * grader reads exactly what it read before.
++ * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (CF4): 𝑥 and ｘ are read as x.
++ * The fold and its switch are in typedEntryGuard.mjs, where a typed answer is
++ * folded before any rule reads it. normalizeStructuralMathLive folds as well,
++ * after asEditorSpelling, for the key and for text that comes another way.
+  */
+-export const FOLD_LOOK_ALIKE_CHARACTERS = false;
+-
+-// \mathit{…}, \mathsf{…}, \mathcal{…}: the command and its own braces go and
+-// what they hold stays, braces inside it included (\mathit{x^{2}} → x^{2}).
+-// The group ends at the brace that balances the opening one, counting \{ and
+-// \} as characters, not braces; a group with no such brace is left as typed.
+-const FONT_COMMAND = /\\(?:mathit|mathsf|mathcal)\{/g;
+-const withoutFontGroups = (value) => {
+-  let text = value;
+-  let from = 0;
+-  for (let guard = 0; guard < 64; guard += 1) {
+-    FONT_COMMAND.lastIndex = from;
+-    const command = FONT_COMMAND.exec(text);
+-    if (!command) break;
+-    const open = command.index + command[0].length;
+-    let depth = 1;
+-    let at = open;
+-    for (; at < text.length && depth > 0; at += 1) {
+-      if (text[at] === '\\') at += 1;
+-      else if (text[at] === '{') depth += 1;
+-      else if (text[at] === '}') depth -= 1;
+-    }
+-    if (depth > 0) {
+-      from = open;
+-      continue;
+-    }
+-    text = `${text.slice(0, command.index)}${text.slice(open, at - 1)}${text.slice(at)}`;
+-    from = command.index;
+-  }
+-  FONT_COMMAND.lastIndex = 0;
+-  return text;
+-};
+-export const foldLookAlikeCharacters = (value) => {
+-  const text = String(value ?? '')
+-    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (character) => character.normalize('NFKC'))
+-    .replace(/\u210E/g, 'h')
+-    .replace(/[\uFF01-\uFF5E]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
+-    .replace(/[\u2032\u2018\u2019]/g, "'")
+-    .replace(/[\u201C\u201D]/g, '"');
+-  return withoutFontGroups(text);
+-};
+-const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
++export { FOLD_LOOK_ALIKE_CHARACTERS, foldLookAlikeCharacters, lookAlikesFolded } from './typedEntryGuard.mjs';
+ 
+ /*
+  * A TYPED ², ·, × IN A TYPED FIELD (grader spellings, 2026-11). The editor
+diff --git a/functions/shared/typedEntryGuard.mjs b/functions/shared/typedEntryGuard.mjs
+index 51bfadf668..e16881845b 100644
+--- a/functions/shared/typedEntryGuard.mjs
++++ b/functions/shared/typedEntryGuard.mjs
+@@ -50,6 +50,100 @@
+  * Pure, and imports nothing: it is in every student's first load.
+  */
+ 
++/*
++ * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (classroom faults, CF4;
++ * docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit three
++ * confirmed it; the owner's yes, 2026-12-18). A pasted equation, the
++ * character palette or a Japanese or Chinese input method can put 𝑥
++ * (U+1D465, mathematical italic) or ｘ (U+FF58, full width) into the field
++ * where a typed x would be. It looks right and was graded wrong. With
++ * FOLD_LOOK_ALIKE_CHARACTERS on, before anything else reads the text (and
++ * after asEditorSpelling, which keeps turning ² into ^{2}):
++ *
++ *   - U+1D400–1D7FF, the mathematical-alphanumeric block, each character on
++ *     its own to its plain letter or digit (NFKC of that one character:
++ *     𝑥 → x, 𝐱 → x, 𝟐 → 2); ℎ U+210E (the italic h the block leaves out) → h;
++ *   - U+FF01–FF5E, the full-width block, each to the ASCII character 0xFEE0
++ *     below it (ｘ → x, ＋ → +, １ → 1, ＾ → ^, ／ → /);
++ *   - ′ U+2032 and ‘ ’ → '; “ ” → ";
++ *   - \mathit{…}, \mathsf{…} and \mathcal{…} → their contents, as \mathrm{…}
++ *     already is (WORD_GROUP), nested braces and all (\mathit{x^{2}} →
++ *     x^{2}); a group whose closing brace is missing stays as typed (CF5).
++ *
++ * WHERE (audit seven, Q916). A typed answer is folded here, by
++ * withoutTrailingFullStop and hasDanglingOperator, before any rule reads it: a
++ * rule that read the raw text would miss a look-alike the comparison after it
++ * reads plain, and 2𝑥(-5) would be right for 2x-5, where 2x(-5) is wrong. So an
++ * answer in any disguise gets the verdict of its plain spelling. The key is
++ * folded where the two are compared (answerEquivalence.mjs
++ * normalizeStructuralMathLive).
++ *
++ * Its place there, after asEditorSpelling, does not change a verdict: the two
++ * read disjoint characters and neither writes one the other reads, and
++ * lookAlikeFold.test.mjs grades every row and every key the fold touches in
++ * both orders (CF5).
++ *
++ * Never a whole-string NFKC: that would read 5² as 52, 2ⁿ as 2n, eˣ as ex
++ * and a₁ as a1. And never ÷ or \div: a division sign is not another face of
++ * a letter, and each grader keeps its own reading of it. Superscripts and subscripts other than the digits
++ * asEditorSpelling reads stay as they are, ± stays ± (answerUtils reads it
++ * for "±" answer lists), and ½ is not folded.
++ *
++ * The same text is folded for the key and for the student, in the browser's
++ * instant check and on the server alike (this module is both), so a key holds
++ * its meaning: tests/platform/lookAlikeFold.test.mjs sweeps every authored key
++ * and finds none the fold changes.
++ *
++ * OFF AS SHIPPED. It changes how every typed answer on the platform is read,
++ * and the browser's instant check and the server's grade must turn it on in
++ * the same release (hosting and functions together), or a student would be
++ * told "right" by one and "wrong" by the other. Off, the build drops it: the
++ * grader reads exactly what it read before.
++ */
++export const FOLD_LOOK_ALIKE_CHARACTERS = false;
++
++// \mathit{…}, \mathsf{…}, \mathcal{…}: the command and its own braces go and
++// what they hold stays, braces inside it included (\mathit{x^{2}} → x^{2}).
++// The group ends at the brace that balances the opening one, counting \{ and
++// \} as characters, not braces; a group with no such brace is left as typed.
++const FONT_COMMAND = /\\(?:mathit|mathsf|mathcal)\{/g;
++const withoutFontGroups = (value) => {
++  let text = value;
++  let from = 0;
++  for (let guard = 0; guard < 64; guard += 1) {
++    FONT_COMMAND.lastIndex = from;
++    const command = FONT_COMMAND.exec(text);
++    if (!command) break;
++    const open = command.index + command[0].length;
++    let depth = 1;
++    let at = open;
++    for (; at < text.length && depth > 0; at += 1) {
++      if (text[at] === '\\') at += 1;
++      else if (text[at] === '{') depth += 1;
++      else if (text[at] === '}') depth -= 1;
++    }
++    if (depth > 0) {
++      from = open;
++      continue;
++    }
++    text = `${text.slice(0, command.index)}${text.slice(open, at - 1)}${text.slice(at)}`;
++    from = command.index;
++  }
++  FONT_COMMAND.lastIndex = 0;
++  return text;
++};
++export const foldLookAlikeCharacters = (value) => {
++  const text = String(value ?? '')
++    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (character) => character.normalize('NFKC'))
++    .replace(/\u210E/g, 'h')
++    .replace(/[\uFF01-\uFF5E]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
++    .replace(/[\u2032\u2018\u2019]/g, "'")
++    .replace(/[\u201C\u201D]/g, '"');
++  return withoutFontGroups(text);
++};
++/** The text with its look-alikes read as the plain characters; as given while the switch is off. */
++export const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
++
+ /** What the attempt record keeps of one typed box, and what a comparison reads. */
+ export const MAX_TYPED_ANSWER_LENGTH = 240;
+ 
+@@ -84,7 +178,7 @@ const CONNECTIVES = /\\(?:text|mathrm|operatorname)\{\s*(?:or|and)\s*\}|\\(?:lor
+  * An absolute-value bar is read as something there: it cannot be told open
+  * from close, and `5*|x|*y^2` is a finished product.
+  */
+-const marksOf = (value) => String(value ?? '')
++const marksOf = (value) => String(lookAlikesFolded(value ?? ''))
+   .replace(EDITOR_BOOKKEEPING, '')
+   .replace(PRODUCT_SIGNS, '*')
+   .replace(MINUS_SIGNS, '-')
+@@ -181,14 +275,18 @@ export const typedEntryNotice = (value, { words = false, keys = [], tries = true
+  * never eaten. A key that itself ends with a full stop keeps the entry as
+  * typed, so an author's `etc.` still matches. No other trailing character is
+  * forgiven. An over-long entry is never stripped (see below).
++ *
++ * A look-alike character is read as the plain one here too (above), so every
++ * rule after this step reads what the comparison reads.
+  */
+-export const withoutTrailingFullStop = (value, keys = []) => {
+-  if (typeof value !== 'string') return value;
++export const withoutTrailingFullStop = (typedValue, keys = []) => {
++  if (typeof typedValue !== 'string') return typedValue;
+   // An over-long entry is returned as it came, so the length guard still sees
+   // it: the wire keeps 241 characters, and a cut entry ending `+0.` would
+   // otherwise come back as 240 and be graded (#558; the audit of Q30a). The
+   // check is here, not at each caller, so no caller can strip first.
+-  if (isOverLongAnswer(value)) return value;
++  if (isOverLongAnswer(typedValue)) return typedValue;
++  const value = lookAlikesFolded(typedValue);
+   const trimmed = value.replace(/\s+$/, '');
+   if (!trimmed.endsWith('.')) return value;
+   const body = trimmed.slice(0, -1);
+diff --git a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+index 28870b5ac8..c741147779 100644
+--- a/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
++++ b/tests/platform/helpers/lookAlikeFoldVerdicts.mjs
+@@ -4,7 +4,7 @@
+  * grader, the assignment matcher, and an assignment question graded on the
+  * device and on the server. Run as a script with `--switch-on`, it loads the
+  * graders with FOLD_LOOK_ALIKE_CHARACTERS turned on (a load hook rewrites
+- * that one line of answerEquivalence.mjs, nothing else) and prints the
++ * that one line of typedEntryGuard.mjs, nothing else) and prints the
+  * verdicts of the rows given as JSON in argv: what shipping the switch on
+  * would grade. A row list too long for argv is read from stdin ("-").
+  * With `--fold-first` as well, the same hook also swaps the fold and
+@@ -22,14 +22,14 @@ const FOLD_FIRST_CALL = 'asEditorSpelling(lookAlikesFolded(value))';
+ const hook = ({ foldFirst = false } = {}) => `
+ export async function load(url, context, nextLoad) {
+   const result = await nextLoad(url, context);
+-  if (!url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
+   let source = String(result.source);
+-  if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it on');
+-  source = source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;');
+-  if (${foldFirst}) {
+-    if (source.split(${JSON.stringify(ORDER_CALL)}).length !== 2) throw new Error('the fold call moved: lookAlikeFoldVerdicts.mjs cannot swap its order');
+-    source = source.replace(${JSON.stringify(ORDER_CALL)}, ${JSON.stringify(FOLD_FIRST_CALL)});
++  if (url.endsWith('/functions/shared/typedEntryGuard.mjs')) {
++    if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it on');
++    return { ...result, source: source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;') };
+   }
++  if (!${foldFirst} || !url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
++  if (source.split(${JSON.stringify(ORDER_CALL)}).length !== 2) throw new Error('the fold call moved: lookAlikeFoldVerdicts.mjs cannot swap its order');
++  source = source.replace(${JSON.stringify(ORDER_CALL)}, ${JSON.stringify(FOLD_FIRST_CALL)});
+   return { ...result, source };
+ }`;
+ 
+@@ -73,6 +73,22 @@ export const assignmentVerdictsFor = async (cases) => {
+   return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, foldFirst: g.foldFirst, verdicts: cases.map(({ response, field }) => g.matchesFieldAnswer(response, field) === true) };
+ };
+ 
++/** The graders of a question with one kind of box: [kind, response, key], each marked true or false. */
++export const singleVerdictsFor = async (rows) => {
++  const g = await import('../../../functions/shared/ordinaryResponseGrading.mjs');
++  const { numericSetCredit } = await import('../../../functions/shared/numericSetCredit.mjs');
++  const { FOLD_LOOK_ALIKE_CHARACTERS } = await import('../../../functions/shared/answerEquivalence.mjs');
++  const kinds = {
++    literal: (response, key) => g.gradeLiteralResponse({ acceptedAnswers: [key] }, response).isCorrect,
++    fraction: (response, key) => g.gradeFractionResponse({ answer: key }, response).isCorrect,
++    pair: (response, key) => g.gradeOrderedPairResponse({ answer: key }, response).isCorrect,
++    system: (response, key) => g.gradeSystemResponse({ answer: key }, response).isCorrect,
++    table: (response, key) => g.gradeTableResponse({ table: { answers: { a: key }, blanks: ['a'] } }, { a: response }).parts[0].isCorrect,
++    setCredit: (response, key) => numericSetCredit(response, key),
++  };
++  return { switchOn: FOLD_LOOK_ALIKE_CHARACTERS, verdicts: rows.map(([kind, response, key]) => kinds[kind](response, key)) };
++};
++
+ const readStdin = async () => {
+   let text = '';
+   for await (const chunk of process.stdin) text += chunk;
+@@ -83,6 +99,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+   if (process.argv.includes('--switch-on')) register(`data:text/javascript,${encodeURIComponent(hook({ foldFirst: process.argv.includes('--fold-first') }))}`);
+   const last = process.argv[process.argv.length - 1];
+   const rows = JSON.parse(last === '-' ? await readStdin() : last);
+-  const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : verdictsFor;
++  const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : process.argv.includes('--single') ? singleVerdictsFor : verdictsFor;
+   process.stdout.write(JSON.stringify(await run(rows)));
+ }
+diff --git a/tests/platform/lookAlikeFold.test.mjs b/tests/platform/lookAlikeFold.test.mjs
+index f9c679e7b0..6712ea202a 100644
+--- a/tests/platform/lookAlikeFold.test.mjs
++++ b/tests/platform/lookAlikeFold.test.mjs
+@@ -78,7 +78,7 @@ const TABLE = [
+ 
+ test('shipped off: the switch is false, and the grader reads exactly what it read before', async () => {
+   assert.equal(FOLD_LOOK_ALIKE_CHARACTERS, false);
+-  assert.ok(readFileSync(path.join(root, 'functions/shared/answerEquivalence.mjs'), 'utf8').includes(SWITCH_LINE), 'the line the switch-on run turns on');
++  assert.ok(readFileSync(path.join(root, 'functions/shared/typedEntryGuard.mjs'), 'utf8').includes(SWITCH_LINE), 'the line the switch-on run turns on');
+   assert.notEqual(normalizeAnswer('𝑥+1'), normalizeAnswer('x+1'));
+   const { switchOn, verdicts } = await verdictsFor(TABLE.map(([student, key]) => [student, key]));
+   assert.equal(switchOn, false);
+@@ -187,6 +187,92 @@ test('the order: with the fold first or second, every grader gives the same verd
+   assert.ok(second.verdicts.some((verdict) => verdict.server) && second.verdicts.some((verdict) => !verdict.server), 'the grid holds right and wrong answers');
+ });
+ 
++/*
++ * A WRONG ANSWER IN DISGUISE (audit seven, Q916). The graders' own refusals
++ * (a product with a bracketed negative, a grouped number with a space in it, a
++ * calculation in a number box, a sign left dangling) read the typed text. A
++ * look-alike hid the answer from them while the comparison after them read it
++ * plain, so 2𝑥(-5) was right for 2x-5 where 2x(-5) is wrong. An answer in any
++ * disguise gets the verdict its plain spelling gets.
++ */
++const PLAIN_ROWS = [
++  // [plain spelling, key, field, plain verdict]
++  ['2x(-5)', '2x-5', {}, WRONG],
++  ['y=-5x(-4)', 'y=-5x-4', {}, WRONG],
++  ['5(4)^(n-1)', '5(4)^{n}-1', {}, WRONG],
++  ['3(x)(-2)', '3x-2', {}, WRONG],
++  ['12+', '12', {}, WRONG],
++  ['x=5-', 'x=5', {}, WRONG],
++  ['3**x', '3x', {}, WRONG],
++  ['1, 250', '1250', { inputProfile: 'number' }, WRONG],
++  ['6*3', '18', { inputProfile: 'number' }, WRONG],
++  ['x+2', 'x+1', {}, WRONG],
++  ['2x(-5)', '-10x', {}, null],
++  ['y+1=-4', 'y+1=-4', {}, RIGHT],
++  ['1,250', '1250', { inputProfile: 'number' }, RIGHT],
++  ['3/4', '3/4', {}, RIGHT],
++  ['y=2x+3.', 'y=2x+3', {}, RIGHT],
++  ['(3, -4)', '(3,-4)', {}, null],
++];
++const FULL_WIDTH = (text) => text.replace(/[!-~]/g, (character) => String.fromCharCode(character.charCodeAt(0) + 0xFEE0));
++const ITALIC = (text) => text.replace(/[a-z]/g, (character) => (character === 'h' ? '\u210E' : String.fromCodePoint(0x1D44E + character.charCodeAt(0) - 97)));
++const BOLD_DIGITS = (text) => text.replace(/[0-9]/g, (character) => String.fromCodePoint(0x1D7CE + Number(character)));
++const DISGUISES = {
++  'all full width': FULL_WIDTH,
++  'full-width brackets': (text) => text.replace(/[()]/g, FULL_WIDTH),
++  'full-width signs, commas and full stops': (text) => text.replace(/[-+*/=,.]/g, FULL_WIDTH),
++  'italic letters': ITALIC,
++  'bold digits': BOLD_DIGITS,
++  'a font group': (text) => text.replace(/[a-z]/g, (character) => `\\mathit{${character}}`),
++};
++
++test('in any disguise an answer gets the verdict its plain spelling gets, right or wrong, in every grader', () => {
++  const plain = withSwitchOn(PLAIN_ROWS.map(([student, key, field]) => [student, key, field]));
++  PLAIN_ROWS.forEach(([student, key, , verdict], index) => {
++    if (verdict) assert.deepEqual(plain.verdicts[index], verdict, `plain: ${student} for ${key}`);
++  });
++  for (const [name, disguise] of Object.entries(DISGUISES)) {
++    const rows = PLAIN_ROWS.map(([student, key, field], index) => ({ student, disguised: disguise(student), key, field, index }))
++      .filter(({ student, disguised }) => disguised !== student);
++    assert.ok(rows.length >= 5, `${name} changes ${rows.length} rows`);
++    const { verdicts } = withSwitchOn(rows.map(({ disguised, key, field }) => [disguised, key, field]));
++    rows.forEach(({ disguised, student, key, index }, at) => assert.deepEqual(verdicts[at], plain.verdicts[index], `${name}: ${disguised} for ${key}, as ${student}`));
++  }
++});
++
++const SINGLE_ROWS = [
++  // [kind, plain spelling, key, plain verdict]
++  ['literal', '2x(-5)', '2x-5', false],
++  ['literal', '12+', '12', false],
++  ['literal', 'y=2x+3', 'y=2x+3', true],
++  ['fraction', '6/8', '3/4', false],
++  ['fraction', '3/4', '3/4', true],
++  ['fraction', '3/4.', '3/4', true],
++  ['pair', '(3,-4)', '(3,-4)', true],
++  ['pair', '(3,-4+)', '(3,-4)', false],
++  ['system', '(3,-4)', '(3,-4)', true],
++  ['table', '12+', '12', false],
++  ['table', '-4', '-4', true],
++  ['setCredit', '{1,2+}', '{1,2}', 0],
++  ['setCredit', '{1,2}', '{1,2}', 1],
++];
++
++test('and in the literal, fraction, pair, system and table boxes, and the partial credit of a set', () => {
++  const single = (rows) => withSwitchOn(rows, ['--single']);
++  const plain = single(SINGLE_ROWS.map(([kind, student, key]) => [kind, student, key]));
++  assert.equal(plain.switchOn, true);
++  assert.deepEqual(plain.verdicts, SINGLE_ROWS.map(([, , , verdict]) => verdict));
++  for (const [name, disguise] of Object.entries(DISGUISES)) {
++    const { verdicts } = single(SINGLE_ROWS.map(([kind, student, key]) => [kind, disguise(student), key]));
++    SINGLE_ROWS.forEach(([kind, student, key], index) => assert.equal(verdicts[index], plain.verdicts[index], `${name}: ${kind} ${disguise(student)} for ${key}`));
++  }
++});
++
++test('a key that is itself written with a look-alike still takes itself, and its plain spelling, in a case-sensitive box too', () => {
++  const rows = [['f′(x)', 'f′(x)'], ["f'(x)", 'f′(x)'], ['Newton’s law', 'Newton’s law', { caseSensitive: true }], ["Newton's law", 'Newton’s law', { caseSensitive: true }]];
++  withSwitchOn(rows).verdicts.forEach((verdict, index) => assert.equal(verdict.path && verdict.secure, true, rows[index][0]));
++});
++
+ /*
+  * THE SWEEP: every authored answer key on the platform, and every choice's
+  * options, keeps its verdict. A verdict can only change where the fold
+-- 
+2.43.0
+
