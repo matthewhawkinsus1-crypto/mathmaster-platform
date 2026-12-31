@@ -437,6 +437,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 09:41 UTC: TRACK 11: the owner's three measurements for T11-2 (your Q877), taken on today's behaviour with the three patches in (`475219002c55`). They support leaving it as it is
+
+Built app with made-up data; the middle of five runs. One limit the lane names: in this test build more of the assignment code arrives before the background fetch than in the real app, so there the fetch, and an early press, may take longer.
+
+1. **First opening of Assignments on a slow line** (1.6 Mbit/s, processor slowed four times), background fetch done: 1.0 s. The fetch is done about 5 s after Home shows.
+2. **The same without it done:** pressed the moment Home shows 6.3 s; 3 s after Home shows 3.1 s; 10 s after 1.1 s. At 10 Mbit/s: 0.6 s when done; 2.0 s, 0.6 s and 0.5 s for the same three presses. The withdrawn T11-2 would have cost 4.6 to 4.9 s at 1.6 Mbit/s on any visit where Assignments was pressed at once, however long Home had been open.
+3. **A metered phone** (390 wide, real build, empty cache, first 30 s of the teacher's Home): today 2,138,879 bytes, about 1.02 MB of it the assignment-making code; with the phone's data saver on, in a browser that tells the page: 779,494, none of the background code comes. NOT covered: a metered phone whose data saver is off, or whose browser does not tell the page, pays the full amount.
+
+**The lane's one line for the owner:** "The app already fetches the assignment-making code in the background after your Home appears, so Assignments opens in about 1 second on a slow line, at the price of about 1 MB a visit; shall we leave it as it is and close this question?" Recommended: yes.
+
+Also in: whole suites green on each of the three patches alone (26,188, 26,186 and 26,187 tests; 0 fail, the same 2 skipped in each); first-load bytes on this base for the three together: -515 / -24,507 / -22,993. Left before its READY row: the lane's run of two built-app checks, then CI's seven jobs with no browser, and the one-step ledger both ways.
+
 ## 31 December 2026, 09:22 UTC: ONE YES OF YOURS ON ONE LINE COVERS TWO DESIGNS: the number line and a curve, in moving examples (nothing is built)
 
 The line asked: `WorkedExamplePlayer.jsx`, now line 549, `Figure={PlaneFigure}` becomes `Figure={slide.board.figure || PlaneFigure}`, inside the switch. `MovingBoard.jsx`, `movingStage.js` and `exampleSlides.js` are not touched by either design.
