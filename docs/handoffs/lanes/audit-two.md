@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `666581f983f9`** (tree `0d5191cb13bc`)**:** track 16, survey lane, branch `claude/lane-answer-checker-survey` at `0b56c7f454`, `slice-patches/unworked-answers/`, no switch**:** 00 `16c39871bc7b…`, tree `7b5b25cff620`; 01 `331ce6467416…`, `56c8a06f2545`; 01b `fd0d901efe65…`, `a1b6b35b54cb`; 02 `1e74e18a5117…`, `0d88b85d3bad`; 02b `1208a725ad79…`, `482c7fed8712`; 07 `be7438c680cf…`, `4e15afac1dde` | **00, 01 with 01b, and 07: TAKE,** once the lane's whole suite and browser jobs are green. **02: TAKE WITH ONE CHANGE. 02b: TAKE WITH ONE CHANGE,** then once the owner says yes to its two sentences. Replaces every earlier word on 00 to 02 |
+| **The same, after 00 to 08** (tree `db35410ca8f9`)**:** answer forms, switch `OTHER_WRITTEN_FORMS`, off, the files ending `on-main-4c57c407`**:** 01 `a914b295378c…`, tree `3c389550691e`; 02 `5e2d9710a9e3…`, `40096ed3ccab`; 03 `6ffc0ad4b498…`, `5fc53826b4b0` | **01: TAKE WITH ONE CHANGE;** off, the site was not main's byte for byte. **02 and 03: CONFIRMED,** records only. All once the owner says yes to the forms |
 | **Track 16's list, first half,** counts on `docs/handoffs/lanes/answer-checker-survey-track16.md`, sampled by hand (no patch) | **Not ready for the owner as "224".** At least 18 are not faults. The detail is with the lead |
 | **On main `4c57c407a3e5`, after files 01 to 15 of `slice-patches/hints-join/`:** track 15, Algebra II lane, branch `claude/lane-t15-hints-algebra-2` at `ba1167241`, both off**:** `16-TOOL-HINT` `a381b5fb0552…`, tree `c5fbf567e098`; `17-RESULT-IN-VIEW-AFTER-TOOL-HINT` `0dd83d715d5a…`, tree `afcb9d8a6ec6` | **CONFIRMED, both.** No added or removed line differs from the cuts I took (`437aada71b86`, `45d1c3a46abd`). The owner's yes is still needed, and the lane's whole suite and browser jobs. Files 01 to 15 are not in this word |
 | **Track 16's list,** `docs/handoffs/lanes/answer-checker-survey-track16.md` on `claude/lane-answer-checker-survey` at `960da25d5f`, rows W6 to W12, read by hand (no patch) | **Cut nothing from W12, W7 or W8 as they stand.** W12: a multiple is what the box asks for in 7 of its 67 boxes. W10 is right. W6 and W9 are the owner's |
@@ -740,6 +742,31 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 16 on main: unworked answers 00 to 02b and 07, and answer forms 1 to 3 (31 December)
+
+**Covers:** branch `claude/lane-answer-checker-survey` at `0b56c7f454`. Base: main `666581f983f9`, tree `0d5191cb13bc`. I applied every file of `slice-patches/unworked-answers/`, 00 to 09, from scratch in name order, then answer forms 01 to 03. All trees are the lane's. Ledger from main (`--base 23f5bdcca`): 0 at each end. In full: 00 `16c39871bc7b65fc216e0fe1d42a00972bf1a7ab0f2f0c4d7da3d47c21ab702f`, 01 `331ce6467416e4fb908703fec049512d9ace67118b5e3c830d382d9bb1d9bb7d`, 01b `fd0d901efe65419873fa07a2ac3915be3e86925e219bbe05c3e30315d04b0c82`, 02 `1e74e18a5117bb9e90aa6807af2616f58e006c10d78cd2d176653c0db1c5d6cd`, 02b `1208a725ad79d6c3afb31fbba0c0737434f408b7f40ed4c27f938504d83a129f`, 07 `be7438c680cf0ab1dac398f14eb2d679c5034064452bfce2e05d90ce7bf63976`; answer forms 01 `a914b295378c6e1118e1ffe73791728ec07cf223ca6fd3070056c458063f80ae`, 02 `5e2d9710a9e3ca285d14f3456c306c591d57ea3e3765dbcefeaa017184ffee9b`, 03 `6ffc0ad4b498ee51ff70a672ae942ab1150a0ed8b16cca53ab0153b09d782255`. 02c to 06, 08 and 09 are audit one's or wait: no word here.
+
+The detail of what each rule refuses went to the lane and the lead by message. Here are rules and counts.
+
+**The edited tests, in words.**
+
+- **`lessonAnswerCheck.test.mjs` (01b).** Two lines go from "needs your look" to "checked". That is the test following a mend: the marking no longer does what the warning was about. In the cuts before, those two lines were also the only ones that held the warning, and that part was a loosening. 01b now adds a line that holds it. With the warning switched off in the code that line goes red, and the warning still fires where a box still needs it. **Not loosened.**
+- **`typedEntryScreens.test.mjs` (02b).** Three exact lines of source are pinned again with the new words in them. Each is as exact as on main. I broke what each caught on main, and every break still goes red. **Not loosened.**
+
+**02: TAKE WITH ONE CHANGE,** in `functions/shared/solvedInequality.mjs`. I wrote one solved answer in 1,922 ways and marked each on main and on this. A few that main marks right are refused, and a few that are solved are told to solve. The change cures both. The lane has the code.
+
+**02b: TAKE WITH ONE CHANGE.** A third test of main goes red, `studentPass3GraderGaps2.test.mjs`. It needs no edit: the new sentence can go inside the function that test already names. The lane has the code. The two sentences are the owner's: "That is the question. Write the answer." and "Solve the inequality first." On a lesson question at 1366 by 768 the second shows above the box about a second after the typing stops, and Submit stays off.
+
+**07: TAKE.** Every right answer of my own with the sign pasted as a command and a space is right, 1,240 tries. One rarer writing is still refused, as it is on main for the other two signs.
+
+**Answer forms 01: TAKE WITH ONE CHANGE.** The new rule for a Test holds: over 9,374 answers, the switch changes no verdict and no score on a Test. But with the switch off, two files of the built site were not main's, by 22 bytes each. Moving the Test's rule into the server's own file, `functions/lib/mathPath.js`, cures it: 830 files, every one the same byte for byte. The lane has the code. **02 and 03: CONFIRMED.** Only the switch's row in the table and the ledger's records differ from the cuts I took.
+
+**With all my changes in:** 4,156 near tests, 0 fail (before the last change; its own tests, 102, after it). My 142,100 answers in 14,824 boxes: no answer goes from wrong to right, and my changes move none. No sentence holds back an entry the marking would take.
+
+**First load, by content, names held still:** 00 to 08 together take 9 bytes off student Home and off teacher Home, and add 0 to sign-in.
+
+**Not run by me:** the whole unit suite, the tools tests, the emulator suites, the browser jobs, a paste in a real browser, the new sentences on My Math Path, a Test or Live Challenge on screen.
 
 ## Track 16's list, the first half (30 December)
 
