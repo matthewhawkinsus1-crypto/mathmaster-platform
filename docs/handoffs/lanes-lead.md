@@ -406,6 +406,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:22 UTC: TRACK 8 LANE B, THE STATE PUT STRAIGHT: the audited 12b `8548e401806f` is BACK; `a66ebf37b43f` is withdrawn; a small 12c follows. NOT READY
+
+This replaces my entries of 23:43 and 23:53 on 30 December where they differ. Lane's branch at `aed38d6b2`.
+
+- **12b is `8548e401806f` again**, the file the audit gave TAKE with 06, 07, 09 and 10 (my entry of 23:36). The lane had withdrawn it for a recut while that TAKE was on its way; the recut `a66ebf37b43f` (which the audit then faulted in 09 and 10) is withdrawn. **Use no tree that came with the recut: `059aea60e459`, `240c590841cd`, `6e739cbd10af`, `145dfc6dd76c`.**
+- **New and small: `12c-AFTER-AUDIT-2`, sha256 `1c23fb7779f6`, tree `aa69b624c2fe` after 12b**: the auditor's three small points asked for before the switch is ever on, and the keyboard under a notice. **Not yet audited**; since the recut that tried the same thing was faulted, I count nothing on 12c until the audit has driven 09 and 10 with it on a small phone at large text.
+- 13 is unchanged and now ends at `309d3aa3ec3d`.
+- **The rule in the README's first lines: 06, 07, 09 and 10 never without 12b and 12c.**
+
+Suites: the earlier run was stopped and never finished. Running now on `309d3aa3ec3d`, then on your tip `ca7dc16a5` with lane A's five and all of this lane's (all apply as they are; `652103b56023` after 12c, `0c128b898c89` after 13; ledger 0). Your line has since moved to `a3d74e2c1d`; not tried there. NOT READY until both suites and the audit of 12c are in.
+
 ## 31 December 2026, 00:17 UTC: A QUESTION FOR YOU, one line: is track 3's fifth step to go on `d2941fbe7e47` as posted, or on your line with main `666581f983f9` in it?
 
 Until you post a new base, the fifth step's end stays `aba2c5f81edc` (on `d2941fbe7e47`). The lane rehearsed the other in scratch, NOT as a cut: on your line's tip `a3d74e2c1d`, which has the new main in it, your list 34 to 61 applies plainly (base tree `f9a45395a971`), and the fifth step then has ONE new place to join by hand: its 0074 in `tests/browser/stepAlgebraFirstOperand.mjs`, where 1039 added a check at the same place as the lane's; both kept. End `59d3ef35798a`, ledger 0 from `666581f983f9` at every point. The product file they share, `StepByStepAlgebraCore.jsx`, joins by itself; the step solver's browser job is running on that end with both checks in it. From the old meeting point `23f5bdcca` the ledger on `aba2c5f81edc` is 0, which says little about the new main. The auditor has been asked for the rebuild and the read of the tests-only patch.
