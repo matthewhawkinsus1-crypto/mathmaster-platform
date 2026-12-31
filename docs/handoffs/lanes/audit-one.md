@@ -2,6 +2,17 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-31 02:04 UTC: a mixed number typed inside brackets, TAKE
+
+**TAKE.** `claude/lane-answer-checker-survey` at `a44e531f1a13`, `slice-patches/fractions-as-typed/03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS.patch`, sha256 `d542b28950ba`, on 01 and 02 over main `666581f983f9`, tree `d42dfa137164`, ledger 0 from `23f5bdcca`. The cut before (`c6cef8d67369`) was withdrawn while I was reading it.
+
+- Typed by me into the app's own box, sealed, nothing outside reached: about 600 key sequences on each tree, before and after, in the number, point and interval boxes; 420 random ones on the first cut, 260 on this one. Every mixed number in round or square brackets and in a root is right. What had to stay as it was did: a letter, a sign or more digits after the space, a click, an arrow key, Home and End between the space and the slash. No random sequence changed.
+- Undo and Backspace step back through it as they do outside brackets.
+- The lane's browser contract: 169 of 169. Of four breaks one is red there; the other three are red only in the test that reads the source. I have sent two typed cases that hold the main one. Not a condition.
+- Near tests 994 of 994; plain checks 17 of 17. First load from main, 01 to 03 together: 0 / +15 / +15.
+- Tests edited: mathEntryContract and mixedNumberTyping, both only added to.
+- **Not covered by it, and as on main:** a mixed number in a bracketed exponent, two spaces, the on-screen fraction key. **Not run by me:** the whole suite, other browser jobs.
+
 ## 2026-12-31 01:36 UTC: track 16's five patches cut again over the two fraction fixes, TAKE carried over
 
 `claude/lane-answer-checker-survey` at `dda9dcecd9a8`, base main `666581f983f9` with `fractions-as-typed` 01 and 02 (unchanged, `de8da716f5e6`), then `unworked-answers`. Every tree built by me; ledger from `23f5bdcca`: 0 on each.
