@@ -1,3 +1,61 @@
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 1fdd88f31..97e74a71a 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -4,7 +4,9 @@
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
++{"key":"112635e0a657545a","at":"+2471,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"1495b54d2c20cba4","at":"+78","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -import { generateQuestion } from './problemGenerator';"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -19,11 +21,11 @@
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
++{"key":"4fea69bcc05d8e18","at":"+136,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+-{"key":"6338e9e62a939a35","at":"+2370,2","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -40,6 +42,7 @@
+ {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"a6dbef7173538b16","at":"+3594,2","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
++{"key":"ad61d8878cefbed3","at":"+2363,8","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const written = useWritten?.({"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -59,11 +62,13 @@
+ {"key":"dfaa4aa0bc1581d3","at":"+2360,2","box":"b","what":"A worked example is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"e6a0b35259769401","at":"+2382,4","box":"b","what":"When the example is built again: with MOVING_EXPLANATIONS (notes/moving-examples-plans.md), with EXAMPLES_KEEP_CLEAR (notes/examples-keep-clear.md), with both, and as it was; both are off: -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef2623ad5fa44027","at":"+182,2","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"},
+ {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
+ {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
++{"key":"fe1919c5b2050de9","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';"},
+ {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+index 0c510a31a..7b544f98f 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"dd2b7439d3b90775","at":"+1,589 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"753c84ce5d86f4fc","at":"+1,593 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
+ ]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
 index 04aea817a..ad801ab35 100644
 --- a/src/QuestionEngine.jsx
@@ -66,7 +124,7 @@ index 04aea817a..ad801ab35 100644
      setExampleReplayFor(processedQuestion);
      setSimilarOpen(true);
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
-index 45c542854..4b87e9db2 100644
+index aea77d408..6bb15ec13 100644
 --- a/src/platform/supports/workedExample/clearOfOwn.js
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
 @@ -31,6 +31,7 @@
@@ -77,7 +135,7 @@ index 45c542854..4b87e9db2 100644
  import { assignmentProblemKeys, workedExampleFor } from './examplePlayer.js';
  import { noFacts, readInto } from './lineReading.js';
  import { ownContextOf } from '../../generation/ownContext.js';
-@@ -444,7 +445,10 @@ const NEXT_TRIES = 12;
+@@ -502,7 +503,10 @@ const NEXT_TRIES = 12;
  // The lesson's own example, or a moving one written for the question: one of a few, which may all be turned down.
  const WRITTEN_BY_HAND = ['authored', 'written'];
  
@@ -89,7 +147,7 @@ index 45c542854..4b87e9db2 100644
    const example = ask(question, options);
    if (!example || !Array.isArray(own)) return example;
    // The question on screen too, as it was dealt: an example is like it, and is neither it nor its answer.
-@@ -488,7 +492,7 @@ const dealAhead = ({ questions, contextOf, studentProfile }) => {
+@@ -546,7 +550,7 @@ const dealAhead = ({ questions, contextOf, studentProfile }) => {
   * example, or one written for the question, is compared at once: it may have
   * none to give way to, and a button that opens nothing is not offered.
   */
