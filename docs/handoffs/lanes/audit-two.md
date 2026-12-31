@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `06614a7ee2e2`, after files 01 to 15 of `slice-patches/hints-join/`:** track 15, branch `claude/lane-t15-hints-algebra-2` at `46c01c10f`, both off**:** `16-TOOL-HINT` `a381b5fb0552…` and `17-RESULT-IN-VIEW-AFTER-TOOL-HINT` `0dd83d715d5a…`, unchanged, end tree `ee900e707cdf` | **CONFIRMED: TAKE once the owner says yes.** My condition on the runs is met, by the lane's counts |
 | **On main `666581f983f9` with `slice-patches/fractions-as-typed/` 01 and 02** (tree `de8da716f5e6`)**:** track 16, branch `claude/lane-answer-checker-survey` at `dda9dcecd9a8`**:** unworked answers 00 `16c39871bc7b…`, tree `1a9f1616f25d`; 01 `e975fa978d28…`, `ec8b0bd203be`; 01b `fd0d901efe65…`, `56672ab28725`; 02 `872feb595449…`, `af248f9fa474`; 02b `2162a83e64f4…`, `c01cd8e3bac7`; 07 `2f6316134656…`, `5eac3938fa3d`; answer forms, off, 01 `3d14e9572cb6…`, `b0e4a896359b`; 02 `5e2d9710a9e3…`, `d79ddf1749c5`; 03 `6ffc0ad4b498…`, `5b3dfd71b773` | **CONFIRMED: TAKE, all nine,** once the lane's whole suite and browser jobs are green. My changes are in. 02b also waits for the owner's yes to its two sentences, and the answer forms for his yes to the forms. Replaces the two rows below |
 | **On main `666581f983f9`** (tree `0d5191cb13bc`)**:** track 16, survey lane, branch `claude/lane-answer-checker-survey` at `0b56c7f454`, `slice-patches/unworked-answers/`, no switch**:** 00 `16c39871bc7b…`, tree `7b5b25cff620`; 01 `331ce6467416…`, `56c8a06f2545`; 01b `fd0d901efe65…`, `a1b6b35b54cb`; 02 `1e74e18a5117…`, `0d88b85d3bad`; 02b `1208a725ad79…`, `482c7fed8712`; 07 `be7438c680cf…`, `4e15afac1dde` | **00, 01 with 01b, and 07: TAKE,** once the lane's whole suite and browser jobs are green. **02: TAKE WITH ONE CHANGE. 02b: TAKE WITH ONE CHANGE,** then once the owner says yes to its two sentences. Replaces every earlier word on 00 to 02 |
 | **The same, after 00 to 08** (tree `db35410ca8f9`)**:** answer forms, switch `OTHER_WRITTEN_FORMS`, off, the files ending `on-main-4c57c407`**:** 01 `a914b295378c…`, tree `3c389550691e`; 02 `5e2d9710a9e3…`, `40096ed3ccab`; 03 `6ffc0ad4b498…`, `5fc53826b4b0` | **01: TAKE WITH ONE CHANGE;** off, the site was not main's byte for byte. **02 and 03: CONFIRMED,** records only. All once the owner says yes to the forms |
@@ -743,6 +744,14 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 15, the two tool patches: the runs are in (31 December)
+
+**Covers:** branch `claude/lane-t15-hints-algebra-2` at `46c01c10f`, `slice-patches/hints-join/` 16 `a381b5fb05522f037fb9d37306d1984ab82e000e028612bce9449541c080e0e0` and 17 `0dd83d715d5a80f8a453757e3d54ff15aec82b0f34cf5af92e8334c9c8174ca3`, the sums I confirmed. Base: main `06614a7ee2e2`. I applied the 17 files from scratch in name order: tree `ee900e707cdf`, the lane's.
+
+**By the lane's page, not by me:** the whole unit suite with the tools tests, 27,282 tests, 0 fail, 2 skipped because they need an emulator. The browser jobs for these screens, green with both switches on and off, some of the switch-off ones on the main just before this one. My Math Path's emulator journey, 54 of 54 both ways. The lane also lists the browser jobs it did not run.
+
+**Verdict: CONFIRMED.** What I waited for is in. The owner's yes is all that is left from me. Files 01 to 15 are still not in this word.
 
 ## Track 16 on main, my changes in (31 December)
 
