@@ -20,6 +20,20 @@ By the auditor for track 3, asked by the lanes lead, 31 December 2026. This page
 | `tests/tools` on it | 2,169 of 2,169 |
 | Built site with both switches off | 745 files, byte for byte the base's |
 
-**One finding, by message,** settled by the lanes lead's ruling and track 13's file 26, which I am reading now.
+**One finding, by message,** settled by the lanes lead's ruling and track 13's file 26, below.
 
 **Not looked at:** the real app signed in with the switches on (the questions stood in the app's own question screen, with a made-up lesson page around it); Safari and Firefox; more than one student for each question in the end-to-end walk; the long suites on the trees with 13b's files or 26.
+
+## Track 13's file 26, on the joined tree
+
+`bf560f9d01cc`, `4e83178773ac` to `2877fff3728f`: **TAKE.** With 13b's two on as well: `51dc477ae0b3`.
+
+| What ran | Result |
+| --- | --- |
+| Every changed line | read |
+| The sealed rig, both switches on, 1366 and 360: the 12 questions it is for, and 6 that open by themselves today | 36 of 36 right |
+| Breaks by my own hand, after a clean pass | 8 of 8 caught |
+| Near tests of both lanes | 229 of 229, nothing skipped |
+| Built site with both switches off; lint; ledger from `9c9f13f819e7` in one step | 745 files, byte for byte the base's; 0 errors; 0 |
+
+**Not run by me:** the long suites on the tree with 26.
