@@ -1,0 +1,113 @@
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index 5604c0e471e7301726bb02adb174e3fa25579915..7292918d6cd036df81e29a27d57796bca68d72ea 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -20411,7 +20411,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9B:v2-recover-start",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -20670,7 +20670,7 @@
+             "Separate the multiplicative factor from the percent change derived from that factor."
+           ],
+           "supportHints": [
+-            "For growth factor b>1, percent growth is 100(b-1)."
++            "The factor keeps the whole amount and adds a part. Which part of the factor is the growth?"
+           ],
+           "generator": {
+             "parameters": {
+diff --git a/drafts/fidelity-v2/algebra1/A.9B.json b/drafts/fidelity-v2/algebra1/A.9B.json
+index 4190816252ab6da8dbb1503c0f6641e0a3adede6..52c36f240f279470e38c1a1860845f93b22374b5 100644
+--- a/drafts/fidelity-v2/algebra1/A.9B.json
++++ b/drafts/fidelity-v2/algebra1/A.9B.json
+@@ -249,7 +249,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9B:v2-recover-start",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -508,7 +508,7 @@
+             "Separate the multiplicative factor from the percent change derived from that factor."
+           ],
+           "supportHints": [
+-            "For growth factor b>1, percent growth is 100(b-1)."
++            "The factor keeps the whole amount and adds a part. Which part of the factor is the growth?"
+           ],
+           "generator": {
+             "parameters": {
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index b8343f4577d19ef48dbe88f53686e12c72baa9ed..ee645aa14729ccc53e014198fc89971f8ac5b2be 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -20415,7 +20415,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9B:v2-recover-start",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -20674,7 +20674,7 @@
+             "Separate the multiplicative factor from the percent change derived from that factor."
+           ],
+           "supportHints": [
+-            "For growth factor b>1, percent growth is 100(b-1)."
++            "The factor keeps the whole amount and adds a part. Which part of the factor is the growth?"
+           ],
+           "generator": {
+             "parameters": {
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index b8343f4577d19ef48dbe88f53686e12c72baa9ed..ee645aa14729ccc53e014198fc89971f8ac5b2be 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -20415,7 +20415,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9B:v2-recover-start",
+-      "familyVersion": 7,
++      "familyVersion": 8,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -20674,7 +20674,7 @@
+             "Separate the multiplicative factor from the percent change derived from that factor."
+           ],
+           "supportHints": [
+-            "For growth factor b>1, percent growth is 100(b-1)."
++            "The factor keeps the whole amount and adds a part. Which part of the factor is the growth?"
+           ],
+           "generator": {
+             "parameters": {
+diff --git a/tests/platform/hintsLeaveTheAnswer.test.mjs b/tests/platform/hintsLeaveTheAnswer.test.mjs
+index 652a722add7afacff181cb88936fb9b38cb304fa..2dd10d624a38a6e06dd146deb5025d18299fbf3d 100644
+--- a/tests/platform/hintsLeaveTheAnswer.test.mjs
++++ b/tests/platform/hintsLeaveTheAnswer.test.mjs
+@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
+ import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
+ import { generateQuestion } from '../../src/problemGenerator.js';
+ import { authoredHintTexts } from '../../src/platform/supports/hints/questionHints.js';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
+ import { faultInWords, writingFaults } from '../../scripts/lib/writingStandard.mjs';
+ 
+ const DRAWS = 400;
+@@ -152,3 +153,12 @@ test('each reworded hint is inside the writing standard, with no number left out
+   });
+   assert.deepEqual(wrong, []);
+ });
++
++test('a growth-rate hint leaves the rate to the student', () => {
++  const family = read('seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json').documents.find(({ id }) => id === 'mm_A_9B_v2_recover-start');
++  const versions = effectivePathVariants(family).map(({ template }) => template).filter((template) => list(template.responseFields).some((field) => field.id === 'percent' && /growth/i.test(field.label)));
++  assert.ok(versions.length, 'the version is in the bank');
++  const told = versions.flatMap((template) => Array.from({ length: DRAWS }, (_, draw) => generatePathInstanceWithRetries(template, `keeps-the-rate-${draw}`, 4)?.question).filter(Boolean)
++    .flatMap((question) => list(question.supportHints).filter((hint) => says(hint, '(b-1)*100') || says(hint, 'b-1'))));
++  assert.deepEqual([...new Set(told)], []);
++});

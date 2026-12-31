@@ -1,0 +1,574 @@
+diff --git a/docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json b/docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json
+index 963d0a15993426ed4be24af49ce85fed2bc212c0..5daee6eedbdf19706a0df46bd21f3749c27ab376 100644
+--- a/docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json
++++ b/docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json
+@@ -65,8 +65,8 @@
+           "partialCredit": "perPart",
+           "hints": [
+             "Start with slope-intercept form, y = mx + b, where m is the slope and (0, b) is the y-intercept.",
+-            "Write y = 4x − 5. Then look for an equation in another form that is the same line.",
+-            "Subtract y from both sides of y = 4x − 5, then add 5 to both sides. Which standard-form equation do you get?"
++            "Put in the slope for m and the y-intercept for b. Which choice is your equation?",
++            "Move y to the side with the x-term, and the number to the other side. Which other choice matches?"
+           ],
+           "solutionReview": {
+             "commonError": "Choosing 4x + y = 5. Solving it for y gives y = −4x + 5, which has slope −4, not 4."
+@@ -167,8 +167,8 @@
+           ],
+           "hints": [
+             "The range is the set of y-values: the numbers of gallons left.",
+-            "At the start 240 gallons are in the barrel. When it is empty, 0 gallons are left.",
+-            "Both 0 and 240 are values the function reaches, so use ≤ on both sides."
++            "How many gallons are there at the start? How many are left when the barrel is empty?",
++            "Does the barrel ever hold exactly each of those two amounts? Let your answer choose each symbol."
+           ],
+           "solutionReview": {
+             "commonError": "Using 12 in the range. 12 is the last x-value (hours): it belongs to the domain, not the range."
+@@ -222,7 +222,7 @@
+           "hints": [
+             "Solve 7x + 3y = 6 for y.",
+             "Subtract 7x from both sides, then divide every term by 3.",
+-            "y = −(7/3)x + 2. The coefficient of x is the slope."
++            "Once y is alone, the number that multiplies x is the slope. Keep its sign."
+           ],
+           "solutionReview": {
+             "commonError": "Giving 7/3. When you subtract 7x from both sides, the x term becomes −7x, so the slope is negative."
+diff --git a/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs b/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
+index 6d03ddcc63a834b4ed3b55fb0fe037fd0ab0d553..4b0769ce7d1ced21f8044a5403c0bb39944ce5f5 100644
+--- a/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
++++ b/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
+@@ -411,7 +411,7 @@ const classwork = (P) => [
+     source: ['y >= (1/2)x - 3'],
+     constraints: [{ m: 0.5, b: -3, relation: '>=' }],
+     directionSteps: ['Build the boundary line.', 'Choose solid or dashed.', 'Shade the half-plane of solutions.'],
+-    hints: ['Where does the boundary cross the y-axis, and what is its rise over run?', 'Does ≥ include the points on the line? Which side of the line has the greater y-values?', 'Plot (0, −3), then go up 1 and right 2. ≥ includes the line, so it is solid, and it shades above.'],
++    hints: ['Where does the boundary cross the y-axis, and what is its rise over run?', 'Does ≥ include the points on the line? Which side of the line has the greater y-values?', 'Plot the y-intercept, then use 1/2 as rise over run. What does the symbol say about y?'],
+     scaffold: backUp('A slope of 1/2 means…', ['up 1, right 2', 'up 2, right 1'], 'up 1, right 2'),
+     solutionReview: review(
+       'Solid line, shaded above.',
+@@ -429,7 +429,7 @@ const classwork = (P) => [
+     source: ['y > x + 3'],
+     constraints: [{ m: 1, b: 3, relation: '>' }],
+     directionSteps: ['Build the boundary line.', 'Choose solid or dashed.', 'Shade the half-plane of solutions.'],
+-    hints: ['What are the slope and the y-intercept of y = x + 3?', 'Which symbols use a dashed line? Is (0, 0) above or below the boundary?', 'Plot (0, 3) and go up 1, right 1: > means a dashed line. Test (0, 0): 0 > 0 + 3 is false, so shade the side without (0, 0).'],
++    hints: ['What are the slope and the y-intercept of y = x + 3?', 'Which symbols use a dashed line? Is (0, 0) above or below the boundary?', 'Plot the y-intercept, then use the slope. Put (0, 0) in: shade its side only if the inequality is true.'],
+     scaffold: backUp('For y > x + 3, the point (0, 0) is…', ['not a solution', 'a solution'], 'not a solution'),
+     solutionReview: review(
+       'Dashed line, shaded above.',
+@@ -447,7 +447,7 @@ const classwork = (P) => [
+     source: ['y <= -(1/3)x + 4'],
+     constraints: [{ m: -1 / 3, b: 4, relation: '<=' }],
+     directionSteps: ['Build the boundary line.', 'Choose solid or dashed.', 'Shade the half-plane of solutions.'],
+-    hints: ['From the y-intercept, what does a slope of −1/3 tell you to do: up or down, and how far to the right?', 'Does ≤ include the line? Is (0, 0) a solution of y ≤ −(1/3)x + 4?', 'Plot (0, 4), then go down 1 and right 3. ≤ includes the line, so it is solid; 0 ≤ 4 is true, so shade the side with (0, 0).'],
++    hints: ['From the y-intercept, what does a slope of −1/3 tell you to do: up or down, and how far to the right?', 'Does ≤ include the line? Is (0, 0) a solution of y ≤ −(1/3)x + 4?', 'Plot the y-intercept, then use the slope. What does testing (0, 0) tell you to shade?'],
+     scaffold: backUp('A slope of −1/3 means…', ['down 1, right 3', 'down 3, right 1'], 'down 1, right 3'),
+     solutionReview: review(
+       'Solid line, shaded below.',
+@@ -700,7 +700,7 @@ const practiceRegular = (P) => [
+     source: ['y <= {{sg|coef}}({{pa}}/{{q}})x {{b|signed}}'],
+     constraints: [{ m: '{{m}}', b: '{{b}}', relation: '<=' }],
+     directionSteps: ['Build the boundary line.', 'Choose solid or dashed.', 'Shade the half-plane of solutions.'],
+-    hints: ['In a fraction slope, which number is the rise and which is the run?', 'Does ≤ include the line? With y alone, does ≤ shade above or below?', 'From the y-intercept, rise by the numerator and run by the denominator. ≤ includes the line, so it is solid, and it shades below.'],
++    hints: ['In a fraction slope, which number is the rise and which is the run?', 'Does ≤ include the line? With y alone, does ≤ shade above or below?', 'From the y-intercept, use the slope as rise over run, with its sign. Then test a point off the line.'],
+     scaffold: backUp('A slope of p/q means…', ['rise p, run q', 'rise q, run p'], 'rise p, run q'),
+     solutionReview: review('Solid line, shaded below.', ['Plot (0, {{b}}), then use a rise of {{p}} and a run of {{q}} to reach ({{q}}, {{bp}}).', '≤ includes equality: solid; shade below.'], 'solid, below', 'Swapping the rise and the run.'),
+     generator: { parameters: { pa: { type: 'int', min: 1, max: 3 }, sg: { type: 'choice', values: [-1, 1] }, q: { type: 'int', min: 2, max: 4 }, b: { type: 'int', min: -5, max: 5, exclude: [0] } }, derived: { p: 'sg*pa', m: 'sg*pa/q', bp: 'b + sg*pa' }, constraints: ['gcd(pa, q) == 1'] },
+@@ -804,7 +804,7 @@ const practiceRegular = (P) => [
+     source: ['x >= -2'],
+     constraints: [{ orientation: 'vertical', x: -2, relation: '>=' }],
+     directionSteps: ['Build the vertical boundary line.', 'Choose solid or dashed.', 'Shade the half-plane of solutions.'],
+-    hints: ['Which points have x = −2? What kind of line do they make?', 'Does ≥ include the line? Which side has x-coordinates greater than −2?', 'x = −2 is a vertical line: use the vertical-line method. ≥ includes it, so it is solid; shade to the right, where x is greater.'],
++    hints: ['Which points have x = −2? What kind of line do they make?', 'Does ≥ include the line? Which side has x-coordinates greater than −2?', 'Every point on the boundary has the same x-value. Draw that line, then test (0, 0).'],
+     scaffold: backUp('The graph of x = −2 in the plane is…', ['a vertical line', 'a horizontal line'], 'a vertical line'),
+     solutionReview: review('Solid vertical line, shaded right.', ['Boundary x = −2 (vertical), solid because ≥.', 'Shade to the right, where x ≥ −2.'], 'solid x = −2, shaded right', 'Drawing a horizontal line y = −2.'),
+   }),
+diff --git a/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs b/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs
+index a8387d20bd8e2b53e382b31da195ee0287cf18c1..ba877627f867dd41998c4eed80ed0c104d3bbe05 100644
+--- a/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs
++++ b/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs
+@@ -62,8 +62,8 @@ const oneInequalityWarmup = (id, honors) => inequalityBuild({
+     'Where does the boundary cross the y-axis, and which way does the slope take you from there?',
+     honors ? 'Does ≥ include the line? With y alone, does ≥ shade above or below?' : 'Does ≤ include the line? With y alone, does ≤ shade above or below?',
+     honors
+-      ? 'Plot the y-intercept, then use the slope. ≥ includes the line, so it is solid, and it shades above; substitute (0, 0) to check.'
+-      : 'Plot the y-intercept, then use the slope. ≤ includes the line, so it is solid, and it shades below; substitute (0, 0) to check.',
++      ? 'From the y-intercept, use the slope as rise over run. Test (0, 0) to choose the side.'
++      : 'Plot the y-intercept, then use the slope to find a second point. Test (0, 0) to choose the side.',
+   ],
+   scaffold: backUp('For ≤ or ≥, the boundary line is…', ['solid', 'dashed'], 'solid'),
+   guidedNotes: guidedNotes(
+@@ -244,7 +244,7 @@ const classwork = (P) => [
+     testPoint: { x: 0, y: 0 },
+     studentTestPoint: 'solution',
+     directionSteps: ['Build both boundary lines.', 'Choose solid or dashed for each.', 'Shade each half-plane and find the overlap.', 'Test the marked point.', 'Choose a point of your own in the overlap.'],
+-    hints: ['What are the y-intercept and the slope of each boundary line?', 'Which symbol leaves its line out, so that boundary is dashed? Which side does each inequality shade?', 'Plot each y-intercept and use each slope. y > x − 2 is dashed and shades above; y ≤ −x + 4 is solid and shades below. The solutions are where both shadings overlap.'],
++    hints: ['What are the y-intercept and the slope of each boundary line?', 'Which symbol leaves its line out, so that boundary is dashed? Which side does each inequality shade?', 'Build and shade one inequality at a time. Then look for the part that both shadings cover.'],
+     scaffold: backUp('A point is a solution of a system when it is…', ['in both shaded half-planes', 'in at least one shaded half-plane'], 'in both shaded half-planes'),
+     guidedNotes: guidedNotes(
+       ['Solution set of a system', 'The solution set of a system of linear inequalities is the intersection of the solutions of its inequalities: every point in the overlap satisfies every inequality.'],
+@@ -482,7 +482,7 @@ const classwork = (P) => [
+     classify: true,
+     studentTestPoint: 'solution',
+     directionSteps: ['Build both vertical boundary lines.', 'Choose solid or dashed for each.', 'Shade each half-plane.', 'Classify the region and choose a solution of your own.'],
+-    hints: ['What kind of line is x = −5? And x = 1?', 'Does x ≥ c shade to the left or to the right of its line? Which shading lies inside the other?', 'Both boundaries are vertical lines: use the vertical-line method. x ≥ c shades to the right, so every point with x ≥ 1 also has x ≥ −5.'],
++    hints: ['What kind of line is x = −5? And x = 1?', 'Does x ≥ c shade to the left or to the right of its line? Which shading lies inside the other?', 'Draw both boundaries. Does a point between the two lines make both inequalities true?'],
+     scaffold: backUp('The graph of x ≥ 1 is the half-plane…', ['to the right of x = 1', 'above y = 1'], 'to the right of x = 1'),
+     solutionReview: review(
+       'One half-plane inside the other.',
+@@ -662,7 +662,7 @@ const classwork = (P) => [
+     studentTestPoint: 'solution',
+     classify: true,
+     directionSteps: ['Build both boundary lines.', 'Choose solid or dashed for each.', 'Shade each half-plane and find the overlap.', 'Test the marked point and a point of your own.', 'Classify the region.'],
+-    hints: ['Where does each line cross the y-axis? What do the slopes 3/5 and −3/5 tell you to do from there?', 'Both symbols are >. Are the lines solid or dashed, and is each shading above or below?', 'Both lines cross the y-axis at 3: one rises 3 for every 5 to the right, and the other falls 3. Both are dashed, and the overlap is above both lines.'],
++    hints: ['Where does each line cross the y-axis? What do the slopes 3/5 and −3/5 tell you to do from there?', 'Both symbols are >. Are the lines solid or dashed, and is each shading above or below?', 'From the shared y-intercept, use each slope to find a second point. Keep only what both inequalities shade.'],
+     scaffold: backUp('A slope of 3/5 means…', ['up 3, right 5', 'up 5, right 3'], 'up 3, right 5'),
+     solutionReview: review(
+       'Above both dashed lines.',
+@@ -721,7 +721,7 @@ const classwork = (P) => [
+     classify: true,
+     studentTestPoint: 'solution',
+     directionSteps: ['Rewrite each inequality with y alone.', 'Build both boundary lines.', 'Choose solid or dashed for each.', 'Shade each half-plane and find the overlap.', 'Classify the region and choose a solution of your own.'],
+-    hints: ['Which side of 6 − x < y is y on? How would you write it with y on the left?', 'Read 6 − x < y from right to left: is y greater or less than 6 − x? Are the two boundaries parallel, and solid or dashed?', '6 − x < y is the same as y > −x + 6, and y < 9 − x is y < −x + 9. Both boundaries are parallel and dashed, and the overlap lies between them.'],
++    hints: ['Which side of 6 − x < y is y on? How would you write it with y on the left?', 'Read 6 − x < y from right to left: is y greater or less than 6 − x? Are the two boundaries parallel, and solid or dashed?', 'When you turn 6 − x < y around, the symbol turns too. Then find where both shadings overlap.'],
+     scaffold: backUp('6 − x < y with y alone is…', ['y > −x + 6', 'y < −x + 6'], 'y > −x + 6'),
+     solutionReview: review(
+       'Between two parallel dashed lines.',
+diff --git a/scripts/content/build-algebra1-dol5-staar-formats.mjs b/scripts/content/build-algebra1-dol5-staar-formats.mjs
+index 6658298ff8cc5050a7e9fa77f310200c626b60bf..f2510b752e1329831bc6640e9be0face576d967b 100644
+--- a/scripts/content/build-algebra1-dol5-staar-formats.mjs
++++ b/scripts/content/build-algebra1-dol5-staar-formats.mjs
+@@ -134,7 +134,7 @@ const q01 = {
+   hints: [
+     'The range is about y: the number of gallons in the tank, not the time.',
+     'What is the most water the tank holds? What is the least, just before it is refilled?',
+-    'The tank holds {{W}} gallons at the start and {{R}} gallons at the end. Both of those amounts happen, so use ≤ at both ends.',
++    'Does the tank ever hold exactly each of those two amounts? Let your answer choose each symbol.',
+   ],
+   scaffold: {
+     prompt: 'Let’s back up. In this situation, y stands for…',
+@@ -534,7 +534,7 @@ const q07 = {
+   hints: [
+     'Use the distributive property on both sides: {{a}}(x + {{p}}) and {{c}}(x + {{q}}).',
+     '{{a}}x + {{ap}} = {{c}}x + {{cq}}. Subtract {{c}}x from both sides, then subtract {{ap}} from both sides.',
+-    'You get {{d|coef}}x = {{rhs}}. If the x-term is −x, multiply both sides by −1.',
++    'Combine what is left on each side. If the x-term is −x, multiply both sides by −1.',
+   ],
+   scaffold: {
+     prompt: 'Let’s back up. {{a}}(x + {{p}}) is the same as…',
+@@ -1115,8 +1115,8 @@ const q01Honors = {
+   ],
+   hints: [
+     'The domain is the x-values: the minutes after noon while the valve is open. When does it open, and when does it close?',
+-    'The valve is open for {{T}} minutes, starting {{s}} minutes after noon, so it closes at {{s}} + {{T}} minutes after noon.',
+-    'The range is the y-values: the water goes from {{W}} gallons down to {{R}} gallons. Every endpoint happens, so use ≤.',
++    'The valve stays open for {{T}} minutes. Count that time from when it opens, not from noon.',
++    'The range is about y, the gallons. Does each end amount really happen, and which symbol fits?',
+   ],
+   scaffold: {
+     prompt: 'Let’s back up. In this situation, x stands for…',
+diff --git a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json
+index 255c504db034a83ccf78a8e02b68b2cb8ff7b828..afcc65849d063eed8152e2277eb7b1a64642d9a4 100644
+--- a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json
++++ b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json
+@@ -131,7 +131,7 @@
+           "hints": [
+             "The range is about y: the number of gallons in the tank, not the time.",
+             "What is the most water the tank holds? What is the least, just before it is refilled?",
+-            "The tank holds {{W}} gallons at the start and {{R}} gallons at the end. Both of those amounts happen, so use ≤ at both ends."
++            "Does the tank ever hold exactly each of those two amounts? Let your answer choose each symbol."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. In this situation, y stands for…",
+@@ -967,7 +967,7 @@
+           "hints": [
+             "Use the distributive property on both sides: {{a}}(x + {{p}}) and {{c}}(x + {{q}}).",
+             "{{a}}x + {{ap}} = {{c}}x + {{cq}}. Subtract {{c}}x from both sides, then subtract {{ap}} from both sides.",
+-            "You get {{d|coef}}x = {{rhs}}. If the x-term is −x, multiply both sides by −1."
++            "Combine what is left on each side. If the x-term is −x, multiply both sides by −1."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. {{a}}(x + {{p}}) is the same as…",
+diff --git a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json
+index 6a2314127f78f72c59feba255b8cb22f53da9a4c..e9ce09ea05be632670144af7b589794abeea4cb8 100644
+--- a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json
++++ b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json
+@@ -174,8 +174,8 @@
+           ],
+           "hints": [
+             "The domain is the x-values: the minutes after noon while the valve is open. When does it open, and when does it close?",
+-            "The valve is open for {{T}} minutes, starting {{s}} minutes after noon, so it closes at {{s}} + {{T}} minutes after noon.",
+-            "The range is the y-values: the water goes from {{W}} gallons down to {{R}} gallons. Every endpoint happens, so use ≤."
++            "The valve stays open for {{T}} minutes. Count that time from when it opens, not from noon.",
++            "The range is about y, the gallons. Does each end amount really happen, and which symbol fits?"
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. In this situation, x stands for…",
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
+index 0c9af116f9192901fafeca7fdb31ba7f29c6ac88..99bbf1bba3629a4c629efef17f21ae5ccde85ced 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
+@@ -1197,7 +1197,7 @@
+           "hints": [
+             "Where does the boundary cross the y-axis, and what is its rise over run?",
+             "Does ≥ include the points on the line? Which side of the line has the greater y-values?",
+-            "Plot (0, −3), then go up 1 and right 2. ≥ includes the line, so it is solid, and it shades above."
++            "Plot the y-intercept, then use 1/2 as rise over run. What does the symbol say about y?"
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of 1/2 means…",
+@@ -1270,7 +1270,7 @@
+           "hints": [
+             "What are the slope and the y-intercept of y = x + 3?",
+             "Which symbols use a dashed line? Is (0, 0) above or below the boundary?",
+-            "Plot (0, 3) and go up 1, right 1: > means a dashed line. Test (0, 0): 0 > 0 + 3 is false, so shade the side without (0, 0)."
++            "Plot the y-intercept, then use the slope. Put (0, 0) in: shade its side only if the inequality is true."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. For y > x + 3, the point (0, 0) is…",
+@@ -1342,7 +1342,7 @@
+           "hints": [
+             "From the y-intercept, what does a slope of −1/3 tell you to do: up or down, and how far to the right?",
+             "Does ≤ include the line? Is (0, 0) a solution of y ≤ −(1/3)x + 4?",
+-            "Plot (0, 4), then go down 1 and right 3. ≤ includes the line, so it is solid; 0 ≤ 4 is true, so shade the side with (0, 0)."
++            "Plot the y-intercept, then use the slope. What does testing (0, 0) tell you to shade?"
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of −1/3 means…",
+@@ -2455,7 +2455,7 @@
+           "hints": [
+             "In a fraction slope, which number is the rise and which is the run?",
+             "Does ≤ include the line? With y alone, does ≤ shade above or below?",
+-            "From the y-intercept, rise by the numerator and run by the denominator. ≤ includes the line, so it is solid, and it shades below."
++            "From the y-intercept, use the slope as rise over run, with its sign. Then test a point off the line."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of p/q means…",
+@@ -3077,7 +3077,7 @@
+           "hints": [
+             "Which points have x = −2? What kind of line do they make?",
+             "Does ≥ include the line? Which side has x-coordinates greater than −2?",
+-            "x = −2 is a vertical line: use the vertical-line method. ≥ includes it, so it is solid; shade to the right, where x is greater."
++            "Every point on the boundary has the same x-value. Draw that line, then test (0, 0)."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. The graph of x = −2 in the plane is…",
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
+index 708486932439543e6beda617aec01ca08e6c3ade..d1e628e2bc85117b1c96268f25f7f183c5c373a4 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
+@@ -1202,7 +1202,7 @@
+           "hints": [
+             "Where does the boundary cross the y-axis, and what is its rise over run?",
+             "Does ≥ include the points on the line? Which side of the line has the greater y-values?",
+-            "Plot (0, −3), then go up 1 and right 2. ≥ includes the line, so it is solid, and it shades above."
++            "Plot the y-intercept, then use 1/2 as rise over run. What does the symbol say about y?"
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of 1/2 means…",
+@@ -1275,7 +1275,7 @@
+           "hints": [
+             "What are the slope and the y-intercept of y = x + 3?",
+             "Which symbols use a dashed line? Is (0, 0) above or below the boundary?",
+-            "Plot (0, 3) and go up 1, right 1: > means a dashed line. Test (0, 0): 0 > 0 + 3 is false, so shade the side without (0, 0)."
++            "Plot the y-intercept, then use the slope. Put (0, 0) in: shade its side only if the inequality is true."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. For y > x + 3, the point (0, 0) is…",
+@@ -1347,7 +1347,7 @@
+           "hints": [
+             "From the y-intercept, what does a slope of −1/3 tell you to do: up or down, and how far to the right?",
+             "Does ≤ include the line? Is (0, 0) a solution of y ≤ −(1/3)x + 4?",
+-            "Plot (0, 4), then go down 1 and right 3. ≤ includes the line, so it is solid; 0 ≤ 4 is true, so shade the side with (0, 0)."
++            "Plot the y-intercept, then use the slope. What does testing (0, 0) tell you to shade?"
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of −1/3 means…",
+@@ -2352,7 +2352,7 @@
+           "hints": [
+             "In a fraction slope, which number is the rise and which is the run?",
+             "Does ≤ include the line? With y alone, does ≤ shade above or below?",
+-            "From the y-intercept, rise by the numerator and run by the denominator. ≤ includes the line, so it is solid, and it shades below."
++            "From the y-intercept, use the slope as rise over run, with its sign. Then test a point off the line."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of p/q means…",
+@@ -2845,7 +2845,7 @@
+           "hints": [
+             "Which points have x = −2? What kind of line do they make?",
+             "Does ≥ include the line? Which side has x-coordinates greater than −2?",
+-            "x = −2 is a vertical line: use the vertical-line method. ≥ includes it, so it is solid; shade to the right, where x is greater."
++            "Every point on the boundary has the same x-value. Draw that line, then test (0, 0)."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. The graph of x = −2 in the plane is…",
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json
+index 7c2f0bd4a59a31f5affb51f28bc07ae0288e2e69..fcc8b99c1df21a5729dcdb4d4a0448acb3f20aca 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json
+@@ -88,7 +88,7 @@
+           "hints": [
+             "Where does the boundary cross the y-axis, and which way does the slope take you from there?",
+             "Does ≤ include the line? With y alone, does ≤ shade above or below?",
+-            "Plot the y-intercept, then use the slope. ≤ includes the line, so it is solid, and it shades below; substitute (0, 0) to check."
++            "Plot the y-intercept, then use the slope to find a second point. Test (0, 0) to choose the side."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. For ≤ or ≥, the boundary line is…",
+@@ -513,7 +513,7 @@
+           "hints": [
+             "What are the y-intercept and the slope of each boundary line?",
+             "Which symbol leaves its line out, so that boundary is dashed? Which side does each inequality shade?",
+-            "Plot each y-intercept and use each slope. y > x − 2 is dashed and shades above; y ≤ −x + 4 is solid and shades below. The solutions are where both shadings overlap."
++            "Build and shade one inequality at a time. Then look for the part that both shadings cover."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A point is a solution of a system when it is…",
+@@ -1362,7 +1362,7 @@
+           "hints": [
+             "What kind of line is x = −5? And x = 1?",
+             "Does x ≥ c shade to the left or to the right of its line? Which shading lies inside the other?",
+-            "Both boundaries are vertical lines: use the vertical-line method. x ≥ c shades to the right, so every point with x ≥ 1 also has x ≥ −5."
++            "Draw both boundaries. Does a point between the two lines make both inequalities true?"
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. The graph of x ≥ 1 is the half-plane…",
+@@ -2346,7 +2346,7 @@
+           "hints": [
+             "Where does each line cross the y-axis? What do the slopes 3/5 and −3/5 tell you to do from there?",
+             "Both symbols are >. Are the lines solid or dashed, and is each shading above or below?",
+-            "Both lines cross the y-axis at 3: one rises 3 for every 5 to the right, and the other falls 3. Both are dashed, and the overlap is above both lines."
++            "From the shared y-intercept, use each slope to find a second point. Keep only what both inequalities shade."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of 3/5 means…",
+@@ -2590,7 +2590,7 @@
+           "hints": [
+             "Which side of 6 − x < y is y on? How would you write it with y on the left?",
+             "Read 6 − x < y from right to left: is y greater or less than 6 − x? Are the two boundaries parallel, and solid or dashed?",
+-            "6 − x < y is the same as y > −x + 6, and y < 9 − x is y < −x + 9. Both boundaries are parallel and dashed, and the overlap lies between them."
++            "When you turn 6 − x < y around, the symbol turns too. Then find where both shadings overlap."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. 6 − x < y with y alone is…",
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json
+index 2437ba7397dedf8f0463b321db590a6bf380c623..560d6b63f08629c65aad98638a7177e67d0a2aaf 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json
+@@ -88,7 +88,7 @@
+           "hints": [
+             "Where does the boundary cross the y-axis, and which way does the slope take you from there?",
+             "Does ≥ include the line? With y alone, does ≥ shade above or below?",
+-            "Plot the y-intercept, then use the slope. ≥ includes the line, so it is solid, and it shades above; substitute (0, 0) to check."
++            "From the y-intercept, use the slope as rise over run. Test (0, 0) to choose the side."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. For ≤ or ≥, the boundary line is…",
+@@ -526,7 +526,7 @@
+           "hints": [
+             "What are the y-intercept and the slope of each boundary line?",
+             "Which symbol leaves its line out, so that boundary is dashed? Which side does each inequality shade?",
+-            "Plot each y-intercept and use each slope. y > x − 2 is dashed and shades above; y ≤ −x + 4 is solid and shades below. The solutions are where both shadings overlap."
++            "Build and shade one inequality at a time. Then look for the part that both shadings cover."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A point is a solution of a system when it is…",
+@@ -1375,7 +1375,7 @@
+           "hints": [
+             "What kind of line is x = −5? And x = 1?",
+             "Does x ≥ c shade to the left or to the right of its line? Which shading lies inside the other?",
+-            "Both boundaries are vertical lines: use the vertical-line method. x ≥ c shades to the right, so every point with x ≥ 1 also has x ≥ −5."
++            "Draw both boundaries. Does a point between the two lines make both inequalities true?"
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. The graph of x ≥ 1 is the half-plane…",
+@@ -2359,7 +2359,7 @@
+           "hints": [
+             "Where does each line cross the y-axis? What do the slopes 3/5 and −3/5 tell you to do from there?",
+             "Both symbols are >. Are the lines solid or dashed, and is each shading above or below?",
+-            "Both lines cross the y-axis at 3: one rises 3 for every 5 to the right, and the other falls 3. Both are dashed, and the overlap is above both lines."
++            "From the shared y-intercept, use each slope to find a second point. Keep only what both inequalities shade."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. A slope of 3/5 means…",
+@@ -2603,7 +2603,7 @@
+           "hints": [
+             "Which side of 6 − x < y is y on? How would you write it with y on the left?",
+             "Read 6 − x < y from right to left: is y greater or less than 6 − x? Are the two boundaries parallel, and solid or dashed?",
+-            "6 − x < y is the same as y > −x + 6, and y < 9 − x is y < −x + 9. Both boundaries are parallel and dashed, and the overlap lies between them."
++            "When you turn 6 − x < y around, the symbol turns too. Then find where both shadings overlap."
+           ],
+           "scaffold": {
+             "prompt": "Let’s back up. 6 − x < y with y alone is…",
+diff --git a/teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json b/teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json
+index c87dbad56b1a59f87ed24833b4c1a0341244df16..842287fc054796bdd2768490761812cb6fe88db8 100644
+--- a/teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json
++++ b/teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json
+@@ -322,7 +322,7 @@
+           },
+           "hints": [
+             "The box holds 4, because x − 4 is 0 when x = 4.",
+-            "Bring down the 1. Then 1 · 4 = 4 and 6 + 4 = 10. Then 10 · 4 = 40 and 2 + 40 = 42."
++            "Bring down the 1. Multiply it by 4, add that to the 6, then repeat with the 2."
+           ],
+           "solutionReview": {
+             "commonError": "Reading 42 as part of the quotient: the last number in the bottom row is the remainder, so the quotient is x + 10 and x² + 6x + 2 = (x − 4)(x + 10) + 42."
+diff --git a/tests/platform/hintsLeaveTheAnswer.test.mjs b/tests/platform/hintsLeaveTheAnswer.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..652a722add7afacff181cb88936fb9b38cb304fa
+--- /dev/null
++++ b/tests/platform/hintsLeaveTheAnswer.test.mjs
+@@ -0,0 +1,154 @@
++/*
++ * A HINT LEAVES THE ANSWER TO THE STUDENT: LESSON QUESTIONS ANSWERED IN A TOOL.
++ *
++ * Each hint is read against the key of its own question: the line style and the side of an
++ * inequality, the ends and symbol of a range, a right choice, a slope, a remainder. The comparison
++ * is by value: 2x + 3 is 3 + 2x, and is the same expression in other letters. A question that
++ * draws its numbers is read on 400 draws, because a step on one draw can be the answer on another.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { authoredHintTexts } from '../../src/platform/supports/hints/questionHints.js';
++import { faultInWords, writingFaults } from '../../scripts/lib/writingStandard.mjs';
++
++const DRAWS = 400;
++const M3 = 'teacher-import-jsons/algebra1-module3/';
++const QUESTIONS = {
++  [`${M3}T2_L4_Graphing_Inequalities_in_Two_Variables.json`]: ['m3t2l4-cw-8', 'm3t2l4-cw-9', 'm3t2l4-cw-10', 'm3t2l4-p-2', 'm3t2l4-p-7'],
++  [`${M3}T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json`]: ['m3t2l4h-cw-8', 'm3t2l4h-cw-9', 'm3t2l4h-cw-10', 'm3t2l4h-p-2', 'm3t2l4h-p-7'],
++  [`${M3}T2_L5_Systems_of_Linear_Inequalities.json`]: ['m3t2l5-wu-1', 'm3t2l5-cw-17', 'm3t2l5-cw-8', 'm3t2l5-cw-14', 'm3t2l5-cw-16'],
++  [`${M3}T2_L5_Systems_of_Linear_Inequalities_Honors.json`]: ['m3t2l5h-wu-1', 'm3t2l5h-cw-17', 'm3t2l5h-cw-8', 'm3t2l5h-cw-14', 'm3t2l5h-cw-16'],
++  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json': ['dol5-staar-q07', 'dol5-staar-q01'],
++  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json': ['dol5-staar-q01-honors'],
++  'docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json': ['saf-q02', 'saf-q06', 'saf-q08'],
++  'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json': ['rf-cw-1'],
++};
++/** The hints held to the writing standard here: hint 3, or these. */
++const REWORDED = { 'saf-q02': [2, 3], 'saf-q06': [2, 3], 'dol5-staar-q01-honors': [2, 3], 'rf-cw-1': [2] };
++
++const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++const list = (value) => (Array.isArray(value) ? value : []);
++const plain = (value) => String(value ?? '').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))')
++  .replace(/\\cdot|\\times|[·×]/g, '*').replace(/[$\\]/g, '').replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim();
++
++/** The value of an expression at two places, its letters renamed in the order they come; null when it is not one. */
++const valueOf = (expression) => {
++  const names = new Map();
++  const code = plain(expression).replace(/\s+/g, '').replace(/×/g, '*')
++    .replace(/(\d|\)|[a-z])(?=[a-z(])/g, '$1*')
++    .replace(/[a-z]/g, (letter) => {
++      if (!names.has(letter)) names.set(letter, `v[${names.size}]`);
++      return names.get(letter);
++    });
++  if (!/^[\dv[\].+\-*/()]+$/.test(code)) return null;
++  try {
++    const run = new Function('v', `"use strict"; return (${code});`);
++    const at = [[1.37, 2.11, 0.73], [2.71, 0.59, 1.83]].map((place) => run(place));
++    return at.every(Number.isFinite) ? at.map((value) => value.toPrecision(9)).join('/') : null;
++  } catch { return null; }
++};
++/** Every piece of mathematics in a sentence, whole and side by side: "y = 4x - 5" gives y and 4x - 5. */
++const pieces = (sentence) => plain(sentence).split(/[=<>≤≥,;:?]|\.(?:\s|$)|\b[a-z]{2,}\b|\b[A-Z]\w*/)
++  .map((piece) => piece.trim()).filter((piece) => /[\da-z]/.test(piece));
++const says = (hint, expression) => {
++  const wanted = valueOf(expression);
++  return wanted !== null && pieces(hint).some((piece) => valueOf(piece) === wanted);
++};
++const saysRelation = (hint, left, relation, right) => plain(hint).split(/(?<=[^\d])\.\s|\.$|[,;:?]/).some((sentence) => {
++  const at = sentence.indexOf(relation);
++  return at >= 0 && valueOf(left) === valueOf(pieces(sentence.slice(0, at)).at(-1)) && valueOf(right) === valueOf(pieces(sentence.slice(at + relation.length))[0]);
++});
++/** What the hint says, without what it asks: "Solid or dashed?" asks, "it is solid" tells. */
++const said = (hint) => String(hint).split(/(?<=[.?!])\s+/).filter((sentence) => !sentence.endsWith('?')).join(' ');
++const tells = (text, word, opposite, hint = said(text)) => new RegExp(`\\b${word}\\b`, 'i').test(hint) && !new RegExp(`\\b${opposite}\\b`, 'i').test(hint);
++
++const inequalityParts = (question) => list(question.expectedConstraints).flatMap((constraint) => {
++  const strict = !String(constraint.relation).includes('=');
++  const greater = String(constraint.relation).includes('>');
++  const vertical = constraint.orientation === 'vertical';
++  const [side, other] = vertical ? (greater ? ['right', 'left'] : ['left', 'right']) : (greater ? ['above', 'below'] : ['below', 'above']);
++  const relation = greater ? (strict ? '>' : '≥') : (strict ? '<' : '≤');
++  const both = [strict ? 'dashed' : 'solid', strict ? 'solid' : 'dashed'];
++  return [
++    ['the line style', (hint) => tells(hint, ...both) || list(question.expectedConstraints).length > 1 && /\bis (?:dashed|solid)\b/.test(said(hint))],
++    ['the side to shade', (hint) => (!vertical && tells(hint, side, other)) || /\bshades? (?:to the (?:right|left)|above|below|the side with)/i.test(said(hint))],
++    ...(vertical ? [['the solution', (hint) => saysRelation(hint, 'x', relation, constraint.x)]]
++      : [['a line to draw', (hint) => plain(hint).includes(`(0, ${constraint.b})`) && /\b(?:up|down) \d/.test(hint)],
++        ...(question.studentBuild?.rewrite ? [['the inequality with y alone', (hint) => saysRelation(hint, 'y', relation, `${constraint.m}*x+(${constraint.b})`)]] : [])]),
++  ];
++});
++const formatParts = (question) => {
++  const tile = (id) => plain(list(question.tiles).find((entry) => entry.id === id)?.label);
++  const right = list(question.options).filter((option) => list(question.correctChoices).includes(option.id) || option.id === question.correctChoice).map((option) => plain(option.label));
++  const boxes = list(question.boxes).map((box) => ({ ...box, right: tile(box.correctTile) }));
++  const numbers = boxes.filter((box) => valueOf(box.right) !== null);
++  const symbols = boxes.filter((box) => /^[≤<]$/.test(box.right));
++  if (/slope/.test(question.prompt) && numbers.length === 2) return [['the slope', (hint) => says(hint, `(${numbers[0].right})/(${numbers[1].right})`) || pieces(hint).some((piece) => plain(piece).replace(/\s/g, '').startsWith(`-(${Math.abs(numbers[0].right)}/${numbers[1].right})`))]];
++  const pairs = numbers.flatMap((box, index) => (index % 2 ? [[numbers[index - 1].right, box.right]] : []));
++  return [
++    ...pairs.map(([low, high]) => [`both ends, ${low} and ${high}`, (hint) => says(hint, low) && says(hint, high)]),
++    ...(symbols.length ? [['the symbol', (hint) => symbols.some((box) => hint.includes(box.right))]] : []),
++    ...right.map((label) => {
++      const sides = label.split('=');
++      return sides.length === 2
++        ? [`the right choice ${label}`, (hint) => saysRelation(hint, sides[0], '=', sides[1])]
++        : [`the right choice ${label}`, (hint) => plain(hint).includes(label)];
++    }),
++  ];
++};
++const divisionParts = (question) => {
++  const root = Number(/x\s*-\s*(\d+)/.exec(plain(question.prompt).replace(/^.*?\bby\b/, ''))?.[1]);
++  const row = question.dividend.reduce((sums, coefficient) => [...sums, coefficient + (sums.at(-1) ?? 0) * root], []);
++  assert.ok(Number.isFinite(root) && row.length > 1, 'the division is read');
++  return [['the remainder', (hint) => new RegExp(`(?<![\\d.])${row.at(-1)}(?!\\.?\\d)`).test(plain(hint))]];
++};
++const solutionParts = (question) => {
++  const solution = /x = (-?\d+)/.exec(plain(question.solutionReview?.answerSummary))?.[1];
++  assert.ok(solution, 'the written review has the solution');
++  return [['the solution', (hint) => saysRelation(hint, 'x', '=', solution) || saysRelation(hint, '-x', '=', String(-solution)) || new RegExp(`(?:^| )x = ${solution}(?!\\d)`).test(plain(hint))]];
++};
++const partsOf = (question) => {
++  if (question.type === 'systemsWorkspace') return inequalityParts(question);
++  if (question.type === 'polynomialWorkshop') return divisionParts(question);
++  if (/^dol5-staar-q07/.test(question.questionId)) return solutionParts(question);
++  return formatParts(question);
++};
++const drawsOf = (question) => (/\{\{/.test(JSON.stringify(question))
++  ? Array.from({ length: DRAWS }, (_, draw) => generateQuestion(question, `keeps-the-answer-${draw}`))
++  : [question]);
++const found = Object.entries(QUESTIONS).flatMap(([file, ids]) => {
++  const questions = compileAuthoringIntentV5(read(file)).package.sections.flatMap((section) => section.questions);
++  return ids.map((id) => ({ id, question: questions.find((question) => question.questionId === id) }));
++});
++
++test('each hint of these lesson questions leaves its answer to the student', () => {
++  const told = found.flatMap(({ id, question }) => {
++    assert.ok(question, `${id} is in its lesson`);
++    const seen = new Map();
++    drawsOf(question).forEach((drawn) => {
++      const parts = partsOf(drawn);
++      assert.ok(parts.length, `${id} has a key`);
++      authoredHintTexts(drawn).forEach((hint, index) => parts.filter(([, holds]) => holds(hint)).forEach(([part]) => {
++        const key = `${id}, hint ${index + 1}`;
++        if (!seen.has(key)) seen.set(key, `${key} tells ${part}: ${hint}`);
++      }));
++    });
++    return [...seen.values()];
++  });
++  assert.deepEqual(told, []);
++});
++
++test('each reworded hint is inside the writing standard, with no number left out', () => {
++  const wrong = found.flatMap(({ id, question }) => {
++    const hints = authoredHintTexts(generateQuestion(question, 'keeps-the-answer-0'));
++    assert.ok(hints.length >= 2, `${id} still has its steps`);
++    return hints.flatMap((hint, index) => [
++      ...((REWORDED[id] || [3]).includes(index + 1) ? writingFaults('hint', hint).map((fault) => `${id}, hint ${index + 1}: ${faultInWords(fault)}: ${hint}`) : []),
++      ...(/\{\{|undefined|NaN/.test(hint) ? [`${id}, hint ${index + 1}: ${hint}`] : []),
++    ]);
++  });
++  assert.deepEqual(wrong, []);
++});
