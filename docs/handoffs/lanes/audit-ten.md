@@ -1640,13 +1640,15 @@ The question keeps main's own phone layout and scrolling, 64 pixels shorter, and
 |---|---|---|---|
 | 390x844 | 98 | 0 | 2 |
 | 360x740 | 98 | 0 | 1 |
-| 740x360, on its side | 111 | 6, by 16 pixels | 6, wholly |
+| 740x360, on its side | 111 | 1, by 16 pixels | 1, by 16 pixels |
 
-The row was over no box. The last 6 are in three transformation tools, and better than today.
+The row was over no box. The last one is in a transformation tool, and as on main.
+
+**Corrected:** I first wrote 6 on its side for each. My count compared heights only, and there the keypad covers one side of the screen: 5 of the 6 were beside it, in plain sight. The tool-sample lane found this. The script now checks the sides too, and I ran the 30 questions again on the production build. The upright counts stand: there the keypad is as wide as the screen.
 
 The script and its 30 questions are in `docs/handoffs/lanes/audit-ten/box-count.mjs` and `box-count-questions.json`, with how to run them.
 
-**Run again on a production build, the same.** The dev server can take the keypad from a fraction box (below, "On main today"), so I built the harness as production is built and tapped every box again: the same counts. 16 of the boxes at each size open MathMaster's keypad; the others have no number keypad on the page to cover them.
+**Run again on a production build, the same.** The dev server can take the keypad from a fraction box (below, "On main today"), so I built the harness as production is built and tapped every box again: the same counts by that first measure. 16 of the boxes at each size open MathMaster's keypad; the others have no number keypad on the page to cover them.
 
 **The way out is easy to find.** It is on the first screen for all 30 questions at all three sizes; with main's layout, for none. After typing it came back every time: 280 of 280 times after a tap outside the box, 27 of 27 after Done. So hiding it does not leave a stuck student without it.
 
