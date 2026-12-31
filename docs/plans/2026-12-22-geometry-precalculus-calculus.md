@@ -566,7 +566,7 @@ Written 31 December 2026. All 81 AB topics, judged by the same rule as the Geome
 | Topic | The verb | Today | What serves it, and what is missing | Finished by |
 |---|---|---|---|---|
 | 1.1 | interpret | Suits | Average rates typed from a table; choices for what they close in on |  |
-| 1.2 | represent, interpret | **In part** | Choices. A typed limit, such as lim x→2 f(x) = 5, is not read | limit and integral boxes |
+| 1.2 | represent, interpret | **In part** | Choices. A typed limit counts only in the key's own characters | limit and integral boxes |
 | 1.3 | estimate | **In part** | The number, ∞ or DNE is typed. No question picture draws a curve with a hole or a jump | graph to read |
 | 1.4 | estimate | Suits | A table, and a typed answer |  |
 | 1.5 | determine | Suits | Typed number, ∞, −∞ or DNE |  |
@@ -581,8 +581,8 @@ Written 31 December 2026. All 81 AB topics, judged by the same rule as the Geome
 | 1.14 | interpret | Suits | Typed ∞ or −∞, and the asymptote's equation |  |
 | 1.15 | interpret | Suits | The same |  |
 | 1.16 | explain | **In part** | Intermediate Value Theorem: choices only | reasons |
-| 2.1 | determine, represent | **In part** | The average rate is typed. The derivative as a typed limit is not read | limit and integral boxes |
-| 2.2 | represent, determine | **In part** | The tangent line's equation is read in any equal form. The limit is not read | limit and integral boxes |
+| 2.1 | determine, represent | **In part** | The average rate is typed. A typed limit counts only in the key's own characters: (h + x)² for (x + h)² is refused | limit and integral boxes |
+| 2.2 | represent, determine | **In part** | The tangent line's equation is read in any equal form. The limit is as in 2.1 | limit and integral boxes |
 | 2.3 | estimate | **In part** | From a table, yes. From a graph, no picture | graph to read |
 | 2.4 | explain | **In part** | Choices only, and no picture of a corner or a break | graph to read, reasons |
 | 2.5 | calculate | Suits | Typed, any equal form |  |
@@ -618,7 +618,7 @@ Written 31 December 2026. All 81 AB topics, judged by the same rule as the Geome
 | 5.12 | determine, justify | **In part** | Points are typed; why is choices only | reasons |
 | 6.1 | interpret | **In part** | Choices and typed units. No picture of the graph of a rate | graph to read |
 | 6.2 | approximate | **In part** | From a table, yes. No rectangles for the student to set | rectangles |
-| 6.3 | interpret, represent | **In part** | Choices. A typed integral counts only in nearly the same characters as the key | limit and integral boxes |
+| 6.3 | interpret, represent | **In part** | Choices. A typed integral counts only in the key's own characters: 3 + x² for x² + 3 is refused | limit and integral boxes |
 | 6.4 | represent | **In part** | The same | limit and integral boxes |
 | 6.5 | represent | **In part** | Choices and typed values. No picture of the graph | graph to read |
 | 6.6 | calculate | **In part** | From given values, yes. From the area of shapes in a graph, no picture | graph to read |
