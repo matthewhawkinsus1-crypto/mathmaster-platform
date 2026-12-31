@@ -117,7 +117,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
 | P.2D | describe | Suits | Choices |  |
 | P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
-| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, arcsine, arccosine, step and piecewise graphs with π on the axis. | F |
+| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, arcsine, arccosine, step and piecewise graphs with π on the axis. | F |
 | P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine, cosine, arcsine and arccosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: graphing sine and cosine with π on the axis. | F |
 | P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, or an arcsine or arccosine graph. | F |
@@ -338,7 +338,17 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *On the screen:* "Write an interval such as (−2, 3]. If there is none, write none. Write π, not a decimal: press the π button or type pi." "The middle point and both ends are where two grid lines meet."
   - *After the button:* "Not yet. Start with the two ends of the graph."
 
-**Not built for P.2F to P.2I:** tangent and arctangent graphs, and curved pieces in a piecewise graph.
+**Built, not turned on: tangent and cotangent graphs (P.2F).** Students see an equation such as y = 2 tan x. They place the middle point of one branch and the point a quarter of a period to its left or right. The whole graph is drawn, with a dashed line at each asymptote.
+
+- **What counts.** Any branch and either side is right. The middle point, the period, the vertical stretch and which way the graph goes each earn their own part. The graph can be stretched, flipped, moved, or made wider or narrower.
+- **Printed:** the student draws on an empty grid. The key shows the graph, two points and the asymptotes.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *On the screen:* "Tangent and Cotangent Graphs." "Two points draw the whole graph." "Place the middle point of one branch, then the point a quarter of a period to its left or right." "Press the grid to place the middle point. Press again to place the point a quarter of a period from it." "Middle point", "Second point".
+  - *Hints:* "A branch is the part of the graph between two asymptotes. Its middle point is halfway between them." "The period of tan x and of cot x is π. The period of tan(2x) is π/2." "tan 0 = 0 and tan(π/4) = 1. cot(π/2) = 0 and cot(π/4) = 1."
+  - *After Submit:* as for an arcsine. The parts are named "the middle point", "the period", "the vertical stretch" and "which way the graph goes".
+  - *Printed:* "Draw the graph across the whole grid. Draw each asymptote as a dashed line."
+
+**Not built for P.2F to P.2I:** reading a tangent graph, secant, cosecant and arctangent graphs, and curved pieces in a piecewise graph.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

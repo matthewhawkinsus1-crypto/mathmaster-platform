@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 48 patches, in order
+# Geometry and Precalculus: 51 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 48. Applied in order, they give the last tree below.
-- **47 and 48 are new** (item 21 below; audit ten: TAKE; with audit eight): one sentence on the screen, and the ledger.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 51. Applied in order, they give the last tree below.
+- **49 to 51 are new, and not ready for audit yet** (items 22 and 23 below): the last full run is going.
+- **47 and 48** (item 21 below): one sentence on the screen, and the ledger. Audits eight and ten: TAKE, nothing owed.
 - **44 to 46** (items 19 and 20 below). Audits eight and ten: TAKE, with the two in `with-reading-arcsine/`, nothing owed. 1 to 40 are the same files.
 - **41 to 43 are cut again** after both audits' first reading: one marking repair in 41, with its test, and one way of writing a set that 41 had stopped reading. 42 is unchanged; 43 is counted again. Audits eight and ten: TAKE, nothing owed (items 16 to 18 below).
 - **37 to 40** (items 13 to 15 below). Audits eight and ten: TAKE, with the two in `with-arcsine-graphs/`.
@@ -64,6 +65,9 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 46 | Reading a graph: the browser checks hold the rule beside a box to its screen-reader description | `e3e1818309aa43f9877b77e34173f1854ca7ea63` | `c5cf6a9ea9e4ffac928782c3feae08692630264c` | `07fd2fde30aa7fe102dd711ce80932739e556c356cb17f14e53c145076a1571e` |
 | 47 | Reading an arcsine graph: the words by the boxes say to write π, not a decimal | `e526da18a60ef853aed1bb9dc35f2c7dc5a7db5f` | `4b11f3c8d02d08e3967c7d25d332f3927f6cf3e0` | `9e56ca83af25a68348c84cadc163490be2c9add7128ee2d448ac1b359fa89941` |
 | 48 | New courses: the switch ledger with the words for π | `d32196e5a495550bf36abff5928bcfdfb8dfd880` | `03eb9e4b113fd83961d12829582dfdebbc25be98` | `b14b1761f29e183646205db91e1ee10730cb09da5287cef2df687942ebac12b5` |
+| 49 | Tangent and cotangent graphs, drawn from two points (P.2F) | `ef9da57fab468743bcce5dbf0555ef5efaca6985` | `ef4a0cb5c2bc22e65550e590f7d736234b0a3a0c` | `a31dd4a02bea9480ecc88e8be94a271b84df63b76fb0684c1ad7d0755a5a8954` |
+| 50 | Reading a piecewise graph: a browser check holds its own three hints | `c7a8fd4e25604798991d66846915e5a117422da1` | `b68189bca98ae134069fd7ad929ba3e789fc0fdd` | `c49c1171fb35b852202b0003a1ec9b4431ddf7be85a040e3a427c2b67b50dbaa` |
+| 51 | New courses: the switch ledger with tangent and cotangent graphs | `211018c2c43a9be0cb47ce7e21bb28157ba60ba7` | `a352ab6fd1e1c953bfe6c3d254049d679a84aa3a` | `41bdbd6e76832c7acd1e916b351b6e6ee695a42f85def9478871f5c6e6840fe7` |
 
 ## What is not as the audits read it
 
@@ -95,6 +99,10 @@ Everything not named here is the audited code, moved.
     - A repair to 38: My Math Path's quality check said an arcsine question had no answer key, because it looked for a wave's field alone.
 20. **The rule beside a box is what a screen reader says for it** (46), audit eight's idea: one line in `waveReading.mjs` and one in `pieceReading.mjs` hold it. Tests only.
 21. **"Write π, not a decimal: press the π button or type pi."** (47), audit ten's idea. It was "For π, press the π button or type pi." Marking is not touched. `inverseReading.mjs` passes at every size with the new words; switches off, built, the same as the base; ledger 0 for 47, and over the whole set with 48; lint 0. The full suite was not run again.
+22. **Tangent and cotangent graphs** (49): the wave graph tool's fifth kind of question, `drawTangent`. Two points draw it: the middle of a branch, and the point a quarter of a period from it. Two moves of code that waves use too, with no change to them:
+    - The grid's reader is in `waveGrid.mjs`, from `waveMath.mjs`.
+    - The equation's writer is `curveText` in `waveLengths.mjs`; `equationText` in `waveMath.mjs` calls it.
+23. **A piecewise graph's own hints** (50), audit eight's idea: `pieceReading.mjs` opens each of the three and reads it. Tests only.
 
 ## Checks
 
@@ -118,6 +126,12 @@ Everything not named here is the audited code, moved.
 | Patch 44: browser | `inverseReading.mjs` (new), `pieceReading.mjs`, `waveReading.mjs` and `inverseGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 57 questions, student 55 pages, answer key 54, teacher copy 54, nothing cut off |
 | Patches 44 and 45: switch ledger, lint, builds | ledger exit 0 for 44 from the tree under it and over the whole set with 45; lint 0; switches off, built, the same as the base, file by file; switches on, student Home 651.3 KB, teacher Home 774.7 KB |
 | Patches 41 to 45: full platform suite, tool tests, `polish-screens` | run on the tree joined with the unfinished-answer set: [the joining folder](../new-courses-and-unfinished-answer/README.md) |
+| Patch 49: planted faults | 41 of 41 red (one, a question's `up` written as text, after a test was added) |
+| Patch 49: tests | every pair of points on four grids against `Math.tan`; the drawn graph on 50 graphs, branch by branch, and its asymptotes; six imported questions worked by hand |
+| Patch 49: browser | `tangentGraph.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 61 questions, student 59 pages, answer key 58, teacher copy 58, nothing cut off |
+| Patch 50: tests only | `pieceReading.mjs` passes at every size, and goes red when the hints are ignored |
+| Patches 49 to 51: switch ledger, lint, first load | ledger exit 0 for 49 from the tree under it and over the whole set with 51; lint 0; switches on, student Home 651.3 KB, teacher Home 774.7 KB, as before |
+| Patches 49 to 51: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
 | Patch 46: tests only | the two browser files pass at every size; each goes red when its box's description is taken away; ledger 0, lint 0 |
 | Patch 35: switches off, built | the same as the base, file by file |
 | Patch 35: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as with 34 |

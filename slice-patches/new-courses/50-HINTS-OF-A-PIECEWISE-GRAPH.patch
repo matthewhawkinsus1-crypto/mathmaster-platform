@@ -1,0 +1,57 @@
+From c7a8fd4e25604798991d66846915e5a117422da1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:09:49 +0000
+Subject: [PATCH] Reading a piecewise graph: a browser check holds its own
+ three hints
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/pieceReading.mjs     | 11 +++++++++++
+ tests/browser/planeFiguresMain.jsx |  2 ++
+ 2 files changed, 13 insertions(+)
+
+diff --git a/tests/browser/pieceReading.mjs b/tests/browser/pieceReading.mjs
+index b55bcb7fc7a3976980c4b00a1361ef6309da8e14..7be8604876ec88adac4391b0db86f4eff79de1a8 100644
+--- a/tests/browser/pieceReading.mjs
++++ b/tests/browser/pieceReading.mjs
+@@ -167,6 +167,17 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await close(view);
+   }
+ 
++  // The hints that are a piecewise graph's own: each question asks one thing, so its hint is the first. (A page the server issued shows none.)
++  if (!issued) {
++    for (const [ask, says] of Object.entries({ zeros: 'A zero is an x-value where the graph meets the x-axis.', maximum: 'The maximum is the greatest y-value on the graph.', minimum: 'The minimum is the least y-value on the graph.' })) {
++      const view = await open(`vee&asks=${ask}`); const { page } = view;
++      await page.locator('[data-hint-control]').click();
++      await page.locator('[data-hint-panel]:visible').locator('button', { hasText: 'Show a hint' }).click();
++      await page.locator('[data-hint-panel]:visible').getByText(`${says} An open dot is not on the graph.`).waitFor({ timeout: 10000 });
++      await close(view);
++    }
++  }
++
+   // A step function with both axes named.
+   {
+     const view = await open('parking'); const { page } = view;
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 1e811bff250e25ffbcd5d1ee116b11cffc41a1dd..6bc488555c8b78a855d907b5c0f7bd5d2657a744 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -5,6 +5,7 @@
+ //   ?setting=1  Pre-Flight's setting for written proofs, on its own
+ //   ?item=image|preimage|moves|rule|write|free|order|link|turn|back|wheel|side|sine|reference|piece-rays|piece-three|piece-parking|piece-corner|describe-usual|describe-vee|describe-rays|describe-parking|inverse-arcsine|inverse-arccosine|inverse-moved|inverse-steep|wave-sine|wave-moved|wave-told|wave-ferris|read-usual|read-stretch|read-tide    which question; ex-01 to ex-10 are Exact_Answers.json, ex-theta is ex-05 in θ
+ //   &path=1      an exact-answer box (ex-01 to ex-10) as My Math Path draws it (corrections: as a Test's Corrections draw it)
++//   &asks=zeros  a graph to read asks only that (or more, with commas)
+ //   &issued=1    as My Math Path sends it: only the named public fields reach
+ //                the engine, and the contract's grader marks the raw work
+ //
+@@ -48,6 +49,7 @@ function Setting() {
+ const params = new URLSearchParams(window.location.search);
+ const item = params.get('item') || 'image';
+ const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, question]) => [`tangent-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
++if (params.get('asks')) authored.asks = params.get('asks').split(',');
+ const issued = params.get('issued') === '1' ? buildPublicToolPayload(authored) : null;
+ window.__mmGraded = [];
+ window.__mmIssued = issued;
+-- 
+2.43.0
+
