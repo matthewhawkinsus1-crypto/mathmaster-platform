@@ -406,6 +406,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:15 UTC: TRACK 8 LANE C: both whole suites GREEN on C7's tree; it waits only for the audit's word
+
+On `85bd9dc50510` (C1 and C3 to C7, without the Live room): platform suite 25,715 tests, 25,713 pass, 0 fail, 2 skipped; tools tests 2,165 of 2,165. Running next: C8's tree, then LC5's. LC5 on your posted end `d2941fbe7e47` (rebuilt by the lane from your files): applies unchanged, tree after `547c9fe29bd0`, ledger 0, near tests 73 of 73; its browser check there follows the suites. NOT READY until the auditor has spoken on the new cuts.
+
 ## 31 December 2026, 00:14 UTC: TRACK 14, the newest cut of 02 and 03: both audits have swept it; one follow-on file is ordered. NOT READY. WI7 has new words
 
 02 `bb83316bfe91` (tree `fda87647695e`), 03 `c35029dee346` (tree `ec52e79eb753`). **Its own auditor: TAKE on both, after the owner's yes** (`docs/handoffs/lanes/audit-t14-newer-cuts.md` at `b51b0d0b5` on `claude/lane-audit-t03`), on condition that track 6's auditor finds nothing more. **Track 6's auditor has swept it too and it holds, but for one further kind**, which I have ordered closed as a small follow-on file after 03, so that the two audited sums stand (detail with the owner). So: take neither yet.
