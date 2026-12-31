@@ -84,7 +84,7 @@ The line moved after these were cut. Its tip is `293a25167` (tree `fed0db34ca8d`
 | 5 | **`5-OVER-THE-TRIAL`** | `f0ae4ab15a99` | `5-OVER-THE-TRIAL` | `8a9c619d7526` |
 | 6 | `6-CALENDAR-DAY...` | `e42ced6aff76` | the same file | `35e04280973e` |
 
-- `4-ON-THE-TIP-293a25167` is new. Its app and test lines are file 4's, line for line; only the place of its rows in the shared ledger record differs. Not read by the auditor yet.
+- `4-ON-THE-TIP-293a25167` is new. Its app and test lines are file 4's, line for line; only the place of its rows in the shared ledger record differs. The auditor says TAKE, and got the same six trees on the tip by its own build; it did not rebuild the order over the trial.
 - Ledger: exit 0 on the tip after each step, and over the trial from the trial's own base, `23f5bdcca`. (From the tip, the trial by itself is not clean, with or without these.)
 - The tests named here pass on both, 44 of 44; lint exit 0 on both. The whole unit suite is running on the tip with the six. The browser jobs below were run on the first base, not on this tip.
 
