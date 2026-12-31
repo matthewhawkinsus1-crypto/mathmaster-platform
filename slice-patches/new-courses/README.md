@@ -3,7 +3,7 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 59. Applied in order, they give the last tree below.
-- **58 and 59 are new, and not ready for audit yet** (item 27 below): the last full run is going.
+- **58 and 59 are new, and ready for audit** (item 27 below).
 - **56 and 57 are new** (item 26 below). Audits eight and ten: TAKE, nothing owed.
 - **54 and 55** (item 25 below). Audits eight and ten: TAKE, nothing owed.
 - **49 to 53** (items 22 to 24 below). Audits eight and ten: TAKE, nothing owed.
@@ -155,7 +155,8 @@ Everything not named here is the audited code, moved.
 | Patch 58: tests | every pair of points on the grid for eight graphs, 312 functions made and compared with `Math.sin` and `Math.cos`, and six imported questions worked by hand |
 | Patch 58: browser | `secantGraph.mjs` (new), `tangentReading.mjs` and `arctanGraph.mjs` pass at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 78 questions, student 76 pages, answer key 75, teacher 75, nothing cut off |
 | Patches 58 and 59: switch ledger, lint | ledger exit 0 for 58 from the tree under it and over the whole set with 59; lint 0 |
-| Patches 58 and 59: full platform suite, tool tests, `polish-screens`, switches-off build | the last run is going, on the joined tree |
+| Patches 58 and 59: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 8dd5fb3b9bc4: 25,940 tests, 25,937 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 602 of 602. Switches off, built, 58 and 59 alone and joined: the same as the base, file by file |
+| Patches 58 and 59: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patch 56: planted faults | 33 planted: 31 red at once, and the other 2 after a check was added for each |
 | Patch 56: tests | every pair of points on the grid, and 480 functions against `Math.atan`; six imported questions worked by hand |
 | Patch 56: browser | `arctanGraph.mjs` (new) passes at 1366, 390 and 320 wide, and with the question issued by the server; `inverseGraph`, `inverseReading` and `tangentReading` pass. Printed worksheet: 70 questions, student 68 pages, answer key 67, teacher copy 67, nothing cut off. It is printed as two papers now: one of them all took longer than the check waits |
