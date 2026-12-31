@@ -3,6 +3,10 @@
 By track 1's auditor, standing in on the lanes lead's word of 30 December 2026. Branch of this page: `claude/lane-audit-t01`.
 **Read:** `claude/lane-review-student-chromebook-day` at `91927d1a9`, `slice-patches/low-memory-chromebook/`. Base `225bf1b91d64`, tree `73912a073639`.
 
+## The whole suite on the newest tip, my own run: green
+
+31 December 2026, 11:27 to 12:36 UTC, asked for by the lanes lead. The six files on `4d25218b4`, tree `b7598a0b8ed6`, on a clean `npm ci` of its own, with nothing else running; the checkout was clean at the end. **`tests/platform`: 25,919 tests, 25,917 passed, 0 failed, 2 skipped** (the two that need the database emulator). **`tests/tools`: 2,170 of 2,170.** The line's tip moved while it ran; these counts are for the tip named here. The browser jobs were not run on it.
+
 ## READY, on the line's newest tip: nothing is owed
 
 31 December 2026, at `d4106d4da`. The line moved to `4d25218b4`. The same six files I passed go on it unchanged; rebuilt here, end tree `b7598a0b8ed6`, the lane's, ledger 0 in one step. **My TAKE on all six stands.** By the lane's word, not seen by me: the 27 browser jobs passed again on `e42ced6aff76`, and 5,486 of 5,486 near tests pass on the newest tip. The whole suite and the browser jobs were not run on that tip.
