@@ -9,7 +9,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | 02, on 01c | `257b9ad3ea29` | `616e2661134e` | **TAKE, after the owner's yes** |
 | 03 | `3dc48b8b9093` | `6a026d90d06a` | **TAKE, after the owner's yes** |
 
-**The second reader has said yes:** track 6's auditor ran both of their sweeps on this tree, 40 other students in all 55 lesson files, and read every match. Their count of examples not shown: 475 of 34,620 (1.4 in 100), 154 of 520 and 189 of 640 in the two lessons. **Not to be placed before both:** the owner has said yes, and the lane's whole suite and `tests/tools` are in. All that I asked for on the cut below is in it.
+**The second reader has said yes:** track 6's auditor ran both of their sweeps on this tree, 40 other students in all 55 lesson files, and read every match. Their count of examples not shown: 475 of 34,620 (1.4 in 100), 154 of 520 and 189 of 640 in the two lessons. **The long suites, by the lane, on this tree:** 25,924 tests, 25,922 pass, 0 fail, 2 skipped; `tests/tools` 2,169 of 2,169; 02 alone, its own test files, 86 of 86. **Nothing is owed to me. Only the owner's yes is missing.** All that I asked for on the cut below is in it.
 
 | What ran, on this tree itself | Result |
 | --- | --- |
@@ -25,7 +25,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | On the sealed rig, "proved" first, Chromium, switch off beside on, 1366 and 360 wide, four cases | what should be held is held, what should play plays, no page error, nothing scrolls sideways |
 | The same with the processor slowed six times | opening a question takes 0 to 0.4 s more with the switch on, on about 3 s |
 
-**Not run by me:** the whole suite and `tests/tools`, CI's browser jobs, a build of 02 without 03, a real Chromebook.
+**Not run by me:** the whole suite and `tests/tools` (the lane's counts are above), CI's browser jobs, a build of 02 without 03, a real Chromebook.
 
 ## 31 December, the cut before: 02 and 03
 
