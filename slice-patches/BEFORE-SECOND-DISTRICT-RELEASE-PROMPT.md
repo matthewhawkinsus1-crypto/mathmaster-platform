@@ -206,7 +206,26 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 |---|---|---|
 | 1 | I sign in with Google as the main administrator; a teacher signs in with Google; made-up student one by PIN; made-up student two with Google | Home, four times |
 | 2 | I, and then the teacher, stay on Home for a minute, outside a class hour, with no class shown to the room | Either nothing about it, or a list `Answers that arrived after the close`: both are right. Decide nothing there. **STOP if it says `Late answers could not be read`** |
-| 3 | I assign a small lesson to `R2 check`; each student answers one question and submits | Both see the lesson; feedback; both grades reach me |
+| 3 | I upload the small lesson (below) and assign it to `R2 check`; each student solves its one question, `5x = 35`, and submits | Both see the lesson; feedback; both grades reach me |
+
+**The lesson of row 3 comes from a file.** The assignment maker has no editor for one exact question. First you write the file:
+
+```
+. ~/mathmaster-small/names.sh && cat > "$NOTES/class-check-lesson.json" <<'LESSON'
+{
+  "schemaVersion": 5,
+  "assignment": { "title": "R2 check, small set", "courseId": "algebra1" },
+  "sections": [
+    { "role": "practice", "title": "Practice", "questions": [
+      { "prompt": "Solve step by step.", "studentActions": ["solveStepByStep"], "equationLatex": "5x = 35" }
+    ] }
+  ]
+}
+LESSON
+. ~/mathmaster-small/names.sh && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); console.log("LESSON FILE READS")' "$NOTES/class-check-lesson.json" && ls "$NOTES/class-check-lesson.json"
+```
+
+Expect `LESSON FILE READS` and the file's place. Then I use **Upload Assignment File** and choose that file. **Not `Paste AI Assignment`:** this computer shares its clipboard, and it gave back other text before. The lesson has one Practice section and names no standard, so a note that the question has no standard or no DOK is right. I assign it to `R2 check` only.
 
 **STOP on anything refused or missing.** Write the words and the time down.
 
