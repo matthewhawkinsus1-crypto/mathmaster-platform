@@ -301,11 +301,14 @@ const auditChart = (question, rational, label) => {
 
   // Intervals to select, typed back as toggles.
   const selectText = item('Intervals to select');
-  const selected = selectText.startsWith('None') ? [] : selectText.split(' ∪ ');
+  // Nothing qualifies is an answer of its own, named as its button is.
+  const nothing = selectText === 'No interval works';
+  const selected = nothing ? [] : selectText.split(' ∪ ');
   const expected = key.intervals.map((interval, index) => (interval.included ? index : null)).filter((index) => index !== null);
   const indexes = selected.map((text) => labels.indexOf(text));
   assert.deepEqual(indexes, expected, `${label}: the intervals to select`);
-  const verdict = grade(question, { selected: indexes });
+  assert.equal(nothing, expected.length === 0, `${label}: "No interval works" exactly when nothing qualifies`);
+  const verdict = grade(question, nothing ? { selected: [], noneSelected: true } : { selected: indexes });
   assert.equal(verdict.graded, true);
   assert.equal(verdict.isCorrect, true, `${label}: the shared grader accepts ${JSON.stringify(indexes)}`);
 

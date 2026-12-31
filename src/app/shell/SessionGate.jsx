@@ -23,9 +23,10 @@ export default function SessionGate({ authStatus, hydrationError, hydrating, lau
     return (
       <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: 'var(--mm-surface-sunken)' }}>
         <section style={{ width: 'min(560px, 100%)', padding: '24px', borderRadius: '12px', border: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-surface)', textAlign: 'center' }}>
-          <h1 style={{ marginTop: 0, color: 'var(--mm-error-text)' }}>MathMaster could not load your account</h1>
+          {/* Its own size and line height: the page's are a banner's, one line high (index.css). */}
+          <h1 style={{ margin: '0 0 12px', fontSize: 'calc(24 * var(--mm-px))', lineHeight: 1.25, letterSpacing: 'normal', color: 'var(--mm-error-text)' }}>MathMaster could not load your account</h1>
           <p style={{ color: 'var(--mm-text-muted)' }}>{studentErrorSentence(hydrationError, ACCOUNT_LOAD_FALLBACK)}</p>
-          <button type="button" onClick={onSignOut} style={{ padding: '10px 16px', border: 0, borderRadius: '7px', background: '#174ea6', color: '#fff', fontWeight: 900 }}>Return to sign in</button>
+          <button type="button" onClick={onSignOut} style={{ minHeight: 44, marginTop: 16, padding: '10px 16px', border: 0, borderRadius: '7px', background: '#174ea6', color: '#fff', fontWeight: 900 }}>Return to sign in</button>
         </section>
       </main>
     );

@@ -38,14 +38,25 @@ import {
 import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
 import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
 import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const require = createRequire(import.meta.url);
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
 const sectionEntry = require(path.join(repo, 'functions/classroomSectionEntry.js'));
 
 const P = 'srpf-';
-const TEACHER = 'srpf.teacher@desotoisd.org';
-const OTHER_TEACHER = 'srpf.other.teacher@desotoisd.org';
+const TEACHER = 'srpf.teacher@example.com';
+const OTHER_TEACHER = 'srpf.other.teacher@example.com';
 const CLASS = `${P}class`;
 const OTHER_CLASS = `${P}other-class`;
 const COURSE = `${P}course`;
@@ -184,8 +195,9 @@ const cleanup = async () => {
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Recovery P0 — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(OTHER_CLASS).set({ name: 'Other — Period 5', period: 'Period 5', teacherOfRecord: OTHER_TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Recovery P0 — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(OTHER_CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Other — Period 5', period: 'Period 5', teacherOfRecord: OTHER_TEACHER, status: 'active', course: 'algebra1' });
   for (const key of Object.keys(ASSIGNMENTS)) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('assignments').doc(ASSIGNMENTS[key].id).set(assignmentDoc(ASSIGNMENTS[key]));

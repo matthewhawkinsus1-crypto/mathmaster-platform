@@ -9,10 +9,11 @@ import { PROJECTION_KIND, standingsFromProjection } from '../../../functions/sha
 import { summaryFinal, summaryRound, summaryUnansweredRounds } from '../../../functions/shared/liveChallengePlayerSummary.mjs';
 import { calculateStepPartialCredit, emptyQuestionRecord, recordQuestionStep } from '../../attemptPolicy.js';
 import { hasMeaningfulRawPathResponse, questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
-import { CHALLENGE_STAGE, GO_FLASH_MS, LOCKED_WAIT_NOTICE_MS, QUESTION_SET_GAME, cueCountdownStep, isRushGame, lockedAnswerLine, personalRoundClock, questionSetGameOf, roundBannerBackground, rushGameWords, studentGuidance } from '../../platform/liveChallenge/challengeShellModel.js';
+import { CHALLENGE_STAGE, GO_FLASH_MS, LOCKED_WAIT_NOTICE_MS, NO_CLOCK_WAITING, QUESTION_SET_GAME, cueCountdownStep, isRushGame, lockedAnswerLine, personalRoundClock, questionSetGameOf, roundBannerBackground, roundHasNoClock, rushGameWords, studentGuidance } from '../../platform/liveChallenge/challengeShellModel.js';
 import { countdownCue, createPlayerSound, cueForFeedback, cueForGrading } from '../../platform/liveChallenge/liveChallengePlayerSound.js';
 import { speakAloud, speechAvailable, stopSpeaking } from '../../platform/language/speechText.js';
 import { projectionBoardRows, rewardSummaryLines, roundResultsView, scorePresentation, standingsRows } from '../../platform/liveChallenge/challengeStandingsModel.js';
+import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
 import { readLastSeenRound, roundsClosedWhileAway, seenRoundOf, missedRoundsNotice, writeLastSeenRound } from '../../platform/liveChallenge/challengeMissedRounds.js';
 import { normalizeMatchRecap, recapHighlights, withOwnAnswers } from '../../platform/liveChallenge/challengeRecapModel.js';
 import { keepOwnAnswer, recallOwnAnswers } from '../../platform/liveChallenge/challengeOwnAnswers.js';
@@ -27,11 +28,12 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
 import { timerFromRoom } from '../../../functions/shared/liveChallengeTimer.mjs';
 import LiveChallengeFieldQuestion from './LiveChallengeFieldQuestion.jsx';
 import { ChallengeCountdown, ChallengeShellStyles, Confetti, ConnectionPill } from './ChallengeShellParts.jsx';
+import { studentScene, useSceneFromTop } from '../../platform/liveChallenge/studentSceneTop.js';
 import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
 import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
 import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
 import { db } from '../../firebase.js';
-import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard } from './ChallengeStudentShell.jsx';
+import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard, takeLostFocus } from './ChallengeStudentShell.jsx';
 import { GP_RACE_CSS } from './grandPrixTheme.js';
 import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
 import {
@@ -240,6 +242,8 @@ export function ChallengeRound({
   // A live room keeps the server's answer across a refresh. A rehearsal does
   // not: a teacher revisiting a dry-run round should be able to answer again.
   persistResult = false,
+  // Whose round this is, for what it keeps on the device. A rehearsal has none.
+  studentId = null,
   // What a live round says comes next (its results); a rehearsal keeps its own words.
   liveShell = false,
   // Told, once the server has confirmed an answer THIS device sent, what was
@@ -281,10 +285,12 @@ export function ChallengeRound({
   // Still waiting on the round's results well past this student's deadline:
   // the server's sweep is closing it (LC20, challengeShellModel.js).
   const lockedLong = !roundClosed && endsAtMs > 0 && elapsedMs - personalClock.durationMs >= LOCKED_WAIT_NOTICE_MS;
-  const urgent = !expired && remainingMs <= 10000;
-  const resultKey = persistResult ? challengeResultKey(room.roomId, roundIndex, room.roundVersion) : null;
+  // A Pace Race has no deadline until its closing countdown: that is not "no time left".
+  const urgent = !expired && endsAtMs > 0 && remainingMs <= 10000;
+  const deviceRoom = deviceRoomKey(room.roomId, studentId);
+  const resultKey = persistResult ? challengeResultKey(deviceRoom, roundIndex, room.roundVersion) : null;
   const [result, setResult] = useState(() => readStoredResult(resultKey));
-  const pendingKey = `live-challenge-pending-${room.roomId}-${roundIndex}-${room.roundVersion || 0}`;
+  const pendingKey = `live-challenge-pending-${deviceRoom}-${roundIndex}-${room.roundVersion || 0}`;
   const [pending, setPending] = useState(() => readStoredPending(pendingKey, { roomId: room.roomId, roundIndex, roundVersion: room.roundVersion }));
   // The student's own public row says whether the server already holds their
   // answer for this round — true after a refresh on this device or a switch to
@@ -473,6 +479,15 @@ export function ChallengeRound({
     return () => window.clearTimeout(timer);
   }, [workingPoints, progressRawResponse, result, answeredOnServer, expired, room?.roomId, room?.roundVersion, room?.roundToken, roundIndex, reportProgress]);
 
+  // The server found nothing in the answer and recorded nothing: this student
+  // has not answered yet.
+  const reopenUnanswered = (error, { quietly = false } = {}) => {
+    setPending(null);
+    pendingRef.current = null;
+    window.localStorage.removeItem(pendingKey);
+    setSubmitError(quietly ? '' : studentErrorSentence(error, 'Nothing was entered. Enter an answer first.'));
+  };
+
   const submit = async (responsePayload, { atRoundEnd = false } = {}) => {
     if (resultRef.current || pendingRef.current || submissionLockRef.current || answeredOnServerRef.current || (!atRoundEnd && expired) || !roundStarted) return null;
     submissionLockRef.current = true;
@@ -518,6 +533,7 @@ export function ChallengeRound({
       if (outcome === REFUSAL_OUTCOME.ALREADY_RECORDED) settleAsAlreadyRecorded();
       else if (outcome === REFUSAL_OUTCOME.RETRY_AT_GO) holdForGo();
       else if (outcome === REFUSAL_OUTCOME.PAUSED) holdForResume();
+      else if (outcome === REFUSAL_OUTCOME.NOTHING_ENTERED) reopenUnanswered(error, { quietly: atRoundEnd });
       else {
         console.error('Live Challenge answer was not submitted:', error);
         setSubmitError(studentErrorSentence(error, 'Your answer could not be submitted.'));
@@ -561,6 +577,7 @@ export function ChallengeRound({
       if (outcome === REFUSAL_OUTCOME.ALREADY_RECORDED) settleAsAlreadyRecorded();
       else if (outcome === REFUSAL_OUTCOME.RETRY_AT_GO) holdForGo();
       else if (outcome === REFUSAL_OUTCOME.PAUSED) holdForResume();
+      else if (outcome === REFUSAL_OUTCOME.NOTHING_ENTERED) reopenUnanswered(error, { quietly: pending.autoFinalizedAtRoundEnd === true });
       else if (outcome === REFUSAL_OUTCOME.CLOSED) {
         setPending(null);
         pendingRef.current = null;
@@ -601,8 +618,27 @@ export function ChallengeRound({
     ? lockedAnswerLine({ waitingForGo, waitingForResume, noteHasFocus: lockNoteHasFocus })
     : null;
 
+  // WHAT A SCREEN READER IS TOLD OF THE ROUND, in one region that is on the page from the start: a region that arrives
+  // with its words already in it is not reliably read. The clock is said once, as the last ten seconds start (the graph
+  // games' useTimeAnnouncements), and not to a student who has answered.
+  const timeUpWords = !expired || answerRecorded ? '' : liveShell
+    ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
+    : 'Time is up. Wait for your teacher to start the next round.';
+  const resultWords = !result ? '' : result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`;
+  const comebackWords = result?.comebackBonus > 0 ? `Comeback! You missed the last one and got this one. +${result.comebackBonus}` : '';
+  const secondChanceWords = result?.secondChance && result.recoveryPoints > 0 ? `Second chance — you got points back on this one. +${result.recoveryPoints}` : '';
+  const pointsWords = !result ? '' : perRoundScoring
+    // A championship strategy ranks the round first; the points above
+    // are round performance, and placement points arrive at round close.
+    ? `+${Number(result.pointsAwarded) || 0} round points · ${(Number(result.totalScore) || 0).toLocaleString()} championship points so far`
+    // Their own points only: no rank while the class is still
+    // answering (their place comes with the round's results).
+    : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`;
+  const spoken = resultWords ? [resultWords, comebackWords, secondChanceWords, pointsWords].filter(Boolean).join(' ') : timeUpWords || (urgent && !locked ? '10 seconds left' : '');
+
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      <p role="status" data-mm-round-spoken="" className="mm-visually-hidden">{spoken}</p>
       {/* The start lights' styles (grandPrixTheme.js): this round is also a
           teacher's dry run, which has no student page around it. */}
       <style>{GP_RACE_CSS}</style>
@@ -633,7 +669,7 @@ export function ChallengeRound({
                 type="button"
                 data-mm-read-aloud="1"
                 onClick={() => speakAloud(promptText)}
-                style={{ minHeight: 44, padding: '6px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,.45)', background: 'rgba(0,0,0,.2)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}
+                style={{ '--mm-focus': '#fff', minHeight: 44, padding: '6px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,.45)', background: 'rgba(0,0,0,.2)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}
               >
                 <span aria-hidden="true">🔊 </span>Read aloud
               </button>
@@ -641,7 +677,7 @@ export function ChallengeRound({
           </div>
           <div
             role="timer"
-            aria-label={roundStarted ? `${Math.ceil(remainingMs / 1000)} seconds left` : `Round starts in ${Math.ceil(startsInMs / 1000)} seconds`}
+            aria-label={roundStarted ? (endsAtMs > 0 ? `${Math.ceil(remainingMs / 1000)} seconds left` : `${Math.ceil(elapsedMs / 1000)} seconds elapsed`) : `Round starts in ${Math.ceil(startsInMs / 1000)} seconds`}
             style={{
               fontSize: 'calc(40 * var(--mm-px))',
               fontWeight: 1000,
@@ -692,14 +728,15 @@ export function ChallengeRound({
         )}
       </section>
 
-      <div style={{ position: 'relative' }}>
+      <div className={roundStarted ? undefined : 'mm-gp-count-stack'} style={{ position: 'relative' }}>
       {/* 3 · 2 · 1 off the round's authoritative start (this device's
           monotonic anchor of it). The question is mounted only at GO (SI08):
           until then it is not in the page at all, so neither the inspector
           nor a screen reader can read it during the countdown. An empty box
-          keeps the countdown's size; GO never blocks a tap. */}
+          keeps the countdown's least size, in one cell with the card, which is
+          as tall as what it says; GO never blocks a tap. */}
       {(!roundStarted || elapsedMs < GO_FLASH_MS) && (
-        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
+        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ ...(roundStarted ? { position: 'absolute', inset: 0 } : { position: 'relative' }), zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
           <ChallengeCountdown
             look="student"
             clock={{ countdownStep: roundStarted ? null : Math.min(3, Math.max(1, Math.ceil(startsInMs / 1000))), showGo: roundStarted }}
@@ -720,7 +757,7 @@ export function ChallengeRound({
             activityRole="practice"
             assignmentLocked={locked || expired || !roundStarted}
             assignmentLockedMessage={!roundStarted ? 'The synchronized round is about to start.' : expired && !answerRecorded ? 'Time is up for this Live Challenge round.' : 'Your answer is locked in for this round.'}
-            draftKey={`live-challenge-${room.roomId}-${roundIndex}`}
+            draftKey={`live-challenge-${deviceRoom}-${roundIndex}`}
             serverGrading={{
               pathToolId: question.pathToolId,
               submit: async (rawWork) => submit({ raw: rawWork }),
@@ -765,33 +802,16 @@ export function ChallengeRound({
 
       {submitError && <div role="alert" style={{ padding: 11, borderRadius: 9, background: '#4a3708', color: '#ffe9a8', border: '1px solid #f9ab00' }}>{submitError}</div>}
       {pending && !result && <button type="button" onClick={retryPending}>Retry locked answer</button>}
-      {!result && !pending && (answeredOnServer || alreadyRecorded) && <div aria-live="polite" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{liveShell ? 'Your answer for this round is recorded. The results show when the round ends.' : 'Your answer for this round is recorded. Wait for your teacher to start the next round.'}</div>}
-      {expired && !answerRecorded && <div aria-live="polite" style={{ padding: 15, borderRadius: 11, background: 'rgba(255,255,255,.08)', color: '#eef1f6', border: '1px solid rgba(255,255,255,.16)', fontWeight: 900 }}>{liveShell
-        ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
-        : 'Time is up. Wait for your teacher to start the next round.'}</div>}
-      {liveShell && result && !expired && <div aria-live="polite" data-mm-finished-early="1" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>Round complete for you — waiting for the others. The results show when the round ends.</div>}
+      {!result && !pending && (answeredOnServer || alreadyRecorded) && <div aria-live="polite" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{globalThis.__LIVE_CHALLENGE_PACE__ && liveShell && roundHasNoClock(room) ? `Your answer for this round is recorded. ${NO_CLOCK_WAITING}` : liveShell ? 'Your answer for this round is recorded. The results show when the round ends.' : 'Your answer for this round is recorded. Wait for your teacher to start the next round.'}</div>}
+      {timeUpWords && <div ref={takeLostFocus} tabIndex={-1} style={{ padding: 15, borderRadius: 11, background: 'rgba(255,255,255,.08)', color: '#eef1f6', border: '1px solid rgba(255,255,255,.16)', fontWeight: 900 }}>{timeUpWords}</div>}
+      {liveShell && result && !expired && <div aria-live="polite" data-mm-finished-early="1" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{globalThis.__LIVE_CHALLENGE_PACE__ && roundHasNoClock(room) ? `Round complete for you. ${NO_CLOCK_WAITING}` : 'Round complete for you — waiting for the others. The results show when the round ends.'}</div>}
       {result && (
-        <section aria-live="polite" style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
-          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`}</div>
-          {result.comebackBonus > 0 && (
-            <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
-              Comeback! You missed the last one and got this one. +{result.comebackBonus}
-            </div>
-          )}
-          {result.secondChance && result.recoveryPoints > 0 && (
-            <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
-              Second chance — you got points back on this one. +{result.recoveryPoints}
-            </div>
-          )}
-          <div style={{ marginTop: 5, fontWeight: 800 }}>
-            {perRoundScoring
-              // A championship strategy ranks the round first; the points above
-              // are round performance, and placement points arrive at round close.
-              ? `+${Number(result.pointsAwarded) || 0} round points · ${(Number(result.totalScore) || 0).toLocaleString()} championship points so far`
-              // Their own points only: no rank while the class is still
-              // answering (their place comes with the round's results).
-              : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`}
-          </div>
+        <section style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
+          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{resultWords}</div>
+          {[comebackWords, secondChanceWords].filter(Boolean).map((words) => (
+            <div key={words} style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>{words}</div>
+          ))}
+          <div style={{ marginTop: 5, fontWeight: 800 }}>{pointsWords}</div>
           {!result.secondChance && (result.speedBonus > 0 || result.streakBonus > 0) && <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))' }}>Accuracy base {Number(result.basePoints) || 0} · Speed +{Number(result.speedBonus) || 0} · Streak +{Number(result.streakBonus) || 0}</div>}
         </section>
       )}
@@ -967,7 +987,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   const collectLaunchEvent = (launchEvent, observedRoom = room) => {
     if (!roomId) return;
     if (launchDiagnosticsRef.current.roomId !== roomId) {
-      launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(roomId) };
+      launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(deviceRoomKey(roomId, studentId)) };
     }
     // One bounded entry per event. First observation is the useful one.
     if (launchDiagnosticsRef.current.milestones[launchEvent] || launchDiagnosticsRef.current.reported[launchEvent]) return;
@@ -976,13 +996,13 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
       roomStatus: observedRoom?.status || null,
       roundIndex: Number.isInteger(Number(observedRoom?.currentRound)) ? Number(observedRoom.currentRound) : null,
     };
-    writeLaunchDiagnostics(roomId, launchDiagnosticsRef.current);
+    writeLaunchDiagnostics(deviceRoomKey(roomId, studentId), launchDiagnosticsRef.current);
   };
   const sendLaunchDiagnostics = async (extra = {}) => {
     if (!roomId || launchDiagnosticInFlightRef.current) return null;
     const pending = launchDiagnosticsRef.current.roomId === roomId
       ? launchDiagnosticsRef.current.milestones
-      : readLaunchDiagnostics(roomId).milestones;
+      : readLaunchDiagnostics(deviceRoomKey(roomId, studentId)).milestones;
     if (!Object.keys(pending).length) {
       return extra.quality ? calibrateLiveChallengeClock({ roomId, sessionId, ...extra }) : null;
     }
@@ -996,7 +1016,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
           delete launchDiagnosticsRef.current.milestones[event];
         }
       }
-      writeLaunchDiagnostics(roomId, launchDiagnosticsRef.current);
+      writeLaunchDiagnostics(deviceRoomKey(roomId, studentId), launchDiagnosticsRef.current);
       return reply;
     } finally {
       launchDiagnosticInFlightRef.current = false;
@@ -1016,7 +1036,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
     setMissedNotice('');
     setRecap(null);
     if (!roomId) return undefined;
-    launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(roomId) };
+    launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(deviceRoomKey(roomId, studentId)) };
     collectLaunchEvent('listener_attached', null);
     return watchLiveChallengeRoom(roomId, (next, { fromCache = false } = {}) => {
       const phase = challengePhaseAt({
@@ -1167,6 +1187,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   // each boundary (a countdown step, the start, the deadline) — not on a timer.
   const stageClock = useChallengeClock(room, clock.offsetMs);
   const stage = stageClock.stage;
+  // A new round, its results and the final standings each open at their own top.
+  const pageRef = useRef(null);
+  useSceneFromTop(pageRef, studentScene(room, stage));
   // SOUND: the shared 3 · 2 · 1 and GO, off the round's own start, and this
   // student's own right or wrong (classic below; the rounds that grade on the
   // device report theirs). Nothing a classmate does makes a sound.
@@ -1222,7 +1245,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   // only. The student's own place is their summary's.
   const standings = useMemo(() => standingsFromProjection(projection, { roomId }), [projection, roomId]);
   const ownFinal = useMemo(() => summaryFinal(ownSummary, { roomId }), [ownSummary, roomId]);
-  const presentation = useMemo(() => scorePresentation({ scoringStrategyId, questionSet: questionSetRoom, itemPoints: rushRoom }), [scoringStrategyId, questionSetRoom, rushRoom]);
+  const presentation = useMemo(() => scorePresentation({ scoringStrategyId, questionSet: questionSetRoom, itemPoints: globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? rushRoom || Boolean(room?.lineGraph?.config?.guessRule) : rushRoom }), [scoringStrategyId, questionSetRoom, rushRoom]);
 
   // A FINISHED ROOM WITHOUT ITS FINAL SNAPSHOT, OR WITHOUT THIS STUDENT'S OWN
   // FINAL PLACE (it finished before either existed, or its final snapshot
@@ -1253,11 +1276,14 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
 
   useEffect(() => {
     if (!roomId || activeRound == null) return;
-    const currentPrefix = `live-challenge-pending-${roomId}-${activeRound}-${room?.roundVersion || 0}`;
-    const currentResult = challengeResultKey(roomId, activeRound, room?.roundVersion);
+    const deviceRoom = deviceRoomKey(roomId, studentId);
+    const currentPrefix = `live-challenge-pending-${deviceRoom}-${activeRound}-${room?.roundVersion || 0}`;
+    const currentResult = challengeResultKey(deviceRoom, activeRound, room?.roundVersion);
     for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
       const key = window.localStorage.key(index);
-      if (key?.startsWith(`live-challenge-pending-${roomId}-`) && key !== currentPrefix) {
+      // Another student's answer may still be waiting to be sent: theirs to send, not this one's to drop.
+      if (isAnotherStudentsKey(key, studentId)) continue;
+      if ([`live-challenge-pending-${roomId}-`, `live-challenge-pending-${deviceRoom}-`].some((prefix) => key?.startsWith(prefix)) && key !== currentPrefix) {
         window.localStorage.removeItem(key);
       }
       // A kept result only matters for the round on screen, in any room.
@@ -1265,7 +1291,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
         window.localStorage.removeItem(key);
       }
     }
-  }, [roomId, activeRound, room?.roundVersion]);
+  }, [roomId, activeRound, room?.roundVersion, studentId]);
 
   useEffect(() => {
     if (!roomId || joining || !room || room.roomId !== roomId || !['lobby', 'running'].includes(room.status)) return;
@@ -1345,8 +1371,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
     const present = watchingRef.current === roomId;
     watchingRef.current = typeof document !== 'undefined' && document.visibilityState === 'hidden' ? null : roomId;
     const storage = tabStorage();
-    const lastSeen = readLastSeenRound(storage, roomId);
-    writeLastSeenRound(storage, roomId, now);
+    const seenKey = deviceRoomKey(roomId, studentId);
+    const lastSeen = readLastSeenRound(storage, seenKey);
+    writeLastSeenRound(storage, seenKey, now);
     const rounds = roundsClosedWhileAway({ lastSeen, now, joinedAtRound, finished: room.status === 'finished', present });
     if (!rounds.length) return;
     const scheduledRoundCount = Number(room.scheduledRoundCount || room.roundCount) || 0;
@@ -1464,7 +1491,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   const finalLoading = !finalStandings || !summaryFresh || (selfRow?.joined === true && !ownFinal);
 
   return (
-    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }}>
+    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }} ref={pageRef}>
       <ChallengeShellStyles />
       <GrandPrixStyles />
       <div data-mm-student-stage={stage} style={{ maxWidth: 900, margin: '0 auto' }}>
@@ -1529,6 +1556,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             <GraphFeatureRushRound
               key={`${room.roomId}-${room.currentRound}-${room.roundVersion}`}
               room={{ ...room, connectionQuality: clock.quality, serverNowAtRender: Date.now() + clock.offsetMs }}
+              studentId={studentId}
               alias={invite.alias}
               onExit={onExit}
               exitLabel="Exit"
@@ -1542,6 +1570,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             <LineGraphRound
               key={`${room.roomId}-${room.currentRound}-${room.roundVersion}`}
               room={{ ...room, connectionQuality: clock.quality, serverNowAtRender: Date.now() + clock.offsetMs }}
+              studentId={studentId}
               alias={invite.alias}
               onExit={onExit}
               exitLabel="Exit"
@@ -1558,6 +1587,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             alias={invite.alias}
             selfEntry={selfEntry}
             studentProfile={studentProfile}
+            studentId={studentId}
             persistResult
             liveShell
             onOwnAnswer={keepAnswerHere}

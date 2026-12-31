@@ -27,6 +27,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { db, fns, refusal, repo, studentRequest } from './canonicalPersistenceHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
@@ -34,6 +36,7 @@ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
 const P = 'mlab-';
 const CLASS_ID = `${P}class`;
 const OTHER_CLASS_ID = `${P}class-other`;
+const TEACHER = `${P}teacher@example.test`;
 const LAB_ID = `${P}lab`;
 const DAY = 24 * 60 * 60 * 1000;
 const iso = (ms) => new Date(ms).toISOString();
@@ -60,7 +63,10 @@ async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 * 
     dueAt,
   });
   await db.collection('modelingLabDefinitions').doc(labId).set({ ...labDefinition(assignmentId), labId });
-  await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: 'Lab Period' });
+  // The student's class, stamped with the district as the backfill stamps every class, and the row naming its teacher,
+  // as the server writes it: with R2 on, a student's district is their class's (districtRequest.js studentRecordFromClass).
+  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, period: 'Lab Period', status: 'active' });
+  await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: 'Lab Period', assignedTeacherEmail: TEACHER });
   return { assignmentId, studentId, labId };
 }
 

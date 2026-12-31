@@ -1,4 +1,5 @@
 import { absenceDatesText, extensionAmountText } from '../../../../functions/shared/extensionReasons.mjs';
+import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
 import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
 import { PRINT_SECTIONS, TEACHER_AUTHORED_LABEL, gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
 import { CASE_PROVENANCE_LABEL } from '../../../platform/caseReview/caseProvenance.js';
@@ -13,6 +14,7 @@ import { day, pct, when } from './CaseReviewParts.jsx';
  * twelve keep their numbers).
  */
 
+export const CASE_PRINT_TITLE = 'Student Case Review — Academic Evidence';
 const SECTION_ORDER = ['warmup', 'classwork', 'practice', 'dol', 'assessment'];
 const title = (key) => PRINT_SECTIONS.find((section) => section.key === key)?.title || key;
 const label = (level) => CASE_PROVENANCE_LABEL[level] || level || '';
@@ -47,7 +49,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
   return (
     <article className="cr-print-doc" data-case-print={meta.studentId}>
       <section>
-        <h1>Student Case Review — Academic Evidence</h1>
+        <h1>{CASE_PRINT_TITLE}</h1>
         <h2>{title('overview')}</h2>
         <p>
           <strong>{meta.studentName}</strong> (ID {meta.studentId}) · {meta.className || 'No class'} · {meta.gradingPeriodLabel} · {meta.fromDateKey} to {meta.toDateKey}
@@ -197,7 +199,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
                 <td>{row.opened.recorded ? (row.opened.firstAtMs ? day(row.opened.firstAtMs) : 'Yes') : 'No open record'}</td>
                 <td>{row.completedAt ? when(row.completedAt.atMs) : '—'}</td>
                 <td>{row.resumed === null ? 'Not determinable' : row.resumed ? 'Yes' : 'No'}</td>
-                <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery`)].filter(Boolean).join(', ') || '—'}</td>
+                <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', laterDateLabel(row.reopened.laterDate), ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery`)].filter(Boolean).join(', ') || '—'}</td>
                 <td>{row.time.activeMinutes !== null ? `${row.time.activeMinutes} min (${label(row.time.activeProvenance)})` : 'Not recorded'}</td>
                 <td>{row.practiceMode.loaded === false ? 'Not loaded' : row.practiceMode.recorded ? `${row.practiceMode.questionsPracticed} questions` : '—'}</td>
               </tr>

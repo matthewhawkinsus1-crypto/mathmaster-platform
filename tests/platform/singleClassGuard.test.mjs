@@ -92,7 +92,6 @@ const PINNED_FILES = Object.freeze([
   'functions/shared/sectionRecoveryEligibility.mjs',
   'functions/shared/sectionRecoveryService.mjs',
   'functions/shared/studentAccountMerge.mjs',
-  'functions/shared/studentAssignmentOverrides.mjs',
   'functions/shared/studentDistrictId.mjs',
   'functions/shared/studentIdentity.mjs',
   'functions/shared/supportEvidenceModel.mjs',
@@ -161,7 +160,6 @@ const PINNED_FILES = Object.freeze([
   'src/components/teacher/TeacherAssignmentPdfDialog.jsx',
   'src/components/teacher/next/FamiliesFailureNotices.jsx',
   'src/components/teacher/next/NewTeacherHome.jsx',
-  'src/components/teacher/next/PointsAndPasses.jsx',
   'src/components/teacher/next/TeacherTopBar.jsx',
   'src/components/teacher/next/ToReview.jsx',
   'src/livePresence.js',
@@ -222,7 +220,7 @@ const PINNED_FILES = Object.freeze([
 /** path -> grades queries filtered by classId, classPeriod or assignedTeacherEmail. May only shrink. */
 const PINNED_QUERIES = Object.freeze({
   'functions/accountsFunctions.js': 2,
-  'functions/authoringFunctions.js': 5,
+  'functions/authoringFunctions.js': 4,
   'functions/classroomFunctions.js': 1,
   'functions/classroomSectionEntry.js': 1,
   'functions/classroomSectionForceEntry.js': 1,
@@ -240,7 +238,7 @@ const PINNED_QUERIES = Object.freeze({
 });
 
 /** The sum of PINNED_QUERIES. May only go down. Was 30 in 16 files on 2026-12-10 (29 on the server, 1 in the browser). */
-const PINNED_QUERY_TOTAL = 30;
+const PINNED_QUERY_TOTAL = 29;
 const FILES_STARTED_AT = 171;
 const QUERIES_STARTED_AT = 30;
 

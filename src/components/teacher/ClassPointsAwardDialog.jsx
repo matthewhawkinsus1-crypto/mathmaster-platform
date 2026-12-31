@@ -48,6 +48,8 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
   const [announce, setAnnounce] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // Only a send that failed is retried; a missing reason is not.
+  const [sendFailed, setSendFailed] = useState(false);
   const [result, setResult] = useState(null);
 
   const requestControllerRef = useRef(createRequestIdController());
@@ -82,6 +84,7 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
   const submit = async () => {
     if (submitting) return; // guards a rapid double click on top of the disabled button below
     setError('');
+    setSendFailed(false);
 
     let payload;
     try {
@@ -109,6 +112,7 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
       // Do NOT reset the requestId here — an uncertain network/callable
       // failure must retry as the SAME intended action, per the idempotency
       // contract. The teacher's Retry button below reuses it.
+      setSendFailed(true);
       setError(callError?.message || 'Could not award Class Points. Check the connection and try again.');
     } finally {
       setSubmitting(false);
@@ -214,7 +218,7 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
                 onClick={submit}
                 style={{ padding: '9px 15px', borderRadius: 8, border: '1px solid #188038', background: submitting ? '#9fc9ac' : '#188038', color: '#fff', fontWeight: 900, cursor: submitting ? 'wait' : 'pointer' }}
               >
-                {submitting ? (error ? 'Retrying…' : 'Awarding…') : error ? 'Retry' : `Award${Number.isFinite(effectiveAmount) && effectiveAmount > 0 ? ` +${effectiveAmount}` : ''}`}
+                {submitting ? (error ? 'Retrying…' : 'Awarding…') : sendFailed ? 'Retry' : `Award${Number.isFinite(effectiveAmount) && effectiveAmount > 0 ? ` +${effectiveAmount}` : ''}`}
               </button>
             </div>
             <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>Signed in as {teacherEmail || 'your teacher account'}</div>

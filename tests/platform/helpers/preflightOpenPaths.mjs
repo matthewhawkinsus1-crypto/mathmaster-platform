@@ -61,7 +61,7 @@ export const openedByLibraryReuse = (open, assignment, draftOverrides = { assign
   const prepared = prepareStoredAssignmentForReuse(assignment, { resetAssignmentKey: true });
   return open(
     { assignmentV5: prepared.assignmentV5, questions: prepared.questions, authoringWarnings: prepared.warnings },
-    `Library · ${assignment.title}`,
+    'Library',
     draftOverrides,
     { sourceContentLineage: assignment.contentLineage || null },
   );

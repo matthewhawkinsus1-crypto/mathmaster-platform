@@ -13,6 +13,7 @@ const { onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const liveSpotlight = require("./lib/liveSpotlight");
 const studentSessionSummary = require("./lib/studentSessionSummary");
@@ -137,6 +138,7 @@ exports.reduceStudentAnswerHistory = onSchedule({
     walkDistrict,
     district: walkDistrict,
   });
+  countRun(() => ({ reduced: result.reduced }));
   if (result.reduced) logger.info("Answer history reduced for ended school years", result);
 }));
 
@@ -150,6 +152,7 @@ exports.prunePlatformHealth = onSchedule({
   invoker: "private",
 }, withEachDistrict("prunePlatformHealth", platformPassOnly, async () => {
   const removed = await platformHealth().prune();
+  countRun(() => ({ daily: removed.daily, reporters: removed.reporters }));
   console.log("Platform health retention sweep", removed);
 }));
 const PRESENCE_STALE_AFTER_MS = 3 * 60 * 1000;
@@ -254,6 +257,7 @@ exports.expireStaleStudentPresence = onSchedule({
     if (didExpire) expired += 1;
   }
 
+  countRun(() => ({ examined: stale.size, removed: expired }));
   if (expired) {
     logger.info("Expired stale student presence documents", {
       expired,
@@ -271,6 +275,7 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
   invoker: "private",
 }, withEachDistrict("deleteExpiredStudentSpotlightFrames", undefined, async () => {
   const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore(), { walkDistrict: await jobWalkDistrict() });
+  countRun(() => ({ removed: result.deleted }));
   if (result.deleted) logger.info("Deleted expired Student Spotlight frames", result);
 }));
 
@@ -283,8 +288,8 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
 // overwritten and logged. Checkpoints, presence and spotlight frames have no
 // such stamp: the browser rewrites them whole, so it would not survive.
 //
-// While requestDistrictFromAccount or stampNewWrites is off (as shipped), it
-// returns at once: nothing is read and nothing is written.
+// While requestDistrictFromAccount or stampNewWrites is off (the first was,
+// before R2), it returns at once: nothing is read and nothing is written.
 //
 // NOT under the record-district wrapper, on purpose. It refuses a record that
 // names no known active district, and correcting such a record is this

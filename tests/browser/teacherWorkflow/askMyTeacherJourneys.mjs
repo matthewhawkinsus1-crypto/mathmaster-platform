@@ -49,6 +49,8 @@ import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newSchoolContext } from './schoolClock.mjs';
+import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 
@@ -163,6 +165,12 @@ for (const viewport of VIEWPORTS) {
     return first ? { id: first, ...store.get(first) } : {};
   });
   expect(`Q1 ${tag} stored for the right teacher and question`, doc.id === `askTeacherQuestions/${'910020'}__a-p5__${doc.questionIndex}` && doc.teacherEmail === 'teacher@harness.example' && doc.text === QUESTION_TEXT && /Question \d+$/.test(doc.questionLabel || ''), JSON.stringify(doc));
+  // The question carries the student's district exactly as the build ships the switch
+  // (src/platform/district/browserCarriesDistrict.js): on, the district on the
+  // student's token (fakeAuth.js labels every account); off, none, byte for byte the
+  // record before the switch.
+  const expectedDistrict = BROWSER_CARRIES_DISTRICT ? CURRENT_DISTRICT_ID : undefined;
+  expect(`Q1 ${tag} carries the district as the switch ships (${BROWSER_CARRIES_DISTRICT ? 'on' : 'off'})`, doc.district === expectedDistrict, `district ${JSON.stringify(doc.district)}, expected ${JSON.stringify(expectedDistrict)}`);
   const presence = await page.evaluate(() => window.__mmHarnessStore?.get?.(`presence/${new URLSearchParams(location.search).get('studentId')}`) || null);
   expect(`Q1 ${tag} no hand in presence`, !presence?.helpRequestedAt && !JSON.stringify(presence || {}).includes('divide both sides'), JSON.stringify(presence));
   await shot(page, 'q1-sent', viewport);

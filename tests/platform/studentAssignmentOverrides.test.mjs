@@ -615,7 +615,7 @@ test('permanent deletion removes a student\'s private controls (by query), histo
   // between would recreate a record (and history) for a deleted student.
   const removedShared = deletion.indexOf('await removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted)');
   const removedRoster = deletion.indexOf('await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections")');
-  const removedPrivate = deletion.indexOf('for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS)');
+  const removedPrivate = deletion.indexOf('await clear(adminPolicy.STUDENT_QUERY_COLLECTIONS,');
   assert.ok(removedShared > 0 && removedRoster > 0 && removedPrivate > 0, 'all three steps are present');
   assert.ok(removedShared < removedRoster && removedShared < removedPrivate, 'shared entries are removed before the roster row and the private records');
 });

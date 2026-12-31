@@ -52,8 +52,7 @@ export const sortOrderNamedByNumber = (question) => {
 export const SHUFFLED_CARD_ORDER = 'shuffled';
 const toShuffle = (stage) => isSort(stage) && stage.cardOrder !== SHUFFLED_CARD_ORDER;
 
-/** The question with each authored sort's cards in their stable shuffled order (the same object when nothing moves). */
-export const withShuffledSortCards = (question) => {
+const shuffled = (question) => {
   if (!isObject(question) || !Array.isArray(question.workflow) || !question.workflow.some(toShuffle)) return question;
   if (question.familyDelivery || isObject(question.questionFamily)) return question;
   if (sortOrderNamedByNumber(question)) return question;
@@ -63,3 +62,9 @@ export const withShuffledSortCards = (question) => {
     : stage));
   return { ...question, workflow };
 };
+
+/**
+ * The question with each authored sort's cards in their stable shuffled order (the same object when nothing moves).
+ * `keep` is handed the finished question and says which object stands for it (QuestionEngine).
+ */
+export const withShuffledSortCards = (question, keep = (made) => made) => keep(shuffled(question));

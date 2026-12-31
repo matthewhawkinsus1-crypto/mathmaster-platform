@@ -1,0 +1,5452 @@
+{
+  "courseId": "grade6",
+  "documents": [
+    {
+      "id": "mm_gen_6_6_14A_monthly-fee-year",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14A:gen-monthly-fee-year",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14A",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A checking account at each bank has these fees. What do the monthly fees at Bank 2 cost for one year?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Bank",
+            "Monthly fee",
+            "ATM fee"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Bank 1",
+                "{{m1}}",
+                "{{a1}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bank 2",
+                "{{m2}}",
+                "{{a2}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bank 3",
+                "{{m3}}",
+                "{{a3}}"
+              ]
+            }
+          ]
+        },
+        "note": "You pay the ATM fee each time you use another bank's ATM. The banks and fees are made up. All amounts are in dollars."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars for one year",
+          "inputProfile": "number",
+          "expected": "{{y}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "One year is 12 months.",
+        "reasoning": [
+          "The monthly fee at Bank 2 is ${{m2}}$ dollars.",
+          "${{m2}}\\times12={{y}}$."
+        ],
+        "answerSummary": "${{y}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The question is about a full year. How many months are in a year?"
+      ],
+      "supportHints": [
+        "Find the row for Bank 2. The fee is paid once each month."
+      ],
+      "generator": {
+        "parameters": {
+          "m1": {
+            "type": "int",
+            "min": 3,
+            "max": 6
+          },
+          "m2": {
+            "type": "int",
+            "min": 7,
+            "max": 12
+          },
+          "m3": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a1": {
+            "type": "int",
+            "min": 2,
+            "max": 3
+          },
+          "a2": {
+            "type": "int",
+            "min": 0,
+            "max": 1
+          },
+          "a3": {
+            "type": "int",
+            "min": 4,
+            "max": 5
+          }
+        },
+        "derived": {
+          "y": "12*m2"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14A_atm-fees",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14A:gen-atm-fees",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14A",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You have an account at Bank 1. This month you use another bank's ATM ${{n}}$ time{{n|plural}}. What are your fees in all?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Bank",
+            "Monthly fee",
+            "ATM fee"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Bank 1",
+                "{{m1}}",
+                "{{a1}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bank 2",
+                "{{m2}}",
+                "{{a2}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bank 3",
+                "{{m3}}",
+                "{{a3}}"
+              ]
+            }
+          ]
+        },
+        "note": "You pay the ATM fee each time you use another bank's ATM. The banks and fees are made up. All amounts are in dollars."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars for the month",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Add the monthly fee and all the ATM fees.",
+        "reasoning": [
+          "The ATM fees are ${{n}}\\times{{a1}}={{x}}$ dollars.",
+          "${{m1}}+{{x}}={{t}}$."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "There are two kinds of fees. Did you count both?"
+      ],
+      "supportHints": [
+        "Each trip to another ATM has a fee. The monthly fee is paid once."
+      ],
+      "generator": {
+        "parameters": {
+          "m1": {
+            "type": "int",
+            "min": 3,
+            "max": 6
+          },
+          "m2": {
+            "type": "int",
+            "min": 7,
+            "max": 12
+          },
+          "m3": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a1": {
+            "type": "int",
+            "min": 2,
+            "max": 3
+          },
+          "a2": {
+            "type": "int",
+            "min": 0,
+            "max": 1
+          },
+          "a3": {
+            "type": "int",
+            "min": 4,
+            "max": 5
+          },
+          "n": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          }
+        },
+        "derived": {
+          "x": "n*a1",
+          "t": "m1+n*a1"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14A_cheaper-account",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14A:gen-cheaper-account",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14A",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You use another bank's ATM ${{n}}$ time{{n|plural}} a month. Which bank costs less, and how much less is it?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Bank",
+            "Monthly fee",
+            "ATM fee"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Bank 1",
+                "{{p}}",
+                "{{a}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bank 2",
+                "{{q}}",
+                "{{b}}"
+              ]
+            }
+          ]
+        },
+        "note": "You pay the ATM fee each time you use another bank's ATM. The banks and fees are made up. All amounts are in dollars."
+      },
+      "choices": [
+        {
+          "id": "less",
+          "label": "Bank {{w}}"
+        },
+        {
+          "id": "more",
+          "label": "Bank {{o}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "bank",
+          "label": "The bank that costs less",
+          "inputProfile": "choice",
+          "expected": "less"
+        },
+        {
+          "id": "gap",
+          "label": "Dollars less each month",
+          "inputProfile": "number",
+          "expected": "{{gap}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find the whole cost at each bank. Then compare.",
+        "reasoning": [
+          "Bank 1: ${{p}}+{{n}}\\times{{a}}={{t}}$. Bank 2: ${{q}}+{{n}}\\times{{b}}={{u}}$.",
+          "${{hi}}-{{lo}}={{gap}}$."
+        ],
+        "answerSummary": "Bank {{w}} costs ${{gap}}$ dollars less."
+      },
+      "attemptFeedback": [
+        "A low monthly fee is not the whole cost. Count the ATM fees too."
+      ],
+      "supportHints": [
+        "For each bank, start with the monthly fee. Then add the ATM fees."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": 1,
+            "max": 8
+          },
+          "p": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "q": {
+            "type": "int",
+            "min": 6,
+            "max": 14
+          },
+          "a": {
+            "type": "int",
+            "min": 3,
+            "max": 5
+          },
+          "b": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          }
+        },
+        "derived": {
+          "t": "p+n*a",
+          "u": "q+n*b",
+          "w": "1+(u<t)",
+          "o": "3-w",
+          "gap": "abs(t-u)",
+          "hi": "max(t,u)",
+          "lo": "min(t,u)"
+        },
+        "constraints": [
+          "t != u",
+          "p > 0 || n > 1"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14A_fee-waived",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14A:gen-fee-waived",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14A",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A bank charges ${{f}}$ dollars a month. There is no fee if you always keep ${{r}}$ dollars or more in the account. Your balance never falls below ${{b}}$ dollars, and it gets that low every month. What are your fees for a year?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars for one year",
+          "inputProfile": "number",
+          "expected": "{{y}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Check whether the lowest balance is high enough.",
+        "reasoning": [
+          "Your balance never falls below ${{b}}$ dollars. The bank asks for ${{r}}$ dollars.",
+          "That is enough, so no month has a fee."
+        ],
+        "answerSummary": "${{y}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Compare your lowest balance with what the bank asks for."
+      ],
+      "supportHints": [
+        "Is ${{b}}$ at least ${{r}}$? That tells you if there is a fee."
+      ],
+      "generator": {
+        "parameters": {
+          "f": {
+            "type": "int",
+            "min": 4,
+            "max": 12
+          },
+          "h": {
+            "type": "int",
+            "min": 2,
+            "max": 10
+          },
+          "d": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          }
+        },
+        "derived": {
+          "r": "50*h",
+          "b": "50*h+10*d",
+          "y": "0*f"
+        },
+        "constraints": [
+          "b > 0"
+        ]
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Dollars for one year",
+              "inputProfile": "number",
+              "expected": "{{y}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Check whether the lowest balance is high enough.",
+            "reasoning": [
+              "Your balance never falls below ${{b}}$ dollars. The bank asks for ${{r}}$ dollars.",
+              "That is enough, so no month has a fee."
+            ],
+            "answerSummary": "${{y}}$ dollars"
+          },
+          "generator": {
+            "parameters": {
+              "f": {
+                "type": "int",
+                "min": 4,
+                "max": 12
+              },
+              "h": {
+                "type": "int",
+                "min": 2,
+                "max": 10
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 9
+              }
+            },
+            "derived": {
+              "r": "50*h",
+              "b": "50*h+10*d",
+              "y": "0*f"
+            },
+            "constraints": [
+              "b > 0"
+            ]
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Dollars for one year",
+              "inputProfile": "number",
+              "expected": "{{y}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Check whether the lowest balance is high enough.",
+            "reasoning": [
+              "Your balance never falls below ${{b}}$ dollars. The bank asks for ${{r}}$ dollars.",
+              "That is not enough, so ${{f}}\\times12={{y}}$."
+            ],
+            "answerSummary": "${{y}}$ dollars"
+          },
+          "generator": {
+            "parameters": {
+              "f": {
+                "type": "int",
+                "min": 4,
+                "max": 12
+              },
+              "h": {
+                "type": "int",
+                "min": 2,
+                "max": 10
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 9
+              }
+            },
+            "derived": {
+              "r": "50*h",
+              "b": "50*h-10*d",
+              "y": "12*f"
+            },
+            "constraints": [
+              "b > 0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14A_feature-match",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14A:gen-feature-match",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14A",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You keep ${{b}}$ dollars in the account. You use other banks' ATMs ${{n}}$ times a month. Which bank can you use for the lowest fees?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Bank",
+            "1",
+            "2",
+            "3"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Monthly fee",
+                "{{m1}}",
+                "{{m2}}",
+                "{{m3}}"
+              ]
+            },
+            {
+              "cells": [
+                "Must keep",
+                "{{l1}}",
+                "{{l2}}",
+                "{{l3}}"
+              ]
+            },
+            {
+              "cells": [
+                "ATM fee",
+                "{{a1}}",
+                "{{a2}}",
+                "{{a3}}"
+              ]
+            }
+          ]
+        },
+        "note": "All amounts are in dollars. \"Must keep\" is the least you may have in the account. You pay the ATM fee each time. The banks are made up."
+      },
+      "choices": [
+        {
+          "id": "bank1",
+          "label": "Bank 1"
+        },
+        {
+          "id": "bank2",
+          "label": "Bank 2"
+        },
+        {
+          "id": "bank3",
+          "label": "Bank 3"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "account",
+          "label": "Best account",
+          "inputProfile": "choice",
+          "expected": "bank1"
+        },
+        {
+          "id": "fees",
+          "label": "Its fees for the month, in dollars",
+          "inputProfile": "number",
+          "expected": "{{t1}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "First see where you keep enough. Then compare the fees.",
+        "reasoning": [
+          "At Bank 2 you must keep ${{l2}}$ dollars. You have only ${{b}}$.",
+          "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
+        ],
+        "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
+      },
+      "attemptFeedback": [
+        "Do you have as much as each bank says you must keep?"
+      ],
+      "supportHints": [
+        "At which banks do you keep enough? For those, add the monthly fee and the ATM fees."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          },
+          "h": {
+            "type": "int",
+            "min": 5,
+            "max": 9
+          },
+          "m2": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a2": {
+            "type": "int",
+            "min": 0,
+            "max": 1
+          },
+          "l2": {
+            "type": "choice",
+            "values": [
+              500,
+              600,
+              800
+            ]
+          },
+          "m1": {
+            "type": "int",
+            "min": 3,
+            "max": 6
+          },
+          "a1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "l1": {
+            "type": "choice",
+            "values": [
+              0,
+              100,
+              200
+            ]
+          },
+          "m3": {
+            "type": "int",
+            "min": 2,
+            "max": 10
+          },
+          "a3": {
+            "type": "int",
+            "min": 2,
+            "max": 5
+          },
+          "l3": {
+            "type": "choice",
+            "values": [
+              0,
+              100,
+              200
+            ]
+          }
+        },
+        "derived": {
+          "b": "50*h",
+          "t1": "m1+n*a1",
+          "t2": "m2+n*a2",
+          "t3": "m3+n*a3"
+        },
+        "constraints": [
+          "t2 < t1",
+          "t1 < t3"
+        ]
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "account",
+              "label": "Best account",
+              "inputProfile": "choice",
+              "expected": "bank1"
+            },
+            {
+              "id": "fees",
+              "label": "Its fees for the month, in dollars",
+              "inputProfile": "number",
+              "expected": "{{t1}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "First see where you keep enough. Then compare the fees.",
+            "reasoning": [
+              "At Bank 2 you must keep ${{l2}}$ dollars. You have only ${{b}}$.",
+              "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
+            ],
+            "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "h": {
+                "type": "int",
+                "min": 5,
+                "max": 9
+              },
+              "m2": {
+                "type": "int",
+                "min": 0,
+                "max": 2
+              },
+              "a2": {
+                "type": "int",
+                "min": 0,
+                "max": 1
+              },
+              "l2": {
+                "type": "choice",
+                "values": [
+                  500,
+                  600,
+                  800
+                ]
+              },
+              "m1": {
+                "type": "int",
+                "min": 3,
+                "max": 6
+              },
+              "a1": {
+                "type": "int",
+                "min": 1,
+                "max": 3
+              },
+              "l1": {
+                "type": "choice",
+                "values": [
+                  0,
+                  100,
+                  200
+                ]
+              },
+              "m3": {
+                "type": "int",
+                "min": 2,
+                "max": 10
+              },
+              "a3": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "l3": {
+                "type": "choice",
+                "values": [
+                  0,
+                  100,
+                  200
+                ]
+              }
+            },
+            "derived": {
+              "b": "50*h",
+              "t1": "m1+n*a1",
+              "t2": "m2+n*a2",
+              "t3": "m3+n*a3"
+            },
+            "constraints": [
+              "t2 < t1",
+              "t1 < t3"
+            ]
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "account",
+              "label": "Best account",
+              "inputProfile": "choice",
+              "expected": "bank2"
+            },
+            {
+              "id": "fees",
+              "label": "Its fees for the month, in dollars",
+              "inputProfile": "number",
+              "expected": "{{t2}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "First see where you keep enough. Then compare the fees.",
+            "reasoning": [
+              "At Bank 3 you must keep ${{l3}}$ dollars. You have only ${{b}}$.",
+              "Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$. Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$."
+            ],
+            "answerSummary": "Bank 2, with ${{t2}}$ dollars in fees"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "h": {
+                "type": "int",
+                "min": 5,
+                "max": 9
+              },
+              "m3": {
+                "type": "int",
+                "min": 0,
+                "max": 2
+              },
+              "a3": {
+                "type": "int",
+                "min": 0,
+                "max": 1
+              },
+              "l3": {
+                "type": "choice",
+                "values": [
+                  500,
+                  600,
+                  800
+                ]
+              },
+              "m2": {
+                "type": "int",
+                "min": 3,
+                "max": 6
+              },
+              "a2": {
+                "type": "int",
+                "min": 1,
+                "max": 3
+              },
+              "l2": {
+                "type": "choice",
+                "values": [
+                  0,
+                  100,
+                  200
+                ]
+              },
+              "m1": {
+                "type": "int",
+                "min": 2,
+                "max": 10
+              },
+              "a1": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "l1": {
+                "type": "choice",
+                "values": [
+                  0,
+                  100,
+                  200
+                ]
+              }
+            },
+            "derived": {
+              "b": "50*h",
+              "t1": "m1+n*a1",
+              "t2": "m2+n*a2",
+              "t3": "m3+n*a3"
+            },
+            "constraints": [
+              "t3 < t2",
+              "t2 < t1"
+            ]
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "account",
+              "label": "Best account",
+              "inputProfile": "choice",
+              "expected": "bank3"
+            },
+            {
+              "id": "fees",
+              "label": "Its fees for the month, in dollars",
+              "inputProfile": "number",
+              "expected": "{{t3}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "First see where you keep enough. Then compare the fees.",
+            "reasoning": [
+              "At Bank 1 you must keep ${{l1}}$ dollars. You have only ${{b}}$.",
+              "Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$. Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$."
+            ],
+            "answerSummary": "Bank 3, with ${{t3}}$ dollars in fees"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "h": {
+                "type": "int",
+                "min": 5,
+                "max": 9
+              },
+              "m1": {
+                "type": "int",
+                "min": 0,
+                "max": 2
+              },
+              "a1": {
+                "type": "int",
+                "min": 0,
+                "max": 1
+              },
+              "l1": {
+                "type": "choice",
+                "values": [
+                  500,
+                  600,
+                  800
+                ]
+              },
+              "m3": {
+                "type": "int",
+                "min": 3,
+                "max": 6
+              },
+              "a3": {
+                "type": "int",
+                "min": 1,
+                "max": 3
+              },
+              "l3": {
+                "type": "choice",
+                "values": [
+                  0,
+                  100,
+                  200
+                ]
+              },
+              "m2": {
+                "type": "int",
+                "min": 2,
+                "max": 10
+              },
+              "a2": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "l2": {
+                "type": "choice",
+                "values": [
+                  0,
+                  100,
+                  200
+                ]
+              }
+            },
+            "derived": {
+              "b": "50*h",
+              "t1": "m1+n*a1",
+              "t2": "m2+n*a2",
+              "t3": "m3+n*a3"
+            },
+            "constraints": [
+              "t1 < t3",
+              "t3 < t2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14B_which-card",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14B:gen-which-card",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14B",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "The money comes out of your checking account right away. Which card is this?",
+      "choices": [
+        {
+          "id": "debit",
+          "label": "Debit card"
+        },
+        {
+          "id": "credit",
+          "label": "Credit card"
+        },
+        {
+          "id": "both",
+          "label": "Both cards"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Card",
+          "inputProfile": "choice",
+          "expected": "debit"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A debit card spends money you already have.",
+        "reasoning": [
+          "Ask whose money pays the store.",
+          "The money leaves your own account when you pay."
+        ],
+        "answerSummary": "Debit card"
+      },
+      "attemptFeedback": [
+        "A debit card uses your money. A credit card uses borrowed money."
+      ],
+      "supportHints": [
+        "Whose money pays the store? When does it leave your account?"
+      ],
+      "variants": [
+        {
+          "prompt": "The money comes out of your checking account right away. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "debit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debit card spends money you already have.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "The money leaves your own account when you pay."
+            ],
+            "answerSummary": "Debit card"
+          }
+        },
+        {
+          "prompt": "You borrow the money and pay it back later. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit card is a kind of loan.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "The card company pays the store. You pay the company later."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "You may owe interest if you do not pay the whole bill. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Interest is the cost of borrowing.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "Only a credit card lends you money, so only it adds interest."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "A bill comes each month for what you bought. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "You owe the card company.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "A debit card has no bill, because the money is already paid."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "You use it at an ATM to take out your own money. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "debit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debit card is tied to your checking account.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "The cash comes from the money you put in."
+            ],
+            "answerSummary": "Debit card"
+          }
+        },
+        {
+          "prompt": "It has a credit limit. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit limit is the most you may borrow.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "A debit card uses your own balance, not a limit on a loan."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "Paying the bill on time helps build a credit history. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit history shows how you pay back loans.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "Paying with a debit card is not paying back a loan."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "You can use it to buy things without cash. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "both"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Both cards can pay at a store.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "They differ in whose money pays: yours, or money you borrow."
+            ],
+            "answerSummary": "Both cards"
+          }
+        },
+        {
+          "prompt": "You should tell the bank right away if it is stolen. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "both"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A thief could use either card.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "Telling the bank fast protects you with both."
+            ],
+            "answerSummary": "Both cards"
+          }
+        },
+        {
+          "prompt": "What you spend is limited mostly by your own bank balance. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "debit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debit card spends money from your account.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "A credit card is limited by its credit limit."
+            ],
+            "answerSummary": "Debit card"
+          }
+        },
+        {
+          "prompt": "Each purchase adds to what you owe. Which card is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit card purchase is borrowed money.",
+            "reasoning": [
+              "Ask whose money pays the store.",
+              "You owe it until you pay the bill."
+            ],
+            "answerSummary": "Credit card"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14B_debit-balance",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14B:gen-debit-balance",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14B",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You have ${{b}}$ dollars in checking. You spend ${{p}}$ dollars and then ${{q}}$ dollars with your debit card. What is left in checking?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars left",
+          "inputProfile": "number",
+          "expected": "{{l}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A debit card takes the money out right away.",
+        "reasoning": [
+          "${{p}}+{{q}}={{s}}$ dollars were spent.",
+          "${{b}}-{{s}}={{l}}$."
+        ],
+        "answerSummary": "${{l}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Both purchases come out of the account."
+      ],
+      "supportHints": [
+        "What does a debit card do to your checking balance?"
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 120,
+            "max": 400
+          },
+          "p": {
+            "type": "int",
+            "min": 11,
+            "max": 60
+          },
+          "q": {
+            "type": "int",
+            "min": 11,
+            "max": 50
+          }
+        },
+        "derived": {
+          "s": "p+q",
+          "l": "b-p-q"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14B_credit-owed",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14B:gen-credit-owed",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14B",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You have ${{b}}$ dollars in checking. You buy a coat for ${{p}}$ dollars with a credit card. You have not paid the bill yet. How much is in checking, and how much do you owe?",
+      "responseFields": [
+        {
+          "id": "checking",
+          "label": "Dollars in checking",
+          "inputProfile": "number",
+          "expected": "{{b}}"
+        },
+        {
+          "id": "owe",
+          "label": "Dollars you owe",
+          "inputProfile": "number",
+          "expected": "{{p}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A credit card does not take money out of checking.",
+        "reasoning": [
+          "Checking still has ${{b}}$ dollars.",
+          "You owe the card company ${{p}}$ dollars."
+        ],
+        "answerSummary": "Checking has ${{b}}$ dollars. You owe ${{p}}$ dollars."
+      },
+      "attemptFeedback": [
+        "The card company paid the store. Did your checking account change?"
+      ],
+      "supportHints": [
+        "A credit card is borrowed money. When does it leave your account?"
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 150,
+            "max": 500
+          },
+          "p": {
+            "type": "int",
+            "min": 30,
+            "max": 120
+          }
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14B_credit-interest",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14B:gen-credit-interest",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14B",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You buy a game for ${{p}}$ dollars with a credit card. You pay nothing the first month, so ${{r}}\\%$ interest is added. How much do you owe now?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars you owe",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Interest is added to what you borrowed.",
+        "reasoning": [
+          "The interest is ${{p}}\\times{{r}}\\div100={{i}}$ dollars.",
+          "${{p}}+{{i}}={{t}}$. With a debit card you would pay only ${{p}}$ dollars."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The interest is added to the price. It does not take its place."
+      ],
+      "supportHints": [
+        "First find the interest. Then add what you borrowed."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 1,
+            "max": 8
+          },
+          "r": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "p": "50*k",
+          "i": "k*r/2",
+          "t": "50*k+k*r/2"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14B_which-card-from-balance",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14B:gen-which-card-from-balance",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14B",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Before you buy shoes, checking has ${{b}}$ dollars. You pay ${{p}}$ dollars with a card. The next day, checking has ${{c}}$ dollars, and you have paid no bill. Which card did you use?",
+      "choices": [
+        {
+          "id": "debit",
+          "label": "Debit card"
+        },
+        {
+          "id": "credit",
+          "label": "Credit card"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Card used",
+          "inputProfile": "choice",
+          "expected": "debit"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A debit card changes the checking balance right away.",
+        "reasoning": [
+          "The shoes cost ${{p}}$ dollars.",
+          "Checking went down by ${{b}}-{{c}}={{p}}$ dollars."
+        ],
+        "answerSummary": "Debit card"
+      },
+      "attemptFeedback": [
+        "Did your own money pay for the shoes?"
+      ],
+      "supportHints": [
+        "Compare the checking balance before and after."
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 150,
+            "max": 400
+          },
+          "p": {
+            "type": "int",
+            "min": 25,
+            "max": 90
+          }
+        },
+        "derived": {
+          "c": "b-p"
+        }
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card used",
+              "inputProfile": "choice",
+              "expected": "debit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debit card changes the checking balance right away.",
+            "reasoning": [
+              "The shoes cost ${{p}}$ dollars.",
+              "Checking went down by ${{b}}-{{c}}={{p}}$ dollars."
+            ],
+            "answerSummary": "Debit card"
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 150,
+                "max": 400
+              },
+              "p": {
+                "type": "int",
+                "min": 25,
+                "max": 90
+              }
+            },
+            "derived": {
+              "c": "b-p"
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Card used",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debit card changes the checking balance right away.",
+            "reasoning": [
+              "The shoes cost ${{p}}$ dollars.",
+              "Checking did not change, so the money is owed."
+            ],
+            "answerSummary": "Credit card"
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 150,
+                "max": 400
+              },
+              "p": {
+                "type": "int",
+                "min": 25,
+                "max": 90
+              }
+            },
+            "derived": {
+              "c": "b+0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14D_helps-or-hurts",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14D:gen-helps-or-hurts",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14D",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You pay your credit card bill on time each month. Does this help or hurt a credit history?",
+      "choices": [
+        {
+          "id": "help",
+          "label": "It helps"
+        },
+        {
+          "id": "hurt",
+          "label": "It hurts"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Effect",
+          "inputProfile": "choice",
+          "expected": "help"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Paying on time builds a positive history.",
+        "reasoning": [
+          "Lenders look at how you paid your debts before.",
+          "It shows lenders that you pay back what you borrow."
+        ],
+        "answerSummary": "It helps"
+      },
+      "attemptFeedback": [
+        "Would this make a lender trust you more, or less?"
+      ],
+      "supportHints": [
+        "A lender wants to know one thing: will you pay the money back?"
+      ],
+      "variants": [
+        {
+          "prompt": "You pay your credit card bill on time each month. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "help"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Paying on time builds a positive history.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "It shows lenders that you pay back what you borrow."
+            ],
+            "answerSummary": "It helps"
+          }
+        },
+        {
+          "prompt": "You forget a loan payment for two months. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "hurt"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A missed payment is a negative mark.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "Lenders see that a payment was late."
+            ],
+            "answerSummary": "It hurts"
+          }
+        },
+        {
+          "prompt": "You borrow only what you can pay back. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "help"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Small loans you repay build a positive history.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "You are able to make each payment."
+            ],
+            "answerSummary": "It helps"
+          }
+        },
+        {
+          "prompt": "You stop paying a loan because you moved. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "hurt"
+            }
+          ],
+          "solutionReview": {
+            "headline": "You still owe the loan after you move.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "The missed payments go on your credit report."
+            ],
+            "answerSummary": "It hurts"
+          }
+        },
+        {
+          "prompt": "You pay back a car loan with no late payments. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "help"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A loan paid as agreed is a positive mark.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "Lenders see that you kept your promise."
+            ],
+            "answerSummary": "It helps"
+          }
+        },
+        {
+          "prompt": "A bill goes unpaid until a debt collector calls. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "hurt"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debt in collection is a negative mark.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "It shows that a bill was not paid."
+            ],
+            "answerSummary": "It hurts"
+          }
+        },
+        {
+          "prompt": "You spend up to the limit on every card you have. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "hurt"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Using all your credit worries lenders.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "It can look like you need more money than you have."
+            ],
+            "answerSummary": "It hurts"
+          }
+        },
+        {
+          "prompt": "You set up a payment to go out before each due date. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "help"
+            }
+          ],
+          "solutionReview": {
+            "headline": "On-time payments build a positive history.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "No payment will be late."
+            ],
+            "answerSummary": "It helps"
+          }
+        },
+        {
+          "prompt": "You pay only some of your loan payments. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "hurt"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Every payment counts.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "The ones you skip are marked as missed."
+            ],
+            "answerSummary": "It hurts"
+          }
+        },
+        {
+          "prompt": "You use a small part of your credit limit and pay it off. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "help"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Low use and full payment look good to lenders.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "You borrow a little and pay it all back."
+            ],
+            "answerSummary": "It helps"
+          }
+        },
+        {
+          "prompt": "You check your report and fix a mistake in it. Does this help or hurt a credit history?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Effect",
+              "inputProfile": "choice",
+              "expected": "help"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A mistake can make you look worse than you are.",
+            "reasoning": [
+              "Lenders look at how you paid your debts before.",
+              "Fixing it makes your history correct."
+            ],
+            "answerSummary": "It helps"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14D_lower-interest",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14D:gen-lower-interest",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14D",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Two people each borrow ${{P}}$ dollars for one year. One has a positive credit history and pays ${{a}}\\%$ interest. The other pays ${{b}}\\%$. How much less interest does the first person pay?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars less",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A positive credit history can mean a lower interest rate.",
+        "reasoning": [
+          "The interest is ${{P}}\\times{{a}}\\div100={{x}}$ and ${{P}}\\times{{b}}\\div100={{y}}$ dollars.",
+          "${{y}}-{{x}}={{g}}$."
+        ],
+        "answerSummary": "${{g}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Find the interest for each person. Then subtract."
+      ],
+      "supportHints": [
+        "What is ${{a}}\\%$ of the loan? What is ${{b}}\\%$ of the loan?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 5,
+            "max": 50
+          },
+          "a": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          },
+          "b": {
+            "type": "int",
+            "min": 12,
+            "max": 22
+          }
+        },
+        "derived": {
+          "P": "100*k",
+          "x": "k*a",
+          "y": "k*b",
+          "g": "k*b-k*a"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14D_why-it-matters",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14D:gen-why-it-matters",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14D",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A person wants to borrow {{a}},000 dollars for a car. Why does a positive credit history matter?",
+      "choices": [
+        {
+          "id": "loan",
+          "label": "A lender is more likely to say yes, and may charge less interest."
+        },
+        {
+          "id": "rent",
+          "label": "A landlord may check it before saying yes."
+        },
+        {
+          "id": "free",
+          "label": "The person will not have to pay the money."
+        },
+        {
+          "id": "tax",
+          "label": "The person will not have to pay taxes."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Reason",
+          "inputProfile": "choice",
+          "expected": "loan"
+        }
+      ],
+      "solutionReview": {
+        "headline": "People who lend or rent want to know if you will pay.",
+        "reasoning": [
+          "A positive history shows that you have paid on time before.",
+          "People lend or rent more easily to someone who pays."
+        ],
+        "answerSummary": "A lender is more likely to say yes, and may charge less interest."
+      },
+      "attemptFeedback": [
+        "It does not change what you owe. It changes how much people trust you to pay."
+      ],
+      "supportHints": [
+        "Who is taking a risk here? What would they want to know?"
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 11,
+            "max": 30
+          },
+          "c": {
+            "type": "int",
+            "min": 8,
+            "max": 18
+          }
+        }
+      },
+      "variants": [
+        {
+          "prompt": "A person wants to borrow {{a}},000 dollars for a car. Why does a positive credit history matter?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Reason",
+              "inputProfile": "choice",
+              "expected": "loan"
+            }
+          ],
+          "solutionReview": {
+            "headline": "People who lend or rent want to know if you will pay.",
+            "reasoning": [
+              "A positive history shows that you have paid on time before.",
+              "People lend or rent more easily to someone who pays."
+            ],
+            "answerSummary": "A lender is more likely to say yes, and may charge less interest."
+          }
+        },
+        {
+          "prompt": "A person wants to rent a home for ${{c}}00$ dollars a month. Why does a positive credit history matter?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Reason",
+              "inputProfile": "choice",
+              "expected": "rent"
+            }
+          ],
+          "solutionReview": {
+            "headline": "People who lend or rent want to know if you will pay.",
+            "reasoning": [
+              "A positive history shows that you have paid on time before.",
+              "People lend or rent more easily to someone who pays."
+            ],
+            "answerSummary": "A landlord may check it before saying yes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14D_on-time-percent",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14D:gen-on-time-percent",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14D",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Which person has the stronger credit history? What percent of those payments were on time?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Person",
+            "Payments",
+            "On time"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Person 1",
+                "{{s}}",
+                "{{x}}"
+              ]
+            },
+            {
+              "cells": [
+                "Person 2",
+                "{{u}}",
+                "{{y}}"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "strong",
+          "label": "Person {{w}}"
+        },
+        {
+          "id": "weak",
+          "label": "Person {{o}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "person",
+          "label": "Stronger history",
+          "inputProfile": "choice",
+          "expected": "strong"
+        },
+        {
+          "id": "percent",
+          "label": "Percent on time",
+          "inputProfile": "number",
+          "expected": "{{hi}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare the percents, not the counts.",
+        "reasoning": [
+          "Person 1: ${{x}}\\div{{s}}\\times100={{p}}$ percent.",
+          "Person 2: ${{y}}\\div{{u}}\\times100={{q}}$ percent."
+        ],
+        "answerSummary": "Person {{w}}, with ${{hi}}$ percent on time"
+      },
+      "attemptFeedback": [
+        "More payments does not always mean a stronger history."
+      ],
+      "supportHints": [
+        "For each person, divide the payments on time by all the payments."
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "choice",
+            "values": [
+              20,
+              25,
+              50
+            ]
+          },
+          "u": {
+            "type": "choice",
+            "values": [
+              20,
+              25,
+              50
+            ]
+          },
+          "i": {
+            "type": "int",
+            "min": 12,
+            "max": 20
+          },
+          "j": {
+            "type": "int",
+            "min": 12,
+            "max": 20
+          }
+        },
+        "derived": {
+          "p": "5*i",
+          "q": "5*j",
+          "x": "s*i/20",
+          "y": "u*j/20",
+          "w": "1+(q>p)",
+          "o": "3-w",
+          "hi": "max(p,q)"
+        },
+        "constraints": [
+          "p != q",
+          "s != u",
+          "x%1==0",
+          "y%1==0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14D_cost-of-weak-history",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14D:gen-cost-of-weak-history",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14D",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Two people buy the same car with loans of ${{m}}$ months. With a strong credit history the payment is ${{a}}$ dollars a month. With a weak one it is ${{b}}$ dollars. How much more does the weak history cost in all?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars more",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A weak credit history can cost more every month.",
+        "reasoning": [
+          "Each month costs ${{b}}-{{a}}={{d}}$ dollars more.",
+          "${{d}}\\times{{m}}={{t}}$."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The loan lasts many months. Did you count every payment?"
+      ],
+      "supportHints": [
+        "How much more is one payment? How many payments are there?"
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "choice",
+            "values": [
+              24,
+              36,
+              48,
+              60
+            ]
+          },
+          "a": {
+            "type": "int",
+            "min": 250,
+            "max": 400
+          },
+          "d": {
+            "type": "int",
+            "min": 15,
+            "max": 60
+          }
+        },
+        "derived": {
+          "b": "a+d",
+          "t": "d*m"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14E_in-the-report",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14E"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14E:gen-in-the-report",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14E",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "In a credit report?",
+          "inputProfile": "choice",
+          "expected": "yes"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A credit report can list your loans.",
+        "reasoning": [
+          "A credit report is a record of what you borrow and how you pay.",
+          "It can show each loan and how much is still owed."
+        ],
+        "answerSummary": "Yes"
+      },
+      "attemptFeedback": [
+        "Think about what a lender needs to know. Is this about borrowing or paying back?"
+      ],
+      "supportHints": [
+        "A credit report is a record of loans, credit cards and how you pay them."
+      ],
+      "variants": [
+        {
+          "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report can list your loans.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "It can show each loan and how much is still owed."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "Whether you paid your credit card on time. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report shows your payment history.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "It can show on-time and late payments."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "How much money is in your savings account. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report is about what you owe.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "Savings are money you have, not money you owe."
+            ],
+            "answerSummary": "No"
+          }
+        },
+        {
+          "prompt": "Your name and address. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report has to show who it is about.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "It can list your name and where you live or have lived."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "How much money you earn at work. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report is not a record of your income.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "A lender can ask you for that."
+            ],
+            "answerSummary": "No"
+          }
+        },
+        {
+          "prompt": "An unpaid bill that was sent to a debt collector. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Debts in collection can be in the report.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "They show that a bill was not paid."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "The credit limit on your credit card. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report can list your credit cards.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "It can show the limit and the balance of each one."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "A bankruptcy. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Bankruptcy is a court case for people who cannot pay their debts.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "It is about debt, so it can be in the report."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "The date you opened a credit card. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report can list your credit cards.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "It can show when each one was opened."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "What you bought for lunch. Is this the kind of thing a credit report shows?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "In a credit report?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit report does not list each thing you buy.",
+            "reasoning": [
+              "A credit report is a record of what you borrow and how you pay.",
+              "It shows what you owe, not what you bought."
+            ],
+            "answerSummary": "No"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14E_late-payment-year",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14E"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14E:gen-late-payment-year",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14E",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Year",
+          "inputProfile": "number",
+          "expected": "{{e}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A missed payment can stay for about seven years.",
+        "reasoning": [
+          "After that, most credit reports may not show it.",
+          "${{y}}+7={{e}}$."
+        ],
+        "answerSummary": "${{e}}$"
+      },
+      "attemptFeedback": [
+        "Most negative marks leave after some years. How many years can they stay?"
+      ],
+      "supportHints": [
+        "Most negative marks can stay for about seven years."
+      ],
+      "generator": {
+        "parameters": {
+          "y": {
+            "type": "int",
+            "min": 2014,
+            "max": 2026
+          }
+        },
+        "derived": {
+          "e": "y+7"
+        }
+      },
+      "variants": [
+        {
+          "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
+          "solutionReview": {
+            "headline": "A missed payment can stay for about seven years.",
+            "reasoning": [
+              "After that, most credit reports may not show it.",
+              "${{y}}+7={{e}}$."
+            ],
+            "answerSummary": "${{e}}$"
+          },
+          "generator": {
+            "parameters": {
+              "y": {
+                "type": "int",
+                "min": 2014,
+                "max": 2026
+              }
+            },
+            "derived": {
+              "e": "y+7"
+            }
+          }
+        },
+        {
+          "prompt": "A credit card payment was missed in ${{y}}$. It was paid later. Up to what year can it stay on a credit report?",
+          "solutionReview": {
+            "headline": "A missed payment can stay for about seven years.",
+            "reasoning": [
+              "After that, most credit reports may not show it.",
+              "${{y}}+7={{e}}$."
+            ],
+            "answerSummary": "${{e}}$"
+          },
+          "generator": {
+            "parameters": {
+              "y": {
+                "type": "int",
+                "min": 2014,
+                "max": 2026
+              }
+            },
+            "derived": {
+              "e": "y+7"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14E_bankruptcy-year",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14E"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14E:gen-bankruptcy-year",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14E",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A bankruptcy began in ${{y}}$. Up to what year can it stay on a credit report?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Year",
+          "inputProfile": "number",
+          "expected": "{{e}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A bankruptcy can stay for up to ten years.",
+        "reasoning": [
+          "A bankruptcy can stay longer than a missed payment.",
+          "${{y}}+10={{e}}$."
+        ],
+        "answerSummary": "${{e}}$"
+      },
+      "attemptFeedback": [
+        "A bankruptcy can stay longer than a missed payment."
+      ],
+      "supportHints": [
+        "A bankruptcy can stay for up to ten years."
+      ],
+      "generator": {
+        "parameters": {
+          "y": {
+            "type": "int",
+            "min": 2014,
+            "max": 2026
+          }
+        },
+        "derived": {
+          "e": "y+10"
+        }
+      },
+      "variants": [
+        {
+          "prompt": "A bankruptcy began in ${{y}}$. Up to what year can it stay on a credit report?",
+          "solutionReview": {
+            "headline": "A bankruptcy can stay for up to ten years.",
+            "reasoning": [
+              "A bankruptcy can stay longer than a missed payment.",
+              "${{y}}+10={{e}}$."
+            ],
+            "answerSummary": "${{e}}$"
+          },
+          "generator": {
+            "parameters": {
+              "y": {
+                "type": "int",
+                "min": 2014,
+                "max": 2026
+              }
+            },
+            "derived": {
+              "e": "y+10"
+            }
+          }
+        },
+        {
+          "prompt": "A court case for bankruptcy started in ${{y}}$. Up to what year can it stay on a credit report?",
+          "solutionReview": {
+            "headline": "A bankruptcy can stay for up to ten years.",
+            "reasoning": [
+              "A bankruptcy can stay longer than a missed payment.",
+              "${{y}}+10={{e}}$."
+            ],
+            "answerSummary": "${{e}}$"
+          },
+          "generator": {
+            "parameters": {
+              "y": {
+                "type": "int",
+                "min": 2014,
+                "max": 2026
+              }
+            },
+            "derived": {
+              "e": "y+10"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14E_years-left",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14E"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14E:gen-years-left",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14E",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Years",
+          "inputProfile": "number",
+          "expected": "{{l}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A missed payment can stay for about seven years.",
+        "reasoning": [
+          "${{n}}-{{y}}={{g}}$ year{{g|plural}} passed.",
+          "$7-{{g}}={{l}}$."
+        ],
+        "answerSummary": "${{l}}$ more years"
+      },
+      "attemptFeedback": [
+        "Find how many years have passed. Then see how many are left."
+      ],
+      "supportHints": [
+        "A missed payment can stay seven years. A bankruptcy can stay up to ten."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": 2025,
+            "max": 2028
+          },
+          "g": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "y": "n-g",
+          "l": "7-g"
+        }
+      },
+      "variants": [
+        {
+          "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
+          "solutionReview": {
+            "headline": "A missed payment can stay for about seven years.",
+            "reasoning": [
+              "${{n}}-{{y}}={{g}}$ year{{g|plural}} passed.",
+              "$7-{{g}}={{l}}$."
+            ],
+            "answerSummary": "${{l}}$ more years"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2025,
+                "max": 2028
+              },
+              "g": {
+                "type": "int",
+                "min": 1,
+                "max": 5
+              }
+            },
+            "derived": {
+              "y": "n-g",
+              "l": "7-g"
+            }
+          }
+        },
+        {
+          "prompt": "A bankruptcy began in ${{y}}$. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
+          "solutionReview": {
+            "headline": "A bankruptcy can stay for up to ten years.",
+            "reasoning": [
+              "${{n}}-{{y}}={{g}}$ year{{g|plural}} passed.",
+              "$10-{{g}}={{l}}$."
+            ],
+            "answerSummary": "${{l}}$ more years"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2025,
+                "max": 2028
+              },
+              "g": {
+                "type": "int",
+                "min": 1,
+                "max": 8
+              }
+            },
+            "derived": {
+              "y": "n-g",
+              "l": "10-g"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14E_off-the-report",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14E"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14E:gen-off-the-report",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14E",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "It is ${{n}}$. By law, which one must be off most credit reports by now?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "What happened",
+            "Year"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "A missed payment",
+                "{{y0}}"
+              ]
+            },
+            {
+              "cells": [
+                "An unpaid bill",
+                "{{y1}}"
+              ]
+            },
+            {
+              "cells": [
+                "A bankruptcy",
+                "{{y2}}"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "item0",
+          "label": "The missed payment"
+        },
+        {
+          "id": "item1",
+          "label": "The unpaid bill"
+        },
+        {
+          "id": "item2",
+          "label": "The bankruptcy"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Off the report",
+          "inputProfile": "choice",
+          "expected": "item0"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Missed payments and unpaid bills: about seven years. Bankruptcy: up to ten.",
+        "reasoning": [
+          "It has been ${{n}}-{{y0}}={{g0}}$ years.",
+          "That is more than $7$ years."
+        ],
+        "answerSummary": "The missed payment"
+      },
+      "attemptFeedback": [
+        "The oldest one is not always the answer. A bankruptcy can stay longer."
+      ],
+      "supportHints": [
+        "Find how old each one is. Which is past its limit?"
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": 2025,
+            "max": 2028
+          },
+          "g0": {
+            "type": "int",
+            "min": 9,
+            "max": 12
+          },
+          "g1": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "g2": {
+            "type": "int",
+            "min": 8,
+            "max": 9
+          }
+        },
+        "derived": {
+          "y0": "n-g0",
+          "y1": "n-g1",
+          "y2": "n-g2"
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "table",
+            "table": {
+              "headers": [
+                "What happened",
+                "Year"
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "A missed payment",
+                    "{{y0}}"
+                  ]
+                },
+                {
+                  "cells": [
+                    "An unpaid bill",
+                    "{{y1}}"
+                  ]
+                },
+                {
+                  "cells": [
+                    "A bankruptcy",
+                    "{{y2}}"
+                  ]
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Off the report",
+              "inputProfile": "choice",
+              "expected": "item0"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Missed payments and unpaid bills: about seven years. Bankruptcy: up to ten.",
+            "reasoning": [
+              "It has been ${{n}}-{{y0}}={{g0}}$ years.",
+              "That is more than $7$ years."
+            ],
+            "answerSummary": "The missed payment"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2025,
+                "max": 2028
+              },
+              "g0": {
+                "type": "int",
+                "min": 9,
+                "max": 12
+              },
+              "g1": {
+                "type": "int",
+                "min": 1,
+                "max": 5
+              },
+              "g2": {
+                "type": "int",
+                "min": 8,
+                "max": 9
+              }
+            },
+            "derived": {
+              "y0": "n-g0",
+              "y1": "n-g1",
+              "y2": "n-g2"
+            }
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "table",
+            "table": {
+              "headers": [
+                "What happened",
+                "Year"
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "A missed payment",
+                    "{{y0}}"
+                  ]
+                },
+                {
+                  "cells": [
+                    "An unpaid bill",
+                    "{{y1}}"
+                  ]
+                },
+                {
+                  "cells": [
+                    "A bankruptcy",
+                    "{{y2}}"
+                  ]
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Off the report",
+              "inputProfile": "choice",
+              "expected": "item1"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Missed payments and unpaid bills: about seven years. Bankruptcy: up to ten.",
+            "reasoning": [
+              "It has been ${{n}}-{{y1}}={{g1}}$ years.",
+              "That is more than $7$ years."
+            ],
+            "answerSummary": "The unpaid bill"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2025,
+                "max": 2028
+              },
+              "g0": {
+                "type": "int",
+                "min": 1,
+                "max": 5
+              },
+              "g1": {
+                "type": "int",
+                "min": 9,
+                "max": 12
+              },
+              "g2": {
+                "type": "int",
+                "min": 8,
+                "max": 9
+              }
+            },
+            "derived": {
+              "y0": "n-g0",
+              "y1": "n-g1",
+              "y2": "n-g2"
+            }
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "table",
+            "table": {
+              "headers": [
+                "What happened",
+                "Year"
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "A missed payment",
+                    "{{y0}}"
+                  ]
+                },
+                {
+                  "cells": [
+                    "An unpaid bill",
+                    "{{y1}}"
+                  ]
+                },
+                {
+                  "cells": [
+                    "A bankruptcy",
+                    "{{y2}}"
+                  ]
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Off the report",
+              "inputProfile": "choice",
+              "expected": "item2"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Missed payments and unpaid bills: about seven years. Bankruptcy: up to ten.",
+            "reasoning": [
+              "It has been ${{n}}-{{y2}}={{g2}}$ years.",
+              "That is more than $10$ years."
+            ],
+            "answerSummary": "The bankruptcy"
+          },
+          "generator": {
+            "parameters": {
+              "n": {
+                "type": "int",
+                "min": 2025,
+                "max": 2028
+              },
+              "g0": {
+                "type": "int",
+                "min": 1,
+                "max": 5
+              },
+              "g1": {
+                "type": "int",
+                "min": 1,
+                "max": 5
+              },
+              "g2": {
+                "type": "int",
+                "min": 12,
+                "max": 15
+              }
+            },
+            "derived": {
+              "y0": "n-g0",
+              "y1": "n-g1",
+              "y2": "n-g2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14F_who-uses-it",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14F:gen-who-uses-it",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14F",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A bank reads it to see if a person pays on time. Who is using the credit report?",
+      "choices": [
+        {
+          "id": "borrower",
+          "label": "A borrower"
+        },
+        {
+          "id": "lender",
+          "label": "A lender"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Who",
+          "inputProfile": "choice",
+          "expected": "lender"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A lender decides whether to lend.",
+        "reasoning": [
+          "A lender gives the loan. A borrower pays it back.",
+          "The bank is the one with money to lend."
+        ],
+        "answerSummary": "A lender"
+      },
+      "attemptFeedback": [
+        "A lender gives the loan. A borrower gets the loan and pays it back."
+      ],
+      "supportHints": [
+        "Who has the money here? Who needs it?"
+      ],
+      "variants": [
+        {
+          "prompt": "A bank reads it to see if a person pays on time. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "lender"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender decides whether to lend.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "The bank is the one with money to lend."
+            ],
+            "answerSummary": "A lender"
+          }
+        },
+        {
+          "prompt": "A person looks for mistakes before asking for a loan. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "borrower"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A borrower wants the report to be correct.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "A mistake could make the loan cost more."
+            ],
+            "answerSummary": "A borrower"
+          }
+        },
+        {
+          "prompt": "A card company reads it before it says yes to a new card. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "lender"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender decides whether to lend.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "The report shows how much risk there is."
+            ],
+            "answerSummary": "A lender"
+          }
+        },
+        {
+          "prompt": "A car dealer checks it before offering a car loan. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "lender"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender decides whether to lend.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "The dealer wants to know if the loan will be paid back."
+            ],
+            "answerSummary": "A lender"
+          }
+        },
+        {
+          "prompt": "A person shows it to ask for a lower interest rate. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "borrower"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A positive report helps a borrower.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "It shows that this person pays on time."
+            ],
+            "answerSummary": "A borrower"
+          }
+        },
+        {
+          "prompt": "A bank uses it to set the interest rate on a loan. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "lender"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender sets the rate by the risk.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "More risk often means a higher rate."
+            ],
+            "answerSummary": "A lender"
+          }
+        },
+        {
+          "prompt": "A person finds a loan in it that someone else took out. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "borrower"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A report can show that someone used your name.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "Finding it early helps you stop it."
+            ],
+            "answerSummary": "A borrower"
+          }
+        },
+        {
+          "prompt": "A person checks it to see all the debts still to pay. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "borrower"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A report lists what a borrower owes.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "Seeing it all in one place helps you plan."
+            ],
+            "answerSummary": "A borrower"
+          }
+        },
+        {
+          "prompt": "A credit union reads it and says no to a loan. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "lender"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender may say no if the risk is high.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "The report helped it decide."
+            ],
+            "answerSummary": "A lender"
+          }
+        },
+        {
+          "prompt": "A person reads it to see if late payments are gone. Who is using the credit report?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Who",
+              "inputProfile": "choice",
+              "expected": "borrower"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A borrower cares what lenders will see.",
+            "reasoning": [
+              "A lender gives the loan. A borrower pays it back.",
+              "Old marks leave the report after some years."
+            ],
+            "answerSummary": "A borrower"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14F_safest-to-lend",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14F:gen-safest-to-lend",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14F",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A lender reads three credit reports. Which person is the safest to lend to?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Person",
+            "Late",
+            "Debt"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Person 1",
+                "{{l1}}",
+                "{{d1}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Person 2",
+                "{{l2}}",
+                "{{d2}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Person 3",
+                "{{l3}}",
+                "{{d3}},000"
+              ]
+            }
+          ]
+        },
+        "note": "Late: how many payments were late. Debt: how many dollars the person owes now."
+      },
+      "choices": [
+        {
+          "id": "person1",
+          "label": "Person 1"
+        },
+        {
+          "id": "person2",
+          "label": "Person 2"
+        },
+        {
+          "id": "person3",
+          "label": "Person 3"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Safest to lend to",
+          "inputProfile": "choice",
+          "expected": "person1"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A lender looks for few late payments and little debt.",
+        "reasoning": [
+          "Person 1 has the fewest late payments.",
+          "Person 1 also owes the least."
+        ],
+        "answerSummary": "Person 1"
+      },
+      "attemptFeedback": [
+        "A high number is not good here. What does each column count?"
+      ],
+      "supportHints": [
+        "Would a lender want many late payments, or few? A lot of debt, or a little?"
+      ],
+      "generator": {
+        "parameters": {
+          "l1": {
+            "type": "int",
+            "min": 0,
+            "max": 1
+          },
+          "d1": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          },
+          "l2": {
+            "type": "int",
+            "min": 3,
+            "max": 9
+          },
+          "d2": {
+            "type": "int",
+            "min": 5,
+            "max": 15
+          },
+          "l3": {
+            "type": "int",
+            "min": 3,
+            "max": 9
+          },
+          "d3": {
+            "type": "int",
+            "min": 5,
+            "max": 15
+          }
+        }
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Safest to lend to",
+              "inputProfile": "choice",
+              "expected": "person1"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender looks for few late payments and little debt.",
+            "reasoning": [
+              "Person 1 has the fewest late payments.",
+              "Person 1 also owes the least."
+            ],
+            "answerSummary": "Person 1"
+          },
+          "generator": {
+            "parameters": {
+              "l1": {
+                "type": "int",
+                "min": 0,
+                "max": 1
+              },
+              "d1": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              },
+              "l2": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "d2": {
+                "type": "int",
+                "min": 5,
+                "max": 15
+              },
+              "l3": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "d3": {
+                "type": "int",
+                "min": 5,
+                "max": 15
+              }
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Safest to lend to",
+              "inputProfile": "choice",
+              "expected": "person2"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender looks for few late payments and little debt.",
+            "reasoning": [
+              "Person 2 has the fewest late payments.",
+              "Person 2 also owes the least."
+            ],
+            "answerSummary": "Person 2"
+          },
+          "generator": {
+            "parameters": {
+              "l1": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "d1": {
+                "type": "int",
+                "min": 5,
+                "max": 15
+              },
+              "l2": {
+                "type": "int",
+                "min": 0,
+                "max": 1
+              },
+              "d2": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              },
+              "l3": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "d3": {
+                "type": "int",
+                "min": 5,
+                "max": 15
+              }
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Safest to lend to",
+              "inputProfile": "choice",
+              "expected": "person3"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A lender looks for few late payments and little debt.",
+            "reasoning": [
+              "Person 3 has the fewest late payments.",
+              "Person 3 also owes the least."
+            ],
+            "answerSummary": "Person 3"
+          },
+          "generator": {
+            "parameters": {
+              "l1": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "d1": {
+                "type": "int",
+                "min": 5,
+                "max": 15
+              },
+              "l2": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "d2": {
+                "type": "int",
+                "min": 5,
+                "max": 15
+              },
+              "l3": {
+                "type": "int",
+                "min": 0,
+                "max": 1
+              },
+              "d3": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14F_rate-from-report",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14F:gen-rate-from-report",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14F",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A credit report shows ${{x}}$ of ${{s}}$ payments were on time. What interest rate will this lender offer?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Paid on time",
+            "Interest"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "90% or more",
+                "{{r1}}%"
+              ]
+            },
+            {
+              "cells": [
+                "70% to 89%",
+                "{{r2}}%"
+              ]
+            },
+            {
+              "cells": [
+                "Less than 70%",
+                "{{r3}}%"
+              ]
+            }
+          ]
+        },
+        "note": "This lender is made up."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Interest rate, in percent",
+          "inputProfile": "number",
+          "expected": "{{r1}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The credit report tells the lender which rate to offer.",
+        "reasoning": [
+          "${{x}}\\div{{s}}\\times100={{p}}$ percent on time.",
+          "That is in the row with ${{r1}}\\%$."
+        ],
+        "answerSummary": "${{r1}}\\%$"
+      },
+      "attemptFeedback": [
+        "The table uses percents. Did you change the count to a percent?"
+      ],
+      "supportHints": [
+        "What percent of the payments were on time? Find its row."
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "choice",
+            "values": [
+              20,
+              40,
+              50
+            ]
+          },
+          "i": {
+            "type": "int",
+            "min": 18,
+            "max": 20
+          },
+          "r1": {
+            "type": "int",
+            "min": 4,
+            "max": 7
+          },
+          "r2": {
+            "type": "int",
+            "min": 9,
+            "max": 13
+          },
+          "r3": {
+            "type": "int",
+            "min": 16,
+            "max": 24
+          }
+        },
+        "derived": {
+          "p": "5*i",
+          "x": "s*i/20"
+        },
+        "constraints": [
+          "x%1==0"
+        ]
+      },
+      "variants": [
+        {
+          "solutionReview": {
+            "headline": "The credit report tells the lender which rate to offer.",
+            "reasoning": [
+              "${{x}}\\div{{s}}\\times100={{p}}$ percent on time.",
+              "That is in the row with ${{r1}}\\%$."
+            ],
+            "answerSummary": "${{r1}}\\%$"
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Interest rate, in percent",
+              "inputProfile": "number",
+              "expected": "{{r1}}"
+            }
+          ],
+          "generator": {
+            "parameters": {
+              "s": {
+                "type": "choice",
+                "values": [
+                  20,
+                  40,
+                  50
+                ]
+              },
+              "i": {
+                "type": "int",
+                "min": 18,
+                "max": 20
+              },
+              "r1": {
+                "type": "int",
+                "min": 4,
+                "max": 7
+              },
+              "r2": {
+                "type": "int",
+                "min": 9,
+                "max": 13
+              },
+              "r3": {
+                "type": "int",
+                "min": 16,
+                "max": 24
+              }
+            },
+            "derived": {
+              "p": "5*i",
+              "x": "s*i/20"
+            },
+            "constraints": [
+              "x%1==0"
+            ]
+          }
+        },
+        {
+          "solutionReview": {
+            "headline": "The credit report tells the lender which rate to offer.",
+            "reasoning": [
+              "${{x}}\\div{{s}}\\times100={{p}}$ percent on time.",
+              "That is in the row with ${{r2}}\\%$."
+            ],
+            "answerSummary": "${{r2}}\\%$"
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Interest rate, in percent",
+              "inputProfile": "number",
+              "expected": "{{r2}}"
+            }
+          ],
+          "generator": {
+            "parameters": {
+              "s": {
+                "type": "choice",
+                "values": [
+                  20,
+                  40,
+                  50
+                ]
+              },
+              "i": {
+                "type": "int",
+                "min": 14,
+                "max": 17
+              },
+              "r1": {
+                "type": "int",
+                "min": 4,
+                "max": 7
+              },
+              "r2": {
+                "type": "int",
+                "min": 9,
+                "max": 13
+              },
+              "r3": {
+                "type": "int",
+                "min": 16,
+                "max": 24
+              }
+            },
+            "derived": {
+              "p": "5*i",
+              "x": "s*i/20"
+            },
+            "constraints": [
+              "x%1==0"
+            ]
+          }
+        },
+        {
+          "solutionReview": {
+            "headline": "The credit report tells the lender which rate to offer.",
+            "reasoning": [
+              "${{x}}\\div{{s}}\\times100={{p}}$ percent on time.",
+              "That is in the row with ${{r3}}\\%$."
+            ],
+            "answerSummary": "${{r3}}\\%$"
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Interest rate, in percent",
+              "inputProfile": "number",
+              "expected": "{{r3}}"
+            }
+          ],
+          "generator": {
+            "parameters": {
+              "s": {
+                "type": "choice",
+                "values": [
+                  20,
+                  40,
+                  50
+                ]
+              },
+              "i": {
+                "type": "int",
+                "min": 8,
+                "max": 13
+              },
+              "r1": {
+                "type": "int",
+                "min": 4,
+                "max": 7
+              },
+              "r2": {
+                "type": "int",
+                "min": 9,
+                "max": 13
+              },
+              "r3": {
+                "type": "int",
+                "min": 16,
+                "max": 24
+              }
+            },
+            "derived": {
+              "p": "5*i",
+              "x": "s*i/20"
+            },
+            "constraints": [
+              "x%1==0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14F_cost-of-a-mistake",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14F:gen-cost-of-a-mistake",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14F",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You borrow ${{P}}$ dollars for one year. A mistake in your credit report raises the rate from ${{a}}\\%$ to ${{b}}\\%$. How much does fixing the mistake save?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars saved",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Checking the report can save a borrower money.",
+        "reasoning": [
+          "The rate falls by ${{b}}-{{a}}={{d}}$ percent.",
+          "${{P}}\\times{{d}}\\div100={{g}}$."
+        ],
+        "answerSummary": "${{g}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Find the part of the interest that the mistake added."
+      ],
+      "supportHints": [
+        "How many percent did the mistake add? Find that percent of the loan."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 10,
+            "max": 90
+          },
+          "a": {
+            "type": "int",
+            "min": 4,
+            "max": 8
+          },
+          "d": {
+            "type": "int",
+            "min": 3,
+            "max": 9
+          }
+        },
+        "derived": {
+          "P": "100*k",
+          "b": "a+d",
+          "g": "k*d"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14F_value-to-each",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14F:gen-value-to-each",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14F",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A person asks a bank to lend {{a}},000 dollars. How is the credit report useful to the bank?",
+      "choices": [
+        {
+          "id": "lender",
+          "label": "It shows how likely the person is to pay the money back."
+        },
+        {
+          "id": "borrower",
+          "label": "It shows what lenders will see, so mistakes can be fixed first."
+        },
+        {
+          "id": "pays",
+          "label": "It pays the loan back for the person."
+        },
+        {
+          "id": "promise",
+          "label": "It makes sure that the loan is free."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "How it is useful",
+          "inputProfile": "choice",
+          "expected": "lender"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Here the bank is the lender.",
+        "reasoning": [
+          "The report shows how the person paid other debts.",
+          "The lender takes the risk that the loan is not paid back."
+        ],
+        "answerSummary": "It shows how likely the person is to pay the money back."
+      },
+      "attemptFeedback": [
+        "The report has value to both sides, but not the same value."
+      ],
+      "supportHints": [
+        "Who gives the money here? Who pays it back?"
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 11,
+            "max": 30
+          }
+        }
+      },
+      "variants": [
+        {
+          "prompt": "A person asks a bank to lend {{a}},000 dollars. How is the credit report useful to the bank?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "How it is useful",
+              "inputProfile": "choice",
+              "expected": "lender"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Here the bank is the lender.",
+            "reasoning": [
+              "The report shows how the person paid other debts.",
+              "The lender takes the risk that the loan is not paid back."
+            ],
+            "answerSummary": "It shows how likely the person is to pay the money back."
+          }
+        },
+        {
+          "prompt": "A person asks a bank to lend {{a}},000 dollars. How is the credit report useful to the person?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "How it is useful",
+              "inputProfile": "choice",
+              "expected": "borrower"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Here the person is the borrower.",
+            "reasoning": [
+              "The report shows how the person paid other debts.",
+              "A wrong mark can mean a higher rate, or no loan."
+            ],
+            "answerSummary": "It shows what lenders will see, so mistakes can be fixed first."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14G_which-way-to-pay",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14G"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14G:gen-which-way-to-pay",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14G",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You borrow money and pay it back with interest. Which way to pay for college is this?",
+      "choices": [
+        {
+          "id": "savings",
+          "label": "Savings"
+        },
+        {
+          "id": "grant",
+          "label": "Grant"
+        },
+        {
+          "id": "scholarship",
+          "label": "Scholarship"
+        },
+        {
+          "id": "loan",
+          "label": "Student loan"
+        },
+        {
+          "id": "work",
+          "label": "Work-study"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Way to pay",
+          "inputProfile": "choice",
+          "expected": "loan"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A loan is borrowed money.",
+        "reasoning": [
+          "Ask if the money is saved, a gift, earned or borrowed.",
+          "Of these five, only a loan is paid back with interest."
+        ],
+        "answerSummary": "Student loan"
+      },
+      "attemptFeedback": [
+        "Is the money a gift, is it earned, or is it borrowed?"
+      ],
+      "supportHints": [
+        "Loans are paid back. Grants and scholarships are gifts, and work-study is a job."
+      ],
+      "variants": [
+        {
+          "prompt": "You borrow money and pay it back with interest. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "loan"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A loan is borrowed money.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "Of these five, only a loan is paid back with interest."
+            ],
+            "answerSummary": "Student loan"
+          }
+        },
+        {
+          "prompt": "A family puts money in an account each month for years before college. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "savings"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Savings is money set aside early.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "It is the family's own money, so nothing is owed."
+            ],
+            "answerSummary": "Savings"
+          }
+        },
+        {
+          "prompt": "You win money for your art. You do not pay it back. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "scholarship"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A scholarship is often given for a talent or for good work.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "It is a gift, so you do not pay it back."
+            ],
+            "answerSummary": "Scholarship"
+          }
+        },
+        {
+          "prompt": "The government gives money because a family needs help. It is usually not paid back. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "grant"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A grant is often given for need.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "It is a gift, so it is usually not paid back."
+            ],
+            "answerSummary": "Grant"
+          },
+          "choices": [
+            {
+              "id": "savings",
+              "label": "Savings"
+            },
+            {
+              "id": "grant",
+              "label": "Grant"
+            },
+            {
+              "id": "loan",
+              "label": "Student loan"
+            },
+            {
+              "id": "work",
+              "label": "Work-study"
+            }
+          ]
+        },
+        {
+          "prompt": "You have a part-time job through your college aid. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "work"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Work-study is a job that is part of student aid.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "You earn the money by working."
+            ],
+            "answerSummary": "Work-study"
+          }
+        },
+        {
+          "prompt": "You get money for high grades. You do not pay it back. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "scholarship"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A scholarship is often given for good work.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "It is a gift, so you do not pay it back."
+            ],
+            "answerSummary": "Scholarship"
+          }
+        },
+        {
+          "prompt": "After college you make payments every month for years. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "loan"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A loan is borrowed money.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "The payments go on until the loan is paid."
+            ],
+            "answerSummary": "Student loan"
+          }
+        },
+        {
+          "prompt": "You earn a paycheck in the college library as part of your aid. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "work"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Work-study is a job that is part of student aid.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "The paycheck is for hours you worked."
+            ],
+            "answerSummary": "Work-study"
+          }
+        },
+        {
+          "prompt": "You use money from summer jobs that you kept in the bank. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "savings"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Savings is money set aside early.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "It is your own money, so nothing is owed."
+            ],
+            "answerSummary": "Savings"
+          }
+        },
+        {
+          "prompt": "A state gives money to students from families with low incomes. It is a gift. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "grant"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A grant is often given for need.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "It is a gift, so it is usually not paid back."
+            ],
+            "answerSummary": "Grant"
+          },
+          "choices": [
+            {
+              "id": "savings",
+              "label": "Savings"
+            },
+            {
+              "id": "grant",
+              "label": "Grant"
+            },
+            {
+              "id": "loan",
+              "label": "Student loan"
+            },
+            {
+              "id": "work",
+              "label": "Work-study"
+            }
+          ]
+        },
+        {
+          "prompt": "You get money because you play a sport well. You do not pay it back. Which way to pay for college is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Way to pay",
+              "inputProfile": "choice",
+              "expected": "scholarship"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A scholarship is often given for a talent.",
+            "reasoning": [
+              "Ask if the money is saved, a gift, earned or borrowed.",
+              "It is a gift for playing well, not pay for a job."
+            ],
+            "answerSummary": "Scholarship"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_14G_money-to-repay",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14G"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14G:gen-money-to-repay",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14G",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "This is how one student pays for a year of college. How much has to be paid back later, before interest?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Way to pay",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Grant",
+                "{{g}}"
+              ]
+            },
+            {
+              "cells": [
+                "Scholarship",
+                "{{s}}"
+              ]
+            },
+            {
+              "cells": [
+                "Student loan",
+                "{{l}}"
+              ]
+            },
+            {
+              "cells": [
+                "Work-study",
+                "{{w}}"
+              ]
+            },
+            {
+              "cells": [
+                "Family savings",
+                "{{f}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars to pay back",
+          "inputProfile": "number",
+          "expected": "{{l}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Only borrowed money has to be paid back.",
+        "reasoning": [
+          "Gifts are usually not paid back. Savings and pay from a job are your own.",
+          "The loan is ${{l}}$ dollars."
+        ],
+        "answerSummary": "${{l}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Gifts are usually not paid back. Pay from a job is yours to keep."
+      ],
+      "supportHints": [
+        "Which of these is borrowed?"
+      ],
+      "generator": {
+        "parameters": {
+          "gg": {
+            "type": "int",
+            "min": 10,
+            "max": 40
+          },
+          "ss": {
+            "type": "int",
+            "min": 5,
+            "max": 40
+          },
+          "ll": {
+            "type": "int",
+            "min": 15,
+            "max": 55
+          },
+          "ww": {
+            "type": "int",
+            "min": 10,
+            "max": 30
+          },
+          "ff": {
+            "type": "int",
+            "min": 5,
+            "max": 45
+          }
+        },
+        "derived": {
+          "g": "100*gg",
+          "s": "100*ss",
+          "l": "100*ll",
+          "w": "100*ww",
+          "f": "100*ff"
+        },
+        "constraints": [
+          "gg != ss",
+          "ll != gg",
+          "ll != ss",
+          "ll != ww",
+          "ll != ff"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14G_gift-money",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14G"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14G:gen-gift-money",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14G",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "This is how one student pays for a year of college. How much of it is a gift?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Way to pay",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Grant",
+                "{{g}}"
+              ]
+            },
+            {
+              "cells": [
+                "Scholarship",
+                "{{s}}"
+              ]
+            },
+            {
+              "cells": [
+                "Student loan",
+                "{{l}}"
+              ]
+            },
+            {
+              "cells": [
+                "Work-study",
+                "{{w}}"
+              ]
+            },
+            {
+              "cells": [
+                "Family savings",
+                "{{f}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars in gifts",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Grants and scholarships are gifts. They are usually not paid back.",
+        "reasoning": [
+          "A loan is paid back, and work-study is earned.",
+          "${{g}}+{{s}}={{t}}$."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Two of these are gifts. A loan is not one of them."
+      ],
+      "supportHints": [
+        "Which kinds of money are not saved, earned or borrowed?"
+      ],
+      "generator": {
+        "parameters": {
+          "gg": {
+            "type": "int",
+            "min": 10,
+            "max": 40
+          },
+          "ss": {
+            "type": "int",
+            "min": 5,
+            "max": 40
+          },
+          "ll": {
+            "type": "int",
+            "min": 15,
+            "max": 55
+          },
+          "ww": {
+            "type": "int",
+            "min": 10,
+            "max": 30
+          },
+          "ff": {
+            "type": "int",
+            "min": 5,
+            "max": 45
+          }
+        },
+        "derived": {
+          "g": "100*gg",
+          "s": "100*ss",
+          "l": "100*ll",
+          "w": "100*ww",
+          "f": "100*ff",
+          "t": "100*gg+100*ss"
+        },
+        "constraints": [
+          "gg != ss",
+          "ll != gg",
+          "ll != ss",
+          "ll != ww",
+          "ll != ff"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14G_loan-needed",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14G"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14G:gen-loan-needed",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14G",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "College costs {{c}},000 dollars for a year. A student has a grant of {{g}},000 dollars and a scholarship of {{s}},000 dollars. Savings add {{f}},000 dollars. How much is still needed?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars still needed",
+          "inputProfile": "number",
+          "expected": "{{n}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Take away the money the student already has.",
+        "reasoning": [
+          "${{g}}000+{{s}}000+{{f}}000={{h}}000$.",
+          "${{c}}000-{{h}}000={{k}}000$. A loan or work-study could cover it."
+        ],
+        "answerSummary": "{{k}},000 dollars"
+      },
+      "attemptFeedback": [
+        "Use all three amounts, not only the grant."
+      ],
+      "supportHints": [
+        "How much does the student have in all? How far is that from the cost?"
+      ],
+      "generator": {
+        "parameters": {
+          "c": {
+            "type": "int",
+            "min": 20,
+            "max": 35
+          },
+          "g": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          },
+          "s": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          },
+          "f": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "h": "g+s+f",
+          "k": "c-g-s-f",
+          "n": "1000*(c-g-s-f)"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14G_work-study-pay",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14G"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14G:gen-work-study-pay",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14G",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A work-study job pays ${{r}}$ dollars an hour for ${{h}}$ hours a week. The student works ${{w}}$ weeks. The student needs ${{c}}$ dollars. How much is still needed after the job?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars still needed",
+          "inputProfile": "number",
+          "expected": "{{l}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Work-study money is earned, hour by hour.",
+        "reasoning": [
+          "${{r}}\\times{{h}}\\times{{w}}={{e}}$ dollars earned.",
+          "${{c}}-{{e}}={{l}}$."
+        ],
+        "answerSummary": "${{l}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Find the pay for all the weeks, not for one week."
+      ],
+      "supportHints": [
+        "How much is one week of pay? How much is it for all the weeks?"
+      ],
+      "generator": {
+        "parameters": {
+          "r": {
+            "type": "int",
+            "min": 10,
+            "max": 15
+          },
+          "h": {
+            "type": "int",
+            "min": 8,
+            "max": 12
+          },
+          "w": {
+            "type": "choice",
+            "values": [
+              10,
+              20,
+              30
+            ]
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 20
+          }
+        },
+        "derived": {
+          "e": "r*h*w",
+          "l": "50*x",
+          "c": "r*h*w+50*x"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14H_lifetime-income",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14H"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14H:gen-lifetime-income",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14H",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A welder works for ${{y}}$ years, and the salary stays the same. What is the lifetime income?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Job",
+            "Training",
+            "Salary"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Store clerk",
+                "None",
+                "{{a}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Welder",
+                "1 year",
+                "{{b}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Paralegal",
+                "2 years",
+                "{{c}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Accountant",
+                "4 years",
+                "{{d}},000"
+              ]
+            }
+          ]
+        },
+        "note": "Training is after high school. The salaries are for one year, in dollars. They are made up."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Lifetime income is the yearly salary times the years worked.",
+        "reasoning": [
+          "The salary is {{b}},000 dollars.",
+          "That is ${{b}}\\times{{y}}={{k}}$ thousand dollars, or ${{t}}$ dollars."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Did you count every year of work?"
+      ],
+      "supportHints": [
+        "Find the salary in the table. How many years is it paid?"
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 25,
+            "max": 31
+          },
+          "b": {
+            "type": "int",
+            "min": 34,
+            "max": 42
+          },
+          "c": {
+            "type": "int",
+            "min": 55,
+            "max": 70
+          },
+          "d": {
+            "type": "int",
+            "min": 60,
+            "max": 80
+          },
+          "y": {
+            "type": "int",
+            "min": 20,
+            "max": 45
+          }
+        },
+        "derived": {
+          "k": "b*y",
+          "t": "1000*b*y"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14H_lifetime-difference",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14H"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14H:gen-lifetime-difference",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14H",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A paralegal and a store clerk each work ${{y}}$ years. Their salaries stay the same. How much more does the paralegal earn in all?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Job",
+            "Training",
+            "Salary"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Store clerk",
+                "None",
+                "{{a}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Welder",
+                "1 year",
+                "{{b}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Paralegal",
+                "2 years",
+                "{{c}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Accountant",
+                "4 years",
+                "{{d}},000"
+              ]
+            }
+          ]
+        },
+        "note": "Training is after high school. The salaries are for one year, in dollars. They are made up."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars more",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A small difference each year becomes a large one over a lifetime.",
+        "reasoning": [
+          "Each year the difference is ${{c}}000-{{a}}000={{g}}000$.",
+          "Over all the years, ${{g}}\\times{{y}}={{k}}$ thousand dollars."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Did you compare the pay for all the years they work?"
+      ],
+      "supportHints": [
+        "First compare the two salaries for one year."
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 25,
+            "max": 31
+          },
+          "b": {
+            "type": "int",
+            "min": 34,
+            "max": 42
+          },
+          "c": {
+            "type": "int",
+            "min": 55,
+            "max": 70
+          },
+          "d": {
+            "type": "int",
+            "min": 60,
+            "max": 80
+          },
+          "y": {
+            "type": "int",
+            "min": 20,
+            "max": 40
+          }
+        },
+        "derived": {
+          "g": "c-a",
+          "k": "(c-a)*y",
+          "t": "1000*(c-a)*y"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14H_percent-more",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14H"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14H:gen-percent-more",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14H",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "One job pays {{a}},000 dollars a year. With two years of training, another job pays {{b}},000 dollars. What percent more does the second job pay?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent more",
+          "inputProfile": "number",
+          "expected": "{{p}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare the extra pay with the first salary.",
+        "reasoning": [
+          "The extra pay is ${{b}}000-{{a}}000={{g}}000$.",
+          "${{g}}000\\div{{a}}000\\times100={{p}}$."
+        ],
+        "answerSummary": "${{p}}$ percent"
+      },
+      "attemptFeedback": [
+        "Divide by the first salary, not by the second one."
+      ],
+      "supportHints": [
+        "How much more is the second salary? What percent of the first one is that?"
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "choice",
+            "values": [
+              20,
+              25,
+              30,
+              40,
+              50
+            ]
+          },
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 16
+          }
+        },
+        "derived": {
+          "p": "5*k",
+          "g": "a*k/20",
+          "b": "a+a*k/20"
+        },
+        "constraints": [
+          "g%1==0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14H_late-start",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14H"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14H:gen-late-start",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14H",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A store clerk starts work right after high school. An accountant starts four years later. When the clerk has worked ${{y}}$ years, how much more has the accountant earned?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Job",
+            "Training",
+            "Salary"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Store clerk",
+                "None",
+                "{{a}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Welder",
+                "1 year",
+                "{{b}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Paralegal",
+                "2 years",
+                "{{c}},000"
+              ]
+            },
+            {
+              "cells": [
+                "Accountant",
+                "4 years",
+                "{{d}},000"
+              ]
+            }
+          ]
+        },
+        "note": "Training is after high school. The salaries are for one year, in dollars. They are made up."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars more",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The accountant works four fewer years, but earns more each year.",
+        "reasoning": [
+          "In thousands: accountant ${{d}}\\times{{z}}={{u}}$, clerk ${{a}}\\times{{y}}={{v}}$.",
+          "${{u}}-{{v}}={{k}}$ thousand dollars."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The two did not work the same number of years."
+      ],
+      "supportHints": [
+        "How many years has the accountant worked? Find what each has earned so far."
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 25,
+            "max": 31
+          },
+          "b": {
+            "type": "int",
+            "min": 34,
+            "max": 42
+          },
+          "c": {
+            "type": "int",
+            "min": 55,
+            "max": 70
+          },
+          "d": {
+            "type": "int",
+            "min": 60,
+            "max": 80
+          },
+          "y": {
+            "type": "int",
+            "min": 15,
+            "max": 40
+          }
+        },
+        "derived": {
+          "z": "y-4",
+          "u": "d*(y-4)",
+          "v": "a*y",
+          "k": "d*(y-4)-a*y",
+          "t": "1000*(d*(y-4)-a*y)"
+        },
+        "constraints": [
+          "t > 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_14H_training-pays-back",
+      "active": false,
+      "alignmentKeys": [
+        "texas:6.14H"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.14H:gen-training-pays-back",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.14H",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Training for a new job costs {{c}},000 dollars. The old job pays {{a}},000 dollars a year. The new job pays {{b}},000 dollars. After how many years does the extra pay cover the training?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Years",
+          "inputProfile": "number",
+          "expected": "{{n}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The extra pay each year pays back the cost.",
+        "reasoning": [
+          "The extra pay is ${{b}}000-{{a}}000={{g}}000$ a year.",
+          "${{c}}000\\div{{g}}000={{n}}$."
+        ],
+        "answerSummary": "${{n}}$ years"
+      },
+      "attemptFeedback": [
+        "Use only the extra pay, not the whole new salary."
+      ],
+      "supportHints": [
+        "How much more does the new job pay each year?"
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 25,
+            "max": 40
+          },
+          "g": {
+            "type": "int",
+            "min": 3,
+            "max": 12
+          },
+          "n": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          }
+        },
+        "derived": {
+          "b": "a+g",
+          "c": "g*n"
+        },
+        "constraints": [
+          "n != g"
+        ]
+      }
+    }
+  ]
+}

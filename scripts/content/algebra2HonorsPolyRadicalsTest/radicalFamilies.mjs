@@ -67,6 +67,49 @@ const surdQuotient = (P, Q, b, D) => {
   };
 };
 
+/**
+ * The same quotient with its common factor taken out: 9(1 + √3)/2 for
+ * (9 + 9√3)/2. It is as finished as the key, and multiplying by the conjugate
+ * arrives at it first. Both orders of the bracket, the factor with either sign
+ * (−9(1 − √3)/2 is what 9/(1 + √3) gives), and the places a student may write
+ * the denominator. Only the WHOLE common factor: 3(3 + 3√3)/2 is not finished,
+ * and is not listed.
+ *
+ * ONLY OVER A DENOMINATOR. "A whole number in front of a bracket is a product
+ * still to multiply out" (the owner, 2026-11-19:
+ * functions/shared/simplestRadicalFormEquivalence.mjs, lines 51-52), so
+ * 2(1 + √3) and −(3 + 2√2) are not listed and stay refused.
+ *
+ * Empty when there is no denominator, or no common factor to take out. The
+ * other rationalizing family (a quotient of conjugates) needs no list: over a
+ * denominator it only ever has a lone minus, which the shared rule already takes.
+ */
+const factoredSpellings = ({ p, q, d }, b) => {
+  if (d === 1) return [];
+  const common = gcd(p, q);
+  if (common === 1 && !(p < 0 && q < 0)) return [];
+  const spellings = [];
+  for (const k of [common, -common]) {
+    const inside = [[p / k, ''], [q / k, 'R']];
+    for (const list of [inside, [...inside].reverse()]) {
+      const bracket = `(${terms(list, 'key').replace('R', `sqrt(${b})`)})`;
+      const size = Math.abs(k) === 1 ? '' : String(Math.abs(k));
+      const sign = k < 0 ? '-' : '';
+      // One fraction, with a minus on its top or before it; then the number
+      // as a fraction before the bracket, as the editor and as a keyboard write it.
+      spellings.push(`(${sign}${size}${bracket})/${d}`, `${sign}${size}${bracket}/${d}`);
+      spellings.push(`${sign}${size || 1}/${d}${bracket}`, `(${sign}${size || 1}/${d})${bracket}`);
+      if (k < 0) spellings.push(`-(${size}${bracket})/${d}`, `(-${size || 1})/${d}${bracket}`, `-(${size || 1}/${d})${bracket}`);
+    }
+  }
+  return [...new Set(spellings)];
+};
+/** A simplest-form box that also lists the factored spellings of its answer. */
+const quotientField = (result, b) => {
+  const accepted = factoredSpellings(result.parts, b);
+  return { ...simplestField('answer', 'Simplest form', result.key), ...(accepted.length ? { accepted } : {}) };
+};
+
 /* ------------------------------------------- T7 · Simplify radicals with letters */
 
 const sqrtWithAbsoluteValue = () => {
@@ -158,7 +201,7 @@ const rationalizeBinomial = () => {
     const product = flip ? b - a * a : a * a - b;
     versions.push(version({
       prompt: `Rationalize the denominator and simplify: $\\dfrac{${c}}{${denominatorTex}}$`,
-      fields: [simplestField('answer', 'Simplest form', result.key)],
+      fields: [quotientField(result, b)],
       hints: [
         'Multiply the numerator and the denominator by the conjugate of the denominator: the same two terms with the opposite sign between them.',
         'The denominator becomes a difference of squares, so the radical disappears.',
@@ -173,7 +216,7 @@ const rationalizeBinomial = () => {
       ], result.plain, 'Multiplying by √b alone, which leaves a radical in the denominator, or not reducing the final fraction.'],
     }));
   }
-  return family({ id: 'a2h_pr_rationalize_binomial', standard: 'A2.7G', label: 'Rationalize a binomial denominator', versions });
+  return family({ id: 'a2h_pr_rationalize_binomial', familyVersion: 2, standard: 'A2.7G', label: 'Rationalize a binomial denominator', versions });
 };
 
 const rationalizeRatio = () => {

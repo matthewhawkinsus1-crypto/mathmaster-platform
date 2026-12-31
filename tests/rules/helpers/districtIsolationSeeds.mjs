@@ -165,11 +165,13 @@ export const ISOLATION_SEEDS = Object.freeze({
     update: () => ({ strokes: [{ x: 1, y: 2 }] }),
   }),
   'grades/evidenceEvents': record({ parent: 'grades/S_A', id: 'evidence-event-a', data: () => ({ ...owned, assignmentId: ASSIGNMENT_A, kind: 'answered' }) }),
+  'grades/heldEvidenceEvents': record({ parent: 'grades/S_A', id: 'held-evidence-event-a', data: () => ({ ...owned, assignmentId: ASSIGNMENT_A, kind: 'answered' }) }),
   'grades/gradeOverrideAudits': generic(SERVER_ONLY),
   'grades/responseInspectionEvidence': generic(SERVER_ONLY),
   'grades/misconceptionEvidence': generic(SERVER_ONLY),
   'grades/ccmrProgress': generic(NO_MATCH),
   'grades/latePassSolutionUnlocks': generic(NO_MATCH),
+  'grades/questionRepairCopies': generic(NO_MATCH),
   'grades/reviewMyWorkOpens': generic(NO_MATCH),
 
   // ---- a student's records kept beside the roster row ----
@@ -261,6 +263,8 @@ export const ISOLATION_SEEDS = Object.freeze({
   liveChallengeReports: record({ id: ROOM_A, data: () => ({ roomId: ROOM_A, teacherEmail: T_A, players: [{ studentId: S_A, name: 'Student A', rank: 1 }] }) }),
   liveChallengeClassMemory: record({ id: CLASS_A, data: () => ({ classId: CLASS_A, teacherEmail: T_A, games: 1 }) }),
   liveChallengeAchievementJobs: generic(SERVER_ONLY),
+  accessMoves: generic(SERVER_ONLY),
+  scheduledJobRuns: generic(SERVER_ONLY),
   liveChallengeDryRuns: generic(SERVER_ONLY),
   liveChallengeMatchResults: generic(SERVER_ONLY),
   liveChallengePrivate: generic(SERVER_ONLY),
@@ -367,6 +371,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   platformHealthDaily: record({ id: '2026-12-10', data: () => ({ crashes: 0 }) }),
   platformMigrations: record({ data: () => ({ done: true }) }),
   pathQuestionBank: record({ data: () => ({ prompt: '3 + 4', course: 'algebra-1' }), update: () => ({ prompt: '3 + 5' }) }),
+  secureTestQuestions: record({ data: () => ({ prompt: '3 + 4', activityRole: 'test' }), update: () => ({ prompt: '3 + 5' }) }),
   pathCoverage: record({ id: 'algebra-1', data: () => ({ skills: 10 }) }),
   pathReleaseState: record({ id: 'live', data: () => ({ release: 'r1' }) }),
   'pathReleaseState/documentIndex': record({ parent: 'pathReleaseState/live', id: 'shard-0', data: () => ({ ids: ['q1'] }) }),
@@ -380,7 +385,8 @@ export const ISOLATION_SEEDS = Object.freeze({
 
   // ---- a district's own record ----
   districts: generic(SERVER_ONLY),
-  'districts/settings': generic(SERVER_ONLY),
+  // The district's own copy of a document its screens share: its own people's (tests/rules/districtOwnSettings.test.mjs).
+  'districts/settings': record({ parent: 'districts/district-a', id: 'classSchedule', data: () => ({ periods: ['1'] }), update: () => ({ periods: ['1', '2'] }) }),
   'districts/status': generic(SERVER_ONLY),
 
   // ---- the rest: server only, or no match at all ----
@@ -406,6 +412,10 @@ export const ISOLATION_SEEDS = Object.freeze({
   examSubmissions: generic(SERVER_ONLY),
   familyMessages: generic(SERVER_ONLY),
   familyOutreachSettings: generic(SERVER_ONLY),
+  classTeachingSettings: generic(SERVER_ONLY),
+  'classTeachingSettings/changes': generic(SERVER_ONLY),
+  teacherTeachingSettings: generic(SERVER_ONLY),
+  'teacherTeachingSettings/changes': generic(SERVER_ONLY),
   aiLessonImports: generic(SERVER_ONLY),
   aiUsageBudgets: generic(SERVER_ONLY),
   aiUsageLedger: generic(SERVER_ONLY),

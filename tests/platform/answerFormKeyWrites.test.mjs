@@ -166,8 +166,8 @@ test('ensurePreflightAnswerForms and answerFormKeyErrors: what the repair paths 
 test('Create, the setup update and the two repair paths load the rule before they judge or send teacher keys', () => {
   const read = (file) => readFileSync(path.join(repo, file), 'utf8');
   const actions = read('src/app/teacher/workspaceAssignmentActions.js');
-  assert.match(actions, /await ensurePreflightAnswerForms\(candidateV5\);\n\s+const model = buildAssignmentV5PreflightModel\(candidateV5\);\n\s+if \(!model\.isValid\) \{\n\s+throw new Error\(`These question edits/);
-  assert.match(actions, /await ensurePreflightAnswerForms\(reviewedCandidate\);\n\s+const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate\);/);
+  assert.match(actions, /await ensurePreflightAnswerForms\(candidateV5\);\n\s+const model = buildAssignmentV5PreflightModel\(candidateV5, \{ modelNamesRequired \}\);\n\s+if \(!model\.isValid\) \{\n\s+throw new Error\(`These question edits/);
+  assert.match(actions, /await ensurePreflightAnswerForms\(reviewedCandidate\);\n\s+const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate, \{ modelNamesRequired: assignmentPreflight\?\.authoredNow === true \}\);/);
   assert.match(actions, /await ensurePreflightAnswerForms\(assignmentV5\);\n\s+const model = buildAssignmentV5PreflightModel\(assignmentV5\);\n\s+if \(!model\.isValid\) \{\n\s+throw new Error\(`This setup cannot be saved/);
   const review = read('src/components/teacher/TeacherQuestionReviewPanel.jsx');
   assert.match(review, /await loadRepairAnswerForms\(\{ assignmentV5, parsed \}\);\n\s+const staged = stageBatchQuestionRepairImport\(/);

@@ -1,0 +1,2130 @@
+{
+  "courseId": "grade7",
+  "documents": [
+    {
+      "id": "mm_gen_7_7_13B_name-the-part",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13B"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13B:gen-name-the-part",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13B",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Rent is the same amount every month. Which part of a budget is this?",
+      "choices": [
+        {
+          "id": "income",
+          "label": "Income"
+        },
+        {
+          "id": "savings",
+          "label": "Planned savings"
+        },
+        {
+          "id": "tax",
+          "label": "Taxes"
+        },
+        {
+          "id": "fixed",
+          "label": "Fixed expense"
+        },
+        {
+          "id": "variable",
+          "label": "Variable expense"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Part of the budget",
+          "inputProfile": "choice",
+          "expected": "fixed"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A fixed expense does not change from month to month.",
+        "reasoning": [
+          "Ask if the money comes in, is kept or is spent.",
+          "The rent is the same each time."
+        ],
+        "answerSummary": "Fixed expense"
+      },
+      "attemptFeedback": [
+        "Is the money coming in, kept for later, or spent?"
+      ],
+      "supportHints": [
+        "If the money is spent, is it the same amount each month?"
+      ],
+      "variants": [
+        {
+          "prompt": "Rent is the same amount every month. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "fixed"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fixed expense does not change from month to month.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "The rent is the same each time."
+            ],
+            "answerSummary": "Fixed expense"
+          }
+        },
+        {
+          "prompt": "The food bill changes from month to month. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "variable"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A variable expense changes.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "You may buy more food in one month than in another."
+            ],
+            "answerSummary": "Variable expense"
+          }
+        },
+        {
+          "prompt": "A worker gets a paycheck. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "income"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Income is money coming in.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "A paycheck adds money to the budget."
+            ],
+            "answerSummary": "Income"
+          }
+        },
+        {
+          "prompt": "Money goes into an account for retirement. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "savings"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Planned savings is money kept for later.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "The money still belongs to the worker."
+            ],
+            "answerSummary": "Planned savings"
+          }
+        },
+        {
+          "prompt": "The government keeps part of each paycheck. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "tax"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Taxes go to the government.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "They are taken out of what a worker earns."
+            ],
+            "answerSummary": "Taxes"
+          }
+        },
+        {
+          "prompt": "The car loan payment is the same each month. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "fixed"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fixed expense does not change from month to month.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "The payment is the same each time."
+            ],
+            "answerSummary": "Fixed expense"
+          }
+        },
+        {
+          "prompt": "You spend more on movies in the summer. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "variable"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A variable expense changes.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "You choose how much to spend each month."
+            ],
+            "answerSummary": "Variable expense"
+          }
+        },
+        {
+          "prompt": "Money is set aside in case the car breaks. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "savings"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Emergency savings is planned savings.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "It is kept for something that may happen."
+            ],
+            "answerSummary": "Planned savings"
+          }
+        },
+        {
+          "prompt": "You are paid for mowing lawns. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "income"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Income is money coming in.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "The pay adds money to the budget."
+            ],
+            "answerSummary": "Income"
+          }
+        },
+        {
+          "prompt": "Money is put away each month for college. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "savings"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Planned savings is money kept for later.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "College savings is one kind."
+            ],
+            "answerSummary": "Planned savings"
+          }
+        },
+        {
+          "prompt": "Gas for the car costs more in some months. Which part of a budget is this?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Part of the budget",
+              "inputProfile": "choice",
+              "expected": "variable"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A variable expense changes.",
+            "reasoning": [
+              "Ask if the money comes in, is kept or is spent.",
+              "You pay more when you drive more."
+            ],
+            "answerSummary": "Variable expense"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_7_7_13B_percent-of-budget",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13B"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13B:gen-percent-of-budget",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13B",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "This is a budget for one month. The total is ${{N}}$ dollars. What percent of the budget is food?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Category",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Rent",
+                "{{R}}"
+              ]
+            },
+            {
+              "cells": [
+                "Taxes",
+                "{{X}}"
+              ]
+            },
+            {
+              "cells": [
+                "Food",
+                "{{F}}"
+              ]
+            },
+            {
+              "cells": [
+                "College savings",
+                "{{G}}"
+              ]
+            },
+            {
+              "cells": [
+                "Retirement savings",
+                "{{T}}"
+              ]
+            },
+            {
+              "cells": [
+                "Emergency savings",
+                "{{E}}"
+              ]
+            },
+            {
+              "cells": [
+                "Fun",
+                "{{U}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent",
+          "inputProfile": "number",
+          "expected": "{{f}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Divide the part by the total.",
+        "reasoning": [
+          "Food is ${{F}}$ dollars.",
+          "${{F}}\\div{{N}}\\times100={{f}}$."
+        ],
+        "answerSummary": "${{f}}$ percent"
+      },
+      "attemptFeedback": [
+        "Compare the food money with the whole budget."
+      ],
+      "supportHints": [
+        "What is the part here? What is the whole?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "choice",
+            "values": [
+              20,
+              25,
+              30,
+              40,
+              50
+            ]
+          },
+          "r": {
+            "type": "int",
+            "min": 28,
+            "max": 38
+          },
+          "x": {
+            "type": "int",
+            "min": 12,
+            "max": 20
+          },
+          "f": {
+            "type": "int",
+            "min": 11,
+            "max": 19
+          },
+          "g": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          },
+          "t": {
+            "type": "int",
+            "min": 4,
+            "max": 9
+          },
+          "e": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          }
+        },
+        "derived": {
+          "u": "100-r-x-f-g-t-e",
+          "R": "k*r",
+          "X": "k*x",
+          "F": "k*f",
+          "G": "k*g",
+          "T": "k*t",
+          "E": "k*e",
+          "U": "k*u",
+          "N": "100*k"
+        },
+        "constraints": [
+          "u >= 4",
+          "u != f",
+          "f != x",
+          "r != x+f"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13B_missing-category",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13B"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13B:gen-missing-category",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13B",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "The budget total is ${{N}}$ dollars, and all of it is used. How many dollars are for fun?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Category",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Rent",
+                "{{R}}"
+              ]
+            },
+            {
+              "cells": [
+                "Taxes",
+                "{{X}}"
+              ]
+            },
+            {
+              "cells": [
+                "Food",
+                "{{F}}"
+              ]
+            },
+            {
+              "cells": [
+                "College savings",
+                "{{G}}"
+              ]
+            },
+            {
+              "cells": [
+                "Retirement savings",
+                "{{T}}"
+              ]
+            },
+            {
+              "cells": [
+                "Emergency savings",
+                "{{E}}"
+              ]
+            },
+            {
+              "cells": [
+                "Fun",
+                "?"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars for fun",
+          "inputProfile": "number",
+          "expected": "{{U}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The categories add up to the total.",
+        "reasoning": [
+          "The others are ${{R}}+{{X}}+{{F}}+{{G}}+{{T}}+{{E}}={{O}}$.",
+          "${{N}}-{{O}}={{U}}$."
+        ],
+        "answerSummary": "${{U}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Add every other category first."
+      ],
+      "supportHints": [
+        "What do the other six categories add up to?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "choice",
+            "values": [
+              20,
+              25,
+              30,
+              40,
+              50
+            ]
+          },
+          "r": {
+            "type": "int",
+            "min": 28,
+            "max": 38
+          },
+          "x": {
+            "type": "int",
+            "min": 12,
+            "max": 20
+          },
+          "f": {
+            "type": "int",
+            "min": 11,
+            "max": 19
+          },
+          "g": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          },
+          "t": {
+            "type": "int",
+            "min": 4,
+            "max": 9
+          },
+          "e": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          }
+        },
+        "derived": {
+          "u": "100-r-x-f-g-t-e",
+          "R": "k*r",
+          "X": "k*x",
+          "F": "k*f",
+          "G": "k*g",
+          "T": "k*t",
+          "E": "k*e",
+          "U": "k*u",
+          "N": "100*k",
+          "O": "k*(100-u)"
+        },
+        "constraints": [
+          "u >= 4",
+          "u != f",
+          "f != x",
+          "r != x+f"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13B_savings-percent",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13B"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13B:gen-savings-percent",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13B",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "This is a budget for one month. The total is ${{N}}$ dollars. What percent is planned savings in all?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Category",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Rent",
+                "{{R}}"
+              ]
+            },
+            {
+              "cells": [
+                "Taxes",
+                "{{X}}"
+              ]
+            },
+            {
+              "cells": [
+                "Food",
+                "{{F}}"
+              ]
+            },
+            {
+              "cells": [
+                "College savings",
+                "{{G}}"
+              ]
+            },
+            {
+              "cells": [
+                "Retirement savings",
+                "{{T}}"
+              ]
+            },
+            {
+              "cells": [
+                "Emergency savings",
+                "{{E}}"
+              ]
+            },
+            {
+              "cells": [
+                "Fun",
+                "{{U}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent",
+          "inputProfile": "number",
+          "expected": "{{s}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Planned savings has three parts here: college, retirement and emergencies.",
+        "reasoning": [
+          "${{G}}+{{T}}+{{E}}={{V}}$ dollars.",
+          "${{V}}\\div{{N}}\\times100={{s}}$."
+        ],
+        "answerSummary": "${{s}}$ percent"
+      },
+      "attemptFeedback": [
+        "There is more than one kind of savings in the table."
+      ],
+      "supportHints": [
+        "Find every row that is kept for later. Add them first."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "choice",
+            "values": [
+              20,
+              25,
+              30,
+              40,
+              50
+            ]
+          },
+          "r": {
+            "type": "int",
+            "min": 28,
+            "max": 38
+          },
+          "x": {
+            "type": "int",
+            "min": 12,
+            "max": 20
+          },
+          "f": {
+            "type": "int",
+            "min": 11,
+            "max": 19
+          },
+          "g": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          },
+          "t": {
+            "type": "int",
+            "min": 4,
+            "max": 9
+          },
+          "e": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          }
+        },
+        "derived": {
+          "u": "100-r-x-f-g-t-e",
+          "R": "k*r",
+          "X": "k*x",
+          "F": "k*f",
+          "G": "k*g",
+          "T": "k*t",
+          "E": "k*e",
+          "U": "k*u",
+          "N": "100*k",
+          "s": "g+t+e",
+          "V": "k*(g+t+e)"
+        },
+        "constraints": [
+          "u >= 4",
+          "u != f",
+          "f != x",
+          "r != x+f"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13B_income-rises",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13B"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13B:gen-income-rises",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13B",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A worker spends ${{R}}$ of ${{N}}$ dollars of income on rent each month. Then income rises to ${{M}}$ dollars, and the rent stays the same. What percent of income is rent now?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent",
+          "inputProfile": "number",
+          "expected": "{{q}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A fixed expense is a smaller part of a larger income.",
+        "reasoning": [
+          "It was ${{R}}\\div{{N}}\\times100={{p}}$ percent.",
+          "Now it is ${{R}}\\div{{M}}\\times100={{q}}$ percent."
+        ],
+        "answerSummary": "${{q}}$ percent"
+      },
+      "attemptFeedback": [
+        "The rent is the same, but the whole changed."
+      ],
+      "supportHints": [
+        "What is the new whole? Use the same rent."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "choice",
+            "values": [
+              16,
+              20,
+              24,
+              28,
+              32,
+              36,
+              40
+            ]
+          },
+          "p": {
+            "type": "choice",
+            "values": [
+              25,
+              30,
+              35,
+              40,
+              45,
+              50
+            ]
+          }
+        },
+        "derived": {
+          "N": "100*k",
+          "M": "125*k",
+          "R": "k*p",
+          "q": "p*4/5"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13C_asset-or-liability",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13C:gen-asset-or-liability",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13C",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Money in a savings account. Is this an asset or a liability?",
+      "choices": [
+        {
+          "id": "asset",
+          "label": "Asset"
+        },
+        {
+          "id": "liability",
+          "label": "Liability"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Asset or liability",
+          "inputProfile": "choice",
+          "expected": "asset"
+        }
+      ],
+      "solutionReview": {
+        "headline": "An asset is something you own that has value.",
+        "reasoning": [
+          "Ask if you own it or owe it.",
+          "The money in the account is yours."
+        ],
+        "answerSummary": "Asset"
+      },
+      "attemptFeedback": [
+        "An asset is what you own. A liability is what you owe."
+      ],
+      "supportHints": [
+        "Is it yours, or do you still have to pay it back?"
+      ],
+      "variants": [
+        {
+          "prompt": "Money in a savings account. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "asset"
+            }
+          ],
+          "solutionReview": {
+            "headline": "An asset is something you own that has value.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "The money in the account is yours."
+            ],
+            "answerSummary": "Asset"
+          }
+        },
+        {
+          "prompt": "The balance you owe on a credit card. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "liability"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A liability is money you owe.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "You still have to pay the card company."
+            ],
+            "answerSummary": "Liability"
+          }
+        },
+        {
+          "prompt": "A car that you own. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "asset"
+            }
+          ],
+          "solutionReview": {
+            "headline": "An asset is something you own that has value.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "You could sell the car for money."
+            ],
+            "answerSummary": "Asset"
+          }
+        },
+        {
+          "prompt": "A car loan. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "liability"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A liability is money you owe.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "You still have to pay the lender."
+            ],
+            "answerSummary": "Liability"
+          }
+        },
+        {
+          "prompt": "The value of a house that you own. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "asset"
+            }
+          ],
+          "solutionReview": {
+            "headline": "An asset is something you own that has value.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "The house could be sold for money."
+            ],
+            "answerSummary": "Asset"
+          }
+        },
+        {
+          "prompt": "A home loan. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "liability"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A liability is money you owe.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "The house is an asset, but the loan is not."
+            ],
+            "answerSummary": "Liability"
+          }
+        },
+        {
+          "prompt": "A student loan. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "liability"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A liability is money you owe.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "It has to be paid back."
+            ],
+            "answerSummary": "Liability"
+          }
+        },
+        {
+          "prompt": "Money in a retirement account. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "asset"
+            }
+          ],
+          "solutionReview": {
+            "headline": "An asset is something you own that has value.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "The money belongs to you."
+            ],
+            "answerSummary": "Asset"
+          }
+        },
+        {
+          "prompt": "Money you borrowed from a friend. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "liability"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A liability is money you owe.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "You have to give it back."
+            ],
+            "answerSummary": "Liability"
+          }
+        },
+        {
+          "prompt": "A bicycle that you could sell. Is this an asset or a liability?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Asset or liability",
+              "inputProfile": "choice",
+              "expected": "asset"
+            }
+          ],
+          "solutionReview": {
+            "headline": "An asset is something you own that has value.",
+            "reasoning": [
+              "Ask if you own it or owe it.",
+              "You could sell it for money."
+            ],
+            "answerSummary": "Asset"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_7_7_13C_total-liabilities",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13C:gen-total-liabilities",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13C",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "This list mixes assets and liabilities. What do the liabilities add up to?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Item",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Savings account",
+                "{{S}}"
+              ]
+            },
+            {
+              "cells": [
+                "Car loan",
+                "{{L}}"
+              ]
+            },
+            {
+              "cells": [
+                "Car",
+                "{{A}}"
+              ]
+            },
+            {
+              "cells": [
+                "Credit card balance",
+                "{{B}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bicycle",
+                "{{C}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars",
+          "inputProfile": "number",
+          "expected": "{{Q}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Liabilities are what a person owes.",
+        "reasoning": [
+          "The car loan and the credit card balance are owed.",
+          "${{L}}+{{B}}={{Q}}$."
+        ],
+        "answerSummary": "${{Q}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The car is owned. The car loan is owed."
+      ],
+      "supportHints": [
+        "Which of these must still be paid?"
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "int",
+            "min": 5,
+            "max": 40
+          },
+          "l": {
+            "type": "int",
+            "min": 20,
+            "max": 70
+          },
+          "a": {
+            "type": "int",
+            "min": 30,
+            "max": 90
+          },
+          "b": {
+            "type": "int",
+            "min": 3,
+            "max": 20
+          },
+          "c": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "S": "100*s",
+          "L": "100*l",
+          "A": "100*a",
+          "B": "100*b",
+          "C": "100*c",
+          "P": "100*(s+a+c)",
+          "Q": "100*(l+b)",
+          "W": "100*(s+a+c-l-b)"
+        },
+        "constraints": [
+          "P != Q"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13C_net-worth",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13C:gen-net-worth",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13C",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "This is everything a person owns and owes. What is the net worth?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Item",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Savings account",
+                "{{S}}"
+              ]
+            },
+            {
+              "cells": [
+                "Car loan",
+                "{{L}}"
+              ]
+            },
+            {
+              "cells": [
+                "Car",
+                "{{A}}"
+              ]
+            },
+            {
+              "cells": [
+                "Credit card balance",
+                "{{B}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bicycle",
+                "{{C}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars",
+          "inputProfile": "number",
+          "expected": "{{W}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Net worth is assets minus liabilities.",
+        "reasoning": [
+          "Assets: ${{S}}+{{A}}+{{C}}={{P}}$. Liabilities: ${{L}}+{{B}}={{Q}}$.",
+          "${{P}}-{{Q}}={{W}}$."
+        ],
+        "answerSummary": "${{W}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Do not add what is owed. Take it away."
+      ],
+      "supportHints": [
+        "Put the items in two groups: owned and owed. Add each group."
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "int",
+            "min": 5,
+            "max": 40
+          },
+          "l": {
+            "type": "int",
+            "min": 20,
+            "max": 70
+          },
+          "a": {
+            "type": "int",
+            "min": 30,
+            "max": 90
+          },
+          "b": {
+            "type": "int",
+            "min": 3,
+            "max": 20
+          },
+          "c": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "S": "100*s",
+          "L": "100*l",
+          "A": "100*a",
+          "B": "100*b",
+          "C": "100*c",
+          "P": "100*(s+a+c)",
+          "Q": "100*(l+b)",
+          "W": "100*(s+a+c-l-b)"
+        },
+        "constraints": [
+          "W != 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13C_missing-debt",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13C:gen-missing-debt",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13C",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "The net worth of this person is ${{W}}$ dollars. How much is the car loan?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Item",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Savings account",
+                "{{S}}"
+              ]
+            },
+            {
+              "cells": [
+                "Car loan",
+                "?"
+              ]
+            },
+            {
+              "cells": [
+                "Car",
+                "{{A}}"
+              ]
+            },
+            {
+              "cells": [
+                "Credit card balance",
+                "{{B}}"
+              ]
+            },
+            {
+              "cells": [
+                "Bicycle",
+                "{{C}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars",
+          "inputProfile": "number",
+          "expected": "{{L}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Assets minus liabilities is the net worth.",
+        "reasoning": [
+          "Assets: ${{S}}+{{A}}+{{C}}={{P}}$. So all debts are ${{P}}-{{W|paren}}={{Q}}$.",
+          "${{Q}}-{{B}}={{L}}$."
+        ],
+        "answerSummary": "${{L}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The debts in all are not the car loan alone."
+      ],
+      "supportHints": [
+        "How much do the debts have to be, to leave that net worth?"
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "int",
+            "min": 5,
+            "max": 40
+          },
+          "l": {
+            "type": "int",
+            "min": 20,
+            "max": 70
+          },
+          "a": {
+            "type": "int",
+            "min": 30,
+            "max": 90
+          },
+          "b": {
+            "type": "int",
+            "min": 3,
+            "max": 20
+          },
+          "c": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "S": "100*s",
+          "L": "100*l",
+          "A": "100*a",
+          "B": "100*b",
+          "C": "100*c",
+          "P": "100*(s+a+c)",
+          "Q": "100*(l+b)",
+          "W": "100*(s+a+c-l-b)"
+        },
+        "constraints": [
+          "W > 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13C_pay-off-debt",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13C:gen-pay-off-debt",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13C",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A person has ${{S}}$ dollars in savings and a car worth ${{A}}$ dollars. The person owes ${{B}}$ dollars on a credit card. The person uses savings to pay off the card. What is the net worth now?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars",
+          "inputProfile": "number",
+          "expected": "{{W}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Paying a debt with savings does not change net worth.",
+        "reasoning": [
+          "Savings is now ${{S}}-{{B}}={{Z}}$, and the card is paid.",
+          "${{Z}}+{{A}}={{W}}$. Before, it was also ${{S}}+{{A}}-{{B}}={{W}}$."
+        ],
+        "answerSummary": "${{W}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Savings went down, and so did the debt."
+      ],
+      "supportHints": [
+        "How much savings is left? Is anything still owed?"
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "int",
+            "min": 20,
+            "max": 60
+          },
+          "a": {
+            "type": "int",
+            "min": 30,
+            "max": 90
+          },
+          "b": {
+            "type": "int",
+            "min": 3,
+            "max": 18
+          }
+        },
+        "derived": {
+          "S": "100*s",
+          "A": "100*a",
+          "B": "100*b",
+          "Z": "100*(s-b)",
+          "W": "100*(s+a-b)"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13D_monthly-minimum",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13D"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13D:gen-monthly-minimum",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13D",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A budget estimator lists the basic needs of a family of four. What is the smallest budget for one month?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Basic need",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Housing",
+                "{{H}}"
+              ]
+            },
+            {
+              "cells": [
+                "Food",
+                "{{F}}"
+              ]
+            },
+            {
+              "cells": [
+                "Child care",
+                "{{C}}"
+              ]
+            },
+            {
+              "cells": [
+                "Medical care",
+                "{{D}}"
+              ]
+            },
+            {
+              "cells": [
+                "Transportation",
+                "{{T}}"
+              ]
+            },
+            {
+              "cells": [
+                "Taxes",
+                "{{X}}"
+              ]
+            }
+          ]
+        },
+        "note": "These are the costs for one month. The city and the costs are made up."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars each month",
+          "inputProfile": "number",
+          "expected": "{{B}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Add every basic need.",
+        "reasoning": [
+          "The smallest budget pays for all six needs.",
+          "${{H}}+{{F}}+{{C}}+{{D}}+{{T}}+{{X}}={{B}}$."
+        ],
+        "answerSummary": "${{B}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Each row is a basic need. Did you add all six?"
+      ],
+      "supportHints": [
+        "The smallest budget pays for every row and nothing more."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 6,
+            "max": 12
+          },
+          "h": {
+            "type": "int",
+            "min": 90,
+            "max": 180
+          },
+          "f": {
+            "type": "int",
+            "min": 50,
+            "max": 95
+          },
+          "c": {
+            "type": "int",
+            "min": 20,
+            "max": 90
+          },
+          "d": {
+            "type": "int",
+            "min": 20,
+            "max": 60
+          },
+          "t": {
+            "type": "int",
+            "min": 30,
+            "max": 80
+          },
+          "x": {
+            "type": "int",
+            "min": 20,
+            "max": 90
+          }
+        },
+        "derived": {
+          "H": "10*h",
+          "F": "10*f",
+          "C": "10*c",
+          "D": "10*d",
+          "T": "10*t",
+          "X": "10*x",
+          "B": "10*(h+f+c+d+t+x)"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13D_yearly-minimum",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13D"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13D:gen-yearly-minimum",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13D",
+      "taskType": "application",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A budget estimator lists the basic needs of a family of four. What income does the family need for one year?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Basic need",
+            "Dollars"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Housing",
+                "{{H}}"
+              ]
+            },
+            {
+              "cells": [
+                "Food",
+                "{{F}}"
+              ]
+            },
+            {
+              "cells": [
+                "Child care",
+                "{{C}}"
+              ]
+            },
+            {
+              "cells": [
+                "Medical care",
+                "{{D}}"
+              ]
+            },
+            {
+              "cells": [
+                "Transportation",
+                "{{T}}"
+              ]
+            },
+            {
+              "cells": [
+                "Taxes",
+                "{{X}}"
+              ]
+            }
+          ]
+        },
+        "note": "These are the costs for one month. The city and the costs are made up."
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars each year",
+          "inputProfile": "number",
+          "expected": "{{Y}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find one month. Then find 12 months.",
+        "reasoning": [
+          "One month is ${{H}}+{{F}}+{{C}}+{{D}}+{{T}}+{{X}}={{B}}$.",
+          "${{B}}\\times12={{Y}}$."
+        ],
+        "answerSummary": "${{Y}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The question is about a whole year. How many months are there?"
+      ],
+      "supportHints": [
+        "First find what one month costs."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 6,
+            "max": 12
+          },
+          "h": {
+            "type": "int",
+            "min": 90,
+            "max": 180
+          },
+          "f": {
+            "type": "int",
+            "min": 50,
+            "max": 95
+          },
+          "c": {
+            "type": "int",
+            "min": 20,
+            "max": 90
+          },
+          "d": {
+            "type": "int",
+            "min": 20,
+            "max": 60
+          },
+          "t": {
+            "type": "int",
+            "min": 30,
+            "max": 80
+          }
+        },
+        "derived": {
+          "H": "10*h",
+          "F": "10*f",
+          "C": "10*c",
+          "D": "10*d",
+          "T": "10*t",
+          "B": "520*k",
+          "X": "520*k-10*(h+f+c+d+t)",
+          "Y": "6240*k",
+          "W": "3*k"
+        },
+        "constraints": [
+          "X >= 200",
+          "X <= 900"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13D_hourly-wage",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13D"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13D:gen-hourly-wage",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13D",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week, $4$ weeks a month. What hourly wage does the family need?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars an hour",
+          "inputProfile": "number",
+          "expected": "{{W}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Share the cost of a month over the hours worked in it.",
+        "reasoning": [
+          "The adult works ${{h}}\\times4={{Z}}$ hours in the month.",
+          "${{B}}\\div{{Z}}={{W}}$."
+        ],
+        "answerSummary": "${{W}}$ dollars an hour"
+      },
+      "attemptFeedback": [
+        "The cost is for a month. Are your hours for a month too?"
+      ],
+      "supportHints": [
+        "How many hours are worked in the month? Share the cost over them."
+      ],
+      "generator": {
+        "parameters": {
+          "h": {
+            "type": "choice",
+            "values": [
+              30,
+              40
+            ]
+          },
+          "W": {
+            "type": "int",
+            "min": 16,
+            "max": 38
+          }
+        },
+        "derived": {
+          "Z": "4*h",
+          "B": "4*h*W"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13D_two-cities",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13D"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13D:gen-two-cities",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13D",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A family needs ${{A}}$ dollars a month in City 1. In City 2 it needs ${{B}}$ dollars. One adult works $160$ hours a month. How much more an hour must the adult earn in the city that costs more?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars an hour more",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find how much more a month costs. Then share it over the hours.",
+        "reasoning": [
+          "${{hi}}-{{lo}}={{d}}$ dollars more a month.",
+          "${{d}}\\div160={{g}}$."
+        ],
+        "answerSummary": "${{g}}$ dollars more an hour"
+      },
+      "attemptFeedback": [
+        "Find the difference for a month. Then share it over all the hours."
+      ],
+      "supportHints": [
+        "How much more does one month cost? How many hours pay for it?"
+      ],
+      "generator": {
+        "parameters": {
+          "j": {
+            "type": "int",
+            "min": 16,
+            "max": 36
+          },
+          "k": {
+            "type": "int",
+            "min": 16,
+            "max": 36
+          }
+        },
+        "derived": {
+          "A": "160*j",
+          "B": "160*k",
+          "hi": "160*max(j,k)",
+          "lo": "160*min(j,k)",
+          "d": "160*abs(j-k)",
+          "g": "abs(j-k)"
+        },
+        "constraints": [
+          "abs(j-k) >= 2",
+          "abs(j-k) <= 12"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_13D_is-the-pay-enough",
+      "active": false,
+      "alignmentKeys": [
+        "texas:7.13D"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.13D:gen-is-the-pay-enough",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.13D",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "The smallest budget for a family is ${{B}}$ dollars a month. One adult earns ${{w}}$ dollars an hour for $160$ hours a month. Is that enough, and how far off is it?",
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Yes, it is more than enough."
+        },
+        {
+          "id": "no",
+          "label": "No, it is short."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "enough",
+          "label": "Is the pay enough?",
+          "inputProfile": "choice",
+          "expected": "yes"
+        },
+        {
+          "id": "gap",
+          "label": "Dollars over or short each month",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare the pay for a month with the smallest budget.",
+        "reasoning": [
+          "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
+          "${{p}}-{{B}}={{g}}$."
+        ],
+        "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
+      },
+      "attemptFeedback": [
+        "Find the pay for the whole month first."
+      ],
+      "supportHints": [
+        "How much does the adult earn in a month? Compare that with the budget."
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 15,
+            "max": 35
+          },
+          "q": {
+            "type": "int",
+            "min": 4,
+            "max": 60
+          }
+        },
+        "derived": {
+          "p": "160*w",
+          "B": "160*w-10*q",
+          "g": "10*q"
+        }
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "enough",
+              "label": "Is the pay enough?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            },
+            {
+              "id": "gap",
+              "label": "Dollars over or short each month",
+              "inputProfile": "number",
+              "expected": "{{g}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Compare the pay for a month with the smallest budget.",
+            "reasoning": [
+              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
+              "${{p}}-{{B}}={{g}}$."
+            ],
+            "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
+          },
+          "generator": {
+            "parameters": {
+              "w": {
+                "type": "int",
+                "min": 15,
+                "max": 35
+              },
+              "q": {
+                "type": "int",
+                "min": 4,
+                "max": 60
+              }
+            },
+            "derived": {
+              "p": "160*w",
+              "B": "160*w-10*q",
+              "g": "10*q"
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "enough",
+              "label": "Is the pay enough?",
+              "inputProfile": "choice",
+              "expected": "no"
+            },
+            {
+              "id": "gap",
+              "label": "Dollars over or short each month",
+              "inputProfile": "number",
+              "expected": "{{g}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Compare the pay for a month with the smallest budget.",
+            "reasoning": [
+              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
+              "${{B}}-{{p}}={{g}}$."
+            ],
+            "answerSummary": "No. The pay is ${{g}}$ dollars a month short."
+          },
+          "generator": {
+            "parameters": {
+              "w": {
+                "type": "int",
+                "min": 15,
+                "max": 35
+              },
+              "q": {
+                "type": "int",
+                "min": 4,
+                "max": 60
+              }
+            },
+            "derived": {
+              "p": "160*w",
+              "B": "160*w+10*q",
+              "g": "10*q"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

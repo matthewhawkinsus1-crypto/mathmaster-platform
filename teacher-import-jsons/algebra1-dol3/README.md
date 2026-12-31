@@ -1,6 +1,6 @@
 # Algebra I and Algebra I Honors — District DOL #3 Review
 
-Two Assignment V5 teacher imports prepare students for DeSoto ISD's DOL #3, which they take in Eduphoria. Algebra I and Algebra I Honors share one SY26-27 blueprint of 13 items, so both reviews cover the same 13 questions. Each review is one Practice section. The DOL itself is not in MathMaster.
+Two Assignment V5 teacher imports prepare students for the district's DOL #3, which they take in Eduphoria. Algebra I and Algebra I Honors share one SY26-27 blueprint of 13 items, so both reviews cover the same 13 questions. Each review is one Practice section. The DOL itself is not in MathMaster.
 
 | File | For | Questions |
 |---|---|---|

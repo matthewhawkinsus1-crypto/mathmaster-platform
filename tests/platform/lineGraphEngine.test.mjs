@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   CHALLENGE_MODE_ID,
@@ -16,7 +17,7 @@ import {
 } from '../../functions/shared/liveChallengeModes.mjs';
 import { MAX_QUESTIONS_PER_ROUND } from '../../functions/shared/liveChallengeResponses.mjs';
 import { buildRoundResult } from '../../functions/shared/liveChallengeResults.mjs';
-import { LINE_ROUND_LIMITS, LINE_SPRINT_MAX_POOL, LineGraphConfigError, lineRoundQuestionCount } from '../../functions/shared/lineGraphConfig.mjs';
+import { LINE_FORMAT_OPTIONS, LINE_ROUND_LIMITS, LINE_SPRINT_MAX_POOL, LineGraphConfigError, lineRoundQuestionCount } from '../../functions/shared/lineGraphConfig.mjs';
 import { generateLineQuestion } from '../../functions/shared/lineGraphGenerator.mjs';
 import { applyLineGraphAttempts } from '../../functions/shared/lineGraphAttempts.mjs';
 import { latticePointsInView } from '../../functions/shared/lineGraphMath.mjs';
@@ -124,7 +125,7 @@ const playSprint = (studentId, { finish = 5, misses = 0, seconds = 4 } = {}) => 
   return player;
 };
 
-test('a Sprint round is ranked by the engine: work, then accuracy, then time; finishing is readiness', () => {
+test('a Sprint round is ranked by the engine: work, then accuracy, never time; finishing is readiness', () => {
   const clean = playSprint('clean', { seconds: 6 });
   const slip = playSprint('slip', { misses: 1, seconds: 3 });
   const short = playSprint('short', { finish: 4, seconds: 2 });
@@ -145,4 +146,20 @@ test('a Sprint round is ranked by the engine: work, then accuracy, then time; fi
   assert.deepEqual(finished, { clean: true, slip: true, short: false });
   assert.equal(result.fieldSize, 3);
   assert.ok(result.standings[0].matchPointsAwarded > result.standings[2].matchPointsAwarded);
+
+  // In every game of this kind, two students with the same clean work share
+  // the place and its points, however fast one of them was.
+  const slow = playSprint('a-slow', { seconds: 9 });
+  const quick = playSprint('b-quick', { seconds: 1 });
+  const elapsed = (player) => Math.max(...Object.values(player.submissionReceipts).map((receipt) => receipt.elapsedMs));
+  assert.ok(elapsed(slow) > elapsed(quick), 'one really was slower');
+  const tied = buildRoundResult({
+    roomId: 'engine-room', roundIndex: 0, modeId: sprintMode.id, scoringStrategyId: 'grandPrix',
+    scoringConfig: modeScoringConfig(sprintMode, 'grandPrix'), players: [quick, slow],
+  });
+  assert.deepEqual(tied.standings.map((standing) => [standing.studentId, standing.rank, standing.matchPointsAwarded]), [['a-slow', 1, 12], ['b-quick', 1, 12]]);
+  // And no screen promises otherwise.
+  const words = [sprintMode.description, ...['GraphFeatureRushSetup', 'InequalityRushSetup', 'SystemsRushSetup', 'LineGraphSetup']
+    .map((name) => readFileSync(new URL(`../../src/components/liveChallenge/${name}.jsx`, import.meta.url), 'utf8')), ...LINE_FORMAT_OPTIONS.map((format) => format.description)].join('\n');
+  assert.doesNotMatch(words, /who finished first|fastest finish/);
 });

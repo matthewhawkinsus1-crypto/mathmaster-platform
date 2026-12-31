@@ -311,6 +311,8 @@ const STEPS = {
   'rx-p-6': { t1: () => 3 * Math.sqrt(75), t2: () => -2 * Math.sqrt(48) },
   're-cw-2': { radical: ({ a }) => a ** (1 / 7), exponent: ({ w }) => Math.sqrt(w) },
   're-cw-7': { power: () => 16 ** (1 / 6) },
+  // ⁶√16 = 16^(1/6), written as a power of 2: its exponent.
+  're-cw-7': { power: () => Math.log2(16) / 6 },
   're-p-3': { r1: ({ a }) => a ** (1 / 3), e1: ({ x }) => x ** (1 / 5), e2: ({ x }) => Math.cbrt(x ** 2), r2: ({ y }) => y ** (3 / 4) },
   'sr-cw-3': { square1: ({ x }) => (2 - Math.sqrt(x)) ** 2 },
   'sr-p-4': { square1: ({ x }) => (-1 - Math.sqrt(x)) ** 2 },

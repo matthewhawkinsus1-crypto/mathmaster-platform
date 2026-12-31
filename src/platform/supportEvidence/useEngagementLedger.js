@@ -32,7 +32,9 @@ export default function useEngagementLedger({
   creditEligible = false,
   lastInteractionRef,
 } = {}) {
-  const lastMinuteRef = useRef({ assignmentId: null, minute: null });
+  // Whose minute it was, too: the next student on a shared Chromebook has the
+  // same minute of the same assignment to count.
+  const lastMinuteRef = useRef({ studentId: null, assignmentId: null, minute: null });
   const creditEligibleRef = useRef(creditEligible);
   useEffect(() => { creditEligibleRef.current = creditEligible; }, [creditEligible]);
 
@@ -49,11 +51,11 @@ export default function useEngagementLedger({
       if (!engaged) return;
       const minute = epochMinuteOf(nowMs);
       const last = lastMinuteRef.current;
-      if (last.assignmentId === assignmentId && last.minute === minute) return;
-      lastMinuteRef.current = { assignmentId, minute };
+      if (last.studentId === studentId && last.assignmentId === assignmentId && last.minute === minute) return;
+      lastMinuteRef.current = { studentId, assignmentId, minute };
       recordEngagementMinute({ db, studentId, assignmentId, nowMs }).catch(() => {
         // Let the next engaged tick in this minute try again.
-        if (lastMinuteRef.current.minute === minute) lastMinuteRef.current = { assignmentId: null, minute: null };
+        if (lastMinuteRef.current.minute === minute) lastMinuteRef.current = { studentId: null, assignmentId: null, minute: null };
       });
     };
     tick();

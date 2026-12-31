@@ -37,6 +37,7 @@ import { flattenAssignmentQuestions, recoveryPreparationAvailable } from '../../
 import { applyRecoveryUpgrade, buildRecoveryUpgradePreview } from '../../functions/shared/recoveryContentUpgrade.mjs';
 import { recoveryExclusionFingerprints, recoverySourceSignature } from '../../functions/shared/recoveryContent.mjs';
 import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { BLANK_RESPONSE_MESSAGE } from '../../functions/shared/serverGrading/blankWork.mjs';
 import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
 import { intervalsToNotation, parseInequalityText, sameIntervals } from '../../functions/shared/toolMath/intervalNumberLine/intervalMath.mjs';
 import { RECOVERY_ACTION, RECOVERY_STATE, buildSectionRecoveryContext, nextRecoveryPracticeItem } from '../../functions/shared/sectionRecoveryService.mjs';
@@ -95,6 +96,31 @@ const studentWork = (question, pieces, notation) => buildToolResponse({
     notation,
   },
 });
+/*
+ * An empty answer uses no Practice question up (blankWork.mjs): the tool as it
+ * opened is refused in the student's words and the same question is still the
+ * next one. A wrong answer, and a question given up on purpose, still count.
+ */
+const assertEmptyAnswerKeepsTheQuestionOpen = (context, item, question) => {
+  const send = (response, extra = {}) => runSectionRecoveryAction({
+    context,
+    action: RECOVERY_ACTION.PRACTICE,
+    payload: { pin: item.pin, practiceIndex: item.practiceIndex, response, ...extra },
+    at: Date.parse('2026-09-01T15:00:00Z'),
+  });
+  const empty = studentWork(question, [], '');
+  const recordBefore = structuredClone(context.record);
+  assert.throws(() => send(empty), (error) => {
+    assert.deepEqual([error.name, error.code, error.message], ['RecoveryTransitionError', 'practice-response-blank', BLANK_RESPONSE_MESSAGE]);
+    return true;
+  });
+  assert.deepEqual(context.record, recordBefore, 'nothing was recorded');
+  assert.equal(nextRecoveryPracticeItem(context).pin.fingerprint, item.pin.fingerprint, 'the same question is still the next one');
+  for (const [label, counted] of [['wrong', send(studentWork(question, [], '(98, 99)'))], ['given up', send(empty, { forfeit: true })]]) {
+    assert.deepEqual([counted.changed, counted.response.isCorrect], [true, false], label);
+    assert.notEqual(counted.response.nextPracticeItem?.pin?.fingerprint, item.pin.fingerprint, `${label}: the question is used up`);
+  }
+};
 const PROMPT = /^Graph (.+) on the number line, then write it in interval notation\.$/;
 
 /* ---------------------------------------------------------------------------
@@ -417,6 +443,7 @@ test('the missed Day 1 Warm-Up: Practice and the Recovery are fresh interval que
     const { question, instance } = reproduce(context, item);
     assert.equal(question.type, 'intervalNumberLine', 'in the original\'s tool');
     assert.equal(item.pin.familyId, FAMILY_ID);
+    if (step === 0) assertEmptyAnswerKeepsTheQuestionOpen(context, item, question);
     const outcome = runSectionRecoveryAction({
       context,
       action: RECOVERY_ACTION.PRACTICE,

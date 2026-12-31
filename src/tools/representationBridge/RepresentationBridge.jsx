@@ -3,14 +3,14 @@ import usePersistentToolState from '../shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import ToolShell, { controlStep, Panel, ResultPill, TaskCard } from '../shared/ToolShell';
 import useToolSubmission from '../shared/useToolSubmission';
-import { useMethodWithheld, useToolRuntimeContext, SubmitText } from '../shared/ToolRuntimeContext';
+import { useMethodWithheld, useToolRuntimeContext, SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import representationBridgeGrader from '../../../functions/shared/serverGrading/tools/representationBridge.mjs';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import LinearMultipleRepresentationsBoard from './LinearMultipleRepresentationsBoard.jsx';
-import { intervalTruth, pairKey } from '../linearTableWorkbench/linearTableWorkbenchMath.js';
+import { intervalRowOrder, intervalTruth, pairKey } from '../linearTableWorkbench/linearTableWorkbenchMath.js';
 import { choiceBankFor, EXPRESSION_MEANING_DIMENSIONS } from '../expressionMeaning/expressionMeaningMath.js';
 import { lineFromPoints } from '../graphing2/graphingMath.js';
 import { lineReadoutLatex, lineReadoutText } from '../graphing2/lineReadout.js';
@@ -252,7 +252,8 @@ function ClassicRepresentationBridge({ questionData = {}, onAction }) {
       return next.length > 2 ? next.slice(next.length - 2) : next;
     });
   };
-  const [rowI, rowJ] = selectedRows.length === 2 ? selectedRows : [null, null];
+  // Smaller x first, whichever row was tapped first: the order the grader reads.
+  const [rowI, rowJ] = selectedRows.length === 2 ? intervalRowOrder(derived.rows, selectedRows) : [null, null];
   const truth = rowI != null && rowJ != null ? intervalTruth(derived.rows[rowI], derived.rows[rowJ]) : null;
   const currentPairKey = rowI != null && rowJ != null ? pairKey(rowI, rowJ) : null;
   const alreadyRecorded = currentPairKey != null && tableEvidence.some((entry) => pairKey(entry.i, entry.j) === currentPairKey);
@@ -777,7 +778,7 @@ function ClassicRepresentationBridge({ questionData = {}, onAction }) {
 
       <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <button type="button" onClick={startOver} style={{ ...button }}>Start over</button>
-        <button
+        <SubmitButton
           className="representation-bridge-submit"
           data-primary-answer-action="true"
           type="button"
@@ -786,7 +787,7 @@ function ClassicRepresentationBridge({ questionData = {}, onAction }) {
           style={{ ...button, background: readyToSubmit ? '#1a73e8' : '#dadce0', color: readyToSubmit ? '#fff' : 'var(--mm-text-muted)', border: 0 }}
         >
           <SubmitText>Check the bridge</SubmitText>
-        </button>
+        </SubmitButton>
         {feedback ? <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Every representation agrees' : 'Some representations need another look'}</ResultPill> : null}
       </div>
       {feedbackTiming === 'checkpoint' && !readyToSubmit ? (

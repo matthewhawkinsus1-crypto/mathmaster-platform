@@ -161,9 +161,11 @@ export const releaseTestCycleResults = async ({ assignmentId, stage = 'test', st
 // `confirmed`: the coverage keys (student and attempts) of the students the
 // confirm named as still testing. The release covers exactly them, and is
 // refused if anyone else is still testing, or an attempt changed since.
-export const releaseTestCycleAnswers = async ({ assignmentId, stage = 'test', confirmed = [] }) => {
+// `confirmedMoved`: how many the confirm counted without naming, as they have
+// another teacher now; sent only when there are any.
+export const releaseTestCycleAnswers = async ({ assignmentId, stage = 'test', confirmed = [], confirmedMoved = 0 }) => {
   if (isSandbox()) return sandboxRefusal('Releasing answers')();
-  return call('releaseTestCycleAnswers', { assignmentId, stage, confirmed });
+  return call('releaseTestCycleAnswers', { assignmentId, stage, confirmed, ...(confirmedMoved ? { confirmedMoved } : {}) });
 };
 
 export const updateTestCyclePolicy = async ({ assignmentId, policy }) => {

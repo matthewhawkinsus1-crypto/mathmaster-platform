@@ -7,7 +7,10 @@
 const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
-const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require("./lib/aiSpend");
+const { assertAiAllowed, reserveAiSpend } = require("./lib/aiSpend");
+const { AI_PROVIDERS, aiProviderFor } = require("./lib/aiProvider");
+const anthropicAuthor = require("./lib/anthropicAssignmentAuthor");
+const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require("./lib/assignmentAiMeter");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
@@ -241,7 +244,7 @@ function translateAssignmentAiError(error, context = {}) {
   if (/OPENAI_API_KEY\s+is not configured/i.test(rawMessage)) {
     return new HttpsError(
       "failed-precondition",
-      "MathMaster Assignment AI is not configured on this Firebase deployment. Set OPENAI_API_KEY in Firebase Secret Manager and redeploy authorAssignmentWithAI.",
+      assignmentAi.AI_NOT_SET_UP_MESSAGE,
     );
   }
   return new HttpsError(
@@ -264,36 +267,6 @@ let tenancyModule = null;
 async function assignmentAiDistrict(auth) {
   if (!tenancyModule) tenancyModule = await import("./shared/districtTenancy.mjs");
   return tenancyModule.requestDistrict(auth);
-}
-let aiPolicyModule = null;
-async function aiPolicy() {
-  if (!aiPolicyModule) aiPolicyModule = await import("./shared/aiLessonImportPolicy.mjs");
-  return aiPolicyModule;
-}
-/** The most one request can cost: its input (a third of a token a character, plus the fixed instructions) and the output cap. */
-async function assignmentAiReserveMicros(promptCharacters) {
-  const { LARGE_MODEL_MICROS, LESSON_DRAFT_LIMITS } = await aiPolicy();
-  const inputTokens = Math.ceil(Math.max(0, promptCharacters) / 3) + LESSON_DRAFT_LIMITS.instructionTokens;
-  return inputTokens * LARGE_MODEL_MICROS.inputPerToken + assignmentAi.MAX_OUTPUT_TOKENS * LARGE_MODEL_MICROS.outputPerToken;
-}
-/** Settles a reservation to what the provider says it used (nothing when there is no usage). A settle that fails never replaces the answer or the real error. */
-async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome }) {
-  const { costMicrosOf } = await aiPolicy();
-  const tokensIn = Number(usage?.inputTokens) || 0;
-  const tokensOut = Number(usage?.outputTokens) || 0;
-  // Tried twice. If both fail the reservation stays held against the month (its amount is in the month's reservedMicros; the ledger line is
-  // missing, so the district's spend page would show it as held, not spent): the log names it so an operator can clear it. The request's own
-  // answer or error is never replaced by this.
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
-      return;
-    } catch (error) {
-      if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
-      if (attempt === 2) logger.error("An assignment AI spend could not be settled; its reservation stays held", { ledgerId: spend?.ledgerId, monthId: spend?.monthId, maxMicros: spend?.maxMicros, message: String(error?.message ?? error).slice(0, 200) });
-    }
-  }
 }
 
 // Shared body for every integrated AI call. One reservation, one provider round
@@ -321,6 +294,7 @@ async function runAssignmentAiRequest(request, {
 
   let reservation = null;
   let spend = null;
+  let onAnthropic = false;
   const districtStamp = await districtStampFor(request.auth);
   const meterStamp = (place, record, options) => districtStamp(place, record, options);
   try {
@@ -328,13 +302,19 @@ async function runAssignmentAiRequest(request, {
     // request can cost is reserved. A district with no budget document is metered, not refused (enforce "whenSet"), so one
     // that uses AI today is not throttled by a default; a budget the owner sets is kept. Settled below to the provider's usage.
     await assertAiAllowed(db);
+    // Which company answers (lib/aiProvider.js; today's unless an operator turned Anthropic on). On Anthropic the monthly budget
+    // holds every district, one with no budget document included (the owner's AI-14, $25).
+    onAnthropic = await aiProviderFor(db) === AI_PROVIDERS.ANTHROPIC;
+    if (onAnthropic) context.requestedModel = anthropicAuthor.ANTHROPIC_MODEL.id;
     spend = await reserveAiSpend({
       db, stamp: meterStamp, district: await assignmentAiDistrict(request.auth), uid: teacherUid,
       part: surface === "questionRepair" ? "repair" : "authoring",
-      maxMicros: await assignmentAiReserveMicros(prompt.length), enforce: "whenSet",
+      maxMicros: onAnthropic ? anthropicAuthor.assignmentReserveMicros({ prompt, mode }) : await assignmentAiReserveMicros(prompt.length),
+      enforce: onAnthropic ? "always" : "whenSet",
     });
     reservation = await reserveAssignmentAiUsage(db, teacherUid);
-    const result = await assignmentAi.callOpenAiAssignmentAuthor({
+    const answer = onAnthropic ? await anthropicAuthor.callAnthropicAssignmentAuthor({ prompt, mode, effort: reasoningEffort, ccmrEnrichment }) : null;
+    const { costMicros = null, ...result } = answer || await assignmentAi.callOpenAiAssignmentAuthor({
       apiKey: readOpenAiApiKey(),
       prompt,
       model: requestedModel,
@@ -346,12 +326,12 @@ async function runAssignmentAiRequest(request, {
 
     // Settled to what the provider says it used the moment it has answered, before anything else can fail: an audit write that
     // then fails must not turn a real spend into nothing.
-    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok" });
+    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok", costMicros });
     spend = null;
 
     await db.collection("assignmentAiAudit").add(districtStamp("assignmentAiAudit", {
       teacherUid,
-      provider: "openai",
+      provider: onAnthropic ? "anthropic" : "openai",
       outcome: "success",
       surface,
       mode,
@@ -367,7 +347,9 @@ async function runAssignmentAiRequest(request, {
     return result;
   } catch (error) {
     // Whatever was reserved is settled: to nothing when the request never reached the provider.
-    if (spend) await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: null, model: null, outcome: "failed" });
+    // On Anthropic a cut-off or refused answer is charged what it used.
+    const used = onAnthropic && error instanceof assignmentAi.AssignmentAiError ? error.details : null;
+    if (spend) await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: used, model: null, outcome: "failed", costMicros: used?.costMicros ?? null });
     // The budget's and the kill switch's own refusals (lib/aiSpend.js) keep their code and their words.
     const translated = error?.name === "AiSpendError" ? new HttpsError(error.code, error.message) : translateAssignmentAiError(error, context);
     const code = String(translated?.code || "").replace(/^functions\//, "");
@@ -377,10 +359,10 @@ async function runAssignmentAiRequest(request, {
     if (reservation) {
       await recordAssignmentAiFailure(db, {
         teacherUid,
-        provider: "openai",
+        provider: onAnthropic ? "anthropic" : "openai",
         surface,
         mode,
-        model: requestedModel,
+        model: context.requestedModel,
         code,
         diagnostics: error instanceof assignmentAi.AssignmentAiError ? (error.details || null) : null,
         message: String(translated?.message || "").slice(0, 500),
@@ -577,19 +559,19 @@ async function requireContentUpgradeOwner(db, request, assignment) {
   return { uid: request.auth.uid, email, authorizationType: "teacherOwnerLegacyPeriod" };
 }
 
-function contentUpgradeGradeQueries(db, assignment = {}) {
+function contentUpgradeGradeQueries(db, assignment = {}, also = []) {
   const { classIds, periods } = contentUpgradeAudience(assignment);
   const queries = [];
   classIds.forEach((classId) => {
-    queries.push(db.collection("grades").where("classId", "==", classId).select("gradesByAssignment"));
+    queries.push(db.collection("grades").where("classId", "==", classId).select("gradesByAssignment", ...also));
   });
   periods.forEach((period) => {
-    queries.push(db.collection("grades").where("classPeriod", "==", period).select("gradesByAssignment"));
+    queries.push(db.collection("grades").where("classPeriod", "==", period).select("gradesByAssignment", ...also));
   });
   return queries;
 }
 
-function contentUpgradeTrackerRows(snapshots, assignmentId) {
+function contentUpgradeTrackerRows(snapshots, assignmentId, also = []) {
   const seen = new Set();
   const rows = [];
   (Array.isArray(snapshots) ? snapshots : []).forEach((snapshot) => {
@@ -598,7 +580,9 @@ function contentUpgradeTrackerRows(snapshots, assignmentId) {
       const tracker = gradeDoc.data()?.gradesByAssignment?.[assignmentId];
       if (tracker === undefined) return;
       seen.add(gradeDoc.id);
-      rows.push({ studentId: gradeDoc.id, ref: gradeDoc.ref, tracker });
+      rows.push(also.length
+        ? { studentId: gradeDoc.id, ref: gradeDoc.ref, tracker, also: Object.fromEntries(also.map((field) => [field, gradeDoc.data()?.[field]])) }
+        : { studentId: gradeDoc.id, ref: gradeDoc.ref, tracker });
     });
   });
   return rows;
@@ -611,14 +595,14 @@ async function loadSavedAssignmentTrackers(db, assignmentId, assignment) {
   return hydrateTrackerRows(contentUpgradeTrackerRows(snapshots, assignmentId), assignmentId, { db });
 }
 
-async function loadSavedAssignmentTrackersInTransaction(transaction, db, assignmentId, assignment) {
+async function loadSavedAssignmentTrackersInTransaction(transaction, db, assignmentId, assignment, { also = [] } = {}) {
   const snapshots = [];
-  for (const queryRef of contentUpgradeGradeQueries(db, assignment)) {
+  for (const queryRef of contentUpgradeGradeQueries(db, assignment, also)) {
     // Keep all transaction reads before writes and avoid reading the entire school roster.
     // eslint-disable-next-line no-await-in-loop
     snapshots.push(await transaction.get(queryRef));
   }
-  return hydrateTrackerRows(contentUpgradeTrackerRows(snapshots, assignmentId), assignmentId, { db, transaction });
+  return hydrateTrackerRows(contentUpgradeTrackerRows(snapshots, assignmentId, also), assignmentId, { db, transaction });
 }
 
 function contentUpgradeAlreadyCurrent(liveAssignment = {}, targetAssignment = {}) {
@@ -744,7 +728,7 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
     });
     throw new HttpsError(
       "unavailable",
-      "MathMaster could not preview this Content V2 upgrade. Nothing was changed. The server logged the failure; retry after the Content V2 preview function is redeployed.",
+      "MathMaster could not show what this update would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.",
       { reason: "content-upgrade-preview-failed" }
     );
   }
@@ -1371,7 +1355,7 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
     });
     throw new HttpsError(
       "unavailable",
-      "MathMaster could not preview this question repair. Nothing was changed. The server logged the failure; retry after the preview function is redeployed.",
+      "MathMaster could not show what this question repair would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.",
       { reason: "teacher-question-repair-preview-failed" }
     );
   }
@@ -1844,6 +1828,243 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
   }
 }));
 
+/*
+ * A QUESTION SAVED COLLAPSED IS PUT RIGHT BY THE SERVER, IN ONE STEP.
+ *
+ * The caller names the lesson and the source that still has the question
+ * intact, and nothing else. In one transaction the server reads both, decides
+ * for itself which questions are collapsed (functions/shared/
+ * collapsedQuestionRepair.mjs, the test the browser's preflight reads too),
+ * puts the source's question in each one's place with the lesson's own id,
+ * role, section and exclusion, empties every student's record on those
+ * questions, and writes who did it, when and for how many. Any refusal
+ * writes nothing. Run again on a repaired lesson it finds nothing collapsed
+ * and is refused, so no record is emptied twice.
+ *
+ * WHO (the owner's Q415): a teacher of record of at least one class of the
+ * lesson that is not archived, or the root administrator. On a lesson two
+ * teachers share, either may run it, and it reaches every student of the
+ * lesson. A lesson that names only periods keeps the older rule: the one
+ * active class of each period must be the caller's. A district administrator
+ * or a designated repairer gets nothing here beyond what a teacher gets.
+ *
+ * THE CHECK IS OF SHAPE, NOT OF HISTORY: the server sees that a question has
+ * the collapsed form of the source's; it cannot see how it came to have it.
+ * What stands beside that: the record on the lesson names who ran it, and a
+ * copy of everything emptied is kept where no browser can reach it
+ * (grades/{student}/questionRepairCopies/{event}).
+ *
+ * NOT REPAIRED THIS WAY: a Library record (no class, no student work), and a
+ * course Test (its answers are kept with the Test, not in these records).
+ */
+const QUESTION_REPAIR_COPIES = "questionRepairCopies";
+const QUESTION_REPAIR_STUDENT_LIMIT = 450;
+let collapsedQuestionRepairModule = null;
+const collapsedQuestionRepair = async () => {
+  if (!collapsedQuestionRepairModule) collapsedQuestionRepairModule = await import("./shared/collapsedQuestionRepair.mjs");
+  return collapsedQuestionRepairModule;
+};
+const plainDocumentId = (value) => Boolean(value) && value.length <= 400 && !value.includes("/") && value !== "." && value !== "..";
+const isCourseTestLesson = (assignment = {}) => (
+  String(assignment?.assessmentPolicy?.mode || "") === "testCycle"
+  || Boolean(assignment?.secureTestReference && typeof assignment.secureTestReference === "object")
+  || Boolean(assignment?.testBlueprint && typeof assignment.testBlueprint === "object")
+);
+
+exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQuestions", async (request) => {
+  // Signed in, and a teacher, before anything is read (docs/plans/2026-12-11-touched-before-refusing.md).
+  await requireTeacher(request);
+  const assignmentId = String(request.data?.assignmentId || "").trim();
+  const sourceAssignmentId = String(request.data?.sourceAssignmentId || "").trim();
+  if (!plainDocumentId(assignmentId) || !plainDocumentId(sourceAssignmentId) || assignmentId === sourceAssignmentId) {
+    throw new HttpsError("invalid-argument", "Name the assignment to repair and the assignment that still has the question intact.");
+  }
+  const actorEmail = callerEmail(request);
+  if (!actorEmail) {
+    throw new HttpsError("permission-denied", "A verified teacher email is required to repair a live assignment.");
+  }
+  const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
+  const spokenName = String(request.auth?.token?.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const repairerName = spokenName && !spokenName.includes("@") ? spokenName : null;
+  const db = getFirestore();
+  const shared = await collapsedQuestionRepair();
+  const eventRef = db.collection("assignmentVersionEvents").doc();
+  const districtStamp = await districtStampFor(request.auth);
+  const currentDistrict = (await import("./shared/districtProfile.mjs")).resolveDistrictProfile().id;
+
+  try {
+    return await db.runTransaction(async (transaction) => {
+      const assignmentRef = db.collection("assignments").doc(assignmentId);
+      const [snapshot, sourceSnapshot] = await transaction.getAll(
+        assignmentRef,
+        db.collection("assignments").doc(sourceAssignmentId),
+      );
+      if (!snapshot.exists) {
+        throw new HttpsError("not-found", "That assignment no longer exists.");
+      }
+      const lesson = { id: snapshot.id, ...snapshot.data() };
+      const { classIds, periods } = contentUpgradeAudience(lesson);
+      if (!classIds.length && !periods.length) {
+        throw new HttpsError("failed-precondition", "A Library record is not repaired this way: it has no class and no student work.");
+      }
+
+      // WHO, decided on the lesson and its classes as they are inside this transaction.
+      let authorizationType = "administrator";
+      if (!isRoot && classIds.length) {
+        const classSnapshots = await transaction.getAll(...classIds.map((classId) => db.collection("classes").doc(classId)));
+        const teachesOne = classSnapshots.some((classSnapshot) => (
+          classSnapshot.exists
+          && classSnapshot.data()?.status !== "archived"
+          && String(classSnapshot.data()?.teacherOfRecord || "").trim().toLowerCase() === actorEmail
+        ));
+        if (!teachesOne) {
+          throw new HttpsError(
+            "permission-denied",
+            "Only a teacher of one of this assignment's classes, or the root administrator, can repair it."
+          );
+        }
+        authorizationType = "teacherOfOneClass";
+      } else if (!isRoot) {
+        const legacyClasses = [];
+        for (const period of periods) {
+          // eslint-disable-next-line no-await-in-loop
+          const periodSnapshot = await transaction.get(db.collection(CLASS_COLLECTION).where("period", "==", period));
+          periodSnapshot.docs.forEach((doc) => legacyClasses.push({ classId: doc.id, ...doc.data() }));
+        }
+        assertLegacyPeriodOwnership(legacyClasses, periods, actorEmail);
+        authorizationType = "teacherOwnerLegacyPeriod";
+      }
+
+      if (isCourseTestLesson(lesson)) {
+        throw new HttpsError("failed-precondition", "A course Test is not repaired this way: its answers are kept with the Test, not with the assignment's records.");
+      }
+      if (!sourceSnapshot.exists) {
+        throw new HttpsError("not-found", "The assignment named as the source no longer exists.");
+      }
+      const source = { id: sourceSnapshot.id, ...sourceSnapshot.data() };
+      // A record with no label is the current district's (a lesson made in the browser, or before labels began).
+      if ((lesson.district || currentDistrict) !== (source.district || currentDistrict)) {
+        throw new HttpsError("permission-denied", "The assignment named as the source is not one of this assignment's district.");
+      }
+
+      // WHICH QUESTIONS: the server's own finding. The caller sends no list.
+      const repairs = shared.collapsedQuestionRepairs(lesson, source);
+      if (!repairs.length) {
+        throw new HttpsError("failed-precondition", "No question of this assignment is the collapsed form of one in that source. Nothing was changed.");
+      }
+
+      // THE STUDENTS: every record of the lesson's classes that holds work on it. All reads before any write.
+      // The derived Classwork summary is read with them, so the copy can hold it.
+      const rows = await loadSavedAssignmentTrackersInTransaction(transaction, db, assignmentId, lesson, { also: ["classworkGradesByAssignment"] });
+      if (rows.length > QUESTION_REPAIR_STUDENT_LIMIT) {
+        throw new HttpsError(
+          "resource-exhausted",
+          `This assignment has more than ${QUESTION_REPAIR_STUDENT_LIMIT} saved student records, too many for one safe repair. Nothing was changed. Contact the platform administrator.`
+        );
+      }
+      const storage = await gradeEntryStorage();
+      const recordPolicy = await splitPolicy({
+        settings: (await getSharedSetting(db, "serverGrading")).data() || {},
+      });
+
+      const repairedAt = new Date().toISOString();
+      const repairedQuestionIds = repairs.map((repair) => repair.questionId);
+      const repairedQuestionIndices = repairs.map((repair) => repair.index);
+      const fromAssignmentRevision = Number(lesson.assignmentRevision || 1);
+      const toAssignmentRevision = fromAssignmentRevision + 1;
+      // Each student's records with the repaired questions emptied. A stored value that is no record map
+      // (nothing known writes one) is left exactly as it is and is not counted.
+      const emptyings = rows
+        .map((row) => ({ row, emptying: shared.emptiedRecordsOf(row.tracker, repairedQuestionIndices) }))
+        .filter(({ emptying }) => emptying.changed);
+
+      // The lesson: only the repaired questions, the revision (an editor opened earlier is refused instead of
+      // saving over the repair), and the record its other teacher can read. The sign-in id, never the address:
+      // a student of the lesson can read this document.
+      transaction.update(assignmentRef, {
+        sections: shared.lessonWithRepairs(lesson, repairs),
+        assignmentRevision: toAssignmentRevision,
+        questionRepairs: FieldValue.arrayUnion({
+          eventId: eventRef.id,
+          at: repairedAt,
+          byUid: request.auth.uid,
+          // The name on the sign-in, for the line the lesson's other teacher reads; never an address.
+          byName: repairerName,
+          sourceAssignmentId,
+          questionIds: repairedQuestionIds,
+          questionIndices: repairedQuestionIndices,
+          students: emptyings.length,
+        }),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+
+      let copiesKept = 0;
+      emptyings.forEach(({ row, emptying }) => {
+        const classworkSummary = row.also?.classworkGradesByAssignment?.[assignmentId];
+        const hadSomething = Object.keys(emptying.emptied).length > 0 || classworkSummary !== undefined;
+        // The copy first in the order of this code, in the same transaction: both are written or neither is.
+        if (hadSomething) {
+          const copyRef = row.ref.collection(QUESTION_REPAIR_COPIES).doc(eventRef.id);
+          transaction.set(copyRef, districtStamp(copyRef, {
+            studentId: row.studentId,
+            assignmentId,
+            eventId: eventRef.id,
+            repairedAt,
+            byUid: request.auth.uid,
+            // The whole record, with no trace of how it was stored.
+            questions: storage.trackerWithoutSplitMarkers(emptying.emptied),
+            classworkSummary: classworkSummary === undefined ? null : classworkSummary,
+            createdAt: FieldValue.serverTimestamp(),
+          }));
+          copiesKept += 1;
+        }
+        // Records on the grades document, any split detail beside it (gradeEntryStorage.mjs).
+        writeSplitTracker(storage, transaction, row.ref, assignmentId, emptying.tracker, recordPolicy);
+        // Classwork completion is a derived summary, scored on the collapsed question: it is earned again.
+        transaction.update(row.ref, new FieldPath("classworkGradesByAssignment", assignmentId), FieldValue.delete());
+        if (hadSomething) {
+          // A grade already sent out may change: the same reconciliation the other repairs ask for.
+          transaction.update(row.ref, new FieldPath("classroomReleaseSignals", assignmentId), {
+            requestedAt: repairedAt,
+            reason: "section-grade-reconcile",
+            source: "collapsed-question-repair",
+          });
+        }
+      });
+
+      transaction.set(eventRef, districtStamp(eventRef, {
+        eventType: "collapsedQuestionRepair",
+        assignmentId,
+        sourceAssignmentId,
+        actorUid: request.auth.uid,
+        actorEmail,
+        actorAuthorizationType: authorizationType,
+        fromAssignmentRevision,
+        toAssignmentRevision,
+        repairedQuestionIds,
+        repairedQuestionIndices,
+        affectedStudentCount: emptyings.length,
+        copiesKept,
+        createdAt: FieldValue.serverTimestamp(),
+      }));
+
+      return {
+        applied: true,
+        assignmentId,
+        sourceAssignmentId,
+        eventId: eventRef.id,
+        assignmentRevision: toAssignmentRevision,
+        repairedQuestionIds,
+        affectedStudentCount: emptyings.length,
+      };
+    });
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    console.error("repairCollapsedQuestions failed", error);
+    throw new HttpsError("internal", "MathMaster could not repair this assignment. Nothing was changed.");
+  }
+}));
+
 // Administrator connectivity check. Deliberately tiny: it proves the credential,
 // the model entitlement, the billing quota and the egress path in one call, and
 // reports which of those failed instead of the generic "AI is unavailable".
@@ -1852,6 +2073,8 @@ exports.assignmentAiSelfTest = onCall({
   timeoutSeconds: 90,
 }, withCallerDistrict("assignmentAiSelfTest", async (request) => {
   await requireRootAdmin(request);
+  const anthropicReport = await anthropicAuthor.selfTestIfOn(getFirestore());
+  if (anthropicReport) return anthropicReport;
   const requestedModel = assignmentAiModel();
 
   let apiKey = "";
@@ -1938,48 +2161,31 @@ const ASSIGNMENT_EVIDENCE_GRADE_MAPS = Object.freeze([
 
 const ASSIGNMENT_EVIDENCE_SCAN_LIMIT = 400;
 
-async function assignmentEvidenceSummary(db, assignmentId, assignment) {
+async function assignmentEvidenceSummary(db, assignmentId) {
   const studentsWithWork = new Set();
   // Only this assignment's entry in each evidence map is read: a whole grade
   // document per student is every assignment that student ever did.
   const evidenceMask = ASSIGNMENT_EVIDENCE_GRADE_MAPS.map((field) => new FieldPath(field, assignmentId));
-  const noteWork = (studentId, data) => {
+  /*
+   * EVERY STUDENT, WHOEVER TEACHES THEM NOW. Looking only in the assignment's
+   * own classes missed a student who worked on it and then moved, so an
+   * assignment with work could be deleted, or have its setup changed.
+   */
+  const everyone = await db.collection("grades").select(...evidenceMask).get();
+  everyone.docs.forEach((doc) => {
+    const data = doc.data() || {};
     const hasWork = ASSIGNMENT_EVIDENCE_GRADE_MAPS.some((field) => {
-      const entry = data?.[field]?.[assignmentId];
+      const entry = data[field]?.[assignmentId];
       return entry !== undefined && entry !== null && (typeof entry !== "object" || Object.keys(entry).length > 0);
     });
-    if (hasWork) studentsWithWork.add(studentId);
-  };
-  const scanned = new Set();
-  for (const classId of assignmentAudience(assignment).classIds) {
-    // eslint-disable-next-line no-await-in-loop
-    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...evidenceMask).get();
-    snapshot.docs.forEach((doc) => {
-      scanned.add(doc.id);
-      noteWork(doc.id, doc.data() || {});
-    });
-  }
+    if (hasWork) studentsWithWork.add(doc.id);
+  });
   const [records, sessions, publications, operations] = await Promise.all([
     db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", assignmentId).limit(ASSIGNMENT_EVIDENCE_SCAN_LIMIT).get(),
     db.collection("examSessions").where("courseTest.assignmentId", "==", assignmentId).limit(ASSIGNMENT_EVIDENCE_SCAN_LIMIT).get(),
     db.collection("classroomLinks").where("assignmentId", "==", assignmentId).limit(50).get(),
     db.collection(TEST_CYCLE_OPERATIONS).where("assignmentId", "==", assignmentId).limit(200).select().get(),
   ]);
-  /*
-   * A STUDENT ADDED ON THEIR OWN, OR MOVED TO ANOTHER CLASS, STILL HAS WORK.
-   * Their class is not one of the assignment's, so the class scan above never
-   * saw their Review answers. Every record holder outside those classes is
-   * read by id, so "nobody has worked on this" is true of everybody.
-   */
-  const outside = [...new Set(records.docs.map((doc) => String(doc.data()?.studentId || "")).filter((id) => id && !scanned.has(id)))];
-  for (let index = 0; index < outside.length; index += 100) {
-    // eslint-disable-next-line no-await-in-loop
-    const snapshots = await db.getAll(
-      ...outside.slice(index, index + 100).map((id) => db.collection("grades").doc(id)),
-      { fieldMask: evidenceMask },
-    );
-    snapshots.forEach((gradeSnapshot) => { if (gradeSnapshot.exists) noteWork(gradeSnapshot.id, gradeSnapshot.data() || {}); });
-  }
   // More than one scan can hold: what was not read cannot be called empty.
   const scanIncomplete = records.size >= ASSIGNMENT_EVIDENCE_SCAN_LIMIT || sessions.size >= ASSIGNMENT_EVIDENCE_SCAN_LIMIT;
   const startedSessions = sessions.docs.filter((doc) => String(doc.data()?.status || "") !== "not_started");
@@ -2010,11 +2216,31 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
   };
 }
 
+/** A teacher of record of any class the assignment has; any teacher for one with no class (a Library template). */
+async function assertTeacherOfOneAssignedClass(request, snapshot) {
+  await requireTeacher(request);
+  const teacherEmail = callerEmail(request);
+  const { classIds } = assignmentAudience(snapshot.data() || {});
+  if (!classIds.length || authLib.isRootAdminEmail(teacherEmail)) return;
+  const classes = await Promise.all(classIds.map((classId) => getFirestore().collection(CLASS_COLLECTION).doc(classId).get()));
+  const teachesOne = Boolean(teacherEmail) && classes.some((entry) => String(entry.data()?.teacherOfRecord || "").trim().toLowerCase() === teacherEmail);
+  if (!teachesOne) throw new HttpsError("permission-denied", "Only a teacher of one of this lesson's classes can check it for student work.");
+}
+
 exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getAssignmentEvidenceSummary", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
+  // REVIEW / EDIT SETUP asks one yes or no: has any student, whoever teaches
+  // them now, worked on this? Its answer names nobody and counts nobody, so a
+  // teacher of any one of the assignment's classes may ask. What was not read
+  // cannot be called empty.
+  if (request.data?.everyStudent === true) {
+    await assertTeacherOfOneAssignedClass(request, snapshot);
+    const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id);
+    return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: studentsWithWork > 0 || scanIncomplete };
+  }
   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
-  const summary = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {});
+  const summary = await assignmentEvidenceSummary(db, snapshot.id);
   const {
     unstartedSessionIds: _unstarted, recordIds: _records, recordStudentIds: _recordStudents, operationIds: _operations,
     ...publicSummary
@@ -2107,7 +2333,7 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
   if (confirmTitle !== String(assignment.title || "").trim()) {
     throw new HttpsError("failed-precondition", "Type the assignment's exact title to confirm deletion.");
   }
-  const summary = await assignmentEvidenceSummary(db, ref.id, assignment);
+  const summary = await assignmentEvidenceSummary(db, ref.id);
   if (summary.scanIncomplete && summary.studentsWithWork === 0) {
     throw new HttpsError(
       "failed-precondition",

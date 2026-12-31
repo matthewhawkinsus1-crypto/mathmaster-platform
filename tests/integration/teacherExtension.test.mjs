@@ -27,10 +27,21 @@ import {
 } from '../../functions/shared/studentAssignmentOverrides.mjs';
 import { MAX_TEACHER_EXTENSION_DAYS } from '../../functions/shared/teacherExtension.mjs';
 import { assignmentFinalCloseAt } from '../../functions/shared/sectionDeadline.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const P = 'tex-';
-const TEACHER_A = 'tex.teacher.a@desotoisd.org';
-const TEACHER_B = 'tex.teacher.b@desotoisd.org';
+const TEACHER_A = 'tex.teacher.a@example.com';
+const TEACHER_B = 'tex.teacher.b@example.com';
 const CLASS_A = `${P}class-a`;
 const CLASS_B = `${P}class-b`;
 const LOCKED = `${P}locked`; // opened the solutions; a Late Pass is refused
@@ -108,8 +119,9 @@ const teardown = async () => {
 
 before(async () => {
   await teardown();
-  await db.collection('classes').doc(CLASS_A).set({ name: 'TEX Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(CLASS_B).set({ name: 'TEX Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'TEX Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'TEX Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
   for (const [id, classId, teacher] of [[LOCKED, CLASS_A, TEACHER_A], [CLASSMATE, CLASS_A, TEACHER_A], [OTHER, CLASS_B, TEACHER_B]]) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(id).set({

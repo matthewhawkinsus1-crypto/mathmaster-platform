@@ -7,9 +7,11 @@
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+  studentRecordFromClass,
 } = require("./lib/districtSignIn");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
@@ -68,6 +70,8 @@ const {
 } = require("./lib/publication");
 const authLib = require("./lib/auth");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
+const { classroomMappingDocumentId, publicationsForStudent } = require("./lib/classroomGradeAudience");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const {
   assignmentUsesTeacherReleasePolicy,
   assignmentFeedbackWasReleased,
@@ -419,7 +423,10 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // student: no district, no role yet, KG14) is settled in the district of that row, before anything is
   // stamped, so the claim is issued below; and only now is the alias written (the audit's SI4: a guess
   // leaves no alias and is counted in no district). Off: nothing is settled and nothing more is read.
-  await settleFirstSignInFromRecord(record);
+  // The district its class gives, not the row's own (one a browser can write): studentRecordFromClass, refused
+  // when the class has none or the row names another. Off: the record as read.
+  const decided = await studentRecordFromClass(record);
+  await settleFirstSignInFromRecord(decided);
   const stamp = await districtStampFor(request.auth);
   const { rosterRowAcceptsEffects } = await studentDeletionMark();
   // The roster row is read again in one transaction with the three writes
@@ -451,7 +458,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (outcome.linkedElsewhere) {
     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
   }
-  await assignClaims(request.auth.uid, { role: "student", studentId }, record);
+  await assignClaims(request.auth.uid, { role: "student", studentId }, decided);
   await authLib.clearThrottle(db, throttleKey);
 
   return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
@@ -646,14 +653,6 @@ exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, withCall
   return { students: await classroomLib().listStudents(classroom, String(courseId)) };
 }));
 
-function classroomMappingDocumentId(teacherUid, courseId) {
-  return crypto
-    .createHash("sha256")
-    .update(`${teacherUid}|${courseId}`)
-    .digest("hex")
-    .slice(0, 32);
-}
-
 function classroomMaterialDocumentId(teacherUid, courseId, materialKey) {
   return crypto
     .createHash("sha256")
@@ -820,10 +819,18 @@ exports.listClassroomRosterLinks = onCall(withCallerDistrict("listClassroomRoste
     .limit(1000)
     .get();
 
+  const inCourse = snapshot.docs
+    .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
+    .filter((entry) => String(entry.courseId || "") === courseId);
+  // A link keeps a student's name and address after they leave: listed only
+  // for a student this teacher teaches now.
+  const email = callerEmail(request);
+  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
+  const taught = isRootAdmin ? null : await studentsTaughtNow(getFirestore(), email, inCourse.map((entry) => entry.studentId));
+
   return {
-    links: snapshot.docs
-      .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
-      .filter((entry) => String(entry.courseId || "") === courseId)
+    links: inCourse
+      .filter((entry) => !taught || !entry.studentId || taught.has(String(entry.studentId)))
       .map((entry) => ({
         rosterLinkId: entry.rosterLinkId || entry.id,
         courseId,
@@ -3015,6 +3022,28 @@ async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
   );
 }
 
+/*
+ * Which of `studentIds` the caller teaches, by each roster row's own classes;
+ * null for the root administrator, who sees every student. A post is a column
+ * of one teacher's course, but the push writes a row on it for every student
+ * of the ASSIGNMENT, and an assignment can be shared with a class of another
+ * teacher ("not linked to this Classroom course" rows, with a grade).
+ */
+async function studentsTaughtByCaller(db, request, studentIds) {
+  const email = callerEmail(request);
+  if (email && authLib.isRootAdminEmail(email)) return null;
+  const ids = [...new Set(studentIds.map((id) => String(id || "")).filter((id) => id && !id.includes("/")))];
+  if (!email || !ids.length) return new Set();
+  const taught = new Set((await db.collection("classes").where("teacherOfRecord", "==", email).select().get()).docs.map((doc) => doc.id));
+  if (!taught.size) return new Set();
+  const { classIdsOfStudent } = await import("./shared/rosterMembership.mjs");
+  const reads = [];
+  for (let start = 0; start < ids.length; start += 300) {
+    reads.push(db.getAll(...ids.slice(start, start + 300).map((id) => db.collection("grades").doc(id)), { fieldMask: ["classId"] }));
+  }
+  return new Set((await Promise.all(reads)).flat().filter((row) => classIdsOfStudent(row.data()).some((id) => taught.has(id))).map((row) => row.id));
+}
+
 exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeSyncs", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
@@ -3038,12 +3067,18 @@ exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeS
     logger.warn("The grade passback monitor read many rows for one teacher", { teacherUid, posts: publicationIds.size, rows: read.docs.length, queries: read.queries, concerns: rowConcerns });
   }
   // Pushes waiting in the paced queue (lib/classroomPushQueue.js).
-  const waiting = (await classroomPushQueue.waitingClassroomPushes(db, { limit: 2000 }))
+  const waitingHere = (await classroomPushQueue.waitingClassroomPushes(db, { limit: 2000 }))
     .filter((entry) => ownAssignments.has(entry.assignmentId));
-  const queuedPushes = new Set(waiting.map((entry) => `${entry.assignmentId}/${entry.studentId}`));
-  const syncs = classroomGradeSyncRows.newestGradeSyncs(read.docs
+  const onOwnPosts = read.docs
     .map((doc) => ({ id: doc.id, ...doc.data() }))
-    .filter((item) => publicationIds.has(String(item.publicationId))))
+    .filter((item) => publicationIds.has(String(item.publicationId)));
+  const ownStudents = await studentsTaughtByCaller(db, request, [...onOwnPosts, ...waitingHere].map((entry) => entry.studentId));
+  const taughtHere = (entry) => ownStudents === null || ownStudents.has(String(entry.studentId || ""));
+  const waiting = waitingHere.filter(taughtHere);
+  const queuedPushes = new Set(waiting.map((entry) => `${entry.assignmentId}/${entry.studentId}`));
+  const syncs = classroomGradeSyncRows.newestGradeSyncs(onOwnPosts
+    // Before the newest 500 are taken: another teacher's rows must not push this one's off the list.
+    .filter(taughtHere))
     .map((item) => ({
       ...item,
       queued: queuedPushes.has(`${item.assignmentId}/${item.studentId}`),
@@ -3542,10 +3577,16 @@ exports.syncGradeToClassroom = onDocumentWritten(
       const reconcileScope = signalOnlyAssignmentIds.has(assignmentId)
         ? classroomReconcileRuns.reconcileScopeOfSignal(releaseSignal)
         : null;
-      const publications = publicationsSnap.docs.filter(
-        (doc) => doc.data().status === "published" && doc.data().courseworkId
-          && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, doc.data())
-      );
+      // Only to a course of the student's teacher now (lib/classroomGradeAudience.js).
+      // eslint-disable-next-line no-await-in-loop
+      const publications = await publicationsForStudent(db, {
+        studentId: event.params.studentId,
+        isRootAdminEmail: authLib.isRootAdminEmail,
+        publications: publicationsSnap.docs.filter(
+          (doc) => doc.data().status === "published" && doc.data().courseworkId
+            && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, doc.data())
+        ),
+      });
       if (publications.length === 0) continue;
 
       // A HELD Practice-based Recovery: MathMaster could not grade enough of
@@ -4145,7 +4186,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
 }, withEachDistrict("queueClassroomGradeCheckpoints", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return;
+  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
   const db = getFirestore();
   const now = Date.now();
   const requestedAt = new Date(now).toISOString();
@@ -4363,5 +4404,6 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
     });
   }
   // An assignment refused or failed above was set aside so the others still ran: the run fails naming it.
+  countRun(() => ({ examined: scheduled.length, refused: refused.length, queuedStudents }));
   classroomCheckpointScan.failIfAnyRefused(logger, "queueClassroomGradeCheckpoints", refused);
 }));

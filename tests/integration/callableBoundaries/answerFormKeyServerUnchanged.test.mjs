@@ -10,12 +10,32 @@
  * read is recorded: the answer, every document added or changed (with the
  * sha256 of its data), and the database reads and writes the functions made
  * (callableIsolation/touchCounter.mjs). Run-to-run values (Firestore's own
- * ids, UUIDs, times) are replaced (answerFormKeyFixture.mjs normalized).
+ * ids, UUIDs, times) are replaced (answerFormKeyFixture.mjs normalized), and
+ * the administrator's address is recorded as whose it is, not as the address.
  *
  * answerFormKeyServerUnchanged.expected.json is this file's record made on
  * the tree BEFORE the check (5deed0ef9, the pair's head), with
  * ANSWER_FORM_UNCHANGED_WRITE=1; on this tree the record must be the same,
  * byte for byte. Synthetic identities only.
+ *
+ * The record was made again when the administrator's address became a role in
+ * it: on the code that compared an address and on the code that compares a
+ * fingerprint, the same byte for byte.
+ *
+ * Since district R1 the server labels what it creates (stampNewWrites), and the
+ * record is from before that: the switches R1 turned on are stood in off here,
+ * and those R2 turned on (the caller's own record is read first), so the
+ * record stays the one made before the check.
+ *
+ * WHEN THE STORED LESSON IS CORRECTED, make the record again, and make it
+ * twice: with this folder and the corrected lesson on the code before the
+ * check (cbd6565cf^), and on this tree. The two must be the same, byte for
+ * byte. Against the record before, only the sha256 of the lesson documents
+ * may differ, never an answer, a read or a write. One exception: a
+ * correction to Question 14 (a2r1-p-14), which this test sends, also changes
+ * the planHash in the answers and the sha256 of the version event and the
+ * repair history. (answerFormKeyLesson.json has to equal the compiled lesson:
+ * tests/platform/answerFormKeyCheck.test.mjs.)
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,16 +47,19 @@ import {
   PLAIN_QUESTION, ROOT_ADMIN_EMAIL, fullAudit, normalized, plainSeedItems, questionOf, reworded, storedLesson,
 } from './answerFormKeyFixture.mjs';
 
+const { standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
 const { adminAuth, changesBetween, db, projectSnapshot, repo, shutdown, signedIn } = await import('./callableHost.mjs');
 
 const EXPECTED = new URL('./answerFormKeyServerUnchanged.expected.json', import.meta.url);
 const EMAILS = ['answer-form-unchanged.teacher@example.test', ROOT_ADMIN_EMAIL];
+const DISTRICT_RECORDS_READ = 'query districts where status EQUAL {value}';
 const IDS = { repair: 'answer-form-unchanged-repair', audit: 'answer-form-unchanged-audit', release: 'answer-form-unchanged-release' };
+let restoreTenancy;
 let teacher;
 let administrator;
 const record = {};
 
-const callers = () => ({ teacher: teacher?.uid, administrator: administrator?.uid });
+const callers = () => ({ teacher: teacher?.uid, administrator: administrator?.uid, administratorAddress: ROOT_ADMIN_EMAIL });
 const removeAccounts = () => Promise.all(EMAILS.map((email) => adminAuth.getUserByEmail(email).then((user) => adminAuth.deleteUser(user.uid), () => null)));
 
 /** What `run` answered, wrote and read. */
@@ -60,6 +83,9 @@ const recorded = async (run) => {
 
 before(async () => {
   installTouchCounter(repo);
+  restoreTenancy = standInDistrictTenancyForTest({
+    stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false,
+  });
   await removeAccounts();
   teacher = await signedIn({ label: 'answer-form-unchanged-teacher', email: EMAILS[0], claims: { role: 'teacher' } });
   administrator = await signedIn({ label: 'answer-form-unchanged-administrator', email: EMAILS[1], claims: { role: 'teacher', admin: true, rootAdmin: true } });
@@ -70,6 +96,7 @@ before(async () => {
 });
 
 after(async () => {
+  restoreTenancy?.();
   const added = (await projectSnapshot());
   await Promise.all([...added.keys()].filter((path) => /^(assignments|assignmentRepairAudits|assignmentRepairHistory|assignmentVersionEvents|assignmentPlatformIssues|pathQuestionBank|adminAuditLog)\//.test(path))
     .map((path) => db.doc(path).delete()));
@@ -102,6 +129,14 @@ test('no answerForm in the call: each callable answers, writes and reads exactly
   assert.ok(Object.values(runs).every((run) => run.reads + run.writes > 0), 'each call was counted');
   // Today the bank import reads nothing; with no answerForm it still reads nothing.
   assert.equal(runs.seedPathQuestionBank.reads, 0);
+
+  // claimRequired (on since R5): before the handler, the request wrapper reads the district records to learn whether
+  // one district is known (the ruling's read). It is kept a minute, so the first call of this process pays it. It is
+  // held here and taken off that call, so the record stays the one made before the check.
+  const first = runs.previewTeacherQuestionRepair;
+  assert.deepEqual(first.touched.filter((entry) => entry === DISTRICT_RECORDS_READ), [DISTRICT_RECORDS_READ], 'the wrapper read the district records, once');
+  first.touched = first.touched.filter((entry) => entry !== DISTRICT_RECORDS_READ);
+  first.reads -= 1;
 
   const text = `${JSON.stringify(runs, null, 2)}\n`;
   if (process.env.ANSWER_FORM_UNCHANGED_WRITE === '1') {

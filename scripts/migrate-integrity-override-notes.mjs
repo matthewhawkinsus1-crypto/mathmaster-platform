@@ -36,6 +36,8 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { currentTeacherList } from '../functions/shared/authorizationContext.mjs';
+import { DISTRICT_FIELD, storedDistrictOf } from '../functions/shared/districtTenancy.mjs';
 import {
   INTEGRITY_INCIDENT_COLLECTION,
   INTEGRITY_OVERRIDE_TEACHER_ONLY_FIELDS,
@@ -47,7 +49,7 @@ const functionsRequire = createRequire(new URL('../functions/package.json', impo
 
 export const GRADES_COLLECTION = 'grades';
 export const MIGRATION_AUDIT_ACTION = 'integrity_override_notes_migration';
-const READ_FIELDS = Object.freeze(['teacherGradeOverridesByAssignment', 'assignedTeacherEmail', 'classId']);
+const READ_FIELDS = Object.freeze(['teacherGradeOverridesByAssignment', 'assignedTeacherEmail', 'classId', 'mergedInto']);
 
 const USAGE = `Move integrity-zero notes, actors and participant roles off student-readable grade docs.
 
@@ -144,6 +146,14 @@ const readIncidents = async (read, db, ids) => {
   return found;
 };
 
+/** Who may read an incident created here: the student's teacher now, whoever gave the zero. A combined account has none. */
+const readersOf = async (read, db, gradeData) => {
+  if (gradeData.mergedInto) return [];
+  const classId = String(gradeData.classId ?? '').trim();
+  const [entry] = classId ? await read([db.collection('classes').doc(classId)]) : [];
+  return currentTeacherList({ student: gradeData, classRecord: entry?.exists ? { ...entry.data(), classId } : null });
+};
+
 /*
  * Plan one student from what `read` returns. The plan may name incidents to
  * CREATE under a deterministic id; those are read too, and if one exists
@@ -151,12 +161,13 @@ const readIncidents = async (read, db, ids) => {
  */
 const planStudent = async ({ db, read, studentId, gradeData, nowIso }) => {
   const incidentsById = await readIncidents(read, db, linkedIncidentIds(gradeData));
-  let plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById, nowIso });
+  const currentTeachers = await readersOf(read, db, gradeData);
+  let plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById, currentTeachers, nowIso });
   const createIds = plan.incidentWrites.filter((write) => write.op === 'create' && !(write.incidentId in incidentsById))
     .map((write) => write.incidentId);
   const existing = await readIncidents(read, db, createIds);
   if (Object.keys(existing).length) {
-    plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById: { ...incidentsById, ...existing }, nowIso });
+    plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById: { ...incidentsById, ...existing }, currentTeachers, nowIso });
   }
   return plan;
 };
@@ -230,9 +241,10 @@ export const runIntegrityOverrideNoteMigration = async ({
     const gradeRef = db.collection(GRADES_COLLECTION).doc(studentId);
     // eslint-disable-next-line no-await-in-loop
     const outcome = await db.runTransaction(async (transaction) => {
-      const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS] });
+      const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS, DISTRICT_FIELD] });
       if (!fresh.exists) return 'missing';
       const gradeData = fresh.data() || {};
+      const rowDistrict = storedDistrictOf(gradeData);
       const plan = await planStudent({
         db, read: (refs) => transaction.getAll(...refs), studentId, gradeData, nowIso,
       });
@@ -245,7 +257,8 @@ export const runIntegrityOverrideNoteMigration = async ({
       // Teacher-only copy first, in the same transaction as the strip.
       plan.incidentWrites.forEach((write) => {
         const ref = db.collection(INTEGRITY_INCIDENT_COLLECTION).doc(write.incidentId);
-        if (write.op === 'create') transaction.create(ref, write.data);
+        // A new incident is its student's district's: the roster row's own, when it names one.
+        if (write.op === 'create') transaction.create(ref, rowDistrict === undefined ? write.data : { ...write.data, [DISTRICT_FIELD]: rowDistrict });
         else transaction.set(ref, write.data, { merge: true });
       });
       const updates = plan.assignments.flatMap(({ assignmentId, nextOverrides }) => [

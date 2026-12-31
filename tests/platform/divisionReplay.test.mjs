@@ -3,7 +3,8 @@
  * (docs/platform/WORKED_EXAMPLES.md sections 4 and 9;
  * src/platform/supports/workedExample/divisionReplay.js).
  *
- * What is proved here, over every division question in teacher-import-jsons:
+ * What is proved here, over every division question in teacher-import-jsons
+ * and our own test lessons:
  *   1. every number a slide shows is the division view's own key
  *      (polynomialMath.mjs), and the work the example stands for is marked
  *      right by the workshop's own grader; work it does not mark right is
@@ -29,6 +30,7 @@ import { createServer } from 'vite';
 
 import { region } from './helpers/sourceContract.mjs';
 import { asQuestionEngineReceivesIt, lessonFiles, measureClassworkExampleCoverage } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 import {
   longDivisionKey,
@@ -55,12 +57,13 @@ import {
 } from '../../src/platform/supports/workedExample/examplePlayer.js';
 
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
+const FILES = [...lessonFiles(ROOT), ...testLessonFiles()];
 const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 
 // Every division question in the lessons, as QuestionEngine receives it, with its assignment and section role.
 const DIVISION = (() => {
   const found = [];
-  for (const file of lessonFiles(ROOT)) {
+  for (const file of FILES) {
     const compiled = compileAuthoringIntentV5(JSON.parse(read(file)));
     const sections = compiled?.package?.sections || [];
     const all = sections.flatMap((section) => (section.questions || []).map((raw) => {
@@ -176,18 +179,18 @@ test('the sibling is the same kind of division with other numbers, and never sho
 });
 
 test('the example guard knows a division item\'s own answers; the hint guard is unchanged', () => {
-  const sample = DIVISION.find((entry) => entry.question.questionId === 'dp-cw-5').question;
+  const sample = DIVISION.find((entry) => entry.question.questionId === 'polydiv-cw-5').question;
   assert.equal(familyFor(sample)?.family, 'polynomialDivision');
   // For the example guard only (similarExampleIsSafe reads exampleAnswers), so
   // the hints a lesson shows today are what it showed before.
   assert.deepEqual(familyFor(sample).expectedValues(sample), []);
   assert.deepEqual(familyFor(sample).exampleAnswers(sample), divisionItemAnswers(sample));
-  assert.equal(similarExampleIsSafe(sample, { prompt: 'Divide.', steps: ['The quotient is x^2-3x+5.'], answer: 'done' }), false, 'a step stating the item\'s quotient is refused');
-  // (x³ − 4x + 2) ÷ (x + 3) = x² − 3x + 5 remainder −13.
-  assert.ok(divisionItemAnswers(sample).includes('x^2-3x+5'));
-  assert.ok(divisionItemAnswers(sample).includes('-13'));
+  assert.equal(similarExampleIsSafe(sample, { prompt: 'Divide.', steps: ['The quotient is n^2+n-3.'], answer: 'done' }), false, 'a step stating the item\'s quotient is refused');
+  // (n³ + 4n² − 10) ÷ (n + 3) = n² + n − 3 remainder −1.
+  assert.ok(divisionItemAnswers(sample).includes('n^2+n-3'));
+  assert.ok(divisionItemAnswers(sample).includes('-1'));
   // A remainder of 0 is the item's case, not a number it states.
-  const even = DIVISION.find((entry) => entry.question.questionId === 'dp-cw-3').question;
+  const even = DIVISION.find((entry) => entry.question.questionId === 'polydiv-cw-3').question;
   assert.ok(!divisionItemAnswers(even).includes('0'));
 });
 
@@ -263,7 +266,7 @@ test('the player draws the synthetic table as a table, with named rows and a box
 // ---------------------------------------------------------- 6. the coverage
 
 test('the coverage report counts every Classwork division question as built in', () => {
-  const measured = measureClassworkExampleCoverage({ root: ROOT });
+  const measured = measureClassworkExampleCoverage({ root: ROOT, files: FILES });
   const division = measured.lessons.flatMap((lesson) => lesson.questions).filter((entry) => ['syntheticDivision', 'longDivision'].includes(entry.kind) && /^A2\./.test(entry.standard || ''));
   assert.ok(division.length >= 14);
   const uncovered = division.filter((entry) => entry.status === 'uncovered');

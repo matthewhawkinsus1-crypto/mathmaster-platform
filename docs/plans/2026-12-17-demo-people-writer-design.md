@@ -3,7 +3,7 @@
 **Date:** 2026-12-17. **By:** the demo-district-early lane, for the lead and the owner. **Status:** DESIGN ONLY. No code is written until the owner says yes. It is item 1 of section 2 of [the demo district before January](2026-12-17-demo-district-before-january.md) (called "the page" below).
 
 **On `main` (2026-12-19, the people-writer lane).** The tool was cut onto `main` from the spine with three differences, each because `main` lacks a spine-only piece:
-- a spare student's roster row has no `classJoinedAt`: `main`'s `createStudentAccount` does not write it (that field is F2, spine only);
+- a spare student's roster row has no `classJoinedAt`: `main`'s `createStudentAccount` does not write it (that field is F2, spine only; both write it now);
 - the shapes are pinned against what `setTeacherAccess`, `saveClass` and `createStudentAccount` really write, in the emulator (`tests/integration/demoPeopleWriter/demoPeopleShapes.test.mjs`), not through `realShapes.mjs` (spine only);
 - the way back is rehearsed on the emulators (`demoPeopleWayBack.test.mjs`; the operator steps: [the people writer and its way back](2026-12-19-people-writer-and-its-way-back.md)).
 
@@ -67,7 +67,7 @@ The creation functions' literals live in `functions/accountsFunctions.js`. `test
 - no class code. The training teacher issues it (`issueClassJoinCode` asks only `requireTeacher`, `accountsFunctions.js:666-667`);
 - no sign-in account. Each training teacher's Google account is created by Google on the demo domain, and the Firebase account at their first sign-in;
 - no assignment, no student work, no Live Challenge record;
-- nothing in a platform collection, and nothing in `settings`.
+- nothing in a platform collection, and nothing in `settings`. **Since 27 December 2026** the first run also creates the demo's own seven settings, at `districts/mathmaster-demo/settings/` (`scripts/lib/demoSettings.mjs`): bells, marking periods, courses by period, folders, pacing, and two empty ones. The district's data purge removes them. A class's period must be 1 to 8, and is stored as "Period 3", the name the bells use.
 
 **How it writes:**
 - **Create only.** Every document is written with `create()`, never `set()` or a merge. A document already there is refused before anything is written (guard 11). A rerun can never change a record.
@@ -113,6 +113,8 @@ Each guard says what it refuses and where the same guard already exists.
 ## 3. Its undo
 
 There is no undo of its own. That keeps the tool from having a delete path, which would need its own audit. What it wrote is removed by tools that already exist.
+
+**Since 27 December 2026 (needs its own audit):** `--add` adds people later, and a separate tool, `scripts/undo-demo-people.mjs`, takes one such run back while nobody has used it. This writer still has no delete path. A first run is still taken back only with the whole district. See `docs/plans/2026-12-26-demo-district-rehearsal.md`, gap 6.
 
 | What it wrote | Removed by | What that needs |
 |---|---|---|

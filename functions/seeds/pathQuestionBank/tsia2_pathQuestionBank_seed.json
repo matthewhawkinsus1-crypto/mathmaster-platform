@@ -1282,7 +1282,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:linearEquationsInequalitiesSystems:elimination-system",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1307,14 +1307,14 @@
       "solutionReview": {
         "headline": "Add the equations so the $y$-terms cancel: $x={{x}}$.",
         "reasoning": [
-          "Adding the equations cancels ${{b}}y$: ${{a2}}x={{c1}}+{{c2|paren}}={{cc}}$.",
+          "Adding the equations cancels ${{b|coef}}y$: ${{a2|coef}}x={{c1}}+{{c2|paren}}={{cc}}$.",
           "$x=\\frac{ {{cc}} }{ {{a2}} }={{x}}$.",
           "Check: ${{a}}\\cdot {{x}}+{{b}}\\cdot {{y}}={{c1}}$ with $y={{y}}$."
         ],
         "commonError": "Giving the value of $y$, or dividing by {{a}} instead of {{a2}} after adding.",
         "answerSummary": "$x={{x}}$"
       },
-      "prompt": "Consider ${{a}}x+{{b}}y={{c1}}$ and ${{a}}x-{{b}}y={{c2}}$. What value of $x$ satisfies both equations?",
+      "prompt": "Consider ${{a|coef}}x+{{b|coef}}y={{c1}}$ and ${{a|coef}}x-{{b|coef}}y={{c2}}$. What value of $x$ satisfies both equations?",
       "generator": {
         "parameters": {
           "x": {
@@ -4909,7 +4909,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearExpressionsEquations:solve-factored-quadratic",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4941,7 +4941,7 @@
         "commonError": "Taking the solutions with the signs shown in the factors, which flips them.",
         "answerSummary": "${{answer}}$"
       },
-      "prompt": "What is the greater solution of $(x-{{r}})(x-{{s}})=0$?",
+      "prompt": "What is the greater solution of ${{r|xshift}}{{s|xshift}}=0$?",
       "generator": {
         "parameters": {
           "r": {
@@ -7197,7 +7197,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-axis",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -7229,7 +7229,7 @@
         "commonError": "Reading the sign shown inside the parentheses, which gives the opposite of $h$.",
         "answerSummary": "$x={{answer}}$"
       },
-      "prompt": "For $f(x)={{a|coef}}(x-{{h}})^2 {{k|term}}$, which equation gives the axis of symmetry?",
+      "prompt": "For $f(x)={{a|coef}}{{h|xshift}}^2 {{k|term}}$, which equation gives the axis of symmetry?",
       "generator": {
         "parameters": {
           "a": {
@@ -8834,7 +8834,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-zero",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8866,7 +8866,7 @@
         "commonError": "Taking the zeros with the signs shown in the factors, which flips them.",
         "answerSummary": "${{answer}}$"
       },
-      "prompt": "For $p(x)=(x-{{r}})(x-{{s}})$, what is the greater zero of the function?",
+      "prompt": "For $p(x)={{r|xshift}}{{s|xshift}}$, what is the greater zero of the function?",
       "generator": {
         "parameters": {
           "r": {
@@ -11295,7 +11295,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-symmetry",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11328,7 +11328,7 @@
         "commonError": "Choosing the axis value {{h}} itself, which gives the vertex output instead.",
         "answerSummary": "$x={{mirrorX}}$"
       },
-      "prompt": "For $f(x)={{a|coef}}(x-{{h}})^2 {{k|term}}$, $f({{x1}})={{y1}}$. Besides $x={{x1}}$, which input gives the same output?",
+      "prompt": "For $f(x)={{a|coef}}{{h|xshift}}^2 {{k|term}}$, $f({{x1}})={{y1}}$. Besides $x={{x1}}$, which input gives the same output?",
       "generator": {
         "parameters": {
           "a": {
@@ -12126,7 +12126,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-y-intercept",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -12158,7 +12158,7 @@
         "commonError": "Leaving out the leading factor {{a}}, or losing a negative sign.",
         "answerSummary": "${{answer}}$"
       },
-      "prompt": "A quadratic function is $f(x)={{a}}(x-{{r}})(x-{{s}})$. What is the y-coordinate of its y-intercept?",
+      "prompt": "A quadratic function is $f(x)={{a|coef}}{{r|xshift}}{{s|xshift}}$. What is the y-coordinate of its y-intercept?",
       "generator": {
         "parameters": {
           "a": {
@@ -14993,7 +14993,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:angleTypesRelationships:classify-acute",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -15013,7 +15013,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "An acute angle measures more than 0° and less than 90°."
+        "Compare the angle with a square corner. Is it smaller, larger or the same?"
       ],
       "solutionReview": {
         "headline": "Between $0^\\circ$ and $90^\\circ$: acute.",
@@ -15098,7 +15098,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:angleTypesRelationships:classify-right",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -15118,7 +15118,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "A right angle measures exactly 90°."
+        "Compare this corner with the corner of a sheet of paper."
       ],
       "solutionReview": {
         "headline": "Exactly $90^\\circ$: right.",
@@ -15203,7 +15203,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:angleTypesRelationships:classify-obtuse",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -15223,7 +15223,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "An obtuse angle measures more than 90° and less than 180°."
+        "Is the angle larger than a square corner? Is it as large as a straight line?"
       ],
       "solutionReview": {
         "headline": "Between $90^\\circ$ and $180^\\circ$: obtuse.",
@@ -17079,7 +17079,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:geometryAlgebraConnections:slope-between-points",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -17140,7 +17140,8 @@
         },
         "constraints": [
           "rise!=run",
-          "rise!=1"
+          "rise!=1",
+          "gcd(rise,run)==1"
         ]
       },
       "assessmentItemFormat": "multipleChoice",
@@ -17291,7 +17292,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:geometryAlgebraConnections:distance-between-points",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -17317,7 +17318,7 @@
         "headline": "Use the Pythagorean theorem on the coordinate changes: {{answer}}.",
         "reasoning": [
           "Horizontal change: ${{x2}}-{{x1|paren}}={{dx}}$. Vertical change: ${{y2}}-{{y1|paren}}={{dy}}$.",
-          "${{dx}}^2+{{dy}}^2={{sum}}$.",
+          "${{dx}}^2{{dy|term}}^2={{sum}}$.",
           "$\\sqrt{ {{sum}} }={{answer}}$."
         ],
         "commonError": "Adding the two changes instead of combining their squares.",
@@ -17931,7 +17932,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:geometryAlgebraConnections:perpendicular-slope",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17979,7 +17980,8 @@
         },
         "constraints": [
           "rise!=run",
-          "rise!=1"
+          "rise!=1",
+          "gcd(rise,run)==1"
         ]
       },
       "assessmentItemFormat": "multipleChoice",
@@ -23613,7 +23615,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:transformationsCongruenceSimilaritySymmetry:congruent-side-from-perimeter",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -23674,7 +23676,10 @@
         "constraints": [
           "originalLength!=sideB",
           "originalLength!=sideC",
-          "sideB!=sideC"
+          "sideB!=sideC",
+          "originalLength+sideB>sideC",
+          "originalLength+sideC>sideB",
+          "sideB+sideC>originalLength"
         ]
       },
       "assessmentItemFormat": "multipleChoice",
@@ -25314,7 +25319,7 @@
         "nativeSkillId": "dataAnalysisConclusions",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "basic",
@@ -25372,7 +25377,10 @@
           "commonScale": "10",
           "rateA": "successA*commonScale",
           "rateB": "successB*commonScale"
-        }
+        },
+        "constraints": [
+          "successB>=2"
+        ]
       },
       "choices": [
         {
@@ -27027,7 +27035,7 @@
         "nativeSkillId": "centerSpread",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "basic",
@@ -27064,9 +27072,10 @@
       "solutionReview": {
         "headline": "Recover the total first.",
         "reasoning": [
-          "Four values with mean {{targetMean}} must have a total of four times {{targetMean}}."
+          "Four values with mean {{targetMean}} have a total of $4\\cdot {{targetMean}}={{tot}}$.",
+          "${{tot}}-{{known1}}-{{known2}}-{{known3}}={{answer}}$."
         ],
-        "answerSummary": "Subtract the three known values from the required total."
+        "answerSummary": "The fourth value is {{answer}}."
       },
       "prompt": "The mean of four values is {{targetMean}}. Three of the values are {{known1}}, {{known2}}, and {{known3}}. What is the fourth value?",
       "generator": {
@@ -27082,7 +27091,8 @@
           "known2": "targetMean",
           "known3": "targetMean+1",
           "answer": "targetMean+2",
-          "d3": "targetMean+3"
+          "d3": "targetMean+3",
+          "tot": "4*targetMean"
         }
       },
       "choices": [
@@ -28543,7 +28553,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -28581,7 +28591,7 @@
         "reasoning": [
           "There are {{favorable}} favorable tiles among {{total}} total tiles."
         ],
-        "answerSummary": "Use favorable outcomes over total outcomes."
+        "answerSummary": "{{favorable}}/{{total}}"
       },
       "prompt": "A container holds {{favorable}} blue tiles and {{other}} yellow tiles. One tile is selected at random. What is the probability that the tile selected is blue?",
       "generator": {
@@ -28604,7 +28614,8 @@
         },
         "constraints": [
           "favorable!=other",
-          "other!=d3Numerator"
+          "other!=d3Numerator",
+          "favorable>=2"
         ]
       },
       "choices": [
@@ -28946,7 +28957,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -28999,7 +29010,10 @@
         },
         "derived": {
           "favorable": "7-threshold"
-        }
+        },
+        "constraints": [
+          "threshold<=5"
+        ]
       },
       "choices": [
         {
@@ -29201,7 +29215,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "basic",
@@ -29283,7 +29297,11 @@
           "answerNumerator!=d3Numerator",
           "d1Numerator!=d2Numerator",
           "d1Numerator!=d3Numerator",
-          "d2Numerator!=d3Numerator"
+          "d2Numerator!=d3Numerator",
+          "favorableA>=2",
+          "favorableA<=5",
+          "favorableB>=2",
+          "favorableB<=5"
         ]
       },
       "choices": [
@@ -29353,7 +29371,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -29390,9 +29408,10 @@
       "solutionReview": {
         "headline": "Scale the probability to the actual total.",
         "reasoning": [
-          "The denominator is multiplied by {{scale}}, so the numerator must be multiplied by the same factor."
+          "The denominator is multiplied by {{scale}}: ${{denominator}}\\cdot {{scale}}={{total}}$.",
+          "Multiply the numerator by {{scale}} too: ${{numerator}}\\cdot {{scale}}={{answer}}$."
         ],
-        "answerSummary": "Use an equivalent probability fraction to recover the favorable count."
+        "answerSummary": "{{answer}} green tokens"
       },
       "prompt": "A bag contains {{total}} equally likely tokens. The probability of selecting a green token is {{numerator}}/{{denominator}}. How many green tokens are in the bag?",
       "generator": {
@@ -29886,7 +29905,7 @@
         "nativeSkillId": "dataClassificationRepresentation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -29917,7 +29936,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "A numerical count is quantitative data."
+        "Is each record a number you can count, or the name of a group?"
       ],
       "solutionReview": {
         "headline": "A number of books is a count you can average: Quantitative.",
@@ -30269,7 +30288,7 @@
         "nativeSkillId": "dataClassificationRepresentation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -30300,7 +30319,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "A dot plot can display each value in a small numerical data set."
+        "Picture a number line with one mark for each value. Which display looks like that?"
       ],
       "solutionReview": {
         "headline": "One dot per value on a number line: Dot plot.",
@@ -30464,7 +30483,7 @@
         "nativeSkillId": "dataClassificationRepresentation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -30495,7 +30514,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "A histogram displays frequencies for numerical intervals."
+        "The times are grouped into intervals. Which display has a bar for each interval on a number scale?"
       ],
       "solutionReview": {
         "headline": "Frequencies over consecutive numerical intervals: Histogram.",
@@ -30847,7 +30866,7 @@
         "nativeSkillId": "dataClassificationRepresentation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -30879,7 +30898,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "A line graph emphasizes how a numerical value changes in time order."
+        "The days come in order. Which display joins one day to the next, so you see rises and falls?"
       ],
       "solutionReview": {
         "headline": "Change over consecutive days: Line graph.",
@@ -32236,7 +32255,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:basicNumberOperations:signed-integer-sum",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -32261,7 +32280,7 @@
       "solutionReview": {
         "headline": "Opposite signs: subtract the sizes and keep the sign of the larger: {{answer}}.",
         "reasoning": [
-          "The sizes are {{absA}} and {{b}}; the difference is ${{b}}-{{absA}}={{answer}}$.",
+          "The sizes are {{absA}} and {{b}}. Larger minus smaller is {{gap}}.",
           "The result takes the sign of the number with the larger size, so ${{a}}+{{b}}={{answer}}$."
         ],
         "commonError": "Adding the sizes, as if both numbers had the same sign.",
@@ -32286,7 +32305,8 @@
           "d1": "a-b",
           "d2": "-a+b",
           "d3": "-a-b",
-          "absA": "-a"
+          "absA": "-a",
+          "gap": "abs(a+b)"
         },
         "constraints": [
           "answer!=d1",
@@ -32527,7 +32547,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:basicNumberOperations:integer-division",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -32555,7 +32575,7 @@
           "$\\frac{ {{dividend}} }{ {{divisor}} }={{answer}}$.",
           "Check: ${{divisor}}\\cdot {{answer|paren}}={{dividend}}$."
         ],
-        "commonError": "Dropping the sign of a negative dividend.",
+        "commonError": "Giving the quotient the wrong sign.",
         "answerSummary": "${{answer}}$"
       },
       "prompt": "When ${{dividend}}$ is divided by ${{divisor}}$, what quotient results?",
@@ -33522,7 +33542,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -33543,7 +33563,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "Put the value in for x. Multiply before you add or subtract."
       ],
       "solutionReview": {
         "headline": "Substitute $x={{x}}$, multiply, then add: {{answer}}.",
@@ -33755,7 +33775,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -33776,7 +33796,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "Put the x terms together. Then put the plain numbers together."
       ],
       "solutionReview": {
         "headline": "Combine like terms: ${{coef}}x+{{constant}}$.",
@@ -33986,7 +34006,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -34007,7 +34027,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "The number in front multiplies both parts inside the parentheses. Watch its sign."
       ],
       "solutionReview": {
         "headline": "Multiply {{k}} by each term inside: ${{xCoef|coef}}x+{{constant}}$.",
@@ -34211,7 +34231,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -34232,7 +34252,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "Which amount is paid once, and which is paid for every hour? Only one goes with h."
       ],
       "solutionReview": {
         "headline": "Rate times hours plus the fixed fee: $C={{rate}}h+{{fixed}}$.",
@@ -34430,7 +34450,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -34451,7 +34471,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "Write the two sides as an equation. Undo the constant before the number multiplying x."
       ],
       "solutionReview": {
         "headline": "Undo the constant, then divide by {{a}}: $x={{answer}}$.",
@@ -34657,7 +34677,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -34679,7 +34699,7 @@
         "authoredChallenge": true
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "Solve it as you would an equation. Does the sign turn when you divide by a positive number?"
       ],
       "solutionReview": {
         "headline": "Subtract {{b}}, then divide by the positive {{a}}: $x<{{boundary}}$.",
@@ -34878,7 +34898,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -34900,7 +34920,7 @@
         "authoredChallenge": true
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "Put the value of p into the equation first. Then only q is unknown."
       ],
       "solutionReview": {
         "headline": "Substitute $p={{y}}$ and solve for $q$: {{answer}}.",
@@ -35101,7 +35121,7 @@
         "nativeSkillId": "linearExpressionsEquationsInterpretation",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -35123,7 +35143,7 @@
         "authoredChallenge": true
       },
       "supportHints": [
-        "Use the structure of the linear expression or equation before performing arithmetic."
+        "Set the two expressions equal. Then get the x terms on one side."
       ],
       "solutionReview": {
         "headline": "Set the expressions equal and solve: $x={{answer}}$.",
@@ -36689,7 +36709,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "The total is shared equally among the notebooks. Which number do you divide by?"
       ],
       "solutionReview": {
         "headline": "Divide the cost by the number of notebooks: {{answer}} dollars.",
@@ -36711,7 +36731,7 @@
       ],
       "id": "mm_tsia2_qr_pc_1_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:unit-price-from-package",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 1,
       "examCalculatorMode": "basic",
@@ -36894,7 +36914,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "The vehicle covers the same distance every hour. How many times does that happen?"
       ],
       "solutionReview": {
         "headline": "Distance is speed times time: {{answer}} miles.",
@@ -36916,7 +36936,7 @@
       ],
       "id": "mm_tsia2_qr_pc_2_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:constant-speed-distance",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 1,
       "examCalculatorMode": "none",
@@ -37103,7 +37123,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "The worker gets the same pay for every hour. How many hours are there?"
       ],
       "solutionReview": {
         "headline": "Pay is the hourly rate times the hours: {{answer}} dollars.",
@@ -37125,7 +37145,7 @@
       ],
       "id": "mm_tsia2_qr_pc_3_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:hourly-wage-earnings",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 1,
       "examCalculatorMode": "basic",
@@ -37312,7 +37332,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "Each unit of A is worth the same amount of B. Do you need more units of B or fewer?"
       ],
       "solutionReview": {
         "headline": "Multiply by the exchange rate: {{ansR}} units of currency B.",
@@ -37334,7 +37354,7 @@
       ],
       "id": "mm_tsia2_qr_pc_4_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:currency-conversion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 3,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -37529,7 +37549,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "Find the tax first: it is a percent of the price. Then add it to the price."
       ],
       "solutionReview": {
         "headline": "Add the tax to the price: {{answer}} dollars.",
@@ -37551,7 +37571,7 @@
       ],
       "id": "mm_tsia2_qr_pc_5_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:sales-tax-total",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "difficultyBand": 3,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -37567,7 +37587,7 @@
         "stemProfile": "sales-tax-total",
         "answerChoiceCount": 4
       },
-      "prompt": "An item costs ${{price}} before a {{taxRate}}% sales tax is added. What is the total cost after tax?",
+      "prompt": "An item costs ${{price}} before sales tax of {{taxRate}}% is added. What is the total cost after tax?",
       "generator": {
         "parameters": {
           "price": {
@@ -37743,7 +37763,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "Find how many gallons the trip uses first. Then use the price of a gallon."
       ],
       "solutionReview": {
         "headline": "Gallons needed, then times the price: {{answer}} dollars.",
@@ -37765,7 +37785,7 @@
       ],
       "id": "mm_tsia2_qr_pc_6_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:fuel-trip-cost",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -37958,7 +37978,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "Find the sale price first. The tax is a percent of that, not of the first price."
       ],
       "solutionReview": {
         "headline": "Discount first, then tax on the sale price: {{answer}} dollars.",
@@ -37980,7 +38000,7 @@
       ],
       "id": "mm_tsia2_qr_pc_7_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:discount-then-tax",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -38181,7 +38201,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:proportionalContext",
       "supportHints": [
-        "Identify the constant rate or percent relationship in the situation, then use it with the quantity requested."
+        "What does one hour cost? Use that for the new number of hours."
       ],
       "solutionReview": {
         "headline": "Find the hourly rate, then scale to {{newHours}} hours: {{answer}} dollars.",
@@ -38203,7 +38223,7 @@
       ],
       "id": "mm_tsia2_qr_pc_8_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:scaled-service-cost",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -38393,7 +38413,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:greatest-mixed-number",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -38413,7 +38433,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "Turn each number into a decimal, or into a square root. Then compare them."
       ],
       "solutionReview": {
         "headline": "The square root is just above {{base}}; every other choice is below {{base}}.",
@@ -38592,7 +38612,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:radical-between-integers",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -38612,7 +38632,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "Which perfect squares are just below and just above the number under the root?"
       ],
       "solutionReview": {
         "headline": "Find the perfect squares on either side of {{radicand}}: between {{lower}} and {{upper}}.",
@@ -38791,7 +38811,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:simplify-square-factor-radical",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -38811,7 +38831,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "Look for a perfect square that divides the number under the root. It can come outside."
       ],
       "solutionReview": {
         "headline": "Take the perfect square {{outsideSquare}} out of the root: ${{a}}\\sqrt{ {{inside}} }$.",
@@ -38992,7 +39012,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:irrational-after-rational-shift",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -39012,7 +39032,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "Squaring a square root removes the root. Which expression still has a root left?"
       ],
       "solutionReview": {
         "headline": "An irrational number plus a whole number stays irrational: $r+{{integer}}$.",
@@ -39198,7 +39218,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:combine-like-radicals",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -39218,7 +39238,7 @@
         "answerChoiceCount": 4
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "The roots match, so treat them like the same variable. How many are there in all?"
       ],
       "solutionReview": {
         "headline": "Like radicals combine like like terms: ${{sum|coef}}\\sqrt{ {{radicand}} }$.",
@@ -39408,7 +39428,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:transformed-radical-interval",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -39429,7 +39449,7 @@
         "authoredChallenge": true
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "Find which whole numbers x lies between, then a closer decimal. Use it to work out the expression."
       ],
       "solutionReview": {
         "headline": "Estimate $x$, then compute: the value lies in $({{floorValue}}, {{upperValue}})$.",
@@ -39624,7 +39644,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:balanced-radical-comparison",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -39645,7 +39665,7 @@
         "authoredChallenge": true
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "Estimate p and q as decimals first. Then put them into each choice."
       ],
       "solutionReview": {
         "headline": "Squaring shows the sum of the two roots falls just short of {{twice}}: {{twice}} is greatest.",
@@ -39825,7 +39845,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:rationalIrrationalMagnitude:conjugate-rationality",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -39846,7 +39866,7 @@
         "authoredChallenge": true
       },
       "supportHints": [
-        "Compare or rewrite the values in a common form before deciding which relationship is true."
+        "Multiply out each product. In which one do the root terms cancel?"
       ],
       "solutionReview": {
         "headline": "A sum times a difference removes the square root.",
@@ -40139,7 +40159,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "A fraction compares a part with the whole. How many tiles are there in all?"
       ],
       "solutionReview": {
         "headline": "Red out of the whole: $\\frac{ {{red}} }{ {{total}} }$.",
@@ -40161,7 +40181,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_1_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:part-whole-ratio",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 1,
       "examCalculatorMode": "none",
@@ -40437,7 +40457,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "By what number was the width multiplied? The height grows by the same number."
       ],
       "solutionReview": {
         "headline": "Scale the height by the same factor as the width: {{newHeight}} inches.",
@@ -40459,7 +40479,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_2_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:similar-image-proportion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -40750,7 +40770,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Percent means out of a hundred. Write the percent as a decimal or a fraction first."
       ],
       "solutionReview": {
         "headline": "{{percent}}% of {{total}}: {{answer}} people.",
@@ -40772,7 +40792,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_3_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:percent-poll-count",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 1,
       "examCalculatorMode": "basic",
@@ -41064,7 +41084,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Write the student tickets as a part of all the tickets. Then turn that into a percent."
       ],
       "solutionReview": {
         "headline": "Part over whole, times 100: ${{percent}}\\%$.",
@@ -41086,7 +41106,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_4_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:percent-from-part",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -41378,7 +41398,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "The fractions are equal. How do you get from one bottom number to the other?"
       ],
       "solutionReview": {
         "headline": "The denominator is multiplied by {{k}}, so the numerator is too: $x={{answer}}$.",
@@ -41400,7 +41420,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_5_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:solve-proportion",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "difficultyBand": 3,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -41448,7 +41468,8 @@
           "answer!=d3",
           "d1!=d2",
           "d1!=d3",
-          "d2!=d3"
+          "d2!=d3",
+          "a!=b"
         ]
       },
       "choices": [
@@ -41690,7 +41711,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Find the new number of red beads first. Then divide both parts by the same number."
       ],
       "solutionReview": {
         "headline": "Add the red beads, then simplify: ${{ratioRed}}:{{ratioBlue}}$.",
@@ -41713,7 +41734,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_6_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:ratio-after-addition",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "none",
@@ -41764,7 +41785,10 @@
         "constraints": [
           "gcd(ratioRed,ratioBlue)==1",
           "ratioRed!=ratioBlue",
-          "redStart>0"
+          "redStart>0",
+          "addRed>=2",
+          "addRed<=5",
+          "redStart>1"
         ]
       },
       "choices": [
@@ -42006,7 +42030,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "The second percent is only of the first group. What does “of” tell you to do?"
       ],
       "solutionReview": {
         "headline": "A percent of a percent multiplies: ${{answer}}\\%$.",
@@ -42028,7 +42052,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_7_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:nested-percent-relationship",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -42327,7 +42351,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Find the new total number of cups first. Concentrate is the part, and the total is the whole."
       ],
       "solutionReview": {
         "headline": "Concentrate over the new total: about ${{answer}}\\%$.",
@@ -42349,7 +42373,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_8_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:mixture-percent-after-addition",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -42398,7 +42422,8 @@
           "answer!=d3",
           "d1!=d2",
           "d1!=d3",
-          "d2!=d3"
+          "d2!=d3",
+          "addedWater>=2"
         ]
       },
       "choices": [
@@ -42686,7 +42711,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:roundingPlaceValue:decimal-nearest-tenth",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -42739,7 +42764,10 @@
           "d2Shown": "round(d2*10000)/10000",
           "d3Shown": "round(d3*10000)/10000"
         },
-        "constraints": []
+        "constraints": [
+          "round(n100/10)%10>1",
+          "round(n100/10)%10<9"
+        ]
       },
       "assessmentItemFormat": "multipleChoice",
       "choices": [
@@ -42805,7 +42833,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:roundingPlaceValue:decimal-nearest-hundredth",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -42858,7 +42886,10 @@
           "d2Shown": "round(d2*10000)/10000",
           "d3Shown": "round(d3*10000)/10000"
         },
-        "constraints": []
+        "constraints": [
+          "round(n1000/10)%10>1",
+          "round(n1000/10)%10<9"
+        ]
       },
       "assessmentItemFormat": "multipleChoice",
       "choices": [
@@ -43295,7 +43326,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:roundingPlaceValue:round-scaled-decimal",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -43352,7 +43383,10 @@
           "d2Shown": "round(d2*10000)/10000",
           "d3Shown": "round(d3*10000)/10000"
         },
-        "constraints": []
+        "constraints": [
+          "round(product*10)%10>1",
+          "round(product*10)%10<9"
+        ]
       },
       "assessmentItemFormat": "multipleChoice",
       "choices": [

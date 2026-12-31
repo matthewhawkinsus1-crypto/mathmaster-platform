@@ -57,7 +57,7 @@ test('classroom alerts stack below the measured identity bar instead of competin
   // (publishAfterResize.test.mjs).
   assert.match(identity, /observeThenPublish\(\{ targets: \[bar, noticeRef\.current\], publish: publishHeight \}\)/, 'the offset must follow wrapped mobile identity height');
   assert.match(identity, /zIndex: STUDENT_IDENTITY_Z_INDEX/);
-  assert.match(warmUp, /position: 'sticky',[\s\S]*top: `var\(\$\{STUDENT_IDENTITY_STACK_OFFSET\}, 38px\)`/);
+  assert.match(warmUp, /position: inAssignment \? 'static' : 'sticky',[\s\S]*top: `var\(\$\{STUDENT_IDENTITY_STACK_OFFSET\}, 38px\)`/);
   assert.doesNotMatch(warmUp, /top: 0/);
 
   // NAV-24: the pack-up line is a row of the pinned identity stack, not a
@@ -77,7 +77,12 @@ test('classroom alerts stack below the measured identity bar instead of competin
   assert.match(noticeRow, /position: 'sticky', top: `var\(\$\{STUDENT_IDENTITY_BAR_HEIGHT\}, 38px\)`/);
   // Every student screen gets it through the one shell, never a teacher preview.
   const shell = region(shellViews, 'const renderStudentIdentityShell = ', 'const renderStudentScreen = ', 'identity shell');
-  assert.match(shell, /notice=\{preview \? null : renderStudentPackUpNotice\(\)\}/);
+  assert.match(shell, /notice=\{preview \? null : renderStudentPinnedNotice\(\)\}/);
+  // The pack-up line first, always; in an open assignment the Warm-Up's banner
+  // is the next row of the same stack.
+  const pinned = region(shellViews, 'const renderStudentPinnedNotice = ', 'const renderIdleOverlay = ', 'the pinned lines');
+  assert.match(pinned, /const packUp = renderStudentPackUpNotice\(\);/);
+  assert.match(pinned, /return packUp && warmup \? <>\{packUp\}\{warmup\}<\/> : packUp \|\| warmup;/);
   assert.doesNotMatch(app, /renderStudentPackUpBanner/);
   // Work saves itself, so it says so, unless this device still holds unsent work.
   // Its words come from the save status Home shows (review B2; packUpLine.test.mjs has the cases).

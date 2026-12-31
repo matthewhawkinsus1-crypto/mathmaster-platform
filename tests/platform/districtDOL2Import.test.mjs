@@ -75,7 +75,14 @@ test('the teacher representation audit renders the real nested graphs and tables
     const summary = summarizeRepresentations(questions);
     assert.equal(summary.visualCount, 5);
     const html = renderToStaticMarkup(React.createElement(Audit, { questions }));
-    assert.doesNotMatch(html, /No visual questions|Mostly text/);
+    // "Every question here is words or symbols" is what the panel says of a lesson with nothing to look at
+    // (it said "No visual questions" until the review was put in a teacher's words).
+    assert.doesNotMatch(html, /Every question here is words or symbols|Mostly text/);
+    // The same panel does say it of equations alone, so the line above can fail.
+    const equation = { type: 'stepAlgebra', prompt: 'Solve.', equationLatex: '3x + 6 = 21' };
+    const plain = renderToStaticMarkup(React.createElement(Audit, { questions: [equation, equation, equation, equation] })).replace(/\s+/g, ' ');
+    assert.match(plain, /Every question here is words or symbols\. That suits practice with equations\./);
+    assert.doesNotMatch(plain, /ask the AI|flattened|source material/, 'nothing tells a teacher to have a good practice rebuilt');
     assert.match(html, /Graphs/);
     assert.match(html, /Tables/);
   } finally { await server.close(); }

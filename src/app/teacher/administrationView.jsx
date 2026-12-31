@@ -24,7 +24,7 @@ import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
 // (selecting is Enter or Space, a native button's click), and the content under
 // them is a tab panel named by the selected tab. Same keys as Live Class. On a
 // phone they are one row that scrolls sideways (App.css, .mm-admin-tabs).
-const ADMIN_SECTIONS =[['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['coverage', 'Path content coverage'], ['ai', 'Assignment AI health'], ['reset', 'Pre-production reset']];
+const ADMIN_SECTIONS =[...(globalThis.__YOUR_SCHOOL__ ? [['school', 'Your school']] : []), ['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['coverage', 'Path content coverage'], ['ai', 'Assignment AI health'], ['reset', 'Pre-production reset']];
 // On the live school the reset is not a tab, and at its own address it offers
 // only the production lock (platform/runtime/liveProject.js).
 const LIVE_SCHOOL = isLiveProject(app?.options?.projectId);
@@ -102,7 +102,12 @@ export function renderAdministration(scope) {
             {/* Platform health is on the landing section, not a sixth tab: the
                 owner sees a crash alert on opening Administration, and the
                 tab row keeps its certified one-row layout. */}
-            {adminTab === 'classes' && <><PlatformHealth /><ClassesAdmin /></>}
+            {/* "Your school" is one arm of this, not a child of its own: with its
+                switch off (platform/admin/yourSchoolSwitch.js) nothing of it is
+                left in the build. */}
+            {globalThis.__YOUR_SCHOOL__ && adminTab === 'school'
+              ? <ClassesAdmin.YourSchool onOpenSection={setAdminTab} onOpenScreen={(tab) => { setTeacherWorkspaceMode('teacher'); setTeacherTab(tab); }} />
+              : adminTab === 'classes' && <><PlatformHealth /><ClassesAdmin /></>}
             {adminTab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="admin" onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
             {adminTab === 'coverage' && <PathCoverageAudit />}
             {adminTab === 'ai' && <AssignmentAiHealth />}

@@ -35,6 +35,7 @@
 //     ≤ 0), or a power beyond ±12;
 //   - a number the worked steps would claim is exact is not exact.
 import complexPlaneGrader from '../../../../functions/shared/serverGrading/tools/complexPlaneLab.mjs';
+import { decimalTolerance, roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
 import { resolveToolMode } from '../../../../functions/shared/serverGrading/toolGraderDefinition.mjs';
 import {
   complexAdd,
@@ -63,7 +64,7 @@ const I_POWERS = Object.freeze(['1', 'i', '-1', '-i']);
 
 const INPUT_LIMIT = 1000;
 const MAX_POWER = 12;
-const ROUNDING_NOTE = 'A decimal rounded to two places is accepted wherever the exact value is not a short decimal.';
+const ROUNDING_NOTE = 'A decimal rounded to two places is accepted wherever the exact value is not a short decimal. Under 0.1, keep more places.';
 
 /* ---------------------------------------------------------------- numbers -- */
 
@@ -80,9 +81,10 @@ const exactText = (value) => {
   return /e/i.test(text) ? null : text;
 };
 const decimalsOf = (text) => (String(text).split('.')[1] || '').length;
-// Two decimal places: always within 0.005, inside every tolerance the grader uses.
+// Two decimal places, or four significant figures where two would be marked wrong (0.04 for 1/27).
 const roundedText = (value) => {
-  const rounded = Number(Number(value).toFixed(2));
+  const two = Number(Number(value).toFixed(2));
+  const rounded = Math.abs(two - value) <= decimalTolerance(value) ? two : roundForScreen(value);
   return String(rounded === 0 ? 0 : rounded);
 };
 const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));

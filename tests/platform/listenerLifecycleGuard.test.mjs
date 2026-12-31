@@ -38,7 +38,6 @@ walk('src');
 // (…) => onSnapshot(…) })`). The owner keeps what the callback returns and
 // releases it; the last test below checks each one does.
 const DOCUMENTED_OWNERS = Object.freeze({
-  'watchReportUntilWritten.listen': 'closes the report listener at the first report, or when the room is left (src/platform/liveChallenge/challengeReportWatch.js)',
   'watchClassMemory.listen': 'returns the class memory listener to watchClassGameMemory, whose cleanup calls it (functions/shared/liveChallengeClassMemory.mjs)',
 });
 
@@ -177,8 +176,8 @@ test('a listener returned from a callback is owned only by a documented owner', 
       return () => { stop?.(); };
     };
   `;
-  const documented = verdictOf(service('watchReportUntilWritten'), 'onSnapshot');
-  assert.equal(documented.documentedOwner, 'watchReportUntilWritten.listen');
+  const documented = verdictOf(service('watchClassMemory'), 'onSnapshot');
+  assert.equal(documented.documentedOwner, 'watchClassMemory.listen');
   assert.match(verdictOf(service('watchSomethingElse'), 'onSnapshot').why, /returned from listen\(\), where nothing releases it/);
 });
 
@@ -197,7 +196,7 @@ test('each documented owner releases the listener its callback returns', () => {
   assert.equal(open.size, 1, 'the class memory watch opens its listener');
   stopMemory();
   assert.equal(open.size, 0, 'and hands back the function that closes it');
-  assert.deepEqual(Object.keys(DOCUMENTED_OWNERS).sort(), ['watchClassMemory.listen', 'watchReportUntilWritten.listen'], 'a new documented owner gets its check here');
+  assert.deepEqual(Object.keys(DOCUMENTED_OWNERS).sort(), ['watchClassMemory.listen'], 'a new documented owner gets its check here');
 });
 
 test('a page-lifetime listener passes only where it is listed; any other unowned listener is still flagged', () => {

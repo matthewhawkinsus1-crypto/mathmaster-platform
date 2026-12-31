@@ -1,8 +1,8 @@
 // EVERY QUESTION OF EVERY PUBLISHED LESSON, IN THE STUDENT RUNNER.
 // Driven by tests/browser/everyQuestionRenders.mjs.
 //
-// Every lesson file under teacher-import-jsons/ is read as text and taken
-// through the path a teacher's import takes to a student's screen:
+// Every lesson file under teacher-import-jsons/ and tests/fixtures/lessons/ is
+// read as text and taken through the path a teacher's import takes to a student's screen:
 //
 //   parseAssignmentBlueprintText            (the teacher import)
 //   buildPreflightReviewedAssignmentV5      (Pre-Flight, no teacher edits)
@@ -46,7 +46,8 @@ MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
 MathfieldElement.soundsDirectory = null;
 
 // Every lesson file, as the raw text a teacher pastes or uploads.
-const SOURCES = import.meta.glob('../../teacher-import-jsons/**/*.json', { query: '?raw', import: 'default', eager: true });
+// Our own test lessons are rendered too.
+const SOURCES = import.meta.glob(['../../teacher-import-jsons/**/*.json', '../../tests/fixtures/lessons/*.json'], { query: '?raw', import: 'default', eager: true });
 
 const STUDENT_ID = 'render-audit-student';
 const NO_SUPPORTS = {};

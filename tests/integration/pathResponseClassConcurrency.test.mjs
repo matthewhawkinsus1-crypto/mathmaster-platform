@@ -29,6 +29,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -126,7 +128,8 @@ const request = ({ studentId, sessionId, questionInstanceId, submissionId, answe
 const submit = (student) => functionsIndex.submitPathResponse.run(request(student))
   .then((result) => ({ student, result, error: null }), (error) => ({ student, result: null, error }));
 
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, period: '3' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, period: '3' });
 await Promise.all(students.map(async (student) => {
   await db.recursiveDelete(db.collection('grades').doc(student.studentId)).catch(() => {});
   await db.collection('grades').doc(student.studentId).set({

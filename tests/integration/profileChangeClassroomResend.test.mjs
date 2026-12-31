@@ -35,13 +35,15 @@ import {
   db, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync,
 } from './canonicalPersistenceHarness.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
 const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
 const sectionEntry = requireFromFunctions('./classroomSectionEntry.js');
 
 const P = 'profresend';
-const TEACHER = 'profresend.teacher@desotoisd.org';
+const TEACHER = 'profresend.teacher@example.com';
 const TEACHER_UID = `uid-${TEACHER}`;
 const CLASS = `${P}-class`;
 const STUDENT = `${P}-student`;
@@ -153,7 +155,8 @@ const cleanup = async () => {
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Profile resend — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Profile resend — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
   for (const id of [SYNCED, FRESH, FULL]) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('assignments').doc(id).set(assignmentDoc(id));

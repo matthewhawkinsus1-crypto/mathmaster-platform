@@ -27,6 +27,25 @@ import { fileURLToPath } from 'node:url';
 import { checkpointSchedulerFirestore } from './helpers/checkpointSchedulerFirestore.mjs';
 import { region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { standInOver } from './helpers/claimNotRequired.mjs';
+import { standInJobWalksNotScoped } from './helpers/jobWalksNotScoped.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+
+// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
+// measured).
+test.after(standInDistrictsFromTheList());
+
+// R6 (scopeJobWalks on as shipped): these cases measure a job's walk as it was before R6 (its queries, fields
+// and pages, over records that name no district, the job's body often called outside any district's pass), not
+// the scope: scopeJobWalks is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured).
+test.after(standInJobWalksNotScoped());
+// With claimRequired on (release R5) a scheduler's wrapper asks which districts' records are active: answered "none"
+// (one district), so its own reads and clock reads are what these cases count.
+test.after(noDistrictRecords());
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireFromFunctions = createRequire(path.join(root, 'functions/index.js'));
@@ -594,7 +613,6 @@ test('the whole-assignment scheduler reads its state documents a hundred at a ti
 // transaction that writes it.
 for (const which of ['whole', 'section']) {
   test(`${which} scheduler: a state stored as another district's is refused alone; the others are checkpointed and the run fails naming it`, async () => {
-    const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
     const stateCollection = which === 'section' ? 'classroomSectionGradeCheckpointState' : 'classroomGradeCheckpointState';
     const link = (assignmentId) => (which === 'section'
       ? { status: 'published', publicationKind: 'section', sectionGradePassbackEnabled: true, courseworkId: `cw-${assignmentId}`, assignmentId }
@@ -612,7 +630,8 @@ for (const which of ['whole', 'section']) {
       },
       grades: { s1: { classId: 'c1' } },
     });
-    const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+    // Over the file's own stand-in (the walks not scoped), which is still in force afterwards.
+    const restore = standInOver({ stampNewWrites: true });
     try {
       await assert.rejects(run(db, which), /ELSEWHERE/);
     } finally {

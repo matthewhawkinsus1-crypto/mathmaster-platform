@@ -99,7 +99,7 @@ test('the evidence callable is read-only, teacher-only, and authorizes before it
   assert.doesNotMatch(code, /\.(?:set|update|add|delete|create)\(|\bbatch\(|runTransaction|FieldValue/, 'no writes of any kind');
   const authorizedAt = code.indexOf('if (!decision.allowed)');
   assert.ok(authorizedAt > 0);
-  ['collection("evidenceEvents")', 'SUBMISSION_RECEIPT_COLLECTION', 'db.getAll(', 'collection("gradeOverrideAudits")'].forEach((read) => {
+  ['gradeRef.collection(name)', 'eventsIn(heldResults.HELD_EVIDENCE_EVENTS)', 'eventsIn(heldResults.EVIDENCE_EVENTS)', 'SUBMISSION_RECEIPT_COLLECTION', 'db.getAll(', 'collection("gradeOverrideAudits")'].forEach((read) => {
     assert.ok(code.indexOf(read) > authorizedAt, `${read} happens after authorization`);
   });
   assert.match(code, /fieldMask: \["practice", "practiceUpdatedAt", "updatedAt"\]/, 'a draft\'s saved work is never read');

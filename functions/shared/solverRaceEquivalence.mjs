@@ -430,10 +430,31 @@ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actu
   return false;
 };
 
+/*
+ * One spelling for one written relation. A question is stored as `3*x = -18`
+ * and `|x-6| = 5`; the workspaces send the same line back as `3x = -18` and
+ * `abs(x - 6) = 5`. Multiplication signs, brackets, spacing and the ways to
+ * write a fraction or an absolute value are notation, not work.
+ */
+const asWritten = (value) => {
+  const plain = String(value ?? '')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\\leq?(?![A-Za-z])|≤/g, '<=')
+    .replace(/\\geq?(?![A-Za-z])|≥/g, '>=')
+    .replace(/\\[lr]vert(?![A-Za-z])/g, '|');
+  let text = normalizeAlgebraicText(plain) ?? plain.replace(/\s+/g, '');
+  for (let next = text; ; text = next) {
+    next = text.replace(/(abs)?\(([^()]*)\)/g, (match, absolute, inside) => (absolute ? `|${inside}|` : inside));
+    if (next === text) break;
+  }
+  return text.replace(/\*/g, '');
+};
+
+/** Whether the student's line differs from the problem as given, by more than how it is written. */
 export const solverRaceRelationChanged = (actual, initial) => {
   const current = String(actual ?? '').trim();
   const starting = String(initial ?? '').trim();
-  return Boolean(current && starting && normalizeAlgebraicText(current) !== normalizeAlgebraicText(starting));
+  return Boolean(current && starting && asWritten(current) !== asWritten(starting));
 };
 
 /**

@@ -1,0 +1,15 @@
+[
+{"key":"15f3c4e7f9482ee3","at":"+983","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"3deec01c5dd53492","at":"+55","box":"a","what":"a section grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"6ea8936e3abe7d7a","at":"+1004,4","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"9091ab4535493e55","at":"+1421","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+{"key":"9091ab4535493e55#2","at":"+1564","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+{"key":"bbf66e10a32b20cc","at":"+986,2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"cc631ef589f1ac20","at":"+52","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"df07179580628150","at":"+9","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+{"key":"e1e48b4317678770","at":"+970,11","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"ec9d30050bf24b75","at":"+990,5","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"f5e88d30ad4edbac","at":"+1567","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+{"key":"f81aff0be190299d","at":"+1554","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+{"key":"fd81acd949a3f680","at":"+841,13","box":"a","what":"a section grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"}
+]

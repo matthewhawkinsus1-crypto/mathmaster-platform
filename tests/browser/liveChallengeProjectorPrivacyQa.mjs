@@ -57,6 +57,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 // PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
@@ -66,6 +68,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
+
+// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
+// real sign-in does since R2, so the driver measures the server as R5 ships it.
+const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
 const PROJECT = 'mathmaster-game-harness';
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
 const VITE_PORT = Number(process.env.PROJECTOR_QA_VITE_PORT || 5198);
@@ -144,8 +150,8 @@ const { isMathSegment, splitMathSegments } = await import(path.join(repo, 'src/c
 const { boardHoldingAnswers } = await import(path.join(here, 'emulator/liveChallengeBoards.mjs'));
 
 const authFor = (identity = {}) => (identity.as === 'teacher'
-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
+  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
 
 const bridgeCalls = [];
 // The console configures a room right after it creates one (Create Lobby and
@@ -253,7 +259,8 @@ const STUDENTS = FIRST.map((first, index) => ({
 const IDS = STUDENTS.map((student) => student.id);
 const SILENT = IDS[6]; // never answers: last on every board
 const EXTENDED = IDS[7];
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P5', name: 'Period 5 Algebra I' });
+// Stamped as the backfill stamps every class: a student's district is read from their class.
+await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P5', name: 'Period 5 Algebra I', [DISTRICT_FIELD]: resolveDistrictProfile().id });
 for (const student of STUDENTS) {
   await db.collection('grades').doc(student.id).set({
     assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: 'P5', firstName: student.first, lastName: student.last,

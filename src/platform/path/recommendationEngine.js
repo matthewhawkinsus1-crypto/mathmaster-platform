@@ -402,7 +402,8 @@ export const getStudentPathOptions = ({
 
     return {
       skillId: skill.skillId,
-      label: describeSkill(skill.skillId).label,
+      // Read when asked: Home ranks before the standards' wording is here.
+      get label() { return describeSkill(skill.skillId).label; },
       status,
       score,
       mastery,

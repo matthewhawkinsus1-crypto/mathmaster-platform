@@ -61,7 +61,7 @@
 import transformationsGrader from '../../../../functions/shared/serverGrading/tools/transformationsLab.mjs';
 import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
 import { TRANSFORMATIONS_LAB_MODES } from '../../../../functions/shared/serverGrading/declarations/transformationsLab.mjs';
-import { exactFractionText, round } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
+import { decimalTolerance, exactFractionText, round, roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
 import {
   TRANSFORMATION_FAMILY_LABELS,
   evaluateParentFunction,
@@ -172,7 +172,9 @@ const makeWriter = () => {
   const entry = (value, digits) => {
     const decimal = shortDecimal(value);
     if (decimal != null) return { typed: decimal, shown: decimal };
-    const rounded = round(Number(value), digits);
+    const few = round(Number(value), digits);
+    // Four significant figures where these places would be marked wrong.
+    const rounded = Math.abs(few - Number(value)) <= decimalTolerance(value) ? few : roundForScreen(value);
     const typed = String(rounded === 0 ? 0 : rounded);
     if (!Number.isFinite(rounded) || /e/i.test(typed)) exact = false;
     return { typed, shown: `${plain(value)} ≈ ${typed}` };

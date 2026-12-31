@@ -82,7 +82,14 @@ const CLOSE_STATUSES = new Set([MASTERY_STATUS.DEVELOPING, MASTERY_STATUS.SECURE
 /** A skill's status by the one rule, as the history records it (masteryHistory.mjs masteryHistorySnapshot). */
 export const skillStatus = (entry) => (entry ? classifyMasteryStatus(masteryFactsFromProfile(entry)) : MASTERY_STATUS.NOT_ENOUGH_EVIDENCE);
 
-/** Whether Mastered can be reached on a skill: the rule needs a DOK-3 success, so the student must have met one. */
+/**
+ * Whether a skill has a level a goal can start from. "Not Enough Evidence" is not a level: a second answer, even a wrong
+ * one, can give the skill its first (Needs Attention, or Developing), so "one level up" from there could be reached by
+ * doing worse. No goal starts there; a wrong answer never raises Needs Attention or Developing.
+ */
+export const hasLevel = (status) => masteryStatusRank(status) >= masteryStatusRank(MASTERY_STATUS.NEEDS_ATTENTION);
+
+/** Whether Mastered can be reached on a skill: the rule needs a DOK-3 question on record, so the student must have met one. */
 export const masteredReachable = (entry) => (entry?.dimensions?.dokRepresented || [])
   .map(Number).some((dok) => dok >= MASTERY_RULE.masteredDok);
 
@@ -110,7 +117,8 @@ const tally = (facts, keep) => {
 /**
  * The suggestions: up to three skills the student is close on (Developing or Secure, with recent tries),
  * the most-tried first, and "a skill I keep missing": the skill of the most recent misses on assignments,
- * when it is not Mastered and not already one of the three. Each says only facts from the student's work.
+ * when it has a level (hasLevel), is not Mastered and is not already one of the three. Each says only facts from the
+ * student's work.
  */
 export const suggestGoals = ({ profiles = {}, facts = [] } = {}) => {
   const tries = tally(facts, () => true);
@@ -130,7 +138,8 @@ export const suggestGoals = ({ profiles = {}, facts = [] } = {}) => {
   const chosen = new Set(skills.map((entry) => entry.standard));
   const misses = tally(facts, (fact) => fact.source === 'assignment' && !fact.correct);
   const [missed] = [...misses.entries()]
-    .filter(([code, count]) => count >= GOAL_RULES.minimumRecentMisses && !chosen.has(code) && skillStatus(profiles[code]) !== MASTERY_STATUS.MASTERED)
+    .filter(([code, count]) => count >= GOAL_RULES.minimumRecentMisses && !chosen.has(code)
+      && hasLevel(skillStatus(profiles[code])) && skillStatus(profiles[code]) !== MASTERY_STATUS.MASTERED)
     .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
   return { skills, keepMissing: missed ? { ...offered(missed[0]), misses: missed[1] } : null };
 };
@@ -163,14 +172,16 @@ export const validateGoalInput = (data = {}, { ownWordsAllowed = false } = {}) =
 
 /**
  * Whether a choice may become a goal for this student, from their own record: the skill must have recent
- * tries and not be Mastered (any such skill, not only the exact ones suggested, so an answer that lands
- * between the suggestion and the choice never refuses a fair pick), and "Mastered" only where reachable.
+ * tries, have a level (hasLevel) and not be Mastered (any such skill, not only the exact ones suggested, so an
+ * answer that lands between the suggestion and the choice never refuses a fair pick), and "Mastered" only where
+ * reachable.
  * null when it may.
  */
 export const goalChoiceProblem = ({ choice, profiles = {}, facts = [] }) => {
   const tried = facts.some((fact) => fact.codes.includes(choice.standard));
   const status = skillStatus(profiles[choice.standard]);
   if (!tried || !profiles[choice.standard]) return 'Choose a skill you have worked on recently.';
+  if (!hasLevel(status)) return 'Answer a few more questions on that skill first, or choose another.';
   if (status === MASTERY_STATUS.MASTERED) return 'You have already mastered that skill: choose another.';
   if (choice.target === GOAL_TARGET.MASTERED && !masteredReachable(profiles[choice.standard])) {
     return 'Mastered needs a harder question you have not met yet on this skill: aim for one level up.';
@@ -265,6 +276,9 @@ export const historyWeekThrough = (history, weekKey) => {
  * week before its end starts; the audit's defect B): work after the end, in the week the end starts or later, never
  * moves it, whatever day it is read. REACHED at or past the target (one level above where it started, or Mastered),
  * MOVED_UP above where it started, NOT_YET otherwise, including with no week of work at all.
+ *
+ * A goal with no level at its start (none can be set: goalChoiceProblem) has nothing to have moved from: only Mastered,
+ * when that was its aim, is REACHED, and anything else is NOT_YET.
  */
 export const goalVerdict = ({ goal, history }) => {
   const week = historyWeekThrough(history, goalLastWeek(goal));
@@ -273,7 +287,9 @@ export const goalVerdict = ({ goal, history }) => {
   const start = Math.max(0, masteryStatusRank(goal.start?.status));
   const end = Math.max(0, masteryStatusRank(endStatus));
   const target = goal.target === GOAL_TARGET.MASTERED ? masteryStatusRank(MASTERY_STATUS.MASTERED) : start + 1;
-  const status = end >= target ? GOAL_STATUS.REACHED : end > start ? GOAL_STATUS.MOVED_UP : GOAL_STATUS.NOT_YET;
+  const judged = hasLevel(goal.start?.status);
+  const reached = end >= target && (judged || goal.target === GOAL_TARGET.MASTERED);
+  const status = reached ? GOAL_STATUS.REACHED : judged && end > start ? GOAL_STATUS.MOVED_UP : GOAL_STATUS.NOT_YET;
   return { status, endStatus, verdictWeek: week };
 };
 

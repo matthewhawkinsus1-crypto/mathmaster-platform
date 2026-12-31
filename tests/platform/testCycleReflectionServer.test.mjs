@@ -143,9 +143,10 @@ test('the correction response carries it to the server, which keeps it beside th
   assert.doesNotMatch(submit, /plan:[^,]*reflection|nextPlan\.[a-z]*[Rr]eflection/);
 });
 
-test('only the teacher of record is handed it, per skill; no student payload carries it', () => {
+test('only the student\'s teacher is handed it, per skill; no student payload carries it', () => {
   const plans = topLevelDeclaration(server, 'exports.getTeacherTestCyclePlans');
-  assert.match(plans, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/);
+  // Who that lets in is run for real in tests/integration/studentMovedTest.test.mjs.
+  assert.match(plans, /await teacherForStudentTest\(db, request, \{ assignmentSnapshot, studentId: request\.data\?\.studentId \}\);/);
   assert.match(plans, /reflection: correctionSnapshot\.data\(\)\?\.reflections\?\.\[target\.correctionId\] \|\| null,/);
   for (const [start, end, label] of [
     ['function studentVisibleCorrectionPlan(', '\n}\n', 'studentVisibleCorrectionPlan'],

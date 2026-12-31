@@ -8,8 +8,10 @@
 // the boxes are wider and the placeholder is scaled down by CSS, so the phone
 // was fine; the laptop was not.
 //
-// The words now live above the box, where they wrap, and the box keeps the
-// example alone: "(2, -5)" needs 71px. An author's own placeholder is untouched.
+// The words and the example now live above the box, where they wrap, and the box
+// is empty. For a while the box kept the example alone, and "2x + 1" in it, in
+// the type of an answer, looked like one already typed (polish walk, row 13).
+// An author's own placeholder is untouched.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,24 +19,23 @@ import { readFileSync } from 'node:fs';
 import { ANSWER_FORMAT_IDS, describeAnswerFormat, describeBoxPlaceholder, exampleFor } from '../../src/platform/interaction/answerFormatHints.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 
-test('a declared format gives the box its example alone, and says the words above it', () => {
+test('a declared format says its words and its example above the box, and leaves the box empty', () => {
   const pair = describeBoxPlaceholder({ answerFormat: 'orderedPair' });
-  assert.deepEqual(pair, { placeholder: '(2, -5)', example: '(2, -5)' });
-  assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }).placeholder, '-4');
-  assert.equal(describeBoxPlaceholder({ answerFormat: 'expression' }).placeholder, '2x + 1');
-  assert.equal(describeBoxPlaceholder({ inputProfile: 'set' }).placeholder, '{1, 2, 3}');
+  assert.deepEqual(pair, { placeholder: '', example: '(2, -5)' });
+  assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }).example, '-4');
+  assert.equal(describeBoxPlaceholder({ answerFormat: 'expression' }).example, '2x + 1');
+  assert.equal(describeBoxPlaceholder({ inputProfile: 'set' }).example, '{1, 2, 3}');
   // An inequality's example is letters (no item's answer: inequalityExample.test.mjs).
   assert.equal(describeBoxPlaceholder({ inputContract: { format: 'inequality' } }).example, 'a ≤ x ≤ b');
 });
 
-test('no box says "for example": every example is short enough for the narrowest box', () => {
+test('no box holds an example, whatever its format, and every example is short', () => {
   for (const id of ANSWER_FORMAT_IDS) {
     const box = describeBoxPlaceholder({ answerFormat: id });
-    assert.equal(box.placeholder, exampleFor(id), id);
-    assert.doesNotMatch(box.placeholder, /for example/i, id);
-    // 71px for "(2, -5)" (7 characters) against 127px of room in a four-to-a-row box:
-    // ten characters is the longest example ("y ≥ mx + b"), and it fits.
-    for (const example of [box.placeholder, exampleFor(id, { twoVariables: true })]) {
+    assert.equal(box.placeholder, '', id);
+    assert.equal(box.example, exampleFor(id), id);
+    // Ten characters is the longest example ("y ≥ mx + b").
+    for (const example of [box.example, exampleFor(id, { twoVariables: true })]) {
       assert.ok(example.length <= 10, `${id}: "${example}" is ${example.length} characters`);
     }
   }
@@ -49,7 +50,7 @@ test('an author\'s own placeholder is kept word for word, with no example stated
 
 test('a box that declares no format has no example, unless its input kind implies one', () => {
   assert.deepEqual(describeBoxPlaceholder({ id: 'mystery' }), { placeholder: 'Type your answer', example: '' });
-  assert.deepEqual(describeBoxPlaceholder({ id: 'zeros' }, { inferredFormat: 'set' }), { placeholder: '{1, 2, 3}', example: '{1, 2, 3}' });
+  assert.deepEqual(describeBoxPlaceholder({ id: 'zeros' }, { inferredFormat: 'set' }), { placeholder: '', example: '{1, 2, 3}' });
   assert.equal(describeBoxPlaceholder({ id: 'solution' }, { inferredFormat: 'inequality' }).example, 'a ≤ x ≤ b');
   // What a field declares outranks what its input kind implies.
   assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }, { inferredFormat: 'set' }).example, '-4');
@@ -66,4 +67,16 @@ test('the multi-answer box takes its placeholder from that, and the line above i
   assert.equal((source.match(/placeholder=\{box\.placeholder\}/g) || []).length, 2, 'the text box and the math box');
   assert.match(source, /\{box\.example \? <>\{answerShape\.hint \? ' ' : ''\}For example <strong[^>]*>\{box\.example\}<\/strong>\.<\/> : null\}/);
   assert.doesNotMatch(source, /'for example /, 'no sentence is written into a box');
+  // An empty box is still named, by its part, for a screen reader.
+  assert.equal((source.match(/placeholder=\{box\.placeholder\}\s+(?:aria-label|ariaLabel)=\{accessibleFieldLabel\(shown\(field\)\)\}/g) || []).length, 2);
+});
+
+test('the graph question\'s answer box is empty too, named by its part, with the example above it', () => {
+  const source = readFileSync(new URL('../../src/InteractiveGraphWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /For example <strong[^>]*>\{answerShape\.example\}<\/strong>/);
+  const start = source.indexOf("<MathInput value={analysis.answers[part.id] || ''}");
+  assert.ok(start > 0);
+  const box = source.slice(start, source.indexOf('/>', start));
+  assert.doesNotMatch(box, /placeholder=/);
+  assert.match(box, /ariaLabel=\{toPlainMath\(part\.label\)\}/);
 });

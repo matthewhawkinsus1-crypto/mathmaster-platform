@@ -24,6 +24,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
 import { skipOpenedExample } from './skipOpenedExample.mjs';
+import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -42,6 +45,12 @@ export default defineConfig({
       // The student's own TEAMS grades, from the contract's fixture, when a
       // page asks for them with `&teamsGrades=` (fakeMyTeamsGradesService.js).
       [path.join(root, 'src/services/myTeamsGradesService.js'), path.join(here, 'fakeMyTeamsGradesService.js')],
+      // The demo school's name, for `&demo=1` ("Your school", in Administration).
+      [path.join(root, 'src/platform/admin/schoolIdentity.js'), path.join(here, 'fakeSchoolIdentity.js')],
+      // What the current district has, for `&district=plain` (plainDistrict.js).
+      [path.join(root, 'src/platform/district/districtProfile.js'), path.join(here, 'plainDistrictSwitches.js')],
+      [path.join(root, 'src/platform/district/districtLaterScreens.js'), path.join(here, 'plainDistrictLater.js')],
+      [path.join(root, 'functions/shared/districtProfile.mjs'), path.join(here, 'plainDistrictProfile.js')],
     ]),
     react(),
     skipOpenedExample(),
@@ -53,6 +62,18 @@ export default defineConfig({
       { find: /^firebase\/firestore$/, replacement: path.join(here, 'fakeFirestore.js') },
       { find: /^firebase\/functions$/, replacement: path.join(here, 'fakeFunctions.js') },
     ],
+  },
+  // The district switches as the app's own build folds them (vite.config.js):
+  // whatever src/platform/district/browserCarriesDistrict.js ships, the
+  // harness runs. Without this the constants read undefined, off, and a
+  // journey on a branch that ships them on would test code no student gets.
+  // fakeAuth.js labels every account, so the writes carry the district; the
+  // fake school is stamped (fixture.js stampFixtureDistrict), so the role-wide
+  // lists that ask by district find its records.
+  define: {
+    'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+    'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+    ...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),
   },
   optimizeDeps: { exclude: ['firebase'] },
   server: { host: '127.0.0.1', port: Number(process.env.TEACHER_HARNESS_PORT || 5188), strictPort: true },

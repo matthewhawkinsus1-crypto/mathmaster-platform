@@ -18,7 +18,7 @@
  * says so (`String(value || '').trim()` for each of its three picks).
  */
 import declaration from '../declarations/expressionMeaning.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import {
   EXPRESSION_MEANING_DIMENSIONS,

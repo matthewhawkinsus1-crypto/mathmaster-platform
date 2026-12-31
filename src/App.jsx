@@ -33,6 +33,8 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
 import { canonicalResponseSavedAt } from './platform/persistence/canonicalResponseTime.js';
 import { resolveAuthoritativeClose } from '../functions/shared/sectionDeadline.mjs';
 import useEngagementLedger from './platform/supportEvidence/useEngagementLedger.js';
+import { useDeclutter } from './platform/layout/declutter.js';
+import { useLargerText } from './platform/layout/largerText.js';
 import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
 import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
 // The DOL recovery builders are teacher actions: they load with the teacher
@@ -148,6 +150,7 @@ import {
 // The tools' parsed-workspace cache alone, not the draft hook: that loads with
 // the tools (PF01, tools/shared/toolDraftCache.js).
 import { buildStudentMasteryProfile, collectStudentEvidence } from './masteryEngine.js';
+import { pageGradesForSkills } from '../functions/shared/heldResults.mjs';
 import {
   getEffectiveActivityPolicy,
   resolveQuestionActivityRole,
@@ -171,7 +174,6 @@ import {
 
 import { teksCodeFromSkillId } from './platform/path/skillGraph.js';
 import { buildStudentPathOptions } from './platform/path/studentPathOptions.js';
-import { resolveAssignmentPathLaunch } from './platform/path/assignmentPathLaunch.js';
 import { LEVEL as NAV_LEVEL, resolveBack } from './platform/student/navigationModel.js';
 import { splitGrade } from './platform/teacher/gradeEvidence.js';
 import { projectTeacherOverridesForDisplay } from './platform/grading/canonicalGradeProjection.js';
@@ -293,6 +295,7 @@ import { forgetSessionPathCoverage } from './platform/path/pathCoverageService.j
 // loads for a teacher, never with a student's Home (app/teacher/teacherKit.js).
 import { loadTeacherKit, loadedTeacherKit, prefetchTeacherWorkspace } from './app/teacher/teacherKitLoader.js';
 import { classIdsForTeacher } from '../functions/shared/classModel.mjs';
+import { classesOnTeacherScreens } from './platform/teacher/teacherScreenClasses.js';
 // Only the event kinds and the live rapid-correct summary: the rest of
 // teacher/studentSupportSignals.js is the teacher's (first-load budget).
 import { summarizeRapidCorrectness } from './platform/teacher/rapidCorrectness.js';
@@ -314,10 +317,7 @@ import {
 } from './platform/rigor/courseProfiles.js';
 import SessionGate from './app/shell/SessionGate.jsx';
 import { useAuth } from './auth/AuthProvider.jsx';
-
-// The administrator identity comes from the same module the callables enforce,
-// so the browser can never believe in a different administrator than the server.
-import { isRootAdminEmail } from '../functions/shared/rolePolicy.mjs';
+import { offersAdministration } from './auth/administrator.js';
 import { useWorkspaceArrivalNotices } from './app/student/useWorkspaceArrivalNotices.js';
 import { useClassroomAnnouncement } from './app/student/useClassroomAnnouncement.js';
 import { useQuestionReveal } from './app/student/useQuestionReveal.js';
@@ -356,7 +356,7 @@ import { createAssignmentActivityFlush } from './app/student/assignmentActivity.
 import { createStudentOutbox } from './app/student/studentOutbox.js';
 import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspaceView.jsx';
 import { createStudentShellViews } from './app/student/studentShellViews.jsx';
-import { watchSharedSetting, readSharedSetting } from './platform/district/districtSettings.js';
+import { watchSharedSetting, readSharedSetting, saySettingsUnread } from './platform/district/districtSettings.js';
 import { markStartupStage } from './platform/runtime/startupStages.js';
 
 // What a teacher's controls are before the teacher kit has loaded, and for a
@@ -364,14 +364,21 @@ import { markStartupStage } from './platform/runtime/startupStages.js';
 // the kit (app/teacher/teacherKit.js).
 const NO_TEACHER_CONTROLS = Object.freeze([]);
 
+// A teacher's, the same on every draw: the raised hand's effect below runs when the tracker changes, and a new
+// empty one each time ran it for ever while a teacher's screen was opening (app/teacher/useScreenOpening.js).
+const NO_TRACKER = {};
+
 function App() {
   const auth = useAuth();
   // Identity is owned entirely by <AuthProvider>. `user` below is the
   // application-level profile that the rest of this component reads: the
   // roster record, class period and inclusion supports that hang off whoever
   // the auth layer says is signed in.
-  const { toastSuccess, toastError, toastInfo, toastWarning, confirm: confirmAction } = useToast();
+  const { showToast, toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
   const [user, setUser] = useState(null);
+  // Larger text, the accommodation, is one root size for every student screen.
+  useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
+  useDeclutter(user?.role === 'student' && getStudentSupportPresentation(user.profile).declutter);
 
   const [sessionHydrating, setSessionHydrating] = useState(false);
   const [sessionHydrationError, setSessionHydrationError] = useState(null);
@@ -506,7 +513,12 @@ function App() {
   const [teacherTab, setTeacherTab] = useState('home');
   const [teacherWorkspaceMode, setTeacherWorkspaceMode] = useState('teacher');
   const [adminTab, setAdminTab] = useState('classes');
-  const [classes, setClasses] = useState([]);
+  const [allClasses, setClasses] = useState([]);
+  // What a teacher's screens offer: the classes they teach (platform/teacher/teacherScreenClasses.js).
+  // `allClasses` is for naming a class by its id and for saving an assignment other teachers share.
+  const classes = useMemo(() => (user?.role === 'teacher'
+    ? classesOnTeacherScreens({ classes: allClasses, teacherEmail: user.email, isRootAdmin: user.isRootAdmin === true })
+    : allClasses), [allClasses, user?.role, user?.email, user?.isRootAdmin]);
   // Who is looking, and at which classes. Read by fetchStudents, which runs
   // during sign-in before `user` state exists.
   const viewerRef = useRef({ email: null, isRootAdmin: false });
@@ -697,6 +709,11 @@ function App() {
     studentReportingErrorRef.current = reason;
     setStudentReportingError(reason);
   };
+  // The student's live class list stopped with an error (row 8 of the district
+  // queries plan): the owner's sentence, drawn by the student shell, until the
+  // list answers again (useAssignmentListeners.js). Only with the role-wide
+  // lists' switch on; off it stays null.
+  const [studentAssignmentsLoadProblem, setStudentAssignmentsLoadProblem] = useState(null);
   // Bumped when a server-held draft that this device did not have is restored.
   // It is part of the QuestionEngine key, so the workspace remounts and the
   // tools read the recovered work — without the first render having waited.
@@ -945,18 +962,20 @@ function App() {
   const [selectedAssignmentIds, setSelectedAssignmentIds] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
+  // What the student's skills read: without the Quiz and Test answers that wait for their release (HELD_RESULTS_WAIT).
+  const skillTracker = globalThis.__HELD_RESULTS_WAIT__ ? pageGradesForSkills(tracker, assignments) : tracker;
   const currentStudentMasteryProfile = useMemo(() => {
     if (user?.role !== 'student') return null;
     return buildStudentMasteryProfile({
       student: {
         id: user.id,
         classPeriod: user.classPeriod,
-        gradesByAssignment: tracker,
+        gradesByAssignment: skillTracker,
         supportUsageByAssignment,
       },
       assignments,
     });
-  }, [user, tracker, supportUsageByAssignment, assignments]);
+  }, [user, skillTracker, supportUsageByAssignment, assignments]);
 
   // Overrides, then a Live Challenge Warm-Up result, then any completed
   // Practice-based Recovery — the same order every teacher surface, Grade
@@ -1165,7 +1184,7 @@ function App() {
       recoveryAnnouncedRef.current.add(`${user.id}:${opportunity.noticeKey}`);
       markRecoveryNotified(user.id, opportunity);
     });
-    const notice = recoveryNotice(fresh);
+    const notice = recoveryNotice(fresh, { onHome: studentDashboardMode === 'assignments' });
     if (notice) (notice.tone === 'success' ? toastSuccess : toastInfo)(notice.title, notice.message);
   }, [studentRecoveryDiscovery, activeView, studentDashboardMode, user?.role, user?.id, toastInfo, toastSuccess]);
 
@@ -1297,7 +1316,7 @@ function App() {
     const student = {
       id: user.id,
       classPeriod: user.classPeriod,
-      gradesByAssignment: tracker,
+      gradesByAssignment: skillTracker,
       supportUsageByAssignment,
     };
     const rows = collectStudentEvidence({ student, assignments });
@@ -1309,7 +1328,7 @@ function App() {
         ? adaptLegacyMasteryToPhase5({ legacyProfile: currentStudentMasteryProfile, evidenceRows: rows })
         : {},
     });
-  }, [user, tracker, supportUsageByAssignment, assignments, currentStudentMasteryProfile]);
+  }, [user, skillTracker, supportUsageByAssignment, assignments, currentStudentMasteryProfile]);
 
   const adaptiveStudentProfile = useMemo(() => {
     if (user?.role !== 'student') return null;
@@ -1336,8 +1355,8 @@ function App() {
   // two tabs. Derived synchronously from the grades documents already in
   // memory, so no screen pays a Firestore read to show a badge.
   const classesById = useMemo(
-    () => Object.fromEntries((Array.isArray(classes) ? classes : []).map((entry) => [entry.classId, entry])),
-    [classes],
+    () => Object.fromEntries((Array.isArray(allClasses) ? allClasses : []).map((entry) => [entry.classId, entry])),
+    [allClasses],
   );
 
   const [
@@ -1691,12 +1710,13 @@ function App() {
     teacherSharedAssignmentsRef.current = [];
     lastPublishedRef.current = null;
     setAssignments([]);
+    if (globalThis.__QUERIES_ASK_BY_DISTRICT__) setStudentAssignmentsLoadProblem(null);
   };
 
   useAssignmentListeners({
     user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
     studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
-    teacherSharedAssignmentsRef, publishTeacherAssignments,
+    teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,
   });
 
   // Pacing and overrides are advisory: a failure here must not stop a teacher
@@ -1711,6 +1731,7 @@ function App() {
       setWeeklyGoalsByClass(weeklyGoals);
     } catch (error) {
       console.error('Could not load curriculum pacing:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
     }
   };
 
@@ -2031,6 +2052,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load class schedule:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = normalizeSchedule(DEFAULT_CLASS_SCHEDULE);
       setClassSchedule(fallback);
       return fallback;
@@ -2055,6 +2077,7 @@ function App() {
       },
       (error) => {
         console.error('Could not watch class schedule:', error);
+        if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       },
     );
     return unsubscribe;
@@ -2068,6 +2091,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load class course settings:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = defaultCourseProfiles(CLASS_PERIODS);
       setCourseProfiles(fallback);
       return fallback;
@@ -2085,6 +2109,7 @@ function App() {
       // default current-period bucket, which is exactly what a school that has
       // never opened the marking-period screen already sees.
       console.error('Could not load marking periods:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = normalizeGradingPeriodSettings({});
       setGradingPeriodSettings(fallback);
       return fallback;
@@ -2099,6 +2124,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load assignment folders:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       setAssignmentFolderPaths([]);
       return [];
     }
@@ -2138,7 +2164,7 @@ function App() {
   // What the save line says aloud: only when the student must act.
   const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
     ? 'This change was not accepted because the assignment is no longer available.'
-    : ['offline', 'needs-review'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
+    : ['offline', 'needs-review', 'held', 'blank'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
   // From the subject the line shows (the fold's), not the state it last started from.
   const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
   // The line is about this student's work in this assignment: it starts over
@@ -2292,6 +2318,7 @@ function App() {
             displayName: session.displayName,
             accessLevel: session.accessLevel,
             isRootAdmin: session.isRootAdmin === true,
+            canAdminister: offersAdministration(session),
           });
           setResumeAction(null);
           return;
@@ -2625,8 +2652,9 @@ function App() {
   // else), only on credit work (post-deadline practice is invisible to
   // reports, as with activity time), never in a teacher preview. "Available" and
   // "provided" records use one fixed id per assignment and profile revision;
-  // "used" is de-duplicated to once per question per minute. A failed write is
-  // dropped: evidence telemetry must never interrupt a student's work.
+  // "used" is de-duplicated to once per question per minute. A refused write is
+  // sent once more and logged (supportEvidenceStore.js), and asked again at the
+  // next opening: evidence telemetry must never interrupt a student's work.
   const supportEvidenceSeenRef = useRef(new Set());
   const recordStudentSupportEvidence = ({
     supportId, eventType, questionIndex = null, activityRole = null, details = null, variant = null, profileRevisionId = null,
@@ -2635,9 +2663,11 @@ function App() {
     if (!studentMayRecordSupport(user.profile, supportId)) return;
     const revisionId = profileRevisionId || user.profile?.supportRevisionId || 'legacy-unversioned';
     const deterministic = eventType !== 'used';
+    // The student first, here and in launchKey: App stays mounted when one signs out and the
+    // next signs in, and a profile from before versioning has no revision to tell them apart.
     const key = deterministic
-      ? `${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
-      : usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId });
+      ? `${user.id}|${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
+      : `${user.id}|${usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId })}`;
     if (supportEvidenceSeenRef.current.has(key)) return;
     supportEvidenceSeenRef.current.add(key);
     saveStudentSupportEvidence({
@@ -2656,12 +2686,16 @@ function App() {
         assignedTeacherEmail: user.assignedTeacherEmail,
         details,
       },
-    }).catch(() => { supportEvidenceSeenRef.current.delete(key); });
+    }).catch(() => ({ refused: true })).then(({ refused }) => {
+      if (!refused) return;
+      supportEvidenceSeenRef.current.delete(key);
+      if (deterministic) launchedSupportKeyRef.current = '';
+    });
   };
   const launchedSupportKeyRef = useRef('');
   useEffect(() => {
     if (!isStudentAssignment || !activeAssignmentData || isPracticeMode) return;
-    const launchKey = `${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
+    const launchKey = `${user.id}|${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
     if (launchedSupportKeyRef.current === launchKey) return;
     launchedSupportKeyRef.current = launchKey;
     // What this student actually received: their own required items, and the
@@ -2683,7 +2717,7 @@ function App() {
     const roles = presentedQuestions.map((question) => resolveQuestionActivityRole({ question, assignment: activeAssignmentData }));
     launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, workload: accommodation })
       .records.forEach((record) => recordStudentSupportEvidence(record));
-  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.id, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
   // The bell schedule's time-zone arithmetic, once per tick of the clock.
   const activeDOLState = useMemo(() => getDOLState({ assignment: activeAssignmentData, schedule: classSchedule, classId: user?.classId || null, classPeriod: user?.classPeriod, nowValue: now }), [activeAssignmentData, classSchedule, user?.classId, user?.classPeriod, now]);
   const activeQuestionRole = resolveQuestionActivityRole({
@@ -3065,7 +3099,7 @@ function App() {
     ? previewTracker
     : isPracticeMode
       ? practiceTracker[activeAssignmentId] || {}
-      : tracker[activeAssignmentId] || {};
+      : tracker[activeAssignmentId] || (askingStudentId ? {} : NO_TRACKER);
 
   useEffect(() => {
     if (!activeQuestions.length) return;
@@ -3377,7 +3411,7 @@ function App() {
   const [attendanceReviewBusyKey, setAttendanceReviewBusyKey] = useState(null);
 
   const [handleKeepAttendanceExtension, handleApplyShorterAttendanceExtension, handleRecordStudentSupportEvent] = teacherKit ? teacherKit.createAttendanceExtensionControls(
-    toastError, toastSuccess, user, classes, assignments, requireTeacherKit, classSchedule,
+    toastError, toastInfo, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
     teacherStudentIdentityIndex, setAttendanceReviewBusyKey,
   ) : NO_TEACHER_CONTROLS;
 
@@ -3402,7 +3436,7 @@ function App() {
 
   useTimedSectionReminders({
     toastSuccess, toastWarning, user, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
-    currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker,
+    currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker, dismissToast,
   });
 
   useEffect(() => {
@@ -3449,7 +3483,7 @@ function App() {
 
   const { studentScreenAnnouncement } = useStudentScreenChange({
     user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,
-    activeTestCycleAssignmentId,
+    activeTestCycleAssignmentId, recoverySession,
   });
 
   useQuestionReveal({ activeView, activeAssignmentId, currentQuestionIndex, assignmentQuestionStageRef });
@@ -3609,9 +3643,12 @@ function App() {
   // assignment (platform/generation/dealtFamilyQuestion.js).
   const dealtFamilyQuestionsRef = useRef(new WeakMap());
 
+  // An answer is kept only for the question it was typed on, which the answer
+  // names itself (typedOn, QuestionEngine.jsx).
   const handleResponseCheckpoint = useCallback(async (answerState) => {
+    const [activeAssignmentId, currentQuestionIndex, variantIndex, activeQuestionRole] = answerState.typedOn;
     lastAcademicInteractionRef.current = Date.now();
-    if (!activeAssignmentId || user?.role !== 'student' || isTeacherPreview || !answerState) return;
+    if (user?.role !== 'student' || isTeacherPreview) return;
     const assignment = assignments.find((item) => item.id === activeAssignmentId);
     if (!assignment || isTestCycleAssignment(assignment)) return;
     // Eligibility is judged against the question the SERVER will grade: the
@@ -3620,9 +3657,9 @@ function App() {
     // never graded, so without the pin a family question could not be
     // finalized at a deadline at all.
     const storedQuestion = getStoredAssignmentQuestions(assignment)[currentQuestionIndex];
-    const currentRecord = normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]);
+    const currentRecord = { ...normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]), variantIndex };
     const familyDelivery = familyDeliveryForQuestion(assignment, currentQuestionIndex, currentRecord);
-    if (isFamilyBackedQuestion(storedQuestion) && !(familyDelivery?.pin && familyDelivery?.renderedQuestion)) return;
+    if (isFamilyBackedQuestion(storedQuestion) && !familyDelivery?.renderedQuestion) return;
     const gradingQuestion = familyDelivery?.renderedQuestion || storedQuestion;
     if (!checkpointEligibility({ question: gradingQuestion, activityRole: activeQuestionRole }).eligible) return;
 
@@ -3631,8 +3668,8 @@ function App() {
       assignmentId: activeAssignmentId,
       questionIndex: currentQuestionIndex,
       questionId: storedQuestion?.questionId || storedQuestion?.id || '',
-      variantIndex: currentRecord.variantIndex,
-      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`,
+      variantIndex,
+      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${variantIndex}`,
     };
     const documentId = checkpointDocumentId(identity);
     // Coalesce: a student re-reading their own answer should not queue a write
@@ -3641,12 +3678,12 @@ function App() {
     if (checkpointFingerprintRef.current.get(documentId) === fingerprint) return;
 
     const now = Date.now();
+    const seatedIn = { classId: user.classId || null, classPeriod: user.classPeriod || null };
     const close = resolveAuthoritativeClose({
       assignment,
       activityRole: activeQuestionRole,
       schedule: classSchedule,
-      classId: user.classId || null,
-      classPeriod: user.classPeriod || null,
+      ...seatedIn,
       nowValue: now,
       // The student's Chromebook is in the school's timezone; the server
       // re-resolves this with the school zone regardless.
@@ -3666,7 +3703,7 @@ function App() {
       revision: now,
       finalizeAt: close.closesAtMs ? new Date(close.closesAtMs).toISOString() : null,
       finalizationReason: close.reason,
-      finalizationContext: { classId: user.classId || null, classPeriod: user.classPeriod || null },
+      finalizationContext: seatedIn,
       previousTotalAttempts: currentRecord.totalAttempts,
       supportUsage: buildSupportUsage(user?.profile, storedQuestion),
       timeSpentSeconds: activeTimeRef.current,
@@ -3691,7 +3728,7 @@ function App() {
       setStudentUnstoredAssignmentIds((ids) => withUnstoredWork(ids, activeAssignmentId));
       setStudentPersistenceStatus('volatile');
     }
-  }, [activeAssignmentId, user, isTeacherPreview, assignments, currentQuestionIndex, tracker, classSchedule, activeQuestionRole]);
+  }, [user, isTeacherPreview, assignments, tracker, classSchedule]);
 
   const [
     countedQuestionFor, countedQuestionKnownFor, terminalCountingFor, familyDeliveryForQuestion, handleGradeSubmit,
@@ -3717,8 +3754,8 @@ function App() {
     profileDrawerStudentDetail, setProfileDrawerStudentDetail, studentSupportEvents, teacherKit,
     studentSessionSummaries, pacingByClass, skillOverrides, weeklyGoalsByClass, weeklyPathCompletionsByStudent,
     profileDrawerStudentId, profileSupportHistory, setProfileSupportHistory, weeklyPathTruncated, setQuickSearchOpen,
-    weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles, teacherWeeklyRoster,
-    teacherWeeklyGoalsByStudent, setGradebookFilter,
+    weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles,
+    weeklyPathGoalSnapshotsByStudent, setGradebookFilter,
   );
 
   /*
@@ -3740,7 +3777,7 @@ function App() {
   ] = teacherKit ? teacherKit.createDolClassControls(
     confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
     teacherKit, requireTeacherKit, classSchedule, setFeedbackReleaseBusyId, setDolUnlockBusyKey,
-    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef,
+    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef, allClasses,
   ) : NO_TEACHER_CONTROLS;
 
   const [
@@ -3767,7 +3804,7 @@ function App() {
     handleGoToClassFromHome, handleChangeClassPeriod, handleSupportProfileSaved, handleSaveClassSchedule,
     handleUpdateCourseProfile, handleSaveCourseProfiles,
   ] = teacherKit ? teacherKit.createClassSettingsControls(
-    toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
+    toastError, toastInfo, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
     setTeacherRosterSummaries, classSchedule, setClassSchedule, courseProfiles, setCourseProfiles,
     setCourseProfilesSaving, fetchTeacherRosterSummaries,
   ) : NO_TEACHER_CONTROLS;
@@ -3779,7 +3816,7 @@ function App() {
     handleCreateGradingPeriod, handleSetCurrentGradingPeriod, handleSetGradingPeriodArchived,
     handleMoveSelectedAssignmentsToGradingPeriod, handleLinkWarmupChallenge, beginEditAssignmentDates,
   ] = teacherKit ? teacherKit.createAssignmentLibraryControls(
-    confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+    confirmAction, toastError, toastInfo, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
     assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
     setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
   ) : NO_TEACHER_CONTROLS;
@@ -3921,7 +3958,7 @@ function App() {
     setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
     respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
     studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
-    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
+    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow, studentAssignmentsLoadProblem,
   );
   // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): this
   // render's routes for its frame, set on this render's shell. Off, the build
@@ -3946,7 +3983,7 @@ function App() {
     isPersonalizedBlueprint, changeQuestion, startTeacherPreview, teachAssignmentLive, endLiveTeaching,
     controlWalkthroughTimer, handleLoadScratchpad, handleSaveScratchpad, handleFamilyDelivery,
     handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor, countedQuestionKnownFor,
-    handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup, renderStudentWarmupBanner,
+    handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
     renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult, openStudentRecovery,
     startAssignment, reopenedWork,
   );
@@ -3978,7 +4015,7 @@ function App() {
       setPathLaunchTeks,
     },
     teacher: {
-      canAdminister: user?.isRootAdmin === true || isRootAdminEmail(user?.email),
+      canAdminister: user?.canAdminister === true,
       startTeacherPreview,
       setTeacherWorkspaceMode,
       setAdminTab,
@@ -4045,6 +4082,7 @@ function App() {
         classEvidenceByStudentId={classEvidenceByStudentId}
         classEvidenceLoading={classEvidenceLoading}
         classSchedule={classSchedule}
+        allClasses={allClasses}
         classes={classes}
         classesById={classesById}
         classroomManagerAssignmentId={classroomManagerAssignmentId}
@@ -4217,6 +4255,7 @@ function App() {
         teacherActionItems={teacherActionItems}
         teacherActionOpenCount={teacherActionOpenCount}
         teacherAnalyticsStudents={teacherAnalyticsStudents}
+        teacherClassControls={teacherClassControls}
         teacherLearningProfiles={teacherLearningProfiles}
         teacherMasteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
         teacherStudentDataMode={teacherStudentDataMode}
@@ -4402,6 +4441,7 @@ function App() {
           initialSessionConfig={mathPathArrival?.sessionConfig || null}
           pathOptions={studentPathOptionsNow()}
           weeklyGoalConfig={studentWeeklyGoalConfig}
+          onWeeklyGoals={setWeeklyGoalsByClass}
           weeklyPathFacts={studentWeeklyPathFacts}
           courseId={studentCourseId}
           studentRecord={studentRecord}
@@ -4435,6 +4475,7 @@ function App() {
             reopenedByAssignment={reopenedWork}
             initialAttention={assignmentsAttention}
             onInitialAttentionShown={() => setAssignmentsAttention(null)}
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress } } : null)}
           />
         </>,
       );
@@ -4560,10 +4601,13 @@ function App() {
         <>
           {renderStudentWarmupBanner()}
           {/* Tests & Exams teaches the same navigation as every other
-              student destination (it had none of its own). */}
-          <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
-            <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
-          </div>
+              student destination (it had none of its own), but not over a
+              practice test in progress or paused: a press left it, unasked. */}
+          {!secureExamActive && (
+            <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
+              <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
+            </div>
+          )}
           <StudentSecureExamDashboard
           studentProfile={user.profile}
           // The test this list's entry says was open goes first, focused (NV14).
@@ -4628,6 +4672,8 @@ function App() {
         recoveryOpportunities={studentRecoveryDiscovery}
         onOpenRecovery={openStudentRecovery}
         reopenedByAssignment={reopenedWork}
+        studentId={user.id}
+        teacherGrades={teacherGradeOverridesByAssignment}
         // A count under the next action: Assignments opens on that work.
         onOpenAttention={(attention) => { setAssignmentsAttention(attention); navigateStudent(STUDENT_DESTINATION.ASSIGNMENTS); }}
         recommended={{
@@ -4638,6 +4684,7 @@ function App() {
           pathOptions: studentPathOptionsNow(),
           onChooseSkill: handleChooseSkill,
         }}
+        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
         />
       </>,
     );
@@ -4683,14 +4730,13 @@ function App() {
     const resultSectionLabel = assignmentResultRoute.sectionKey && assignmentResultRoute.sectionKey !== 'whole'
       ? assignmentResultRoute.sectionLabel || assignmentResultRoute.sectionKey
       : null;
-    // The skill this assignment teaches, for "Practice this skill" (NAV-8).
-    // A split Classroom post's section, a Test Cycle and an assignment with no
-    // Path skill have none.
-    const resultPathLaunch = resolveAssignmentPathLaunch({
+    // What "Practice this skill" (NAV-8) is worked out from. The result page
+    // works it out (assignmentPathLaunch.js), so its code comes with the page.
+    const resultPracticeSkillFor = {
       assignment: recoveryAssignment,
       questionIndex: assignmentResultRoute.questionIndex,
       sectionKey: resultSectionLabel ? assignmentResultRoute.sectionKey : null,
-    });
+    };
     const openRecoveryEntry = recoverySession?.assignmentId === assignmentResultRoute.assignmentId
       ? studentRecoverySummary.find((entry) => entry.section === recoverySession.section) || null
       : null;
@@ -4731,6 +4777,7 @@ function App() {
           {renderStudentLiveChallengeInvite()}
         <StudentAssignmentResult
           entry={resultEntry}
+          studentId={user.id}
           sectionLabel={resultSectionLabel}
           supportPresentation={getStudentSupportPresentation(user.profile)}
           onReviewWork={(assignmentId) => startAssignment(assignmentId, assignmentResultRoute.questionIndex, { returnToResult: true })}
@@ -4749,10 +4796,11 @@ function App() {
             returnToResult: true,
             origin: assignmentResultRoute.origin,
           })}
-          onPracticeSkill={resultPathLaunch ? () => {
-            setPathLaunchTeks(resultPathLaunch.teksCode);
+          practiceSkillFor={resultPracticeSkillFor}
+          onPracticeSkill={(teksCode) => {
+            setPathLaunchTeks(teksCode);
             openStudentDashboardMode('mathPath');
-          } : null}
+          }}
           notice={assignmentResultRoute.notice || null}
           changes={whatChangedItems.filter((item) => item.assignmentId === assignmentResultRoute.assignmentId)}
           extensionWords={extensionWords[assignmentResultRoute.assignmentId] || null}
@@ -4773,6 +4821,7 @@ function App() {
             : startAssignment(next.assignment.id, next.questionIndex ?? 0))}
           origin={assignmentResultRoute.origin || 'assignments'}
           onBackToHome={() => openStudentDashboardMode('assignments')}
+          {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
           recoveryPanel={studentRecoverySummary.length ? (
             <SectionRecoveryPanel
               summary={studentRecoverySummary}

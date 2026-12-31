@@ -1,0 +1,7 @@
+[
+{"key":"089b85f5241a7fea","at":"+1,42 (added)","box":"b","what":"OWN_SETTINGS: the switch itself, off as shipped; only the build reads it (notes/own-settings.md)"},
+{"key":"5e50b0215225537a","at":"+8,2","box":"c","what":"a comment only: the first settings release (notes/own-settings.md)"},
+{"key":"7923b620cd4675d8","at":"+30","box":"a","what":"OWN_SETTINGS readOwn, the second settings release (the owner's yes to this release is asked by number and not yet given; held until then): the first district's screens read its own copy, equal to the shared one, and still save both (notes/own-settings.md)"},
+{"key":"82bd2fabc41e13f4","at":"+30","box":"b","what":"OWN_SETTINGS saveBoth, the first settings release: a teacher's save goes to the district's own copy too, which nobody reads yet (notes/own-settings.md)"},
+{"key":"899dfee011a66c1c","at":"+8","box":"c","what":"a comment only: the second settings release"}
+]

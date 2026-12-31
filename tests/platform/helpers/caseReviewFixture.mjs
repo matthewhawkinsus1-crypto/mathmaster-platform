@@ -230,6 +230,9 @@ export const caseInputs = (overrides = {}) => ({
   sessionSummaries: sessionSummariesA,
   exportSnapshots: exportSnapshotsA,
   practicePassKeys: [],
+  // The change history of the student's own controls, read and empty.
+  overrideEvents: [],
+  rewardGrants: [],
   caseEvidence: caseEvidenceA,
   sisSnapshot: sisSnapshotA,
   nowValue: NOW,

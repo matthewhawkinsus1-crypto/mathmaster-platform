@@ -159,7 +159,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
               </div>
             )}
             <p style={{ lineHeight: 1.55 }}>
-              <strong>District ID:</strong> {keepLabel} changes from {plan.districtId?.from || 'none'} to <strong>{plan.districtId?.to}</strong>.
+              <strong>District ID:</strong> {plan.districtId?.from !== plan.districtId?.to && <>{keepLabel} changes from {plan.districtId?.from || 'none'} to </>}<strong>{plan.districtId?.to}</strong>.
               Grade exports and TEAMS use this number.
             </p>
             {plan.nameCarried && (

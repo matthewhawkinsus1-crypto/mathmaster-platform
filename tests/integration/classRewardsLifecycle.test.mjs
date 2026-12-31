@@ -14,6 +14,15 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -137,18 +146,47 @@ test('a class handed from A to B: B sees the request and declines it with a refu
   assert.equal(declined.outcome, 'declined');
   const wallet = (await accountRef(studentId, classId).get()).data();
   assert.equal(wallet.balance, 100, 'refunded');
-  assert.ok(wallet.authorizedTeacherEmails.includes(teacherB));
+  assert.deepEqual(wallet.authorizedTeacherEmails, [teacherB]);
 });
 
-test('a handover never re-points a request paid in a different class', async () => {
+test('a request paid in an earlier class is read by the teacher the student has now, and stays that class\'s request', async () => {
   const teacherA = 'crl-teacher-c@example.com';
+  const teacherB = 'crl-teacher-d@example.com';
   const classId = await seedClass(teacherA);
-  const otherClassId = await seedClass('crl-teacher-d@example.com');
+  const otherClassId = await seedClass(teacherB);
   const studentId = await seedStudent({ classId, teacher: teacherA });
   const made = await redeem(studentId, { itemId: 'seat', requestId: 'other-class' });
+  const before = await requestOf(made.requestDocId);
+  const walletBefore = (await accountRef(studentId, classId).get()).data();
   const otherRecord = { classId: otherClassId, ...(await db.collection('classes').doc(otherClassId).get()).data() };
-  assert.equal(await store.reauthorizeClassRewardRequests(db, studentId, otherRecord), 0);
-  assert.deepEqual((await requestOf(made.requestDocId)).authorizedTeacherEmails, [teacherA]);
+  assert.equal(await store.reauthorizeClassRewardRequests(db, studentId, otherRecord), 1);
+  assert.equal(await store.reauthorizeClassRewardRequests(db, studentId, otherRecord), 0, 'idempotent');
+
+  assert.deepEqual(await requestOf(made.requestDocId), { ...before, authorizedTeacherEmails: [teacherB] },
+    'only who may read it changes: class, origin, price and status stay');
+  assert.equal(before.classId, classId);
+  assert.deepEqual((await accountRef(studentId, classId).get()).data(), walletBefore, 'no point moves');
+
+  assert.equal(await store.reauthorizeClassRewardRequests(db, studentId, null), 1);
+  assert.deepEqual((await requestOf(made.requestDocId)).authorizedTeacherEmails, [], 'no class, no teacher');
+});
+
+test('a decline after the student has left: the refund is paid, and is read by the teacher they have now', async () => {
+  const teacherA = 'crl-left-a@example.com';
+  const teacherB = 'crl-left-b@example.com';
+  const classId = await seedClass(teacherA);
+  const newClassId = await seedClass(teacherB);
+  const studentId = await seedStudent({ classId, teacher: teacherA });
+  const made = await redeem(studentId, { itemId: 'seat', requestId: 'left' });
+  await db.collection('grades').doc(studentId).update({ classId: newClassId, assignedTeacherEmail: teacherB });
+  const decline = { requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' };
+  await assert.rejects(resolve(decline, teacherA), (error) => error.code === 'permission-denied');
+  assert.equal((await resolve(decline, teacherB)).outcome, 'declined');
+  const wallet = (await accountRef(studentId, classId).get()).data();
+  assert.equal(wallet.balance, 100, 'every point back');
+  assert.equal(wallet.originTeacherEmail, teacherA);
+  const refund = (await db.collection('classPointTransactions').doc(store.refundIdFor(made.requestDocId)).get()).data();
+  assert.deepEqual([wallet.authorizedTeacherEmails, refund.authorizedTeacherEmails], [[teacherB], [teacherB]]);
 });
 
 test('an archived class\'s teacher can still decline with a refund, but not fulfil', async () => {

@@ -116,6 +116,8 @@ const FIREBASE_SWAPPING_CONFIGS = [
   '../secureExamNavigation.vite.config.mjs',
   '../liveChallengeTeachingQa.vite.config.mjs',
   '../forcedColors.vite.config.mjs',
+  // The one harness with a real sign-in: its stand-in connects Auth, Functions and Firestore to emulators.
+  '../realRules/vite.config.mjs',
 ];
 
 test('every harness that swaps firebase.js swaps firebaseApp.js, however the sign-in path imports it', { timeout: 180_000 }, async () => {

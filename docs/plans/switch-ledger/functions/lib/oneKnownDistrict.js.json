@@ -1,0 +1,8 @@
+[
+{"key":"14c3620eeca7ea68","at":"+50","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): the helper reads through the reader it is given; the server gives none; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+{"key":"23267b4c142cc7a0","at":"+1,146 (added)","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): one known district, the classes a list or check counts as its own (not one whose teacher belongs to another), the log line with the class id only, which ids a document can have"},
+{"key":"306ad6e403c5096e","at":"+41,2","box":"c","what":"R5: comment only, the helper's optional reader; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+{"key":"32cd7f8249b45b77","at":"+37,4","box":"c","what":"R7: comment only, one known district with the switch on; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+{"key":"e8cb5c93132bdb49","at":"+46,0","box":"a","what":"R7 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): onlyKnownDistrict answers the one district whenever the program's list and the active records come to one, with this switch on as well; a failed read is still \"try again\"; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+{"key":"efdd23796e0f314a","at":"+32","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): the active-record reader takes the reader to use, the server's own by default; docs/plans/switch-ledger/notes/r5-claim-required.md"}
+]

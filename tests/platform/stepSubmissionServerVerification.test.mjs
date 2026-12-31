@@ -25,7 +25,6 @@ import {
   assertEnvelopeCarriesNoSecureData,
   buildIngestedAttempt,
   normalizeSubmissionEnvelope,
-  sanitizeClientAttemptRecord,
 } from '../../functions/shared/submissionIngestion.mjs';
 import { STEP_WORK_LIMITS, buildSubmissionEnvelope, normalizeStepWork } from '../../functions/shared/submissionEnvelope.mjs';
 import { emptyQuestionRecord, normalizeQuestionRecord, recordQuestionStep } from '../../functions/shared/attemptPolicy.mjs';
@@ -41,17 +40,21 @@ import { resolveFamilyQuestionInstance } from '../../functions/shared/questionFa
 import { ALGEBRA_DRAFT_VERSION, makePendingMove, pendingMoveDraft, rehydrateAlgebraDraft } from '../../src/algebraDraftState.js';
 import {
   STEP_ACTIONS,
+  STEP_AFTER_UNCHECKED,
   STEP_BEYOND_SERVER_BUDGET,
+  UNCHECKED_STEP_KIND,
   UNVERIFIED_STEP_KIND,
   equationMoveStepGrade,
   equationRewriteStepGrade,
   equationStatePatch,
+  equationStepWithProgress,
   equationStepWork,
   interceptStepGrade,
   interceptStepWork,
   rejectedMoveStatePatch,
   relationStatePatch,
   relationStepGrade,
+  relationStepWithProgress,
   relationStepWork,
   stepActionCountsAttempt,
 } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
@@ -168,6 +171,12 @@ const honestStep = (s, payload, label) => {
 
 // --- What the workspaces report (the shared builders they call) ------------
 
+/** What the workspace does last with a committed equation step: the progress it made. */
+const committed = (s, payload, before, after, move = null) => ({
+  ...payload,
+  ...equationStepWithProgress(payload, { record: normalizeQuestionRecord(s.browser), move, before, after, start: parseEquationInput(s.workspaceQuestion) }),
+});
+
 const balancedPayload = (s, operation, operand) => {
   const move = { ...applyBalancedOperation({ equationState: s.equation, operation, operand, placementBySide: {} }), placementBySide: {} };
   const after = resolveEquationAfterMove(move, 3, move.requiredCancellationSides);
@@ -178,7 +187,7 @@ const balancedPayload = (s, operation, operand) => {
     statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
     stepWork: equationStepWork({ action, before: s.equation, after, move, supportLevel: 3 }),
   };
-  return { payload, after, move };
+  return { payload: committed(s, payload, s.equation, after, move), after, move };
 };
 
 const rejectedPayload = (s, move) => ({
@@ -188,12 +197,12 @@ const rejectedPayload = (s, move) => ({
   stepWork: equationStepWork({ action: STEP_ACTIONS.REJECTED_MOVE, before: s.equation, move, supportLevel: 3 }),
 });
 
-const rewritePayload = (s, after, kind = 'student-rewrite', label = 'Simplified the right side') => ({
+const rewritePayload = (s, after, kind = 'student-rewrite', label = 'Simplified the right side') => committed(s, {
   stepGrade: equationRewriteStepGrade({ kind, label, supportLevel: 3, before: s.equation, after, question: s.workspaceQuestion }),
   countsAttempt: false,
   statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
   stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind, label, before: s.equation, after, supportLevel: 3 }),
-});
+}, s.equation, after);
 
 const balanced = (s, operation, operand, label) => {
   const { payload, after } = balancedPayload(s, operation, operand);
@@ -236,9 +245,11 @@ test('an inequality solve and an intercept check are credited the same way', () 
   relation.relation = parseRelationSource(INEQUALITY.equation, 'x');
   const relationStep = (after, { kind = 'relation-step', label, transition }) => {
     honestStep(relation, {
-      stepGrade: relationStepGrade({ kind, label, before: relation.relation, after, question: INEQUALITY }),
+      ...relationStepWithProgress({
+        stepGrade: relationStepGrade({ kind, label, before: relation.relation, after, question: INEQUALITY }),
+        statePatch: relationStatePatch(after),
+      }, { record: normalizeQuestionRecord(relation.browser), transition, before: relation.relation, after, start: parseRelationSource(INEQUALITY.equation, 'x') }),
       countsAttempt: false,
-      statePatch: relationStatePatch(after),
       stepWork: relationStepWork({ kind, label, before: relation.relation, after, transition }),
     }, label);
     relation.relation = after;
@@ -287,12 +298,12 @@ test('a placed move is credited by the server as the browser credits it — and 
       placementBySide: wire.operation.placementBySide || {},
     });
     assert.deepEqual(rebuilt.unsimplified, placed.unsimplified, `${label}: the server rebuilds the move the student placed`);
-    honestStep(s, {
+    honestStep(s, committed(s, {
       stepGrade: equationMoveStepGrade({ action, move, supportLevel: 3, before: s.equation, after, question: s.workspaceQuestion }),
       countsAttempt: stepActionCountsAttempt(action),
       statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: 1 }),
       stepWork,
-    }, label);
+    }, s.equation, after, move), label);
   }
 });
 
@@ -333,7 +344,7 @@ test('the record the browser sends is never read when the step carries its work'
   assert.equal(built.record.stepGrades[0].earned, 2);
 });
 
-test('today\'s forged-step attack: 90% without the work before, nothing now', () => {
+test('a step earns only what the server derives from its work', () => {
   const forgedStepGrades = Array.from({ length: 6 }, (_, index) => ({
     variantIndex: 0, kind: 'balanced-operation', productive: true, accepted: true, earned: 2, possible: 2,
     equationBefore: `s${index}`, equationAfter: `s${index + 1}`, expectedTotalPoints: 2,
@@ -348,11 +359,10 @@ test('today\'s forged-step attack: 90% without the work before, nothing now', ()
     envelope: { ...envelope(stepWork), studentId: 'S1' }, assignment: assignment(), question: runtimeQuestion('q-linear'),
     canonicalRecord: null, gradeDocument: gradeDocument(), ingestedAt: CAPTURED_AT + 2_000,
   });
-  // A client built before step work existed: unchanged, still sanitized (the
-  // remaining legacy path, documented in the report).
+  // A client built before step work existed sends none: nothing to derive.
   const legacy = ingest(null);
-  assert.equal(legacy.gradedBy, 'client');
-  assert.equal(legacy.record.partialCredit, 90);
+  assert.equal(legacy.gradedBy, 'server');
+  assert.equal(legacy.record.partialCredit, 0);
   // The same forgery with any step work at all: the server derives the credit.
   const forgedWork = equationStepWork({
     action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'x',
@@ -364,70 +374,53 @@ test('today\'s forged-step attack: 90% without the work before, nothing now', ()
   assert.equal(verified.record.serverGradingReason, 'step-not-continuous');
 });
 
-test('with settings/serverGrading.requireStepWork on, leaving the work out earns nothing', () => {
+test('a step without its work earns nothing, spends no try and changes no state', () => {
   const forgedStepGrades = Array.from({ length: 6 }, (_, index) => ({
     variantIndex: 0, kind: 'balanced-operation', productive: true, accepted: true, earned: 2, possible: 2,
     equationBefore: `s${index}`, equationAfter: `s${index + 1}`, expectedTotalPoints: 2,
   }));
   const forgedRecord = { ...emptyQuestionRecord(), status: 'attempted', attemptCount: 0, stepGrades: forgedStepGrades, partialCredit: 90, bestPartialCredit: 90 };
-  const ingest = ({ questionId, requireStepWork }) => buildIngestedAttempt({
+  const ingest = ({ questionId }) => buildIngestedAttempt({
     envelope: {
       ...normalizeSubmissionEnvelope(JSON.parse(JSON.stringify(buildSubmissionEnvelope({
-        actionId: `legacy-${questionId}-${requireStepWork}`, kind: 'stepSubmission', studentId: 'S1', assignmentId: 'A1',
+        actionId: `legacy-${questionId}`, kind: 'stepSubmission', studentId: 'S1', assignmentId: 'A1',
         questionIndex: INDEX[questionId], questionId, activityRole: 'classwork', capturedAt: CAPTURED_AT,
         record: forgedRecord, stepWork: null,
       })))),
       studentId: 'S1',
     },
     assignment: assignment(), question: runtimeQuestion(questionId), canonicalRecord: null,
-    gradeDocument: gradeDocument(), ingestedAt: CAPTURED_AT + 2_000, requireStepWork,
+    gradeDocument: gradeDocument(), ingestedAt: CAPTURED_AT + 2_000,
   });
-  // Off (the default): the legacy path, as before.
-  assert.equal(ingest({ questionId: 'q-linear', requireStepWork: false }).record.partialCredit, 90);
-  // On: an unverified step that earns nothing and spends no attempt.
-  const refused = ingest({ questionId: 'q-linear', requireStepWork: true });
+  const refused = ingest({ questionId: 'q-linear' });
   assert.equal(refused.gradedBy, 'server');
   assert.equal(refused.record.serverGradingReason, 'step-work-required');
   assert.equal(refused.record.partialCredit, 0);
   assert.equal(refused.record.attemptCount, 0);
   assert.equal(refused.record.stepGrades.at(-1).kind, UNVERIFIED_STEP_KIND);
-  // A question the server cannot verify steps on keeps the legacy path even
-  // with the switch on: there is nothing to check the step against.
-  assert.equal(ingest({ questionId: 'q-gen', requireStepWork: true }).gradedBy, 'client');
+  assert.equal(refused.record.algebraState, null);
+  // A question the server cannot verify steps on keeps the device's record:
+  // there is nothing to check the step against.
+  assert.equal(ingest({ questionId: 'q-gen' }).gradedBy, 'client');
 });
 
-test('the ingestion callable reads the switch once per call and keeps a wall-clock budget', () => {
+test('the ingestion callable reads the server grading settings once per call and keeps a wall-clock budget', () => {
   const functionsSource = functionsBackendSource();
   const callable = functionsSource.slice(functionsSource.indexOf('exports.ingestStudentSubmissions = onCall'), functionsSource.indexOf('PRACTICE-BASED RECOVERY'));
-  // The switch, read through the shared settings accessor (settings design, step 1).
+  // Read through the shared settings accessor (settings design, step 1).
   assert.match(callable, /getSharedSetting\(db, "serverGrading"\)/);
   assert.match(callable, /if \(Date\.now\(\) - now > INGESTION_CALL_BUDGET_MS\) \{[\s\S]*?SUBMISSION_DISPOSITION\.RETRYABLE,[\s\S]*?continue;/);
-  assert.match(functionsSource, /requireStepWork: serverGradingSettings\.requireStepWork === true,/);
+  // No setting decides whether a step without its work earns anything.
+  assert.doesNotMatch(functionsSource, /requireStepWork/);
   assert.match(functionsSource, /const INGESTION_CALL_BUDGET_MS = 40_000;/);
 });
 
-test('a step without step work keeps today\'s sanitized path exactly', () => {
-  const s = linearSession();
-  const { payload } = balancedPayload(s, 'subtract', '6');
-  const { built, local } = submitStep(s, payload, { stepWorkOverride: null });
-  assert.equal(built.gradedBy, 'client');
-  assert.equal(built.record.serverGradingReason, 'kind:stepSubmission');
-  const expected = sanitizeClientAttemptRecord({
-    envelope: { kind: 'stepSubmission', record: local.record },
-    canonicalRecord: null,
-    maximumAttempts: MAX_ATTEMPTS,
-    allowClaimedCorrect: false,
-  });
-  assert.deepEqual(academic(built.record), academic(expected));
-});
-
-test('an honest solve that outgrows the server\'s budget keeps the browser\'s record: the long steps are sanitized, and the server credits the rest', () => {
+test('an honest solve that outgrows the server\'s budget keeps its place: credit starts again from a state the server checked', () => {
   // Open level (no attempt cost): eight additive moves kept "as written"
   // make the ninth state a sum chain past the budget's ten links. The server
-  // will not simplify that, but it must not strand the solve either: those
-  // steps keep today's sanitized path, and once the student simplifies back
-  // inside the budget, the server derives the credit again — from the state
-  // the sanitized record now holds.
+  // will not simplify that, but it must not strand the solve either: it
+  // records the states reached, with no credit, until the work is back on a
+  // state it checked. Here the student undoes to one.
   const s = linearSession();
   const LEVEL = 5;
   const kept = (operation, operand) => {
@@ -436,27 +429,37 @@ test('an honest solve that outgrows the server\'s budget keeps the browser\'s re
     const action = STEP_ACTIONS.BALANCED_MOVE;
     return {
       after,
-      payload: {
+      payload: committed(s, {
         stepGrade: equationMoveStepGrade({ action, move, supportLevel: LEVEL, before: s.equation, after, question: s.workspaceQuestion }),
         countsAttempt: stepActionCountsAttempt(action),
         statePatch: equationStatePatch({ equation: after, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
         stepWork: equationStepWork({ action, before: s.equation, after, move, supportLevel: LEVEL }),
-      },
+      }, s.equation, after, move),
     };
   };
-  const sanitizedStep = (payload, label) => {
-    const { built } = submitStep(s, payload);
-    assert.equal(built.gradedBy, 'client', `${label}: declined to the sanitized path`);
-    assert.equal(built.record.serverGradingReason, STEP_BEYOND_SERVER_BUDGET, label);
-    assert.deepEqual(academic(built.record), academic(s.browser), `${label}: the server's record equals the browser's`);
+  const uncheckedStep = (payload, label, reason = STEP_BEYOND_SERVER_BUDGET) => {
+    const earned = Number(s.server.partialCredit);
+    const { progress } = s.server.algebraState;
+    // The device claims the most a step record can: none of it is read.
+    const { built } = submitStep(s, payload, { recordOverride: { ...s.browser, partialCredit: 90, bestPartialCredit: 90 } });
+    assert.equal(built.gradedBy, 'server', label);
+    assert.equal(built.record.serverGradingReason, reason, label);
+    const step = built.record.stepGrades.at(-1);
+    assert.deepEqual([step.kind, step.earned, step.possible], [UNCHECKED_STEP_KIND, 0, 0], label);
+    assert.deepEqual([built.record.partialCredit, built.record.attemptCount], [earned, 0], `${label}: no credit, no try`);
+    assert.deepEqual(built.record.algebraState.equation, s.browser.algebraState.equation, `${label}: the state it reached`);
+    assert.deepEqual(built.record.algebraState.progress, progress, `${label}: what the question has used is kept`);
+    // The device takes the server's record, as it does once the step is sent.
+    s.browser = normalizeQuestionRecord(built.record);
   };
   for (let index = 1; index <= 8; index += 1) {
     const { payload, after } = kept(index % 2 ? 'subtract' : 'add', '1');
     honestStep(s, payload, `kept move ${index}`);
     s.equation = after;
   }
+  const checked = s.equation;
   const ninth = kept('subtract', '1');
-  sanitizedStep(ninth.payload, 'the ninth kept move');
+  uncheckedStep(ninth.payload, 'the ninth kept move');
   s.equation = ninth.after;
   const simplified = { ...s.equation, left: '3 x + 5', right: '20' };
   const rewrite = {
@@ -465,17 +468,34 @@ test('an honest solve that outgrows the server\'s budget keeps the browser\'s re
     statePatch: equationStatePatch({ equation: simplified, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
     stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'Simplified the left and right sides', before: s.equation, after: simplified, supportLevel: LEVEL }),
   };
-  sanitizedStep(rewrite, 'simplifying the long state');
+  uncheckedStep(rewrite, 'simplifying the long state');
   s.equation = simplified;
-  // Back inside the budget: the server derives this step's credit itself.
-  balanced(s, 'subtract', '5', 'the productive move after');
+  // Back inside the budget, but from a state it did not check.
+  uncheckedStep(kept('subtract', '5').payload, 'the move after', STEP_AFTER_UNCHECKED);
+  // Undo to the last state it checked: it derives this step's credit itself.
+  s.equation = checked;
+  const back = { ...checked, left: '3 x + 6', right: '21 + 0' };
+  honestStep(s, committed(s, {
+    ...rewrite,
+    stepGrade: equationRewriteStepGrade({ kind: 'student-rewrite', label: 'Simplified the left and right sides', supportLevel: LEVEL, before: checked, after: back, question: LINEAR }),
+    statePatch: equationStatePatch({ equation: back, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
+    stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'Simplified the left and right sides', before: checked, after: back, supportLevel: LEVEL }),
+  }, checked, back), 'a step from the last checked state');
   assert.equal(s.server.gradedBy, 'server');
-  assert.equal(s.server.stepGrades.length, 11);
+  assert.equal(s.server.stepGrades.length, 12);
+  // The kept moves went nowhere; clearing them away earns from the question's
+  // reshaping allowance (stepProgress.mjs), and the next move toward x in full.
+  assert.equal(s.server.stepGrades.at(-1).earned, 1);
+  assert.equal(s.server.partialCredit, 17);
+  s.equation = back;
+  balanced(s, 'subtract', '6', 'the next move');
+  assert.equal(s.server.stepGrades.at(-1).earned, 2);
+  assert.equal(s.server.partialCredit, 50);
 });
 
 test('a question the server does not hold as delivered keeps the sanitized path, step work or not', () => {
-  const s = session(GENERATED);
-  s.equation = parseEquationInput({ equation: '2x + 5 = 11' });
+  const s = session(GENERATED, { workspaceQuestion: { ...GENERATED, equation: '2x + 5 = 11' } });
+  s.equation = parseEquationInput(s.workspaceQuestion);
   const { built } = submitStep(s, balancedPayload(s, 'subtract', '5').payload);
   assert.equal(built.gradedBy, 'client');
   assert.equal(built.record.serverGradingReason, 'generated-question');

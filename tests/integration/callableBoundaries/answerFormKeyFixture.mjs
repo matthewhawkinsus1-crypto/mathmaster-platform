@@ -10,11 +10,12 @@
  * Question 14 (a2r1-p-14) has none. A Library copy (no class), so any teacher
  * may repair it, and the administrator may audit it.
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const requireHere = createRequire(import.meta.url);
-export const { ROOT_ADMIN_EMAIL } = requireHere('../../../functions/shared/rolePolicyIdentity.cjs');
+export { ROOT_ADMIN_EMAIL };
 
 const LESSON = readFileSync(new URL('./answerFormKeyLesson.json', import.meta.url), 'utf8');
 export const FORM_QUESTION = 'a2r1-p-7';

@@ -5,16 +5,19 @@
 // withRecordDistrict (functions/lib/districtRequest.js) runs each document trigger as a request of the
 // district the record itself names. A browser can write that field on some records (grades, assignments),
 // so the value is not to be trusted (the lead's order of 2026-12-12; the design is in
-// docs/handoffs/lanes/export-purge.md). This suite runs each of the seven real triggers on a record whose
+// docs/handoffs/lanes/export-purge.md). This suite runs each of the eight real triggers on a record whose
 // `district` is
 //
 //   (i)   absent,
 //   (ii)  a value that is not a known district ("nowhere-district"),
 //   (iii) a known district that is not the record's (district B, stood in),
 //
-// with the switches as shipped and with the request's district and stamping on, and pins, per case, the
-// district the request ran as, the trigger's error, and every record it wrote with the district each
-// carries after. The world is district A's isolation world (the current district).
+// with the switches off (stamping, the settings dual write and R2's two switches stood in off: the world before
+// R1), as R1 shipped it (stamping and the settings dual write on, the request's district off), as shipped (R2:
+// issueDistrictClaim and the request's district on as well), and with the request's district and stamping on,
+// and pins, per case, the district the request ran as, the trigger's error, and
+// every record it wrote with the district each carries after. The world is district A's isolation world
+// (the current district).
 
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,10 +26,20 @@ import Module, { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
 import { seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
-import { A as ISO, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+import { A as ISO, B as ISO_B, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-record-district';
@@ -74,6 +87,7 @@ standIn.exports = {
 };
 functionsRequire.cache[requestPath] = standIn;
 
+const { standInActiveRecordIdsForTest } = functionsRequire('./lib/oneKnownDistrict.js');
 const fns = functionsRequire('./index.js');
 const sectionEntry = functionsRequire('./classroomSectionEntry.js').cloudFunctions;
 const { initializeApp } = functionsRequire('firebase-admin/app');
@@ -128,7 +142,7 @@ const withDistrict = (data, value) => {
   return value === undefined ? rest : { ...rest, [DISTRICT_FIELD]: value };
 };
 
-/* --- The seven triggers, each on a record of the case's district -------------------------------- */
+/* --- The eight triggers, each on a record of the case's district -------------------------------- */
 
 const gradePath = `grades/${ISO.student}`;
 const assignmentPath = `assignments/${ISO.classroomAssignment}`;
@@ -169,12 +183,19 @@ const TRIGGERS = Object.freeze({
   queueReleasedAssessmentGrades: { fn: () => fns.queueReleasedAssessmentGrades, event: assignmentEvent },
   absorbSharedStudentControls: { fn: () => fns.absorbSharedStudentControls, event: assignmentEvent },
   expediteCheckpointsOnSectionClose: { fn: () => fns.expediteCheckpointsOnSectionClose, event: assignmentEvent },
+  countReleasedResults: { fn: () => fns.countReleasedResults, event: assignmentEvent },
+  writeLessonRules: { fn: () => fns.writeLessonRules, event: assignmentEvent },
   updateMyMathPathMasteryFromEvidence: { fn: () => fns.updateMyMathPathMasteryFromEvidence, event: evidenceEvent },
   archiveStudentPresenceSession: { fn: () => fns.archiveStudentPresenceSession, event: presenceEvent },
 });
 // (ii) twice: a value no district has, and the current district's id in other letters (Firestore's equality is exact).
 const CASES = Object.freeze({ absent: undefined, unknown: UNKNOWN, misCased: A.toUpperCase(), otherKnown: B });
-const MODES = Object.freeze({ shipped: null, requestDistrictOn: { requestDistrictFromAccount: true, stampNewWrites: true } });
+// switchesOff: every switch off, as the platform was before R1, stood in so its answers stay pinned.
+// asR1Shipped: the switches as R1 shipped them (stampNewWrites and dualWriteDistrictSettings on), R2's two stood in off.
+// asShipped: the switches as this checkout ships them (R2: issueDistrictClaim and requestDistrictFromAccount on as well).
+const SWITCHES_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
+const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+const MODES = Object.freeze({ switchesOff: SWITCHES_OFF, asR1Shipped: AS_R1_SHIPPED, asShipped: null, requestDistrictOn: { requestDistrictFromAccount: true, stampNewWrites: true } });
 
 const runCase = async (name, value, switches) => {
   await clearEmulator();
@@ -184,7 +205,7 @@ const runCase = async (name, value, switches) => {
   const was = await everyDocument();
   network.length = 0;
   observed = { ranAs: undefined };
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   let error = null;
   try {
     await TRIGGERS[name].fn().run(event);
@@ -215,18 +236,20 @@ before(async () => {
 });
 after(() => { globalThis.fetch = fetchEmulator; });
 
-test('the seven triggers wrapped by withRecordDistrict are the seven this suite runs', () => {
+test('the nine triggers wrapped by withRecordDistrict are the nine this suite runs', () => {
   const wrapped = Object.keys(TRIGGERS).sort();
-  assert.equal(wrapped.length, 7);
+  assert.equal(wrapped.length, 9);
   for (const name of wrapped) assert.equal(typeof TRIGGERS[name].fn()?.run, 'function', `${name} is a deployed trigger`);
 });
 
-test('with the switches as shipped, a record\'s own district changes nothing: every case runs as the current district', () => {
+test('with the switches off, and as R1 shipped it, a record\'s own district changes nothing: every case runs as the current district', () => {
   for (const [name, modes] of Object.entries(RESULTS)) {
-    const { absent, unknown, misCased, otherKnown } = modes.shipped;
-    for (const [label, outcome] of Object.entries({ unknown, misCased, otherKnown })) {
-      assert.equal(outcome.error, absent.error, `${name}, ${label}: the same answer as a record with none`);
-      assert.deepEqual(outcome.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), absent.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), `${name}, ${label}: the same writes`);
+    for (const mode of ['switchesOff', 'asR1Shipped']) {
+      const { absent, unknown, misCased, otherKnown } = modes[mode];
+      for (const [label, outcome] of Object.entries({ unknown, misCased, otherKnown })) {
+        assert.equal(outcome.error, absent.error, `${name}, ${mode}, ${label}: the same answer as a record with none`);
+        assert.deepEqual(outcome.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), absent.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), `${name}, ${mode}, ${label}: the same writes`);
+      }
     }
   }
 });
@@ -242,7 +265,7 @@ test('with the switches as shipped, a record\'s own district changes nothing: ev
  */
 const OUTCOMES = {
   syncGradeToClassroom: {
-    shipped: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
       misCased: { ranAs: "A in capitals", error: null, wrote: [] },
@@ -256,7 +279,7 @@ const OUTCOMES = {
     },
   },
   syncSectionGradeToClassroom: {
-    shipped: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
       misCased: { ranAs: "A in capitals", error: null, wrote: [] },
@@ -270,7 +293,7 @@ const OUTCOMES = {
     },
   },
   queueReleasedAssessmentGrades: {
-    shipped: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
       misCased: { ranAs: "A in capitals", error: null, wrote: [] },
@@ -284,7 +307,7 @@ const OUTCOMES = {
     },
   },
   absorbSharedStudentControls: {
-    shipped: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
       misCased: { ranAs: "A in capitals", error: null, wrote: [] },
@@ -298,7 +321,35 @@ const OUTCOMES = {
     },
   },
   expediteCheckpointsOnSectionClose: {
-    shipped: {
+    switchesOff: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  countReleasedResults: {
+    switchesOff: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  writeLessonRules: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
       misCased: { ranAs: "A in capitals", error: null, wrote: [] },
@@ -312,7 +363,7 @@ const OUTCOMES = {
     },
   },
   updateMyMathPathMasteryFromEvidence: {
-    shipped: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
       misCased: { ranAs: "A in capitals", error: null, wrote: [] },
@@ -326,7 +377,7 @@ const OUTCOMES = {
     },
   },
   archiveStudentPresenceSession: {
-    shipped: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
       unknown: { ranAs: "unknown", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
       misCased: { ranAs: "A in capitals", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
@@ -353,6 +404,49 @@ test('what each trigger does with a record of no district, an unknown one, or an
 });
 
 /*
+ * AS R1 SHIPPED IT (stampNewWrites and dualWriteDistrictSettings on, the request's district off). Every trigger
+ * answers as with the switches off, but for the presence archive: its session summary is now stamped, and
+ * with the current district (A), the caller having no district claim, whatever district the record names and
+ * the request ran as. With one district every record names A or none, so A is that record's district.
+ */
+const AS_SHIPPED_DIFFERS = {
+  archiveStudentPresenceSession: {
+    absent: { ranAs: "A", error: null, wrote: ["created studentSessionSummaries/{id} (A)"] },
+    unknown: { ranAs: "unknown", error: null, wrote: ["created studentSessionSummaries/{id} (A)"] },
+    misCased: { ranAs: "A in capitals", error: null, wrote: ["created studentSessionSummaries/{id} (A)"] },
+    otherKnown: { ranAs: "B", error: null, wrote: ["created studentSessionSummaries/{id} (A)"] },
+  },
+};
+
+test('as R1 shipped it, each trigger answers as with the switches off, but the presence archive stamps its summary with the current district', () => {
+  for (const [name, modes] of Object.entries(RESULTS)) {
+    for (const label of Object.keys(CASES)) {
+      const { ranAs, error, wrote } = modes.asR1Shipped[label];
+      const expected = AS_SHIPPED_DIFFERS[name]?.[label] ?? OUTCOMES[name].switchesOff[label];
+      assert.deepEqual({ ranAs, error, wrote }, expected, `${name}, asR1Shipped, ${label}`);
+    }
+  }
+  for (const [name, cases] of Object.entries(AS_SHIPPED_DIFFERS)) {
+    for (const [label, expected] of Object.entries(cases)) assert.notDeepEqual(expected, OUTCOMES[name].switchesOff[label], `${name}, ${label}: listed only where it differs`);
+  }
+});
+
+/*
+ * AS SHIPPED (R2: issueDistrictClaim and requestDistrictFromAccount on, with R1's two). Every trigger answers
+ * exactly as with the request's district and stamping on (pinned above): a record naming no known active
+ * district is not run, a grade or an assignment runs as its class's district and an unstamped one is stamped
+ * from it, and the evidence and presence triggers run as a known district the record names.
+ */
+test('as shipped (R2), each trigger answers exactly as with the request\'s district and stamping on', () => {
+  for (const [name, modes] of Object.entries(RESULTS)) {
+    for (const label of Object.keys(CASES)) {
+      const { ranAs, error, wrote } = modes.asShipped[label];
+      assert.deepEqual({ ranAs, error, wrote }, OUTCOMES[name].requestDistrictOn[label], `${name}, asShipped, ${label}`);
+    }
+  }
+});
+
+/*
  * AN UNSTAMPED GRADE OR ASSIGNMENT, STAMPED FROM ITS ANCHOR (the lead's point 4, step 5). With stamping and
  * the request's district on, syncGradeToClassroom stamps an unstamped grade with its class's district, and
  * absorbSharedStudentControls an unstamped assignment with its classes' (K2: and every teacher it names must
@@ -361,7 +455,7 @@ test('what each trigger does with a record of no district, an unknown one, or an
  */
 const ON = MODES.requestDistrictOn;
 const runWith = async (switches, fn, event) => {
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   observed = { ranAs: undefined };
   try {
     await fn.run(event);
@@ -373,7 +467,7 @@ const runWith = async (switches, fn, event) => {
 
 for (const [name, path, eventOf, others] of [
   ['syncGradeToClassroom', gradePath, gradeEvent, ['syncSectionGradeToClassroom']],
-  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose']],
+  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults']],
 ]) {
   test(`${name}: an unstamped record is stamped once from its anchor, and the stamp's own write does nothing new`, async () => {
     await clearEmulator();
@@ -393,10 +487,15 @@ for (const [name, path, eventOf, others] of [
     }
     assert.deepEqual(changedBetween(was, await everyDocument()), [], 'no write: no second stamp, no loop');
     assert.equal(network.length, 0, 'no call to Classroom');
-    // As shipped: nothing is stamped.
+    // With the switches off, and as R1 shipped it (stamping on, the request's district off): nothing is stamped.
     await db.doc(path).update({ [DISTRICT_FIELD]: FieldValue.delete() });
-    await runWith(null, TRIGGERS[name].fn(), await eventOf(undefined, nowMs));
+    await runWith(SWITCHES_OFF, TRIGGERS[name].fn(), await eventOf(undefined, nowMs));
     assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), undefined, 'switches off: no stamp');
+    await runWith(AS_R1_SHIPPED, TRIGGERS[name].fn(), await eventOf(undefined, nowMs));
+    assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), undefined, 'as R1 shipped it: no stamp');
+    // As shipped (R2: the request's district on as well): stamped from its anchor, as with the two switches on.
+    await runWith(null, TRIGGERS[name].fn(), await eventOf(undefined, nowMs));
+    assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), A, 'as shipped (R2): stamped with its anchor\'s district');
   });
 
   test(`${name}: a stamp that appeared since the event is never overwritten`, async () => {
@@ -419,7 +518,7 @@ for (const [name, path, eventOf, others] of [
  * the owner's staff record. With its classes in two districts, each is refused and nothing is stamped.
  */
 const ranAsWith = async (switches, fn, event) => {
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   observed = { ranAs: undefined };
   try {
     await fn.run(event).catch(() => {});
@@ -439,6 +538,8 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
   const triggers = {
     queueReleasedAssessmentGrades: TRIGGERS.queueReleasedAssessmentGrades.fn(),
     expediteCheckpointsOnSectionClose: TRIGGERS.expediteCheckpointsOnSectionClose.fn(),
+    countReleasedResults: TRIGGERS.countReleasedResults.fn(),
+    writeLessonRules: TRIGGERS.writeLessonRules.fn(),
     shadowAssignmentKeys: fns.shadowAssignmentKeys ?? functionsRequire('./entry.js').shadowAssignmentKeys,
     absorbSharedStudentControls: TRIGGERS.absorbSharedStudentControls.fn(),
   };
@@ -464,11 +565,11 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
 /*
  * K2, the audit's case: a teacher named on an assignment by uid is its Auth account's email's staff record,
  * read from Auth itself (no stand-in). Each named by uid on an assignment in A's class: an enabled account
- * with A's teacher's email runs; a disabled one, one with no email, and a uid with no account are refused,
- * and nothing is stamped. Both accounts with an email name a staff record of A, so a refusal can only be the
- * account's.
+ * with A's teacher's email runs. A disabled one, one with no email, and a uid with no account give no
+ * district, which is no evidence against the class's: each runs as A (the lead's ruling of 2026-12-21; each
+ * was refused before it). An account whose email's staff record is B's is refused, and nothing is stamped.
  */
-test('K2: a teacher named by uid is read from Auth: an enabled account runs; disabled, no email, or no account is refused', async () => {
+test('K2: a teacher named by uid is read from Auth: an enabled account of the class\'s district runs; disabled, no email, or no account gives no district, which is no evidence against the class\'s (the lead\'s ruling of 2026-12-21): runs; an account of another district is refused', async () => {
   await clearEmulator();
   const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
   assert.equal((await fetchEmulator(`http://${authHost}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).ok, true);
@@ -479,6 +580,10 @@ test('K2: a teacher named by uid is read from Auth: an enabled account runs; dis
   // A's second teacher (an email can belong to one account only): a staff record of A too.
   await auth.createUser({ uid: 'k2-disabled', email: ISO.secondTeacherEmail, disabled: true });
   await auth.createUser({ uid: 'k2-no-email' });
+  // B's teacher: an account whose email's staff record is another district's (seedWorld leaves B's records
+  // out, so this one is written here, stamped B).
+  await db.doc(`teacherDirectory/${ISO_B.teacherEmail}`).set({ email: ISO_B.teacherEmail, displayName: 'Mr Bravo', status: 'active', accessLevel: 'teacher', [DISTRICT_FIELD]: B });
+  await auth.createUser({ uid: 'k2-other-district', email: ISO_B.teacherEmail });
   const ref = db.doc(assignmentPath);
   const { ownerEmail: _owner, teacherEmail: _teacher, [DISTRICT_FIELD]: _district, ...published } = (await ref.get()).data();
   const trigger = TRIGGERS.absorbSharedStudentControls.fn();
@@ -488,9 +593,12 @@ test('K2: a teacher named by uid is read from Auth: an enabled account runs; dis
     return [ranAs, (await ref.get()).get(DISTRICT_FIELD)];
   };
   assert.deepEqual(await outcome('k2-enabled'), [A, A], 'enabled, A\'s teacher: runs as A, stamped A');
-  assert.deepEqual(await outcome('k2-disabled'), [undefined, undefined], 'disabled: refused, nothing stamped');
-  assert.deepEqual(await outcome('k2-no-email'), [undefined, undefined], 'no email: refused, nothing stamped');
-  assert.deepEqual(await outcome('k2-no-such-account'), [undefined, undefined], 'no account: refused, nothing stamped');
+  // Gives no district: the class decides (until the ruling of 2026-12-21 each was refused).
+  assert.deepEqual(await outcome('k2-disabled'), [A, A], 'disabled: no district, so its class\'s: runs as A, stamped A');
+  assert.deepEqual(await outcome('k2-no-email'), [A, A], 'no email: runs as A, stamped A');
+  assert.deepEqual(await outcome('k2-no-such-account'), [A, A], 'no account: runs as A, stamped A');
+  // Gives another district: refused, nothing stamped.
+  assert.deepEqual(await outcome('k2-other-district'), [undefined, undefined], 'B\'s teacher: refused, nothing stamped');
 });
 
 /*
@@ -544,10 +652,12 @@ test('one creation stamp is exported, for ask-teacher questions: none for the th
   assert.deepEqual(Object.keys(fns).filter((name) => name.startsWith('stampCreated')).sort(), Object.keys(STAMPS).sort());
 });
 
-test('each creation stamp, fired as deployed and not under withRecordDistrict (a record naming an unknown district must still be corrected): off (as shipped, or one switch only) writes nothing; on, the student\'s class decides, whatever the browser wrote', async () => {
+test('each creation stamp, fired as deployed and not under withRecordDistrict (a record naming an unknown district must still be corrected): off (every switch off, as R1 shipped it with stamping alone, or the request\'s district alone) writes nothing; on, and as shipped (R2), the student\'s class decides, whatever the browser wrote', async () => {
   const outcomes = {};
   for (const [name, { collection, param, record }] of Object.entries(STAMPS)) {
-    for (const [mode, switches] of [['shipped', MODES.shipped], ['one switch', { requestDistrictFromAccount: true }], ['on', ON]]) {
+    // 'off': every switch off; 'as R1 shipped': stampNewWrites on alone of the two; 'one switch': the request's district
+    // on alone; 'on': both; 'as shipped': R2, both on (with issueDistrictClaim and the settings dual write).
+    for (const [mode, switches] of [['off', SWITCHES_OFF], ['as R1 shipped', AS_R1_SHIPPED], ['one switch', { ...SWITCHES_OFF, requestDistrictFromAccount: true }], ['on', ON], ['as shipped', null], ['two known', null]]) {
       for (const [held, student] of [[undefined, 'stamp-student'], [B, 'stamp-student'], [UNKNOWN, 'stamp-student'], [undefined, 'stamp-student-no-class']]) {
         /* eslint-disable no-await-in-loop */
         await clearEmulator();
@@ -559,13 +669,16 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
         const id = collection === 'presence' ? student : `${name}-record`;
         await db.doc(`${collection}/${id}`).set({ ...record(student), ...(held === undefined ? {} : { [DISTRICT_FIELD]: held }) });
         const created = await db.doc(`${collection}/${id}`).get();
-        const restore = standInDistrictTenancyForTest(switches);
+        // A student in no class: the one known district's, until a second is known (functions/lib/oneKnownDistrict.js).
+        const restoreActive = standInActiveRecordIdsForTest(async () => (mode === 'two known' ? [A, B] : []));
+        const restore = standInOver(switches);
         observed = { ranAs: undefined };
         try {
           await fns[name].run({ params: { [param]: id }, data: created });
           assert.equal(observed.ranAs, undefined, `${name} ran under withRecordDistrict`);
         } finally {
           restore();
+          restoreActive();
           observed = null;
         }
         const after = await db.doc(`${collection}/${id}`).get();
@@ -576,10 +689,44 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
   }
   const expected = {};
   for (const name of Object.keys(STAMPS)) {
-    for (const mode of ['shipped', 'one switch']) Object.assign(expected, { [`${name} ${mode} none`]: 'none', [`${name} ${mode} B`]: 'B', [`${name} ${mode} unknown`]: 'unknown', [`${name} ${mode} none, no class`]: 'none' });
-    Object.assign(expected, { [`${name} on none`]: 'A', [`${name} on B`]: 'A', [`${name} on unknown`]: 'A', [`${name} on none, no class`]: 'none' });
+    for (const mode of ['off', 'as R1 shipped', 'one switch']) Object.assign(expected, { [`${name} ${mode} none`]: 'none', [`${name} ${mode} B`]: 'B', [`${name} ${mode} unknown`]: 'unknown', [`${name} ${mode} none, no class`]: 'none' });
+    for (const mode of ['on', 'as shipped', 'two known']) Object.assign(expected, { [`${name} ${mode} none`]: 'A', [`${name} ${mode} B`]: 'A', [`${name} ${mode} unknown`]: 'A', [`${name} ${mode} none, no class`]: mode === 'two known' ? 'none' : 'A' });
   }
   assert.deepEqual(outcomes, expected);
+});
+
+test('writeLessonRules, switched on, against the real database: the class\'s rules as they stood when the lesson was given, once, and the lesson keeps its district', async () => {
+  const lesson = { title: 'Slope', assignedClassIds: ['class.one'], [DISTRICT_FIELD]: A };
+  const settings = 'classTeachingSettings/class.one';
+  const seed = async (more = {}) => {
+    await clearEmulator();
+    await seedEmulator(db, {
+      'classes/class.one': { name: 'A class', teacherOfRecord: 'rowan.teacher@example.test', [DISTRICT_FIELD]: A },
+      [settings]: { classId: 'class.one', values: { latePointsEachDay: 20 }, revision: 2, updatedAt: '2027-01-12T09:00:00.000Z', [DISTRICT_FIELD]: A },
+      [`${settings}/changes/000001`]: { revision: 1, at: '2027-01-04T15:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: null, to: 10 }], [DISTRICT_FIELD]: A },
+      [`${settings}/changes/000002`]: { revision: 2, at: '2027-01-12T09:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: 10, to: 20 }], [DISTRICT_FIELD]: A },
+      'assignments/rules-lesson': lesson, ...more,
+    }, { project: PROJECT });
+  };
+  const ref = db.doc('assignments/rules-lesson');
+  const give = async (time) => fns.writeLessonRules.run({ params: { assignmentId: 'rules-lesson' }, time, data: { before: heldSnapshot(ref.path, { ...lesson, assignedClassIds: [] }), after: await ref.get() } });
+  const copy = (time, points) => ({ byClassId: { 'class.one': { version: 1, givenAt: time, rules: { latePointsEachDay: points, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both' } } } });
+  await seed();
+  await give('2027-01-11T15:00:00.000Z');
+  assert.deepEqual((await ref.get()).data(), lesson, 'off, as shipped: nothing is written');
+  globalThis.__LESSON_RULES__ = true;
+  try {
+    await give('2027-01-11T15:00:00.000Z');
+    const given = { ...lesson, lessonRules: copy('2027-01-11T15:00:00.000Z', 10) };
+    assert.deepEqual((await ref.get()).data(), given, 'the 20 was chosen the day after');
+    await give('2027-01-13T15:00:00.000Z');
+    assert.deepEqual((await ref.get()).data(), given, 'a copy is written once');
+    await seed();
+    await give('2027-01-13T15:00:00.000Z');
+    assert.deepEqual((await ref.get()).data().lessonRules, copy('2027-01-13T15:00:00.000Z', 20));
+  } finally {
+    delete globalThis.__LESSON_RULES__;
+  }
 });
 
 test('why the stamp is on ask-teacher questions alone: it lasts through the app\'s own later writes to a question (updates), and a whole save like a heartbeat\'s takes it off', async () => {
@@ -590,7 +737,7 @@ test('why the stamp is on ask-teacher questions alone: it lasts through the app\
   }, { project: PROJECT });
   const where = 'askTeacherQuestions/stampCreatedAskTeacherQuestion-record';
   await db.doc(where).set(askTeacherQuestion('stamp-student'));
-  const restore = standInDistrictTenancyForTest(ON);
+  const restore = standInOver(ON);
   try {
     assert.equal(await fns.stampCreatedAskTeacherQuestion.run({ params: { questionId: 'stampCreatedAskTeacherQuestion-record' }, data: await db.doc(where).get() }), 'stamped');
   } finally {

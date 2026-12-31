@@ -18,8 +18,15 @@ import { LATE_PASS_UNUSED_BONUS_POINTS } from '../../functions/shared/latePass.m
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { parseBonusArgs, startBonusRun, studentsByPassCount } from '../../scripts/lib/latePassBonus.mjs';
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const HOUR = 3_600_000;
 const CAMPAIGN = 'late-pass-2026-27-mp3';
@@ -179,8 +186,9 @@ test('the script: a dry run unless --execute, a project always named, --yes only
 const { withEachDistrict } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 const startedFor = (district, work) => startBonusRun({ district, loadWithEachDistrict: () => withEachDistrict }, work);
 const R2_ON = Object.freeze({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+// (R5: over the file's own stand-in above, and back to it after, so a later case still runs with claimRequired off by name.)
 const standing = async (switches, work) => {
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   try {
     return await work();
   } finally {
@@ -192,7 +200,7 @@ test('R5-PRE4, the script: --district names the run\'s district; with claimRequi
   assert.equal(parseBonusArgs(['--project', 'p1', '--district', CURRENT_DISTRICT_ID]).district, CURRENT_DISTRICT_ID);
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--district', 'no-such-district']), /--district no-such-district is not a district the program has\. Nothing has been read\./);
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--district']), /--district needs a value/);
-  // claimRequired off (as shipped): no district is asked for.
+  // claimRequired off (as it shipped before release R5): no district is asked for.
   assert.equal(parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: false }).district, null);
   // On: it is needed, typed out.
   assert.throws(() => parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: true }), /--district <id> is required now that every account carries its district \(claimRequired is on\).*Nothing has been read\./);

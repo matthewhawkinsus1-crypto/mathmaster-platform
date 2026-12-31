@@ -1,4 +1,4 @@
-import { evaluateFunctionSpec, nearlyEqual, round } from '../shared/toolMath.mjs';
+import { decimalTolerance, evaluateFunctionSpec, nearlyEqual, round } from '../shared/toolMath.mjs';
 
 export const INVESTIGATION_FAMILIES = [
   'linear', 'quadratic', 'absolute', 'cubic', 'cubeRoot',
@@ -105,7 +105,7 @@ export const numericSetsMatch = (left, right, tolerance = 1e-4) => {
   if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false;
   const a = [...left].sort((x, y) => x - y);
   const b = [...right].sort((x, y) => x - y);
-  return a.every((value, index) => nearlyEqual(value, b[index], tolerance));
+  return a.every((value, index) => nearlyEqual(value, b[index], decimalTolerance(b[index], tolerance)));
 };
 
 export const behaviorForSpec = (spec = {}) => {

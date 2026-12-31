@@ -115,11 +115,13 @@ test('compact roster callable explicitly excludes attempt history fields', () =>
   const projection = between(
     callable,
     'db.collection("grades").select(',
-    ').get(),',
+    ').get()',
     'compact grades projection',
   );
-  // Exactly the shared list: nothing added beside it, nothing listed locally.
-  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS,?\s*$/);
+  // Exactly the shared list: nothing listed locally, and beside it only the field that says whose the record is,
+  // once districts are kept apart (`district`, a word; it is not sent to the browser).
+  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField\s*$/);
+  assert.ok(callable.includes('const districtField = inAnotherDistrict.active ? ["district"] : [];'));
   assert.ok(spread, 'listSignInAccess must select exactly ...TEACHER_ROSTER_SELECT_FIELDS and nothing else');
   assert.match(callable, new RegExp(`const ${spread[1]} = await studentIdentity\\(\\);`));
   assert.match(functions, /studentIdentityModule = await import\("\.\/shared\/studentIdentity\.mjs"\)/);
@@ -200,7 +202,7 @@ test('Classes Workspace stays on live lightweight data instead of silently showi
   assert.match(classesWorkspace, /academicDataLoaded = true/);
   assert.match(classesWorkspace, /activeOnAssignmentCount/);
   assert.match(classesWorkspace, /active now/);
-  assert.match(classesWorkspace, /This screen stays lightweight during class/);
+  assert.match(classesWorkspace, /This page shows who is here now\. For grades, gaps and past work, open the full Gradebook/);
 });
 
 test('Parent Contacts opts into complete academic detail only while that tab is open', () => {

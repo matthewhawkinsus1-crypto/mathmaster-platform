@@ -49,6 +49,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
+import { watchOpening } from './openingWatch.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
 import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 
@@ -206,8 +207,9 @@ const openStudent = async (context, mode, studentId, extra = '') => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const unimplemented = watchUnimplementedCallables(page);
+  const opening = watchOpening(page);
   await page.goto(`${PAGE}?reset=1&controls=${mode}&as=student&studentId=${studentId}${extra}`, { timeout: 180_000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
+  await opening.waitFor(page.getByText('Log Out').first(), { timeout: 120_000 });
   await settle(page, 2500);
   return { page, errors, unimplemented };
 };
@@ -364,8 +366,9 @@ const openTeacher = async (context, mode, extra = '') => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const unimplemented = watchUnimplementedCallables(page);
+  const opening = watchOpening(page);
   await page.goto(`${PAGE}?reset=1&controls=${mode}${extra}`, { timeout: 180_000 });
-  await page.getByRole('heading', { name: 'Live Class', exact: true }).waitFor({ timeout: 90_000 });
+  await opening.waitFor(page.getByRole('heading', { name: 'Live Class', exact: true }), { timeout: 90_000 });
   await settle(page, 1500);
   return { page, errors, unimplemented };
 };

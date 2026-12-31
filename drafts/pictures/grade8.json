@@ -1,0 +1,2065 @@
+{
+  "courseId": "grade8",
+  "documents": [
+    {
+      "id": "mm_gen_8_8_2A_irrational-region",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.2A"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.2A:gen-irrational-region",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.2A",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Which region of the diagram does $\\sqrt{ {{n}} }$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Real numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "S"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ],
+          "beside": [
+            {
+              "label": "Irrational numbers",
+              "region": "R"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        },
+        {
+          "id": "regionS",
+          "label": "Region S"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionR"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The square root is not a whole number, so it is irrational.",
+        "reasoning": [
+          "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
+          "That is region R."
+        ],
+        "answerSummary": "Region R"
+      },
+      "attemptFeedback": [
+        "No whole number times itself makes ${{n}}$."
+      ],
+      "supportHints": [
+        "Is ${{n}}$ a perfect square? If it is not, its root never ends or repeats."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "d": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          }
+        },
+        "derived": {
+          "n": "k*k+d",
+          "k1": "k+1",
+          "s": "k*k",
+          "s1": "(k+1)*(k+1)"
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "S"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The square root is not a whole number, so it is irrational.",
+            "reasoning": [
+              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "S"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The square root is not a whole number, so it is irrational.",
+            "reasoning": [
+              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "S"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The square root is not a whole number, so it is irrational.",
+            "reasoning": [
+              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_2A_integer-subset",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.2A"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.2A:gen-integer-subset",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.2A",
+      "taskType": "conceptual",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Which region of the diagram does $-{{n}}$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Real numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "S"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ],
+          "beside": [
+            {
+              "label": "Irrational numbers",
+              "region": "R"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        },
+        {
+          "id": "regionS",
+          "label": "Region S"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionS"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A negative integer is not a whole number.",
+        "reasoning": [
+          "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
+          "That is region S."
+        ],
+        "answerSummary": "Region S"
+      },
+      "attemptFeedback": [
+        "Whole numbers start at $0$ and go up."
+      ],
+      "supportHints": [
+        "Does $-{{n}}$ fit in the smallest box? If not, move out one box."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": 1,
+            "max": 90
+          }
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "S"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionS"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region S."
+            ],
+            "answerSummary": "Region S"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "S"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "S"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_2A_rational-decimal",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.2A"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.2A:gen-rational-decimal",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.2A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Which region of the diagram does ${{w}}.{{t}}$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Real numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "S"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ],
+          "beside": [
+            {
+              "label": "Irrational numbers",
+              "region": "R"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        },
+        {
+          "id": "regionS",
+          "label": "Region S"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionP"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A decimal that stops is rational.",
+        "reasoning": [
+          "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
+          "That is region P."
+        ],
+        "answerSummary": "Region P"
+      },
+      "attemptFeedback": [
+        "It can be written as a fraction. Is it an integer?"
+      ],
+      "supportHints": [
+        "The decimal stops. Can you write it as a fraction?"
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 40
+          },
+          "t": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          }
+        },
+        "derived": {
+          "x": "10*w+t"
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "S"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A decimal that stops is rational.",
+            "reasoning": [
+              "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "S"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A decimal that stops is rational.",
+            "reasoning": [
+              "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Real numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "S"
+                }
+              ],
+              "beside": [
+                {
+                  "label": "Irrational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionS"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A decimal that stops is rational.",
+            "reasoning": [
+              "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
+              "That is region S."
+            ],
+            "answerSummary": "Region S"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_2B_number-line-order",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.2B"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.2B:gen-number-line-order",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.2B",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Which point on the number line is at $\\sqrt{ {{n}} }$?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "numberLine",
+          "min": "{{lo}}",
+          "max": "{{hi}}",
+          "step": 1,
+          "points": [
+            {
+              "value": "{{r}}",
+              "label": "P"
+            },
+            {
+              "value": "{{p1}}",
+              "label": "Q"
+            },
+            {
+              "value": "{{p2}}",
+              "label": "R"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "pointP",
+          "label": "Point P"
+        },
+        {
+          "id": "pointQ",
+          "label": "Point Q"
+        },
+        {
+          "id": "pointR",
+          "label": "Point R"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Point",
+          "inputProfile": "choice",
+          "expected": "pointP"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find the two whole numbers it lies between.",
+        "reasoning": [
+          "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
+          "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point P is there."
+        ],
+        "answerSummary": "Point P"
+      },
+      "attemptFeedback": [
+        "A square root is not half of the number. Try squaring the whole numbers."
+      ],
+      "supportHints": [
+        "Which whole number squared is just below ${{n}}$? Which is just above?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "d": {
+            "type": "int",
+            "min": 1,
+            "max": 20
+          },
+          "t1": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          },
+          "t2": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          }
+        },
+        "derived": {
+          "n": "k*k+d",
+          "r": "round(10*sqrt(k*k+d))/10",
+          "lo": "k-0",
+          "hi": "lo+3",
+          "k1": "k+1",
+          "s": "k*k",
+          "s1": "(k+1)*(k+1)",
+          "p1": "lo+1+t1/10",
+          "p2": "lo+2+t2/10"
+        },
+        "constraints": [
+          "r >= k+0.2",
+          "r <= k+0.8"
+        ]
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "numberLine",
+              "min": "{{lo}}",
+              "max": "{{hi}}",
+              "step": 1,
+              "points": [
+                {
+                  "value": "{{r}}",
+                  "label": "P"
+                },
+                {
+                  "value": "{{p1}}",
+                  "label": "Q"
+                },
+                {
+                  "value": "{{p2}}",
+                  "label": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Point",
+              "inputProfile": "choice",
+              "expected": "pointP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Find the two whole numbers it lies between.",
+            "reasoning": [
+              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
+              "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point P is there."
+            ],
+            "answerSummary": "Point P"
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 12
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 20
+              },
+              "t1": {
+                "type": "int",
+                "min": 3,
+                "max": 7
+              },
+              "t2": {
+                "type": "int",
+                "min": 3,
+                "max": 7
+              }
+            },
+            "derived": {
+              "n": "k*k+d",
+              "r": "round(10*sqrt(k*k+d))/10",
+              "lo": "k-0",
+              "hi": "lo+3",
+              "k1": "k+1",
+              "s": "k*k",
+              "s1": "(k+1)*(k+1)",
+              "p1": "lo+1+t1/10",
+              "p2": "lo+2+t2/10"
+            },
+            "constraints": [
+              "r >= k+0.2",
+              "r <= k+0.8"
+            ]
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "numberLine",
+              "min": "{{lo}}",
+              "max": "{{hi}}",
+              "step": 1,
+              "points": [
+                {
+                  "value": "{{p0}}",
+                  "label": "P"
+                },
+                {
+                  "value": "{{r}}",
+                  "label": "Q"
+                },
+                {
+                  "value": "{{p2}}",
+                  "label": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Point",
+              "inputProfile": "choice",
+              "expected": "pointQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Find the two whole numbers it lies between.",
+            "reasoning": [
+              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
+              "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point Q is there."
+            ],
+            "answerSummary": "Point Q"
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 12
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 20
+              },
+              "t0": {
+                "type": "int",
+                "min": 3,
+                "max": 7
+              },
+              "t2": {
+                "type": "int",
+                "min": 3,
+                "max": 7
+              }
+            },
+            "derived": {
+              "n": "k*k+d",
+              "r": "round(10*sqrt(k*k+d))/10",
+              "lo": "k-1",
+              "hi": "lo+3",
+              "k1": "k+1",
+              "s": "k*k",
+              "s1": "(k+1)*(k+1)",
+              "p0": "lo+0+t0/10",
+              "p2": "lo+2+t2/10"
+            },
+            "constraints": [
+              "r >= k+0.2",
+              "r <= k+0.8"
+            ]
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "numberLine",
+              "min": "{{lo}}",
+              "max": "{{hi}}",
+              "step": 1,
+              "points": [
+                {
+                  "value": "{{p0}}",
+                  "label": "P"
+                },
+                {
+                  "value": "{{p1}}",
+                  "label": "Q"
+                },
+                {
+                  "value": "{{r}}",
+                  "label": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Point",
+              "inputProfile": "choice",
+              "expected": "pointR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Find the two whole numbers it lies between.",
+            "reasoning": [
+              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
+              "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point R is there."
+            ],
+            "answerSummary": "Point R"
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 12
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 20
+              },
+              "t0": {
+                "type": "int",
+                "min": 3,
+                "max": 7
+              },
+              "t1": {
+                "type": "int",
+                "min": 3,
+                "max": 7
+              }
+            },
+            "derived": {
+              "n": "k*k+d",
+              "r": "round(10*sqrt(k*k+d))/10",
+              "lo": "k-2",
+              "hi": "lo+3",
+              "k1": "k+1",
+              "s": "k*k",
+              "s1": "(k+1)*(k+1)",
+              "p0": "lo+0+t0/10",
+              "p1": "lo+1+t1/10"
+            },
+            "constraints": [
+              "r >= k+0.2",
+              "r <= k+0.8"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_6C_square-area-model",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.6C"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.6C:gen-square-area-model",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.6C",
+      "taskType": "conceptual",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Each letter is the area of its square. Which equation is true for every right triangle?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "squaresOnTriangle",
+          "squares": [
+            {
+              "place": "left",
+              "label": "K"
+            },
+            {
+              "place": "bottom",
+              "label": "M"
+            },
+            {
+              "place": "slanted",
+              "label": "N"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "longest",
+          "label": "$K+M=N$"
+        },
+        {
+          "id": "firstLeg",
+          "label": "$M+N=K$"
+        },
+        {
+          "id": "secondLeg",
+          "label": "$K+N=M$"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Equation",
+          "inputProfile": "choice",
+          "expected": "longest"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The two smaller squares together match the largest one.",
+        "reasoning": [
+          "The square on the longest side is N.",
+          "The squares on the legs are K and M."
+        ],
+        "answerSummary": "$K+M=N$"
+      },
+      "attemptFeedback": [
+        "Find the longest side first. It is across from the right angle."
+      ],
+      "supportHints": [
+        "Which square is the largest? The other two together match it."
+      ],
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "K"
+                },
+                {
+                  "place": "bottom",
+                  "label": "M"
+                },
+                {
+                  "place": "slanted",
+                  "label": "N"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$K+M=N$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$M+N=K$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$K+N=M$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is N.",
+              "The squares on the legs are K and M."
+            ],
+            "answerSummary": "$K+M=N$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "K"
+                },
+                {
+                  "place": "bottom",
+                  "label": "N"
+                },
+                {
+                  "place": "slanted",
+                  "label": "M"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$K+N=M$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$M+N=K$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$K+M=N$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is M.",
+              "The squares on the legs are K and N."
+            ],
+            "answerSummary": "$K+N=M$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "M"
+                },
+                {
+                  "place": "bottom",
+                  "label": "K"
+                },
+                {
+                  "place": "slanted",
+                  "label": "N"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$K+M=N$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$M+N=K$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$K+N=M$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is N.",
+              "The squares on the legs are K and M."
+            ],
+            "answerSummary": "$K+M=N$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "M"
+                },
+                {
+                  "place": "bottom",
+                  "label": "N"
+                },
+                {
+                  "place": "slanted",
+                  "label": "K"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$M+N=K$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$K+N=M$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$K+M=N$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is K.",
+              "The squares on the legs are M and N."
+            ],
+            "answerSummary": "$M+N=K$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "N"
+                },
+                {
+                  "place": "bottom",
+                  "label": "K"
+                },
+                {
+                  "place": "slanted",
+                  "label": "M"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$K+N=M$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$M+N=K$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$K+M=N$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is M.",
+              "The squares on the legs are K and N."
+            ],
+            "answerSummary": "$K+N=M$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "N"
+                },
+                {
+                  "place": "bottom",
+                  "label": "M"
+                },
+                {
+                  "place": "slanted",
+                  "label": "K"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$M+N=K$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$K+N=M$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$K+M=N$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is K.",
+              "The squares on the legs are M and N."
+            ],
+            "answerSummary": "$M+N=K$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "R"
+                },
+                {
+                  "place": "bottom",
+                  "label": "S"
+                },
+                {
+                  "place": "slanted",
+                  "label": "T"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$R+S=T$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$S+T=R$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$R+T=S$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is T.",
+              "The squares on the legs are R and S."
+            ],
+            "answerSummary": "$R+S=T$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "R"
+                },
+                {
+                  "place": "bottom",
+                  "label": "T"
+                },
+                {
+                  "place": "slanted",
+                  "label": "S"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$R+T=S$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$S+T=R$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$R+S=T$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is S.",
+              "The squares on the legs are R and T."
+            ],
+            "answerSummary": "$R+T=S$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "S"
+                },
+                {
+                  "place": "bottom",
+                  "label": "R"
+                },
+                {
+                  "place": "slanted",
+                  "label": "T"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$R+S=T$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$S+T=R$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$R+T=S$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is T.",
+              "The squares on the legs are R and S."
+            ],
+            "answerSummary": "$R+S=T$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "S"
+                },
+                {
+                  "place": "bottom",
+                  "label": "T"
+                },
+                {
+                  "place": "slanted",
+                  "label": "R"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$S+T=R$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$R+T=S$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$R+S=T$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is R.",
+              "The squares on the legs are S and T."
+            ],
+            "answerSummary": "$S+T=R$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "T"
+                },
+                {
+                  "place": "bottom",
+                  "label": "R"
+                },
+                {
+                  "place": "slanted",
+                  "label": "S"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$R+T=S$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$S+T=R$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$R+S=T$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is S.",
+              "The squares on the legs are R and T."
+            ],
+            "answerSummary": "$R+T=S$"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "label": "T"
+                },
+                {
+                  "place": "bottom",
+                  "label": "S"
+                },
+                {
+                  "place": "slanted",
+                  "label": "R"
+                }
+              ]
+            }
+          },
+          "choices": [
+            {
+              "id": "longest",
+              "label": "$S+T=R$"
+            },
+            {
+              "id": "firstLeg",
+              "label": "$R+T=S$"
+            },
+            {
+              "id": "secondLeg",
+              "label": "$R+S=T$"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The two smaller squares together match the largest one.",
+            "reasoning": [
+              "The square on the longest side is R.",
+              "The squares on the legs are S and T."
+            ],
+            "answerSummary": "$S+T=R$"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_6C_missing-square-area",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.6C"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.6C:gen-missing-square-area",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.6C",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Two of the squares show their areas. What is the area of the third square?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "squaresOnTriangle",
+          "squares": [
+            {
+              "place": "left",
+              "area": "{{x2}}"
+            },
+            {
+              "place": "bottom",
+              "area": "{{y2}}"
+            },
+            {
+              "place": "slanted",
+              "label": "?"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Area",
+          "inputProfile": "number",
+          "expected": "{{c2}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The square on the longest side is the other two together.",
+        "reasoning": [
+          "The squares on the legs are ${{x2}}$ and ${{y2}}$.",
+          "${{x2}}+{{y2}}={{c2}}$."
+        ],
+        "answerSummary": "${{c2}}$"
+      },
+      "attemptFeedback": [
+        "The numbers are already areas. Do not square them again."
+      ],
+      "supportHints": [
+        "Where is the missing square, on a leg or on the longest side?"
+      ],
+      "generator": {
+        "parameters": {
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "y": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          }
+        },
+        "derived": {
+          "x2": "x*x",
+          "y2": "y*y",
+          "c2": "x*x+y*y"
+        },
+        "constraints": [
+          "x != y"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_8_8_6C_context-tile-area",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.6C"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.6C:gen-context-tile-area",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.6C",
+      "taskType": "application",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Three square gardens meet at a right triangle. Two show their areas in square feet. What is the area of the third garden?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "squaresOnTriangle",
+          "squares": [
+            {
+              "place": "bottom",
+              "area": "{{x2}}"
+            },
+            {
+              "place": "slanted",
+              "area": "{{c2}}"
+            },
+            {
+              "place": "left",
+              "label": "?"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Area, in square feet",
+          "inputProfile": "number",
+          "expected": "{{y2}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Take the leg square away from the largest square.",
+        "reasoning": [
+          "${{c2}}-{{x2}}={{y2}}$.",
+          "The missing garden is on a leg, so it is smaller than ${{c2}}$."
+        ],
+        "answerSummary": "${{y2}}$ square feet"
+      },
+      "attemptFeedback": [
+        "Do not add. The missing garden is not the largest one."
+      ],
+      "supportHints": [
+        "Is the missing garden on a leg or on the longest side?"
+      ],
+      "generator": {
+        "parameters": {
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "y": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          }
+        },
+        "derived": {
+          "x2": "x*x",
+          "y2": "y*y",
+          "c2": "x*x+y*y"
+        },
+        "constraints": [
+          "x != y",
+          "y >= 2"
+        ]
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "bottom",
+                  "area": "{{x2}}"
+                },
+                {
+                  "place": "slanted",
+                  "area": "{{c2}}"
+                },
+                {
+                  "place": "left",
+                  "label": "?"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "area": "{{x2}}"
+                },
+                {
+                  "place": "slanted",
+                  "area": "{{c2}}"
+                },
+                {
+                  "place": "bottom",
+                  "label": "?"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_6C_reverse-leg",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.6C"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.6C:gen-reverse-leg",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.6C",
+      "taskType": "reverseReasoning",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Two of the squares show their areas. What is the length of the side with the question mark?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "squaresOnTriangle",
+          "squares": [
+            {
+              "place": "bottom",
+              "area": "{{x2}}"
+            },
+            {
+              "place": "slanted",
+              "area": "{{c2}}"
+            }
+          ],
+          "sides": [
+            {
+              "place": "left",
+              "label": "?"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Length",
+          "inputProfile": "number",
+          "expected": "{{y}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Take the leg square away from the largest square.",
+        "reasoning": [
+          "${{c2}}-{{x2}}={{y2}}$.",
+          "${{y}}\\times{{y}}={{y2}}$, so the side is ${{y}}$."
+        ],
+        "answerSummary": "${{y}}$"
+      },
+      "attemptFeedback": [
+        "An area is not a length. What number times itself makes the area?"
+      ],
+      "supportHints": [
+        "First find the area of the square on that side."
+      ],
+      "generator": {
+        "parameters": {
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "y": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          }
+        },
+        "derived": {
+          "x2": "x*x",
+          "y2": "y*y",
+          "c2": "x*x+y*y"
+        },
+        "constraints": [
+          "x != y",
+          "y >= 2"
+        ]
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "bottom",
+                  "area": "{{x2}}"
+                },
+                {
+                  "place": "slanted",
+                  "area": "{{c2}}"
+                }
+              ],
+              "sides": [
+                {
+                  "place": "left",
+                  "label": "?"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "squaresOnTriangle",
+              "squares": [
+                {
+                  "place": "left",
+                  "area": "{{x2}}"
+                },
+                {
+                  "place": "slanted",
+                  "area": "{{c2}}"
+                }
+              ],
+              "sides": [
+                {
+                  "place": "bottom",
+                  "label": "?"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

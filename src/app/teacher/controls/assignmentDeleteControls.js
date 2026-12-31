@@ -4,6 +4,7 @@
  * Moved verbatim from App.jsx, which calls this where the code was and passes what it reads by name. It holds no state and runs no effects: App keeps the busy flags and hands their setters in. It reaches App through the teacher kit (teacherKit.js), so it loads for a teacher and never with a student's Home.
  */
 import { getAssignmentEvidenceSummary, manageAssignmentLifecycle } from '../../../services/assessmentLifecycleService.js';
+import { refusedInWords } from '../refusedInWords.js';
 
 export function createAssignmentDeleteControls(
   toastSuccess, deleteDialog, setDeleteDialog, setDeleteEvidence, deleteClassroomAcknowledged,
@@ -22,7 +23,7 @@ export function createAssignmentDeleteControls(
     // own roster snapshot cannot, and guessing low here is how evidence goes.
     getAssignmentEvidenceSummary({ assignmentId: assignment.id })
       .then((summary) => setDeleteEvidence(summary))
-      .catch((error) => setDeleteEvidence({ error: error.message || 'Could not check this assignment for student work.' }));
+      .catch((error) => setDeleteEvidence({ error: `Could not check this assignment for student work. ${refusedInWords(error)}` }));
   };
 
   const closeDeleteDialog = () => {
@@ -65,7 +66,7 @@ export function createAssignmentDeleteControls(
       setDeleteError('');
     } catch (error) {
       console.error(error);
-      setDeleteError(error.message || 'The assignment could not be deleted.');
+      setDeleteError(refusedInWords(error));
     } finally {
       setIsDeleting(false);
     }
@@ -80,7 +81,7 @@ export function createAssignmentDeleteControls(
       toastSuccess('Assignment archived', `“${deleteDialog.title}” is hidden from students. Their work and grades are kept, and you can unarchive it from the Archived view.`);
       setDeleteDialog(null);
     } catch (error) {
-      setDeleteError(error.message || 'The assignment could not be archived.');
+      setDeleteError(refusedInWords(error));
     } finally {
       setIsDeleting(false);
     }

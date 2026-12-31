@@ -3,10 +3,24 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+import { CURRENT_DISTRICT_ID } from './functions/shared/districtProfileData.mjs'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -39,23 +53,52 @@ export default defineConfig(() => {
   // student's first load that told the browser nothing.
   const preload = preloadOnlyWhatIsMissing()
   return {
-    plugins: [react(), preload.plugin],
+    plugins: [printedOnItsOwn(), react(), preload.plugin],
     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
-    // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
-    // every one of the 22 writes builds to exactly today's code: not one
-    // first-load byte. In node, where nothing defines it, it reads undefined:
-    // off as well. The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT, the
-    // same module) folds the same way: off, the seven list queries build to
-    // exactly today's.
+    // folds (src/platform/district/browserCarriesDistrict.js). On as shipped
+    // since R3; off, every one of the 22 writes builds to exactly the code
+    // before it: not one first-load byte. In node, where nothing defines it,
+    // it reads undefined: off as well. The role-wide lists' switch
+    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way. On as
+    // shipped since R4; off, the seven list queries build to exactly the
+    // queries before it.
     define: {
       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+      // The screens read and save the district's own copy of the seven settings
+      // (src/platform/district/ownSettingsSwitch.js), OFF as shipped: folded out.
+      ...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),
       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+      // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+      'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+      // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+      'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+      // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+      'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+      // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+      'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+      // Worked examples whose steps move (the same module), OFF as shipped: folded out.
+      'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+      // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
+      'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+      // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+      'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+      // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+      'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+      // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.
+      'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
+      'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(LIVE_CHALLENGE_FAIR_GUESSING),
+      'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(LIVE_CHALLENGE_PACE_SHOWN),
+      // Mastered needs a harder question right (the same module), both OFF as shipped.
+      'globalThis.__RECORD_RIGHT_BY_DOK__': JSON.stringify(RECORD_RIGHT_BY_DOK),
+      'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),
+      // Held Quiz and Test results wait for the release (the same module), OFF as shipped: folded out.
+      'globalThis.__HELD_RESULTS_WAIT__': JSON.stringify(HELD_RESULTS_WAIT),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

@@ -20,6 +20,17 @@ const merged = (...lists) => {
   return [...byId.values()];
 };
 
+/*
+ * How many questions wait, as the questions panel reports it
+ * (supports/waitingQuestions.js), written again here: shared with that file,
+ * it became one more file on every teacher's first load.
+ * tests/platform/newTeacherViewWaiting.test.mjs holds the two to the same answers.
+ */
+export const WAITING = Object.freeze({ LOADING: 'loading', READY: 'ready', FAILED: 'failed' });
+export const questionsReport = ({ count = null, shown = Infinity } = {}) => (
+  count === null ? { status: WAITING.FAILED, count: null, more: false } : { status: WAITING.READY, count, more: count >= shown }
+);
+
 export const waitingSources = ({ read = null, liveEvents = [], liveContacts = [] } = {}) => {
   const status = ['ready', 'failed'].includes(read?.status) ? read.status : 'loading';
   const ready = status === 'ready';

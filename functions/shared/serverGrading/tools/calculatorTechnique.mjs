@@ -14,7 +14,7 @@
  * ungraded 'calculator-techniques-off'.
  */
 import { calculatorTechniqueDeclaration } from '../declarations/calculatorTechnique.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { calculatorTechniquesOn } from '../../learningDesignSwitches.mjs';
 import { stageWeight, techniqueOf } from '../../calculatorTechniques/catalog.mjs';

@@ -484,6 +484,7 @@ const DRAWINGS = [
   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
+  ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
@@ -506,10 +507,12 @@ const NOT_A_DRAWING = [
   ['src/tools/systemsWorkspace/InequalityControls.jsx', 'viewBox="0 0 24 24"', 'the show and hide icon, in currentColor'],
   ['src/tools/radicalWorkshop/RadicalWorkshop.jsx', 'viewBox="0 0 20 100"', 'the radical sign\'s hook beside its slot, in currentColor'],
   ['src/tools/representationBridge/BridgeStageSteps.jsx', 'viewBox="0 0 16 16"', 'a locked step\'s padlock on a phone, in currentColor'],
+  ['src/components/student/TestCycleCard.jsx', 'viewBox="0 0 16 16"', 'the lock beside "Secure", in currentColor'],
   ['src/components/staar/staarIcons.jsx', 'data-staar-icon', 'the STAAR screen\'s toolbar glyphs, in currentColor, and its flag and ▲ marks, decoration beside their words'],
   ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
   ['src/components/calculator/graphing/calcIcons.jsx', 'data-gc-icon', 'the graphing calculator\'s button icons, in currentColor; each button has its name'],
   ['src/app/student/next/StudentFrameParts.jsx', 'className="sv-icon"', 'the new student view\'s place icons, in currentColor, aria-hidden beside each place\'s name'],
+  ['src/app/student/next/StudentQuestionFrame.jsx', 'className="sv-q-icon"', 'the question frame\'s button icons, in currentColor, aria-hidden; each button has its name'],
 ];
 
 test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {
@@ -649,6 +652,7 @@ const CANVASES = {
   'src/InteractiveGraphWorkspace.jsx': 'the graph workspace\'s drag images: drawn in the theme\'s Highlight (forcedHeldColour)',
   'src/ScratchpadOverlay.jsx': 'the scratchpad: the student\'s paper and ink, kept as they are (white paper, saved as an image a teacher sees)',
   'src/platform/preflight/teacherReviewScreenshotCapture.js': 'a teacher\'s screenshot, captured and never drawn on a screen',
+  'src/tools/planeSpace/planeSpaceScene.js': 'the Plane Space picture: every colour is read from the page\'s theme each time it paints, so under a contrast theme the planes, axes and words are the theme\'s own CanvasText on Canvas (planeSpace.css)',
 };
 
 test('every canvas a screen paints is listed, and the graph workspace\'s drag images are drawn in the theme\'s Highlight', () => {

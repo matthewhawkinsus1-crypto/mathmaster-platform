@@ -33,6 +33,8 @@ import { serverResponseGradingSupport } from './gradingSupport.mjs';
 import { QUESTION_GRADERS, gradeQuestionResponse, questionGraderAccepts } from './questionResponseGrading.mjs';
 import { TOOL_GRADERS } from './toolGraders.mjs';
 import { isToolResponse, readToolWork } from './toolResponseContract.mjs';
+import { toolWorkIsBlank } from './blankRules.mjs';
+import { workIsBlank } from './blankWork.mjs';
 import { gradeWorkWithGrader } from './toolWorkGrading.mjs';
 // The factoredForm / simplestRadicalForm field comparators (answerUtils.mjs).
 import '../formSpecificFieldGrading.mjs';
@@ -57,7 +59,7 @@ const text = (value) => String(value ?? '');
  * server has no verdict" — never "incorrect".
  *
  * Completeness is REPORTED, not enforced, for tools: an explicitly submitted
- * tool check with an empty box is a real (incorrect) attempt, exactly as the
+ * tool check with some box empty is a real (incorrect) attempt, exactly as the
  * browser records it, while the deadline finalizer refuses to auto-submit
  * anything that is not complete. Ordinary types keep their contract: an
  * incomplete ordinary response is `graded: false, reason: incomplete-response`.
@@ -93,6 +95,31 @@ export const gradeServerResponse = ({ question, response } = {}) => {
     graderVersion: `${grader.toolId}@${grader.contractVersion}`,
     mode: result.mode ?? support.mode,
   };
+};
+
+const ORDINARY_RESPONSE = Object.freeze({ ignore: ['id', 'label'] });
+
+/**
+ * Did the student submit nothing at all? (blankWork.mjs)
+ *
+ * `grading` is this response's own result, when it was graded: work that is
+ * right as it stands is an answer. Only a response this server could mark is
+ * judged — one that never arrived, or that an older device graded and sent
+ * without its work, keeps the path it always took.
+ */
+export const serverResponseIsBlank = ({ question, response, grading = null } = {}) => {
+  if (!response || typeof response !== 'object' || (grading?.graded && grading.isCorrect)) return false;
+  if (grading?.blank === true) return true;
+  const { surfaceId } = serverResponseGradingSupport(question);
+  const declaration = GRADING_MANIFEST[surfaceId];
+  if (declaration?.kind === 'tool' && isToolResponse(response)) {
+    const read = readToolWork(response);
+    return read.ok ? toolWorkIsBlank(surfaceId, declaration, question, read.work) : read.reason === 'empty-response';
+  }
+  // An ordinary response, whatever its `kind`: nothing in its value and nothing
+  // in any of its fields.
+  return serverResponseGradingSupport(question).supported
+    && workIsBlank({ rule: ORDINARY_RESPONSE, work: { value: response.value, fields: response.fields } });
 };
 
 /**

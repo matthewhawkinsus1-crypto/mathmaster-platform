@@ -36,6 +36,15 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const {
   NOTHING_CHANGED, changesBetween, db, deleteDocuments, googleCallsSince, googleMark, projectSnapshot, repo, shutdown,
@@ -98,9 +107,11 @@ const syncRow = (post, studentId, at) => ({
   isFinal: false, studentVisible: false, returnedToStudent: false, syncedAt: at, updatedAt: at,
 });
 
+// Each teacher's own students: the monitor lists a teacher's posts' rows for the students they teach.
+const studentOf = (owner, index) => `lists-${owner}-student-${index}`;
 /** `perPost` students' rows on each of the newest `count` of `posts`. */
 const rowSlotsFor = (owner, posts, perPost, count = posts.length) => posts.slice(-count).flatMap((post) => (
-  Array.from({ length: perPost }, (_, student) => ({ owner, post, studentId: `lists-student-${student}` }))
+  Array.from({ length: perPost }, (_, student) => ({ owner, post, studentId: studentOf(owner, student) }))
 ));
 const hashed = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -124,6 +135,10 @@ before(async () => {
     rowsOf.set(key, []);
     posts.forEach((post) => entries.push([`classroomLinks/${post.id}`, post.data]));
     slots.push(...rowSlotsFor(key, posts, teacher.rows, teacher.rowPosts));
+    entries.push([`classes/lists-class-${key}`, { name: `Lists ${key}`, period: 'Period 1', teacherOfRecord: teacher.email, status: 'active' }]);
+    for (let student = 0; student < teacher.rows; student += 1) {
+      entries.push([`grades/${studentOf(key, student)}`, { classId: `lists-class-${key}`, status: 'active' }]);
+    }
   }
   // The first teacher's rows are the oldest in the school; everyone else's are
   // interleaved, in an order fixed by their ids.
@@ -233,6 +248,7 @@ test('the grade passback monitor shows a teacher every row of their own, newest 
     assert.equal(reads.classroomLinks, REAL[key].posts, `${key}: their posts' ids alone, where the monitor read up to 2,000 of everyone's`);
     assert.equal(reads.classroomGradeSyncs, billedRowReads(key), `${key}: their own rows, where the monitor read the school's newest 500`);
     assert.equal(reads.classroomPushQueue, 1, `${key}: the push queue, as before`);
+    assert.deepEqual([reads.classes, reads.grades], [1, REAL[key].rows], `${key}: and whose students those are: their class, and each student on their rows once`);
   }
   assert.equal(billedRowReads('first'), 60, 'one query, their 60 rows');
   assert.equal(billedRowReads('second'), 600, 'one query, in a page of 500 and a page of 100');

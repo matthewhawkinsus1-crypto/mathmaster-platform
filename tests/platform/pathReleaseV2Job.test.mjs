@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test from 'node:test';
@@ -15,7 +16,7 @@ const { runCoursePathRelease, readReleaseStatus } = require('../../functions-pat
 // sequence: what is written, what is deliberately NOT written, what order
 // activation and cleanup happen in, and what a second attempt does.
 
-const ACTOR = { uid: 'uid-admin', email: 'matthew.hawkins@desotoisd.org' };
+const ACTOR = { uid: 'uid-admin', email: ROOT_ADMIN_EMAIL };
 const BANK = 'pathQuestionBank';
 
 /** A small certified release, compiled and hashed exactly as the build does. */

@@ -64,10 +64,38 @@ export const NOT_RECORDED_IN_ASSIGNMENTS = Object.freeze(new Set(['extra-attempt
 const SURFACE_TEXT = Object.freeze({ assignment: 'on a question', path: 'on My Math Path', 'rich-tool': 'in a math tool', enlarged: 'in Work View' });
 
 /**
+ * What three supports gave when MathMaster recorded them as provided and only
+ * part of the screen changed. The owner's words (22 December 2026), added when
+ * a record is READ: no stored record is changed. A record made since carries a
+ * version (studentSupportTelemetry.js PRESENTATION_VERSION) and gets PROVIDED_WORDS, if any.
+ */
+export const EARLIER_PROVIDED_WORDS = Object.freeze({
+  'large-text': 'Larger text: partly provided. Buttons were larger; the question was not.',
+  'high-contrast': 'Partly provided. In the light theme, buttons and answer boxes had dark edges; small grey text did not change. In the dark theme, those edges were harder to see, not easier.',
+  'declutter-ui': 'Provided in a small part. The line showing tries left was hidden on assignments. Nothing else on the screen was removed.',
+});
+/** And one that a record made since still needs: high contrast changes edges, not every word on the screen. */
+export const PROVIDED_WORDS = Object.freeze({
+  'high-contrast': 'Partly provided. Buttons and answer boxes have edges that can be seen in both themes; small grey text does not change.',
+});
+export const providedWords = (event) => (
+  event?.eventType === 'provided' && !event.voidsEventId && !isStaffEvent(event)
+    ? (Number(event.details?.algorithmVersion) >= 2 ? PROVIDED_WORDS : EARLIER_PROVIDED_WORDS)[event.supportId] || ''
+    : ''
+);
+/** The same words for a whole support, each with how many assignments it is about: '' when no record needs any. */
+const providedNote = (events) => [...new Set(events.map(providedWords).filter(Boolean))].map((words) => {
+  const assignments = new Set(events.filter((event) => providedWords(event) === words).map((event) => event.assignmentId)).size;
+  return `In ${assignments} assignment${assignments === 1 ? '' : 's'}: ${words}`;
+}).join(' ');
+
+/**
  * The compact facts a platform record carries, in a teacher's words — never
  * item text. "" when there is nothing to add.
  */
 export const describeEvidenceDetails = (event) => {
+  const given = providedWords(event);
+  if (given) return given;
   const details = event?.details;
   if (!details || typeof details !== 'object') return '';
   const parts = [];
@@ -345,6 +373,7 @@ const timelineEntries = ({ revisions, evidence, serviceLog, supportSignals, titl
         isStaffEvent(event) && event.actorEmail ? `by ${event.actorEmail}` : '',
         event.providerRole ? PROVIDER_ROLE_LABEL[event.providerRole] || event.providerRole : '',
         event.note || '',
+        providedWords(event),
       ].filter(Boolean).join(' · '),
       withdrawn: voided.has(clean(event.id)) || isCorrection,
     });
@@ -410,6 +439,8 @@ export const buildSupportEvidenceReport = ({
   }));
   rows.forEach((row) => {
     const assignment = included.find((entry) => entry.assignment.id === row.assignmentId)?.assignment;
+    const given = activeEvidence(evidence).filter((event) => event.assignmentId === row.assignmentId);
+    row.supports.forEach((support) => { support.providedWords = [...new Set(given.filter((event) => event.supportId === support.supportId).map(providedWords).filter(Boolean))].join(' '); });
     row.gradeImpact = gradeImpactFor({ row, assignment, student, classId: clean(student?.classId), snapshots: exportSnapshots, practicePassRedeemed: redeemed(row.assignmentId) });
   });
 
@@ -479,6 +510,8 @@ export const buildSupportEvidenceReport = ({
       // Raw counts over the period's records, as before (case review tables).
       assignmentsAvailable: assignmentsWith(['available']),
       assignmentsProvided: assignmentsWith(['provided']),
+      // Beside the count, never instead of it: '' unless a record needs the words.
+      providedNote: providedNote(events),
       assignmentsNotApplicable: notApplicableRows.length,
       assignmentsUnavailable: eligibleRows.filter(({ support }) => support.unavailable > 0).length,
       // Translation: assignments where some item was only partly translated
@@ -526,6 +559,7 @@ export const buildSupportEvidenceReport = ({
   const limitations = [...REPORT_LIMITATIONS];
   if (recordingStartMs) limitations.push(`Support recording for this student begins ${dateKeyOf(recordingStartMs)}. Earlier work can show scores, attempts and dates, but not support availability or use.`);
   else limitations.push('No support evidence has been recorded in MathMaster for this student yet; supports, use and active time are shown as Not recorded.');
+  supports.filter((support) => support.providedNote).forEach((support) => limitations.push(`${support.label}. ${support.providedNote}`));
   if (libraryCopiesExcluded) limitations.push(`${libraryCopiesExcluded} unassigned library cop${libraryCopiesExcluded === 1 ? 'y' : 'ies'} with the same title${libraryCopiesExcluded === 1 ? '' : 's'} as reported assignments ${libraryCopiesExcluded === 1 ? 'was' : 'were'} left out: only assignments given to this student are reported.`);
 
   return {

@@ -257,8 +257,8 @@ export const deriveFunctionOperations = ({
  *
  * Without the degree check two old guards had to be rebuilt: the answer is
  * rescaled before the absolute 1e-6 comparison (else 0/0.00000001 matched
- * every key), and a newly accepted shape must not lean on the slash split
- * against precedence (x − 1/x is x − (1/x), not (x − 1)/x).
+ * every key), and an answer must not lean on the slash split against
+ * precedence (x − 1/x is x − (1/x), not (x − 1)/x), whatever its shape.
  */
 const MAX_RATIONAL_DEGREE = 6;
 const CROSS_PRODUCT_TOLERANCE = 1e-6;
@@ -321,6 +321,16 @@ const hasBareSum = (side) => {
   return false;
 };
 
+// A * outside any brackets.
+const hasBareProduct = (side) => {
+  let depth = 0;
+  return [...side].some((char) => {
+    if (char === '(') depth += 1;
+    else if (char === ')') depth -= 1;
+    return char === '*' && depth === 0;
+  });
+};
+
 // numerator/denominator at the single top-level slash, as
 // sameRationalExpression splits them; no slash means a denominator of 1.
 const rationalInX = (value) => {
@@ -345,9 +355,15 @@ const rationalInX = (value) => {
   const denominator = polynomialInX(denominatorText);
   if (!numerator || !denominator) return null;
   if (denominator.length === 1 && nearlyZero(denominator[0])) return null;
-  // The split reads x − 1/x as (x − 1)/x; by precedence it is x − (1/x).
-  const bracketed = slash < 0 || ![text.slice(0, slash), text.slice(slash + 1)].some(hasBareSum);
-  return { numerator, denominator, bracketed };
+  // The split reads x − 1/x as (x − 1)/x, and 1/x*(x+1) as 1/(x(x+1)); by
+  // precedence they are x − (1/x) and (1/x)(x+1).
+  const over = [text.slice(0, slash), text.slice(slash + 1)];
+  if (slash >= 0 && (over.some(hasBareSum) || hasBareProduct(over[1]))) {
+    // With only numbers underneath it is a polynomial: x/2 + 1.
+    const whole = polynomialInX(text);
+    return whole && { numerator: whole, denominator: [1] };
+  }
+  return { numerator, denominator };
 };
 
 const evaluatePolynomial = (coefficients, x) => coefficients.reduce((total, coefficient) => total * x + coefficient, 0);
@@ -406,12 +422,6 @@ const sameRationalFunctionOnDomain = (submitted, expected, excludedValues = []) 
   const parsedAnswer = rationalInX(submitted);
   const key = rationalInX(expected);
   if (!parsedAnswer || !key) return false;
-  // Shapes the old degree check refused are newly accepted; they must read
-  // the same under ordinary precedence (x − 1/x is not (x − 1)/x). Shapes it
-  // allowed keep their old verdict.
-  const keyShape = parsedAnswer.numerator.length === key.numerator.length
-    && parsedAnswer.denominator.length === key.denominator.length;
-  if (!keyShape && !parsedAnswer.bracketed) return false;
   // The answer is rescaled to the key's leading denominator coefficient, so
   // the absolute tolerance means the same at any scale: 0 over 0.00000001
   // must not cross-multiply to "0 = 0.00000001·f within 1e-6".

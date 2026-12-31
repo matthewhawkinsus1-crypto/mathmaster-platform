@@ -518,6 +518,7 @@
    "assignedTeacherEmail": "zzp.teacher@district.example.test",
    "assignmentActivity": {},
    "classId": "zzp-class-1",
+   "classJoinedAt": 1765400000000,
    "classPeriod": "3",
    "classworkGradesByAssignment": {},
    "createdAt": "h7d437eda61a207f50156",
@@ -528,6 +529,19 @@
    "gradesByAssignment": {},
    "lastName": "Vantress",
    "linkedEmail": "quillon.vantress@student.example.test",
+   "pastClasses": [
+    {
+     "classId": "zzp-class-0",
+     "from": null,
+     "to": 1765400000000
+    }
+   ],
+   "signInOff": [
+    {
+     "from": 1765300000000,
+     "to": 1765400000000
+    }
+   ],
    "profile": {},
    "sisStudentId": "990077311",
    "status": "active",
@@ -730,6 +744,65 @@
    "questionIndex": 2,
    "reason": "teacher-review",
    "type": "override"
+  }
+ },
+ "grades/zz-probe-7731/heldEvidenceEvents/ev_hb6a86070a8cb3bf27817": {
+  "collection": "grades/heldEvidenceEvents",
+  "data": {
+   "alignmentKeys": [
+    "A.5A"
+   ],
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "eventKey": "ev_hb6a86070a8cb3bf27817",
+   "masteryEvidenceKeys": [
+    "A.5A"
+   ],
+   "occurredAt": "h3aaafa16260601c5f8a1",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "performance": {
+    "attemptNumber": 1,
+    "isCorrect": true,
+    "isMathematicallyIndependent": true,
+    "score": 1,
+    "status": "finalized"
+   },
+   "questionSnapshot": {
+    "questionId": "Q1",
+    "questionInstanceId": "qi_1"
+   },
+   "schemaVersion": 1,
+   "source": {
+    "activityRole": "quiz",
+    "activitySessionId": "SESSION_ID",
+    "kind": "assignment"
+   },
+   "studentId": "zz-probe-7731",
+   "supportUsage": {
+    "isMathematicallyIndependent": true
+   }
+   }
+  },
+ "grades/zz-probe-7731/questionRepairCopies/x5c1e0b7a94d2": {
+  "collection": "grades/questionRepairCopies",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "byUid": "TEACHER_UID",
+   "classworkSummary": null,
+   "eventId": "x5c1e0b7a94d2",
+   "questions": {
+    "1": {
+     "attemptCount": 1,
+     "questionDetails": "y = x",
+     "status": "incorrect",
+     "totalAttempts": 1
+    }
+   },
+   "repairedAt": "2026-12-10T15:00:00.000Z",
+   "studentId": "zz-probe-7731"
   }
  },
  "grades/zz-probe-7731/latePassSolutionUnlocks/zzp-assign-1": {
@@ -986,6 +1059,16 @@
    },
    "studentId": "zz-probe-7731",
    "updatedAt": 1765000000000
+  }
+ },
+ "accessMoves/zz-probe-7731": {
+  "collection": "accessMoves",
+  "data": {
+   "attempts": 0,
+   "moveId": "zzp-move-1",
+   "nextAtMs": 1765400000000,
+   "requestedAtMs": 1765400000000,
+   "studentId": "zz-probe-7731"
   }
  },
  "helpAcknowledgements/zz-probe-7731": {

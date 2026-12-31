@@ -48,7 +48,8 @@
  * Pure: no Firestore. The helpers the trigger already uses (functions/lib/
  * mathPath.js) are passed in, so the trigger and the backfill share one path.
  */
-import { classifyMasteryStatus } from './masteryRule.mjs';
+import { masteredNeedsHarderRightOn, recordRightByDokOn } from './learningDesignSwitches.mjs';
+import { HARDER_RIGHT, MASTERY_STATUS, classifyMasteryStatus, masteryFactsFromProfile } from './masteryRule.mjs';
 
 export const MASTERY_SCORING_VERSION = 2;
 // About 100 bytes a row stored: 1,500 rows is roughly 150 KB of a 1 MiB
@@ -127,7 +128,8 @@ export const masteryEventFacts = (evidence = {}, helpers, { eventId = null } = {
 
 // One question's share of the sums, compactly: w weight, c credit × weight,
 // e eligible (0/1), m modified (0/1), s independent success (0/1),
-// n attempt number, t time.
+// n attempt number, t time. With recordRightByDokOn, d the DOK level it was
+// answered right at (0 when not right, or the question carries no level).
 const contributionOf = (facts) => ({
   w: facts.weight,
   c: facts.creditedScore * facts.weight,
@@ -136,6 +138,7 @@ const contributionOf = (facts) => ({
   s: facts.isCorrect && facts.independent && facts.weight > 0 ? 1 : 0,
   n: facts.attemptNumber,
   t: facts.occurredAt,
+  ...(recordRightByDokOn() ? { d: facts.isCorrect ? num(facts.dok) : 0 } : {}),
 });
 
 // The higher attempt number wins; a lower number wins only when it is later
@@ -150,6 +153,40 @@ const isLater = (next, previous) => {
   if (next.n === num(previous.n)) return next.t >= num(previous.t);
   return next.t > num(previous.t);
 };
+
+/*
+ * RIGHT ANSWERS BY DOK LEVEL, { '2': 5, '3': 1 } (recordRightByDokOn). Counted
+ * per question like the other sums, so a replaced attempt takes its share with
+ * it and a dropped row's share stays. A record with no count starts from what
+ * its rows know (nothing, unless the recording was on before).
+ */
+const rightByDokOf = (prior) => {
+  if (prior.accumulator?.rightByDok) return { ...prior.accumulator.rightByDok };
+  const counts = {};
+  Object.values(prior.questions || {}).forEach((row) => { if (num(row?.d) > 0) counts[row.d] = num(counts[row.d]) + 1; });
+  return counts;
+};
+export const rightByDokAfter = (prior, { removed = [], added = [] }) => {
+  const counts = rightByDokOf(prior);
+  const move = (row, by) => {
+    const level = num(row?.d);
+    if (level <= 0) return;
+    counts[level] = Math.max(0, num(counts[level]) + by);
+    if (!counts[level]) delete counts[level];
+  };
+  removed.forEach((row) => move(row, -1));
+  added.forEach((row) => move(row, 1));
+  return counts;
+};
+
+/**
+ * The mark a record is scored under (masteryRule.mjs HARDER_RIGHT): a skill
+ * already Mastered when the rule first scores it is kept until it slips under
+ * the other conditions; harderRightAfter is what is then stored.
+ */
+export const harderRightMarkOf = (prior) => prior.accumulator?.harderRight
+  || (classifyMasteryStatus(masteryFactsFromProfile(prior)) === MASTERY_STATUS.MASTERED ? HARDER_RIGHT.KEPT : HARDER_RIGHT.REQUIRED);
+export const harderRightAfter = (status, mark) => (status === MASTERY_STATUS.MASTERED ? mark : HARDER_RIGHT.REQUIRED);
 
 const confidenceFor = ({ eligibleEvents, effectiveWeight, dokRepresented }) => (
   eligibleEvents >= 8 && effectiveWeight >= 5 && dokRepresented.length >= 2 ? 'High'
@@ -198,7 +235,10 @@ export const applyMasteryEvent = (previous = {}, facts, code, { now = Date.now()
     independentSuccesses: sums.independentSuccesses,
     dokRepresented,
   };
+  if (recordRightByDokOn()) sums.rightByDok = ruleFacts.rightByDok = rightByDokAfter(prior, { removed: before ? [before] : [], added: [next] });
+  if (masteredNeedsHarderRightOn()) ruleFacts.harderRight = harderRightMarkOf(prior);
   const status = classifyMasteryStatus(ruleFacts);
+  if (masteredNeedsHarderRightOn()) sums.harderRight = harderRightAfter(status, ruleFacts.harderRight);
   // The evidence at the moment the skill first reached Mastered, kept: a later
   // attempt replaces an earlier one and rescoring rebuilds the sums, so the
   // live counts can fall below the thresholds a Mastered skill once met
@@ -253,6 +293,7 @@ export const masteredEvidenceSnapshot = (entry = {}) => {
   const estimate = effectiveWeight > 0 ? Math.round((num(sums.weightedScoreSum) / effectiveWeight) * 100) : null;
   const status = classifyMasteryStatus({
     estimate, eligibleEvents: num(sums.eligibleEvents), effectiveWeight, independentSuccesses: num(sums.independentSuccesses), dokRepresented,
+    rightByDok: sums.rightByDok, harderRight: sums.harderRight,
   });
   return status === 'Mastered'
     ? snapshotOf({ eligibleEvents: num(sums.eligibleEvents), independentSuccesses: num(sums.independentSuccesses), effectiveWeight, weightedScoreSum: num(sums.weightedScoreSum) }, dokRepresented, entry?.updatedAt)

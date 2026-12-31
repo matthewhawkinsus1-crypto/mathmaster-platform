@@ -19,6 +19,11 @@ const BRAND_POINTS = [
   'Teachers get the roster, grades and Google Classroom sync in one place',
 ];
 
+const PINS_DIFFER = 'The two PINs do not match. Type the same one twice.';
+// What was pressed last. This screen is taken down while an account is checked, and a teacher whose email is not
+// added yet comes back to it: without this it took them for a student.
+let chosenRole = '';
+
 /**
  * The single entry point into MathMaster.
  *
@@ -32,7 +37,7 @@ export default function LoginScreen({ launchAssignment }) {
   const auth = useAuth();
   const hints = useRef(readLoginHints()).current;
 
-  const [role, setRole] = useState(hints.role === 'teacher' ? 'teacher' : 'student');
+  const [role, setRole] = useState((chosenRole || hints.role) === 'teacher' ? 'teacher' : 'student');
   const [remember, setRemember] = useState(() => readRememberDevice());
 
   const [studentId, setStudentId] = useState(hints.studentId || '');
@@ -56,13 +61,36 @@ export default function LoginScreen({ launchAssignment }) {
   const classCodeRef = useRef(null);
   const errorMessage = localError || auth.error;
 
+  // A FAILED SIGN-IN IS ON THE SCREEN (WCAG 3.3.1). At 200% zoom, or on a phone
+  // held sideways, the message is drawn above the form the person is in, off the
+  // top of the window, and nothing they can see changes. `attempts` counts the
+  // tries, so the same message twice is shown twice.
+  const alertRef = useRef(null);
+  const [attempts, setAttempts] = useState(0);
+  useEffect(() => {
+    if (errorMessage) alertRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [errorMessage, attempts]);
+
   // The class-code field appears mid-flow, so move focus to it rather than
   // leaving the student to hunt for what changed.
   useEffect(() => {
     if (setupMode) classCodeRef.current?.focus();
   }, [setupMode]);
 
+  // A teacher's two ways in replace each other, and the button pressed goes with
+  // the one it was in: the keyboard goes on to the way chosen (WCAG 2.4.3).
+  const emailRef = useRef(null);
+  const passwordWayRef = useRef(null);
+  const switchedWayRef = useRef(false);
+  const chooseWay = (withPassword) => { resetMessages(); switchedWayRef.current = true; setShowPasswordForm(withPassword); };
+  useEffect(() => {
+    if (!switchedWayRef.current) return;
+    switchedWayRef.current = false;
+    (showPasswordForm ? emailRef : passwordWayRef).current?.focus();
+  }, [showPasswordForm]);
+
   const switchRole = (nextRole) => {
+    chosenRole = nextRole;
     setRole(nextRole);
     setLocalError(null);
     setNotice(null);
@@ -70,6 +98,7 @@ export default function LoginScreen({ launchAssignment }) {
   };
 
   const resetMessages = () => {
+    setAttempts((count) => count + 1);
     setLocalError(null);
     setNotice(null);
     auth.clearError();
@@ -85,7 +114,7 @@ export default function LoginScreen({ launchAssignment }) {
     resetMessages();
 
     if (setupMode && passcode !== confirmPasscode) {
-      setLocalError('The two PINs do not match. Type the same one twice.');
+      setLocalError(PINS_DIFFER);
       return;
     }
 
@@ -239,6 +268,9 @@ export default function LoginScreen({ launchAssignment }) {
               className="mm-login__input mm-login__pin"
               type={revealPasscode ? 'text' : 'password'}
               name="confirmPasscode"
+              // The box that is wrong says so, and says why (WCAG 3.3.1, 1.3.1).
+              aria-invalid={localError === PINS_DIFFER || undefined}
+              aria-describedby={localError === PINS_DIFFER ? 'mm-login-error' : undefined}
               value={confirmPasscode}
               onChange={(event) => setConfirmPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
               placeholder="••••"
@@ -288,7 +320,7 @@ export default function LoginScreen({ launchAssignment }) {
 
       {!showPasswordForm ? (
         <div className="mm-login__footer-actions">
-          <button type="button" className="mm-login__link" onClick={() => { resetMessages(); setShowPasswordForm(true); }}>
+          <button ref={passwordWayRef} type="button" className="mm-login__link" onClick={() => chooseWay(true)}>
             Use email and password instead
           </button>
         </div>
@@ -299,6 +331,7 @@ export default function LoginScreen({ launchAssignment }) {
             <label className="mm-login__field">
               <span className="mm-login__label">Email</span>
               <input
+                ref={emailRef}
                 className="mm-login__input"
                 type="email"
                 name="email"
@@ -339,7 +372,7 @@ export default function LoginScreen({ launchAssignment }) {
             <button type="button" className="mm-login__link" onClick={handleResetPassword}>
               Reset password
             </button>
-            <button type="button" className="mm-login__link" onClick={() => { resetMessages(); setShowPasswordForm(false); }}>
+            <button type="button" className="mm-login__link" onClick={() => chooseWay(false)}>
               Back to Google
             </button>
           </div>
@@ -405,8 +438,20 @@ export default function LoginScreen({ launchAssignment }) {
         <button type="button" className="mm-login__link" onClick={() => auth.signOut()}>
           Sign in as someone else
         </button>
-        <span className="mm-login__help">Teachers: ask an existing teacher to add your email in Access.</span>
       </div>
+    </>
+  );
+
+  /** The same moment for a teacher: only an administrator can add an email, so there is nothing to fill in. */
+  const renderTeacherNotAdded = () => (
+    <>
+      <p className="mm-login__hint">
+        You are signed in as <strong>{auth.linkRequest?.email || 'your Google account'}</strong>, but that email does not
+        have teacher access yet. Ask your school&apos;s MathMaster administrator to add it, then sign in again.
+      </p>
+      <button type="button" className="mm-login__submit" onClick={() => auth.signOut()}>
+        Back to sign in
+      </button>
     </>
   );
 
@@ -442,32 +487,26 @@ export default function LoginScreen({ launchAssignment }) {
             MathMaster
           </div>
 
-          {linking ? (
-            <h2 className="mm-login__title">Connect your account</h2>
-          ) : (
-            <>
-              <h2 className="mm-login__title">Welcome back</h2>
-              <p className="mm-login__hint">Choose how you are signing in today.</p>
-              <div className="mm-login__roles" role="group" aria-label="Sign in as">
-                <button
-                  type="button"
-                  className="mm-login__role"
-                  aria-pressed={role === 'student'}
-                  onClick={() => switchRole('student')}
-                >
-                  I&apos;m a student
-                </button>
-                <button
-                  type="button"
-                  className="mm-login__role"
-                  aria-pressed={role === 'teacher'}
-                  onClick={() => switchRole('teacher')}
-                >
-                  I&apos;m a teacher
-                </button>
-              </div>
-            </>
-          )}
+          <h2 className="mm-login__title">{!linking ? 'Welcome back' : role === 'student' ? 'Connect your account' : 'Your account is not added yet'}</h2>
+          {!linking && <p className="mm-login__hint">Choose how you are signing in today.</p>}
+          <div className="mm-login__roles" role="group" aria-label="Sign in as" style={linking ? { marginTop: 14 } : undefined}>
+            <button
+              type="button"
+              className="mm-login__role"
+              aria-pressed={role === 'student'}
+              onClick={() => switchRole('student')}
+            >
+              I&apos;m a student
+            </button>
+            <button
+              type="button"
+              className="mm-login__role"
+              aria-pressed={role === 'teacher'}
+              onClick={() => switchRole('teacher')}
+            >
+              I&apos;m a teacher
+            </button>
+          </div>
 
           {launchAssignment && !linking && (
             <div className="mm-login__alert mm-login__alert--info">
@@ -484,7 +523,7 @@ export default function LoginScreen({ launchAssignment }) {
           {/* Assertive so a screen reader announces a failed attempt immediately. */}
           <div aria-live="assertive" aria-atomic="true">
             {errorMessage && (
-              <div className="mm-login__alert mm-login__alert--error" role="alert">
+              <div ref={alertRef} id="mm-login-error" className="mm-login__alert mm-login__alert--error" role="alert">
                 <span aria-hidden="true">⚠️</span>
                 <span>{errorMessage}</span>
               </div>
@@ -500,7 +539,7 @@ export default function LoginScreen({ launchAssignment }) {
             )}
           </div>
 
-          {linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
+          {role === 'student' ? (linking ? renderLinkForm() : renderStudentForm()) : linking ? renderTeacherNotAdded() : renderTeacherForm()}
         </div>
       </main>
     </div>

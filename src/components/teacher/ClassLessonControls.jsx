@@ -115,9 +115,15 @@ function ControlRow({ row, lesson, classContext, classKey, handlers, busy, sched
   );
 }
 
-function LessonCard({ lesson, classContext, classKey, handlers, busy, schedule, nowValue, onOpenAssignment, classLabel }) {
-  const { assignment, lifecycle } = lesson;
-  const { rows } = lesson;
+const LessonRows = ({ lesson, common }) => (
+  <div className="tw-stack" style={{ gap: 6 }}>
+    {lesson.rows.map((row) => <ControlRow key={row.kind} row={row} lesson={lesson} {...common} />)}
+  </div>
+);
+
+function LessonCard({ lesson, onOpenAssignment, common }) {
+  const { assignment, lifecycle, rows } = lesson;
+  const { classContext } = common;
   return (
     <article className="tw-card" style={{ padding: '12px 14px' }} data-lesson-group={lesson.group}>
       <div className="tw-row" style={{ justifyContent: 'space-between', marginBottom: rows.length ? 8 : 0 }}>
@@ -131,22 +137,7 @@ function LessonCard({ lesson, classContext, classKey, handlers, busy, schedule, 
         </div>
         {onOpenAssignment && <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" onClick={() => onOpenAssignment(assignment.id, classContext.classId)}>Details</button>}
       </div>
-      <div className="tw-stack" style={{ gap: 6 }}>
-        {rows.map((row) => (
-          <ControlRow
-            key={row.kind}
-            row={row}
-            lesson={lesson}
-            classContext={classContext}
-            classKey={classKey}
-            handlers={handlers}
-            busy={busy}
-            schedule={schedule}
-            nowValue={nowValue}
-            classLabel={classLabel}
-          />
-        ))}
-      </div>
+      <LessonRows lesson={lesson} common={common} />
     </article>
   );
 }
@@ -158,14 +149,11 @@ export function AssignmentLessonRows({ lesson, classContext, classLabel = '', sc
   if (!lesson.rows.length) {
     return <div className="tw-card tw-card--muted tw-small">This assignment has no timed Warm-Up, DOL, or lockable Classwork/Practice for {classLabel || 'this class'} right now.</div>;
   }
-  return (
-    <div className="tw-stack" style={{ gap: 6 }}>
-      {lesson.rows.map((row) => (
-        <ControlRow key={row.kind} row={row} lesson={lesson} classContext={classContext} classKey={classKey} handlers={handlers} busy={busy} schedule={schedule} nowValue={nowValue} classLabel={classLabel} />
-      ))}
-    </div>
-  );
+  return <LessonRows lesson={lesson} common={{ classContext, classLabel, classKey, handlers, busy, schedule, nowValue }} />;
 }
+
+// Lessons behind one line the teacher opens.
+const foldBody = (children) => <div className="tw-disclosure__body tw-stack" style={{ gap: 8 }}>{children}</div>;
 
 export default function ClassLessonControls({
   lessons,
@@ -183,7 +171,8 @@ export default function ClassLessonControls({
 }) {
   if (!lessons || !classContext) return null;
   const classKey = classContext.classId || classContext.classPeriod;
-  const common = { classContext, classKey, handlers, busy, schedule, nowValue, onOpenAssignment, classLabel };
+  const common = { classContext, classKey, handlers, busy, schedule, nowValue, classLabel };
+  const card = (lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} onOpenAssignment={onOpenAssignment} common={common} />;
   const openCount = showOpen ? lessons.open.length : 0;
   const earlierCount = showEarlier ? lessons.earlier.length : 0;
   return (
@@ -194,23 +183,13 @@ export default function ClassLessonControls({
           {emptyText || `No Warm-Up or DOL is scheduled today for ${classLabel || 'this class'}.`}
           {(openCount + earlierCount) > 0 && ' Open one from the lessons below if your plans changed.'}
         </div>
-      ) : lessons.today.map((lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} {...common} />)}
-      {openCount > 0 && (
-        <details className="tw-disclosure">
-          <summary>Still open this week <span className="tw-pill">{openCount}</span></summary>
-          <div className="tw-disclosure__body tw-stack" style={{ gap: 8 }}>
-            {lessons.open.map((lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} {...common} />)}
-          </div>
-        </details>
-      )}
-      {earlierCount > 0 && (
-        <details className="tw-disclosure">
-          <summary>Earlier lessons <span className="tw-pill">{earlierCount}</span><span className="tw-small tw-muted" style={{ fontWeight: 600 }}>open a Warm-Up or DOL again for today</span></summary>
-          <div className="tw-disclosure__body tw-stack" style={{ gap: 8 }}>
-            {lessons.earlier.map((lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} {...common} />)}
-          </div>
-        </details>
-      )}
+      ) : lessons.today.map((lesson, index) => (index === 0
+        ? card(lesson)
+        // A second lesson today is one line that still says what is open and when: with every lesson's
+        // controls drawn, the students of the live class began two screens down.
+        : <details key={lesson.assignment.id} className="tw-disclosure"><summary>{lesson.assignment.title}<span className="tw-small tw-muted">{lesson.rows.filter((row) => ['warmup', 'dol'].includes(row.kind)).map((row) => `${row.label}: ${row.headline}`).join(' · ')}</span></summary>{foldBody(card(lesson))}</details>))}
+      {openCount > 0 && <details className="tw-disclosure"><summary>Still open this week <span className="tw-pill">{openCount}</span></summary>{foldBody(lessons.open.map(card))}</details>}
+      {earlierCount > 0 && <details className="tw-disclosure"><summary>Earlier lessons <span className="tw-pill">{earlierCount}</span><span className="tw-small tw-muted" style={{ fontWeight: 600 }}>open a Warm-Up or DOL again for today</span></summary>{foldBody(lessons.earlier.map(card))}</details>}
     </section>
   );
 }

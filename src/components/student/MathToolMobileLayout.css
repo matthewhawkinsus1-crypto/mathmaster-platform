@@ -502,6 +502,14 @@
     }
   }
 
+  /* A tool folded into More (declutter) keeps its word: the menu has the room. */
+  .mathmaster-question-container.mode-portrait .portrait-action-bar [data-folded-tools] .mathmaster-universal-undo .mathmaster-action-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+  }
+
   /* UNDO AND RESET KEEP A WORD UNDER THEIR ICON (student pass 3, A11Y-10).
      Icon-only, ↶ and ↺ are two near-identical arrows side by side, and one
      of them throws the question's work away. Wherever the rules above hide
@@ -920,6 +928,10 @@
     display: none !important;
   }
 
+  .mathmaster-assignment-name-heard {
+    display: block;
+  }
+
   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
     display: block;
   }
@@ -1108,6 +1120,14 @@
    with its controls, as it already does inside Work View (WorkViewShell.css),
    and Enlarge gives a student who wants it large the whole screen.
    tests/browser/phoneToolPanelReach.mjs taps the panel's controls by touch. */
+
+/* A FRACTION KEEPS CLEAR OF THE TOOLS UNDER IT. The task's box ends where its
+   mathematics does, so the Language tools were drawn hard against the bottom of
+   a fraction ("Write 6/8": the 8 looked covered). A task with no mathematics
+   has room under its letters already, and gives up none of the work's height. */
+.question-prompt-panel:has(.mathmaster-question-prompt math-span) .mathmaster-question-support-tray {
+  margin-top: 6px;
+}
 
 /* Language tools every student has, folded to one button on a phone
    (MobileViewportContainer.jsx). The fold's own name stands for the tray's. */

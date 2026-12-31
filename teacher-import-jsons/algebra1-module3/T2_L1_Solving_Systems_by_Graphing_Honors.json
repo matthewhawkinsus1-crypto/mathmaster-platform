@@ -128,6 +128,10 @@
               "Draw the line through both points."
             ],
             "commonError": "Using the run as the rise — for 2/3, the rise is 2 and the run is 3."
+          },
+          "constructionPolicy": {
+            "strategy": "formAware",
+            "requiredAnchor": "yIntercept"
           }
         },
         {
@@ -477,12 +481,12 @@
               "label": "Reasonable domain in the situation",
               "type": "choice",
               "options": [
-                "Whole numbers of student tickets from 0 to 600",
+                "Even whole numbers of student tickets from 0 to 600",
                 "All real numbers, since s can be any number of tickets",
-                "Whole numbers of student tickets from 0 to 300",
-                "Whole numbers of student tickets greater than 600"
+                "Even whole numbers of student tickets from 0 to 300",
+                "Even whole numbers of student tickets greater than 600"
               ],
-              "answer": "Whole numbers of student tickets from 0 to 600"
+              "answer": "Even whole numbers of student tickets from 0 to 600"
             },
             {
               "id": "realRange",
@@ -663,7 +667,9 @@
             "yMin": 0,
             "yMax": 500,
             "xStep": 50,
-            "yStep": 50
+            "yStep": 50,
+            "xSnapStep": 50,
+            "ySnapStep": 25
           },
           "interaction": "construct",
           "equationLabels": [
@@ -1024,7 +1030,9 @@
             "yMin": 0,
             "yMax": 160,
             "xStep": 1,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 1,
+            "ySnapStep": 5
           },
           "interaction": "construct",
           "equationLabels": [
@@ -1092,7 +1100,9 @@
             "yMin": 0,
             "yMax": 160,
             "xStep": 1,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 1,
+            "ySnapStep": 2
           },
           "interaction": "construct",
           "equationLabels": [
@@ -1155,7 +1165,9 @@
             "yMin": 0,
             "yMax": 160,
             "xStep": 1,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 1,
+            "ySnapStep": 5
           },
           "interaction": "construct",
           "equationLabels": [
@@ -2088,13 +2100,15 @@
             "xMin": 0,
             "xMax": 200,
             "yMin": 0,
-            "yMax": 120,
+            "yMax": 90,
             "xStep": 20,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 10,
+            "ySnapStep": 1
           },
           "hints": [
             "Start each line at its y-intercept: the fixed charge.",
-            "Find a second point on each line by substituting a number of miles, such as 20 or 50.",
+            "Find a second point on each line. Substitute a number of miles, such as 20.",
             "Read the crossing point and check it in both models."
           ],
           "scaffold": {
@@ -2111,7 +2125,7 @@
           ],
           "solutionReview": {
             "reasoning": [
-              "A passes through (0, 40) and (20, 45); B through (0, 25) and (50, 45).",
+              "A passes through (0, 40) and (20, 45); B through (0, 25) and (20, 33).",
               "The lines cross at (100, 65).",
               "Check: 0.25(100) + 40 = 65 and 0.4(100) + 25 = 65."
             ],

@@ -21,7 +21,7 @@ test('Classroom V2 manager publishes topics and standalone material posts', () =
 
 test('Classroom V2 manager exposes grade passback status and retry', () => {
   const src = read('src/ClassroomManagerV2.jsx');
-  assert.match(src, /Grade passback monitor/);
+  assert.match(src, /Grades sent to Google Classroom/);
   assert.match(src, /retryClassroomGradeSync/);
 });
 
@@ -106,5 +106,5 @@ test('Classroom manager loads independent dashboard panels with allSettled', () 
   const src = read('src/ClassroomManagerV2.jsx');
   assert.match(src, /Promise\.allSettled/);
   assert.match(src, /Saved course mappings/);
-  assert.match(src, /Grade passback monitor/);
+  assert.match(src, /Grades sent to Google Classroom/);
 });

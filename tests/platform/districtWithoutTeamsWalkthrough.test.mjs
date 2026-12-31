@@ -36,6 +36,13 @@ import { DISTRICT_SCREENS, districtScreenOn, teacherTabOn } from '../../src/plat
 import { districtWords } from '../../src/platform/teacher/nextView/districtWords.js';
 import { buildHomeJobs } from '../../src/platform/teacher/nextView/homeModel.js';
 import { ALL_TEACHER_PLACES, PHONE_BAR_PLACES, findScreens, hasScreen, landingTabFor, teacherPlacesFor } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 /** The made-up district. Everything it does not say is the platform default. */
 const DISTRICT = buildDistrictProfile('made-up-district', {
@@ -163,7 +170,7 @@ test('the server refuses what the district does not have, and "Message a family"
     const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
     const outreach = createRequire(path.join(repoRoot, 'functions/index.js'))('./lib/familyOutreach.js');
     const empty = { exists: false, data: () => undefined, docs: [], empty: true, size: 0, forEach: () => {} };
-    const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty }) };
+    const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty, collection: () => query }) };
     const opened = await outreach.openOutreach({ db: { collection: () => query, getAll: async () => [] }, teacherEmail: 'teacher@example.test', nowMs: Date.UTC(2026, 11, 10, 18) });
     assert.deepEqual(opened.district.channels.map((channel) => channel.id), ['email']);
   } finally {

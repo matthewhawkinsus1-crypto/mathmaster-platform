@@ -114,3 +114,54 @@ past goals by the new index, and reads only what a call needs.
   the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
   stored in every merge record, is unchanged.
 - No other product change. The emulator test of the reset is a test file only.
+
+### S1-GOAL-NEEDS-EVIDENCE (the audit's finding on S1's rule, 2026-12-22)
+
+**The fault.** "A skill I keep missing" could be a skill at Not Enough Evidence. One level up from there is Needs Attention, so a
+student who went on answering wrong could be told they reached their goal, and the teacher's report would have counted it. Nobody
+could see it: no district has goals on.
+
+**The fix,** all in `functions/shared/studentGoals.mjs` (b): such a skill is not offered; `setMyGoal` refuses it ("Answer a few
+more questions on that skill first, or choose another."); and the verdict no longer calls such a goal reached or moved up.
+
+**One way it happens:** two misses on MODIFIED questions. Modified work carries no weight, so the skill has recent misses and
+no level. The emulator test does exactly that, through the real scoring and the real functions.
+
+**Can a goal set that way exist?** No: S1's functions have refused everyone, as the switch is off for every district. If one
+did, its verdict is Not yet, unless it aimed for Mastered and got there. E1 works its results out with the same verdict, so it
+would count it as "not yet", and needs no change of its own.
+
+**Every start, aim and end** (N not yet, U moved up, R reached; ends in order: Not Enough Evidence, Needs Attention, Developing,
+Secure, Mastered). The first and last rows cannot be set.
+
+| Started at | One level up | Mastered |
+| --- | --- | --- |
+| Not Enough Evidence (before the fix) | N N N N N (N R R R R) | N N N N R (N U U U R) |
+| Needs Attention | N N R R R | N N U U R |
+| Developing | N N N R R | N N N U R |
+| Secure | N N N N R | N N N N R |
+| Mastered | N N N N N | N N N N R |
+
+**Can a level be reached by doing worse?** Every sequence of up to five answers was put through the real scorer (weights 0.7, 1 and
+1.4; DOK 2 and 3; right and wrong: 271,452 answers). A wrong answer never raised Needs Attention or Developing. It raised:
+
+- **Not Enough Evidence to Needs Attention, and to Developing** (one right, then one wrong): why no goal may start there.
+- **Secure to Mastered.** This is the platform's mastery rule, not the goals': the rule asks for a fourth question and a DOK-3
+  question *on record*, right or wrong. Two cases, each ending at an estimate of 86 and Mastered: six right at DOK 2, then one wrong at
+  DOK 3; and right at DOK 3, right, right on a Test, then a wrong Live Challenge answer as the fourth question. (A Live Challenge answer is
+  stored with `dok: null`, so it can be the fourth question but never the DOK-3 one.) The estimate must still be 85 or more.
+  **Reported, not changed:** that rule is on every mastery screen.
+
+`studentGoalsNeedEvidence.test.mjs` holds the table and a search of up to four answers, so a change to either rule turns it red.
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| Offered as "a skill I keep missing" | a skill missed twice on modified questions has no level |
+| Accepted when chosen | a skill missed twice on modified questions has no level |
+| Needs Attention refused too | suggestions; a choice may become a goal only for a recent, not-Mastered skill of th; and 2 more |
+| "Not Enough Evidence" taken as a level | a skill missed twice on modified questions has no level; every start, aim and end |
+| Verdict: one level up from no level reached | every start, aim and end |
+| Verdict: moved up from no level | every start, aim and end |
+| Verdict: Mastered from no level not reached | every start, aim and end |
+| Verdict: the same level counted as reached | the verdict, built with the real history builder; every start, aim and end |
+| The first two, on the emulator | a skill with misses and no level is neither offered nor accepted |

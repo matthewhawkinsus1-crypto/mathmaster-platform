@@ -3,7 +3,7 @@ import {
   getQuestionPrimaryTeksCodes,
   normalizeQuestionInstructionalMetadata,
 } from './questionMetadata.js';
-import { getTexasStandard, TEXAS_PERFORMANCE_LEVELS } from './texasStandards.js';
+import { getTexasStandard, TEXAS_PERFORMANCE_LEVELS } from '../functions/shared/texasStandardFacts.mjs';
 import { resolveDOLQuestionIndices } from './assignmentLifecycle.js';
 import { attemptIsBeyondRolePolicy, getEffectiveActivityPolicy, resolveQuestionActivityRole } from './platform/policies/activityPolicies.js';
 
@@ -302,7 +302,8 @@ export const buildStudentMasteryProfile = ({ student, assignments = [] } = {}) =
     const standard = getTexasStandard(code);
     teks[code] = {
       code,
-      description: standard?.description || '',
+      // Read when asked: a profile is built before the standards' wording is here.
+      get description() { return standard?.description || ''; },
       courseId: standard?.courseId || rows[0]?.courseId || null,
       course: standard?.course || rows[0]?.course || '',
       classification: standard?.classification || rows[0]?.classification || 'unknown',

@@ -128,7 +128,7 @@ test('a refresh after answering keeps the round locked', () => {
 
 test('the server\'s answer survives a refresh in a live room, never in a rehearsal', () => {
   const round = region(student, 'export function ChallengeRound(', 'export default function LiveChallengeStudent', 'ChallengeRound');
-  assert.match(round, /const resultKey = persistResult \? challengeResultKey\(room\.roomId, roundIndex, room\.roundVersion\) : null;/);
+  assert.match(round, /const resultKey = persistResult \? challengeResultKey\(deviceRoom, roundIndex, room\.roundVersion\) : null;/);
   // Read back on mount through its check (challengeRoundStore.js), which keeps
   // every result the server returns (liveChallengeSavedStores.test.mjs).
   assert.match(round, /const \[result, setResult\] = useState\(\(\) => readStoredResult\(resultKey\)\);/);
@@ -141,7 +141,7 @@ test('the server\'s answer survives a refresh in a live room, never in a rehears
   const rehearsal = region(dryRun, '<ChallengeRound', '/>', 'dry-run round');
   assert.doesNotMatch(rehearsal, /persistResult/);
   // Kept results are cleared once their round is no longer on screen.
-  const cleanup = region(student, 'const currentResult = challengeResultKey(', '}, [roomId, activeRound, room?.roundVersion]);', 'result cleanup');
+  const cleanup = region(student, 'const currentResult = challengeResultKey(', '}, [roomId, activeRound, room?.roundVersion, studentId]);', 'result cleanup');
   assert.match(cleanup, /key\?\.startsWith\('live-challenge-result-'\) && key !== currentResult/);
 });
 

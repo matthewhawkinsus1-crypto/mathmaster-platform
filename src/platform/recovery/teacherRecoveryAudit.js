@@ -12,7 +12,7 @@
  * Recovery, so the gradebook stays exactly as uncluttered as it was.
  */
 
-import { itemStatusOf, normalizeRecoveryRecord, recoveryEvidenceItem } from '../../../functions/shared/sectionRecoveryRecord.mjs';
+import { RECOVERY_TURN_IN_SETTLES_MS, itemStatusOf, normalizeRecoveryRecord, recoveryEvidenceItem } from '../../../functions/shared/sectionRecoveryRecord.mjs';
 import { RECOVERY_TYPE } from '../../../functions/shared/recoveryPolicy.mjs';
 import {
   RECOVERY_HOLD_REASON,
@@ -292,14 +292,18 @@ export const buildTeacherRecoveryAudit = ({ student = null, assignment = null, n
       label: `${SECTION_RECOVERY_AUDIT_LABEL[section]} Recovery`,
       status: record.status === 'inProgress' && windowEnded ? 'closed' : record.status,
       statusLabel: record.status === 'inProgress' && windowEnded
-        ? 'Closed — not submitted by the final submission date (original stands)'
+        ? record.savedAnswersTurnIn && Number(nowValue) - endsAtMs < RECOVERY_TURN_IN_SETTLES_MS
+          ? 'Time ended — any saved answers are being turned in'
+          : 'Closed — not submitted by the final submission date (original stands)'
         : awaitingStudent
           ? windowEnded
             ? 'Held for review — the student did not answer the replacement question by their final submission date'
             : 'Held — replacement question issued, waiting for the student\'s answer'
           : legacyUncorrected
             ? 'Completed — scored before MathMaster stopped counting questions it could not grade'
-            : STATUS_LABEL[record.status] || record.status,
+            : record.status === 'completed' && record.turnedInAtClose
+              ? 'Completed — saved answers turned in when time ended'
+              : STATUS_LABEL[record.status] || record.status,
       awaitingStudent,
       typeLabel: record.type === RECOVERY_TYPE.EXCUSED_MAKE_UP ? 'Excused make-up (full credit available)' : record.type ? `Recovery (counts up to ${record.cap ?? '—'}%)` : null,
       original: original.attempted ? percent(original.score) : 'Missing',

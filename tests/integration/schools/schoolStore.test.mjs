@@ -6,7 +6,10 @@
 //   1. switch off: read, list and create answer nothing or refuse, and
 //      nothing is written;
 //   2. two districts may each have a school with the SAME state campus
-//      number without colliding: two records, two ids, each its district's;
+//      number without colliding: two records, two ids, each its district's
+//      (made with stamping and the settings dual write stood in off, as
+//      before R1: as shipped, a caller with no claim is the current district
+//      and may not create another district's school, 5b);
 //   3. one district's list never returns the other's, and a read gives the
 //      record with its district, so a caller can tell;
 //   4. a second create at an id already held is refused and changes nothing;
@@ -15,6 +18,8 @@
 //      make exactly one; an empty number is never compared;
 //   5. with stamping on, the stamp refuses a school that is not the caller's
 //      district;
+//   5b. as shipped (R1), a create with no caller is the current district's:
+//      its own school is made and carries it, another district's is refused;
 //   6. the export and the purge see the schools, each district its own;
 //   7. a school becomes a kind the outside-ids store may link to, only while
 //      school records are on, with the same checks in its transaction.
@@ -30,12 +35,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { newSchoolId } from '../../../functions/shared/schools.mjs';
 import { exportDistrictData } from '../../../scripts/lib/districtExport.mjs';
 import { purgeDistrictData, purgePathProblem } from '../../../scripts/lib/districtPurge.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 import { recordingQueryReads } from '../support/queryReads.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-schools';
@@ -72,6 +86,11 @@ const withRecords = async (run) => {
   const restore = store.standInSchoolSwitchesForTest({ records: true });
   try { return await run(); } finally { restore(); }
 };
+// Stamping and the settings dual write off, as before R1: a write with no caller may then make a second district's record.
+const withSwitchesOff = async (run) => {
+  const restore = standInOver({ stampNewWrites: false, dualWriteDistrictSettings: false });
+  try { return await run(); } finally { restore(); }
+};
 const create = (id, fields, extra = {}) => store.createSchool(db, { id, fields, createdBy: 'platform', reason: 'made-up campus list', ...extra });
 
 const SCHOOL_A = 'sch-aaaaaaaaaaa1';
@@ -85,8 +104,8 @@ test('1. switch off: nothing is read or created, and nothing is written', async 
   assert.deepEqual(await everything(), before);
 });
 
-test('2 and 3. two districts each have a school with the same campus number, and each sees only its own', async () => {
-  await withRecords(async () => {
+test('2 and 3. two districts each have a school with the same campus number, and each sees only its own (switches off)', async () => {
+  await withSwitchesOff(() => withRecords(async () => {
     const a = await create(SCHOOL_A, fieldsIn(A), { now: () => new Date('2026-12-11T08:00:00.000Z') });
     const b = await create(SCHOOL_B, fieldsIn(B));
     assert.deepEqual(a, { id: SCHOOL_A, school: { ...fieldsIn(A), status: 'active', createdAt: '2026-12-11T08:00:00.000Z', createdBy: 'platform' } });
@@ -110,7 +129,7 @@ test('2 and 3. two districts each have a school with the same campus number, and
     const audit = (await all('adminAuditLog')).filter((line) => line.action === 'schoolCreated');
     assert.deepEqual(audit.map((line) => [line.school, line.district, line.by, line.reason]).sort(), [[SCHOOL_A, A, 'platform', 'made-up campus list'], [SCHOOL_B, B, 'platform', 'made-up campus list']]);
     assert.ok(!JSON.stringify(audit).includes('North Middle School'), 'the audit log does not carry the school\'s name');
-  });
+  }));
 });
 
 test('4. an id already held, or the same campus number twice in one district, is refused and changes nothing', async () => {
@@ -140,7 +159,7 @@ test('4. an id already held, or the same campus number twice in one district, is
 });
 
 test('5. with stamping on, the stamp refuses a school that is not the caller\'s district', async () => {
-  const restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restoreTenancy = standInOver({ stampNewWrites: true });
   try {
     await withRecords(async () => {
       const before = await everything();
@@ -153,6 +172,19 @@ test('5. with stamping on, the stamp refuses a school that is not the caller\'s 
   } finally {
     restoreTenancy();
   }
+});
+
+test('5b. as shipped (R1), a create with no caller is the current district\'s: its own school is made and stamped, another district\'s is refused', async () => {
+  await withRecords(async () => {
+    const before = await everything();
+    assert.deepEqual(await refusal(create('sch-bbbbbbbbbb30', fieldsIn(B, { stateCampusNumber: '000000030' }))),
+      { code: 'permission-denied', message: 'That record belongs to another district.' });
+    assert.deepEqual(await everything(), before, 'nothing was written');
+    const own = await create('sch-aaaaaaaaaa30', fieldsIn(A, { stateCampusNumber: '000000030' }));
+    assert.equal((await db.doc(`schools/${own.id}`).get()).data().district, A);
+    const line = (await all('adminAuditLog')).find((entry) => entry.action === 'schoolCreated' && entry.school === own.id);
+    assert.equal(line.district, A, 'its audit line is stamped too');
+  });
 });
 
 test('6. the export and the purge see the schools, each district its own', async () => {

@@ -78,6 +78,7 @@ import {
   STEP_ACTIONS,
   relationStatePatch,
   relationStepGrade,
+  relationStepWithProgress,
   relationStepWork,
   stepActionCountsAttempt,
 } from '../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
@@ -1111,9 +1112,11 @@ export default function MultiRelationAlgebra({
   const persistStep = async (before, after, label, kind = 'relation-step', transition = { kind: 'equivalentRewrite' }) => {
     if (!onStepGrade) return null;
     return onStepGrade({
-      stepGrade: relationStepGrade({ kind, label, before, after, question }),
+      ...relationStepWithProgress({
+        stepGrade: relationStepGrade({ kind, label, before, after, question }),
+        statePatch: relationStatePatch(after),
+      }, { record: normalizedQuestionRecord, transition, before, after, start: pristine }),
       countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.RELATION_STEP),
-      statePatch: relationStatePatch(after),
       stepWork: relationStepWork({ kind, label, before, after, transition }),
     });
   };

@@ -240,7 +240,7 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
     const accountRef = db.collection(ACCOUNTS).doc(accountId(payment.studentId, payment.classId));
     const accountSnap = await transaction.get(accountRef);
     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount });
+    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount, studentRecord: gradeData });
     const at = new Date(nowMs).toISOString();
     const entry = {
       schemaVersion: CLASS_POINTS_SCHEMA_VERSION,

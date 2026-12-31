@@ -168,7 +168,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **Rewritten 2026-12-14** to match `scripts/set-district-rules-flag.mjs` as built. This is [the January switch order](2026-12-14-january-switch-order.md), step 6; where they differ, the switch order is right. Server enforcement (the server refusing another district's records) is a separate piece, designed and not built, and not in any plan.
 
-**What it is.** The two-district database rules (`firestore.rules.district-draft`) refuse a person any record of another district, but only while the document `platformFlags/districtTenancy` says `enforced: true`. The tool writes that one document and nothing else.
+**What it is.** The two-district database rules (`firestore.rules`, since the rules promotion) refuse a person any record of another district, but only while the document `platformFlags/districtTenancy` says `enforced: true`. The tool writes that one document, with the district the shared settings documents belong to, and nothing else.
 
 **What the owner is approving.** That from this moment the database itself keeps each district's people to their own district's records.
 
@@ -186,12 +186,12 @@ Any spell with the switches off since then leaves records without a district: ba
    ```
    node scripts/district-readiness.mjs --district <id> --project <the live project id> --expect issueDistrictClaim=true --json > <report.json>
    ```
-   Before the run, read line 6's counts for staff and students: the accounts that carry another district's label, and the accounts with no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts.
+   Before the run, read line 6's counts for staff and students: the accounts that carry another district's label. Line 6 can be READY with that above zero, and with one district enforcement refuses those accounts. An account with neither the label nor a record to read makes line 6 NOT READY: put its record back, or disable or delete the account. A disabled one is counted and not judged.
 3. **The dry run** (reads, writes nothing):
    ```
    node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json>
    ```
-   Give `--readiness` once for each district with a record, or it refuses. It prints `DRY RUN. Nothing was written.`, the document now and after, a line for each district's report, `No other document changes.` and `PLAN FINGERPRINT: <fingerprint>`.
+   Give `--readiness` once for each district with a record, or it refuses. With more than one, give `--shared-settings-district <id>` too: the district the shared settings documents belong to (the rules refuse them to every other: [the page](2026-12-26-shared-settings-by-district.md)). It prints `DRY RUN. Nothing was written.`, the document now and after, a line for each district's report, `No other document changes.` and `PLAN FINGERPRINT: <fingerprint>`.
 4. **The write:**
    ```
    node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json> \

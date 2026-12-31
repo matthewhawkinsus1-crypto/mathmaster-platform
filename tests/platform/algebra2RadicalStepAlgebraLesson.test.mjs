@@ -214,7 +214,7 @@ test('every generated version is a verified equation with the answer the generat
         const review = question.solutionReview;
         assert.ok(review.reasoning[0].includes(`the root equals ${params.s}.`), `${id}: ${source}: the isolated root is s = ${params.s}`);
         assert.ok(review.reasoning[1].includes(`= (${params.s})^${params.n}.`), `${id}: ${source}: raised to the power n = ${params.n}`);
-        assert.ok(review.answerSummary.endsWith(`= (${params.s})^${params.n}, then solve for x`), `${id}: ${source}`);
+        assert.ok(review.answerSummary.endsWith(`= (${params.s})^${params.n}, so x = ${expected}`), `${id}: ${source}`);
       }
       // No placeholder is left for a student to read as written.
       assert.doesNotMatch(JSON.stringify(question.solutionReview), /\{\{|\}\}/, `${id}: ${source}: the worked solution is fully filled`);

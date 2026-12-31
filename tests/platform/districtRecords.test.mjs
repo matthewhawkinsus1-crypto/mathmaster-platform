@@ -237,7 +237,7 @@ test('the cache: a read that fails is never kept as "no district"; the next call
   assert.deepEqual([...await reader.listActiveDistrictIds()], [ID]);
 });
 
-test('OFF, AND LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF: refuseInactiveDistrict lives with the tenancy switches; only the request wrapper requires the reader', async () => {
+test('REACHED ONLY WHERE IT IS WIRED: refuseInactiveDistrict lives with the tenancy switches, off; only the request wrapper requires the reader', async () => {
   // refuseInactiveDistrict moved to functions/shared/districtTenancy.mjs (piece 5 of the callers' district design).
   const { DISTRICT_TENANCY } = await import('../../functions/shared/districtTenancy.mjs');
   assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
@@ -268,5 +268,8 @@ test('OFF, AND LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF: refuseInactiveDistr
       // (the lead's order of 2026-12-14; tests/platform/districtRequest.test.mjs).
       'let readDistrictRecordProblems = async () => require("./districtRecords").listDistrictRecordProblems();',
     ],
+    // Whether a second district is active, asked for a record that names no district (the integrator's ruling of
+    // 2026-12-27; tests/platform/studentDistrictFromClass.test.mjs). Reached with R2's switches on only.
+    'functions/lib/oneKnownDistrict.js': ['let readActiveRecordIds = async (records = require("./districtRecords")) => {'],
   }, 'wiring the reader in anywhere else is a step of its own, the lead\'s');
 });

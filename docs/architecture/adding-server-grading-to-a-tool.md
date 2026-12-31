@@ -82,7 +82,7 @@ Create `functions/shared/serverGrading/tools/<toolId>.mjs`:
 
 ```js
 import declaration from '../declarations/<toolId>.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 
 const build = (question, work) => gradedResult({

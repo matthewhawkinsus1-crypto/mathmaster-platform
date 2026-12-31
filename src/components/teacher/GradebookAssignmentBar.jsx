@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDateTime } from '../../assignmentLifecycle.js';
 import { groupAssignmentsByGradingPeriod } from '../../platform/student/gradingPeriods.js';
 import { orderClassesForGradebook, suggestGradebookAssignmentId } from '../../platform/teacher/gradebookScope.js';
@@ -17,7 +17,8 @@ import './teacherWorkspace.css';
  *   - the picker groups assignments by marking period (current first) and
  *     orders each group by due date, newest first, with the date in the label;
  *   - when nothing is chosen it opens the most relevant current assignment —
- *     the open one due soonest, else the one that closed most recently;
+ *     the open one due soonest, else the one that closed most recently, and
+ *     among them the first that anyone has begun;
  *   - once chosen, the class summary (complete / in progress / not started /
  *     below 70%) doubles as the table filter, and the assignment's hub, Live
  *     view and Export are one click away.
@@ -64,16 +65,28 @@ export default function GradebookAssignmentBar({
   onOpenLive = null,
   onOpenExport = null,
   autoSelect = true,
+  // Whether anyone in the class has begun an assignment; null until the
+  // students' grades have loaded.
+  hasWork = null,
 }) {
   const groups = useMemo(() => groupAssignmentsByGradingPeriod(assignments, gradingPeriodSettings || {})
     .map((group) => ({ ...group, assignments: group.assignments.slice().sort((left, right) => dueTime(right) - dueTime(left)) })), [assignments, gradingPeriodSettings]);
 
   const suggested = useMemo(() => suggestGradebookAssignmentId(assignments, gradingPeriodSettings, nowValue), [assignments, gradingPeriodSettings, nowValue]);
   const selectedExists = assignments.some((assignment) => assignment.id === selectedAssignmentId);
+  // What was opened before the grades had loaded is looked at once more when
+  // they have, unless the teacher has chosen another since. After that it stays.
+  const openedUnseenRef = useRef(null);
+  const gradesKnown = Boolean(hasWork);
   useEffect(() => {
     if (!autoSelect || disabled) return;
-    if (!selectedExists && suggested) onSelectAssignment?.(suggested);
-  }, [autoSelect, disabled, selectedExists, suggested]); // eslint-disable-line react-hooks/exhaustive-deps
+    const again = gradesKnown && openedUnseenRef.current !== null && openedUnseenRef.current === selectedAssignmentId;
+    if (gradesKnown) openedUnseenRef.current = null;
+    if ((selectedExists && !again) || !suggested) return;
+    const next = gradesKnown ? suggestGradebookAssignmentId(assignments, gradingPeriodSettings, nowValue, hasWork) : suggested;
+    if (!gradesKnown) openedUnseenRef.current = next;
+    if (next !== selectedAssignmentId) onSelectAssignment?.(next);
+  }, [autoSelect, disabled, selectedExists, suggested, gradesKnown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selected = assignments.find((assignment) => assignment.id === selectedAssignmentId) || null;
   const stats = progress ? [
@@ -84,8 +97,17 @@ export default function GradebookAssignmentBar({
     { key: 'below', label: `Below ${PASSING_DISPLAY_THRESHOLD}%`, value: progress.belowThreshold.length, tone: progress.belowThreshold.length ? 'danger' : undefined },
   ] : [];
 
+  // Said when a filter is pressed, not when a score arrives: the table changes far from the button.
+  const [said, setSaid] = useState('');
+  const filterBy = (key) => {
+    const { value, label } = stats.find((stat) => stat.key === key);
+    onProgressFilter?.(key);
+    setSaid(`Showing ${value} student${value === 1 ? '' : 's'}${key === 'all' ? '' : `: ${label.toLowerCase()}`}.`);
+  };
+
   return (
     <section className="tw-stack" style={{ gap: 10, marginBottom: 18, textAlign: 'left' }} aria-label="Assignment and class summary">
+      <span role="status" className="mm-visually-hidden">{said}</span>
       <div className="tw-gradebook-bar">
         <label>
           Assignment{classLabel ? ` · ${classLabel}` : ''}
@@ -120,7 +142,7 @@ export default function GradebookAssignmentBar({
         <div className="tw-stack" style={{ gap: 6 }}>
           <div className="tw-stats" role="group" aria-label="Filter students by progress">
             {stats.map((stat) => (
-              <button key={stat.key} type="button" className="tw-stat" data-tone={stat.tone} aria-pressed={progressFilter === stat.key} onClick={() => onProgressFilter?.(stat.key)}>
+              <button key={stat.key} type="button" className="tw-stat" data-tone={stat.tone} aria-pressed={progressFilter === stat.key} onClick={() => filterBy(stat.key)}>
                 <div className="tw-stat__value">{stat.value}</div>
                 <div className="tw-stat__label">{stat.label}</div>
               </button>
@@ -129,7 +151,7 @@ export default function GradebookAssignmentBar({
           <div className="tw-small tw-muted">
             {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
-            {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => onProgressFilter?.('all')}>show everyone</button></>}
+            {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
           </div>
         </div>
       )}

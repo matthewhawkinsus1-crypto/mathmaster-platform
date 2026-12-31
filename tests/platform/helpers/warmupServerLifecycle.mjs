@@ -64,7 +64,7 @@ import { attemptInputsFromGrading } from '../../../functions/shared/serverGradin
 import { gradeMultiAnswerResponse } from '../../../functions/shared/ordinaryResponseGrading.mjs';
 import { familySlotKey } from '../../../functions/shared/questionFamilyInstance.mjs';
 import { normalizeDeliveryPin, planSeatAdditions } from '../../../functions/shared/questionGenerationIdentity.mjs';
-import { applyWarmupTeacherControl, assignmentFinalCloseAt, resolveAuthoritativeClose } from '../../../functions/shared/sectionDeadline.mjs';
+import { applyWarmupTeacherControl, assignmentFinalCloseAt, resolveAuthoritativeClose, teacherHadWarmupOpenAt } from '../../../functions/shared/sectionDeadline.mjs';
 import { checkpointDocumentId } from '../../../functions/shared/responseCheckpointSchema.mjs';
 import { selectRestorableDraftEntries } from '../../../functions/shared/workspaceDraftSchema.mjs';
 import * as ingestion from '../../../functions/shared/submissionIngestion.mjs';
@@ -543,6 +543,7 @@ export const ingestLikeServer = ({ envelope: raw, assignment, gradeDocument, now
     authorizedForClass: assignment.assignedClassIds.includes(gradeDocument.classId),
     assignmentClosedAtCapture: finalCloseAtMs === null ? null : Number(envelope.capturedAt || now) > Number(finalCloseAtMs),
     liveSectionAccess: ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId: gradeDocument.classId }),
+    teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId: gradeDocument.classId, atMs: envelope.capturedAt || now }),
     question,
     canonicalRecord,
     deliveryAttempts: 0,

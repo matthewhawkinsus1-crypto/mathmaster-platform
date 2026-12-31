@@ -256,7 +256,13 @@ test('an old workspace key that cannot be read back exactly keeps the legacy pat
     written = move.unsimplified;
     state = move.simplified;
   }
-  assert.equal(parity(FAHRENHEIT, equationWorkspaceWork({ equation: written }), 'as written').isCorrect, true);
+  // Kept as written, the last step leaves (5/9)(9/5 · C) on the letter's side: C is not alone, so new work there is not
+  // finished (LETTER-ALONE-FINISHES; it was marked right before). Simplified, it is finished and right. The old keys below
+  // were saved when it counted, and are still never read back, so never marked wrong.
+  const asWritten = parity(FAHRENHEIT, equationWorkspaceWork({ equation: written }), 'as written');
+  assert.deepEqual([asWritten.isComplete, asWritten.isCorrect], [false, false]);
+  const simplified = parity(FAHRENHEIT, equationWorkspaceWork({ equation: state }), 'simplified');
+  assert.deepEqual([simplified.isComplete, simplified.isCorrect], [true, true]);
   // The key as the workspace drew it before GR27 (\frac{C9}{5}), and as it
   // draws it now (\frac{C(9)}{5}, which reads back as a call of C): neither
   // is read back.

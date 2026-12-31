@@ -14,12 +14,15 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
+const { unlabelledClassIsOf } = require("./lib/oneKnownDistrict");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 // A new or changed key written outside its box's form is refused, by the check Pre-Flight's screens share.
 const answerFormKeyGate = require("./lib/answerFormKeyGate");
 const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
+const { blankResponseMessage } = require("./lib/blankResponse");
 const { compilePathRecordForStorage } = require("./lib/pathFirestoreShape");
 const labEvaluation = require("./lib/labEvaluation");
 // Rich Tool items on every secure surface: the mode-aware public payload and
@@ -41,6 +44,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
 const favourableMastery = require("./lib/favourableMastery");
 const weeklyPathSync = require("./lib/weeklyPathSync");
 const ccmrAssignmentBank = require("./lib/ccmrAssignmentBank");
+const { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isBundledCopy, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
 const {
   ASVAB_PATH_SEED_FILE,
   CLASS_COLLECTION,
@@ -50,6 +54,7 @@ const {
   loadBuiltInCoursePathSeed,
   loadBuiltInStarterPathSeed,
   pathDiagnosticId,
+  publishedSecureSeeds,
   requireClassTeacher,
   requireRootAdmin,
   requireDistrictFeature,
@@ -264,6 +269,7 @@ exports.promoteQuestionToPathBank = onCall(withCallerDistrict("promoteQuestionTo
 async function processPathSeedImport({ db, actor, items, dryRun = false }) {
   const accepted = [];
   const rejected = [];
+  const testQuestionIds = new Set(publishedSecureSeeds().map((family) => family.id));
   // The answer-form key check, only for a package that carries an answerForm
   // setting: then the check and the generator are loaded (a load that fails
   // refuses the import, which has written nothing), and the bank's stored
@@ -279,10 +285,10 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
     } catch {
       throw new HttpsError("unavailable", answerFormKeyGate.ANSWER_FORM_CHECK_UNAVAILABLE);
     }
-    const ids = [...new Set(items.filter((item) => answerFormKeyGate.carriesAnswerFormSetting(item))
-      .map((item) => String(item?.id || "").trim()).filter(Boolean))];
-    if (ids.length) {
-      const snapshots = await db.getAll(...ids.map((id) => db.collection("pathQuestionBank").doc(id)));
+    const places = new Map(items.filter((item) => answerFormKeyGate.carriesAnswerFormSetting(item))
+      .map((item) => [String(item?.id || "").trim(), collectionForQuestion(item)]).filter(([id]) => id));
+    if (places.size) {
+      const snapshots = await db.getAll(...[...places].map(([id, name]) => db.collection(name).doc(id)));
       snapshots.forEach((snapshot) => { if (snapshot.exists) storedForAnswerForm.set(snapshot.id, { id: snapshot.id, ...snapshot.data() }); });
     }
   }
@@ -304,6 +310,11 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
     });
     if (!id) { rejected.push(describe("missing_id")); continue; }
     if (!standards.length) { rejected.push(describe("no_alignment_keys")); continue; }
+    // A known Test question that has lost its mark would be stored as practice, and students would be given it.
+    if (testQuestionIds.has(id) && !isTestOnlyQuestion(item)) {
+      rejected.push(describe("secure_test_question_not_marked", { detail: "This is a secure Test question. Its activityRole must be \"test\"." }));
+      continue;
+    }
 
     // Compile the record into the EXACT object that will be stored, and refuse
     // it here if that object is not legal Firestore data. This used to be a
@@ -357,6 +368,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
     };
   }
   const stamp = await districtStampFor();
+  const secureTestCount = accepted.filter(isTestOnlyQuestion).length;
 
   if (!dryRun && accepted.length) {
     for (let index = 0; index < accepted.length; index += 400) {
@@ -368,7 +380,9 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
         // from an older question shape behind when a question changed type, so
         // a refresh could report success while Firestore still contained stale
         // tool/grading metadata. Replace the document instead.
-        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp(db.collection("pathQuestionBank").doc(recordId), {
+        // A question for a secure Test goes to the Tests' own collection.
+        const place = db.collection(collectionForQuestion(record)).doc(recordId);
+        batch.set(place, stamp(place, {
           ...fields,
           seededAt: FieldValue.serverTimestamp(),
           seededBy: actor.uid,
@@ -381,6 +395,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
       accepted: accepted.length,
       rejected: 0,
       replacementWrites: true,
+      ...(secureTestCount ? { [SECURE_TEST_QUESTIONS]: secureTestCount } : {}),
     });
   }
 
@@ -977,6 +992,9 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
  * the skill and the count, unless the request says so on purpose
  * (`confirmShortSkills: true`). Every withdrawal writes an administrator audit
  * entry: who, which question, and any skill it was confirmed to leave short.
+ *
+ * A secure Test's question is withdrawn wherever it is kept: a Test reads its
+ * own collection first, and the bank may still hold an older copy.
  */
 exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuestionFromPathBank", async (request) => {
   const actor = await requireRootAdmin(request);
@@ -984,8 +1002,9 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   const bankId = String(request.data?.bankId || "").trim();
   if (!bankId) throw new HttpsError("invalid-argument", "bankId is required.");
 
-  const existingQuestion = await db.collection("pathQuestionBank").doc(bankId).get();
-  if (!existingQuestion.exists) {
+  const copies = (await Promise.all([SECURE_TEST_QUESTIONS, "pathQuestionBank"].map((name) => db.collection(name).doc(bankId).get()))).filter((snapshot) => snapshot.exists);
+  const [existingQuestion] = copies;
+  if (!existingQuestion) {
     throw new HttpsError("not-found", "The Path-bank question no longer exists.");
   }
   const framework = String(existingQuestion.data()?.assessmentContext?.framework || "").trim();
@@ -1030,7 +1049,9 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   const stamp = await districtStampFor(request.auth);
   // Deactivated rather than deleted: an evidence event already recorded against
   // it should still be able to name the question a student answered.
-  await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }, { stored: existingQuestion }), { merge: true });
+  const batch = db.batch();
+  copies.forEach((copy) => batch.set(copy.ref, stamp(copy.ref, { active: false, withdrawnAt: Date.now() }, { stored: copy }), { merge: true }));
+  await batch.commit();
   await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
     bankId,
     leftShort,
@@ -1038,6 +1059,58 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   });
   await rebuildStoredPathCoverage(db);
   return { bankId, active: false, leftShort };
+}));
+
+/**
+ * Take the secure Tests' questions out of the practice bank, which every
+ * teacher's browser can read.
+ *
+ * It looks first and says how many there are; it deletes only when it is sent
+ * back the number it gave (`removeCount`), so nothing goes that the
+ * administrator has not been shown. It takes a question only when nothing is
+ * lost: the Tests' own collection has it, or it is, field for field, the one in
+ * the bundled seeds. Any other stays, and is named. Tests already given keep
+ * their own copies of what they issued.
+ */
+exports.removeTestQuestionsFromPathBank = onCall(withCallerDistrict("removeTestQuestionsFromPathBank", async (request) => {
+  const actor = await requireRootAdmin(request);
+  const db = getFirestore();
+  // Every mark is read, so that one spelled another way is found by the same check practice uses.
+  const marks = (await db.collection("pathQuestionBank").select("activityRole").get()).docs.filter((snapshot) => isTestOnlyQuestion(snapshot.data()));
+  const inBank = marks.length ? (await db.getAll(...marks.map(({ ref }) => ref))).filter((snapshot) => snapshot.exists) : [];
+  const heldElsewhere = new Set();
+  if (inBank.length) {
+    const published = new Map(publishedSecureSeeds().map((family) => [family.id, family]));
+    inBank.forEach((snapshot) => {
+      const family = published.get(snapshot.id);
+      if (family && isBundledCopy(snapshot.data(), family)) heldElsewhere.add(snapshot.id);
+    });
+    const moved = await db.getAll(...inBank.map(({ id }) => db.collection(SECURE_TEST_QUESTIONS).doc(id)));
+    moved.forEach((snapshot) => { if (snapshot.exists) heldElsewhere.add(snapshot.id); });
+  }
+  const removable = inBank.filter(({ id }) => heldElsewhere.has(id));
+  const onlyHere = inBank.filter(({ id }) => !heldElsewhere.has(id)).map(({ id }) => id);
+  const answer = { found: inBank.length, removable: removable.length, onlyHere, removed: 0 };
+  const removeCount = request.data?.removeCount;
+  if (removeCount === undefined || removeCount === null) return answer;
+  if (removeCount !== removable.length || !removable.length) {
+    throw new HttpsError("failed-precondition", "The practice bank has changed since you looked. Nothing was removed. Please look again.");
+  }
+  // Written first: an entry with no delete is better than a delete with no entry.
+  await writeAdminAudit(db, actor, "test_questions_removal_started", "pathQuestionBank", { removing: removable.length, staying: onlyHere.length });
+  for (let index = 0; index < removable.length; index += 400) {
+    const batch = db.batch();
+    // Only as it was read: a question imported again since is not deleted.
+    removable.slice(index, index + 400).forEach((snapshot) => batch.delete(snapshot.ref, { lastUpdateTime: snapshot.updateTime }));
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await batch.commit();
+    } catch (error) {
+      logger.error("Removing secure Test questions from the practice bank stopped", error);
+      throw new HttpsError("aborted", `The practice bank changed while this ran. ${index} removed. Please look again.`);
+    }
+  }
+  return { ...answer, removed: removable.length };
 }));
 
 /**
@@ -1154,6 +1227,8 @@ function normalizePathAssessmentFramework(value) {
 }
 
 function pathQuestionMatchesFramework(question = {}, assessmentFramework = null) {
+  // A secure Test question is never practice, and never counts as practice coverage.
+  if (isTestOnlyQuestion(question)) return false;
   const authoredFramework = String(question?.assessmentContext?.framework || "course");
   if (assessmentFramework) {
     return authoredFramework === assessmentFramework && question?.assessmentContext?.examStyle !== false;
@@ -1544,7 +1619,7 @@ async function goalContext(request) {
   const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
   const known = tenancy.districtTenancy().stampNewWrites === true
     && typeof claimed === "string" && claimed !== ""
-    && classRecord?.[tenancy.DISTRICT_FIELD] === claimed;
+    && (classRecord?.[tenancy.DISTRICT_FIELD] === claimed || await unlabelledClassIsOf(classRecord?.classId ?? student.classId, classRecord, claimed));
   if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
   const ownWordsAllowed = tenancy.districtProfileOf(claimed).settings?.studentGoalOwnWords === true;
   return { db, studentId, student, classRecord, ownWordsAllowed };
@@ -1613,7 +1688,7 @@ exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherW
   const classRecord = { classId, ...classSnapshot.data() };
   const email = callerEmail(request);
   const teacherOfRecord = String(classRecord.teacherOfRecord || "").trim().toLowerCase();
-  const isRoot = Boolean(email && email === authLib.ROOT_ADMIN_EMAIL);
+  const isRoot = authLib.isRootAdminEmail(email);
   if (!isRoot && (!email || teacherOfRecord !== email)) {
     throw new HttpsError("permission-denied", "Only the teacher of record for this class can view its Weekly Path progress.");
   }
@@ -1876,8 +1951,15 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const enabled = config?.enabled === true;
   const maxPoints = Number(config?.maxPoints) || WEEKLY_PATH_DEFAULT_MAX_POINTS;
 
-  const mappings = await db.collection("classroomCourseMappings").where("classId", "==", classId).limit(1).get();
-  const mapping = mappings.empty ? null : mappings.docs[0].data();
+  // The class's teacher now: a mapping left by an earlier teacher is not used.
+  const [mappings, classSnapshot] = await Promise.all([
+    db.collection("classroomCourseMappings").where("classId", "==", classId).limit(20).get(),
+    db.collection("classes").doc(classId).get(),
+  ]);
+  const { mappingStillOwned } = require("./lib/classroomMappingOwnership");
+  const classRecord = classSnapshot.exists ? classSnapshot.data() : null;
+  const mapping = mappings.docs.map((entry) => entry.data())
+    .find((entry) => mappingStillOwned(entry, classRecord, { isRootAdminEmail: authLib.isRootAdminEmail })) || null;
   const courseId = String(mapping?.courseId || "").trim();
   const teacherUid = String(mapping?.teacherUid || "").trim();
   if (!courseId || !teacherUid) {
@@ -2016,6 +2098,7 @@ exports.expireAskTeacherQuestions = onSchedule({
     if (expired.size < 400) break;
   }
   logger.info("Ask my teacher questions past their retention removed", { removed });
+  countRun(() => ({ removed }));
 }));
 
 /**
@@ -2034,7 +2117,7 @@ exports.publishWeeklyPathGrades = onSchedule({
   memory: "512MiB",
   invoker: "private",
 }, withEachDistrict("publishWeeklyPathGrades", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return;
+  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
   const db = getFirestore();
   // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
   const walkDistrict = await jobWalkDistrict();
@@ -2058,6 +2141,7 @@ exports.publishWeeklyPathGrades = onSchedule({
       weekKey = await closedWeeklyPathWeekKey(now, await loadClassWeekStartsOn(db, classId));
       // eslint-disable-next-line no-await-in-loop
       const report = await runWeeklyPathClassroomSync({ classId, weekKey, now });
+      countRun(() => ({ examined: 1, published: report.published || 0, skipped: report.skipped || 0, refused: report.ok === false ? 1 : 0, failed: (report.results || []).filter((entry) => entry.reason === "classroom_rejected_the_grade_write").length }));
       logger.info("Weekly Path grades published", {
         classId, weekKey, ok: report.ok, published: report.published || 0, skipped: report.skipped || 0,
         reason: report.reason || null,
@@ -2067,6 +2151,7 @@ exports.publishWeeklyPathGrades = onSchedule({
       logger.error("Weekly Path grade publishing failed for one class", {
         classId, weekKey, message: error?.message || String(error),
       });
+      countRun(() => ({ examined: 1, failed: 1 }));
     }
   }
 }));
@@ -2387,11 +2472,9 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
   // exam-style families. The ordinary TEKS coverage index is intentionally not
   // enough: crosswalk overlap is not direct assessment evidence.
   if (assessmentFramework) {
-    const frameworkSnapshot = await db.collection("pathQuestionBank")
-      .where("alignmentKeys", "array-contains", targetAlignmentKey)
-      .limit(40)
-      .get();
-    const frameworkRecords = frameworkSnapshot.docs
+    const frameworkDocs = await practiceBankWindow(db.collection("pathQuestionBank")
+      .where("alignmentKeys", "array-contains", targetAlignmentKey), PRACTICE_BANK_WINDOW);
+    const frameworkRecords = frameworkDocs
       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
       .filter((question) => question.active !== false)
       .filter((question) => pathQuestionMatchesFramework(question, assessmentFramework));
@@ -2605,11 +2688,9 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
     // not from a remediation excursion. A course bridge inside SAT/ACT/TSIA2
     // must not make the session look untracked. Read a broad bounded slice so
     // legacy and replacement families are both visible during a bank refresh.
-    const targetReleaseSnapshot = await db.collection("pathQuestionBank")
-      .where("alignmentKeys", "array-contains", session.target.alignmentKey)
-      .limit(200)
-      .get();
-    const targetFrameworkRecords = targetReleaseSnapshot.docs
+    const targetReleaseDocs = await practiceBankWindow(db.collection("pathQuestionBank")
+      .where("alignmentKeys", "array-contains", session.target.alignmentKey), PRACTICE_BANK_WINDOW);
+    const targetFrameworkRecords = targetReleaseDocs
       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
       .filter((question) => question.active !== false)
       .filter((question) => pathQuestionMatchesFramework(question, session.assessmentFramework));
@@ -2682,8 +2763,8 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
   // exactly the bug that made live sessions non-adaptive.
   const activeDisplayCode = mathPath.displayAlignmentKey(session.currentSkillCode || targetDisplayCode);
   const activeAlignmentKey = mathPath.canonicalAlignmentKey(activeDisplayCode);
-  const [bankSnapshot, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
-    db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey).limit(40).get(),
+  const [bankDocs, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
+    practiceBankWindow(db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey), PRACTICE_BANK_WINDOW),
     db.collection("studentMasteryProfiles").doc(studentId).get(),
     db.collection("grades").doc(studentId).get(),
     getSharedSetting(db, "courseProfiles"),
@@ -2691,7 +2772,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
   // Every candidate is screened by the Path Tool Contract before it can be
   // chosen. A question whose tool has no server grader is skipped here rather
   // than issued in a weaker form.
-  const bankRecords = bankSnapshot.docs
+  const bankRecords = bankDocs
     .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
     .filter((question) => question.active !== false);
   const buildFrameworkPlans = async (framework) => Promise.all(bankRecords
@@ -3086,16 +3167,6 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   // transaction, a cold-start cost paid on a finished check (MP17).
   const retentionCheck = await import("./shared/pathRetentionCheck.mjs");
 
-  // The authorization context this evidence will carry, resolved from the
-  // student's class before the transaction so the read is not inside it.
-  const auth = await authorizationContext();
-  const studentRecord = await db.collection("grades").doc(studentId).get();
-  const authorizationFields = auth.buildAuthorizationContext({
-    studentId,
-    student: studentRecord.data() || null,
-    classRecord: await loadStudentClass(db, studentRecord.data()),
-  });
-
   // Everything routing needs to reason with, read BEFORE the transaction opens.
   // The mastery profile is what the student knew coming in; the coverage
   // indexes are what the bank can actually teach. Both are read-only inputs, so
@@ -3120,9 +3191,13 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   let answerHistoryInput = null;
   const transactionResult = await db.runTransaction(async (transaction) => {
     answerHistoryInput = null;
-    const [sessionSnapshot, submissionSnapshot] = await Promise.all([
+    // Who may read this evidence is the student's teacher as it is written:
+    // read here, so an answer sent during a class move cannot name the teacher
+    // the student just left.
+    const [sessionSnapshot, submissionSnapshot, authorizationFields] = await Promise.all([
       transaction.get(sessionRef),
       transaction.get(submissionRef),
+      currentClassContext(transaction, db, studentId),
     ]);
     if (submissionSnapshot.exists) return { duplicate: true, result: submissionSnapshot.data()?.result };
     if (!sessionSnapshot.exists || sessionSnapshot.data()?.studentId !== studentId) throw new HttpsError("not-found", "That My Math Path session is not available.");
@@ -3135,6 +3210,8 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
     // tool id the browser supplies, and nothing the browser claims about
     // correctness is read.
     const gradingResult = await mathPath.gradePathToolResponse(currentQuestion.privateGrading, request.data?.responsePayload || {});
+    const blankMessage = await blankResponseMessage(currentQuestion.privateGrading, request.data?.responsePayload, gradingResult);
+    if (blankMessage) throw new HttpsError("invalid-argument", blankMessage, { reason: "blank-response" });
     if (gradingResult.rejected) {
       // Not "wrong" — unusable. It does not consume an attempt and it does not
       // become evidence.
@@ -3661,6 +3738,23 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
   return result;
 }));
 
+// Who teaches this student today, from their roster row and class: what
+// submitPathResponse stamps on a new event, read inside a transaction.
+async function currentClassContext(transaction, db, studentId) {
+  const auth = await authorizationContext();
+  const [studentSnapshot] = await transaction.getAll(
+    db.collection("grades").doc(studentId),
+    { fieldMask: ["classId", "assignedTeacherEmail"] },
+  );
+  const student = studentSnapshot.data() || null;
+  const classSnapshot = student?.classId ? await transaction.get(db.collection(CLASS_COLLECTION).doc(student.classId)) : null;
+  return auth.buildAuthorizationContext({
+    studentId,
+    student,
+    classRecord: classSnapshot?.exists ? { classId: classSnapshot.id, ...classSnapshot.data() } : null,
+  });
+}
+
 // Immutable evidence drives the Phase 5A mastery wheel. A separate idempotency
 // marker prevents a retried Firestore trigger from counting the same event twice.
 exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
@@ -3704,6 +3798,10 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
       if (application.exists) return;
       const stored = profileSnapshot.exists ? (profileSnapshot.data() || {}) : {};
       const profiles = { ...(stored.profiles || {}) };
+      // Read here, before the first write, as a transaction requires.
+      const authorizationSource = masteryHistory.masteryAuthorizationSource({
+        evidence, stored, current: await currentClassContext(transaction, db, studentId),
+      });
 
       // ONE definition of Mastered (functions/shared/masteryRule.mjs), read
       // by the wheel, the Path map, Recommended and the prerequisite locks.
@@ -3714,10 +3812,10 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
       // history (masteryScoring.mjs compactQuestionRows).
       masteryScoring.compactQuestionRows(profiles);
 
-      // The mastery profile inherits the evidence's authorization context, so
-      // a derived record is never readable by anyone the source was not. The
-      // history below inherits the very same context object.
-      const authorization = masteryHistory.derivedMasteryAuthorization(evidence);
+      // Read by the student's teacher today, whoever the evidence names
+      // (masteryAuthorizationSource). The history below inherits the very same
+      // context object.
+      const authorization = masteryHistory.derivedMasteryAuthorization(authorizationSource);
       // Whole, not merged: a merge would keep question rows dropped from the
       // bounded lists. `stored` was read in this transaction, so nothing else
       // on the document is lost.

@@ -34,6 +34,7 @@ const WRITERS = {
   'purge-district-accounts.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--bucket', 'demo-x.appspot.com', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'O'],
   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O'],
   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+  'rewrite-record-readers.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-rewrites-readers'],
   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
 };

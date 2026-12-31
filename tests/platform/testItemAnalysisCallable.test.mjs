@@ -13,6 +13,8 @@
 //     otherwise exactly as before;
 //   - nothing is written.
 
+import { noDistrictRecords, withSecondDistrict, withStaffDistricts } from './helpers/knownDistricts.mjs';
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -22,7 +24,8 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FEATURE_OFF_MESSAGE, standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
 import { currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
 import { TEST_CYCLE_CONTRACT } from '../integration/callableIsolation/callableIsolationWorld.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -79,7 +82,14 @@ Module._load = function load(request, ...rest) {
 };
 const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
-const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth.js');
+// As shipped (R2, requestDistrictFromAccount), the request wrapper reads a caller's own record (a teacher's staff
+// record, a student's roster row) when the sign-in carries no district label, through firebase-admin, which it loads
+// only then, after the stand-in above is gone. Here it reads this test's store through this reader instead (as
+// districtFeatureGate.test.mjs does): it is the wrapper's read, outside the callable, so it is recorded on its own
+// (`accountReads`), not among the callable's reads. No staff record is seeded, so a teacher is the current
+// district's (claimRequired is off), as for a record with no district.
+const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
+noDistrictRecords();
 
 // ---- the world: one Test given to two of Ms Ruiz's classes and one of Mr Vo's ----
 const CURRENT = resolveDistrictProfile().id;
@@ -112,24 +122,41 @@ const seed = () => {
   [false, false, false].forEach((right) => sit('vo-p4', right));
   sit('ruiz-p9', false); // a class outside the Test's audience
   sit('ruiz-p1', false, { feedbackReleased: false }); // not yet released
+  // Every record stamped with the current district, as the backfill stamps them before R2 ships: as shipped (R2,
+  // requestDistrictFromAccount) a teacher's own classes are listed in the request's district only (listingDistrictFor),
+  // so an unstamped class would not be hers here. The district test below hands some to another district.
+  [...store.keys()].forEach((key) => store.set(key, { ...store.get(key), [DISTRICT_FIELD]: CURRENT }));
 };
 
 const recommendationsOn = { ...currentDistrictFeatures(), recommendations: true };
 const call = async (name, auth, data, { switches = recommendationsOn, tenancy = null } = {}) => {
   const restoreSwitches = standInDistrictFeaturesForTest(switches);
-  const restoreTenancy = standInDistrictTenancyForTest(tenancy);
+  const restoreTenancy = standInOver(tenancy ?? {});
+  const accountReads = [];
+  // Installed afresh for each call, so nothing a call before kept is used: each call reads as a first one does.
+  const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => {
+    accountReads.push(place);
+    return store.has(place) ? structuredClone(store.get(place)) : null;
+  });
   log.reads = [];
   log.writes = 0;
   try {
-    return { result: await backend[name].run({ auth, data }), error: null, reads: log.reads, writes: log.writes };
+    return { result: await backend[name].run({ auth, data }), error: null, reads: log.reads, writes: log.writes, accountReads };
   } catch (error) {
-    return { result: null, error, reads: log.reads, writes: log.writes };
+    return { result: null, error, reads: log.reads, writes: log.writes, accountReads };
   } finally {
+    restoreAccountReader();
     restoreTenancy();
     restoreSwitches();
   }
 };
 const analysis = (auth, data = {}, options) => call('getTestItemAnalysis', auth, { assignmentId: TEST, ...data }, options);
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and the database here holds no
+// staff record of them, so before R5 the server read them as the current district's. These cases measure their
+// own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 test.beforeEach(seed);
 
@@ -140,6 +167,8 @@ test('as shipped (recommendations off), every caller is refused before the datab
     assert.equal(off.error?.code, 'failed-precondition');
     assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE);
     assert.deepEqual(off.reads, []);
+    // The one read before the refusal is the request wrapper's, of the caller's own staff record (R2), not the callable's.
+    assert.deepEqual(off.accountReads, [`teacherDirectory/${auth.token.email}`]);
   }
 });
 
@@ -203,12 +232,19 @@ test('with the district switch on: a stranger\'s sign-in is refused, and another
   [...store.keys()].forEach((key) => store.set(key, { ...store.get(key), [DISTRICT_FIELD]: CURRENT }));
   store.set('classes/ruiz-p2', { ...store.get('classes/ruiz-p2'), [DISTRICT_FIELD]: 'tx-other' });
   store.set('examSessions/sit-1', { ...store.get('examSessions/sit-1'), [DISTRICT_FIELD]: 'tx-other' });
-  const own = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });
+  const own = await withSecondDistrict(() => analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy }));
   assert.equal(own.error, null);
   assert.deepEqual(own.result.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 4]]);
   assert.ok(own.reads.includes(`classes?teacherOfRecord == "${RUIZ}" & ${DISTRICT_FIELD} == "${CURRENT}"`));
   const otherClass = await analysis(withClaim(teacher(RUIZ), CURRENT), { classId: 'ruiz-p2' }, { tenancy });
   assert.equal(otherClass.error?.code, 'permission-denied');
+  // A class naming no district is hers while one district is known (another's still is not), and not once a second is.
+  const { [DISTRICT_FIELD]: _label, ...unlabelled } = store.get('classes/ruiz-p1');
+  store.set('classes/ruiz-p1', unlabelled);
+  const alone = await withStaffDistricts({ [RUIZ]: CURRENT }, () => analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy }));
+  assert.deepEqual(alone.result?.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 4]]);
+  const beside = await withSecondDistrict(() => analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy }));
+  assert.equal(beside.error?.code, 'permission-denied');
   // Another district's Test is not found at all.
   store.set(`assignments/${TEST}`, { ...store.get(`assignments/${TEST}`), [DISTRICT_FIELD]: 'tx-other' });
   const otherTest = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });

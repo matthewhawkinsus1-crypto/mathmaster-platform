@@ -1,12 +1,18 @@
-// STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF, BEHIND TWO SWITCHES THAT ARE OFF
+// STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF, BEHIND TWO SWITCHES, BOTH ON AS SHIPPED: THE DUAL WRITE
+// (release R1) AND THE READ (the second settings release)
 // (functions/shared/sharedSettingsDocs.mjs, functions/lib/sharedSettings.js;
 // docs/plans/2026-12-10-district-settings-per-district-design.md, migration steps 2 and 4).
 //
 // Proven here, against a recording stand-in for the database:
 //   - SWITCHES OFF, NOTHING CHANGES: every reference the server makes to a shared settings document (found by
 //     reading the server's code, and pinned) is RUN, the way that reference makes it, and its calls on the
-//     database are exactly today's, call for call and argument for argument, with the same answer: as shipped
-//     (the switches absent), with the switches set false, inside a district's request and outside one.
+//     database are exactly today's, call for call and argument for argument, with the same answer: with the
+//     dual write set false (the read switch as shipped, on: alone it counts for nothing), with both set false, inside a district's request
+//     and outside one. A release with the dual write off is the undo.
+//   - BEFORE THE SECOND SETTINGS RELEASE, and its undo (dual write on, read off): every read is today's; every write is one batch of the request's
+//     district's own copy and the shared document, with the very value and options. Since release R2 the
+//     request's district is read from the account or record (requestDistrictFromAccount on): with one district,
+//     the current district's copy, as before; in another district's request, that district's.
 //   - serverGrading, whatever the switches: today's calls. The district is asked (requestDistrict()) only when
 //     a switch is on for the call: a sign-in the platform would refuse is not refused by a switch that is off.
 //   - SWITCHES ON (through the test hook): the district requestDistrict() names reads its own copy (with
@@ -23,21 +29,34 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import test from 'node:test';
+import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from '../../functions/shared/sharedSettingsDocs.mjs';
-import { DISTRICT_FIELD, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, districtTenancy, setOnlyKnownDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { functionsDeclarationAsWritten, withoutDistrictRequest } from './helpers/functionsBackendSource.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 
+// claimRequired is on as shipped (release R5): the request wrapper asks which districts' records are active. None
+// is here (one district is known), and nothing reaches a database.
+after(noDistrictRecords());
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRequire = createRequire(path.join(root, 'functions/lib/sharedSettings.js'));
 const wrapper = serverRequire('./sharedSettings.js');
-const { withCallerDistrict, withRecordDistrict } = serverRequire('./districtRequest.js');
+const { standInDistrictRecordProfilesForTest, withCallerDistrict, withRecordDistrict } = serverRequire('./districtRequest.js');
+// SINCE RELEASE R7 (knownDistrictsFromRecords on as shipped) the wrapper reads the active district records'
+// profiles before each wrapped request, through firebase-admin, which has no app in a unit test (the read would
+// fail, be logged, and the districts known before kept). Here it reads this instead, every read counted: no
+// district beyond the checked-in list has an active record, as today. The cases that stand the switch in as off
+// (R7's undo) hold that nothing is read at all.
+const recordProfileReads = { count: 0 };
+standInDistrictRecordProfilesForTest(async () => { recordProfileReads.count += 1; return {}; });
 const logger = serverRequire('firebase-functions/logger');
 
 // ---------------------------------------------------------------------------------------------------------
@@ -156,6 +175,7 @@ const PINNED = [
   'functions/accountsFunctions.js get courseProfiles',
   'functions/authoringFunctions.js get serverGrading',
   'functions/authoringFunctions.js get serverGrading',
+  'functions/authoringFunctions.js get serverGrading',
   'functions/disciplineFunctions.js get disciplineForm',
   'functions/functionsCommon.js get classSchedule',
   'functions/gradingFunctions.js get classSchedule',
@@ -164,6 +184,7 @@ const PINNED = [
   'functions/gradingFunctions.js get classSchedule',
   'functions/gradingFunctions.js get classSchedule',
   'functions/gradingFunctions.js get classSchedule',
+  'functions/gradingFunctions.js get serverGrading',
   'functions/gradingFunctions.js get serverGrading',
   'functions/gradingFunctions.js get serverGrading',
   'functions/gradingFunctions.js get serverGrading',
@@ -241,19 +262,23 @@ const withSwitches = async (switches, run) => {
 test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
   const found = serverReferences().map(label);
   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
-  assert.equal(found.length, 37);
+  assert.equal(found.length, 39);
   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
 });
 
 test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets today\'s answer', async () => {
   await wrapper.sharedSettingsBound();
-  assert.notEqual(districtTenancy().readDistrictSettings, true, 'shipped off');
-  assert.notEqual(districtTenancy().dualWriteDistrictSettings, true, 'shipped off');
+  assert.equal(districtTenancy().readDistrictSettings, true, 'shipped on (the second settings release)');
+  assert.equal(districtTenancy().dualWriteDistrictSettings, true, 'shipped on (release R1)');
+  // R2's two switches (on as shipped since release R2) named off as well, and R7's (knownDistrictsFromRecords, on
+  // as shipped since release R7): every switch off, as the title says.
+  const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false };
+  const readsBefore = recordProfileReads.count;
   const conditions = [
-    ['as shipped, in a district\'s request', (run) => inDistrict('district-a', run)],
-    ['as shipped, outside any request', (run) => run()],
-    ['set false, in a district\'s request', (run) => withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
-    ['set false, a signed-in caller', (run) => withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: false }, () => signedInTo('district-a', run))],
+    ['the dual write set false, in a district\'s request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
+    ['the dual write set false, outside any request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, run)],
+    ['set false, in a district\'s request', (run) => withSwitches({ ...BEFORE_R2, readDistrictSettings: false, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
+    ['set false, a signed-in caller', (run) => withSwitches({ ...BEFORE_R2, readDistrictSettings: false, dualWriteDistrictSettings: false }, () => signedInTo('district-a', run))],
   ];
   for (const reference of serverReferences()) {
     for (const [condition, around] of conditions) {
@@ -268,6 +293,111 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
       assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
     }
   }
+  assert.equal(recordProfileReads.count, readsBefore, 'with knownDistrictsFromRecords off the district records are never read');
+});
+
+test('BEFORE THE SECOND SETTINGS RELEASE, and its undo (dual write on, read off): every read is today\'s; every write is one batch of the current district\'s copy and the shared document', async () => {
+  await wrapper.sharedSettingsBound();
+  const READ_OFF = { readDistrictSettings: false };
+  assert.equal(DISTRICT_TENANCY.dualWriteDistrictSettings, true, 'the dual write ships on (release R1)');
+  const current = resolveDistrictProfile().id;
+  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'the request\'s district from the account ships on (release R2)');
+  // [condition, around, the district whose copy is written]. With requestDistrictFromAccount off (as shipped
+  // before release R2, stood in), requestDistrict() is the one current district, in a district's request or
+  // outside one. As shipped since R2 it is the request's district: in the current district's request and outside
+  // any request, the current district, as before; in another district's request, that district's (what changes).
+  const conditions = [
+    // (claimRequired, on as shipped since release R5, is stood in as off with requestDistrictFromAccount: R5's undo
+    // comes before R2's. Outside any request it decides alone: off, the current district, as from R2 until R5; as
+    // shipped, once a second district is known there is no district, and the write is refused; while one is known, a
+    // sign-in with no label is that district's; those are the last assertions of this test.)
+    // (knownDistrictsFromRecords, on as shipped since release R7, is stood in as off with them: R7's undo comes first.)
+    ['before R2, in a district\'s request', (run) => withSwitches({ ...READ_OFF, requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false }, () => inDistrict('district-a', run)), current],
+    ['before R2, outside any request', (run) => withSwitches({ ...READ_OFF, requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false }, run), current],
+    ['as R7 shipped, in the current district\'s request', (run) => withSwitches(READ_OFF, () => inDistrict(current, run)), current],
+    ['with R5 off, outside any request', (run) => withSwitches({ ...READ_OFF, claimRequired: false }, run), current],
+    ['as R7 shipped, in another district\'s request', (run) => withSwitches(READ_OFF, () => inDistrict('district-a', run)), 'district-a'],
+  ];
+  let writes = 0;
+  const readsBefore = recordProfileReads.count;
+  for (const reference of serverReferences()) {
+    for (const [condition, around, district] of conditions) {
+      const db = recordingDb();
+      // eslint-disable-next-line no-await-in-loop
+      const { lines, result: { answer, args } } = await logged(() => around(() => runReference(reference, db)));
+      const today = todaysCalls({ ...reference, args });
+      const where = today.at(-1)[1];
+      if (reference.op === 'set') {
+        writes += 1;
+        const own = `districts/${district}/${DISTRICT_SETTINGS_PLACES[reference.name]}/${reference.name}`;
+        assert.deepEqual(db.calls, [
+          ...today.slice(0, 2),
+          ['collection', 'districts'], ['doc', `districts/${district}`], ['collection', `districts/${district}/${DISTRICT_SETTINGS_PLACES[reference.name]}`], ['doc', own],
+          ['batch'], ['batch.set', own, args], ['batch.set', where, args], ['commit', [own, where]],
+        ], `${label(reference)}, ${condition}: one batch of both`);
+        assert.equal(answer, `wrote ${own}`, `${label(reference)}, ${condition}: the district's write result is the answer`);
+        const [first, second] = db.reads();
+        assert.ok(first[2][0] === args[0] && second[2][0] === args[0], 'the very value, both places');
+        if (args.length > 1) assert.ok(first[2][1] === args[1] && second[2][1] === args[1], 'the very options, both places');
+      } else {
+        assert.deepEqual(db.calls, today, `${label(reference)}, ${condition}: today's read`);
+        assert.deepEqual(answer, { exists: true, data: { from: where } }, `${label(reference)}, ${condition}: today's answer`);
+      }
+      assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
+    }
+  }
+  // What release R7 adds, as shipped: the wrapper's own read of the district records before each wrapped request
+  // (the two "in a district's request" conditions that stand no switch in); the settings calls above are unchanged.
+  assert.ok(recordProfileReads.count - readsBefore >= 2 * serverReferences().length, 'R7: the district records are read before each wrapped request');
+  assert.equal(writes, conditions.length * serverReferences().filter(({ op }) => op === 'set').length);
+  assert.ok(writes > 0, 'the server\'s writes were run');
+  // As shipped since release R5, once a second district is known, outside any request: a write has no district to be
+  // written for. It is refused, and neither place is written. (A read is today's: with the read switch off it never
+  // asks the district.)
+  await withSecondDistrict(async () => {
+    await signedInTo(current, () => {}); // a wrapped request hands in that no one district is the only one known
+    for (const reference of serverReferences().filter(({ op }) => op === 'set')) {
+      const db = recordingDb();
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(runReference(reference, db), /This account is not assigned to a district\./, label(reference));
+      assert.deepEqual(db.calls.filter(([method]) => method === 'batch.set' || method === 'commit' || method === 'set'), [], `${label(reference)}: nothing written`);
+    }
+  });
+  // While one district is known, a sign-in that names none is that district's: one batch of its copy and the shared one.
+  for (const reference of serverReferences().filter(({ op }) => op === 'set')) {
+    const db = recordingDb();
+    // eslint-disable-next-line no-await-in-loop
+    const { result: { args } } = await logged(() => signedInTo(undefined, () => runReference(reference, db)));
+    const where = todaysCalls({ ...reference, args }).at(-1)[1];
+    const own = `districts/${current}/${DISTRICT_SETTINGS_PLACES[reference.name]}/${reference.name}`;
+    assert.deepEqual(db.reads(), [['batch.set', own, args], ['batch.set', where, args], ['commit', [own, where]]], `${label(reference)}: written for the one district`);
+  }
+});
+
+test('AS SHIPPED (both on): every reference in the current district\'s request, or outside any, reads that district\'s own copy alone, and writes it with the shared one', async () => {
+  await wrapper.sharedSettingsBound();
+  assert.deepEqual([DISTRICT_TENANCY.readDistrictSettings, DISTRICT_TENANCY.dualWriteDistrictSettings, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true, true]);
+  const current = resolveDistrictProfile().id;
+  let reads = 0;
+  for (const reference of serverReferences()) {
+    for (const [condition, around] of [['its request', (run) => inDistrict(current, run)], ['outside any request', (run) => run()]]) {
+      const db = recordingDb();
+      // eslint-disable-next-line no-await-in-loop
+      const { lines, result: { answer, args } } = await logged(() => around(() => runReference(reference, db)));
+      const shared = sharedSettingsPath(reference.name).join('/');
+      const place = DISTRICT_SETTINGS_PLACES[reference.name];
+      const own = place ? `districts/${current}/${place}/${reference.name}` : shared;
+      if (reference.op === 'set') {
+        assert.deepEqual(db.reads(), [['batch.set', own, args], ['batch.set', shared, args], ['commit', [own, shared]]], `${label(reference)}, ${condition}`);
+      } else {
+        reads += 1;
+        assert.deepEqual(db.reads(), [[reference.op === 'txGet' ? 'tx.get' : 'get', own, []]], `${label(reference)}, ${condition}: one read, as before`);
+        assert.deepEqual(answer, { exists: true, data: { from: own } });
+      }
+      assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
+    }
+  }
+  assert.ok(reads > 60, 'the server\'s reads were run');
 });
 
 test('serverGrading, whatever the switches, makes today\'s calls; a switch that is off never asks the district', async () => {
@@ -285,7 +415,10 @@ test('serverGrading, whatever the switches, makes today\'s calls; a switch that 
   // A sign-in naming a district the platform does not have: requestDistrict() refuses it once
   // requestDistrictFromAccount is on. A settings switch that is off for the call never asks, so nothing is refused.
   for (const reference of serverReferences()) {
-    const offForThisCall = reference.op === 'set' ? { readDistrictSettings: true, requestDistrictFromAccount: true } : { dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
+    // Only the other half's switch on: the dual write (on as shipped) is set off explicitly for a write.
+    const offForThisCall = reference.op === 'set'
+      ? { readDistrictSettings: true, dualWriteDistrictSettings: false, requestDistrictFromAccount: true }
+      : { readDistrictSettings: false, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
     const db = recordingDb();
     // eslint-disable-next-line no-await-in-loop
     const { result: { args } } = await logged(() => withSwitches(offForThisCall, () => signedInTo('no-such-district', () => runReference(reference, db))));
@@ -321,35 +454,82 @@ test('READ ON: the district is requestDistrict()\'s: the current district for ev
   const own = `districts/${CURRENT}/settings/classSchedule`;
   const db = recordingDb();
   const read = () => wrapper.getSharedSetting(db, 'classSchedule');
-  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: true }, async () => {
+  // requestDistrictFromAccount stood in as off: it is on as shipped since release R2 (ON, below, has it on).
+  // (claimRequired, on as shipped since release R5, is stood in as off for the reads outside any request: as
+  // shipped, once a second district is known there is no district there, and the read is refused; while one is known,
+  // a sign-in with no label reads that district's copy; the last assertions.)
+  setOnlyKnownDistrict(null);
+  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: false, claimRequired: false }, async () => {
     await inDistrict('district-a', read);
     await signedInTo('district-b', read);
     await read();
   });
-  await withSwitches(ON, read);
+  await withSwitches({ ...ON, claimRequired: false }, read);
   assert.deepEqual(db.reads(), [['get', own, []], ['get', own, []], ['get', own, []], ['get', own, []]]);
   // requestDistrictFromAccount on: a sign-in naming a district the platform does not have is refused, and nothing is read.
   const refused = recordingDb();
   await withSwitches(ON, () => signedInTo('no-such-district', () => assert.rejects(wrapper.getSharedSetting(refused, 'classSchedule'), /not assigned to a district/)));
   assert.deepEqual(refused.reads(), []);
+  // As shipped since R5 with the read switch on, once a second district is known, outside any request: refused, and
+  // nothing is read.
+  await withSecondDistrict(async () => {
+    await signedInTo(CURRENT, () => {}); // a wrapped request hands in that no one district is the only one known
+    await withSwitches(ON, () => assert.rejects(wrapper.getSharedSetting(refused, 'classSchedule'), /not assigned to a district/));
+  });
+  assert.deepEqual(refused.reads(), []);
+  // While one district is known, a sign-in that names none reads that district's copy.
+  const served = recordingDb();
+  await withSwitches(ON, () => signedInTo(undefined, () => wrapper.getSharedSetting(served, 'classSchedule')));
+  assert.deepEqual(served.reads(), [['get', own, []]]);
 });
 
-test('READ ON: a district with no copy reads the shared document, and the fall-back is logged with the district and document only', async () => {
+test('READ ON: the shared documents\' own district, with no copy, reads the shared document, and the fall-back is logged with the district and document only', async () => {
   await wrapper.sharedSettingsBound();
+  assert.equal(CURRENT, CURRENT_DISTRICT_ID, 'the district the shared documents belong to');
   const db = recordingDb({ present: (where) => !where.startsWith('districts/') });
-  const { lines, result } = await logged(() => withSwitches(ON, () => inDistrict('district-b', async () => [
+  const { lines, result } = await logged(() => withSwitches(ON, async () => [
     (await wrapper.getSharedSetting(db, 'gradingPeriods')).data(),
     (await wrapper.txGetSharedSetting(db, db.transaction, 'familyMessaging')).data(),
-  ])));
+  ]));
   assert.deepEqual(result, [{ from: 'settings/gradingPeriods' }, { from: 'disciplineStatus/familyMessaging' }]);
   assert.deepEqual(db.reads(), [
-    ['get', 'districts/district-b/settings/gradingPeriods', []], ['get', 'settings/gradingPeriods', []],
-    ['tx.get', 'districts/district-b/status/familyMessaging', []], ['tx.get', 'disciplineStatus/familyMessaging', []],
+    ['get', `districts/${CURRENT}/settings/gradingPeriods`, []], ['get', 'settings/gradingPeriods', []],
+    ['tx.get', `districts/${CURRENT}/status/familyMessaging`, []], ['tx.get', 'disciplineStatus/familyMessaging', []],
   ], 'its own copy first, then the shared one');
   assert.deepEqual(lines.info.map(([, details]) => details), [
-    { event: 'sharedSettingsFallback', district: 'district-b', document: 'gradingPeriods' },
-    { event: 'sharedSettingsFallback', district: 'district-b', document: 'familyMessaging' },
+    { event: 'sharedSettingsFallback', district: CURRENT, document: 'gradingPeriods' },
+    { event: 'sharedSettingsFallback', district: CURRENT, document: 'familyMessaging' },
   ], 'the district and the document: never a person');
+});
+
+test('READ ON: a record whose district is missing, null or an empty text is served with the first district\'s settings, while one district is known', async () => {
+  await wrapper.sharedSettingsBound();
+  const own = `districts/${CURRENT}/settings/classSchedule`;
+  for (const label of [undefined, null, '']) {
+    const db = recordingDb();
+    // eslint-disable-next-line no-await-in-loop
+    const from = await withSwitches(ON, () => inDistrict(label, async () => (await wrapper.getSharedSetting(db, 'classSchedule')).data().from));
+    assert.equal(from, own, `district ${JSON.stringify(label)}`);
+    const bare = recordingDb({ present: (where) => !where.startsWith('districts/') });
+    // eslint-disable-next-line no-await-in-loop
+    const { result } = await logged(() => withSwitches(ON, () => inDistrict(label, async () => (await wrapper.getSharedSetting(bare, 'classSchedule')).data().from)));
+    assert.equal(result, 'settings/classSchedule', 'and the shared one while it has no copy');
+  }
+});
+
+test('READ ON: any other district with no copy gets a missing document, for every one of the ten, and the shared one is never read', async () => {
+  await wrapper.sharedSettingsBound();
+  for (const [name, place] of Object.entries(DISTRICT_SETTINGS_PLACES)) {
+    const own = `districts/district-b/${place}/${name}`;
+    const db = recordingDb({ present: (where) => !where.startsWith('districts/') });
+    // eslint-disable-next-line no-await-in-loop
+    const { lines, result } = await logged(() => withSwitches(ON, () => inDistrict('district-b', async () => [
+      await wrapper.getSharedSetting(db, name), await wrapper.txGetSharedSetting(db, db.transaction, name), await sharedSettingsDocs(db).get(name),
+    ])));
+    assert.deepEqual(result.map((snapshot) => [snapshot.exists, snapshot.data()]), [[false, undefined], [false, undefined], [false, undefined]], name);
+    assert.deepEqual(db.reads(), [['get', own, []], ['tx.get', own, []], ['get', own, []]], name);
+    assert.deepEqual(lines.info[0][1], { event: 'districtSettingsMissing', district: 'district-b', document: name });
+  }
 });
 
 test('two districts\' requests at once each read their own copy', async () => {
@@ -371,14 +551,14 @@ test('DUAL WRITE ON: one batch of the district\'s copy and the shared document, 
   await wrapper.sharedSettingsBound();
   const value = { mode: 'live' };
   for (const [name, options, own, shared] of [
-    ['familyMessaging', { merge: true }, 'districts/district-a/status/familyMessaging', 'disciplineStatus/familyMessaging'],
-    ['teamsNotices', undefined, 'districts/district-a/status/teamsNotices', 'disciplineStatus/teamsNotices'],
-    ['disciplineForm', { merge: true }, 'districts/district-a/status/disciplineForm', 'disciplineStatus/form'],
+    ['familyMessaging', { merge: true }, `districts/${CURRENT}/status/familyMessaging`, 'disciplineStatus/familyMessaging'],
+    ['teamsNotices', undefined, `districts/${CURRENT}/status/teamsNotices`, 'disciplineStatus/teamsNotices'],
+    ['disciplineForm', { merge: true }, `districts/${CURRENT}/status/disciplineForm`, 'disciplineStatus/form'],
   ]) {
     const db = recordingDb();
     const args = options ? [value, options] : [value];
     // eslint-disable-next-line no-await-in-loop
-    const answer = await withSwitches(ON, () => inDistrict('district-a', () => wrapper.setSharedSetting(db, name, ...args)));
+    const answer = await withSwitches(ON, () => wrapper.setSharedSetting(db, name, ...args));
     assert.equal(answer, `wrote ${own}`, 'the district\'s write result is the answer');
     assert.deepEqual(db.reads(), [['batch.set', own, args], ['batch.set', shared, args], ['commit', [own, shared]]], `${name}: one batch, nothing written alone`);
     const [first, second] = db.reads();
@@ -391,18 +571,34 @@ test('DUAL WRITE ON: a failed batch is the write\'s failure, and nothing is writ
   await wrapper.sharedSettingsBound();
   const refused = new Error('unavailable');
   const db = recordingDb({ failCommit: refused });
-  const { lines } = await logged(() => withSwitches(ON, () => inDistrict('district-a', () => assert.rejects(
+  const { lines } = await logged(() => withSwitches(ON, () => assert.rejects(
     wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' }), (error) => error === refused,
-  ))));
+  )));
   assert.deepEqual(db.reads().filter(([kind]) => kind === 'set'), [], 'no write outside the batch');
   assert.deepEqual(lines.error, [], 'the caller has the error; nothing else is logged');
 });
 
+test('BOTH ON: any other district\'s write goes to its own copy alone, with the very value and options; the shared one is not its to change', async () => {
+  await wrapper.sharedSettingsBound();
+  const value = { mode: 'live' };
+  for (const [name, options] of [['familyMessaging', { merge: true }], ['teamsNotices', undefined], ['disciplineForm', { merge: true }]]) {
+    const db = recordingDb();
+    const args = options ? [value, options] : [value];
+    // eslint-disable-next-line no-await-in-loop
+    const answer = await withSwitches(ON, () => inDistrict('district-a', () => wrapper.setSharedSetting(db, name, ...args)));
+    const own = `districts/district-a/status/${name}`;
+    assert.equal(answer, `wrote ${own}`);
+    assert.deepEqual(db.reads(), [['set', own, args]], name);
+    assert.ok(db.reads()[0][2][0] === value, 'the very value');
+  }
+});
+
 test('the read switch counts only with the dual write on: a district\'s copy that writes do not reach would go stale', async () => {
   await wrapper.sharedSettingsBound();
-  // Read on, dual write off: the combination is not possible. Every read and write is today's.
+  // Read on, dual write off (set off explicitly: it ships on): the combination is not possible. Every read and
+  // write is today's.
   const db = recordingDb();
-  await withSwitches({ readDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
+  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: false, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
     await wrapper.getSharedSetting(db, 'classSchedule');
     await wrapper.txGetSharedSetting(db, db.transaction, 'teamsNotices');
     await wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' });
@@ -411,7 +607,7 @@ test('the read switch counts only with the dual write on: a district\'s copy tha
     'read on alone: the shared documents only, as if both were off');
   // Dual write on, read off: writes reach both (the copies are kept current before anyone reads them); reads the shared document.
   const db2 = recordingDb();
-  await withSwitches({ dualWriteDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
+  await withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
     await wrapper.getSharedSetting(db2, 'classSchedule');
     await wrapper.txGetSharedSetting(db2, db2.transaction, 'teamsNotices');
     await wrapper.setSharedSetting(db2, 'teamsNotices', { mode: 'off' });
@@ -510,14 +706,14 @@ const SETTINGS_READING_FUNCTIONS = Object.freeze([
   'finalizeStudentResponseCheckpoints', 'publishTeamsSyncTargetsOnSchedule', 'submitDisciplineFormsOnSchedule', 'syncGradeToClassroom',
   // functions/gradingFunctions.js.
   'ingestStudentSubmissions', 'advanceSectionRecovery', 'resolveHeldSectionRecovery', 'loadMyReviewWork', 'resolveStudentPersistenceHold',
-  'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'getMyTeamsGrades',
+  'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'reviewLateAnswers', 'getMyTeamsGrades',
   'getClassTeamsOutlook', 'getStudentTeamsGrades', 'familyOutreach',
   // functions/testCycleFunctions.js (through readBellSchedule).
   'startSecureExamSession', 'issueSecureExamQuestion', 'saveSecureExamDraft', 'submitSecureExamResponse', 'finalizeSecureExam',
   'getStudentTestCycle', 'issueTestCycleCorrectionQuestion', 'teacherTestCycleAction', 'listTeacherTestCycleRecords',
   'updateTestCycleAvailability', 'runTestCycleBulkAction',
   // Already under the wrapper when traced.
-  'commitAssignmentContentUpgrade', 'commitTeacherQuestionRepair', 'migrateClassesFromPeriods', 'listDisciplineIncidents',
+  'commitAssignmentContentUpgrade', 'commitTeacherQuestionRepair', 'repairCollapsedQuestions', 'migrateClassesFromPeriods', 'listDisciplineIncidents',
   'submitDisciplineFormsNow', 'queueFamilyMessages', 'resolveFamilyMessage', 'familyMessageOutbox', 'setFamilyMessagingMode',
   'startMyMathPathSession', 'issueNextQuestion', 'resolveWeeklyPathGoalSnapshot', 'redeemPracticePass', 'checkPracticePassUse',
   'checkLatePassUse', 'useLatePass', 'getLatePassClassSummary', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice',

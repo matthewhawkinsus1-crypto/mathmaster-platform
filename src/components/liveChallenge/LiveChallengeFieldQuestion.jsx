@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import MathInput from '../../MathInput.jsx';
 import MathText from '../common/MathText.jsx';
+import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
 import { liveChallengeResponseReadiness } from '../../../functions/shared/liveChallenge.mjs';
 import { radioGroupKeyAction, radioTabStopIndex } from '../../platform/interaction/radioGroupKeys.js';
 import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
@@ -286,6 +287,9 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
       <MathText as="h2" style={{ margin: '8px 0 18px', whiteSpace: 'pre-wrap', lineHeight: 1.45, fontSize: 'calc(22 * var(--mm-px))' }}>
         {question?.prompt}
       </MathText>
+      {/* The table, graph, pairs or steps the question is about: My Math Path draws
+          the same card for the same question (PathSessionPlayer.jsx). */}
+      <PathQuestionStimulus stimulus={question?.stimulus} headingLevel={3} />
       <div style={{ display: 'grid', gap: 15 }}>
         {fields.map((field, fieldIndex) => {
           const locked = disabled || busy;

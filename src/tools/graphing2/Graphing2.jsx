@@ -8,7 +8,7 @@ import useViewportWidth from '../../platform/mobile/useViewportWidth.js';
 import ToolShell, { Panel, ResultPill, TaskCard, HintPanel, ToolSplit } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import useToolSubmission from '../shared/useToolSubmission';
-import { useHintsAllowed, useHostSubmitLabel, useMethodWithheld, useOwnHintLadder, useSubmitLabel, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
+import { useHintsAllowed, useHostSubmitLabel, useMethodWithheld, useOwnHintLadder, useSubmitLabel, useToolRuntimeContext, SubmitButton, SubmitText } from '../shared/ToolRuntimeContext';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import graphing2Grader, { readConstructionFeedback } from '../../../functions/shared/serverGrading/tools/graphing2.mjs';
@@ -88,8 +88,10 @@ const nextInstruction = (plottedCount, requiredCount = 2, finalLabel = null) => 
         : `All ${requiredCount} points plotted — check your construction.`
 );
 
-const targetPrompt = (questionData, target) => {
+export const targetPrompt = (questionData, target) => {
   const mode = questionData.mode || 'slopeIntercept';
+  // The line comes from a story: its equation is what the student works out.
+  if (questionData.storyHints === true) return 'Graph the line for the story.';
   if (mode === 'throughPoints') return `Graph the line that passes through ${(questionData.givenPoints || []).map(formatPoint).join(' and ')}.`;
   // A reference-line question names the given line, never the slope it
   // assesses (TL20): finding that slope is the question.
@@ -119,6 +121,17 @@ const resolveSnapStep = (questionData, target) => {
   return Number.isInteger(m) && Number.isInteger(b) ? 1 : 0.5;
 };
 
+// A reference-line or story question assesses the slope: "the nearest 0.5"
+// would say it is not a whole number (TL20).
+export const snapNote = (questionData, snapStep, { methodWithheld = false } = {}) => {
+  const reference = questionData.storyHints === true || (questionData.mode === 'pointSlope' && referenceLineOf(questionData));
+  return methodWithheld || reference
+    ? 'Points snap to the grid as you place them.'
+    : snapStep === 1
+      ? 'Points snap to whole numbers, so you cannot land between the gridlines.'
+      : `This line passes between gridlines, so points snap to the nearest ${snapStep}.`;
+};
+
 /*
  * THE RUNGS NAME THE MOVE, NEVER THE POINTS TO PLOT (student pass 3, HELP-10).
  * The last rung of every mode used to state the answer — "Plot (0, 3) and
@@ -130,6 +143,14 @@ const resolveSnapStep = (questionData, target) => {
  */
 export const hintsForMode = (mode, target, questionData) => {
   const common = 'Two points are enough to determine a line — pick the two that are easiest to read exactly.';
+  // The line comes from a story, and finding its rate is the question: no rung states it.
+  if (questionData.storyHints === true) {
+    return [
+      'What is y when x is 0? Plot that point first.',
+      'Pick another number for x. Use the story to find y.',
+      'Plot your second point. The two points make the line.',
+    ];
+  }
   if (mode === 'verticalHorizontal') {
     const vertical = questionData.orientation === 'vertical';
     return [
@@ -436,13 +457,7 @@ export default function Graphing2({ questionData = {}, onAction }) {
           `Press ${checkLabel} when all ${requiredPointCount} points are where you want them.`,
         ]}
         note={[
-          // A reference-line question assesses the slope: "the nearest 0.5"
-          // would say it is not a whole number (TL20).
-          methodWithheld || reference
-            ? 'Points snap to the grid as you place them.'
-            : snapStep === 1
-              ? 'Points snap to whole numbers, so you cannot land between the gridlines.'
-              : `This line passes between gridlines, so points snap to the nearest ${snapStep}.`,
+          snapNote(questionData, snapStep, { methodWithheld }),
           anchorNote,
         ].filter(Boolean).join(' ')}
       />
@@ -527,9 +542,9 @@ export default function Graphing2({ questionData = {}, onAction }) {
           </dl>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
-            <button type="button" onClick={check} disabled={constructionIncomplete} style={{ ...primaryButton, opacity: constructionIncomplete ? 0.5 : 1, cursor: constructionIncomplete ? 'not-allowed' : 'pointer' }}>
-              {checkLabel}
-            </button>
+            <SubmitButton type="button" onClick={check} disabled={constructionIncomplete} style={{ ...primaryButton, opacity: constructionIncomplete ? 0.5 : 1, cursor: constructionIncomplete ? 'not-allowed' : 'pointer' }}>
+              <SubmitText>{checkLabel}</SubmitText>
+            </SubmitButton>
             {/* "Undo last point" used to sit here. Universal Undo covers it
                 now: the platform control beside Submit takes the last plotted
                 point back, and unlike the local button it keeps working after a

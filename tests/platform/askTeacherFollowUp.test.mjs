@@ -48,7 +48,7 @@ import {
   followRosterTeacher,
   hasFollowUp,
 } from '../../src/platform/supports/askTeacher.js';
-import { askTeacherQuestionExpired, openQuestionHandover } from '../../functions/shared/askTeacherLifecycle.mjs';
+import { askTeacherQuestionExpired, questionHandover } from '../../functions/shared/askTeacherLifecycle.mjs';
 import { followRosterClass } from '../../src/platform/student/rosterMembership.js';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -206,8 +206,8 @@ test('the follow-up reopens the same question once, and the first exchange stays
 test('a waiting follow-up is a waiting question to the handover and the retention job (TT26)', () => {
   // The class changed hands while the follow-up waited: it moves to the new teacher of record, with its first exchange.
   const handover = { teacherOfRecord: 'new@school.org', classId: 'C2' };
-  assert.deepEqual(openQuestionHandover(reopened, handover), { teacherEmail: 'new@school.org', classId: 'C2' });
-  assert.equal(openQuestionHandover(closed, handover), null, 'answered, it stays with the teacher who answered');
+  assert.deepEqual(questionHandover(reopened, handover), { teacherEmail: 'new@school.org', classId: 'C2' });
+  assert.equal(questionHandover(closed, handover).teacherEmail, 'new@school.org', 'answered, it moves too: only the teacher they have now reads it');
   // A year is counted from the last change, and the follow-up is one.
   const now = Date.UTC(2027, 5, 1);
   const daysAgo = (days) => now - days * 24 * 60 * 60 * 1000;

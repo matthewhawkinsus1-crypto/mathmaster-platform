@@ -120,7 +120,7 @@ test('Guided Notes are optional help: off the page until the student opens Notes
   const engine = await read('src/QuestionEngine.jsx');
   assert.match(engine, /const \[notesOpen, setNotesOpen\] = useState\(false\);/, 'closed until asked for');
   // Something to show: a card of the lesson's (unless none of them has a built-in card), or a note for this question.
-  assert.match(engine, /const lessonNotesAvailable = \(pinnedCards\.length > 0 && !noBuiltInCards\) \|\| guidedNotesAvailable;/);
+  assert.match(engine, /const lessonNotesAvailable = \(pinnedCards\.length > 0 && !noBuiltInCards\) \|\| guidedNotesAvailable \|\| classworkNotesOffered;/);
   // ...or how the tool on screen is worked, which the tool hands up (2026-12-03): the page's "How to do this" fold
   // is drawn in the pop-up instead, opened. The nudge to write notes down is for the lesson's notes only.
   assert.match(engine, /const notesAvailable = lessonNotesAvailable \|\| Boolean\(toolDirections\);/);

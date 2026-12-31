@@ -1,0 +1,5 @@
+[
+{"key":"0b6466e541e14d18","at":"+246,2","box":"a","what":"the console asks the server for the report, not the database (tests/platform/liveChallengeReport.test.mjs)"},
+{"key":"2bf68fce994c5d70","at":"+238","box":"a","what":"the console asks the server for the report, not the database (tests/platform/liveChallengeReport.test.mjs)"},
+{"key":"490724bebc174e55","at":"+233,3","box":"a","what":"the console asks the server for the report, not the database (tests/platform/liveChallengeReport.test.mjs)"}
+]

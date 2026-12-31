@@ -44,7 +44,8 @@
  * already in `voidedEvidence` is skipped, so a second run writes nothing.
  */
 import { classifyMasteryStatus } from '../../functions/shared/masteryRule.mjs';
-import { masteredEvidenceSnapshot, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
+import { masteredNeedsHarderRightOn, recordRightByDokOn } from '../../functions/shared/learningDesignSwitches.mjs';
+import { harderRightAfter, harderRightMarkOf, masteredEvidenceSnapshot, masteryEventFacts, rightByDokAfter } from '../../functions/shared/masteryScoring.mjs';
 
 export const PATH_CHOICE_VOID_REASON = 'path-choice-id-before-hotfix-456';
 export const VOIDED_EVIDENCE_FIELD = 'voidedEvidence';
@@ -97,13 +98,18 @@ const entryWithout = (prior, { questionIds, dokRepresented, familiesRepresented,
   // Floating-point subtraction can leave -1e-17; nothing here is negative.
   Object.keys(sums).forEach((key) => { sums[key] = Math.max(0, Math.round(sums[key] * 1e9) / 1e9); });
   const estimate = sums.effectiveWeight > 0 ? Math.round((sums.weightedScoreSum / sums.effectiveWeight) * 100) : null;
-  const status = classifyMasteryStatus({
+  const ruleFacts = {
     estimate,
     eligibleEvents: sums.eligibleEvents,
     effectiveWeight: sums.effectiveWeight,
     independentSuccesses: sums.independentSuccesses,
     dokRepresented,
-  });
+  };
+  // The trigger's scorer does the same, behind the same two switches.
+  if (recordRightByDokOn()) sums.rightByDok = ruleFacts.rightByDok = rightByDokAfter(prior, { removed: questionIds.map((id) => prior.questions?.[id]) });
+  if (masteredNeedsHarderRightOn()) ruleFacts.harderRight = harderRightMarkOf(prior);
+  const status = classifyMasteryStatus(ruleFacts);
+  if (masteredNeedsHarderRightOn()) sums.harderRight = harderRightAfter(status, ruleFacts.harderRight);
   const entry = {
     ...prior,
     teksCode: code,

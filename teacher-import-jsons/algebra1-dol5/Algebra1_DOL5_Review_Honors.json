@@ -201,8 +201,7 @@
                 "f(x) = {{m|coef}}x {{b|signed}}",
                 "y = {{m|coef}}x {{b|signed}}"
               ],
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -335,15 +334,13 @@
               "id": "line1",
               "label": "Line 1",
               "answer": "y = {{m1|coef}}x {{b1|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             },
             {
               "id": "line2",
               "label": "Line 2",
               "answer": "y = {{m2|coef}}x {{b2|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -812,7 +809,7 @@
         {
           "questionId": "dol5-honors-q08",
           "familyId": "mathmaster:sat:A.5A:ccmr-challenge-nested-both-sides",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.5A",
           "prompt": "What is the solution to ${{a}}(x {{b|signed}}) {{c|signed}}={{d}}x {{e|signed}}$?",
           "studentActions": [
@@ -864,11 +861,15 @@
               }
             },
             "derived": {
-              "e": "a*(x+b)+c-d*x"
+              "e": "a*(x+b)+c-d*x",
+              "k": "a*b+c",
+              "ad": "a-d",
+              "adx": "(a-d)*x"
             },
             "constraints": [
               "a!=d",
-              "e!=0"
+              "e!=0",
+              "a-d!=1"
             ]
           },
           "answerFields": [
@@ -912,7 +913,9 @@
           "solutionReview": {
             "headline": "Reduce the equation to one linear relationship.",
             "reasoning": [
-              "Distribute {{a}}, collect the variable terms, and then isolate x.",
+              "Distribute and combine constants: {{a}}x{{k|term}}={{d}}x{{e|term}}.",
+              "Collect the x-terms on the left and the constants on the right: {{ad|coef}}x={{adx}}.",
+              "Divide by {{ad}}: x={{x}}.",
               "Distribute {{a}} to both terms in the parentheses, then combine the constant terms on the left side.",
               "Subtract {{d}}x from both sides so the x-terms are on one side, and move the constants to the other side.",
               "Divide by the coefficient of x: x = {{x}}. Check it in the original equation: both sides must be equal."
@@ -933,7 +936,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_5A_challenge_1_nested_both_sides_v21",
             "familyId": "mathmaster:sat:A.5A:ccmr-challenge-nested-both-sides",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. 3(x − 2) + 4 is equal to…",
@@ -1704,15 +1707,13 @@
               "id": "line1",
               "label": "Line 1 (rises)",
               "answer": "y = {{m1|coef}}x {{b1|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             },
             {
               "id": "line2",
               "label": "Line 2 (falls)",
               "answer": "y = {{m2|coef}}x {{b2|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -2268,7 +2269,7 @@
         {
           "questionId": "dol5-honors-q22",
           "familyId": "mathmaster:sat:A.5C:elimination-pair",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.5C",
           "prompt": "What is the solution $(x,y)$ to the system ${{a}}x+{{b}}y={{r1}}$ and ${{c}}x+{{d}}y={{r2}}$?",
           "studentActions": [
@@ -2327,7 +2328,16 @@
             },
             "derived": {
               "r1": "a*x+b*y",
-              "r2": "c*x+d*y"
+              "r2": "c*x+d*y",
+              "ad": "a*d",
+              "bd": "b*d",
+              "bc": "b*c",
+              "dr1": "d*r1",
+              "br2": "b*r2",
+              "D": "a*d-b*c",
+              "Dx": "(a*d-b*c)*x",
+              "ax": "a*x",
+              "by": "b*y"
             },
             "constraints": [
               "a*d!=b*c"
@@ -2393,7 +2403,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_5C_2_elimination_pair_v21",
             "familyId": "mathmaster:sat:A.5C:elimination-pair",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. To eliminate x from 2x + 3y = 12 and 5x + 4y = 23, multiply the first equation by 5 and the second by…",
@@ -3091,8 +3101,7 @@
               "id": "line",
               "label": "Equation of the line",
               "answer": "y = ({{sp}}/{{q}})x {{b|signed}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -3188,8 +3197,7 @@
               "id": "line",
               "label": "Equation in standard form",
               "answer": "{{p|coef}}x + {{q}}y = {{C}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -3264,7 +3272,7 @@
         {
           "questionId": "dol5-honors-q31",
           "familyId": "mathmaster:sat:A.3A:slope-two-points",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.3A",
           "prompt": "A line in the $xy$-plane passes through $({{x1}},{{y1}})$ and $({{x2}},{{y2}})$. What is the slope of the line?",
           "studentActions": [
@@ -3363,7 +3371,7 @@
             "Use change in y divided by change in x, or read the coefficient after rewriting the equation in slope-intercept form."
           ],
           "supportHints": [
-            "Slope is the constant rate at which y changes for each 1-unit increase in x."
+            "Find how far y changes and how far x changes. Subtract in the same order both times."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -3372,7 +3380,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3A_1_slope-two-points_v21",
             "familyId": "mathmaster:sat:A.3A:slope-two-points",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. From (−2, 5) to (1, −4), the change in y is…",
@@ -3517,7 +3525,7 @@
         {
           "questionId": "dol5-honors-q33",
           "familyId": "mathmaster:sat:A.5A:ccmr-challenge-equal-cost",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.5A",
           "prompt": "Company A charges {{baseA}} dollars plus {{rateA}} dollars per hour to rent a machine. Company B charges {{baseB}} dollars plus {{rateB}} dollars per hour for the same type of machine. For how many hours is the total charge from each company the same?",
           "studentActions": [
@@ -3553,7 +3561,9 @@
               }
             },
             "derived": {
-              "baseB": "baseA+(rateA-rateB)*hours"
+              "baseB": "baseA+(rateA-rateB)*hours",
+              "dr": "rateA-rateB",
+              "db": "baseB-baseA"
             }
           },
           "answerFields": [
@@ -3597,7 +3607,9 @@
           "solutionReview": {
             "headline": "Set the two total charges equal.",
             "reasoning": [
-              "Model each total charge as a linear expression in the number of hours and solve the resulting equation.",
+              "After h hours the charges are {{baseA}}+{{rateA}}h and {{baseB}}+{{rateB}}h.",
+              "Set them equal and collect terms: {{dr|coef}}h={{db}}.",
+              "So h={{hours}}.",
               "Company A’s total for h hours is {{baseA}} + {{rateA}}h. Company B’s total is {{baseB}} + {{rateB}}h.",
               "Set them equal: {{baseA}} + {{rateA}}h = {{baseB}} + {{rateB}}h. Subtract {{rateB}}h and {{baseA}} from both sides.",
               "Divide by the difference of the rates to find h = {{hours}}. Check: both companies charge the same for {{hours}} hours."
@@ -3618,7 +3630,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_5A_challenge_2_equal_cost_v21",
             "familyId": "mathmaster:sat:A.5A:ccmr-challenge-equal-cost",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. A charge of $20 plus $7 per hour, for h hours, is…",

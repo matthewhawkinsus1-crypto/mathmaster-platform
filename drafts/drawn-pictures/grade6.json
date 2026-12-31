@@ -1,0 +1,879 @@
+{
+  "courseId": "grade6",
+  "documents": [
+    {
+      "id": "mm_gen_6_6_12B_range-from-display",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12B:gen-range-from-display",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12B",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each dot is one student. What is the range of the data?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "dotPlot",
+          "axisLabel": "Number of pets",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "groups": [
+            {
+              "counts": [
+                {
+                  "value": "{{lo}}",
+                  "count": "{{c1}}"
+                },
+                {
+                  "value": "{{b}}",
+                  "count": "{{c2}}"
+                },
+                {
+                  "value": "{{c}}",
+                  "count": "{{c3}}"
+                },
+                {
+                  "value": "{{d}}",
+                  "count": "{{c4}}"
+                },
+                {
+                  "value": "{{hi}}",
+                  "count": "{{c5}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Range",
+          "inputProfile": "number",
+          "expected": "{{r}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The range is the greatest value minus the least value.",
+        "reasoning": [
+          "The dots start at ${{lo}}$ and end at ${{hi}}$.",
+          "${{hi}}-{{lo}}={{r}}$."
+        ],
+        "answerSummary": "${{r}}$"
+      },
+      "attemptFeedback": [
+        "Use the numbers under the dots, not how many dots there are."
+      ],
+      "supportHints": [
+        "Find the first dot and the last dot. How far apart are they?"
+      ],
+      "generator": {
+        "parameters": {
+          "lo": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "r": {
+            "type": "int",
+            "min": 5,
+            "max": 9
+          },
+          "c1": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          },
+          "c2": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c3": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          },
+          "c4": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c5": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "hi": "lo+r",
+          "b": "lo+1",
+          "c": "lo+2",
+          "d": "hi-2"
+        },
+        "constraints": [
+          "c1+c2+c3+c4+c5 != r"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_12B_shape-symmetric",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12B:gen-shape-symmetric",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12B",
+      "taskType": "conceptual",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows the ages of people at a pool. Which words best describe its shape?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "histogram",
+          "axisLabel": "Age in years",
+          "valueLabel": "Number of people",
+          "max": 12,
+          "step": 2,
+          "bins": [
+            {
+              "from": 0,
+              "to": 9,
+              "count": "{{n1}}"
+            },
+            {
+              "from": 10,
+              "to": 19,
+              "count": "{{n2}}"
+            },
+            {
+              "from": 20,
+              "to": 29,
+              "count": "{{n3}}"
+            },
+            {
+              "from": 30,
+              "to": 39,
+              "count": "{{n4}}"
+            },
+            {
+              "from": 40,
+              "to": 49,
+              "count": "{{n5}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "sym",
+          "label": "Symmetric"
+        },
+        {
+          "id": "right",
+          "label": "Skewed right"
+        },
+        {
+          "id": "left",
+          "label": "Skewed left"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Shape of the data",
+          "inputProfile": "choice",
+          "expected": "sym"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Both sides match, so the data is symmetric.",
+        "reasoning": [
+          "The tallest bar is in the middle.",
+          "The bars get shorter by the same amount on each side."
+        ],
+        "answerSummary": "Symmetric"
+      },
+      "attemptFeedback": [
+        "The tail is the side where the bars get shorter slowly."
+      ],
+      "supportHints": [
+        "Does the left side match the right side? If not, which side has the long tail?"
+      ],
+      "generator": {
+        "parameters": {
+          "t": {
+            "type": "int",
+            "min": 9,
+            "max": 12
+          },
+          "u": {
+            "type": "int",
+            "min": 5,
+            "max": 7
+          },
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          }
+        },
+        "derived": {
+          "n1": "w",
+          "n2": "u",
+          "n3": "t",
+          "n4": "u",
+          "n5": "w"
+        }
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Shape of the data",
+              "inputProfile": "choice",
+              "expected": "sym"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Both sides match, so the data is symmetric.",
+            "reasoning": [
+              "The tallest bar is in the middle.",
+              "The bars get shorter by the same amount on each side."
+            ],
+            "answerSummary": "Symmetric"
+          },
+          "generator": {
+            "parameters": {
+              "t": {
+                "type": "int",
+                "min": 9,
+                "max": 12
+              },
+              "u": {
+                "type": "int",
+                "min": 5,
+                "max": 7
+              },
+              "w": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              }
+            },
+            "derived": {
+              "n1": "w",
+              "n2": "u",
+              "n3": "t",
+              "n4": "u",
+              "n5": "w"
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Shape of the data",
+              "inputProfile": "choice",
+              "expected": "right"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The long tail is on the right, so the data is skewed right.",
+            "reasoning": [
+              "Most of the people are in the bars on the left.",
+              "The bars get shorter and shorter to the right. That is the tail."
+            ],
+            "answerSummary": "Skewed right"
+          },
+          "generator": {
+            "parameters": {
+              "t": {
+                "type": "int",
+                "min": 10,
+                "max": 12
+              },
+              "u": {
+                "type": "int",
+                "min": 6,
+                "max": 8
+              },
+              "w": {
+                "type": "int",
+                "min": 3,
+                "max": 5
+              },
+              "x": {
+                "type": "int",
+                "min": 1,
+                "max": 2
+              }
+            },
+            "derived": {
+              "n1": "t-1",
+              "n2": "t",
+              "n3": "u",
+              "n4": "w",
+              "n5": "x"
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Shape of the data",
+              "inputProfile": "choice",
+              "expected": "left"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The long tail is on the left, so the data is skewed left.",
+            "reasoning": [
+              "Most of the people are in the bars on the right.",
+              "The bars get shorter and shorter to the left. That is the tail."
+            ],
+            "answerSummary": "Skewed left"
+          },
+          "generator": {
+            "parameters": {
+              "t": {
+                "type": "int",
+                "min": 10,
+                "max": 12
+              },
+              "u": {
+                "type": "int",
+                "min": 6,
+                "max": 8
+              },
+              "w": {
+                "type": "int",
+                "min": 3,
+                "max": 5
+              },
+              "x": {
+                "type": "int",
+                "min": 1,
+                "max": 2
+              }
+            },
+            "derived": {
+              "n1": "x",
+              "n2": "w",
+              "n3": "u",
+              "n4": "t",
+              "n5": "t-1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_12B_center-from-boxplot",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12B:gen-center-from-boxplot",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12B",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The box plot shows how long some students read each night. What is the median time?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "boxPlot",
+          "axisLabel": "Minutes",
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "groups": [
+            {
+              "low": "{{low}}",
+              "q1": "{{q1}}",
+              "median": "{{median}}",
+              "q3": "{{q3}}",
+              "high": "{{high}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Median, in minutes",
+          "inputProfile": "number",
+          "expected": "{{median}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The line inside the box marks the median.",
+        "reasoning": [
+          "Find the line inside the box.",
+          "Go straight down to the number line. It is at ${{median}}$."
+        ],
+        "answerSummary": "${{median}}$ minutes"
+      },
+      "attemptFeedback": [
+        "Use the line inside the box, not an end of the box or a whisker."
+      ],
+      "supportHints": [
+        "Which mark in a box plot shows the middle value? Go straight down from it."
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "low": "5*a",
+          "q1": "low+5*s1",
+          "median": "q1+5*s2",
+          "q3": "median+5*s3",
+          "high": "q3+5*s4"
+        },
+        "constraints": [
+          "high <= 60",
+          "s2 != s3",
+          "s1+s2 != s3+s4"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_12B_median-from-ordered",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12B:gen-median-from-ordered",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12B",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The stem-and-leaf plot shows nine test scores. What is the median score?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "stemAndLeaf",
+          "axisLabel": "Test scores",
+          "rows": [
+            {
+              "stem": "{{s}}",
+              "leaves": [
+                "{{a1}}",
+                "{{a2}}"
+              ]
+            },
+            {
+              "stem": "{{s2}}",
+              "leaves": [
+                "{{b1}}",
+                "{{b2}}",
+                "{{b3}}",
+                "{{b4}}"
+              ]
+            },
+            {
+              "stem": "{{s3}}",
+              "leaves": [
+                "{{c1}}",
+                "{{c2}}",
+                "{{c3}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Median score",
+          "inputProfile": "number",
+          "expected": "{{med}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The median is the middle score. Of nine scores, it is the fifth.",
+        "reasoning": [
+          "Count the leaves in order until you reach the fifth one.",
+          "It is ${{b3}}$ on stem ${{s2}}$, so the score is ${{med}}$."
+        ],
+        "answerSummary": "${{med}}$"
+      },
+      "attemptFeedback": [
+        "Write the stem and the leaf together. A leaf alone is not the score."
+      ],
+      "supportHints": [
+        "There are nine leaves. Which one has four before it and four after it?"
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "int",
+            "min": 5,
+            "max": 7
+          },
+          "a1": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "a2": {
+            "type": "int",
+            "min": 5,
+            "max": 9
+          },
+          "b1": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "e1": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "e2": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "e3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "c1": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "e4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "e5": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "s2": "s+1",
+          "s3": "s+2",
+          "b2": "b1+e1",
+          "b3": "b2+e2",
+          "b4": "b3+e3",
+          "c2": "c1+e4",
+          "c3": "c2+e5",
+          "med": "10*s2+b3"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_6A_input-output",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.6A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.6A:gen-input-output",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.6A",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows the cost of tickets. Which quantity depends on the other? What do {{x}} tickets cost?",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": 0,
+          "xMax": 10,
+          "yMin": 0,
+          "yMax": "{{ym}}",
+          "xTickStep": 1,
+          "yTickStep": "{{yt}}",
+          "xAxisLabel": "Number of tickets",
+          "yAxisLabel": "Cost in dollars",
+          "ariaLabel": "A straight line from (0, 0) to (10, {{ym}}).",
+          "readCoordinates": true,
+          "lines": [
+            {
+              "label": "Line",
+              "boundaryStyle": "solid",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 10,
+                  "y": "{{ym}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "cost",
+          "label": "The cost"
+        },
+        {
+          "id": "tickets",
+          "label": "The number of tickets"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "dependent",
+          "label": "The dependent quantity",
+          "inputProfile": "choice",
+          "expected": "cost"
+        },
+        {
+          "id": "cost",
+          "label": "Cost, in dollars",
+          "inputProfile": "number",
+          "expected": "{{y}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The cost depends on how many tickets you buy.",
+        "reasoning": [
+          "You choose the tickets. Then the cost follows.",
+          "Go up from ${{x}}$ to the line, then across. It reads ${{y}}$."
+        ],
+        "answerSummary": "The cost depends on the tickets. {{x}} tickets cost ${{y}}$ dollars."
+      },
+      "attemptFeedback": [
+        "Which amount do you choose first? The other one depends on it."
+      ],
+      "supportHints": [
+        "You pick how many tickets. What changes because of that?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 14
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          }
+        },
+        "derived": {
+          "y": "k*x",
+          "ym": "10*k",
+          "yt": "5*(1+(k>5)+2*(k>10))"
+        },
+        "constraints": [
+          "y%yt==0",
+          "x != k",
+          "ym%yt==0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_6A_machine-output",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.6A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.6A:gen-machine-output",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.6A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows the parts a machine makes. Which quantity is independent? How many hours does it take to make {{y}} parts?",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": 0,
+          "xMax": 10,
+          "yMin": 0,
+          "yMax": "{{ym}}",
+          "xTickStep": 1,
+          "yTickStep": "{{yt}}",
+          "xAxisLabel": "Hours",
+          "yAxisLabel": "Parts made",
+          "ariaLabel": "A straight line from (0, 0) to (10, {{ym}}).",
+          "readCoordinates": true,
+          "lines": [
+            {
+              "label": "Line",
+              "boundaryStyle": "solid",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 10,
+                  "y": "{{ym}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "hours",
+          "label": "Hours"
+        },
+        {
+          "id": "parts",
+          "label": "Parts made"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "independent",
+          "label": "The independent quantity",
+          "inputProfile": "choice",
+          "expected": "hours"
+        },
+        {
+          "id": "hours",
+          "label": "Hours",
+          "inputProfile": "number",
+          "expected": "{{x}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The hours go by on their own. The parts depend on them.",
+        "reasoning": [
+          "Go across from ${{y}}$ to the line.",
+          "Then go down. It reads ${{x}}$."
+        ],
+        "answerSummary": "The hours are independent. It takes ${{x}}$ hours to make {{y}} parts."
+      },
+      "attemptFeedback": [
+        "The independent quantity does not wait for the other one."
+      ],
+      "supportHints": [
+        "Which quantity goes by on its own, even if the machine stops?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 20
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          }
+        },
+        "derived": {
+          "y": "k*x",
+          "ym": "10*k",
+          "yt": "5*(1+(k>5)+2*(k>10))"
+        },
+        "constraints": [
+          "y%yt==0",
+          "x != k",
+          "ym%yt==0"
+        ]
+      }
+    }
+  ]
+}

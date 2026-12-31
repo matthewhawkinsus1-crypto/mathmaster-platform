@@ -15,6 +15,20 @@ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
 import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
 import { DISTRICT_FEATURE_IDS } from '../../functions/shared/districtFeatures.mjs';
 import { LESSON_IMPORT_LIMITS, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
+
+// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
+// measured).
+test.after(standInDistrictsFromTheList());
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -32,6 +46,18 @@ const backend = functionsRequire('./lessonImportFunctions.js');
 const store = functionsRequire('./lib/lessonImportStore.js');
 const spend = functionsRequire('./lib/aiSpend.js');
 const { standInFilesForTest } = functionsRequire('./lib/lessonImportFiles.js');
+// With requestDistrictFromAccount on (R2), the request wrapper reads a caller with no district label's own record
+// (a teacher's staff record; a student's roster row and its class) through firebase-admin before the handler runs.
+// Here it reads them from this test's database without counting them, as the shared harness does
+// (helpers/wrappedFunctionsHarness.mjs, runOnce). With the switch off it reads nothing and these readers are never asked.
+const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const standInWrapperReaders = (db) => {
+  const restores = [
+    standInAccountRecordReaderForTest(async (place) => db.peek(String(place))),
+    standInRecordAnchorReaderForTest(async (place) => db.peek(String(place))),
+  ];
+  return () => restores.reverse().forEach((restore) => restore());
+};
 Module._load = loadModule;
 
 const CURRENT = 'tx-desoto';
@@ -78,6 +104,7 @@ const run = async (name, auth, data, { db = makeDb(), switchOn = true } = {}) =>
   fileLog.signed.length = 0; fileLog.deleted.length = 0; fileLog.failDeleteFor = null;
   const restoreFiles = standInFilesForTest(stand);
   const restoreSwitch = standInDistrictFeaturesForTest(switchOn ? { aiLessonImport: true } : { aiLessonImport: false });
+  const restoreReaders = standInWrapperReaders(db);
   const before = { ...db.touches };
   try {
     const answered = await backend[name].run({ auth, data });
@@ -85,7 +112,7 @@ const run = async (name, auth, data, { db = makeDb(), switchOn = true } = {}) =>
   } catch (error) {
     return { answered: null, error, db, touched: { reads: db.touches.reads - before.reads, writes: db.touches.writes - before.writes } };
   } finally {
-    restoreFiles(); restoreSwitch();
+    restoreReaders(); restoreFiles(); restoreSwitch();
   }
 };
 
@@ -198,13 +225,14 @@ test('discardLessonImport: a file that cannot be deleted leaves the import as it
   fileLog.failDeleteFor = `lessonImports/${CURRENT}/${ID(1)}/lesson.pdf`;
   const restoreFiles = standInFilesForTest(stand);
   const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: false });
+  const restoreReaders = standInWrapperReaders(db);
   try {
     await assert.rejects(backend.discardLessonImport.run({ auth: teacherAuth, data: { importId: ID(1) } }), /storage is down/);
     assert.equal(stored(db, `aiLessonImports/${ID(1)}`).status, 'created');
     fileLog.failDeleteFor = null;
     const retried = await backend.discardLessonImport.run({ auth: teacherAuth, data: { importId: ID(1) } });
     assert.deepEqual(retried, { discarded: true }, 'with the switch off');
-  } finally { restoreFiles(); restoreSwitch(); }
+  } finally { restoreReaders(); restoreFiles(); restoreSwitch(); }
 });
 
 test('purge: only the district\'s own expired imports go, file then record; one that fails is counted and does not stop the rest', async () => {

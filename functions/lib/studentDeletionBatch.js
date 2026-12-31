@@ -47,10 +47,12 @@
  *   written, in a dry run and a real one; with it off, such a run is the current district's.
  *
  * WHAT IT GIVES: { results, totals, byCollection }, one result per student, in the order given:
- *   { studentId, status: "done", receipt, counts, keptRecords, deletedAuthUsers }
+ *   { studentId, status: "done", receipt, counts, keptRecords, auditTexts, deletedAuthUsers }
  *       counts: what was deleted or rewritten, by the deletion's own labels (as
  *       permanentlyDeleteStudent answers in `deletedRecords`).
- *   { studentId, status: "planned", counts: { wouldDelete, wouldRewrite }, keptRecords, deletedAuthUsers }
+ *       auditTexts: how many entries of the administrators' log about somebody else still hold the id in what
+ *       somebody wrote (studentKeptRecords.js auditMentions).
+ *   { studentId, status: "planned", counts: { wouldDelete, wouldRewrite }, keptRecords, auditTexts, deletedAuthUsers }
  *       a dry run: by collection, as permanentlyDeleteStudent's dryRun answers.
  *   { studentId, status: "notFound" }     no roster row, directory entry or alias: not touched.
  *   { studentId, status: "outOfScope", reason }   outside expectedScope ("district", "no district", "class",
@@ -59,13 +61,24 @@
  *   { studentId, status: "failed", error: { message, code } }
  *   totals: the sums over the students (done: deleted by label and kept; dry run:
  *   wouldDelete, wouldRewrite and kept, by collection). A shared document rewritten for
- *   two students is counted for each.
+ *   two students is counted for each, and in a dry run each student's own counts are what a
+ *   deletion of THAT STUDENT ALONE would do: a document they all share is judged for all
+ *   of them together in byCollection only. A sign-in account two students share is counted
+ *   for the first (deletedAuthUsers), as the run deletes it with the first.
  * byCollection, beside totals, in a dry run and a real one alike: { deleted, rewritten }, by
  *   collection, EACH DOCUMENT ONCE (a shared document rewritten for two students is one
  *   rewrite; deleted for one and rewritten for another, one delete). A real run's equals
- *   its dry run's on the same database, so a receipt can be checked against the plan as
- *   it stands (the lead's request of 2026-12-13). It is the batch's alone: the shared
+ *   its dry run's on the same database, for the same students, so a receipt can be checked
+ *   against the plan as it stands (the lead's request of 2026-12-13). The last student out of
+ *   a shared document can decide whether it is deleted or rewritten, which no student's own
+ *   dry run can see: functions/lib/studentDeletionShared.js settles those for all of them. Two
+ *   batches are not one: a document students of both share is judged for each batch by the
+ *   database as it was at its dry run, so a second batch's dry run is made after the first ran. It is the batch's alone: the shared
  *   phase is one run for every student, so it is not split per student.
+ *
+ * sharedDeleted, in a real run: one { collection, holders, holdersOutsideThePlan } for each rewards
+ *   job and each copy of TEAMS's page it deleted: how many held a place in it, and how many
+ *   of them were not among studentIds. Numbers only.
  *
  * ONE STUDENT'S FAILURE does not stop the others: their result is "failed", with the
  * error, and the batch goes on. The exception is the shared phase (the class's shared
@@ -101,6 +114,8 @@
 
 const authLib = require("./auth");
 const dryRunWrites = require("./dryRunWrites");
+const { newSharedRecords } = require("./studentDeletionShared");
+const { teamsCopyWithout } = require("./studentSharedRecordScrub");
 const { refuseUnissuedDistrict } = require("./districtStamp");
 
 /** The deletion permanentlyDeleteStudent runs, which it carries under this symbol. */
@@ -213,33 +228,42 @@ async function permanentlyDeleteStudents({
   if (typeof run !== "function") throw new Error("The deletion has not been loaded.");
   const deleteKept = deleteKeptRecords === true;
 
+  const shared = newSharedRecords(students.map(({ studentId }) => studentId));
+
   if (dryRun === true) {
     const results = [];
     const totals = { wouldDelete: {}, wouldRewrite: {}, kept: {} };
     const everyWrite = [];
+    // The collections every student's preview reads whole, read once for all of them.
+    const reads = new Map();
     for (const student of students) {
       // One student at a time, so each one's counts are their own.
       // eslint-disable-next-line no-await-in-loop
-      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept }));
+      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept, shared }), { reads });
       if (result.notFound.length) results.push({ studentId: student.studentId, status: "notFound" });
       else if (result.failed.length) results.push({ studentId: student.studentId, status: "failed", error: errorOf(result.failed[0].error) });
       else {
         const counts = dryRunWrites.countWrites(writes);
         everyWrite.push(...writes);
         const [done] = result.results;
-        results.push({ studentId: student.studentId, status: "planned", counts, keptRecords: done.keptRecords, deletedAuthUsers: done.deletedAuthUsers });
+        results.push({ studentId: student.studentId, status: "planned", counts, keptRecords: done.keptRecords, auditTexts: done.auditTexts, deletedAuthUsers: done.deletedAuthUsers });
         addInto(totals.wouldDelete, counts.wouldDelete);
         addInto(totals.wouldRewrite, counts.wouldRewrite);
         addInto(totals.kept, done.keptRecords);
       }
     }
     const planned = new Map(results.map((result) => [result.studentId, result]));
-    return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : planned.get(studentId))), totals, byCollection: dryRunWrites.byCollection(everyWrite) };
+    // Each student was previewed alone; what they share is judged for all of them together.
+    const { jobWithoutStudent } = await import("../shared/liveChallengeClassPoints.mjs");
+    const settled = shared.settle(everyWrite, {
+      planned: new Set(results.filter((result) => result.status === "planned").map((result) => result.studentId)), jobWithoutStudent, teamsCopyWithout,
+    });
+    return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : planned.get(studentId))), totals, byCollection: dryRunWrites.byCollection(settled) };
   }
 
   // The caller's own work when a student is done is not the deletion's: it is not counted.
   const reportDone = onStudentDone && ((...args) => dryRunWrites.outsideTheRecord(() => onStudentDone(...args)));
-  const { result: outcome, writes } = await dryRunWrites.recordWhileWriting(() => run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone: reportDone }));
+  const { result: outcome, writes } = await dryRunWrites.recordWhileWriting(() => run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone: reportDone, shared }));
   const done = new Map(outcome.results.map((result) => [result.studentId, result]));
   const failed = new Map(outcome.failed.map(({ studentId, error }) => [studentId, error]));
   const notFound = new Set(outcome.notFound);
@@ -255,6 +279,7 @@ async function permanentlyDeleteStudents({
         receipt: result.receipt,
         counts: result.deletedRecords,
         keptRecords: result.keptRecords,
+        auditTexts: result.auditTexts,
         deletedAuthUsers: result.deletedAuthUsers,
         ...(result.onStudentDoneError ? { onStudentDoneError: result.onStudentDoneError } : {}),
       };
@@ -264,7 +289,12 @@ async function permanentlyDeleteStudents({
     return { studentId, status: "failed", error: { message: "Not run.", code: null } };
   });
   const answered = new Map(results.map((result) => [result.studentId, result]));
-  return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : answered.get(studentId))), totals, byCollection: dryRunWrites.byCollection(writes) };
+  return {
+    results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : answered.get(studentId))),
+    totals,
+    byCollection: dryRunWrites.byCollection(writes),
+    sharedDeleted: shared.deletedRecords(new Set(given.map(({ studentId }) => studentId))),
+  };
 }
 
 module.exports = { permanentlyDeleteStudents };

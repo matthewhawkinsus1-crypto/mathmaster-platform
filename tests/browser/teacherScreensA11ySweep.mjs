@@ -253,12 +253,12 @@ export const SWEEP_SCREENS = [
     { ...reused('teacher-response-inspector', ['live'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator(`[data-live-inspect="${RESULTS_STUDENT}"]`).first() } },
   ] },
   { id: 'preflight', scenes: [
-    // The dialog is checked on the review's last step, after its other checks (`atEnd`): Escape closes it now (the
-    // owner's decision, 2026-12-10), and closing the review discards the import, which nothing but a new import reopens.
+    // The dialog is checked on the review's last step, after its other checks (`atEnd`): this lesson is not saved yet, so
+    // Escape asks first (the owner's decision Q489), and leaving the review discards the import, which nothing but a new import reopens.
     // Its focus and Tab are checked as it opens, on the first step, as before.
     ...reused('teacher-preflight', ['details', 'classes', 'delivery', 'check']).map((scene, index, all) => {
       if (index === 0) return { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]', part: 'trap' } };
-      return index < all.length - 1 ? scene : { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]', part: 'escape', atEnd: true } };
+      return index < all.length - 1 ? scene : { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]', part: 'escape', atEnd: true, asks: 'Leave without saving' } };
     }),
   ] },
   { id: 'grade-export', scenes: [
@@ -286,7 +286,8 @@ export const SWEEP_SCREENS = [
 // Each entry: the screen, the check, a pattern over the finding's element, and why.
 // The three draft dialogs that kept Escape off (the Response Inspector, the Library's folder dialog, the lesson review)
 // were listed here until the owner decided (2026-12-10) that Escape closes them, asking first when something has been
-// typed (ui/escapeAsksFirst.js); the sweep types nothing in them, so Escape closes them and the check holds them.
+// typed (ui/escapeAsksFirst.js); the sweep types nothing in the first two, so Escape closes them and the check holds them.
+// The lesson review holds a lesson that is not saved, so it always asks (Q489), and the check holds the question (`asks`).
 export const OWNER_DECISIONS = [];
 const decisionFor = (finding) => OWNER_DECISIONS.find((entry) => entry.screen === finding.screen
   && entry.check === finding.check && (!entry.rule || entry.rule === finding.rule) && entry.element.test(finding.element));
@@ -435,7 +436,9 @@ const setTextScale = async (cdp, scale) => {
 // come back all the same.
 // `part`: 'all', or for a dialog checked across two scenes, 'trap' (focus on opening, Tab and Shift+Tab) on the first
 // and 'escape' (Escape closes it) on the last.
-const checkDialog = async (page, { selector, opener = null, close = null, part = 'all' }, record) => {
+// `asks`: the dialog holds unsaved work, so Escape must ask, never close it at once. The value is the name of the
+// question's button that leaves: focus goes to the question, Escape there stays, and that button closes the dialog.
+const checkDialog = async (page, { selector, opener = null, close = null, part = 'all', asks = null }, record) => {
   const dialog = page.locator(selector);
   if (part !== 'escape') {
     record('dialog', 'focus-on-open', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'focus is not inside the dialog once it has opened');
@@ -445,8 +448,27 @@ const checkDialog = async (page, { selector, opener = null, close = null, part =
     record('dialog', 'shift-tab-stays-inside', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'Shift+Tab took focus out of the dialog');
   }
   if (part === 'trap') return;
-  const shut = async () => {
+  const answerQuestion = async () => {
+    const leave = page.getByRole('button', { name: asks, exact: true });
+    const asked = () => leave.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false);
+    const shown = await asked();
+    record('dialog', 'escape-asks', selector, shown && await dialog.isVisible(), 'Escape did not ask before leaving unsaved work');
+    if (!shown) return;
+    await page.waitForTimeout(300);
+    record('dialog', 'focus-on-open', `${selector} (its question)`, await leave.evaluate((element) => Boolean(element.closest('[role="dialog"], [role="alertdialog"]')?.contains(document.activeElement))), 'focus is not inside the question');
     await page.keyboard.press('Escape');
+    const stayed = await leave.waitFor({ state: 'detached', timeout: 5_000 }).then(() => dialog.isVisible()).catch(() => false);
+    record('dialog', 'escape-stays', selector, stayed && await dialog.evaluate((element) => element.contains(document.activeElement)), 'Escape on the question did not go back into the dialog');
+    await page.keyboard.press('Escape');
+    if (!(await asked())) return;
+    await leave.focus();
+    await page.keyboard.press('Enter');
+  };
+  const shut = async () => {
+    // From a button in it, so that coming back from the question has a place to come back to.
+    if (asks) await dialog.getByRole('button', { disabled: false }).last().focus();
+    await page.keyboard.press('Escape');
+    if (asks) await answerQuestion();
     let gone = await dialog.waitFor({ state: 'detached', timeout: close ? 1_500 : 5_000 }).then(() => true).catch(() => false);
     record('dialog', 'escape-closes', selector, gone, 'Escape did not close the dialog');
     if (!gone && close) {

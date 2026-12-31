@@ -97,7 +97,7 @@ test('automatic grader repair is monotonic and does not require another student 
 
 test('question editor exposes one-action Safe Live Repair Pack import and immediate transactional save', () => {
   const editor = assignmentQuestionEditorSource();
-  assert.match(editor, /Import Safe Repair Pack/);
+  assert.match(editor, /'Upload the AI’s repair'/);
   assert.match(editor, /accept=".json,application\/json"/);
   assert.match(editor, /prepareSafeLiveRepairPack/);
   assert.match(editor, /await onSave\(\{/);

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-vertical-shift",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.3E",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "The graph of $f(x)={{m}}x {{b|signed}}$ is shifted up {{k}} units. What is the new $y$-intercept?",
+      "prompt": "The graph of $f(x)={{m|coef}}x {{b|term}}$ is shifted up {{k}} unit{{k|plural}}. What is the new $y$-intercept?",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Every point moves up by the same amount. Where does the point on the y-axis land?"
       ],
       "generator": {
         "parameters": {
@@ -77,7 +77,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-vertical-stretch",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -99,7 +99,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Every output is multiplied by the same number. What does that do to the rise?"
       ],
       "generator": {
         "parameters": {
@@ -139,7 +139,7 @@
           "coverageKey": "adaptive-d2b2-simple-vertical-stretch-effect",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "Let $f(x)={{m}}x{{b|signed}}$ and $g(x)=2f(x)$. Determine the slope of g and the image of the point $(0,{{b}})$ after the vertical stretch.",
+          "prompt": "Let $f(x)={{m|coef}}x{{b|term}}$ and $g(x)=2f(x)$. Determine the slope of g and the image of the point $(0,{{b}})$ after the vertical stretch.",
           "responseFields": [
             {
               "id": "slope",
@@ -202,7 +202,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-context-shift",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -211,7 +211,7 @@
       "assessedConstruct": "A.3E",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A linear model starts at {{b}} units and grows by {{m}} units per period. A revised model adds {{k}} units to every output. What is the revised initial value?",
+      "prompt": "A linear model starts at {{b}} units and grows by {{m}} unit{{m|plural}} per period. A revised model adds {{k}} units to every output. What is the revised initial value?",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -224,7 +224,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The initial value is the output at the start. The revision changes every output, that one included."
       ],
       "generator": {
         "parameters": {
@@ -265,7 +265,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-reflection-slope",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -274,7 +274,7 @@
       "assessedConstruct": "A.3E",
       "taskType": "conceptual",
       "representation": "symbolic",
-      "prompt": "The graph of $f(x)={{m}}x{{b|signed}}$ is reflected across the $x$-axis. Determine the slope of the reflected line.",
+      "prompt": "The graph of $f(x)={{m|coef}}x{{b|term}}$ is reflected across the $x$-axis. Determine the slope of the reflected line.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -287,7 +287,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Reflecting across the x-axis changes the sign of every output. What does that do to the rise?"
       ],
       "generator": {
         "parameters": {
@@ -327,7 +327,7 @@
           "coverageKey": "adaptive-d3b3-reflection-plus-shift-feature-analysis",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Let $f(x)={{m}}x{{b|signed}}$ and $g(x)=-f(x)+{{k}}$. A student says the +{{k}} changes the slope. Analyze the reflection and vertical shift separately, determine the final slope and y-intercept, and identify which transformation changes the slope.",
+          "prompt": "Let $f(x)={{m|coef}}x{{b|term}}$ and $g(x)=-f(x){{k|term}}$. A student says the vertical shift changes the slope. Analyze the reflection and vertical shift separately, determine the final slope and y-intercept, and identify which transformation changes the slope.",
           "responseFields": [
             {
               "id": "slope",
@@ -352,14 +352,14 @@
                 },
                 {
                   "id": "shift",
-                  "label": "The vertical shift +k"
+                  "label": "The vertical shift"
                 }
               ],
               "expected": "reflection"
             },
             {
               "id": "shift-effect",
-              "label": "What does +k change?",
+              "label": "What does the vertical shift change?",
               "inputProfile": "choice",
               "choices": [
                 {
@@ -378,7 +378,7 @@
             "headline": "Separate transformation effects instead of treating the formula as one opaque change.",
             "reasoning": [
               "The reflection multiplies all outputs by -1, changing slope {{m}} to {{newm}} and intercept {{b}} to {{negB}}.",
-              "Then +{{k}} shifts every output vertically, changing the intercept to {{newb}} without changing slope."
+              "Then {{k|term}} shifts every output vertically, changing the intercept to {{newb}} without changing slope."
             ],
             "answerSummary": "Slope {{newm}}; y-intercept {{newb}}."
           },
@@ -429,7 +429,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
-      "familyVersion": 3,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -438,7 +438,7 @@
       "assessedConstruct": "A.3E",
       "taskType": "reverseReasoning",
       "representation": "verbal",
-      "prompt": "A vertical shift changes the intercept from {{old}} to {{new}}. By how many units was the graph shifted?",
+      "prompt": "A vertical shift changes the intercept from {{old}} to {{new}}. What number was added to every output? Use a negative number for a shift down.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -451,7 +451,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Start at the old intercept. How far, and in which direction, do you move to reach the new one?"
       ],
       "generator": {
         "parameters": {
@@ -491,7 +491,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "Let $f(x)={{m}}x+({{b}})$ and define $g(x)=-{{a}}f(x)+{{k}}$. A student says the +{{k}} changes both the slope and intercept. Analyze the reflection, vertical stretch, and vertical shift separately; determine the final slope and intercept and identify which parameter actually changes the slope.",
+          "prompt": "Let $f(x)={{m|coef}}x{{b|term}}$ and define $g(x)=-{{a}}f(x){{k|term}}$. A student says the number added at the end changes both the slope and intercept. Analyze the reflection, vertical stretch, and vertical shift separately; determine the final slope and intercept and identify which parameter actually changes the slope.",
           "responseFields": [
             {
               "id": "after-scale-slope",
@@ -524,11 +524,11 @@
               "choices": [
                 {
                   "id": "scale-reflect",
-                  "label": "The multiplication by -a changes the slope; the added k only shifts the intercept vertically."
+                  "label": "Multiplying by -{{a}} changes the slope. The number added after it only moves the intercept."
                 },
                 {
                   "id": "shift",
-                  "label": "The added k changes both slope and intercept."
+                  "label": "The number added at the end changes both the slope and the intercept."
                 }
               ],
               "expected": "scale-reflect"

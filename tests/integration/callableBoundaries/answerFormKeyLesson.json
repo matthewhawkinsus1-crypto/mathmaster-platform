@@ -2017,6 +2017,7 @@
        "label": "Radicands: 8a² · 18a² =",
        "answer": "144a^4",
        "inputProfile": "expression",
+       "gradingMode": "simplestRadicalForm",
        "answerFormat": "expression",
        "requiredSymbols": [
         "xⁿ",
@@ -2292,7 +2293,7 @@
        "label": "(a) d ≈ (millimeters, nearest thousandth)",
        "answer": "1.237",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2313,7 +2314,7 @@
        "label": "(b) Divide by 0.926: ∛k ≈ (nearest thousandth)",
        "answer": "2.882",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2324,7 +2325,7 @@
        "label": "(b) Cube each side: k ≈ (joules, nearest tenth)",
        "answer": "23.9",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2435,7 +2436,7 @@
        "label": "(b) Divide by 2π: √(L/32) ≈ (nearest thousandth)",
        "answer": "0.796",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2446,7 +2447,7 @@
        "label": "(b) Square, then multiply by 32: L ≈ (feet, nearest tenth)",
        "answer": "20.3",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2498,7 +2499,7 @@
       },
       {
        "framework": "teks",
-       "code": "A2.6B",
+       "code": "A2.4F",
        "role": "secondary"
       }
      ],
@@ -3119,6 +3120,7 @@
        "label": "Radicands: {{k}}x · {{v}}x =",
        "answer": "{{w}}x^2",
        "inputProfile": "expression",
+       "gradingMode": "simplestRadicalForm",
        "answerFormat": "expression",
        "requiredSymbols": [
         "xⁿ",
@@ -3521,7 +3523,7 @@
        "label": "3V/(4π) ≈ (nearest tenth)",
        "answer": "{{inside}}",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3532,7 +3534,7 @@
        "label": "r ≈ (centimeters, nearest tenth)",
        "answer": "{{r}}",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3619,7 +3621,7 @@
        "label": "∛k ≈ (nearest thousandth)",
        "answer": "{{cr}}",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3630,7 +3632,7 @@
        "label": "k ≈ (joules, nearest tenth)",
        "answer": "{{k}}",
        "inputProfile": "number",
-       "numericTolerance": 0.15,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3642,14 +3644,17 @@
        "d": {
         "type": "decimal",
         "min": 1,
-        "max": 4.5,
+        "max": 5.5,
         "places": 1
        }
       },
       "derived": {
        "cr": "round((d+0.169)/0.926*1000)/1000",
        "k": "round(pow((d+0.169)/0.926, 3)*10)/10"
-      }
+      },
+      "constraints": [
+       "round(pow(cr, 3)*10)/10 == k"
+      ]
      },
      "scaffold": {
       "prompt": "Let’s back up. The first step to undo is…",
@@ -4148,11 +4153,6 @@
        "framework": "teks",
        "code": "A2.7G",
        "role": "primary"
-      },
-      {
-       "framework": "teks",
-       "code": "A2.6B",
-       "role": "secondary"
       }
      ],
      "questionWeight": 2.75,
@@ -4175,14 +4175,14 @@
         "${{k}}x\\sqrt{{{m}}}$",
         "${{k2}}x\\sqrt{{{m}}}$",
         "${{k}}x^2\\sqrt{{{m}}}$",
-        "$x\\sqrt{{{radCoef}}}$"
+        "${{k}}x\\sqrt{{{radCoef}}}$"
        ],
        "answer": "${{k}}x\\sqrt{{{m}}}$",
        "optionRationales": {
         "${{k}}x\\sqrt{{{m}}}$": "Right: {{radCoef}}x² = ({{k}}x)² · {{m}}, and for x > 0 the square root of ({{k}}x)² is {{k}}x.",
         "${{k2}}x\\sqrt{{{m}}}$": "This puts {{k2}} itself outside the root. {{k2}} is the perfect-square factor; only its square root comes out.",
         "${{k}}x^2\\sqrt{{{m}}}$": "This leaves x² outside the root: for x > 0 the square root of x² is x.",
-        "$x\\sqrt{{{radCoef}}}$": "This takes only x out of the root. {{radCoef}} = {{k2}} · {{m}} has a perfect-square factor that comes out too."
+        "${{k}}x\\sqrt{{{radCoef}}}$": "This takes {{k}} out but leaves {{radCoef}} under the root. The {{k2}} it came from has to leave the root too."
        }
       }
      ],
@@ -4211,7 +4211,8 @@
        "k2!=-1",
        "radCoef!=0",
        "radCoef!=1",
-       "radCoef!=-1"
+       "radCoef!=-1",
+       "m!=8"
       ]
      },
      "scaffold": {
@@ -4233,7 +4234,7 @@
       "domainId": "advancedMath"
      },
      "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-     "familyVersion": 2,
+     "familyVersion": 4,
      "assessedConstruct": "A2.7G",
      "taskType": "structuralRewrite",
      "representation": "symbolic",
@@ -4253,7 +4254,7 @@
       "domainId": "advancedMath",
       "documentId": "mm_sat_A2_7G_1_variable-radical-square-factor_v21",
       "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-      "familyVersion": 2
+      "familyVersion": 4
      },
      "solutionReview": {
       "headline": "Take the square factors out of the root: {{k}}x√({{m}}).",
@@ -4261,7 +4262,7 @@
        "{{radCoef}}x^2={{k2}}· {{m}}· x^2, and {{k2}}x^2=({{k}}x)^2.",
        "For x>0: √({{radCoef}}x^2)=√(({{k}}x)^2)·√({{m}})={{k}}x√({{m}})."
       ],
-      "commonError": "Putting {{k2}} outside the root instead of its square root {{k}}, or leaving x^2 outside.",
+      "commonError": "Putting {{k2}} outside the root instead of its square root {{k}}, or taking {{k}} out and leaving {{radCoef}} under the root.",
       "answerSummary": "{{k}}x√({{m}})"
      },
      "attemptFeedback": [
@@ -4357,7 +4358,7 @@
       "domainId": "advancedMath"
      },
      "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-     "familyVersion": 2,
+     "familyVersion": 3,
      "assessedConstruct": "A2.7G",
      "taskType": "evaluateEquivalentForm",
      "representation": "symbolic",
@@ -4377,7 +4378,7 @@
       "domainId": "advancedMath",
       "documentId": "mm_sat_A2_7G_3_radical-product-variable_v21",
       "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-      "familyVersion": 2
+      "familyVersion": 3
      },
      "solutionReview": {
       "headline": "Combine the roots, simplify, then substitute: {{answer}}.",
@@ -4389,7 +4390,7 @@
       "answerSummary": "{{answer}}"
      },
      "attemptFeedback": [
-      "Use the algebraic structure of the expression and preserve equivalence."
+      "Multiply under one radical first. What is √x · √x?"
      ],
      "supportHints": [
       "How can you write the product of the two square roots as one square root? What is √(x²) for x ≥ 0?"
@@ -4680,7 +4681,7 @@
        "label": "√(L/32) ≈ (nearest thousandth)",
        "answer": "{{root}}",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -4691,7 +4692,7 @@
        "label": "T ≈ (seconds, nearest hundredth)",
        "answer": "{{T}}",
        "inputProfile": "number",
-       "numericTolerance": 0.015,
+       "numericTolerance": 0.005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -4714,7 +4715,9 @@
        "L != 8",
        "L != 18",
        "L != 32",
-       "L != 50"
+       "L != 50",
+       "round(2*3.141592653589793*root*100)/100 == T",
+       "round(2*3.14*root*100)/100 == T"
       ]
      },
      "prompt": "A pendulum of length $L$ feet swings back and forth in $T = 2\\pi\\sqrt{\\dfrac{L}{32}}$ seconds. Find the period of a pendulum {{L}} feet long. Use a calculator.",
@@ -4749,11 +4752,6 @@
        "framework": "teks",
        "code": "A2.7G",
        "role": "primary"
-      },
-      {
-       "framework": "teks",
-       "code": "A2.6B",
-       "role": "secondary"
       }
      ],
      "questionWeight": 1.5,

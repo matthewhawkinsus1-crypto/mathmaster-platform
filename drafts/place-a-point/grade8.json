@@ -1,0 +1,81 @@
+{
+  "documents": [
+    {
+      "id": "mm_gen_8_8_2B_place-root",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.2B"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.2B:gen-place-root",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.2B",
+      "taskType": "representationTranslation",
+      "representation": "numberLine",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "type": "intervalNumberLine",
+      "mode": "placePoint",
+      "prompt": "Place point A as close as you can to $\\sqrt{ {{n}} }$.",
+      "min": "{{lo}}",
+      "max": "{{hi}}",
+      "labelStep": 1,
+      "snapStep": 0.1,
+      "pointTolerance": 0.1,
+      "points": [
+        {
+          "label": "A",
+          "value": "{{root}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Use the perfect squares on each side of ${{n}}$.",
+        "reasoning": [
+          "${{k}}^2={{ks}}$ and ${{k1}}^2={{k1s}}$, so $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$.",
+          "Try tenths. $\\sqrt{ {{n}} }$ is about ${{near}}$."
+        ],
+        "answerSummary": "Point A is near ${{near}}$."
+      },
+      "attemptFeedback": [
+        "Square the tenth you chose. Is it more or less than ${{n}}$?"
+      ],
+      "supportHints": [
+        "Which perfect squares are just below and just above ${{n}}$?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "d": {
+            "type": "int",
+            "min": 1,
+            "max": 18
+          }
+        },
+        "derived": {
+          "n": "k*k+d",
+          "k1": "k+1",
+          "ks": "k*k",
+          "k1s": "(k+1)*(k+1)",
+          "root": "sqrt(n)",
+          "near": "round(sqrt(n)*10)/10",
+          "lo": "k-1",
+          "hi": "k+2"
+        },
+        "constraints": [
+          "d < 2*k+1"
+        ]
+      }
+    }
+  ]
+}

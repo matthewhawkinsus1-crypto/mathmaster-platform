@@ -177,6 +177,9 @@ export const buildTransferUnit = ({
   // student's grade for this unit waits on a held Practice-based Recovery
   // (canonicalGradeProjection.js recoveryHoldFor). Absent → never.
   recoveryHeldFor = () => false,
+  // ({ student }) => why this unit has no grade for the student, when a more
+  // exact reason than "no finalized grade" is known, or ''.
+  noGradeReasonFor = () => '',
   resolveStudentFinalDeadline = () => null,
   // Set of district IDs more than one roster student carries
   // (sharedSisStudentIds). Absent → none.
@@ -321,7 +324,7 @@ export const buildTransferUnit = ({
         excused.push(transferPerson(student, { reason: 'Not required (fewer items, same rigor)' }));
         continue;
       }
-      problems.push(transferPerson(student, { reason: 'No finalized canonical grade' }));
+      problems.push(transferPerson(student, { reason: noGradeReasonFor({ student }) || 'No finalized canonical grade' }));
       continue;
     }
     const numericGrade = Number(projectedGrade);

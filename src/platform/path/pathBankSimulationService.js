@@ -16,11 +16,16 @@ import { createPathBankSnapshotCache } from './pathBankSnapshotCache.js';
 // dead end on remediation. At the current bank size this is comfortably small
 // for a teacher-only QA screen, and the short cache prevents repeat downloads.
 
+// A question written for a secure Test is not practice: the server issues none
+// in My Math Path (functions/lib/testOnlyQuestions.js), so the simulator shows none.
+const isTestOnlyQuestion = (entry) => String(entry?.activityRole ?? '').trim().toLowerCase() === 'test';
+
 const loadActivePathBank = async () => {
   const snapshot = await getDocs(collection(db, 'pathQuestionBank'));
   return snapshot.docs
     .map((entry) => ({ id: entry.id, ...entry.data() }))
-    .filter((entry) => entry.active !== false);
+    .filter((entry) => entry.active !== false)
+    .filter((entry) => !isTestOnlyQuestion(entry));
 };
 
 // Reused for 60 seconds, and released — not merely ignored — when they end:

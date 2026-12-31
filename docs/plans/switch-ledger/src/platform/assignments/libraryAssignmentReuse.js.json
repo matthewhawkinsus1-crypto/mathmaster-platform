@@ -1,0 +1,5 @@
+[
+{"key":"083af5429f3a41ae","at":"+22,0","box":"d","what":"The collapsed-question test moved to functions/shared/collapsedQuestionRepair.mjs, one definition for the browser's preflight and the server (notes/question-repair-on-the-server.md)"},
+{"key":"9cef63da698f8feb","at":"+10,0","box":"d","what":"A helper only the moved test used, removed with it (notes/question-repair-on-the-server.md)"},
+{"key":"bade6393501afe30","at":"+7,2","box":"d","what":"The preflight reads the collapsed-question test from the shared module the server also reads (notes/question-repair-on-the-server.md)"}
+]

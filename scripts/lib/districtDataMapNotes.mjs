@@ -31,6 +31,7 @@ export const STUDENT_DATA_KINDS = Object.freeze(['name', 'ids', 'work', 'grades'
 
 /** How long a collection's documents are kept, where the code says something other than "until the district's data is deleted". */
 export const RETENTION_NOTES = Object.freeze({
+  accessMoves: 'Deleted automatically once every record names the student\'s current teacher, usually within 15 minutes (finishAccessMoves).',
   askTeacherQuestions: 'Old questions are deleted automatically by a scheduled job (expireAskTeacherQuestions).',
   districts: 'Kept after the district\'s data is deleted: it is the platform\'s record that the district existed and that its contract ended.',
   'districts/settings': 'The policy settings are kept with the district\'s record; anything else here is deleted with the district\'s data.',
@@ -39,6 +40,7 @@ export const RETENTION_NOTES = Object.freeze({
   platformHealthDaily: 'Kept 30 days, then deleted automatically (prunePlatformHealth).',
   platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
   presence: 'Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence).',
+  scheduledJobRuns: 'Kept 14 days (expireAt), then deleted by a time-to-live policy. The policy is deployed apart from the code (firestore.indexes.json); until it is, records are kept.',
   studentGoalWords: 'Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14).',
 });
 
@@ -46,6 +48,14 @@ export const DEFAULT_DISTRICT_RETENTION = 'No automatic expiry. Kept until the d
 export const DEFAULT_PLATFORM_RETENTION = 'The platform\'s own. Not part of any district\'s export or deletion.';
 
 export const COLLECTION_DATA_NOTES = Object.freeze({
+  accessMoves: {
+    holds: 'A job, written when a student\'s teacher changes, to make their records readable by the new teacher only.',
+    keyedBy: 'student id',
+    studentData: ['ids'],
+    other: 'teacher email',
+    readFrom: 'functions/lib/accessMoves.js',
+    confirmed: true,
+  },
   activePathLocks: {
     holds: 'A lock that marks one student as having an open My Math Path practice session for one skill and one week slot or retention check, pointing at that session.',
     keyedBy: 'hash of student id + target skill + framework + week slot',
@@ -58,7 +68,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     holds: 'One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details.',
     keyedBy: 'random id',
     studentData: ['name', 'ids'],
-    other: 'admin/teacher uid and email; target is often a student id; details may include student names',
+    other: 'admin/teacher uid and email; target is often a student id; details may include student names (a deleted student is taken out of both)',
     readFrom: 'functions/functionsCommon.js',
     confirmed: true,
   },
@@ -175,11 +185,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   assignments: {
-    holds: 'One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to and its Google Classroom links.',
+    holds: 'One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to, its Google Classroom links and, for each class, the grading rules it was given with (written only by the server, only while the LESSON_RULES switch is on; off as shipped).',
     keyedBy: 'random assignment id',
     studentData: ['ids', 'messages'],
     other: 'teacher identity; legacy per-student fields (deadlines, extensions, excusals, extra attempts, and a recovery audit with the teacher’s typed reason) may remain until the privacy migration strips them; answer keys until the key split completes',
-    readFrom: 'src/app/teacher/workspaceAssignmentActions.js, src/app/teacher/controls/*, functions/authoringFunctions.js, functions/gradingFunctions.js, functions/accountsFunctions.js, functions/shared/studentAssignmentOverrideStore.mjs',
+    readFrom: 'src/app/teacher/workspaceAssignmentActions.js, src/app/teacher/controls/*, functions/authoringFunctions.js, functions/gradingFunctions.js, functions/accountsFunctions.js, functions/shared/studentAssignmentOverrideStore.mjs, functions/shared/lessonRulesStore.mjs',
     confirmed: true,
   },
   authThrottle: {
@@ -478,6 +488,38 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/lib/familyOutreach.js',
     confirmed: true,
   },
+  classTeachingSettings: {
+    holds: 'How one class\'s new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped).',
+    keyedBy: 'class id',
+    studentData: [],
+    other: 'teacher email',
+    readFrom: 'functions/teachingSettingsFunctions.js, functions/shared/teachingSettingsStore.mjs',
+    confirmed: true,
+  },
+  'classTeachingSettings/changes': {
+    holds: 'One change to those choices: when, who, the old and new values, and whether it was undone.',
+    keyedBy: 'revision number, under the class id',
+    studentData: [],
+    other: 'teacher email',
+    readFrom: 'functions/teachingSettingsFunctions.js, functions/shared/teachingSettingsStore.mjs',
+    confirmed: true,
+  },
+  teacherTeachingSettings: {
+    holds: 'The same choices, for all of one teacher\'s classes.',
+    keyedBy: 'teacher email',
+    studentData: [],
+    other: 'teacher email',
+    readFrom: 'functions/teachingSettingsFunctions.js, functions/shared/teachingSettingsStore.mjs',
+    confirmed: true,
+  },
+  'teacherTeachingSettings/changes': {
+    holds: 'One change to those choices: when, who, the old and new values, and whether it was undone.',
+    keyedBy: 'revision number, under the teacher email',
+    studentData: [],
+    other: 'teacher email',
+    readFrom: 'functions/teachingSettingsFunctions.js, functions/shared/teachingSettingsStore.mjs',
+    confirmed: true,
+  },
   gradeTransferSnapshots: {
     holds: 'An immutable copy of one grade export to the district SIS (TEAMS): per-student grades, withheld students and upload confirmation.',
     keyedBy: 'transfer id (client-generated)',
@@ -487,7 +529,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   grades: {
-    holds: 'One student\'s roster row and gradebook: name, district id, class, teacher, grades and activity per assignment, and support profile.',
+    holds: 'One student\'s roster row and gradebook: name, district id, class (with when they joined it, the classes they were in before, and when their sign-in was off), teacher, grades and activity per assignment, and support profile.',
     keyedBy: 'student id (district SIS number for most accounts)',
     studentData: ['name', 'ids', 'work', 'grades'],
     other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status',
@@ -542,6 +584,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/testCycleFunctions.js, firestore.rules',
     confirmed: true,
   },
+  'grades/heldEvidenceEvents': {
+    holds: 'The same record as evidenceEvents for one Quiz or Test answer whose results the teacher has not released yet. The student cannot read it. It moves to evidenceEvents at the release.',
+    keyedBy: 'event key (hash of source ids)',
+    studentData: ['ids', 'work', 'grades'],
+    other: 'authorised teacher emails',
+    readFrom: 'functions/lib/heldResults.js, firestore.rules',
+    confirmed: true,
+  },
   'grades/gradeOverrideAudits': {
     holds: 'The audit record of one teacher correction to a student\'s grade or recovery, with the teacher\'s note.',
     keyedBy: 'random id',
@@ -572,6 +622,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     studentData: ['ids', 'work', 'grades'],
     other: '',
     readFrom: 'functions/lib/gradeDetailStore.js, firestore.rules',
+    confirmed: true,
+  },
+  'grades/questionRepairCopies': {
+    holds: 'One student\'s records on the questions a question repair emptied, as they were before it, kept so they can be put back.',
+    keyedBy: 'the repair event id',
+    studentData: ['ids', 'work', 'grades'],
+    other: 'acting teacher sign-in id',
+    readFrom: 'functions/authoringFunctions.js',
     confirmed: true,
   },
   'grades/responseInspectionEvidence': {
@@ -1006,6 +1064,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/shared/studentAssignmentOverrideStore.mjs, functions/accountsFunctions.js, functions/testCycleFunctions.js',
     confirmed: true,
   },
+  secureTestQuestions: {
+    holds: 'One question written for a secure Test, with its answer key and grading metadata. No client reads it.',
+    keyedBy: 'question id',
+    studentData: [],
+    other: 'uid of the administrator who imported it',
+    readFrom: 'functions/functionsCommon.js, functions/mathPathFunctions.js, firestore.rules',
+    confirmed: true,
+  },
   presence: {
     holds: 'The live heartbeat of one student who is working now: name, class, current question, counts right and focus losses.',
     keyedBy: 'student id',
@@ -1126,6 +1192,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
     confirmed: true,
   },
+  scheduledJobRuns: {
+    holds: 'One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (off as shipped).',
+    keyedBy: 'random id',
+    studentData: [],
+    other: '',
+    readFrom: 'scripts/scheduled-runs-report.mjs (an operator); nobody reads it from a browser (firestore.rules)',
+    confirmed: true,
+  },
   studentCredentials: {
     holds: 'One student\'s sign-in secret: the PIN hash and salt and whether a reset is required.',
     keyedBy: 'student id (uppercased)',
@@ -1215,11 +1289,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   studentSubmissionReceipts: {
-    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled.',
+    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it.',
     keyedBy: 'studentId__actionId',
     studentData: ['ids', 'work'],
-    other: '',
-    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission)',
+    other: 'class id; the email of the teacher who decided a late answer',
+    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission, reviewLateAnswers)',
     confirmed: true,
   },
   studentSupportEvents: {

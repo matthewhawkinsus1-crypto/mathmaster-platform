@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4H:v2-standard-form-critical-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve the quadratic inequality completely: ${{a}}x^2+({{b}})x+({{c}})\\le0$. First find the two critical zeros, then give the solution set in interval notation.",
+      "prompt": "Solve the quadratic inequality completely: ${{a|coef}}x^2{{b|xterm}}{{c|term}}\\le0$. First find the two critical zeros, then give the solution set in interval notation.",
       "responseFields": [
         {
           "id": "zero1",
@@ -45,7 +45,7 @@
       "solutionReview": {
         "headline": "Critical zeros split the number line into sign intervals.",
         "reasoning": [
-          "The quadratic factors as ${{a}}(x-({{u}}))(x-({{v}}))$.",
+          "The quadratic factors as ${{a}}{{u|xshift}}{{v|xshift}}$.",
           "Because the leading coefficient is positive, the quadratic is nonpositive between its two zeros.",
           "The ≤ symbol includes both zeros."
         ],
@@ -92,7 +92,7 @@
           "difficultyBand": 2,
           "taskType": "procedural",
           "representation": "symbolic",
-          "prompt": "Solve $(x-({{u}}))(x-({{v}}))\\le0$. Identify the two zeros and give the complete interval solution.",
+          "prompt": "Solve ${{u|xshift}}{{v|xshift}}\\le0$. Identify the two zeros and give the complete interval solution.",
           "responseFields": [
             {
               "id": "zero1",
@@ -158,7 +158,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4H:v2-downward-opening-strict-between",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -167,7 +167,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Solve $-{{a}}(x-({{u}}))(x-({{v}}))>0$ in interval notation. Use the sign of the leading factor and the two zeros to determine the quadratic's sign pattern rather than applying a memorized interval rule automatically.",
+      "prompt": "Solve $-{{a}}{{u|xshift}}{{v|xshift}}>0$ in interval notation. Use the sign of the leading factor and the two zeros to determine the quadratic's sign pattern rather than applying a memorized interval rule automatically.",
       "stimulus": {
         "kind": "table",
         "title": "Critical points",
@@ -178,11 +178,11 @@
           ],
           "rows": [
             [
-              "{{u}}",
+              "Smaller zero",
               "0"
             ],
             [
-              "{{v}}",
+              "Larger zero",
               "0"
             ]
           ]
@@ -258,7 +258,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "multipleRepresentation",
-          "prompt": "Solve the expanded inequality $-{{a}}x^2+({{B}})x+({{C}})>0$. Determine its two zeros, use the leading coefficient to choose the correct sign interval, and give the complete solution set.",
+          "prompt": "Solve the expanded inequality $-{{a|coef}}x^2{{B|xterm}}{{C|term}}>0$. Determine its two zeros, use the leading coefficient to choose the correct sign interval, and give the complete solution set.",
           "responseFields": [
             {
               "id": "zero1",
@@ -296,9 +296,9 @@
             }
           ],
           "solutionReview": {
-            "headline": "Harder algebra can still use the same routine sign-chart reasoning.",
+            "headline": "Find the zeros, then see where the parabola is above the x-axis.",
             "reasoning": [
-              "Factoring the expanded quadratic gives $-{{a}}(x-({{u}}))(x-({{v}}))$.",
+              "Factoring the expanded quadratic gives $-{{a}}{{u|xshift}}{{v|xshift}}$.",
               "The negative leading coefficient makes the parabola positive between the roots.",
               "The strict inequality excludes both endpoints."
             ],
@@ -344,7 +344,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4H:v2-number-line-exterior-inclusive",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -353,7 +353,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "Solve $(x-({{u}}))(x-({{v}}))\\ge0$. Graph the COMPLETE solution on the number line and give the matching interval notation.",
+      "prompt": "Solve ${{u|xshift}}{{v|xshift}}\\ge0$. Graph the COMPLETE solution on the number line and give the matching interval notation.",
       "type": "intervalNumberLine",
       "min": "{{minv}}",
       "max": "{{maxv}}",
@@ -419,7 +419,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4H:v2-no-real-zeros-all-real",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -428,7 +428,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "interpretation",
-      "prompt": "Solve $x^2+({{b}})x+({{c}})>0$. Use the discriminant and leading coefficient to determine the COMPLETE solution set even though the quadratic has no real zeros.",
+      "prompt": "Solve $x^2{{b|xterm}}{{c|term}}>0$. Use the discriminant and leading coefficient to determine the COMPLETE solution set even though the quadratic has no real zeros.",
       "stimulus": {
         "kind": "table",
         "title": "Quadratic sign information",
@@ -444,7 +444,7 @@
             ],
             [
               "Discriminant $b^2-4ac$",
-              "{{disc}}"
+              "?"
             ]
           ]
         }
@@ -526,7 +526,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4H:v2-endpoint-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -535,7 +535,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student solves $(x-({{u}}))(x-({{v}}))\\le0$ and writes $({{u}},{{v}})$ because 'the sign is negative between the roots.' Diagnose the incomplete reasoning and give the corrected COMPLETE solution set.",
+      "prompt": "A student solves ${{u|xshift}}{{v|xshift}}\\le0$ and writes $({{u}},{{v}})$ because 'the sign is negative between the roots.' Diagnose the incomplete reasoning and give the corrected COMPLETE solution set.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's work",

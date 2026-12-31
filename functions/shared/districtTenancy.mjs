@@ -6,7 +6,8 @@
 // module is the switch for that, the district a write belongs to, and the
 // stamp itself.
 //
-// THE SWITCH IS OFF. While it is off `stampDistrict` hands back the very
+// THE SWITCH IS ON since release R1 (it shipped off before). While it is off
+// `stampDistrict` hands back the very
 // record it was given, so wiring a writer to it changes nothing that is
 // written. Turning it on writes a new field on live records, and is a
 // reviewed change of its own with these done first
@@ -49,19 +50,29 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. All off: nothing is stamped, no sign-in is given a district, and a caller needs no claim. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R5 turns on claimRequired (a caller whose sign-in and own record name no district is refused); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); R7 turns on knownDistrictsFromRecords (a district whose record is active and valid is known, and the scheduled jobs list their districts from the records); the second settings release turns on readDistrictSettings (the server reads the district's own settings documents); the rest are off. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
-  stampNewWrites: false,
+  stampNewWrites: true,
   /**
    * Put `district` on the claims every sign-in path writes (signInClaims,
    * below). Off: an account's claims are exactly what they were. Turning it
    * on writes to sign-in accounts as people sign in: the owner's go-ahead
    * (docs/plans/2026-12-10-district-claims-design.md).
    */
-  issueDistrictClaim: false,
-  /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
-  claimRequired: false,
+  issueDistrictClaim: true,
+  /**
+   * Refuse a caller whose sign-in carries no district, instead of reading them as the current district's, once
+   * a second district is known. ON since release R5 (it shipped off before). While exactly one district is
+   * known, a caller and an account's own record that name none are that district's, as before (the integrator's
+   * ruling of 2026-12-27; setOnlyKnownDistrict below): whoever can sign in and work today still can. Once a
+   * second is known both are refused (accountDistrictId): a teacher whose staff record carries none cannot sign
+   * in then, and a sign-in never stamps a record from that guess
+   * (tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs). So a second district is made
+   * active only after every staff record, class and class code carries its district. Off, the undo: a caller
+   * and a record with no district are the current district's whatever is known.
+   */
+  claimRequired: true,
   /**
    * Which district a request is in, decided once per request by the request
    * wrapper (functions/lib/districtRequest.js) and asked by requestDistrict():
@@ -71,16 +82,27 @@ export const DISTRICT_TENANCY = Object.freeze({
    * is callerDistrictId(auth), exactly, and the wrapper reads nothing
    * (docs/plans/2026-12-11-callers-district-design.md, rules 2 to 4).
    */
-  requestDistrictFromAccount: false,
+  requestDistrictFromAccount: true,
   /**
    * A district is known when its record is active and valid, as well as when
    * it is in the checked-in list (the design's "known", piece 5). The request
    * wrapper reads the active records (functions/lib/districtRecords.js, kept a
    * minute) and hands their profiles to districtProfileOf. A district in the
-   * checked-in list keeps the list's profile. Off: only the list, and nothing
-   * is read.
+   * checked-in list keeps the list's profile. A scheduled job told no list
+   * runs for every district whose record is active and valid
+   * (functions/lib/districtRequest.js currentDistrictOnly), and its run FAILS,
+   * with no pass run, while a district of the program's own list has no such
+   * record. ON since release R7 (it shipped off before), after releases R1 to
+   * R6: so it goes on only after the current district's own record is active
+   * and valid (the readiness report's district-record and jobs lines). With
+   * that true, one district sees nothing change: its jobs make their one pass,
+   * and each server instance reads the district records once a minute. Off,
+   * the undo (a release with it off): only the list, nothing is read, and
+   * every job runs for the current district alone again
+   * (tests/platform/districtKnownFromRecords.test.mjs and
+   * tests/platform/districtRequest.test.mjs hold it off).
    */
-  knownDistrictsFromRecords: false,
+  knownDistrictsFromRecords: true,
   /**
    * Refuse a district whose record says it is not active (being set up,
    * suspended, ended): at sign-in (functions/lib/districtClaims.js, before any
@@ -93,10 +115,10 @@ export const DISTRICT_TENANCY = Object.freeze({
    * record checked active in the same release.
    */
   refuseInactiveDistrict: false,
-  /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}), falling back to the shared one (settings design, step 2). */
-  readDistrictSettings: false,
+  /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}); only the district the shared ones belong to falls back to them (settings design, step 2). On since the second settings release, with the screens' OWN_SETTINGS readOwn. */
+  readDistrictSettings: true,
   /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
-  dualWriteDistrictSettings: false,
+  dualWriteDistrictSettings: true,
   /**
    * Scheduled jobs: limit each pass's walks to its own district
    * (docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 3). Off:
@@ -111,7 +133,9 @@ export const DISTRICT_TENANCY = Object.freeze({
    * pass finds them) and requestDistrictFromAccount on: off, every pass's
    * writes are stamped as the current district's (jobWalkDistrict refuses such a pass;
    * jobWalksReadiness answers all of these, for the readiness report).
-   * IT MUST NOT GO ON YET: four walked collections are created by the browser
+   * ON since release R6 (it shipped off before), after releases R1 to R3 and
+   * the readiness report's jobs line reading READY. What had to be true first:
+   * four walked collections are created by the browser
    * with no district (studentResponseCheckpoints, presence,
    * askTeacherQuestions, liveSpotlightFrames). A scoped walk never finds a
    * record with none, so such a record is invisible to its job (no finalize,
@@ -123,9 +147,11 @@ export const DISTRICT_TENANCY = Object.freeze({
    * the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim
    * giving the token its district). It needs those two on, with
    * requestDistrictFromAccount and stampNewWrites, and readiness line 11
-   * saying no record is overdue.
+   * saying no record is overdue. The way back is a release with it off:
+   * every walk is the unscoped one again (tests/platform/jobWalkScope.test.mjs
+   * and tests/platform/districtJobWalksSwitch.test.mjs hold it off).
    */
-  scopeJobWalks: false,
+  scopeJobWalks: true,
 });
 
 /**
@@ -136,6 +162,7 @@ export const JOB_WALKED_COLLECTIONS = Object.freeze([
   'classroomLinks', 'liveChallengeMatchResults', 'liveChallengeRooms', 'liveChallengeAchievementJobs',
   'disciplineIncidents', 'weeklyPathClassroomConfig', 'teamsSyncClasses', 'studentResponseCheckpoints',
   'classroomPushQueue', 'examSessions', 'liveChallengePrivate', 'presence', 'liveSpotlightFrames', 'askTeacherQuestions',
+  'accessMoves',
 ]);
 
 /**
@@ -267,6 +294,36 @@ export const districtProfileOf = (districtId) => {
 };
 
 /**
+ * WHILE ONE DISTRICT IS KNOWN, NO LABEL IS THAT DISTRICT'S, UNDER claimRequired TOO (the integrator's ruling of
+ * 2026-12-27: whoever can sign in and work today still can on the day claimRequired is live). The request wrapper
+ * hands in the one known district before each wrapped request decides anything (functions/lib/districtRequest.js
+ * loadTenancy, from functions/lib/oneKnownDistrict.js onlyKnownDistrict), or null once a second is known. With
+ * claimRequired on, a caller or a record with no label, or an empty one, is that district; with none handed in
+ * (a second district known, or code that runs under no wrapper) it is refused. A label that names a district the
+ * platform does not have is refused either way. With claimRequired off nothing here is consulted: no label is
+ * the current district, a caller's empty label is refused and a record's empty one is no label, as before.
+ */
+let onlyKnownDistrictHandedIn = null;
+let onlyKnownDistrictUnavailable = null;
+/** `unavailable`: the words to refuse with when the districts could not be read just now ("try again"), else nothing. */
+export const setOnlyKnownDistrict = (districtId, { unavailable = null } = {}) => {
+  onlyKnownDistrictHandedIn = isText(districtId) ? districtId : null;
+  onlyKnownDistrictUnavailable = !onlyKnownDistrictHandedIn && isText(unavailable) ? unavailable : null;
+};
+const carriesNoLabel = (value) => value === undefined || value === null || (value === '' && districtTenancy().claimRequired === true);
+const districtOfNoLabel = () => {
+  if (!districtTenancy().claimRequired) return resolveDistrictProfile().id;
+  // A request decides on its own answer (the wrapper keeps it with the request), never on one a later request
+  // handed in; outside a request, or in one that carries none, the answer last handed in.
+  const own = requestOwnAnswer()?.oneKnown;
+  const known = own ? (isText(own.district) ? own.district : null) : onlyKnownDistrictHandedIn;
+  const unavailable = own ? (!known && isText(own.unavailable) ? own.unavailable : null) : onlyKnownDistrictUnavailable;
+  if (known) return known;
+  if (unavailable) throw new DistrictTenancyError('unavailable', unavailable);
+  throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+};
+
+/**
  * The district a signed-in caller belongs to. `auth` is a callable's
  * `request.auth`; left out (a scheduled job, a trigger), as a caller with no
  * claim. A claim that names no district the platform has is refused: it is
@@ -274,10 +331,7 @@ export const districtProfileOf = (districtId) => {
  */
 export const callerDistrictId = (auth = null) => {
   const claim = auth?.token?.[DISTRICT_FIELD];
-  if (claim === undefined || claim === null) {
-    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
-    return resolveDistrictProfile().id;
-  }
+  if (carriesNoLabel(claim)) return districtOfNoLabel();
   try {
     if (typeof claim !== 'string') throw new Error('not text');
     return districtProfileOf(claim).id;
@@ -295,10 +349,7 @@ export const callerDistrictId = (auth = null) => {
  */
 export const accountDistrictId = (record = null) => {
   const found = record?.[DISTRICT_FIELD];
-  if (found === undefined || found === null) {
-    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
-    return resolveDistrictProfile().id;
-  }
+  if (namesNoDistrict(found)) return districtOfNoLabel();
   try {
     if (typeof found !== 'string') throw new Error('not text');
     return districtProfileOf(found).id;
@@ -360,6 +411,7 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
   platformHealthDaily: 'platform',
   platformHealthReporters: 'platform',
   platformMigrations: 'platform',
+  secureTestQuestions: 'platform',
   // Documents with a fixed name, one for the whole deployment today. A field
   // cannot make one document mean two districts: each moves to a path of the
   // district's own (priorities item 21), and is not stamped where it is.
@@ -371,6 +423,8 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
 });
 
 const isText = (value) => typeof value === 'string' && value !== '';
+/** Whether a record's `district` names none: no field, null, or an empty text (the integrator's ruling of 2026-12-27). A value that is no text is not this: it is refused. */
+export const namesNoDistrict = (value) => value === undefined || value === null || value === '';
 const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** The path a write is going to: a reference's `path`, or a collection's name. */
@@ -410,7 +464,7 @@ export const storedDistrictOf = (stored) => {
   if (stored === null || stored === undefined) return undefined;
   const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
   const found = data?.[DISTRICT_FIELD];
-  return found === null ? undefined : found;
+  return namesNoDistrict(found) ? undefined : found;
 };
 
 export const stampDistrict = (place, record, districtId, options = {}) => {
@@ -443,7 +497,7 @@ export const stampDistrict = (place, record, districtId, options = {}) => {
  * the answer with the request; this asks for it. `auth` is the caller's
  * sign-in when the asker has it, or nothing.
  *
- * Switch `requestDistrictFromAccount` off (as shipped): callerDistrictId(auth),
+ * Switch `requestDistrictFromAccount` off (as shipped before R2): callerDistrictId(auth),
  * exactly, wherever it is asked. On: inside a request the wrapper decided,
  * that request's district (a sign-in whose district could not be worked out
  * is refused here, as callerDistrictId refuses it); outside any request (a
@@ -453,9 +507,12 @@ export const stampDistrict = (place, record, districtId, options = {}) => {
 let requestContext = () => null;
 
 /** Where requestDistrict finds the request now running: { district, unknownDistrict } or null. Set by functions/lib/districtStamp.js. */
-export const useRequestContextForDistrict = (provider) => {
+export const useRequestContextForDistrict = (provider, ownAnswer = null) => {
   requestContext = typeof provider === 'function' ? provider : () => null;
+  requestOwnAnswer = typeof ownAnswer === 'function' ? ownAnswer : () => null;
 };
+/** What the wrapper read for the request now running (claimRequired on): { oneKnown, districtUnavailable } or null (functions/lib/districtGuard.js currentRequestOwnAnswer). */
+let requestOwnAnswer = () => null;
 
 /** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
 export const requestIsRunning = () => Boolean(requestContext());
@@ -470,6 +527,9 @@ export const requestDistrict = (auth = null) => {
   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
   const current = requestContext();
   if (!current) return callerDistrictId(auth);
+  // The districts could not be read for this request, and it has no label to go by: "try again", not a refusal.
+  const unavailable = requestOwnAnswer()?.districtUnavailable;
+  if (current.unknownDistrict && isText(unavailable)) throw new DistrictTenancyError('unavailable', unavailable);
   if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   // A first sign-in whose district is not settled yet (KG14) acts in no district: nothing it would stamp is written.
   if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');

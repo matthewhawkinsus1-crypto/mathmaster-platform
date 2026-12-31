@@ -158,7 +158,7 @@ export function ChallengeCountdown({ clock, look = 'projector', title = '', deta
 function RankCell({ row, style, look }) {
   const medal = look !== 'console' && row.rank === 1 ? style.gold : null;
   return (
-    <strong style={{ textAlign: 'center', color: medal || style.text, fontVariantNumeric: 'tabular-nums' }}>
+    <strong style={{ textAlign: 'center', color: medal || style.text, fontVariantNumeric: 'tabular-nums', ...(look === 'console' ? { flex: 'none', minWidth: 42 } : null) }}>
       <span aria-hidden="true">{row.place.short}</span>
       <span style={SR_ONLY_STYLE}>{row.place.spoken}</span>
     </strong>
@@ -213,6 +213,13 @@ export function StandingsBoard({
   const unseen = visible.hiddenCount - (visible.self ? 1 : 0);
   if (!visible.total) return <p style={{ margin: 0, color: style.muted }}>{emptyText}</p>;
   const unit = presentation?.total?.short || 'pts';
+  // The teacher's own list, also read on a phone: a name is never cut. A long
+  // one takes a second line, the reward goes under it, and where a usual name
+  // (9em) does not fit beside the numbers, they go under both. (Beside a reward that would not give way, the
+  // winners' names had no width left at all.) The projector's rows keep their
+  // height: its list is counted in rows.
+  const whole = look === 'console';
+  const nameText = whole ? { overflowWrap: 'anywhere', lineHeight: 1.25 } : { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
   const renderRow = (row) => {
     const rewards = rewardsByKey?.get(row.playerKey) || null;
     return (
@@ -220,9 +227,7 @@ export function StandingsBoard({
         key={row.playerKey || `${row.rank}-${row.alias}`}
         data-mm-standing={row.playerKey || ''}
         style={{
-          display: 'grid',
-          gridTemplateColumns: `${look === 'projector' ? '3.2em' : '42px'} minmax(0,1fr) auto auto`,
-          gap: 10,
+          ...(whole ? { display: 'flex', flexWrap: 'wrap', gap: '2px 10px' } : { display: 'grid', gridTemplateColumns: `${look === 'projector' ? '3.2em' : '42px'} minmax(0,1fr) auto auto`, gap: 10 }),
           alignItems: 'center',
           minHeight: rowHeight,
           padding: compact ? '3px 12px' : '6px 12px',
@@ -235,10 +240,10 @@ export function StandingsBoard({
         }}
       >
         <RankCell row={row} style={style} look={look} />
-        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.alias}</span>
+        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, ...(whole ? { flex: '1 1 9em', flexWrap: 'wrap', rowGap: 2 } : null) }}>
+          <span style={{ fontWeight: 900, ...nameText }}>{row.alias}</span>
           {namesByKey?.get(row.playerKey) && (
-            <span data-mm-standing-name="1" style={{ fontSize: '.85em', fontWeight: 700, color: style.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{namesByKey.get(row.playerKey)}</span>
+            <span data-mm-standing-name="1" style={{ fontSize: '.85em', fontWeight: 700, color: style.muted, ...nameText }}>{namesByKey.get(row.playerKey)}</span>
           )}
           {row.isSelf && <span style={{ fontSize: '.75em', fontWeight: 900, color: style.accent }}>you</span>}
           {rewards && rewards.map((reward) => (
@@ -247,18 +252,20 @@ export function StandingsBoard({
             </span>
           ))}
         </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, color: style.muted, fontSize: '.85em', whiteSpace: 'nowrap' }}>
-          {showCorrect && <span>{row.correctCount} ✓</span>}
-          {showMovement && row.movement && row.movement.direction !== 'same' && (
-            <span style={{ fontWeight: 900, color: row.movement.direction === 'up' ? style.up : style.down }}>
-              <span aria-hidden="true">{row.movement.text}</span>
-              <span style={SR_ONLY_STYLE}>{row.movement.spoken}</span>
-            </span>
-          )}
+        <span style={whole ? { display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', lineHeight: 1.25 } : { display: 'contents' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10, color: style.muted, fontSize: '.85em', whiteSpace: 'nowrap' }}>
+            {showCorrect && <span>{row.correctCount} ✓</span>}
+            {showMovement && row.movement && row.movement.direction !== 'same' && (
+              <span style={{ fontWeight: 900, color: row.movement.direction === 'up' ? style.up : style.down }}>
+                <span aria-hidden="true">{row.movement.text}</span>
+                <span style={SR_ONLY_STYLE}>{row.movement.spoken}</span>
+              </span>
+            )}
+          </span>
+          <strong key={row.score} className="mm-shell-bump" style={{ fontVariantNumeric: 'tabular-nums', padding: '0 4px', textAlign: 'right' }}>
+            {formatPoints(row.score)}{look !== 'projector' && <span style={{ fontSize: '.75em', fontWeight: 800, color: style.muted }}> {unit}</span>}
+          </strong>
         </span>
-        <strong key={row.score} className="mm-shell-bump" style={{ fontVariantNumeric: 'tabular-nums', padding: '0 4px', textAlign: 'right' }}>
-          {formatPoints(row.score)}{look !== 'projector' && <span style={{ fontSize: '.75em', fontWeight: 800, color: style.muted }}> {unit}</span>}
-        </strong>
       </li>
     );
   };

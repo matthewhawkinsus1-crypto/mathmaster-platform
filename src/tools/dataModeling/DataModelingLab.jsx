@@ -33,7 +33,7 @@ import {
 import { fitAdjustmentPlan, fitDataBounds, interactionIncrements, residualScale, stepFitControl } from '../../platform/graph/graphScaleService.js';
 import { withTeachingNotes } from './dataModelingTeachingNotes.js';
 import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
-import { useHostSubmitLabel, useMethodWithheld, useRevealAnswers, useSubmitLabel, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
+import { useHostSubmitLabel, useMethodWithheld, useRevealAnswers, useSubmitLabel, useToolRuntimeContext, SubmitButton, SubmitText } from '../shared/ToolRuntimeContext';
 
 // The estimate kept beside a regression run is the line the student had set,
 // { m, b } as its boxes held them (toolDraftShape.js); anything else is not
@@ -761,7 +761,7 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
 
         <Panel title="Submit model reasoning">
           <p style={{ marginTop:0, color:'var(--mm-text-muted)' }}>Each part of your reasoning is graded separately, so getting some of it right still earns credit.</p>
-          <button data-mm-enter-action="submit" type="button" onClick={check} disabled={!completeness.ready} style={{ padding:'11px 18px', border:0, borderRadius:9, background:'#1a73e8', color:'#fff', fontWeight:800, cursor:completeness.ready ? 'pointer' : 'not-allowed', opacity:completeness.ready ? 1 : 0.5 }}>{submitActionLabel}</button>
+          <SubmitButton data-mm-enter-action="submit" type="button" onClick={check} disabled={!completeness.ready} style={{ padding:'11px 18px', border:0, borderRadius:9, background:'#1a73e8', color:'#fff', fontWeight:800, cursor:completeness.ready ? 'pointer' : 'not-allowed', opacity:completeness.ready ? 1 : 0.5 }}><SubmitText>{submitActionLabel}</SubmitText></SubmitButton>
           {!completeness.ready ? (
             <p style={{ margin:'8px 0 0', color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>
               {completeness.pending.length ? `Still to do: ${completeness.pending.join(', ')}.` : 'Work the lab first: its starting values are not your answer yet.'}
@@ -778,7 +778,7 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
                 const reasons = feedback.metadata?.missReasons || {};
                 const text = feedback.isCorrect
                   ? 'Every part of your modelling reasoning holds up.'
-                  : `Still to fix: ${missed.map((part) => reasons[part] || label[part] || part).join('; ')}. Everything else is right.`;
+                  : `Still to fix: ${missed.map((part) => reasons[part] || label[part] || part).join('; ')}.${parts.length > missed.length ? ' Everything else is right.' : ''}`;
                 return <ResultPill ok={feedback.isCorrect} message={text}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>;
               })()}
               {feedback.isCorrect || questionTerminal || answersRevealed ? (

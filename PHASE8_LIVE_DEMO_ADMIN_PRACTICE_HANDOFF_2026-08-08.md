@@ -26,7 +26,7 @@ This build continues directly from `MathMaster_FULL_PLATFORM_PHASE_7A-7D_COMPLET
 
 ## Root Administration
 
-- Protected root identity remains `matthew.hawkins@desotoisd.org`.
+- Protected root identity remains one account fixed in the server code.
 - The root email always sees the Teacher View / Administration entry. This is UI discoverability only; privileged calls still require the server root claim.
 - If the root token is stale, Administration opens with an authorization/deployment warning instead of silently disappearing.
 - Root admin can create student account shells, choose student ID/name/class, and assign a teacher.

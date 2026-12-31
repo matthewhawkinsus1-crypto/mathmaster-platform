@@ -238,7 +238,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10F:v2-reverse-conjugates-to-factor",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -512,7 +512,8 @@
               "Bsq": "B*B"
             },
             "constraints": [
-              "A!=B"
+              "A!=B",
+              "gcd(A,B)==1"
             ]
           }
         }

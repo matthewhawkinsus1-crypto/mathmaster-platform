@@ -143,7 +143,7 @@ test('no question or answer content crosses the client boundary', () => {
 });
 
 test('the legacy one-shot course refresh is deprecated and no longer the normal route', () => {
-  const deprecated = region(admin, 'Deprecated: one-shot course refresh', '</details>', 'deprecated course refresh');
+  const deprecated = region(admin, 'Older way: refresh one course at once', '</details>', 'deprecated course refresh');
   assert.match(deprecated, /Superseded by the certified course Path release/);
   assert.match(deprecated, /Refresh course Path bank/);
   assert.match(deprecated, /cannot be resumed/);
@@ -157,7 +157,7 @@ test('the specialised ASVAB and SAT/ACT/TSIA2 releases keep their own controls',
   assert.match(admin, /Refresh SAT \/ ACT \/ TSIA2 release/);
   assert.match(admin, /refreshReleasedAsvabPathBank/);
   assert.match(admin, /refreshReleasedCcmrPathBanks/);
-  assert.match(admin, /atomic and preserves the independently tracked ASVAB release/);
+  assert.match(admin, /The SAT\/ACT\/TSIA2 refresh is saved all at once or not at all, and it never changes ASVAB\./);
 
   // The V2 control is for course content only and must not claim otherwise.
   assert.match(panel, /Grade 6, Grade 7, Grade 8, Algebra I and Algebra II/);

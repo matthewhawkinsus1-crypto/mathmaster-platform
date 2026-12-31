@@ -153,6 +153,17 @@ test('every lesson a browser driver, fixture or helper names is in DRIVER_LESSON
   }
   assert.ok(named.size >= 25, `${named.size} lessons and folders named`);
   const journeys = CI_AREAS['student-teacher-journeys'];
+  // Our own test lessons are read by the drivers too: each one runs every journey.
+  const testLessons = filesUnder('tests/fixtures/lessons');
+  assert.ok(testLessons.length >= 2, `${testLessons.length} test lessons`);
+  for (const lesson of testLessons) {
+    const read = sources.filter((file) => file.startsWith('tests/browser/') && readFileSync(path.join(repo, file), 'utf8').includes(lesson));
+    assert.ok(read.length > 0, `${lesson} is named by a driver`);
+    assert.ok(reachedBy(lesson, journeys), `${lesson} runs the journeys`);
+    assert.equal(pr([lesson]).only['student-teacher-journeys'], '', `${lesson}: the whole workflow`);
+    assert.equal(pr([lesson], { draft: true }).only['student-teacher-journeys'], 'every-question-renders', `${lesson}: rendered on a draft`);
+    assert.equal(pr([lesson]).areas['answer-acceptance-audit'], true, `${lesson}: its keys are audited`);
+  }
   const missing = [...named].filter((lesson) => {
     // A folder, or a glob of one, stands for any lesson in it.
     const sample = lesson.endsWith('.json') && !lesson.includes('*') ? lesson : `${lesson.split('/')[0]}/Any_Lesson.json`;
@@ -213,7 +224,7 @@ test('every job of a workflow that can run in part honours `only`; no other work
 
 // The Firestore rules and emulator certifications are four jobs since 2026-12-19 (ciFirestoreSplit.test.mjs).
 const SUITE_LEFT_OUT = ['live-challenge-launch', 'firestore-certifications-rules', 'firestore-certifications-isolation',
-  'firestore-certifications-districts', 'firestore-certifications-classes'];
+  'firestore-certifications-districts', 'firestore-certifications-classes', 'real-rules-browser'];
 
 test('lessons, documents and plans alone run the suite without its emulator jobs; anything else runs it whole', () => {
   for (const files of [['docs/plans/2026-12-07-x.md'], ['teacher-import-jsons/algebra1-module4/New.json', 'docs/ci.md', 'README.md']]) {

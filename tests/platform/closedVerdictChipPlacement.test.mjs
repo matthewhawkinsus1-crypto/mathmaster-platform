@@ -24,7 +24,7 @@ const engine = executableSource(read('src/QuestionEngine.jsx'));
 // The chip's own class: since student pass 3 it carries no role or label of
 // its own (one announcement per result — the closed card says the verdict).
 const CHIP_LABEL = 'className="mathmaster-closed-verdict"';
-const GATE = '{isExpired && showOutcomeFeedback && (';
+const GATE = '{(isExpired || cameBackRight) && showOutcomeFeedback && (';
 
 // From the chip's own gate to the end of its wording: the whole chip.
 const chipBlock = () => {
@@ -38,13 +38,15 @@ const chipBlock = () => {
 test('the verdict chip is shown only once the question is closed and outcome feedback is allowed', () => {
   const block = chipBlock();
   // Nothing between the gate and the chip opens another condition: the gate
-  // that encloses the chip is exactly "closed (out of attempts) and outcome
-  // feedback allowed" — a DOL or an open item never shows it.
+  // that encloses the chip is exactly "closed (out of attempts, or a right
+  // answer the student came back to) and outcome feedback allowed" — a DOL or an open item never shows it.
   assert.doesNotMatch(block.slice(GATE.length), /\{[^{}]*&&\s*\(/, 'no other condition sits between the gate and the chip');
   // Shown, not announced: the closed card's region says the verdict once.
   assert.doesNotMatch(block, /role="status"|aria-live/);
   // The region ends at "' — review below' : ''}", so its wording is part of the match.
-  assert.match(block, /\{expiredAlmost \? 'Almost' : 'Incorrect'\}\{reviewAvailable && feedbackOpen \? $/);
+  assert.match(block, /\{cameBackRight \? 'Correct' : <>\{expiredAlmost \? 'Almost' : 'Incorrect'\}\{reviewAvailable && feedbackOpen \? $/);
+  // Just after a right answer the outcome says "Correct!": the chip is for a later visit only.
+  assert.match(engine, /const cameBackRight = isCorrect && !feedback;/);
   // One chip, not a second copy left floating somewhere else.
   assert.equal(engine.split(CHIP_LABEL).length - 1, 1);
 });

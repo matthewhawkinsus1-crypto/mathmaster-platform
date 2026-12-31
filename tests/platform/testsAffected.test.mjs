@@ -107,6 +107,13 @@ const KNOWN_GAPS = new Map([
   ['tests/platform/calculatorDriversWaitForFocus.test.mjs', 'it reads browser drivers (tests/browser) that drive GraphingCalculatorPanel; the link is the drivers\' behaviour, not a path'],
 ]);
 
+// A file a later commit removed, and the file that holds its content now. The rules promotion moved the district draft
+// (firestore.rules.district-draft) into firestore.rules and deleted it: a past pull request that changed the draft
+// changed what firestore.rules now is.
+const SUCCEEDED_BY = new Map([
+  ['firestore.rules.district-draft', 'firestore.rules'],
+]);
+
 test('over past pull requests, the affected set includes every test changed alongside the code (known gaps named)', { skip: spawnSync('git', ['cat-file', '-e', `${PINNED}^{commit}`], { cwd: repo }).status === 0 ? false : 'the pinned commit is not in this clone (shallow checkout)' }, () => {
   const git = (args) => spawnSync('git', args, { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout.split('\n').filter(Boolean);
   const merges = git(['log', '--first-parent', '--merges', '--format=%H', '-n', '80', PINNED]);
@@ -115,7 +122,7 @@ test('over past pull requests, the affected set includes every test changed alon
   let checked = 0;
   const missed = [];
   for (const merge of merges) {
-    const files = git(['diff', '--name-only', '--no-renames', `${merge}^1`, merge]);
+    const files = [...new Set(git(['diff', '--name-only', '--no-renames', `${merge}^1`, merge]).map((file) => SUCCEEDED_BY.get(file) ?? file))];
     const tests = files.filter((file) => isTest(file) && existsSync(path.join(repo, file)));
     const code = files.filter((file) => !isTest(file) && existsSync(path.join(repo, file)) && /^(src|functions|scripts|firestore)/.test(file));
     if (!tests.length || !code.length) continue;

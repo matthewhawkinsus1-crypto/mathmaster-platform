@@ -8,6 +8,7 @@ import {
   PRACTICE_SOLUTION,
   describePracticeHistorySolution,
   practiceHistoryCapNotice,
+  practiceHistoryCapNoticeForTeacher,
   practiceHistorySolutionSource,
   studentAttemptLabel,
   studentSupportNames,
@@ -78,6 +79,7 @@ export const StudentPracticeHistory = ({
   // ({ sessionId }) => the session's review (getMyPathSessionRecap). Absent —
   // a teacher's read-only view, the simulator — and no solution is offered.
   loadSessionRecap = null,
+  teacherView = false,
 }) => {
   const [teksFilter, setTeksFilter] = useState('all');
   // One review per session, shared by its questions; a failed load is
@@ -113,7 +115,7 @@ export const StudentPracticeHistory = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' }}>
         <div>
           <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(26 * var(--mm-px))' }}>Practice History</h1>
-          <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Every answer you have checked, newest first.</p>
+          <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Every answer {teacherView ? 'the student has' : 'you have'} checked, newest first.</p>
         </div>
         <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>
           Skill
@@ -143,7 +145,7 @@ export const StudentPracticeHistory = ({
 
       {capNotice && (
         <p role="status" style={{ margin: '-10px 0 18px', padding: '10px 12px', borderRadius: '8px', background: 'var(--mm-surface-tint)', color: 'var(--mm-primary-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
-          {capNotice}
+          {teacherView ? practiceHistoryCapNoticeForTeacher(eventLimit) : capNotice}
         </p>
       )}
 
@@ -155,7 +157,7 @@ export const StudentPracticeHistory = ({
               <li key={week.weekKey} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px 14px', flexWrap: 'wrap', padding: '10px 14px', border: '1px solid var(--mm-border)', borderRadius: '9px', background: 'var(--mm-surface)' }}>
                 <strong style={{ color: 'var(--mm-text-strong)' }}>{week.label}</strong>
                 <span style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>
-                  {week.answers} {week.answers === 1 ? 'answer' : 'answers'} · {week.accuracy}% correct · {week.onYourOwn} on your own
+                  {week.answers} {week.answers === 1 ? 'answer' : 'answers'} · {week.accuracy}% correct · {week.onYourOwn} on {teacherView ? 'their' : 'your'} own
                   {week.partial && <span style={{ ...chipStyle, marginLeft: '8px', background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)' }}>Older answers not shown</span>}
                 </span>
               </li>
@@ -199,7 +201,7 @@ export const StudentPracticeHistory = ({
                       and what help was on the table — by the names they saw,
                       never a stored support id. */}
                   <div><strong>Tools on screen:</strong> {studentSupportNames(item.supportsPresented).join(', ') || 'None'}</div>
-                  <div><strong>You used:</strong> {studentSupportNames(item.supportsUsed).join(', ') || 'None'}</div>
+                  <div><strong>{teacherView ? 'The student' : 'You'} used:</strong> {studentSupportNames(item.supportsUsed).join(', ') || 'None'}</div>
                 </div>
                 {typeof loadSessionRecap === 'function' && practiceHistorySolutionSource(item.rawEvent) && (
                   <PracticeHistorySolution {...practiceHistorySolutionSource(item.rawEvent)} loadRecap={loadRecap} />

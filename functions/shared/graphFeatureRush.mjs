@@ -56,10 +56,13 @@ import {
   RUSH_SIGN_FLIP,
   RUSH_SKIP_PAUSE_MS,
   RUSH_VERDICT,
+  fairMissEnds,
+  fairRevealMs,
   isSystemQuestion,
   rushLockoutMs,
   rushPressAnswer,
   rushQuestionWeight,
+  secondTryPoints,
 } from './graphFeatureRushRules.mjs';
 
 // The shared rules, re-exported for the server and tests.
@@ -197,6 +200,8 @@ const paceAfter = (pace, receipt) => {
   }
   const questionIndex = integerOr(receipt?.questionIndex, 0);
   const requiredMs = requiredBefore(pace, questionIndex);
+  // The miss that ended an item shows its answer: a wrong press for the item's own wait.
+  if (globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && receipt?.revealed === true) return Object.freeze({ requiredMs, pauseOwedMs: Math.max(RUSH_SKIP_PAUSE_MS, finiteOr(receipt.waitMs, 0)), missesInARow: 0, questionIndex });
   if (receipt?.forfeit === true) return Object.freeze({ requiredMs, pauseOwedMs: RUSH_SKIP_PAUSE_MS, missesInARow: 0, questionIndex });
   if (receipt?.isCorrect === true) {
     return Object.freeze({ requiredMs, pauseOwedMs: receipt.completesQuestion === true ? RUSH_COMPLETE_FLASH_MS : 0, missesInARow: 0, questionIndex });
@@ -326,6 +331,7 @@ export const rushTapDiagnosis = ({ question, tap = {}, tolerance = {} } = {}) =>
 
 /** The verdict a recorded receipt stands for (a replayed attempt reports it again). */
 export const verdictOfReceipt = (receipt = {}) => {
+  if (globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && receipt.revealed === true) return RUSH_VERDICT.MISS;
   if (receipt.forfeit === true) return RUSH_VERDICT.SKIPPED;
   return receipt.isCorrect === true ? RUSH_VERDICT.HIT : RUSH_VERDICT.MISS;
 };
@@ -403,7 +409,7 @@ export const applyRushAttempts = ({
         replay: true,
         targetId: prior.isCorrect === true ? prior.targetId ?? null : null,
         completesQuestion: prior.completesQuestion === true,
-        ...(receipts[autoSkipAttemptId(attempt.attemptId)] ? { autoSkipped: true } : {}),
+        ...(receipts[autoSkipAttemptId(attempt.attemptId)] || (globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && prior.revealed === true) ? { autoSkipped: true } : {}),
       }));
       return;
     }
@@ -524,7 +530,13 @@ export const applyRushAttempts = ({
     // A correct answer earns its share of the item: a point a target found
     // (the weight of a tapped feature is its target count), the whole weight
     // for a checked set, "Does Not Exist" or "Off screen".
-    const points = isCorrect ? Math.round((weight * (found.length + 1)) / targetCount) - Math.round((weight * found.length) / targetCount) : 0;
+    const fullPoints = isCorrect ? Math.round((weight * (found.length + 1)) / targetCount) - Math.round((weight * found.length) / targetCount) : 0;
+    // In a room where guessing does not pay (liveChallengeFairGuessing.mjs), an
+    // answer after a miss on this item earns half, and the miss that uses the
+    // last try ends the item in its own receipt.
+    const fair = globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && Boolean(question.guessRule);
+    const points = fair && state.cursorAttempts > found.length ? secondTryPoints(fullPoints) : fullPoints;
+    const endsItem = fair && !isCorrect && !forfeit && fairMissEnds(question, state.cursorAttempts - found.length + 1, attempt.kind);
     const score = strategy?.scoreTargetAttempt
       ? strategy.scoreTargetAttempt({ completesQuestion, isCorrect, points })
       : { pointsAwarded: points };
@@ -557,7 +569,9 @@ export const applyRushAttempts = ({
       attemptKind: attempt.kind,
       targetId,
       isCorrect,
-      ...(forfeit ? { forfeit: true } : {}),
+      ...(forfeit || endsItem ? { forfeit: true } : {}),
+      ...(endsItem ? { revealed: true, waitMs: fairRevealMs(question, attempt.kind) } : {}),
+      ...(fair ? { guessRule: question.guessRule } : {}),
       completesQuestion,
       // Where a tap landed, for analysing what students mistake for a feature.
       ...(attempt.kind === RUSH_ATTEMPT_KIND.TAP ? { x: round3(attempt.x), y: round3(attempt.y), pointer: attempt.pointer } : {}),
@@ -574,7 +588,7 @@ export const applyRushAttempts = ({
     // THE LAST ALLOWED MISS SKIPS THE GRAPH, decided here and not only on the
     // device: the rule holds for a device that never sends the skip, and a
     // student who refreshes after that miss resumes on the next graph.
-    let autoSkipped = false;
+    let autoSkipped = endsItem;
     if (!isCorrect && !forfeit) {
       const progress = rushQuestionProgress({ receipts, roundIndex: round, questionIndex: attempt.questionIndex, targetCount, weight });
       // Three wrong checks of a set (a domain, a range, an interval), eight misses on a tap question.

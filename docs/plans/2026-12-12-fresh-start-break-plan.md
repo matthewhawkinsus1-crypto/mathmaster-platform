@@ -63,7 +63,7 @@ Each step ends with a check and has a way back. "Release" means the owner's rele
 ### C. Rehearse on the scratch copy (day 2 to 3)
 8. Run the purge tool's dry run against the scratch copy: it prints how many students, and what would be deleted, anonymised and kept. Every plan's `--out` is a new directory inside one purge folder; keep them all there, and never move or edit one (a later `--verify` counts the receipts of the other plans in that folder).
 9. Run the purge for real against the scratch copy.
-10. **Check:** no student record is left; classes, answer keys, question banks and settings are unchanged. Assignments and discipline settings are unchanged except that each student's own entry is taken out; the dry run lists these rewrites (KG4). Every student the dry run counted is finished: right after each plan's run, `--verify --plan <sha>` for that plan, which only reads, shows all four lines PASS (KG21, KG23). The receipt says what the rule actually deleted and whether a run was cut off or resumed; it is information, not the check.
+10. **Check:** no student record is left; classes, answer keys, question banks and settings are unchanged. Assignments and discipline settings are unchanged except that each student's own entry is taken out; the dry run lists these rewrites (KG4). Every student the dry run counted is finished: right after each plan's run, `--verify --plan <sha>` for that plan, which only reads, shows all five lines PASS (KG21, KG23; line 5, sign-in accounts left, may be passed only by `--acknowledge-leftover-accounts` with its exact count). The receipt says what the rule actually deleted and whether a run was cut off or resumed; it is information, not the check.
 11. Run the dry runs of the district record writer, the readiness report and the backfill against the scratch copy, so each tool has touched a real project once before production.
 
 ### D. The purge, on production (one day, on the owner's explicit yes)
@@ -90,7 +90,7 @@ The vouch flag (`--checkout-vouched-by`) is **not rehearsed**: the tool refuses 
 25. **Way back:** the backfill has an undo; stamping off is a release.
 
 ### G. The first switches, exercised with a made-up class (last days of the break)
-26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`).
+26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`). Not before readiness line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained (R2). And not before readiness line 20 reads READY: only one district record is active until the rules' flag reads enforced.
 27. As a teacher, with a made-up class of a few students: sign in by PIN and by Google, assign, answer, grade, push a grade to a test Classroom course, let the scheduled jobs run for a day.
 28. Release with per-district jobs on (`scopeJobWalks`), once the standing readiness count (line 11) has been at zero for a day. Run the readiness report from the released checkout: it judges the switches of the code it is run from (line 5), with `--expect` for each switch that release turns on (KG11).
 29. **Check:** the readiness report is clean, with two exceptions. Line 3 still names the nine of step 23. Line 6 names staff accounts that have not signed in since step 26; these are cleared in January, step 3. Nothing in the logs is refused that should not be.

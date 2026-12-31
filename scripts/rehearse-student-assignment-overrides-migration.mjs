@@ -42,6 +42,7 @@
 //     --config tests/browser/emulator/firebase.json \
 //     "node scripts/rehearse-student-assignment-overrides-migration.mjs"
 import './lib/operatorLoadGuard.mjs';
+import { ROOT_ADMIN_EMAIL } from '../tests/support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -72,7 +73,6 @@ import { runStudentControlsMigrationPass, stripReportRows } from '../src/platfor
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require(path.join(here, '../functions/shared/rolePolicyIdentity.cjs'));
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run this through firebase emulators:exec — never against a real project.');
 

@@ -4,7 +4,7 @@
 // minus 2 minus 4" — no "times", and nothing to say where the bars close.
 // Algebra I DOL #3: f(n) = f(n − 1) + 4 was "f of the quantity n minus 1 plus
 // 4", which is also how f(n − 1 + 4) sounds; "aₙ" went to the engine raw.
-// Operations / Dividing polynomials: "plus 5a-7", "x-7 minus the fraction …"
+// Polynomials: "plus 5c-8", "x-6 minus the fraction …"
 // — a term just before a second sign kept its hyphen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,7 +30,7 @@ test('a function input of more than one term ends at a pause where more follows'
 
 test('no term keeps a hyphen, whatever sign comes after it', () => {
   assert.equal(mathToSpeech('x-7-\\frac{50}{x-5}'), 'x minus 7 minus the fraction 50 over x minus 5 end fraction');
-  assert.equal(mathToSpeech('(3a^2-4a+2)+(a^2+5a-7)'), 'the quantity 3a squared minus 4a plus 2 end quantity plus the quantity a squared plus 5a minus 7');
+  assert.equal(mathToSpeech('(3c^2-4c+6)+(c^2+5c-8)'), 'the quantity 3c squared minus 4c plus 6 end quantity plus the quantity c squared plus 5c minus 8');
   assert.equal(mathToSpeech('y = -(x-3) - 2'), 'y equals negative the quantity x minus 3 end quantity minus 2');
   assert.equal(mathToSpeech('3 - -2'), '3 minus negative 2');
 });
@@ -111,10 +111,10 @@ test('(fg)(x) is the product of two functions, applied: "f times g of x" (AX20)'
 });
 
 // Module 2 walkthrough (math-speech-2, item 10): where a bracket closed was
-// never said, so "(0.002x² + 4x + 350) − 12x" sounded like one quantity.
+// never said, so "(0.003x² + 5x + 280) − 14x" sounded like one quantity.
 test('where a quantity of more than one term closes is said when more follows', () => {
-  assert.equal(speechTextFor('P(x) = (0.002x² + 4x + 350) − 12x'), 'P of x equals the quantity 0.002x squared plus 4x plus 350 end quantity minus 12x');
-  assert.notEqual(speechTextFor('(0.002x² + 4x + 350) − 12x'), speechTextFor('(0.002x² + 4x + 350 − 12x)'));
+  assert.equal(speechTextFor('P(x) = (0.003x² + 5x + 280) − 14x'), 'P of x equals the quantity 0.003x squared plus 5x plus 280 end quantity minus 14x');
+  assert.notEqual(speechTextFor('(0.003x² + 5x + 280) − 14x'), speechTextFor('(0.003x² + 5x + 280 − 14x)'));
   assert.equal(speechTextFor('(x − 3)/2 + 1'), 'the quantity x minus 3 end quantity over 2 plus 1');
   assert.equal(speechTextFor('(x + 2)(x + 3) = 0'), 'the quantity x plus 2 end quantity times the quantity x plus 3 equals 0');
   // Nothing more, a relation, or the bracket's own power: read as before.

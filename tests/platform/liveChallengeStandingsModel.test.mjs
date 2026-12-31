@@ -150,8 +150,8 @@ test('the results moment: the round\'s own table, the standings it left, and you
   assert.equal(view.selfStanding.movement.direction, 'same');
   assert.equal(view.standings.find((row) => row.playerKey === 'a').movement.text, '↑1');
   assert.equal(view.standings.find((row) => row.playerKey === 'b').movement.text, '↓1');
-  assert.equal(roundPlacementSentence(view.self, view.fieldSize), 'You tied for 2nd of 3');
-  assert.equal(roundPlacementSentence(view.rows[0], 3), 'You placed 1st of 3');
+  assert.equal(roundPlacementSentence(view.self, view.fieldSize), 'You tied for 2nd of the 3 who answered');
+  assert.equal(roundPlacementSentence(view.rows[0], 3), 'You placed 1st of the 3 who answered');
   assert.equal(roundPlacementSentence(view.rows[3], 3), 'No answer this round.');
   assert.equal(roundPlacementSentence(null, 3), 'You will play from the next round.');
   // The first round has nothing to move from; a room from before standings
@@ -192,7 +192,7 @@ test('a per-response round lists what each player earned, so no place sits besid
   ]);
   const points = view.rows.filter((row) => row.participated).map((row) => row.roundPoints);
   assert.deepEqual(points, [...points].sort((left, right) => right - left), 'never a smaller number above a bigger one');
-  assert.equal(roundPlacementSentence(view.self, view.fieldSize), 'You tied for 2nd of 4');
+  assert.equal(roundPlacementSentence(view.self, view.fieldSize), 'You tied for 2nd of the 4 who answered');
   // Correct Count: equal credit, equal place.
   const counted = roundResultsView({ summary: { ...summary, scoringStrategyId: 'correctCount', standings: summary.standings.map((row) => ({ ...row, roundPoints: row.participated && row.playerKey !== 'eagle' ? 1 : 0 })) } });
   assert.deepEqual(counted.rows.filter((row) => row.participated).map((row) => row.place.short), ['T-1', 'T-1', 'T-1', '4']);

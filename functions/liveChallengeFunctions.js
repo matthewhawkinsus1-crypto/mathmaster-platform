@@ -8,14 +8,18 @@ const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { countRun } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const challengeSampling = require("./lib/challengeSampling");
+const { isTestOnlyQuestion } = require("./lib/testOnlyQuestions");
 const authLib = require("./lib/auth");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const mathPath = require("./lib/mathPath");
+const { blankResponseMessage } = require("./lib/blankResponse");
 const {
   LIVE_CHALLENGE_INVITES,
   LIVE_CHALLENGE_MATCH_RESULTS,
@@ -179,9 +183,20 @@ const questionStyleLabel = (style) => (
       : ""
 );
 
+/**
+ * One bank question by id for a live round, or null when there is none to play:
+ * the document is gone, or it is a secure Test question (lib/testOnlyQuestions.js).
+ * A game or dry run made earlier may still name such an id.
+ */
+async function readChallengeBankQuestion(db, questionId) {
+  const snapshot = await db.collection("pathQuestionBank").doc(questionId).get();
+  const question = snapshot.exists ? (snapshot.data() || {}) : null;
+  return question && !isTestOnlyQuestion(question) ? question : null;
+}
+
 async function loadChallengeCandidates(db, { courseId, standardCode, questionStyle = "any", roundSeconds = null, timingMode = "timed" }) {
   const challenge = await liveChallengeRules();
-  const { difficulty } = await liveChallengeEngine();
+  const { difficulty, switches, roundTiming } = await liveChallengeEngine();
   const normalized = challenge.canonicalChallengeStandard(standardCode);
   const style = challenge.canonicalQuestionStyle(questionStyle);
   // A RANDOM WINDOW, NOT THE FIRST PAGE. Without ordering, Firestore returns
@@ -198,6 +213,7 @@ async function loadChallengeCandidates(db, { courseId, standardCode, questionSty
   const candidates = sampledDocs
     .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
     .filter((question) => question.active !== false)
+    .filter((question) => !isTestOnlyQuestion(question))
     .filter((question) => normalized !== "mixed" || String(question.courseId || courseId) === courseId)
     // TWO SEPARATE GATES, ON PURPOSE.
     //
@@ -215,11 +231,14 @@ async function loadChallengeCandidates(db, { courseId, standardCode, questionSty
   // A caller that names no round length (an older dry run) is not filtered.
   // Judged against the length each question's round would actually run
   // (complexityAdjustedRoundSeconds, as prepareLiveChallengeRoundOpening
-  // computes it), not the teacher's baseline.
+  // computes it), not the teacher's baseline. While LIVE_CHALLENGE_CAREFUL_CLOCK
+  // is on that length comes from the question, so a DOK 3 question always fits.
   const fitting = roundSeconds == null
     ? candidates
     : candidates.filter((question) => difficulty.fitsTimedRound(question, {
-      roundSeconds: challenge.complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question }),
+      roundSeconds: switches.carefulClockOn()
+        ? roundTiming.carefulClockSecondsFor({ question, settingSeconds: roundSeconds, timingMode })
+        : challenge.complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question }),
       timingMode,
     }));
 
@@ -653,16 +672,30 @@ function liveChallengeQuestionPlanner(mode) {
   return planner;
 }
 
-async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, solutionSink = null }) {
-  const snapshot = authoredQuestion ? null : await db.collection("pathQuestionBank").doc(questionId).get();
-  if (!authoredQuestion && !snapshot.exists) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
-  const authored = authoredQuestion || snapshot.data() || {};
+/**
+ * The one draw behind a round: opening it, its progress, its grading and the
+ * teacher's dry run all come through here, so they always hold the same version.
+ * A second-chance round asks its original round's version again, with new
+ * numbers of its own (liveChallengeDraw.mjs replayDrawable).
+ */
+async function drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf = null }) {
+  const { liveChallengeDrawable, replayDrawable } = await import("./shared/liveChallengeDraw.mjs");
+  const seedKey = (round) => `challenge|${roomId}|${round}|${questionId}`;
+  let drawable = liveChallengeDrawable(authored);
+  if (!drawable) return { question: null, parameters: null, reason: "No version of this question can be answered in a live round." };
+  const original = secondChanceOf?.[String(roundIndex)];
+  if (original != null) drawable = replayDrawable(drawable, await mathPath.instantiateQuestion(drawable, seedKey(original)));
+  return mathPath.instantiateQuestion(drawable, seedKey(roundIndex));
+}
+
+async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, secondChanceOf = null, solutionSink = null }) {
+  const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
+  if (!authored) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
   // A bank record may be a generator template. Live Challenge must instantiate
   // it on the server exactly as My Math Path does; grading reconstructs the
   // same draw from this deterministic seed, so the browser never chooses the
   // numbers or receives the answer-bearing generator parameters.
-  const seedKey = `challenge|${roomId}|${roundIndex}|${questionId}`;
-  const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
+  const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf });
   if (!instantiated.question) throw new HttpsError("failed-precondition", "A Live Challenge question could not be generated.");
   const issued = { ...instantiated.question, activityRole: "practice" };
   const plan = await mathPath.buildIssuePlan(issued);
@@ -926,13 +959,16 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
     mode,
     request.data?.roundCount || warmupChallengeConfig?.roundCount,
   );
-  const roundSeconds = engine.modes.normalizeModeRoundSeconds(
-    mode,
-    request.data?.roundSeconds || warmupChallengeConfig?.roundSeconds,
-  );
+  const requestedSeconds = request.data?.roundSeconds || warmupChallengeConfig?.roundSeconds;
   const timingMode = mode.capabilities.paceTiming ? challenge.normalizeChallengeTimingMode(request.data?.timingMode) : "timed";
+  // A new shared-question room keeps the pace it is made with (LIVE_CHALLENGE_PACE).
+  const clockPace = engine.switches.paceSettingOn() && mode.capabilities.paceTiming && timingMode !== "pace"
+    ? engine.pace.paceOf({ clockPace: request.data?.clockPace, roundSeconds: requestedSeconds })
+    : null;
+  const roundSeconds = engine.modes.normalizeModeRoundSeconds(mode, clockPace ? engine.pace.PACE_SETTING_SECONDS[clockPace] : requestedSeconds);
+  // The cut to a few seconds once most have answered: with a pace it is off unless asked for.
   const roundClosingThreshold = mode.capabilities.closingThreshold
-    ? challenge.normalizeRoundClosingThreshold(request.data?.roundClosingThreshold)
+    ? challenge.normalizeRoundClosingThreshold(request.data?.roundClosingThreshold ?? (engine.switches.paceSettingOn() ? null : request.data?.roundClosingThreshold))
     : null;
   const secondChanceMode = mode.capabilities.secondChance && request.data?.secondChanceMode === "automatic" ? "automatic" : "off";
   const defaultTitle = `${className || classPeriod || "Class"} Live Challenge`;
@@ -941,6 +977,8 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
   let modeConfig;
   try {
     modeConfig = engine.modes.normalizeModeConfig(mode, request.data || {});
+    // A new room keeps the guessing rule it is made with (LIVE_CHALLENGE_FAIR_GUESSING).
+    modeConfig = engine.guessing.withGuessRule(modeConfig);
   } catch (error) {
     if (LIVE_CHALLENGE_CONFIG_ERRORS.has(error?.name)) throw new HttpsError("invalid-argument", error.message);
     throw error;
@@ -1076,6 +1114,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
     roundCount: actualRoundCount,
     requestedRoundCount,
     roundSeconds,
+    ...(clockPace ? { clockPace } : {}),
     timingMode,
     roundClosingThreshold,
     secondChanceMode,
@@ -1323,6 +1362,26 @@ async function requireOwnedDryRun(db, request, dryRunId) {
   return { teacherEmail, ref, dryRun };
 }
 
+/**
+ * One rehearsed round. While LIVE_CHALLENGE_CAREFUL_CLOCK is on it carries the
+ * seconds its question would run in the game; off, the rehearsal's clock is the
+ * teacher's setting for every round, as it was.
+ */
+async function buildDryRunRound(db, { ref, roundIndex, questionId, authoredQuestion, roundSeconds, timingMode, clockPace }) {
+  const { switches, roundTiming } = await liveChallengeEngine();
+  const solutionSink = switches.carefulClockOn() ? {} : null;
+  const question = await buildLiveChallengePublicQuestion(db, {
+    roomId: ref.id, roundIndex, questionId, authoredQuestion, solutionSink,
+  });
+  return {
+    roundIndex,
+    question,
+    ...(solutionSink ? {
+      roundSeconds: roundTiming.carefulClockSecondsFor({ question: solutionSink.issued, settingSeconds: roundSeconds, timingMode, clockPace }),
+    } : {}),
+  };
+}
+
 exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
@@ -1333,12 +1392,13 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
   const courseId = challengeCourseId(request.data?.courseId);
   const standardCode = challenge.canonicalChallengeStandard(request.data?.standardCode || "mixed");
   const requestedRoundCount = challenge.normalizeRoundCount(request.data?.roundCount);
-  const roundSeconds = challenge.normalizeRoundSeconds(request.data?.roundSeconds);
   const timingMode = challenge.normalizeChallengeTimingMode(request.data?.timingMode);
 
   // The same mode registry and question planners as a real room, so a dry run
   // rehearses exactly what students would receive.
   const engine = await liveChallengeEngine();
+  const clockPace = engine.switches.paceSettingOn() && timingMode !== "pace" ? engine.pace.paceOf(request.data || {}) : null;
+  const roundSeconds = challenge.normalizeRoundSeconds(clockPace ? engine.pace.PACE_SETTING_SECONDS[clockPace] : request.data?.roundSeconds);
   const mode = engine.modes.getChallengeMode(request.data?.challengeMode);
   if (!mode.capabilities.dryRun) {
     throw new HttpsError("failed-precondition", `${mode.label} is rehearsed with its own preview, not a dry run.`);
@@ -1382,15 +1442,13 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
     roundSeconds,
     timingMode,
     questionIds,
+    ...(clockPace ? { clockPace } : {}),
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   }));
 
-  const rounds = await Promise.all(questionIds.map(async (questionId, roundIndex) => ({
-    roundIndex,
-    question: await buildLiveChallengePublicQuestion(db, {
-      roomId: ref.id, roundIndex, questionId, authoredQuestion: planned.roundQuestions?.[roundIndex] || null,
-    }),
+  const rounds = await Promise.all(questionIds.map((questionId, roundIndex) => buildDryRunRound(db, {
+    ref, roundIndex, questionId, authoredQuestion: planned.roundQuestions?.[roundIndex] || null, roundSeconds, timingMode, clockPace,
   })));
 
   return { dryRunId: ref.id, courseId, standardCode, questionStyle, challengeMode: mode.id, solverRaceFocus, solverRaceDifficulty, roundSeconds, timingMode, roundCount: rounds.length, rounds };
@@ -1418,12 +1476,10 @@ exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRu
   const districtStamp = await districtStampFor(request.auth);
   await ref.set(districtStamp(ref, patch, { stored: dryRun }), { merge: true });
 
-  return {
-    roundIndex,
-    question: await buildLiveChallengePublicQuestion(db, {
-      roomId: ref.id, roundIndex, questionId: swapped.questionId, authoredQuestion: swapped.authoredQuestion || null,
-    }),
-  };
+  return buildDryRunRound(db, {
+    ref, roundIndex, questionId: swapped.questionId, authoredQuestion: swapped.authoredQuestion || null,
+    roundSeconds: dryRun.roundSeconds, timingMode: dryRun.timingMode, clockPace: dryRun.clockPace,
+  });
 }));
 
 exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallengeDryRunResponse", async (request) => {
@@ -1438,13 +1494,15 @@ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallenge
   // The same seed the public question was built from, so the teacher is graded
   // against the draw they were actually shown.
   const authoredQuestion = dryRun.roundQuestions?.[roundIndex] || null;
-  const snapshot = authoredQuestion ? null : await db.collection("pathQuestionBank").doc(questionId).get();
-  if (!authoredQuestion && !snapshot.exists) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
-  const instantiated = await mathPath.instantiateQuestion(authoredQuestion || snapshot.data() || {}, `challenge|${ref.id}|${roundIndex}|${questionId}`);
+  const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
+  if (!authored) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
+  const instantiated = await drawLiveChallengeQuestion(authored, { roomId: ref.id, roundIndex, questionId });
   if (!instantiated.question) throw new HttpsError("failed-precondition", "That question could not be regenerated.");
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", "That question can no longer be securely graded.");
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
+  const blankMessage = await blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 
   // Shaped like submitLiveChallengeResponse so the round renders identically,
@@ -1628,18 +1686,25 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
   if (!questionId) throw new HttpsError("failed-precondition", "That Live Challenge round has no question.");
   const authoredQuestion = privateState.roundQuestions?.[roundIndex] || null;
   const solutionSink = {};
-  const currentQuestion = await buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion, solutionSink });
+  const currentQuestion = await buildLiveChallengePublicQuestion(db, {
+    roomId, roundIndex, questionId, authoredQuestion, secondChanceOf: privateState.secondChanceOf, solutionSink,
+  });
   // A multi-step (DOK 3+) question never runs under DOK3_MIN_ROUND_SECONDS in
   // a timed round, whatever the adjustment gave (liveChallengeDifficulty.mjs).
-  const { difficulty } = await liveChallengeEngine();
-  const roundSeconds = difficulty.timedRoundSecondsFor({
-    question: solutionSink.issued || authoredQuestion || currentQuestion,
-    adjustedSeconds: challenge.complexityAdjustedRoundSeconds({
-      baselineSeconds: room.roundSeconds,
-      question: authoredQuestion || currentQuestion,
-    }),
-    timingMode: room.timingMode,
-  });
+  const { difficulty, switches, roundTiming } = await liveChallengeEngine();
+  const issued = solutionSink.issued || authoredQuestion || currentQuestion;
+  // While LIVE_CHALLENGE_CAREFUL_CLOCK is on, twice the careful seconds of the
+  // version just issued (liveChallengeRoundTiming.mjs).
+  const roundSeconds = switches.carefulClockOn()
+    ? roundTiming.carefulClockSecondsFor({ question: issued, settingSeconds: room.roundSeconds, timingMode: room.timingMode, clockPace: room.clockPace })
+    : difficulty.timedRoundSecondsFor({
+      question: issued,
+      adjustedSeconds: challenge.complexityAdjustedRoundSeconds({
+        baselineSeconds: room.roundSeconds,
+        question: authoredQuestion || currentQuestion,
+      }),
+      timingMode: room.timingMode,
+    });
   return { roundIndex, questionId, currentQuestion, roundSeconds, solution: solutionSink.record || null };
 }
 
@@ -2966,6 +3031,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
   return { serverAt };
 }));
 
+async function gameReportForTeacher(db, { roomId, teacherEmail }) {
+  const snapshot = await db.collection(LIVE_CHALLENGE_REPORTS).doc(roomId).get();
+  if (!snapshot.exists) return null;
+  const stored = snapshot.data() || {};
+  const millis = (value) => (typeof value?.toMillis === "function" ? value.toMillis() : value ?? null);
+  const report = { ...stored, finishedAt: millis(stored.finishedAt), createdAt: millis(stored.createdAt) };
+  if (authLib.isRootAdminEmail(teacherEmail)) return report;
+  const rules = await liveChallengeReportRules();
+  const taught = await studentsTaughtNow(db, teacherEmail, rules.reportStudentIds(report));
+  return { ...report, ...rules.reportRowsWithout(report, (studentId) => !taught.has(studentId)) };
+}
+
 /*
  * THE TEACHER'S ROSTER FOR A ROOM: player key -> student name.
  *
@@ -2981,12 +3058,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
  * and a refresh lost the names for good. The durable match result (server-only,
  * written in the finishing transaction) still knows who played under which
  * key, so the roster is read from it then.
+ *
+ * With `report: true` it answers the finished game's report instead (null until
+ * it is written). One stored report names the whole class, so the rows of a
+ * student who has another teacher now are taken out here. The class's totals
+ * stay, and the stored report is not changed.
  */
 exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallengeHostRoster", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
-  await requireOwnedChallenge(db, request, roomId);
+  const { teacherEmail } = await requireOwnedChallenge(db, request, roomId);
+  if (request.data?.report === true) return { roomId, report: await gameReportForTeacher(db, { roomId, teacherEmail }) };
   let players = await loadPrivateChallengePlayers(db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId));
   if (!players.length) {
     const result = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId).get();
@@ -3001,6 +3084,11 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
   // after a keyless record with the next student's.
   players = players.filter((player) => player.playerKey && player.studentId);
   if (!players.length) return { roomId, players: [] };
+  // A student who has another teacher now stays on the console by their game
+  // name (the screen shows it when there is no other), so its counts are right.
+  const taught = authLib.isRootAdminEmail(teacherEmail)
+    ? null
+    : await studentsTaughtNow(db, teacherEmail, players.map((player) => player.studentId));
   const { experience } = await liveChallengeEngine();
   const identity = await studentIdentity();
   // Names only: the field mask keeps every player's attempt history out of
@@ -3014,7 +3102,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
     players: players
       .map((player, index) => ({
         playerKey: String(player.playerKey),
-        name: experience.displayAliasForStudent({
+        name: taught && !taught.has(String(player.studentId).trim()) ? "" : experience.displayAliasForStudent({
           // With its id, so a name field holding the student's own id is never
           // shown as the student's name.
           student: { ...(grades[index]?.exists ? grades[index].data() || {} : {}), studentId: String(player.studentId || "") },
@@ -3340,6 +3428,8 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
     nowMs,
     walkDistrict: await jobWalkDistrict(),
   });
+  // outcomes is keyed by room id: the failed ones are the values.
+  countRun(() => ({ examined: result.scanned, failed: Object.values(result.outcomes).filter((outcome) => outcome === "failed").length }));
   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
   return result;
 }));
@@ -3797,10 +3887,9 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
     speedInfluencePercent = await liveChallengeSpeedInfluence(db, engine, roomId, room);
     const questionId = privateState.questionIds?.[roundIndex];
     const privateAuthored = privateState.roundQuestions?.[roundIndex] || null;
-    const questionSnapshot = !privateAuthored && questionId ? await db.collection("pathQuestionBank").doc(questionId).get() : null;
-    if (privateAuthored || questionSnapshot?.exists) {
-      const authored = privateAuthored || questionSnapshot.data() || {};
-      const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
+    const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
+    if (authored) {
+      const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf: privateState.secondChanceOf });
       const plan = instantiated.question ? await mathPath.buildIssuePlan(instantiated.question) : null;
       if (plan?.issuable && plan.privateGrading?.pathToolId === "stepAlgebra") {
         const grading = await mathPath.gradePathToolResponse(plan.privateGrading, { raw: rawProgress });
@@ -3818,7 +3907,7 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
             ? crypto.createHash("sha256").update(normalizedState).digest("hex")
             : "";
           const startsAtMs = toDate(room.startsAt || room.roundStartedAt)?.getTime() || Date.now();
-          const totalMs = challenge.normalizeRoundSeconds(room.activeRoundSeconds || room.roundSeconds) * 1000;
+          const totalMs = challenge.openedRoundSeconds(room) * 1000;
           secureMilestone = {
             productiveDepth, expectedDepth, stateHash,
             elapsedMs: Math.min(totalMs, Math.max(0, Date.now() - startsAtMs)), totalMs,
@@ -4086,15 +4175,15 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
 
   const questionId = privateState.questionIds?.[submittedRound];
   const privateAuthored = privateState.roundQuestions?.[submittedRound] || null;
-  const questionSnapshot = !privateAuthored && questionId ? await db.collection("pathQuestionBank").doc(questionId).get() : null;
-  if (!privateAuthored && !questionSnapshot?.exists) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
-  const authored = privateAuthored || questionSnapshot.data() || {};
-  const seedKey = `challenge|${roomId}|${submittedRound}|${questionId}`;
-  const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
+  const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
+  if (!authored) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
+  const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex: submittedRound, questionId, secondChanceOf: privateState.secondChanceOf });
   if (!instantiated.question) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
+  const blankMessage = await blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 
   let finalPlayer = null;
@@ -4149,9 +4238,7 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
     // their 22.5 s earns what a classmate's at 11 s of 15 s does, never the
     // "time expired" tier of the class's clock.
     const timeMultiplier = engine.accommodations.storedTimeMultiplier(player.timeMultiplier);
-    const activeRoundMs = Math.round(challenge.normalizeRoundSeconds(
-      latestRoom.activeRoundSeconds || latestRoom.roundSeconds,
-    ) * 1000 * timeMultiplier);
+    const activeRoundMs = Math.round(challenge.openedRoundSeconds(latestRoom) * 1000 * timeMultiplier);
     const personalEndsAtMs = engine.accommodations.personalRoundTimer(latestTimer, timeMultiplier, {
       fullDurationMs: engine.accommodations.roomFullRoundMs(latestRoom),
     }).endsAtMs || 0;
@@ -4440,7 +4527,7 @@ async function loadGraphFeatureRushContext(db, { studentId, roomId }) {
   if (!source) {
     throw new HttpsError("failed-precondition", "This Live Challenge is not a Graph Feature Rush.");
   }
-  const [rules, questions] = await Promise.all([graphFeatureRushRules(), source.generator()]);
+  const [rules, questions] = await Promise.all([graphFeatureRushRules(), source.generator().then(engine.guessing.fairRushSource)]);
   const rushState = (privateSnapshot.data() || {})[source.stateKey] || {};
   // A room is graded with the generator it was created under, or not at all:
   // regenerating under different rules would grade a tap on a graph the
@@ -4610,9 +4697,10 @@ exports.submitGraphFeatureRushAttempts = onCall(withCallerDistrict("submitGraphF
 exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeatureRush", async (request) => {
   await requireTeacher(request);
   const { generator, config } = await graphFeatureRushRules();
+  const { guessing } = await liveChallengeEngine();
   let normalized;
   try {
-    normalized = config.normalizeGraphFeatureRushConfig(request.data?.graphFeatureRush || {});
+    normalized = guessing.withGuessRule({ graphFeatureRush: config.normalizeGraphFeatureRushConfig(request.data?.graphFeatureRush || {}) }).graphFeatureRush;
   } catch (error) {
     if (error?.name === "GraphFeatureRushConfigError") throw new HttpsError("invalid-argument", error.message);
     throw error;
@@ -4621,7 +4709,8 @@ exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeature
   // nothing is written anywhere.
   const seed = crypto.randomUUID();
   const count = Math.max(1, Math.min(18, Math.floor(Number(request.data?.count) || 12)));
-  const questions = Array.from({ length: count }, (_, questionIndex) => generator.publicRushQuestion(generator.generateRushQuestion({
+  const source = guessing.fairRushSource({ generate: generator.generateRushQuestion, publicQuestion: generator.publicRushQuestion });
+  const questions = Array.from({ length: count }, (_, questionIndex) => source.publicQuestion(source.generate({
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
@@ -4630,9 +4719,10 @@ exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeature
 exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush", async (request) => {
   await requireTeacher(request);
   const { generator } = await inequalityRushRules();
+  const { guessing } = await liveChallengeEngine();
   let normalized;
   try {
-    normalized = generator.normalizeInequalityRushConfig(request.data?.inequalityRush || {});
+    normalized = guessing.withGuessRule({ inequalityRush: generator.normalizeInequalityRushConfig(request.data?.inequalityRush || {}) }).inequalityRush;
   } catch (error) {
     if (error?.name === "InequalityRushConfigError") throw new HttpsError("invalid-argument", error.message);
     throw error;
@@ -4640,7 +4730,8 @@ exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush
   // A fresh seed every time, as for graphs: nothing is written anywhere.
   const seed = crypto.randomUUID();
   const count = Math.max(1, Math.min(18, Math.floor(Number(request.data?.count) || 12)));
-  const questions = Array.from({ length: count }, (_, questionIndex) => generator.publicInequalityQuestion(generator.generateInequalityQuestion({
+  const source = guessing.fairRushSource({ generate: generator.generateInequalityQuestion, publicQuestion: generator.publicInequalityQuestion });
+  const questions = Array.from({ length: count }, (_, questionIndex) => source.publicQuestion(source.generate({
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
@@ -4649,9 +4740,10 @@ exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush
 exports.previewSystemsRush = onCall(withCallerDistrict("previewSystemsRush", async (request) => {
   await requireTeacher(request);
   const { rules, generator } = await systemsRushRules();
+  const { guessing } = await liveChallengeEngine();
   let normalized;
   try {
-    normalized = rules.normalizeSystemsRushConfig(request.data?.systemsRush || {});
+    normalized = guessing.withGuessRule({ systemsRush: rules.normalizeSystemsRushConfig(request.data?.systemsRush || {}) }).systemsRush;
   } catch (error) {
     if (error?.name === "SystemsRushConfigError") throw new HttpsError("invalid-argument", error.message);
     throw error;
@@ -4659,7 +4751,8 @@ exports.previewSystemsRush = onCall(withCallerDistrict("previewSystemsRush", asy
   // A fresh seed every time, as for graphs: nothing is written anywhere.
   const seed = crypto.randomUUID();
   const count = Math.max(1, Math.min(18, Math.floor(Number(request.data?.count) || 12)));
-  const questions = Array.from({ length: count }, (_, questionIndex) => generator.publicSystemsQuestion(generator.generateSystemsQuestion({
+  const source = guessing.fairRushSource({ generate: generator.generateSystemsQuestion, publicQuestion: generator.publicSystemsQuestion });
+  const questions = Array.from({ length: count }, (_, questionIndex) => source.publicQuestion(source.generate({
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
@@ -4916,6 +5009,9 @@ exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAtte
           matchAccuracy: totals.matchAccuracy,
           rushRound: roundIndex,
           rushRoundCompleted: applied.raceState.questionsCorrect,
+          // A room with the guessing rule (LC-4) ranks the race by points, as
+          // its result does: a line right on the second try is worth half.
+          ...(config.guessRule ? { rushRoundPoints: applied.raceState.scoreTotal } : {}),
           rushRoundFinished: applied.raceState.finished === true,
           rushActiveAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
@@ -4936,11 +5032,12 @@ exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAtte
 exports.previewLineGraph = onCall(withCallerDistrict("previewLineGraph", async (request) => {
   await requireTeacher(request);
   const { generator, config: configRules, rules } = await lineGraphModules();
+  const { guessing } = await liveChallengeEngine();
   const format = String(request.data?.format || "");
   if (!rules.LINE_GRAPH_FORMAT_IDS.includes(format)) throw new HttpsError("invalid-argument", "Choose Classic, Sprint or Rush.");
   let normalized;
   try {
-    normalized = configRules.normalizeLineGraphConfig(request.data?.lineGraph || {}, { format });
+    normalized = guessing.withGuessRule({ lineGraph: configRules.normalizeLineGraphConfig(request.data?.lineGraph || {}, { format }) }).lineGraph;
   } catch (error) {
     if (error?.name === "LineGraphConfigError") throw new HttpsError("invalid-argument", error.message);
     throw error;
@@ -4987,21 +5084,29 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       const finalizedAtMs = Number(resultDoc.data()?.finalizedAtMs) || 0;
       if (finalizedAtMs && Date.now() - finalizedAtMs < 2 * 60 * 1000) continue;
       // eslint-disable-next-line no-await-in-loop
-      await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => logger.error(
-        "liveChallenge.finalization.sweep.failed",
-        { roomId: resultDoc.id, message: error?.message || String(error) },
-      ));
+      const finished = await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => {
+        logger.error(
+          "liveChallenge.finalization.sweep.failed",
+          { roomId: resultDoc.id, message: error?.message || String(error) },
+        );
+        countRun(() => ({ failed: 1 }));
+      });
+      // An effect that fails is caught there and only marked.
+      countRun(() => ({ failed: Object.values(finished?.effects ?? {}).filter((outcome) => outcome === "failed").length }));
     }
   } catch (error) {
     logger.error("liveChallenge.finalization.sweep.queryFailed", { message: error?.message || String(error) });
+    countRun(() => ({ failed: 1 }));
   }
 
   try {
-    await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
+    const retried = await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
+    countRun(() => ({ failed: retried.failed }));
   } catch (error) {
     logger.error("liveChallenge.classPoints.retryJobs.failed", {
       message: error?.message || String(error),
     });
+    countRun(() => ({ failed: 1 }));
   }
 
   // ROOMS FINISHED BEFORE MATCH RESULTS EXISTED. The earlier finish flagged a
@@ -5015,6 +5120,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
     .limit(20)
     .get();
   const districtStamp = await districtStampFor();
+  countRun(() => ({ examined: recoveryRooms.size }));
 
   for (const roomDoc of recoveryRooms.docs) {
     const room = roomDoc.data() || {};
@@ -5064,6 +5170,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
         roomId: roomDoc.id,
         message: error?.message || String(error),
       });
+      countRun(() => ({ failed: 1 }));
     }
   }
 }));

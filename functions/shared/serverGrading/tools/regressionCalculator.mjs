@@ -29,7 +29,7 @@
  * (functions/shared/pathRegressionCalculatorGrading.mjs).
  */
 import declaration from '../declarations/regressionCalculator.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import {
   cleanRegressionPoints,

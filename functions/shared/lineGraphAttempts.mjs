@@ -104,6 +104,11 @@ const itemProgress = (receipts, roundIndex, questionIndex) => questionProgress({
   spec: { ...ITEM_SPEC, questionIndex },
 });
 
+// Where the second try is worth half (liveChallengeFairGuessing.mjs) a line is
+// worth two points and one, as its receipts record.
+export const FAIR_LINE_WEIGHT = 2;
+const roundWeightOf = (receipts, round) => roundReceiptsOf(receipts, round).find(([, receipt]) => receipt.questionWeight)?.[1].questionWeight ?? 1;
+
 /**
  * Where a student stands in a round. `cursor` is the item they are on: the
  * first neither completed nor ended. `cursorMisses` is how many of its tries
@@ -126,7 +131,7 @@ export const lineRoundState = ({ receipts = {}, roundIndex, poolSize } = {}) => 
   // them sits at or below the highest index attempted.
   const indexes = roundReceiptsOf(receipts, round).map(([, receipt]) => integerOr(receipt.questionIndex, 0));
   const attempted = indexes.length ? Math.max(...indexes) + 1 : 1;
-  const specs = Array.from({ length: Math.max(1, Math.min(pool, attempted)) }, (_, questionIndex) => ({ ...ITEM_SPEC, questionIndex }));
+  const specs = Array.from({ length: Math.max(1, Math.min(pool, attempted)) }, (_, questionIndex) => ({ ...ITEM_SPEC, questionIndex, ...(globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false ? { weight: roundWeightOf(receipts, round) } : {}) }));
   const summary = summarizeRoundProgress({ receipts, roundIndex: round, questionSpecs: specs });
   const open = cursor < pool && current;
   return Object.freeze({
@@ -399,7 +404,7 @@ export const applyLineGraphAttempts = ({
     const score = afterBuzzer
       ? { pointsAwarded: 0 }
       : (strategy?.scoreTargetAttempt
-        ? strategy.scoreTargetAttempt({ completesQuestion: isCorrect, isCorrect })
+        ? strategy.scoreTargetAttempt({ completesQuestion: isCorrect, isCorrect, ...(globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && config?.guessRule ? { points: isCorrect ? (missesSoFar > 0 ? FAIR_LINE_WEIGHT / 2 : FAIR_LINE_WEIGHT) : 0 } : {}) })
         : { pointsAwarded: isCorrect ? 1 : 0 });
     sequence += 1;
     const receipt = {
@@ -409,6 +414,7 @@ export const applyLineGraphAttempts = ({
       roundVersion: integerOr(roundVersion, 0),
       questionIndex: attempt.questionIndex,
       targetCount: 1,
+      ...(globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && config?.guessRule ? { guessRule: config.guessRule, questionWeight: FAIR_LINE_WEIGHT } : {}),
       // How many items this round holds — a Sprint's length is the room's,
       // and the engine reads it back from here (questionSpecsFromReceipts).
       roundQuestionCount: pool,

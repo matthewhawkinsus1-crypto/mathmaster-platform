@@ -11,6 +11,7 @@ import {
   STEP_ACTIONS,
   relationStatePatch,
   relationStepGrade,
+  relationStepWithProgress,
   relationStepWork,
   stepActionCountsAttempt,
   verifyStepAlgebraStep,
@@ -392,20 +393,22 @@ test('replay: the whole lesson path is verified step by step and earns step cred
     [fromState(run.state, ['0', 'x*(x-5)']), { kind: 'factor', label: 'Factor', transition: { kind: 'factor', branchIndex: 0 } }],
     [orState(run.state, [['x', '0'], ['x-5', '0']]), { kind: 'zero-product', label: 'Zero-product property', transition: { kind: 'zeroProduct', branchIndex: 0 } }],
   ];
+  const start = run.state;
   for (const [after, options] of steps) {
     const before = run.state;
+    const recordBefore = run.record;
     const outcome = replay(run, after, options);
     assert.equal(outcome.eligible, true, `${options.label}: ${outcome.reason}`);
     assert.equal(outcome.verified, true, `${options.label}: ${outcome.reason}`);
     assert.equal(outcome.stepGrade.accepted, true);
     assert.equal(outcome.stepGrade.earned, 1);
     // The server derives the very stepGrade the workspace's own builder reports for this step.
-    assert.deepEqual(
-      outcome.stepGrade,
-      relationStepGrade({ kind: options.kind || 'relation-step', label: options.label, before, after, question: SQRT_PLUS }),
-      `${options.label}: stepGrade`,
-    );
-    assert.deepEqual(outcome.statePatch, relationStatePatch(after), `${options.label}: saved state`);
+    const reported = relationStepWithProgress({
+      stepGrade: relationStepGrade({ kind: options.kind || 'relation-step', label: options.label, before, after, question: SQRT_PLUS }),
+      statePatch: relationStatePatch(after),
+    }, { record: recordBefore, transition: options.transition, before, after, start });
+    assert.deepEqual(outcome.stepGrade, reported.stepGrade, `${options.label}: stepGrade`);
+    assert.deepEqual(outcome.statePatch, reported.statePatch, `${options.label}: saved state`);
     assert.equal(outcome.countsAttempt, stepActionCountsAttempt(STEP_ACTIONS.RELATION_STEP));
   }
   assert.equal(run.record.stepGrades.length, 5);

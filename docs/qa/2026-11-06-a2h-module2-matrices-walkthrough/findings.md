@@ -1,5 +1,7 @@
 # Algebra II Honors module 2, the matrices lesson and the District DOL 2 review: student walkthrough
 
+*Shortened on 24 December 2026. Operations on Polynomials and Dividing Polynomials were replaced with our own.*
+
 **Environment.** Branch `helper/walk-a2h-m2-matrices`, from `8fbf9bbf`. The lesson harness
 (`docs/qa/2026-10-22-walkthroughs/harness`) with the family context the 2026-10-23 walk added: each lesson goes through
 the teacher-import chain and mounts the real QuestionEngine with App.jsx's record, policy, Guided Notes, Exit Ticket
@@ -91,7 +93,7 @@ error is h's sign, and in the half of the versions where the V opens upward it s
 | Where | What a student meets | Severity | The fix I would make |
 |---|---|---|---|
 | Review DOL 2 (transformations, one try) | In the 30 of 90 versions where h or K is 1, the four choices say "shifted 1 units right" or "1 units down". | P3 | "1 unit" for a count of one. One of the choices is the key, and a re-import that renames a key can mark saved right answers wrong (handoff section 5): an exit ticket's key is the owner's to change. |
-| Dividing Polynomials WU 1 (log only, #540) | The common error ends "— the textbook's choice A on Exercise 49". The student has no textbook choice A, and meets Exercise 49 later, in PR 7. | P3 | Drop the reference: "Dividing the exponents instead of subtracting them: x⁵ ÷ x² is x³." |
+| Dividing Polynomials WU 1 (log only, #540) | The common error ends with a reference to an exercise the student has not seen. | P3 | Drop the reference: "Dividing the exponents instead of subtracting them: x⁵ ÷ x² is x³." |
 
 ## Logged: Dividing Polynomials (open PR #540 changes this file; nothing edited)
 
@@ -100,9 +102,9 @@ The choices rewritten on this branch are each wrong in one way, as intended.
 
 | Where | What a student meets | Severity | The fix I would make |
 |---|---|---|---|
-| CW 2, common error | "Dropping the 1: 2x³y − 3x⁵y² (the slide's choice A) forgets…" A student never saw the slide's choices. | P3 | Drop "(the slide's choice A)". |
-| PR 7, common error | "49 A divides the exponents; 49 D subtracts the coefficients; 51 F makes a sign error subtracting −5m from −3m." Choices are shuffled and carry no letters, so "A", "D" and "F" point at nothing. And 51's "m − 8 + 47/(m − 5)" comes from dividing by m + 5 (r = −5); one sign slip at −3m − 5m gives m − 8 − 33/(m − 5). | P3 | Name each choice by its text: "4m²n³ + 9m⁴n² + 2m³n⁴ divides the exponents; 12m²n⁶ + … subtracts the coefficients; m − 8 + 47/(m − 5) divides by m + 5 instead of m − 5." |
-| PR 10, back-up step | "Let's back up. 7x + (x + 40) is… 8x + 40": the back-up step's answer is the first box's key. | P3 | Ask about the step instead: "7x + (x + 40) has how many x's?" (8). |
+| CW 2, common error | It names one choice by a letter a student never saw. | P3 | Drop the letter. |
+| PR 7, common error | It names three choices by letter. Choices are shuffled and carry no letters, so the letters point at nothing. One value it quotes also comes from a different slip than the one it names. | P3 | Name each choice by its text, and say which slip gives it. |
+| PR 10, back-up step | The back-up step's answer is the first box's key. | P3 | Ask about the step instead: how many x's are there? |
 | PR 13, back-up step | "5/x² can be written as… 5x⁻²": the second box asks for that exponent (n = −2). | P3 | "5/x² = 5 ÷ x². Is a variable in a denominator allowed in a polynomial?" |
 | CW 8, Guided Notes | The five steps are titled "Step 1" to "Step 5", so the collapsed bar reads "Step 1 of 5 · Step 1". | P3 | Title them by their move: "Coefficients", "r and the first number", "Multiply and add", … |
 | PR 13, Read aloud | The second box's label "5/x² = 5xⁿ. n =" is read "5x ⁿ" (the superscript n is left raw). | P3 | Platform, speech (below). |
@@ -122,8 +124,8 @@ a whole polynomial, the brackets are the content:
 
 | Written | Read aloud |
 |---|---|
-| `(0.002x² + 4x + 350) − 12x` (exit ticket 3's choice; CW 9's twin) | "the quantity 0.002x squared plus 4x plus 350 minus 12x": the same words as (0.002x² + 4x + 350 − 12x) |
-| `(5y² − 2y²) + (−2y + 6y) + (4 − 1)` (CW 6's worked step) | "the quantity 5y squared minus 2y squared plus the quantity negative 2y plus 6y plus the quantity 4 minus 1" |
+| exit ticket 3's choice, a cost in parentheses minus a term (CW 9's twin) | the same words as with the last term inside the parentheses |
+| CW 6's worked step, three groups of like terms | where each group ends is not said |
 
 **Suggested fix:** say "end quantity" (or a pause) at a closing bracket that more of the expression follows, as the
 module 1 walk asked for a bracketed exponent ("end power").
@@ -172,18 +174,17 @@ In the harness the same rule also caught CW 2's 5×4 matrix; in the App its cell
 ### P-5 (P3, the closed review)
 - A choice's review keeps the ✓ selection mark on the option the student picked, beside "✗ Check this" when the
   pick was wrong (Operations on Polynomials exit ticket 3, once released).
-- "Correct:" shows a typed box's key as stored: `-0.002x²+8x-350`, not typeset as −0.002x² + 8x − 350.
+- "Correct:" shows a typed box's key as stored: with a typed "-" and no spaces, not typeset.
 
 ## Pacing, scaffolding and pedagogy (log only)
 
 - **Hints that hand over a step (Operations on Polynomials).** The lesson's hints often write the step they are meant
-  to prompt. CW 11 hint 2 lists all six products ("x³, 4x², 3x², 12x, −2x, −8"), so only combining is left. PR 2 hint
-  2 and PR 4 hint 2 give the first distribution (−3(2a³ + 4a − 5) = −6a³ − 12a + 15; 5c(2c² − 3c + 4) = 10c³ − 15c² +
-  20c). PR 10 hint 3 gives the difference's x term (−0.876x − 9.694x = −10.57x). CW 5 hint 2 gives the opposite both
-  parts subtract. The radicals lessons were changed to "hint 1 is a question, only the last hint shows the step" on
+  to prompt. CW 11 hint 2 lists all six products, so only combining is left. PR 2 hint 2 and PR 4 hint 2 give the first
+  distribution, PR 10 hint 3 gives the difference's x term, and CW 5 hint 2 gives the opposite both parts subtract.
+  The radicals lessons were changed to "hint 1 is a question, only the last hint shows the step" on
   this branch; this lesson was not.
 - **A miss names no slip in Operations on Polynomials.** WU 1 typed as −12x¹⁰ (the exponents multiplied) is told
-  "50% partial credit… still to fix: Multiply (3x²)(−4x⁵)" and "Focus on: Multiply (3x²)(−4x⁵)". The radicals and
+  "50% partial credit… still to fix: Multiply …" and "Focus on: Multiply …". The radicals and
   Algebra I M3 lessons now name predictable slips on a miss (handoff section 2); this lesson's common errors (the
   exponents multiplied, one sign changed) would be the first to name.
 - **No "Practise one like this" in Operations on Polynomials or the matrices lesson.** None of their 48 Classwork and
@@ -244,7 +245,7 @@ The review's templated items were dealt a known version (`v=0`), so the right an
 
 | Item | Tool / mode | Wrong try | What the student was told | Then |
 |---|---|---|---|---|
-| Operations WU 1 | typed products, simplest form | −12x¹⁰ (exponents multiplied) | "50% partial credit… still to fix: Multiply (3x²)(−4x⁵)"; "Focus on: …" | right on try 2 |
+| Operations WU 1 | typed products, simplest form | the exponents multiplied | "50% partial credit… still to fix: Multiply …"; "Focus on: …" | right on try 2 |
 | Operations CW 1 | vocabulary sort, 11 cards | 5xy as a binomial | 90%, the card marked, "The red steps above are the specific responses that need revision…" | right |
 | Operations CW 3 | Add & Subtract, subtracting | the opposite of −3a left as −3a | 57%, "Check the sign of EVERY opposite, then combine each column.", the three boxes named | right: "✓ Every step and the result are correct." |
 | Operations CW 6 | rewritten reason choice + typed | "He added the two polynomials…" | 50%, "still to fix: What did Jordan do wrong?" | right |

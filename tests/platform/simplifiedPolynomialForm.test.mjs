@@ -2,10 +2,10 @@
  * SIMPLEST FORM FOR A TYPED POLYNOMIAL (Algebra II Honors, operations on
  * polynomials).
  *
- * A typed answer is graded by its value, so on "Simplify (2a³ + 5a − 7) −
- * (a³ − 3a + 2)" a student who distributed and stopped — 2a³ + 5a − 7 − a³ +
- * 3a − 2 — was marked right for a³ + 8a − 9, and a retyped product
- * (2a²b)(4a³b) was marked right for 8a⁵b². A field that asks for simplest form
+ * A typed answer is graded by its value, so on "Simplify (3c³ + 6c − 8) −
+ * (2c³ − 4c + 1)" a student who distributed and stopped — 3c³ + 6c − 8 − 2c³ +
+ * 4c − 1 — was marked right for c³ + 10c − 9, and a retyped product
+ * (3c²d)(2c⁴d) was marked right for 6c⁶d². A field that asks for simplest form
  * (answerForm: 'simplifiedPolynomial') now takes only an answer with nothing
  * left to do, on the device and on the server alike, and a refused answer with
  * the right value is told why. A field that does not ask keeps the old
@@ -34,17 +34,17 @@ import { fieldsResponse } from './helpers/misconceptionFixtures.mjs';
 
 test('what counts as simplest form', () => {
   const simplified = [
-    'a^3+8a-9', 'a^{3}+8a-9', '8a+a^3-9', // order is not checked
-    '-4y^3-2y^2+3y', '0.003x+24.7', '0',
-    '-0.001x^2+5x-500', '-\\frac{1}{1000}x^2+5x-500', '-x^2/1000+5x-500', '5x-500-.001x^2',
-    '6x^3y-9x^3y^2+12x^4y^3', '8a^5b^2', '8b^2a^5', 'x^3+x^2y-xy^2-y^3',
+    'c^3+10c-9', 'c^{3}+10c-9', '10c+c^3-9', // order is not checked
+    '-5w^3-3w^2+2w', '0.004x+13.6', '0',
+    '-0.002x^2+3x-400', '-\\frac{1}{500}x^2+3x-400', '-x^2/500+3x-400', '3x-400-.002x^2',
+    '10x^3y-15x^3y^2+5x^4y^3', '6c^6d^2', '6d^2c^6', 'm^3-2m^2n-2mn^2+n^3',
     '\\frac{3}{2}x', '\\frac{x}{2}', '\\frac{3x}{2}', '\\frac{-1}{2}x^2', '2x\\cdot y',
   ];
   simplified.forEach((answer) => assert.equal(simplifiedPolynomialProblem(answer), null, answer));
   const notSimplified = [
-    ['2a^3+5a-7-a^3+3a-2', P.LIKE_TERMS], ['3x^2y+2yx^2', P.LIKE_TERMS], ['3+5', P.LIKE_TERMS],
-    ['(2a^3+5a-7)-(a^3-3a+2)', P.GROUPING], ['-y(4y^2+2y-3)', P.GROUPING], ['(a^2+3a-4)(a+2)', P.GROUPING],
-    ['(2a^2b)(4a^3b)', P.PRODUCT], ['2a^2b\\cdot4a^3b', P.PRODUCT], ['x\\cdot x^2', P.PRODUCT], ['2^3x', P.PRODUCT],
+    ['3c^3+6c-8-2c^3+4c-1', P.LIKE_TERMS], ['3x^2y+2yx^2', P.LIKE_TERMS], ['3+5', P.LIKE_TERMS],
+    ['(3c^3+6c-8)-(2c^3-4c+1)', P.GROUPING], ['-w(5w^2+3w-2)', P.GROUPING], ['(c^2+4c-3)(c+5)', P.GROUPING],
+    ['(3c^2d)(2c^4d)', P.PRODUCT], ['3c^2d\\cdot2c^4d', P.PRODUCT], ['x\\cdot x^2', P.PRODUCT], ['2^3x', P.PRODUCT],
     ['(2+3)x', P.PRODUCT], ['2*-3x', P.PRODUCT], ['\\left(x\\right)^{2}', P.PRODUCT],
     ['1x^2+3', P.UNIT_COEFFICIENT], ['-1x^2+x+2', P.UNIT_COEFFICIENT], ['\\frac{6}{4}x', P.LOWEST_TERMS],
     ['x^1+2', P.POWER], ['x^0', P.POWER], ['0x+3', P.ZERO_TERM],
@@ -76,33 +76,33 @@ test('a typed bracket around a letter is grouping, and a term has one sign, neve
 });
 
 test('a field that asks for simplest form takes the value only when it is simplified', () => {
-  const key = field('a^3+8a-9');
-  assert.equal(matchesFieldAnswer('a^3+8a-9', key), true);
-  assert.equal(matchesFieldAnswer('8a+a^3-9', key), true, 'term order is free');
-  assert.equal(matchesFieldAnswer('a^{3}+8a-9', key), true, 'MathLive braces');
-  assert.equal(matchesFieldAnswer('2a^3+5a-7-a^3+3a-2', key), false, 'distributed and stopped');
-  assert.equal(matchesFieldAnswer('a^3+2a-5', key), false, 'a wrong value is still wrong');
+  const key = field('c^3+10c-9');
+  assert.equal(matchesFieldAnswer('c^3+10c-9', key), true);
+  assert.equal(matchesFieldAnswer('10c+c^3-9', key), true, 'term order is free');
+  assert.equal(matchesFieldAnswer('c^{3}+10c-9', key), true, 'MathLive braces');
+  assert.equal(matchesFieldAnswer('3c^3+6c-8-2c^3+4c-1', key), false, 'distributed and stopped');
+  assert.equal(matchesFieldAnswer('c^3+2c-7', key), false, 'a wrong value is still wrong');
   // A retyped product has the key's value and is still not an answer.
-  const monomial = field('8a^5b^2');
-  assert.equal(matchesFieldAnswer('(2a^2b)(4a^3b)', monomial), false);
-  assert.equal(matchesFieldAnswer('8a^5b^2', monomial), true);
+  const monomial = field('6c^6d^2');
+  assert.equal(matchesFieldAnswer('(3c^2d)(2c^4d)', monomial), false);
+  assert.equal(matchesFieldAnswer('6c^6d^2', monomial), true);
   // Decimals, fractions and several letters still grade by value.
-  assert.equal(matchesFieldAnswer('-\\frac{1}{1000}x^2+5x-500', field('-0.001x^2+5x-500')), true);
-  assert.equal(matchesFieldAnswer('6yx^3-9y^2x^3+12y^3x^4', field('6x^3y-9x^3y^2+12x^4y^3')), true);
+  assert.equal(matchesFieldAnswer('-\\frac{1}{500}x^2+3x-400', field('-0.002x^2+3x-400')), true);
+  assert.equal(matchesFieldAnswer('10yx^3-15y^2x^3+5y^3x^4', field('10x^3y-15x^3y^2+5x^4y^3')), true);
 });
 
 test('a field that does not ask keeps the old grading exactly', () => {
-  const plain = { id: 'simplified', label: 'Simplified polynomial', answer: 'a^3+8a-9' };
-  assert.equal(matchesFieldAnswer('2a^3+5a-7-a^3+3a-2', plain), true, 'unchanged: value only');
-  assert.equal(matchesFieldAnswer('(2a^2b)(4a^3b)', { ...plain, answer: '8a^5b^2' }), true, 'unchanged: value only');
+  const plain = { id: 'simplified', label: 'Simplified polynomial', answer: 'c^3+10c-9' };
+  assert.equal(matchesFieldAnswer('3c^3+6c-8-2c^3+4c-1', plain), true, 'unchanged: value only');
+  assert.equal(matchesFieldAnswer('(3c^2d)(2c^4d)', { ...plain, answer: '6c^6d^2' }), true, 'unchanged: value only');
 });
 
 const QUESTION = {
   type: 'multiAnswer',
-  prompt: 'Simplify (2a³ + 5a − 7) − (a³ − 3a + 2).',
-  answerFields: [field('a^3+8a-9')],
+  prompt: 'Simplify (3c³ + 6c − 8) − (2c³ − 4c + 1).',
+  answerFields: [field('c^3+10c-9')],
 };
-const UNSIMPLIFIED = '2a^3+5a-7-a^3+3a-2';
+const UNSIMPLIFIED = '3c^3+6c-8-2c^3+4c-1';
 
 test('the server and the device give the same verdict', () => {
   const device = gradeMultiAnswerResponse(QUESTION, { simplified: UNSIMPLIFIED });
@@ -110,7 +110,7 @@ test('the server and the device give the same verdict', () => {
   assert.equal(device.isCorrect, false);
   assert.equal(server.graded, true);
   assert.equal(server.isCorrect, false);
-  const right = gradeServerResponse({ question: QUESTION, response: fieldsResponse({ simplified: 'a^3+8a-9' }) });
+  const right = gradeServerResponse({ question: QUESTION, response: fieldsResponse({ simplified: 'c^3+10c-9' }) });
   assert.equal(right.isCorrect, true);
 });
 
@@ -128,15 +128,15 @@ test('the right value, not simplified, is told why — and recorded as evidence'
   assert.deepEqual(evidence.findings.map((entry) => entry.code), ['polynomial-not-simplified']);
 
   // A wrong value is not "not simplified" — even written unsimplified: here
-  // only the first term of a³ − 3a + 2 was subtracted (the textbook's error C).
-  ['a^3+2a-5', '2a^3+5a-7-a^3-3a+2'].forEach((typed) => {
+  // only the first term of 2c³ − 4c + 1 was subtracted (a common error).
+  ['c^3+2c-7', '3c^3+6c-8-2c^3-4c+1'].forEach((typed) => {
     const wrong = gradeMultiAnswerResponse(QUESTION, { simplified: typed });
     assert.equal(diagnoseMiss({ question: QUESTION, grading: { graded: true, isCorrect: false, parts: wrong.parts, ...displayGradingSurface(QUESTION) }, attemptsLeft: true }), null, typed);
   });
 });
 
 /*
- * TL31 (walkthrough 2026-10-22, Operations CW 5 / PR 1): "multiply out every
+ * TL31 (walkthrough 2026-10-22): "multiply out every
  * product and combine like terms" was said for every unsimplified answer,
  * including subtraction answers with no product in them. What is left in the
  * student's own answer now chooses the sentence: a kind of work, never a term
@@ -155,12 +155,12 @@ const notSimplifiedSaid = (key, typed) => {
 test('an unsimplified answer is told what is left in it, and only that (TL31)', () => {
   const said = {
     // Subtraction items: like terms or parentheses, never a product.
-    likeTerms: notSimplifiedSaid('a^3+8a-9', '2a^3+5a-7-a^3+3a-2'),
-    likeTermsAgain: notSimplifiedSaid('-x^2+x+2', '3x^2+2x-3-4x^2-x+5'),
+    likeTerms: notSimplifiedSaid('c^3+10c-9', '3c^3+6c-8-2c^3+4c-1'),
+    likeTermsAgain: notSimplifiedSaid('-x^2+x+4', '2x^2+3x-4-3x^2-2x+8'),
     bracketedTerms: notSimplifiedSaid('x^2+5', '(3x^2)-(2x^2)+5'),
     grouping: notSimplifiedSaid('x^2+2x', '(x^2)+2x'),
     // Multiplication items: the product.
-    product: notSimplifiedSaid('8a^5b^2', '(2a^2b)(4a^3b)'),
+    product: notSimplifiedSaid('6c^6d^2', '(3c^2d)(2c^4d)'),
     bracketedFactor: notSimplifiedSaid('2x', '2(x)'),
     power: notSimplifiedSaid('x+2', 'x^1+2'),
     zero: notSimplifiedSaid('x^2+x', 'x^2+0x+x'),
@@ -195,9 +195,9 @@ test('an unsimplified answer is told what is left in it, and only that (TL31)', 
 
 test('Pre-Flight: the key must itself be simplified, and only the known form is accepted', () => {
   assert.deepEqual(validateQuestionGradingContracts(QUESTION).errors, []);
-  const badKey = { ...QUESTION, answerFields: [field('2a^3+5a-7-a^3+3a-2')] };
+  const badKey = { ...QUESTION, answerFields: [field('3c^3+6c-8-2c^3+4c-1')] };
   assert.ok(validateQuestionGradingContracts(badKey).errors.some((message) => /is not one: combine like terms/.test(message)));
-  const unknown = { ...QUESTION, answerFields: [field('a^3+8a-9', { answerForm: 'standardForm' })] };
+  const unknown = { ...QUESTION, answerFields: [field('c^3+10c-9', { answerForm: 'standardForm' })] };
   assert.ok(validateQuestionGradingContracts(unknown).errors.some((message) => /unsupported answerForm "standardForm"/.test(message)));
 });
 
@@ -205,27 +205,27 @@ test('Pre-Flight: the key must itself be simplified, and only the known form is 
  * A CORRECT ANSWER PASTED AS PLAIN TEXT (live classwork, 2026-11-02).
  *
  * The math box turns a TYPED superscript into `^{2}`, but keeps PASTED text
- * as written: `3y²+4y+3`, `−3x⁴ + 2x² − 5x`, with any zero-width characters
+ * as written: `6y²+5y+8`, `−4x⁴ + 3x² − 7x`, with any zero-width characters
  * copied text carries. The value grader reads those as the key's spelling
  * (answerEquivalence asEditorSpelling, GR35c); the simplest-form reader called
  * them unreadable. So a correct answer in simplest form was refused with
- * "Equal, but not simplified" (Operations on Polynomials CW 6, CW 8, CW 10).
+ * "Equal, but not simplified".
  */
 const PASTED = Object.freeze([
   // [as the student's box held it, the key]
-  ['3y²+4y+3', '3y^2+4y+3'],
-  ['3y² + 4y + 3', '3y^2+4y+3'],
-  ['−3x⁴ + 2x² − 5x', '-3x^4+2x^2-5x'],
-  ['a³+5a²+2a−8', 'a^3+5a^2+2a-8'],
-  ['6x³y − 9x³y² + 12x⁴y³', '6x^3y-9x^3y^2+12x^4y^3'],
-  ['3y^2+4y+3​', '3y^2+4y+3'],
-  ['3​y​^​2​+​4y+3', '3y^2+4y+3'],
-  ['3y^2⁠+4y﻿+3', '3y^2+4y+3'],
-  ['3·y^2+4y+3', '3y^2+4y+3'],
-  ['3⋅y²+4y+3', '3y^2+4y+3'],
-  ['3×y^2+4y+3', '3y^2+4y+3'],
-  ['3\\mathbf{y}^2+4y+3', '3y^2+4y+3'],
-  ['−0.001x² + 5x − 500', '-0.001x^2+5x-500'],
+  ['6y²+5y+8', '6y^2+5y+8'],
+  ['6y² + 5y + 8', '6y^2+5y+8'],
+  ['−4x⁴ + 3x² − 7x', '-4x^4+3x^2-7x'],
+  ['c³+9c²+17c−15', 'c^3+9c^2+17c-15'],
+  ['10x³y − 15x³y² + 5x⁴y³', '10x^3y-15x^3y^2+5x^4y^3'],
+  ['6y^2+5y+8​', '6y^2+5y+8'],
+  ['6​y​^​2​+​5y+8', '6y^2+5y+8'],
+  ['6y^2⁠+5y﻿+8', '6y^2+5y+8'],
+  ['6·y^2+5y+8', '6y^2+5y+8'],
+  ['6⋅y²+5y+8', '6y^2+5y+8'],
+  ['6×y^2+5y+8', '6y^2+5y+8'],
+  ['6\\mathbf{y}^2+5y+8', '6y^2+5y+8'],
+  ['−0.002x² + 3x − 400', '-0.002x^2+3x-400'],
 ]);
 
 test('a correct answer pasted as plain text is in simplest form, and graded right', () => {
@@ -234,24 +234,24 @@ test('a correct answer pasted as plain text is in simplest form, and graded righ
     assert.equal(matchesFieldAnswer(typed, field(key)), true, typed);
   });
   // The device and the server agree, and nothing is said about simplifying.
-  const question = { type: 'multiAnswer', prompt: 'Simplify.', answerFields: [field('3y^2+4y+3')] };
-  const device = gradeMultiAnswerResponse(question, { simplified: '3y² + 4y + 3' });
+  const question = { type: 'multiAnswer', prompt: 'Simplify.', answerFields: [field('6y^2+5y+8')] };
+  const device = gradeMultiAnswerResponse(question, { simplified: '6y² + 5y + 8' });
   assert.equal(device.isCorrect, true);
-  assert.equal(gradeServerResponse({ question, response: fieldsResponse({ simplified: '3y² + 4y + 3' }) }).isCorrect, true);
-  const evidence = classifyMisconceptions({ question, response: fieldsResponse({ simplified: '3y² + 4y + 3' }), grading: { graded: true, isCorrect: false, parts: device.parts.map((part) => ({ ...part, isCorrect: false })) } });
+  assert.equal(gradeServerResponse({ question, response: fieldsResponse({ simplified: '6y² + 5y + 8' }) }).isCorrect, true);
+  const evidence = classifyMisconceptions({ question, response: fieldsResponse({ simplified: '6y² + 5y + 8' }), grading: { graded: true, isCorrect: false, parts: device.parts.map((part) => ({ ...part, isCorrect: false })) } });
   assert.deepEqual(evidence.findings.map((entry) => entry.code).filter((code) => /polynomial-(not-simplified|unit-coefficient)/.test(code)), []);
 });
 
 test('pasted plain text still shows the work left in it: only the spelling is read differently', () => {
   [
-    ['(2a²b)(4a³b)', P.PRODUCT], ['2·3x', P.PRODUCT], ['x·x²', P.PRODUCT], ['2³x', P.PRODUCT],
-    ['2a³+5a−7−a³+3a−2', P.LIKE_TERMS], ['3x²y+2yx²', P.LIKE_TERMS],
-    ['−y(4y²+2y−3)', P.GROUPING],
+    ['(3c²d)(2c⁴d)', P.PRODUCT], ['2·3x', P.PRODUCT], ['x·x²', P.PRODUCT], ['2³x', P.PRODUCT],
+    ['3c³+6c−8−2c³+4c−1', P.LIKE_TERMS], ['3x²y+2yx²', P.LIKE_TERMS],
+    ['−w(5w²+3w−2)', P.GROUPING],
     ['x¹+2', P.POWER], ['x⁰', P.POWER], ['x⁻²', P.NOT_POLYNOMIAL],
     ['1x²+3', P.UNIT_COEFFICIENT], ['−1x²+x+2', P.UNIT_COEFFICIENT], ['0x²+3', P.ZERO_TERM],
     ['​', P.UNREADABLE],
   ].forEach(([typed, problem]) => assert.equal(simplifiedPolynomialProblem(typed), problem, typed));
-  assert.equal(matchesFieldAnswer('(2a²b)(4a³b)', field('8a^5b^2')), false);
-  assert.equal(matchesFieldAnswer('5y²−2y+4−2y²+6y−1', field('3y^2+4y+3')), false);
-  assert.equal(matchesFieldAnswer('3y²+4y+4', field('3y^2+4y+3')), false, 'a wrong value is still wrong');
+  assert.equal(matchesFieldAnswer('(3c²d)(2c⁴d)', field('6c^6d^2')), false);
+  assert.equal(matchesFieldAnswer('8y²−2y+9−2y²+7y−1', field('6y^2+5y+8')), false);
+  assert.equal(matchesFieldAnswer('6y²+5y+9', field('6y^2+5y+8')), false, 'a wrong value is still wrong');
 });

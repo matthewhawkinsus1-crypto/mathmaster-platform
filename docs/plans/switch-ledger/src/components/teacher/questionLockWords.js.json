@@ -1,0 +1,3 @@
+[
+{"key":"cccb6d34aa3e8fc9","at":"+1,5 (added)","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
+]

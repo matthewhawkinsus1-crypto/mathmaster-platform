@@ -280,7 +280,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3E:v2-table-half-plane-system",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -303,14 +303,14 @@
           ],
           "rows": [
             [
-              "$y={{m1}}x{{b1|signed}}$",
+              "$y={{m1|coef}}x{{b1|term}}$",
               "{{x1}}",
               "{{bound1}}",
               "{{feas1}}",
               "Yes"
             ],
             [
-              "$y={{m2}}x{{b2|signed}}$",
+              "$y={{m2|coef}}x{{b2|term}}$",
               "{{x2}}",
               "{{bound2}}",
               "{{feas2}}",
@@ -339,7 +339,7 @@
           "Row 1's feasible y is above the boundary and the boundary is included, so use ≥.",
           "Row 2's feasible y is below the boundary and the boundary is excluded, so use <."
         ],
-        "answerSummary": "$y\\ge {{m1}}x{{b1|signed}},\\;y<{{m2}}x{{b2|signed}}$"
+        "answerSummary": "$y\\ge {{m1|coef}}x{{b1|term}},\\;y<{{m2|coef}}x{{b2|term}}$"
       },
       "attemptFeedback": [
         "Use both the feasible point and the boundary-inclusion column; direction alone does not determine strict versus inclusive."
@@ -402,7 +402,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3E:v2-region-description-system",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -411,11 +411,11 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "reverseReasoning",
-      "prompt": "A feasible region is described by ALL of these graph features: on or to the right of the vertical line $x={{a}}$, on or below $y={{m}}x{{b|signed}}$, and strictly above the horizontal line $y={{c}}$. Formulate the three-inequality system.",
+      "prompt": "A feasible region is described by ALL of these graph features: on or to the right of the vertical line $x={{a}}$, on or below $y={{m|coef}}x{{b|term}}$, and strictly above the horizontal line $y={{c}}$. Formulate the three-inequality system.",
       "stimulus": {
         "kind": "diagram",
         "title": "Region description",
-        "note": "Solid boundaries: x={{a}} and y={{m}}x{{b|signed}}. Dashed boundary: y={{c}}. The feasible region is right of the vertical boundary, below the slanted boundary, and above the dashed horizontal boundary."
+        "note": "Solid boundaries: x={{a}} and y={{m|coef}}x{{b|term}}. Dashed boundary: y={{c}}. The feasible region is right of the vertical boundary, below the slanted boundary, and above the dashed horizontal boundary."
       },
       "responseFields": [
         {
@@ -441,10 +441,10 @@
         "headline": "Boundary direction and boundary style both belong in the formulation.",
         "reasoning": [
           "Right of x={{a}} with a solid boundary gives x≥{{a}}.",
-          "Below the solid slanted line gives y≤{{m}}x{{b|signed}}.",
+          "Below the solid slanted line gives y≤{{m|coef}}x{{b|term}}.",
           "Above the dashed horizontal boundary gives y>{{c}}."
         ],
-        "answerSummary": "$x\\ge{{a}},\\;y\\le{{m}}x{{b|signed}},\\;y>{{c}}$"
+        "answerSummary": "$x\\ge{{a}},\\;y\\le {{m|coef}}x{{b|term}},\\;y>{{c}}$"
       },
       "attemptFeedback": [
         "A complete system must encode all three half-plane descriptions."
@@ -477,7 +477,10 @@
             "min": -5,
             "max": 3
           }
-        }
+        },
+        "constraints": [
+          "m*a+b>c"
+        ]
       }
     },
     {
@@ -488,7 +491,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3E:v2-strict-boundary-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -497,7 +500,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A feasible region must be on or above $y={{m1}}x{{b1|signed}}$, strictly below $y={{m2}}x{{b2|signed}}$, and have $x\\ge0$. A student writes the proposed system below. Diagnose the error and then write the COMPLETE corrected system.",
+      "prompt": "A feasible region must be on or above $y={{m1|coef}}x{{b1|term}}$, strictly below $y={{m2|coef}}x{{b2|term}}$, and have $x\\ge0$. A student writes the proposed system below. Diagnose the error and then write the COMPLETE corrected system.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's proposed system",
@@ -505,12 +508,12 @@
           {
             "id": "i1",
             "label": "Constraint 1",
-            "work": "$y\\ge {{m1}}x{{b1|signed}}$"
+            "work": "$y\\ge {{m1|coef}}x{{b1|term}}$"
           },
           {
             "id": "i2",
             "label": "Constraint 2",
-            "work": "$y\\le {{m2}}x{{b2|signed}}$"
+            "work": "$y\\le {{m2|coef}}x{{b2|term}}$"
           },
           {
             "id": "i3",
@@ -566,7 +569,7 @@
           "Strictly below excludes the second boundary, so the correct symbol is <.",
           "The nonnegativity restriction x≥0 remains part of the system."
         ],
-        "answerSummary": "$y\\ge {{m1}}x{{b1|signed}},\\;y<{{m2}}x{{b2|signed}},\\;x\\ge0$"
+        "answerSummary": "$y\\ge {{m1|coef}}x{{b1|term}},\\;y<{{m2|coef}}x{{b2|term}},\\;x\\ge0$"
       },
       "attemptFeedback": [
         "After finding the one bad symbol, still submit every inequality in the corrected system."
@@ -602,7 +605,10 @@
             "min": -5,
             "max": 5
           }
-        }
+        },
+        "constraints": [
+          "b2>b1"
+        ]
       },
       "variants": [
         {
@@ -616,7 +622,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A region must be ON OR ABOVE $y={{m}}x{{b|signed}}$ and STRICTLY BELOW $y={{c}}$. A student writes $y>{{m}}x{{b|signed}}$ and $y\\le{{c}}$. Diagnose BOTH boundary-language errors and write the corrected system.",
+          "prompt": "A region must be ON OR ABOVE $y={{m|coef}}x{{b|term}}$ and STRICTLY BELOW $y={{c}}$. A student writes $y>{{m|coef}}x{{b|term}}$ and $y\\le{{c}}$. Diagnose BOTH boundary-language errors and write the corrected system.",
           "stimulus": {
             "kind": "steps",
             "title": "Student inequalities",
@@ -624,7 +630,7 @@
               {
                 "id": "one",
                 "label": "First",
-                "work": "$y>{{m}}x{{b|signed}}$"
+                "work": "$y>{{m|coef}}x{{b|term}}$"
               },
               {
                 "id": "two",
@@ -685,7 +691,7 @@
               "'On or above' includes the line, so use ≥.",
               "'Strictly below' excludes the line, so use <."
             ],
-            "answerSummary": "$y\\ge {{m}}x{{b|signed}},\\;y<{{c}}$"
+            "answerSummary": "$y\\ge {{m|coef}}x{{b|term}},\\;y<{{c}}$"
           },
           "attemptFeedback": [
             "Repair both symbols, not just one."

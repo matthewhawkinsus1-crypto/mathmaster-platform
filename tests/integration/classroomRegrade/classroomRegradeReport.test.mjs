@@ -55,6 +55,7 @@ assert.ok(
 // The harness loads functions/index.js (which owns the default app) behind a
 // Google Classroom stub.
 const { db, fns, studentRequest } = await import('../canonicalPersistenceHarness.mjs');
+const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'));
 const { FieldPath } = admin.firestore;
 
@@ -165,6 +166,9 @@ test.before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'Job K re-grade — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+    district: CURRENT_DISTRICT_ID,
   });
   await db.collection('assignments').doc(ASSIGNMENT_ID).set(assignmentDocument());
   for (const fixture of FIXTURES) {

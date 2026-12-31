@@ -6,6 +6,7 @@ import {
   publicStandingsRows,
   roomShowsFullStandings,
 } from '../../../functions/shared/liveChallengePrivacy.mjs';
+import { studentSkillName } from '../assessment/studentSkillName.js';
 import { CHALLENGE_STAGE } from './challengeShellModel.js';
 import { SOLUTION_STATE } from './challengeSolutionModel.js';
 
@@ -34,7 +35,13 @@ export const projectorFamilyLabel = (room = {}) => {
   if (family && FAMILY_LABELS[family]) return FAMILY_LABELS[family];
 
   const standard = cleanText(room?.currentQuestion?.teksCode || room?.standardCode);
-  if (standard && standard !== 'mixed') return standard;
+  // The class reads the skill's name, as a student does elsewhere. Where a
+  // standard has no short name yet, its own long sentence comes back cut off
+  // ("…"), which is no tag: that one says "Standard 6.2A".
+  if (standard && standard !== 'mixed') {
+    const name = studentSkillName({ alignmentKey: standard }, standard);
+    return name.includes('…') ? `Standard ${standard}` : name;
+  }
 
   if (room?.challengeMode === 'solverRace') {
     const focus = cleanText(room?.solverRaceFocus);
@@ -53,6 +60,8 @@ export const projectorDifficultyLabel = (room = {}) => {
       || room?.solverRaceDifficulty,
   );
   if (!raw || raw === 'ramp') return room?.challengeMode === 'solverRace' ? 'Ramp Up' : '';
+  // The question bank's band is a number, 1 to 5.
+  if (/^\d$/.test(raw)) return `Level ${raw}`;
   return DIFFICULTY_LABELS[raw] || raw.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
 };
 

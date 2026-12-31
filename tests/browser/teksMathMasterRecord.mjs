@@ -31,6 +31,9 @@ try {
       check(await page.locator('[data-mathmaster-record-note]').isVisible(), `${label}: the note`);
       check((await page.locator('[data-record-only]').allTextContents()).some((text) => /No assignment evidence · MathMaster record on 1 standard/.test(text)), `${label}: the record-only student`);
       check(await page.locator('[data-mathmaster-record]').count() >= 3, `${label}: record lines`);
+      check((await page.locator('[data-mathmaster-record]').allTextContents()).every((text) => /^With My Path and tests: \d+% · \S/.test(text)), `${label}: each record line names its work`);
+      const spill = await page.locator('[data-mathmaster-record]').evaluateAll((lines) => lines.filter((line) => line.scrollWidth > line.clientWidth + 1).length);
+      check(spill === 0, `${label}: the words stay inside their box`);
     }
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check(!sideways, `${label}: the page scrolls sideways`);

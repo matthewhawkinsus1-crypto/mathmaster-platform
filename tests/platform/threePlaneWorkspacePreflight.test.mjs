@@ -103,7 +103,7 @@ test('the teacher Preflight "What students will actually do" panel counts a comp
   const filler = { type: 'stepAlgebra', prompt: 'Solve.', equationLatex: '3x + 6 = 21' };
   const summary = summarizeRepresentations([question, filler, filler, filler]);
   assert.equal(summary.visualCount, 1);
-  assert.ok(summary.visualShare > 0, 'a lesson with a three-plane question must never show "No visual questions"');
+  assert.ok(summary.visualShare > 0, 'a lesson with a three-plane question must never be called words or symbols only');
 });
 
 test('the teacher Preflight panel also counts a compiled 3×3 algebraic systemsWorkspace question (substitution or elimination) as visual', () => {

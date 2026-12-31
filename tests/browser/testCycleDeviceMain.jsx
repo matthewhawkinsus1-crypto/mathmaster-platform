@@ -12,6 +12,8 @@
 // HOW TO RUN: see tests/browser/testCycleDevice.mjs.
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+// The app's colours: the driver checks which one Start Test wears.
+import '../../src/theme/tokens.css';
 import TestCycleCard from '../../src/components/student/TestCycleCard.jsx';
 
 const params = new URLSearchParams(window.location.search);

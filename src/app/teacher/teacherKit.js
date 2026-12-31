@@ -22,6 +22,9 @@
  * load then (useTeacherActionCenterData), not before a teacher's Home draws.
  */
 export { buildNeedsAttentionQueue } from '../../platform/teacher/needsAttention.js';
+// The week a student's Path plans, for the Weekly Path table and the profile drawer.
+export { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+export { needsAttentionInputs } from './needsAttentionInputs.js';
 export { projectTestCycleTeacherActions } from '../../platform/teacher/testCycleActionProjection.js';
 export {
   classDolFieldPatch,
@@ -61,10 +64,11 @@ export {
   buildDolWindowOpening,
   scheduledDolDateFor,
 } from '../../platform/assessment/assessmentRecovery.js';
-export { describeFeedbackRelease, releaseHoldReport } from './feedbackReleaseHold.js';
+// Only when a teacher presses Release (feedbackReleaseKit.js), so it is not on Home's first load.
+export const loadFeedbackRelease = () => import('./feedbackReleaseKit.js');
+export { readReleaseControls } from './feedbackReleaseControls.js';
 export { createWeeklyPathProgressRefresh } from '../../platform/path/weeklyPathProgressRefresh.js';
 export { followWeeklyPathProgress } from './weeklyPathProgress.js';
-export { readReleaseControls } from './feedbackReleaseControls.js';
 // A teacher's controls: the handlers behind the teacher's screen, which App
 // builds each render from its own state once this kit is here (./controls/*).
 export { createExportJsonDialogControls } from './controls/exportJsonDialogControls.js';
