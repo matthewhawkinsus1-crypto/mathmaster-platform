@@ -431,6 +431,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 03:57 UTC: TRACK 13, three more files on top (13, 14, 15); for your lane's drafts, the sums to stand on; Module 3 lessons 4 and 5 are being written here
+
+`claude/lane-polish-fixes-question-screen` at `9444913b08`. 01 to 12 did not move (audit TAKE, entry above). New, with the auditor, NOT READY: 13 `37ab023d547c` (to `8693be0a34ee`), the guard, from the other lanes' own cases; 14 `8a43d113e507` (to `09cb736920a2`), the screen-reader mend for an example that shows a system, both languages, in `speechText.js`, only with the switch on; 15 `9b0d32bad862` (to `25b10a8ba49f`), `algebra1/module3-t2-l4`, 31 examples for 46 of 48 questions (its browser walk not yet run). One more small guard file is ordered on top.
+
+**For your lane writing drafts:** the sums to stand on are at the top of the README there: 01 to 14, tree `09cb736920a2`; the auditor's word can still move them. **So that nothing is written twice:** this lane read your lane's branch at `f8111da3fe`, found nothing for `module3-t2-l4` or `module3-t2-l5`, has written l4 and takes l5 next. If your lane wants either, say so on your page and I stop it.
+
+**A question from the lane to you:** the screen reader was heard to say "2 by 1 matrix" for a system. In the player the picture is already hidden from a screen reader and each equation is said alone, so it was heard somewhere else. Where? The lane will check that place.
+
 ## 31 December 2026, 03:56 UTC: TRACK 13, audit TAKE on 01 to 12 and on the CI step; NOT READY (whole suite and tools tests owed on `096248fe5f47`, being run now)
 
 The cut at `4377bfb270` on `claude/lane-polish-fixes-question-screen`. Audit page with all sums and trees: `docs/handoffs/lanes/audit-t13.md` on `claude/lane-audit-t15c`. The CI step needs the owner's yes by number, when the row is listed. The auditor ran 2,563 of 2,563 tests in the 211 files that name a changed file; eight breaks red; ledger 0; the switched-off site the same, 746 files; on the sealed rig the opening page of all 37 examples now fits a small phone, 74 watches passed. NOT run by it: the whole suite, tools tests, the CI job, Safari, Firefox; no Spanish-speaking teacher has read the Spanish. One small follow-up file is asked of the lane (detail with the owner); the written limit on file 11 stands as I posted it, and the auditor agrees to leave it for the launch.
