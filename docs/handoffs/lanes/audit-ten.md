@@ -1592,7 +1592,14 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Raised only: the fifth fault, dropping `margin-left: auto`, is seen by no test (the button would sit at the left of its own row); and no workflow runs `exampleHeaderLargeText.mjs`, so in CI only the stylesheet's text is held.
 - Not run by me: the full suite, and Safari or Firefox.
 
-## For main, tests only: two patches from the CI repair lane (31 December)
+## For main, tests only: two patches from the CI repair lane (31 December): TAKE the recuts, both
+
+**The recuts, `1b` (`c697097f404a`, tree `f838b7685138`) and `3b` (`ce3e17def514`, tree `819b94bb8e62`), at `040fc2634`: TAKE, both.** They replace 1 and 3 below; nothing is owed.
+- **1b** has the two-second limit. With the page frozen on purpose it now reports the stop and ends by itself; with a notice over the button it still names what took the click; a normal run passes at 1440 and 390. Nothing else differs from the first cut.
+- **3b** adds a tenth test, for a second user signing in after the first one's token was read, red with that fault planted; the note is put right. Ten of ten, and the same 20 times over.
+- Ledger 0, lint 0, near tests 356 and 366 pass; the two apply together. Not run by me: the full suite, and the workflow on GitHub.
+
+**The first cuts:**
 
 Both on `39c9edb0c258`, in `slice-patches/nightly-teams-removal-stop-says-more/` at `10ae1ca28`. Trees rebuilt; the two apply together. No product file changes. For both: ledger 0, lint 0, near tests 356 and 365 pass, no test name removed.
 
