@@ -1,12 +1,10 @@
 # The second settings release, everybody reads the district's own settings: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
-
-**Its pull request opens only once the small set is on `main`** (the rules lane's word of 28 December: before that, one of its checks is red).
+**Filled in on 31 December**, after the merge. **It waits for the integrator's word:** the integrator reads `main`'s own checks on this commit, and gives the page to the owner only when they are green.
 
 **This page is not a yes.** It proves once more that both places hold the same, then releases the website and the functions together. Each writing step has its own typed yes. Not run by anybody yet.
 
-It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`) and **before the record of the made-up demo district:** from then on the copy tool refuses.
+It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`), which is released and closed, and **before the record of the made-up demo district:** from then on the copy tool refuses.
 
 **By when:** live by Monday 4 January 2027. It turns a switch, and the owner allows no switch change from Tuesday 5 to Friday 8 January (Q102). **On those four days this page is not started: STOP and ask the integrator.** The settings copy in step 3 is not done then either.
 
@@ -22,16 +20,16 @@ It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELE
 
 | | |
 |---|---|
-| Live before it | `<SMALL_COMMIT>`, website and functions |
-| The commit to release | `<SETTINGS2_COMMIT>` |
-| Its tree | starts `64c2a6711931` |
-| Pull requests | `<SETTINGS2_PULL_REQUESTS>` |
+| Live before it | `06614a7ee2e262f35416b854c05e9f2f1dfc14c1`, website and functions |
+| The commit to release | `39c9edb0c2582c0b894734e84a6e5f164bf5177e` |
+| Its tree | starts `64c2a6711931`. **Another tree means `main` holds something else: this page is measured again first** |
+| Pull request | `1041` |
 | Program files changed | four: `functions/shared/districtTenancy.mjs` (the switch `readDistrictSettings`), `src/platform/district/ownSettingsSwitch.js` (`readOwn`), and notes in `functions/lib/sharedSettings.js` and `functions/shared/sharedSettingsDocs.mjs` |
 | Functions, rules, index | 287 functions, every definition the same; no rule and no index changes |
 | What is sent | `functions,path-admin,hosting`. `path-admin` carries its own copy of `functions/shared/`. No `indexes` and no `rules`: nothing in them changes. About two and a half hours: the functions first, the website last |
-| The owner's yes | `<NUMBER>`. **It turns a switch:** `readDistrictSettings` from `false` to `true` on the server, and with it `OWN_SETTINGS` from `saveBoth` to `readOwn` in the website |
+| The owner's yes | `Q922` for this release. **Until the owner has said yes to it, this page does not start.** The merge was under `Q909` and `Q910`. **It turns a switch:** `readDistrictSettings` from `false` to `true` on the server, and with it `OWN_SETTINGS` from `saveBoth` to `readOwn` in the website |
 
-Measured on 28 December on the rules lane's commit `9c9f13f819e7`, which stands on the small set. Audit four: take. Cut again on 30 December on R8 and the small set: every change of the program and of the tests is the audited one, line for line; new is only the records of `docs/plans/switch-ledger/`, and audit four took those too on 31 December. The lane's full test run, one line of a test file earlier: 27,223 tests, none failed; one of its 42 emulator jobs did not pass there and passes on this commit.
+Measured on 28 December on the rules lane's commit `9c9f13f819e7`, which stands on the small set. Audit four: take. Cut again on 30 December on R8 and the small set: every change of the program and of the tests is the audited one, line for line; new is only the records of `docs/plans/switch-ledger/`, and audit four took those too on 31 December. The lane's full test run, one line of a test file earlier: 27,223 tests, none failed; one of its 42 emulator jobs did not pass there and passes on this commit. The full run again on 31 December on the tree as it is merged (`64c2a6711931`): 25,081 tests, none failed, two skipped; rules 590 of 590; every emulator and browser run passed. What a person downloads first grows by 1 or 2 bytes.
 
 Tried on an earlier commit with the same program files and tools (only tests differ), on the test emulators with made-up settings: every copy, compare and readiness command below; the functions' definitions are the small set's. **Not tried:** the release tool, the walk by a person, and anything against the real project.
 
@@ -57,12 +55,12 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ```
 cd ~/mathmaster-platform && git fetch origin && git rev-parse origin/main
-cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'<SETTINGS2_COMMIT>'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
+cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'39c9edb0c2582c0b894734e84a6e5f164bf5177e'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
 ```
 
-The checkout still stands on the small set's commit, `<SMALL_COMMIT>`. That is right: step 1 moves it. The integrator has read these checks already; this asks once more, on this computer.
+The checkout still stands on the small set's commit, `06614a7ee2e262f35416b854c05e9f2f1dfc14c1`. That is right: step 1 moves it. The integrator has read these checks already; this asks once more, on this computer.
 
-Expect: `<SETTINGS2_COMMIT>`, then `MAIN GATE: passed`. Go on only then.
+Expect: `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, then `MAIN GATE: passed`. Go on only then.
 
 - `running` or `missing`: the checks of `main` are not finished. They take about 45 minutes. Do not start step 1; ask again later with the same command.
 - `failed`: STOP and tell the integrator, who puts it right. Never an override.
@@ -86,8 +84,8 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-settings2"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<SMALL_COMMIT>'
-export NEW='<SETTINGS2_COMMIT>'
+export OLD='06614a7ee2e262f35416b854c05e9f2f1dfc14c1'
+export NEW='39c9edb0c2582c0b894734e84a6e5f164bf5177e'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -111,7 +109,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `64c2a6711931`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. `Provenance OK`, exit 0. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `64c2a6711931`; the log shows exactly one line, `Merge pull request #1041`. `Provenance OK`, exit 0. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `06614a7ee2e262f35416b854c05e9f2f1dfc14c1`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Before the copy (reads only)
 
@@ -225,7 +223,7 @@ Expect: only the four files of the table; `Every function's definition is identi
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, the second settings release (<NUMBER>): turn on readDistrictSettings, set OWN_SETTINGS to readOwn, nothing differs`
+`yes, the second settings release (Q922): turn on readDistrictSettings, set OWN_SETTINGS to readOwn, nothing differs`
 
 **The comparison that decides,** right before the release, at most 30 minutes before I type the project's id:
 
@@ -281,14 +279,41 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 
 ## 8. The made-up class (`R2 check`)
 
-Every page is loaded again first.
+Every page is loaded again first. **Every Google sign-in is a real click of my own mouse.** A click made by a script is blocked as a pop-up, and then nothing happens and nothing says why.
 
 | | What I do | What I should see |
 |---|---|---|
-| 1 | I look at the bell schedule, the marking periods, the assignment folders and the course levels | As before the release |
-| 2 | As the class's teacher I change `Sessions per week` in Weekly Path; made-up student one loads their page again | The student sees the new number |
-| 3 | I put the number back, load again | The old number |
-| 4 | A teacher who agreed to it looks at their bell times and folders | As before |
+| 1 | I sign out and in with Google: one staff account, the main administrator and the teacher of `R2 check`. Made-up student one signs in by PIN, made-up student two with Google | Home, three times |
+| 2 | **A teacher's settings screens now read the district's own copy.** I open Class settings (or `Class & Bell Schedule`) and look at the bell schedule, the marking periods, the assignment folders and the course levels | Everything as before the release, and **no** message `Your school's settings could not be read` |
+| 3 | As the class's teacher I change `Sessions per week` in Weekly Path; made-up student one loads their page again | The student sees the new number |
+| 4 | I put the number back, load again | The old number, for me and for the student |
+| 5 | A teacher who agreed to it looks at their bell times and folders | As before |
+| 6 | I upload the small lesson (below) and assign it to `R2 check` only; each student solves its one question, `5x = 35`, and submits | Both see the lesson; feedback; both grades reach me |
+
+**Row 2 cannot show by itself which copy a screen read:** the two are the same, so the screens look the same. Three things together prove it: step 1 printed `OWN_SETTINGS = 'readOwn'` and `readDistrictSettings=true`; step 7 showed that the website and the functions run that commit; and the message does not come.
+
+**The lesson of row 6 comes from a file.** The assignment maker has no editor for one exact question. First you write the file:
+
+```
+. ~/mathmaster-settings2/names.sh && cat > "$NOTES/class-check-lesson.json" <<'LESSON'
+{
+  "schemaVersion": 5,
+  "assignment": { "title": "R2 check, second settings release", "courseId": "algebra1" },
+  "sections": [
+    { "role": "practice", "title": "Practice", "questions": [
+      { "prompt": "Solve step by step.", "studentActions": ["solveStepByStep"], "equationLatex": "5x = 35" }
+    ] }
+  ]
+}
+LESSON
+. ~/mathmaster-settings2/names.sh && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); console.log("LESSON FILE READS")' "$NOTES/class-check-lesson.json" && ls "$NOTES/class-check-lesson.json"
+```
+
+Expect `LESSON FILE READS` and the file's place. Then I use **Upload Assignment File** and choose that file. **Not `Paste AI Assignment`:** this computer shares its clipboard, and it gave back other text before. `Regular due date`: the end of the next day. `Final late due date`: empty. The lesson has one Practice section and names no standard, so a note that the question has no standard or no DOK is right.
+
+**Two things that are no fault:** a line in the log `saved in Classroom but not returned` for a made-up student who never turned the work in in Classroom; and a grade that is not in Classroom yet before the due time.
+
+**STOP on anything refused or missing.** Write the words and the time down.
 
 **STOP if anybody reads "Your school's settings could not be read", or sees wrong bell times.** Then, now:
 
@@ -305,7 +330,7 @@ Every page is loaded again first.
 
 `Nothing differs.` both times; no refusal and no error with words. A line with `sharedSettingsFallback` is no error: it names a setting nobody has ever saved.
 
-**The way back:** on a new yes, a release of `<SMALL_COMMIT>`, **functions and website together,** through the integrator. Nothing is lost: every save went to both places. **Once a second district has a record, even the made-up one, this release stays on.** Without it the server would write that district's family messages, Teams notices and discipline form status over yours, and show it yours. **Never put back a website older than the first settings release while the functions read the copies:** it would save where the server no longer looks, and no test can see that.
+**The way back:** on a new yes, a release of `06614a7ee2e262f35416b854c05e9f2f1dfc14c1`, **functions and website together,** through the integrator. Nothing is lost: every save went to both places. **Once a second district has a record, even the made-up one, this release stays on.** Without it the server would write that district's family messages, Teams notices and discipline form status over yours, and show it yours. **Never put back a website older than the first settings release while the functions read the copies:** it would save where the server no longer looks, and no test can see that.
 
 ## When may the next step (the record of the demo district) start?
 
@@ -315,9 +340,9 @@ Show me the list, each with yes or no:
 2. Step 8: every row is right.
 3. `Nothing differs.` at once and an hour later, and no error.
 4. Nobody reported a wrong bell time, marking period or class setting.
-5. The integrator has filled in the next page (`DEMO-DISTRICT-SKELETON.md`) and said it is ready.
+5. The integrator says what comes next, and that its page is ready. For the demo district's record that page is `DEMO-DISTRICT-SKELETON.md`.
 
-The same day, when all five say yes. **One last comparison comes right before the demo's record:** after it the tool still compares, and never copies again.
+The same day, when all five say yes. If another release comes first, it starts from this commit. **One last comparison comes right before the demo's record:** after it the tool still compares, and never copies again.
 
 Report, then STOP:
 
