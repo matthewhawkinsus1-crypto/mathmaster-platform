@@ -2,7 +2,7 @@
 
 **The owner's answers** (`docs/handoffs/priority-list.md` on `claude/district-platform-phase2`, `061a242a2`): **yes to T11-5 (Q875), T11-1 (Q876) and OFFLINE (Q874). T11-2 is HELD (Q877)**: both its cuts are withdrawn, see below. **WORKFLOW (T11-W) has no answer yet: do not apply it.** I have applied nothing.
 
-**Not READY yet:** the browser jobs are done, the whole suites on this base are running (last section).
+**READY, NOT APPLIED: T11-5, T11-1 and OFFLINE** (31 December 2026, 10:55 UTC). Every run is in the last section, with what was not run.
 
 **Base of each:** `6899d1248` on `claude/lane-after-release-set`, then files 34 to 61 with 53k of its `slice-patches/launch-trial-other-side/` as at `0efb9ca4b`, in `LC_ALL=C ls` order: tree `d2941fbe7e4735fd6c5717ee00671ca00f8e0e61`. `git apply --index`, in any order; no `--3way` needed. Switch ledger 0 in one step from `23f5bdcca7c9` on each and together.
 
@@ -16,7 +16,19 @@
 
 The patches are the audited ones with the owner's numbers written in: only notes, comments and ledger words differ, and one line of T11-5's browser check (below). (Before: T11-5 `1d78db5434d2`, T11-1 `1a5fbffa7888`, OFFLINE `cb60b82fa053`.)
 
-**Bytes, measured on the older trial; being measured again on this base.** `measure.mjs`, sign-in / student Home / teacher Home: base 133,820 / 629,041 / 758,579; T11-5 133,305 / 604,534 / 735,594; T11-1 133,820 / 629,042 / 758,570; OFFLINE 1 more on each Home, which is noise. All times below are from the older trial too.
+**Bytes on this base,** `measure.mjs`, sign-in / student Home / teacher Home:
+
+| | Figures | Change |
+|---|---|---|
+| Base `d2941fbe7e47` | 133,820 / 629,041 / 758,593 | |
+| T11-5 | 133,305 / 604,534 / 735,608 | -515 / -24,507 / -22,985 |
+| T11-1 | 133,820 / 629,042 / 758,584 | 0 / +1 / -9 (noise; its saving is what is fetched later) |
+| OFFLINE | 133,820 / 629,041 / 758,593 | 0 / 0 / 0 |
+| **The three together** | **133,305 / 604,534 / 735,600** | **-515 / -24,507 / -22,993** |
+
+The times and the bytes fetched in 30 seconds in the sections below are from the older trial, unless they say otherwise.
+
+**The switch ledger in ONE landing,** `node scripts/switch-ledger.mjs --base <base>`: exit 0 both (a) as one commit on the commit of `d2941fbe7e47`, and (b) as one commit of the same tree straight on main `23f5bdcca7c9`, for the three (`475219002c55`), with RUSH-SCRIPT (`6e460699f080`), with WORKFLOW (`71aa2378e864`), and with both (`b9821a2fe1c3`). No records-only file is needed.
 
 **Each may land alone:** by itself none adds to Home.
 
@@ -67,11 +79,18 @@ The patches are the audited ones with the owner's numbers written in: only notes
 
 The owner will not trade about 5 seconds on the first opening of Assignments for the megabyte. Both cuts are withdrawn: the first (`39b7329aeb85`, in this folder's history) and one in which the pointer had to rest 200 ms (never pushed).
 
-He asked for a third: the code fetched in the background once Home is idle, and at once if the teacher goes to Assignments or the Library first. **By reading, that is what the app does today** (`prefetchAuthoringKit` in `src/app/teacher/authoringKitLoader.js`: once per page when the browser is idle; never on a device that asks to save data, nor offline; and at once for the Assignments screen or an action that comes first). So a third patch would change nothing and save nothing. What he asked to have measured is measured on today's app, after the runs below:
+He asked for a third: the code fetched in the background once Home is idle, and at once if the teacher goes to Assignments or the Library first. **That is what the app does today** (`prefetchAuthoringKit` in `src/app/teacher/authoringKitLoader.js`), so there is nothing to build, and the integrator has closed it. What he asked to have measured, on `475219002c55`:
 
-1. the first opening of Assignments on a slow line with the idle fetch done: 1.0 to 1.2 s at 1.6 Mbit/s in four openings so far (older trial, processor slowed four times);
-2. the same before it is done: not measured yet;
-3. what a metered phone pays: 1,018,197 bytes a visit on the older trial, and by reading nothing when the phone's data saver is on and the browser says so. To be measured again.
+| Assignments first opened, middle of five (range) | 1.6 Mbit/s | 10 Mbit/s |
+|---|---|---|
+| background fetch done (about 5 s and 4 s after Home shows) | 1.0 s (1.0 to 1.1) | 0.6 s (0.5 to 0.6) |
+| pressed the moment Home shows | 6.3 s (5.9 to 6.5) | 2.0 s (1.9 to 2.1) |
+| pressed 3 s after | 3.1 s (3.0 to 3.1) | 0.6 s (0.5 to 0.6) |
+| pressed 10 s after | 1.1 s (1.0 to 1.2) | 0.5 s (0.5 to 0.6) |
+
+Built app with made-up data, processor slowed four times. In that build more of the assignment code comes before the background fetch than in the real one, where the fetch and an early press may take longer.
+
+**A metered phone** (390 wide, real build, empty cache, first 30 s of teacher Home): **2,138,879 bytes, about 1.02 MB of it this code. With the data saver on, in a browser that tells the page: 779,494,** none of the background code. A metered phone without that pays in full.
 
 ## T11-4, "Recommended skills" a moment later: timed, and not worth asking
 
@@ -111,8 +130,21 @@ In `graphFeatureRushGame.mjs`, two players, the keyboard step presses "Does Not 
 | `pass3-student-journeys-2`, `resizeLoopJourneys.mjs` only | a fault of the trial (57h: the phone's number keypad); audit three has it red on the base alone | the whole job, 12 of 12 commands, on the three with that patch and `KEEP-THE-KEYPAD-MARK` `af28d6324600` of the keypad lane, `a1a73eab67a1`. **It cannot be green on the list's end without the keypad patch** |
 | the four `forced-colours` jobs, `forcedColorsSelfTest.mjs` only | this container's newer browser, the row in the rig's `KNOWN-LOCAL-RESULTS.md`, word for word: `math-fixed-colour light found nothing`, nothing else red | not here; CI passes it. The real check of each job, `forcedColorsCertification.mjs`, passes in all four |
 
-**RUNNING, no result yet:** the whole unit suite, tools, lint, build and budget on `475219002c55`, then on each patch alone; then the bytes, the owner's three measurements, and my own run of T11-5's and T11-1's checks in the built app. `npm ci` was run again in `functions/` (its lock differs from the older trial's); not at the root (the same lock).
+**Whole suites, on this base:** lint, the production build and the first-load budget exit 0 on each, `tests/tools` 2,175 of 2,175 on each, the same 2 skipped ("real callable").
+
+| | Unit tests | Pass | Fail |
+|---|---|---|---|
+| The three together, `475219002c55` | 26,197 | 26,195 | 0 |
+| T11-5 alone, `87540d98d9c6` | 26,188 | 26,186 | 0 |
+| T11-1 alone, `6ded6b9b6657` | 26,186 | 26,184 | 0 |
+| OFFLINE alone, `0c592f71ec49` | 26,187 | 26,185 | 0 |
+
+**CI's seven jobs with no browser that it would choose here,** on `475219002c55`, on the sealed rig: `live-challenge-launch`, `live-challenge-finish`, the four `firestore-certifications` (rules, isolation, districts, classes) and `audits-and-builds`: all 56 commands exit 0, 2,303 tests pass, 0 fail, 0 skipped. **The checks in the built app,** which CI does not run today: `answerKeptBeforeTyping.mjs` on the three and on T11-5 alone, `mathComesWhenATeacherAsks.mjs` on the three: pass.
+
+`npm ci` was run again in `functions/` (its lock differs from the older trial's); not at the root (the same lock).
+
+**Not run:** GitHub's own CI; Safari, Firefox or a real device; the browser jobs on each patch alone, or on the exact tree `475219002c55` (see above for the one line between); the forced-colours self-test in CI's own browser; the WORKFLOW job on GitHub.
 
 **On the older trial, not claimed for this one:** whole suite green on T11-5, T11-1 and T11-2 together (26,152 tests, 26,150 pass, 0 fail, 2 skipped) and on T11-1 alone (26,140; 26,138 pass, 0 fail, the same 2 skipped). The browser run there was stopped at 19 jobs passed and 4 red: `student-runtime-2`, `-3` and `-4`, since repaired by the trial's `57z7`, and `teacher-case-review`, where one server could not start (this container ran out of file watchers). That one counts as red until it passes here.
 
-**Audit three** (`audit-three.md`, 6d9c10aab9): **TAKE of the three together, `475219002c55`, once the 76 browser jobs are green**; its own whole suite on `915e9238c724`: 26,195 pass, 0 fail, 2 skipped; `measure.mjs` -515 / -24,507 / -22,993. WORKFLOW: TAKE once the owner says yes to it. At `37f06e6be` it read this set: only the owner's numbers had moved, every tree equal. **It found one fault, in a check and not in the app:** `answerKeptBeforeTyping.mjs`, scene "ahead", went red at 1366 and 390 with T11-5 and OFFLINE together, because OFFLINE gives that screen the right words ("connected to the internet") and the check knew only the old ones. Do not use T11-5 `c2367b7dd98e`. Its cure is in this T11-5, and it saw it pass on the three together and on T11-5 alone; my own run of that check waits for a quiet machine.
+**Audit three** (`audit-three.md`, 6d9c10aab9): **TAKE of the three together, `475219002c55`**, with no condition left (639145b0e0), and of RUSH-SCRIPT `cf8e69994ee8`; its own whole suite on `915e9238c724`: 26,195 pass, 0 fail, 2 skipped; `measure.mjs` -515 / -24,507 / -22,993. WORKFLOW: TAKE once the owner says yes to it. At `37f06e6be` it read this set: only the owner's numbers had moved, every tree equal. **It found one fault, in a check and not in the app:** `answerKeptBeforeTyping.mjs`, scene "ahead", went red at 1366 and 390 with T11-5 and OFFLINE together, because OFFLINE gives that screen the right words ("connected to the internet") and the check knew only the old ones. Do not use T11-5 `c2367b7dd98e`. Its cure is in this T11-5, and it saw it pass on the three together and on T11-5 alone; my own run of that check waits for a quiet machine.

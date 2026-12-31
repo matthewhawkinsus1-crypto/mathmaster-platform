@@ -111,3 +111,7 @@ Two estimates were wrong and are corrected there: leaving out Spotlight alone wo
 **T11-2's third way is today's app.** He asked for the assignment-making code to be fetched in the background once Home is idle, and at once if the teacher goes there first. By reading, the app does exactly that now, so there is nothing to cut. The three things he asked to have measured are measured on today's app next.
 
 **31 December, 06:25 UTC: the 76 browser jobs are done: 70 green, 6 red, none of the six from the three patches.** Two are faults already on the trial's end, each green once its own cure is added; four are this container's browser. The README names each. One tests-only patch is added for the graph game's script, at the lanes lead's word. The whole suites are running; not READY until they are green.
+
+## READY, NOT APPLIED: T11-5, T11-1 and OFFLINE, 31 December 2026, 10:55 UTC
+
+The three together: `475219002c55` on `d2941fbe7e47`. Student Home 24,507 bytes lighter before it draws, teacher Home 22,993, sign-in 515. Every suite is green, every red browser job is explained in the README, and audit three gives its TAKE. WORKFLOW (T11-W) waits for the owner. T11-2 is closed: today's app already does what was asked; the owner's three measurements are in the README.
