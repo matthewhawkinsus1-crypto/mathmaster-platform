@@ -474,6 +474,8 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q945 answered: yes (31 December 2026, 22:28 UTC).** The owner's words: "Yes to Q945". The mend of Q934 (patch 12b) has one more line of app code than he was told of when he said yes: on the same very small phones with text at double size, the notice also lay over the Continue button on an assignment's page; with the line it does not. Nothing changes at ordinary text and no words on screen change. The integrator had first told him the mend stood as approved; that was wrong and was corrected with this question. It still needs audit six's word before it merges.
+
 **Q939 to Q944 answered (31 December 2026, 22:16 UTC).** The owner's words: "Go on tonight, yes to Q939 to Q943".
 - **Q939: yes.** The check step-algebra-operand may be run again once per commit when it alone is red and it stopped at the same lost tap; any other red in it, or a second red, comes to him.
 - **Q940: yes.** A workflow change: GitHub's student journeys run in three jobs in place of two, so that each can run on both student views inside the 30-minute limit. Two journeys move unchanged to a new job. No check goes and no limit is raised.
