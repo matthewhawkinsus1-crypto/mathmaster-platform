@@ -2,13 +2,38 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
+## 31 December, 05, on top of 04
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 05, second cut | `07728769e19e` | `c79433aa2608` | **TAKE.** Same switch, off. To be in before the switch goes on |
+
+01 to 04 are unchanged. The first cut (`d75418e05f6a`, tree `a32930334d1a`) was never given a verdict: the second is that one with one line more, and its tests. **Still owed, all from others:** the lane's whole suite, `tests/tools` and rig run on this tree, and the second reader's yes.
+
+| What ran, on this tree itself unless said | Result |
+| --- | --- |
+| Hash; tree rebuilt from the file | equal to the lane's |
+| Every changed line, source and tests; the whole difference between the two cuts | read |
+| Near tests | 243 of 243, nothing skipped |
+| Breaks by my own hand, after a clean pass | 23 of 23 caught |
+| My sweep, examples and practice problems, 40 made-up students of new ids in all 55 lesson files; 32,400 and 78,317 | **no case.** I read every line that no earlier sweep had raised |
+| The same on the first cut, 40 other students; 32,397 and 78,278 | no case |
+| What it costs in the sweep | 446 examples show none (1.4 in 100), 65 practice problems. In the files where a practice problem was lost, 04 with the same students loses the same |
+| The case the second cut is for, 6,000 made-up students in each of two lessons | 94 had it; held for all 94 |
+| 58,620 pairs of lines and as many equations in one letter, by value | never two different ones as one |
+| 60 cases of my own, each written twice; 15 in words | 10 of the 120 and 6 of the 15 hold more than they must; none holds less. By message |
+| 24,024 odd questions | nothing thrown |
+| Built site, switches off; lint; ledger from `9c9f13f819e7` in one step | 745 files, byte for byte the base's; 0 errors; 0 |
+
+**Not run by me:** the long suites, the rig on this tree, 04 and 05 together with track 13's files. Somebody should look at that last one on the rig before either switch goes on.
+
 ## 31 December, 04, on top of 03
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
 | 04 | `1394eabd466a` | `6e2c1057efa8` | **TAKE.** Same switch, off. To be in before the switch goes on |
 
-01 to 03 are unchanged. 04 closes the written limit named below, and the five gaps in tests. **The second reader has said yes:** track 6's auditor, both sweeps, 40 other students; 444 of 34,611 examples not shown (1.3 in 100); one rare case, by message, which neither of us makes a condition. **Still owed:** the lane's whole suite and `tests/tools` on this tree.
+01 to 03 are unchanged. 04 closes the written limit named below, and the five gaps in tests. **The second reader has said yes:** track 6's auditor, both sweeps, 40 other students; 444 of 34,611 examples not shown (1.3 in 100); one rare case, by message, which neither of us makes a condition. **The long suites are in, by the lane, on this tree:** 25,956 tests, 25,954 pass, 0 fail, 2 skipped; `tests/tools` 2,169 of 2,169. **Nothing is owed to me.**
 
 | What ran, on this tree itself | Result |
 | --- | --- |
