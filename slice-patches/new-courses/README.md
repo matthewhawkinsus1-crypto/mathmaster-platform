@@ -3,8 +3,8 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 45. Applied in order, they give the last tree below.
-- **44 and 45 are new, for both audits** (item 19 below). 1 to 43 are the same files.
-- **41 to 43 are with both audits** (items 16 to 18 below).
+- **44 and 45 are new, for both audits** (item 19 below). 1 to 40 are the same files.
+- **41 to 43 are cut again** after both audits' first reading: one marking repair in 41, with its test, and one way of writing a set that 41 had stopped reading. 42 is unchanged; 43 is counted again. For both audits (items 16 to 18 below).
 - **37 to 40** (items 13 to 15 below). Audits eight and ten: TAKE, with the two in `with-arcsine-graphs/`.
 - **35 and 36** (reading a drawn step or piecewise graph, item 12). Audits eight and ten: TAKE, with the two in `with-read-a-piecewise-graph/`.
 - **31 and 32** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
@@ -55,11 +55,11 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 38 | Arcsine and arccosine graphs, drawn from two points (P.2F, P.2G) | `d9672fe14c844b7548f273ec7375117707b9816e` | `995423c52ec8dc35c59a33576cc0749cf20a4cf1` | `83730aa022603a88a3430ff8f868cc6107e1aa72bc542020e6c2f678ccafcaff` |
 | 39 | Reading a graph: a calculus bracket at a jump is right, and paper has room to write | `d8b12e9eb41a3d067a527c5cb652368e28df5143` | `9a75922fa91e78dd726e8b4b4ebf05c64d137e3e` | `16c17b53aeda2b79c0266192655f4081ab6c417653a9612b87db0f1974e83e8e` |
 | 40 | New courses: the switch ledger with arcsine and arccosine graphs | `ef58e1d17197947a9d2a8d3c1200df315d920bfc` | `c37d579cec0b00ba3ec8b5f8153f8bc358f65102` | `f181da9ab472c0e800b110b9dd4e2a372f5eaea7995e1fbde6ebbb93b0c902c0` |
-| 41 | Reading a graph: relative maximum and minimum of a piecewise graph, and the zeros of a wave (P.2I) | `d4629aa051c072480cd7b4e7a9687bc59010ca29` | `2bf31d132f412bee3485c19b40ced0c5b7cf3d2d` | `196b697c0afb24f11a4b22bd24623debde7d7a721eaa5a9d4962806258e4ebd4` |
-| 42 | Reading a piecewise graph: the printed key names the square brackets that are right too | `95f8b8371c1e665829837def9e1c82f4f8ca404a` | `4f561fe691653212f73e3b73c6e10798eaa5d350` | `887358ecf7708d76ff36af1b17483a773dd1781fb49d1869058edb818408ae20` |
-| 43 | New courses: the switch ledger with relative maximums and zeros of a wave | `082426c7fd2858425770d0eb3911f56dcd815249` | `b8a1b121df203faa27e807aad5898901db926a2a` | `79c4e3ec582ed3d7b8c4b4c73d6d2e235971eb9538c363b4ad5be5996c207ac7` |
-| 44 | Reading a graph: an arcsine or an arccosine (P.2I) | `e41aa1e5e1b60bfb1c581121414c59fd4e31c724` | `c0641f8238b23822bc0d2958c8e08f2524fb13a4` | `235a07f176baa0c0dfcb673cad73a473a514920ebb48fff5631bcab78c385cf3` |
-| 45 | New courses: the switch ledger with an arcsine or an arccosine to read | `2bca49c5dc20f02b770fc8c5b6ba6f083fff4f0a` | `5cba1b95c5a2e952854db69424f523665b1bfe1d` | `49d508216ab977a213f50ee2cecc761bba430944272b2896bc05ce3c95781ded` |
+| 41 | Reading a graph: relative maximum and minimum of a piecewise graph, and the zeros of a wave (P.2I) | `923cb47f291968359e34cf9e784faa83a9532e6b` | `dfa9130ec12fae9126f3f0edbf8fe7d38ba58b0d` | `2c99e80fedd3bc45fe0def47de750997bfcdfcbef1d666058d3f675818281a06` |
+| 42 | Reading a piecewise graph: the printed key names the square brackets that are right too | `c0cfa2e8b7f4457e561723d687a2135b74d10b63` | `3f22b3b4144e26725c3079b47f50637ef149f4fb` | `b8f271e83f868b8e60c6094a98e51241fa30e18d4298e15e07a8dde410de422f` |
+| 43 | New courses: the switch ledger with relative maximums and zeros of a wave | `ceb7cb56a470dbed55b443edeb69228dd3cc32ed` | `6b707a0f4dd903f39db18f1706943d2567dc07b5` | `d1cc539eef8a8693e19e10ebd001d1592e908c5b01de6525ac2cf2e355c5aff6` |
+| 44 | Reading a graph: an arcsine or an arccosine (P.2I) | `623f64c06d424186f7d60eb56c13fef1db044995` | `69c2eb380d339a4742f73e6decea6b77f9318c7d` | `c84016db94b245a37c5db9a4fe5db9c3e0113402e0c6c6d5821ddd6c5172a038` |
+| 45 | New courses: the switch ledger with an arcsine or an arccosine to read | `1b7eb929e76accd9a5e1bf1df83107a70c616192` | `a24540cf74bb571c208a7c05ee4f94faf757cefd` | `978236596bf799437d0c6f65e3df879485a41c5be1c0f1b6f0f637d1f8f991f1` |
 
 ## What is not as the audits read it
 

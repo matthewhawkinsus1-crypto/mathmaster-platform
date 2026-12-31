@@ -1,194 +1,217 @@
-From 2bca49c5dc20f02b770fc8c5b6ba6f083fff4f0a Mon Sep 17 00:00:00 2001
+From 1b7eb929e76accd9a5e1bf1df83107a70c616192 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 05:44:59 +0000
+Date: Thu, 31 Dec 2026 05:52:12 +0000
 Subject: [PATCH] New courses: the switch ledger with an arcsine or an
  arccosine to read
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
 ---
- .../functions/shared/pathQuestionQuality.mjs.json              | 2 +-
- .../functions/shared/pathWaveGraphGrading.mjs.json             | 2 +-
- .../shared/serverGrading/declarations/waveGraph.mjs.json       | 2 +-
- .../functions/shared/serverGrading/tools/waveGraph.mjs.json    | 2 +-
- .../functions/shared/toolMath/pieceGraph/pieceReading.mjs.json | 3 +--
- .../functions/shared/toolMath/waveGraph/inverseMath.mjs.json   | 2 +-
- .../shared/toolMath/waveGraph/inverseReading.mjs.json          | 3 +++
- .../functions/shared/toolMath/waveGraph/markWave.mjs.json      | 3 +++
- .../functions/shared/toolMath/waveGraph/waveMath.mjs.json      | 2 +-
- .../src/platform/contract/semanticValidation.js.json           | 2 +-
- .../src/platform/contract/waveGraphIntent.js.json              | 2 +-
- .../src/platform/resources/newCourseWorksheet.js.json          | 2 +-
- .../switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json | 2 +-
- .../switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json      | 3 +++
- .../plans/switch-ledger/src/tools/toolStatePersistence.js.json | 2 +-
- .../switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json | 3 +++
- .../plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json | 2 +-
- 17 files changed, 25 insertions(+), 14 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
- create mode 100644 docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+ .../shared/pathQuestionQuality.mjs.json       |  3 +--
+ .../shared/pathWaveGraphGrading.mjs.json      |  6 +-----
+ .../declarations/waveGraph.mjs.json           |  4 +---
+ .../serverGrading/tools/waveGraph.mjs.json    |  6 +-----
+ .../toolMath/pieceGraph/pieceReading.mjs.json | 20 +------------------
+ .../toolMath/waveGraph/inverseMath.mjs.json   | 11 +---------
+ .../toolMath/waveGraph/waveMath.mjs.json      |  7 +------
+ .../contract/semanticValidation.js.json       |  3 +--
+ .../platform/contract/waveGraphIntent.js.json |  6 +-----
+ .../resources/newCourseWorksheet.js.json      |  6 +-----
+ .../tools/pieceGraph/DescribePieces.jsx.json  | 10 +---------
+ .../src/tools/toolStatePersistence.js.json    |  4 +---
+ .../src/tools/waveGraph/WaveGraph.jsx.json    |  5 +----
+ 13 files changed, 13 insertions(+), 78 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
-index d291e2d1b6191fa8fca2854fd78d70f8533aa417..7fafeb374c8e1fa107094707ca361279f08965a5 100644
+index b75034964ae54c9fdab3f7cd4acff9ec59664fbb..7fafeb374c8e1fa107094707ca361279f08965a5 100644
 --- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
-@@ -1,8 +1,8 @@
+@@ -1,9 +1,8 @@
  [
 +{"key":"5b16efecaba76687","at":"+95,8","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
  {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
  {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
  {"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
 -{"key":"906df73a499c9222","at":"+95,8","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+-{"key":"9f96d0ba440583bd","at":"+101","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
  {"key":"cdd8e8da096d9bec","at":"+136","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
  {"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
-index c01aba55b6cd9442239fdb8a98aee5117b6b3311..4b81fee25484e33b9f5be80bb6807cde65c2970e 100644
+index c455d5a4db97ed2ce673ac080f30f25a2035fbbb..4b81fee25484e33b9f5be80bb6807cde65c2970e 100644
 --- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
-@@ -1,3 +1,3 @@
+@@ -1,7 +1,3 @@
  [
--{"key":"999b85df9c5ac6bd","at":"+1,37 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
+-{"key":"121ee6ab21a20098","at":"+34","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"50fffc0df365c998","at":"+17","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"999b85df9c5ac6bd","at":"+1,37 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
+-{"key":"9b747ca45b6eece3","at":"+5","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"bc7b3912a71bf4e2","at":"+9,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
 +{"key":"d4530e9922ec01c2","at":"+1,37 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
-index 29744da6b6db1923b7feee3793ef949c90e2b429..b584e7811a7984ed2cdf4ff2dfe5b864c3cad1f9 100644
+index a62dc56373821ad296e8ac883f272cb9234fc535..b584e7811a7984ed2cdf4ff2dfe5b864c3cad1f9 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
-@@ -1,3 +1,3 @@
+@@ -1,5 +1,3 @@
  [
+-{"key":"30c8f8b148d65e1e","at":"+21","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"a2eb9621abdf9283","at":"+24","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
 -{"key":"f5a83fd4822967e0","at":"+1,27 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
 +{"key":"717827cd70f9fc9e","at":"+1,28 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
-index 1dd7f5f516cc72843b562d4426970850212550c3..8c71b68293a553c6942fff8896bfbde9ed92e93e 100644
+index f279fe688e93848683a600f7c53721b2640ba92d..8c71b68293a553c6942fff8896bfbde9ed92e93e 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
-@@ -1,3 +1,3 @@
+@@ -1,7 +1,3 @@
  [
+-{"key":"58081917645ee9eb","at":"+17","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"6136122dc887d1fb","at":"+31","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"6e307b340bb6f4fe","at":"+7,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"c2cd146bd8a5b383","at":"+22","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
 -{"key":"eb51e2e414a1ffef","at":"+1,33 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
 +{"key":"86e80c3ff6e40c3f","at":"+1,33 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
-index b84db3799e7a402d052d98ef887868e8f16d757e..0f116f79dd14fb36072e83b261683254cae07445 100644
+index b59560e9fed3ce312c84744626a6964dfc39a4c0..825475eb68d02badeaa93b49bed9aeb3391a2651 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
-@@ -1,4 +1,3 @@
+@@ -1,21 +1,3 @@
  [
--{"key":"eec544fb23531e87","at":"+1,233 (added)","box":"b","what":"The Geometry and Precalculus tools, behind NEW_COURSES and SHAPES_TOOL"},
--{"key":"efdcfd8e1f2d4265","at":"+156,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
-+{"key":"35a95102537288aa","at":"+1,237 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
+-{"key":"3a97bb641f4ef83c","at":"+217,21","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"562b069af7e88a9c","at":"+29,3","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"5de441b21fda5684","at":"+171,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"6816bce154ab4594","at":"+183","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"6cef67b296eea68c","at":"+155,3","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"6f901f6c197420d3","at":"+153","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"6f9c37ddfb5e5fb7","at":"+151","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"713aa8bef86a7d11","at":"+208","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"76cfb89b0ad03f05","at":"+166,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"7dff20de61e0170d","at":"+204","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"900702bdd62b1abf","at":"+177","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"a6a8cad299c9ec45","at":"+211,3","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"c14c3ab31302934d","at":"+185,3","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"c42dbe1c49601f72","at":"+199,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"dba97553cb322e73","at":"+160","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"e43052d6d6525b0d","at":"+149","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"eb2fcf187803f310","at":"+202","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"ec415648e6f2b36d","at":"+215","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"f8dbe99b29106e21","at":"+169","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
++{"key":"e386e8b081a8a270","at":"+1,237 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json
-index c3c0628fe36d9568552552cdc86726affd0b4362..55c432703d7bdbd0fc7003bd0493be642c0ea757 100644
+index 307ceda9342d8b6c7cb09ff687512c4bfdcffbb9..55c432703d7bdbd0fc7003bd0493be642c0ea757 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseMath.mjs.json
-@@ -1,3 +1,3 @@
+@@ -1,12 +1,3 @@
  [
--{"key":"86552a3c56630b6c","at":"+1,116 (added)","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+-{"key":"0323f31b71d08d2f","at":"+100,4","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"036a36838a998fe9","at":"+75,6","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"50f7191ad8eddff8","at":"+27,5","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"64beb360cbe357db","at":"+106","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"6cc545cf5d60624e","at":"+51,19","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"7d2430f352ac8c42","at":"+2,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"86552a3c56630b6c","at":"+1,116 (added)","box":"b","what":"drawing an arcsine or arccosine graph (P.2F, P.2G), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"b255eb47560daad3","at":"+19,3","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"d541ba00735792e5","at":"+73","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"e65788d529cbe0c6","at":"+111","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
 +{"key":"32fc6c05ea708ea7","at":"+1,152 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
-diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..911137ed6726c92a5c0edbb7444124397f02e9b0
---- /dev/null
-+++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/inverseReading.mjs.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"524204dfe1730e5c","at":"+1,44 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
-+]
-diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..4b503789f8e7f20a50d9f8e23eda283a28a43a13
---- /dev/null
-+++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"f52d3cc6bab04a89","at":"+1,9 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
-+]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
-index 220ccee4ca97eab65a35631061136a416452e60b..0ed6b5682aeaf92f6d5fec1da35982744a086f1f 100644
+index 272e0071ca33463bf0ab8f9d09902b16befdfd43..0ed6b5682aeaf92f6d5fec1da35982744a086f1f 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
-@@ -1,3 +1,3 @@
+@@ -1,8 +1,3 @@
  [
--{"key":"dac081aebb885999","at":"+1,185 (added)","box":"b","what":"The Geometry and Precalculus tools, behind NEW_COURSES and SHAPES_TOOL"}
+-{"key":"0dc24c540eef3e90","at":"+23","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"24b98523c92c7652","at":"+14,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"4acd02cd08235122","at":"+101","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"4b90b5468bf13ee0","at":"+27","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"4c04330b165d09aa","at":"+171","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"dac081aebb885999","at":"+1,185 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
 +{"key":"62ca1fbcdc6d63a0","at":"+1,186 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
-index f4a042ace81776ab5651a0b8f290c11e833127fe..915fadf19d5f450a7ea67701a89ea37d51b1fd3b 100644
+index e5238135065458af4517aee260d6fc70b0f46507..915fadf19d5f450a7ea67701a89ea37d51b1fd3b 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
-@@ -1,4 +1,4 @@
+@@ -1,5 +1,4 @@
  [
 -{"key":"5fa4e500d56e317b","at":"+231,4","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
+-{"key":"c5244dfb35703ea3","at":"+233,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
 +{"key":"4b75caa5f3d9cdb5","at":"+231,6","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
  {"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
-index d4878bd44480a9a842f5ce7b5f2b4e6344b20a81..fa98d31a79fd872c039fdc295d973eaba0c27322 100644
+index edcfa867b861979cdaa96e7ab4769515482e5d2b..fa98d31a79fd872c039fdc295d973eaba0c27322 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
-@@ -1,3 +1,3 @@
+@@ -1,7 +1,3 @@
  [
--{"key":"1247ca3205321b87","at":"+1,28 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
+-{"key":"1247ca3205321b87","at":"+1,28 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
+-{"key":"b4a8d39af6d5972e","at":"+13","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"ba4388933eb72eda","at":"+6","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"d472192b26b80cf6","at":"+22,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"f4f5833731ab800f","at":"+17","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
 +{"key":"1f15a4dbf821351b","at":"+1,29 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
-index e769d4cf8ff200179e5bfb30269e7292e4aca73f..1f123999a22aad04e673cbb08db4d332460b0cea 100644
+index f417eec1191ca113e7f4512b0c1a99fd48ac9971..1f123999a22aad04e673cbb08db4d332460b0cea 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
-@@ -1,3 +1,3 @@
+@@ -1,7 +1,3 @@
  [
--{"key":"3aa20f84c8002da4","at":"+1,203 (added)","box":"b","what":"The Geometry and Precalculus tools, behind NEW_COURSES and SHAPES_TOOL"}
+-{"key":"15391f8327240f69","at":"+18","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"3aa20f84c8002da4","at":"+1,203 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"3b9afc598e0929bb","at":"+170","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"9c9291a9a79c80c6","at":"+193,7","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"ae788252dd602661","at":"+55,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
 +{"key":"718cec55a056454b","at":"+1,213 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
-index c4a1c4595cb8b02d2d10a844d6e6e49c8d46e816..47172a33c4b4a680e2aa5f1b61938e61e46cf6c2 100644
+index d55d138e5215bb1e889551aeabe64450648a82f8..47172a33c4b4a680e2aa5f1b61938e61e46cf6c2 100644
 --- a/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/pieceGraph/DescribePieces.jsx.json
-@@ -1,3 +1,3 @@
+@@ -1,11 +1,3 @@
  [
--{"key":"19eb73e9ff45bab4","at":"+1,167 (added)","box":"b","what":"The Geometry and Precalculus tools, behind NEW_COURSES and SHAPES_TOOL"}
+-{"key":"09447d3690698185","at":"+24,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"0d714712b20e43ad","at":"+35,24","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"0dc0379a85101c4e","at":"+13,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"19eb73e9ff45bab4","at":"+1,167 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"},
+-{"key":"404047b19ae8fada","at":"+10,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"9320c61fb1132d9f","at":"+27,6","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"946ea9fffaf1dcf8","at":"+1","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"cc9c4c6d234086e4","at":"+7","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"f1775eb9a16a2c01","at":"+4,2","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
 +{"key":"265476cbe5e9fbe2","at":"+1,58 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
-diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..beda265113945cd2e392cf7996f595811a7f5f93
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"95f92a7d85cc7358","at":"+1,159 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
-+]
 diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
-index a6f1df2a63dd34dd68c35275f9e831bd6d0d474a..326ed4d991ba5700d0c1986e2f318b42257c73bf 100644
+index ae4829bb90c29f9bd67d0bd0154f382259e77adc..326ed4d991ba5700d0c1986e2f318b42257c73bf 100644
 --- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
 +++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
-@@ -4,5 +4,5 @@
+@@ -1,10 +1,8 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"305406c9d4a315ee","at":"+233","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"37b9febcd678f180","at":"+227","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
  {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
  {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 -{"key":"d18f39070a27c6c0","at":"+216,20","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
 +{"key":"b3beff3366c80e53","at":"+216,20","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
-diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..01186bf5a846d900602ac5ee81f346d5496abe89
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"9127589bcc9e2d59","at":"+1,50 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
-+]
 diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
-index 4accee38c69f11f070337128b4fc16f427b253e3..2488a79971abd77165c5cf6faa334b183ae0fd87 100644
+index faa534402d166cfb6b71e91b31edaf7f79e0d46b..2488a79971abd77165c5cf6faa334b183ae0fd87 100644
 --- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
-@@ -1,3 +1,3 @@
+@@ -1,6 +1,3 @@
  [
--{"key":"05fc452360276778","at":"+1,188 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"}
+-{"key":"05fc452360276778","at":"+1,188 (added)","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
+-{"key":"69efe5631ae4fabb","at":"+24","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"8d515e6c1a0d8596","at":"+63","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"fc2a0cd4923f6ace","at":"+15","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
 +{"key":"58a0462ca103294e","at":"+1,190 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off"}
  ]
 -- 

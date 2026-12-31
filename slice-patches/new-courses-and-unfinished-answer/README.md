@@ -45,16 +45,16 @@ On that last tree: full suite 25,872 tests, 25,869 pass, 2 skipped, 1 fails (`re
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
-| 1 | Tests that the new boxes are named when missing, and the switch ledger | `cb66a04558113b3971f0fbc7d3116a27c088784a` | `7ae99537a575bd1d106bae8ae6dc890a3a016a30` | `987d28956a44cc82cfd94d73b3c23b26bed026351ffcb58cb81131a4a0d3af76` |
+| 1 | Tests that the new boxes are named when missing, and the switch ledger | `9e10fa33f06ad44c86f802ff1180c979c17567cb` | `5b123e3b7bcde64ae7f53a43270b512feaf43df7` | `dafd4c77efbb766f9f2e2512bbbb2605e1b53c18ce8049f01b8a29f81ec82c5b` |
 
-On that last tree: full suite 25,876 tests, 25,873 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the same one, which fails on the base without these patches too); tools tests 2,165 of 2,165; `unfinishedAnswer --new-courses` 301 ok; the switches-off build is the same as the base's, file by file; CI job `polish-screens`, all 59 checks pass.
+The full suite was run on this tree's first cut (25,876 tests, 1 fails, the base's own). It is running again on the last tree below, which holds the second cut.
 
 **With 44 too** (reading an arcsine or arccosine graph), after those `git am` the two in [`with-reading-arcsine/`](with-reading-arcsine/), not 44 or 45. The first is 44 with one switch-ledger file joined by hand; its code is the same.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
-| 1 | 44, on this tree | `85131188f31c3a1deb0e77859c92ca59033d13f2` | `769a771e2007b5620bf6d223bfff6ed96c74d321` | `3a7e9fb415c00c5e4899d0d6b15d3fa69bca37abc328851e29d459049650c5f6` |
-| 2 | The new boxes are named when missing, and the switch ledger | `905a2a3e2e3763fc1cbe56f95ddff30d8111ca35` | `687bfbf704462d3ba5c038e9b16347ecd9fdd51a` | `f2122aba6dbffca5d8b84750f7f0e73db933af10825a7a37bf456ae4b243a818` |
+| 1 | 44, on this tree | `aa3100105ac10dc632d6633e121e8f5dd829de74` | `84c2bedc4c85b26a5f05ecc08cc3ef9bea7c48d3` | `e95eff3c21b192afa0962f0451416292213e219c7456f49ccfca66290e599c98` |
+| 2 | The new boxes are named when missing, and the switch ledger | `98582a13cc4ba2b4894a817d97a37c42f2c9ea5b` | `732ec780b9abff65260235a2db30b23d4642f4cd` | `bdfc463799cae6f4113087bf98bbc436c0df41d37361505f2c695e20b13cb3a1` |
 
 On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --new-courses` 344 ok; the rest of the last run is going.
 

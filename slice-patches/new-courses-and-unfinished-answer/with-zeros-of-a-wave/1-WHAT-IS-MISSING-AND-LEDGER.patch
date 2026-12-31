@@ -1,6 +1,6 @@
-From cb66a04558113b3971f0fbc7d3116a27c088784a Mon Sep 17 00:00:00 2001
+From 9e10fa33f06ad44c86f802ff1180c979c17567cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 03:49:03 +0000
+Date: Thu, 31 Dec 2026 05:53:18 +0000
 Subject: [PATCH] Both sets: relative maximums and zeros of a wave are said
  when missing, and the switch ledger
 
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  7 files changed, 10 insertions(+), 54 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
-index b855fbebb8aa8e170dcdae2b2e21c5e00fc04553..776d512816069117a727179d363e8cdab347764c 100644
+index 1245d11db41fe184ee1fde8bf75f33d5c4db2363..6ac00e592fcf02d883a72c01110a31a7899fc800 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
 @@ -1,23 +1,3 @@
@@ -29,7 +29,7 @@ index b855fbebb8aa8e170dcdae2b2e21c5e00fc04553..776d512816069117a727179d363e8cda
 -{"key":"62eb8541ee7b7afa","at":"+191","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"65367983cab84e76","at":"+14,4","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"772b16e7a1e9aedd","at":"+32","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
--{"key":"9f55fd3d604e713a","at":"+166","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
+-{"key":"7b3183ed0876cf07","at":"+166","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: relative maximums and minimums, and the zeros of a wave"},
 -{"key":"a47180f74fe9148b","at":"+137","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"ac823ec645ec089d","at":"+163","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"ace50e178955268e","at":"+117,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
@@ -42,7 +42,7 @@ index b855fbebb8aa8e170dcdae2b2e21c5e00fc04553..776d512816069117a727179d363e8cda
 -{"key":"ec5606e3d2e4c39a","at":"+104","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"ed683f36ccbf6246","at":"+225,5","box":"b","what":"The printed key of a piecewise graph to read, behind NEW_COURSES"},
 -{"key":"f2baace52c3e0b39","at":"+220,4","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"}
-+{"key":"eec544fb23531e87","at":"+1,233 (added)","box":"b","what":"The Geometry and Precalculus tools and the unfinished-answer rules, behind NEW_COURSES, SHAPES_TOOL and UNFINISHED_ANSWER_USES_NO_TRY"}
++{"key":"c886ba377fbf3304","at":"+1,233 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
 index 7e928b10e09730032c44828460b61bb564507d7f..1641fa046e5153b9fc698810ebd904e41020325a 100644
@@ -58,7 +58,7 @@ index 7e928b10e09730032c44828460b61bb564507d7f..1641fa046e5153b9fc698810ebd904e4
 +{"key":"dac081aebb885999","at":"+1,185 (added)","box":"b","what":"The Geometry and Precalculus tools and the unfinished-answer rules, behind NEW_COURSES, SHAPES_TOOL and UNFINISHED_ANSWER_USES_NO_TRY"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
-index 2da6dbbff800adf2e2e49d632b0f4d2963f6e041..8a1640293777c3c0f917c9de0277a934dcef899e 100644
+index 6c97c2157493ac694a89f5ffb6104a58d4b56395..1dff2d8d790693fa9c1f7782b0a160173e08404d 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
 @@ -1,10 +1,3 @@
@@ -68,10 +68,10 @@ index 2da6dbbff800adf2e2e49d632b0f4d2963f6e041..8a1640293777c3c0f917c9de0277a934
 -{"key":"544cd0f639e2bad8","at":"+7,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"683beb65475ce80b","at":"+43,15","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"6de39475da0b4d4e","at":"+18","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
--{"key":"74b2ed2b3caa70db","at":"+93","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
+-{"key":"792a84936e75a6e6","at":"+93,5","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: relative maximums and minimums, and the zeros of a wave"},
 -{"key":"8546e2468a86743e","at":"+60,2","box":"b","what":"Two more things to read off a drawn graph, behind NEW_COURSES: relative maximum and minimum of a piecewise graph, and the zeros of a wave"},
 -{"key":"8e66d97337669f41","at":"+1,93 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
-+{"key":"44b1a21218a23284","at":"+1,113 (added)","box":"b","what":"The Geometry and Precalculus tools and the unfinished-answer rules, behind NEW_COURSES, SHAPES_TOOL and UNFINISHED_ANSWER_USES_NO_TRY"}
++{"key":"f6a14d9c260c9da1","at":"+1,117 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
 index 8b6cf66252f584442eff7b3b18ccd15a7daa8fd7..f25235d7c723290cf8bc8a072862ad4eb29ce8da 100644
