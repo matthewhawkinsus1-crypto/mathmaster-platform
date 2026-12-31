@@ -2,6 +2,32 @@
 
 Auditor: track 6's. **This page holds verdicts and counts only.** Which examples and how: with the lane and the lanes lead, by message.
 
+## Final cut, ten files, at `c320b1ca1` (31 December 2026): TAKE on all ten
+
+**Base:** track 13's 01 to 21, tree `fcb982075cc0`. All ten sums and trees rebuilt by me and equal; each file touches its own list of examples and its ledger record, nothing else. All ten together: tree `e51412e42f40`.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01, `module2-t2-l3` | `52e313ec2bdc` | `769d289ce3f9` | **TAKE** |
+| 02, `module4-t1-l1-2` | `66c8da80c50c` | `184f5634f133` | **TAKE** |
+| 03, `module4-t1-l4` | `9e24f753fa7f` | `ccff66d2ac0d` | **TAKE** |
+| 04, `module2-t2-l2` | `8420a4be8361` | `244b6568b26c` | **TAKE** |
+| 05, `dol3` | `93d4210b71cc` | `7d098184fbc8` | **TAKE** |
+| 06, `module4-t1-l3` | `6d2c403ece82` | `455e6a58d026` | **TAKE** |
+| 07, `dol5-staar-format` | `077cf0bc7a7d` | `11827232f55b` | **TAKE** |
+| 08, `dol5-review` | `c56bcedd1889` | `3c3c9b2347b6` | **TAKE** |
+| 09, `thanksgiving` | `231fd3534377` | `bbb261a3e282` | **TAKE** |
+| 10, `dol1` | `c4bd84b421f3` | `f5fb4f76986e` | **TAKE** |
+
+**Two conditions before the switch goes on, neither in these files:** track 14's switch goes on before this one or with it; and track 13's player gets one more small file, which its lane is cutting. Detail with the lanes lead.
+
+- Every changed line read, in English and Spanish. I solved the new problems by hand before opening their steps: every answer agrees, every step is true.
+- **Switch off:** the base's built site, byte for byte, 746 files. **Ledger 0** from the end of 01 to 21 and from `9c9f13f819e7`. Lint: no error. The checker: 0 faults in all ten.
+- **Near tests:** 1,154 of 1,154 in 92 files, none skipped. **My breaks:** 18 tried, 18 red.
+- **With this switch and track 14's both on,** 80 made-up students over all 18 lesson files: nothing left to change.
+- **On the sealed rig** ("proved"): all ten units, laptop and phone, **430 of 430 watches to the end**, no failure.
+- **Not run by me:** the whole unit suite (the lane's: 26,207 and 2,174 passed, none failed, on this tree), Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
+
 ## Third delivery, ten files, at `997a91aa4` (31 December 2026): TAKE WITH CHANGES. To be cut once more
 
 **Base:** `225bf1b91d` with its trial, then track 13's 01, tree `6dfb800e415c`. All ten sums and trees rebuilt by me and equal. 01 and 02 are cut again shorter; 03 is the same bytes as in the second cut.
