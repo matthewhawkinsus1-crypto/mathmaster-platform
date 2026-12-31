@@ -1,0 +1,23 @@
+# Tracks 13 and 14 together, both switches on
+
+By the auditor for track 3, asked by the lanes lead, 31 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
+
+**Verdict: waiting for the whole suite and `tests/tools` on the joined tree.** All that is below is done.
+
+**The tree, rebuilt by me from the files:** track 14's 05 (`f9171cf34381`), track 13's 01 to 25 at `d5b1d5eafa` without their `src/QuestionEngine.jsx` and its ledger record: `d411345a657b`; with the joining file `303e5885c5e3`: `4e83178773ac`. Both equal to the lane's. Every line of theirs in that one source file is in the joining file.
+
+**Lane 13b's 03 (`9e24f753fa7f`) and 11 (`7f2c9f94939c`) go on top cleanly:** tree `d2367c5271da`.
+
+| What ran | Result |
+| --- | --- |
+| The sealed rig, on this tree with both switches off | proved |
+| The cases the lanes lead named, both switches on, at 1366 and 360, each beside today's | all right |
+| Every Classwork and Practice question of track 13's three lessons and their Honors copies, one made-up student, both sizes | the example it should be, to its end, or no button where none is safe; no page error, nothing sideways |
+| Track 13's own walk, both switches on | 192 of 192 examples watched to the end; every other check passed |
+| The two square roots lessons with 13b's 03 and 11, 53 cases, both sizes | all right; no question left without an example, where 11 of 39 were in the regular lesson before |
+| The mathematics' own fonts | loaded wherever mathematics was drawn |
+| Built site with both switches off | 745 files, byte for byte the base's |
+
+**One finding, by message,** settled by the lanes lead's ruling and track 13's file 26, which I am reading now.
+
+**Not looked at:** the real app signed in with the switches on (the questions stood in the app's own question screen, with a made-up lesson page around it); Safari and Firefox; more than one student for each question in the end-to-end walk.
