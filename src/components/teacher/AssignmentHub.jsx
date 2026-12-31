@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { lessonWithClassRules } from '../../../functions/shared/classRules.mjs';
 import { assignmentIsForStudent, formatDateTime, getAssignmentLifecycle } from '../../assignmentLifecycle.js';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
@@ -28,6 +28,11 @@ import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
 import RecoveryUpgradeModal from './RecoveryUpgradeModal.jsx';
 import { otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
 import './teacherWorkspace.css';
+
+// Who finished the notes (NOTES_PROGRESS), for an assignment that has them.
+const NotesProgress = globalThis.__NOTES_PROGRESS__ ? lazy(() => import('./NotesProgress.jsx').catch(() => ({
+  default: () => <p role="status" className="tw-small tw-muted" style={{ margin: 0 }}>Who finished the notes could not load. Close this page and open it again.</p>,
+}))) : null;
 
 /*
  * ONE ASSIGNMENT, FROM ANYWHERE.
@@ -541,7 +546,7 @@ export default function AssignmentHub({
               </section>
             );
 
-            const progressSection = classContext && (
+            const classProgress = classContext && (
               <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-progress">
                 <h3 id="assignment-hub-progress" tabIndex={-1} className="tw-card__title">
                   Progress &amp; grades
@@ -576,6 +581,10 @@ export default function AssignmentHub({
                 )}
               </section>
             );
+
+            const progressSection = globalThis.__NOTES_PROGRESS__ && classContext && assignment.classworkNotes?.on === true
+              ? <>{classProgress}<Suspense fallback={null}><NotesProgress key={`${assignment.id}|${classContext.classId}`} assignmentId={assignment.id} classId={classContext.classId} classLabel={classLabel} roster={roster} nameOf={nameOf} /></Suspense></>
+              : classProgress;
 
             const gradeRecordsById = hasGradeRecords
               ? Object.fromEntries(roster.map((student) => [student.id, student]))

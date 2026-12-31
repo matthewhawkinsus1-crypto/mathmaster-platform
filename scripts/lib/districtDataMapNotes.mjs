@@ -1309,7 +1309,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     keyedBy: 'studentId__assignmentId',
     studentData: ['ids', 'work'],
     other: '',
-    readFrom: 'firestore.rules, functions/gradingFunctions.js',
+    readFrom: 'firestore.rules, functions/gradingFunctions.js, functions/lib/notesProgressStore.js (the notes\' counts for the class\'s teacher, behind NOTES_PROGRESS, off as shipped)',
     confirmed: true,
   },
   teacherDirectory: {

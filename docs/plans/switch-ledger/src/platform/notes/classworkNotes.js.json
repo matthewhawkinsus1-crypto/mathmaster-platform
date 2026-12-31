@@ -1,6 +1,11 @@
 [
-{"key":"0b4f2e718280364f","at":"+35,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 {"key":"163db7126b835699","at":"+1,163 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MAX_NOTE_CARDS = 12;"},
-{"key":"1874c717efbe7ceb","at":"+29,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-{"key":"2abe6600aeda992c","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+{"key":"170d9a7aea7eda58","at":"+17,8","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+{"key":"1f2a215dd6c01af7","at":"+31,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+{"key":"2abe6600aeda992c","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+{"key":"4f12605c51aee8b7","at":"+47","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+{"key":"51feacef673936c0","at":"+26,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+{"key":"6c0c08d0c9ac782a","at":"+69,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+{"key":"abfd1b5d75932475","at":"+55,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+{"key":"b24104e71f525ae8","at":"+28,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
 ]

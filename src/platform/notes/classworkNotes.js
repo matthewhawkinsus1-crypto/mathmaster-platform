@@ -14,70 +14,21 @@
  * the lesson's own and are not an answer key: notes are never graded, and Show
  * me gives any of them.
  */
-export const MAX_NOTE_CARDS = 12;
+import {
+  cardText, clean, classworkNotesSetting, differentCards, filledWords, insideMath, MAX_NOTE_CARDS, noteCard, same,
+} from '../../../functions/shared/classworkNotes.mjs';
+
+export {
+  classworkNotesSetting, filledWords, MAX_NOTE_CARDS, noteCard, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord,
+} from '../../../functions/shared/classworkNotes.mjs';
+
 export const MAX_NOTE_BLANKS = 4;
 export const MAX_NOTE_WORDS = 25;
-const MAX_CARD_LENGTH = 400;
 const BANK_WORDS = 4;
-
-const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
-const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
 
 /** The teacher's lines, one card each; empty lines are not cards. */
 export const noteLines = (text) => String(text ?? '').split('\n').map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
 
-/**
- * What is stored: exactly { on, cards }, whatever it is given. With
- * NOTES_WATCH_IT on, and only where a card has one, also `watch`: for each card
- * in order, the id of the lesson question whose moving example it plays, or ''.
- */
-export const classworkNotesSetting = (value) => {
-  if (globalThis.__NOTES_WATCH_IT__) {
-    const kept = (Array.isArray(value?.cards) ? value.cards : [])
-      .map((card, index) => ({ card: cardText(card), watch: Array.isArray(value.watch) ? clean(value.watch[index]).slice(0, 200) : '' }))
-      .filter(({ card }) => card)
-      .slice(0, MAX_NOTE_CARDS);
-    return {
-      on: value?.on === true && kept.length > 0,
-      cards: kept.map(({ card }) => card),
-      ...(kept.some(({ watch }) => watch) ? { watch: kept.map(({ watch }) => watch) } : {}),
-    };
-  }
-  const cards = (Array.isArray(value?.cards) ? value.cards : []).map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
-  return { on: value?.on === true && cards.length > 0, cards };
-};
-
-// A name for a card that stays the same while its words do, so a card the
-// teacher adds or moves leaves every other card's filled-in words in place.
-const cardId = (text) => {
-  let hash = 5381;
-  for (const letter of text) hash = ((hash * 33) ^ letter.codePointAt(0)) >>> 0;
-  return `c${hash.toString(36)}`;
-};
-
-const insideMath = (before) => before.split('$').length % 2 === 0;
-
-/** One line → { id, parts: [text | { blank }], answers, plain }: `plain` is the finished sentence. */
-export const noteCard = (line) => {
-  const text = cardText(line);
-  const answers = [];
-  const parts = [];
-  let from = 0;
-  for (const found of text.matchAll(/\[\[([^[\]]+)\]\]/g)) {
-    const word = clean(found[1]);
-    // A formula is drawn whole, so a word marked inside $...$ is shown, not blanked (and the teacher is told).
-    if (!word || insideMath(text.slice(0, found.index))) continue;
-    if (found.index > from) parts.push(text.slice(from, found.index));
-    parts.push({ blank: answers.length });
-    answers.push(word);
-    from = found.index + found[0].length;
-  }
-  if (from < text.length) parts.push(text.slice(from));
-  parts.forEach((part, index) => { if (typeof part === 'string') parts[index] = part.replace(/\[\[([^[\]]*)\]\]/g, '$1'); });
-  return { id: cardId(text), parts, answers, plain: parts.map((part) => (typeof part === 'string' ? part : answers[part.blank])).join('') };
-};
-
-const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const different = (words) => words.filter((word, index) => words.findIndex((other) => same(other, word)) === index);
 
 /**
@@ -93,7 +44,7 @@ export const picksAfterEdit = (before, watch, after) => after.map((line, index) 
 
 /** The cards, each with its word bank: its own words and a few of the other cards', in alphabetical order. */
 export const noteCards = (lines) => {
-  const cards = lines.map(noteCard).filter((card, index, all) => all.findIndex((other) => other.id === card.id) === index);
+  const cards = differentCards(lines);
   const all = cards.flatMap((card) => card.answers);
   return cards.map((card) => {
     const own = different(card.answers);
@@ -101,23 +52,6 @@ export const noteCards = (lines) => {
     return { ...card, bank: [...own, ...others.slice(0, Math.max(0, BANK_WORDS - own.length))].sort((a, b) => a.localeCompare(b)) };
   });
 };
-
-/* ------------------------------------------------------- what is filled in */
-
-const record = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
-
-/** A saved record as its valid part: { started, filled: { cardId: [word | ''] }, helped: { cardId: [true | false] } }. */
-export const notesRecord = (value) => ({
-  started: record(value).started === true,
-  filled: Object.fromEntries(Object.entries(record(record(value).filled)).filter(([, words]) => Array.isArray(words))),
-  helped: Object.fromEntries(Object.entries(record(record(value).helped)).filter(([, marks]) => Array.isArray(marks))),
-});
-
-/** The words filled in on a card. Only the right word is ever kept, so a finished note is a correct one. */
-export const filledWords = (card, saved) => card.answers.map((answer, index) => {
-  const word = saved.filled[card.id]?.[index];
-  return typeof word === 'string' && same(word, answer) ? answer : '';
-});
 
 /** The record with one more word in its place, or null when it is not the word for that blank. */
 export const placeWord = (saved, card, blank, word, { shown = false } = {}) => {
@@ -133,12 +67,6 @@ export const blanksLeft = (cards, saved) => cards.reduce((left, card) => left + 
 /* -------------------------------------------------------- where they show */
 
 const WORKING_ROLES = ['classwork', 'practice'];
-// No question has this place in an assignment. The notes' record is kept with
-// the student's drafts for the assignment, and a draft is dated against its own
-// question's submissions: this one has none, so it always comes back.
-export const NOTES_DRAFT_INDEX = 9999;
-export const NOTES_DRAFT_SUFFIX = 'classwork-notes';
-
 /**
  * The lines to show with a question, or null. Both the section's own role and
  * the role it runs as must be Classwork or Practice, so a DOL, quiz or test

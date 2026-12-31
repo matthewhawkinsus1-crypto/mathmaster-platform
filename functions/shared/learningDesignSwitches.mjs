@@ -62,6 +62,19 @@ export const CLASSWORK_NOTES = false;
 export const NOTES_WATCH_IT = false;
 
 /*
+ * NOTES_PROGRESS: the teacher sees who finished the notes, by counts alone
+ * (the server's getClassNotesProgress), and the cards tell the student so. OFF
+ * as shipped, and it means nothing without CLASSWORK_NOTES. The server asks
+ * notesProgressOn; vite.config.js defines globalThis.__NOTES_PROGRESS__ true
+ * only when both are on. Turning it on needs the server's release first, then
+ * the website's. tests/platform/notesProgress.test.mjs holds both states.
+ */
+export const NOTES_PROGRESS = false;
+
+/** For server code and tests (never folded by a build): may a teacher ask who finished the notes? */
+export const notesProgressOn = () => (globalThis.__NOTES_PROGRESS__ ?? (NOTES_PROGRESS && CLASSWORK_NOTES)) === true;
+
+/*
  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
  * question whose results the teacher still holds waits for the release, then
  * counts (functions/lib/heldResults.js; the owner's Q482, 2026-12-24). OFF as

@@ -47,9 +47,9 @@ test('requireClassTeacher is declared once, and keeps the behaviour and wording 
   const gone = await run({ email: 'teacher@school.test', teacherOfRecord: 'teacher@school.test', exists: false });
   assert.equal(gone.error.code, 'not-found');
   assert.equal(gone.error.message, 'That class no longer exists.');
-  // The callers: the four in grading use what it returns, the three in My Path only await it.
+  // The callers: the five in grading use what it returns (the last is getClassNotesProgress), the three in My Path only await it.
   const grading = read('functions/gradingFunctions.js');
   assert.match(grading, /const \{ email \} = await requireClassTeacher\(request, classId\);/);
-  assert.equal((grading.match(/const \{ classSnapshot(?:, email)? \} = await requireClassTeacher\(request, classId\);/g) || []).length, 2);
+  assert.equal((grading.match(/const \{ classSnapshot(?:, email)? \} = await requireClassTeacher\(request, classId\);/g) || []).length, 3);
   assert.equal((read('functions/mathPathFunctions.js').match(/await requireClassTeacher\(request, classId\);/g) || []).length, 3);
 });

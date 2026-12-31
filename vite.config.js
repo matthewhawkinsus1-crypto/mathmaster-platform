@@ -11,6 +11,7 @@ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+import { NOTES_PROGRESS } from './functions/shared/learningDesignSwitches.mjs'
 import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
@@ -122,6 +123,8 @@ export default defineConfig(() => {
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
       // "Watch it" on a note card (the same module), OFF as shipped: folded out. It plays a moving example, so it needs both.
       'globalThis.__NOTES_WATCH_IT__': JSON.stringify(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS),
+      // The teacher sees who finished the notes (the same module), OFF as shipped: folded out. It needs the notes.
+      'globalThis.__NOTES_PROGRESS__': JSON.stringify(NOTES_PROGRESS && CLASSWORK_NOTES),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.

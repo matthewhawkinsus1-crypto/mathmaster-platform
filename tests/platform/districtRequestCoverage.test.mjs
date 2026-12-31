@@ -95,9 +95,9 @@ export const WRAPPED = Object.freeze([
   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
   'updateAssignmentClassroomPublications',
-  // functions/gradingFunctions.js: forty-two callables, the section-close and release triggers and two scheduled jobs.
+  // functions/gradingFunctions.js: forty-three callables, the section-close and release triggers and two scheduled jobs.
   'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'countReleasedResults', 'expediteCheckpointsOnSectionClose',
-  'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
+  'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassNotesProgress', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
   'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState', 'ingestStudentSubmissions', 'inspectStudentResponse',
   'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
   'overrideStudentResponseGrade', 'persistGradeTransferSnapshot', 'postTeamsReportCards', 'publishTeamsSyncTargets', 'publishTeamsSyncTargetsOnSchedule',
@@ -193,7 +193,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 260, wrapped: 260 },
+    callable: { functions: 261, wrapped: 261 },
     event: { functions: 12, wrapped: 11 },
     schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },

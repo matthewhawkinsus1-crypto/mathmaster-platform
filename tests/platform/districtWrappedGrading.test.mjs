@@ -123,6 +123,8 @@ const TABLES = {
   applyWorkspaceDraftRecovery: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   reviewLateAnswers: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   // With CALCULATOR_TECHNIQUES on (SWITCHED_ON below): the class's teacher and the root administrator are answered.
+  // With NOTES_PROGRESS on (SWITCHED_ON below): the same.
+  getClassNotesProgress: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
   listClassTechniqueStages: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
   listGradeTransferState: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U P P A A A A A A P P' },
   persistGradeTransferSnapshot: { 'its own input': 'U P P A P A P A P P P', 'no input': 'U P P I I I I I I P P' },
@@ -158,7 +160,7 @@ const GRADING_CALLABLES = Object.keys(CALLABLES).filter((name) => CALLABLES[name
 // as shipped (functions/shared/learningDesignSwitches.mjs). Its table is proved
 // with the switch on, around its own calls only, so the proof covers what it
 // does for each caller; the test after this one proves it as shipped.
-const SWITCHED_ON = Object.freeze({ listClassTechniqueStages: '__CALCULATOR_TECHNIQUES__' });
+const SWITCHED_ON = Object.freeze({ getClassNotesProgress: '__NOTES_PROGRESS__', listClassTechniqueStages: '__CALCULATOR_TECHNIQUES__' });
 const withSwitchOn = async (name, run) => {
   const flag = SWITCHED_ON[name];
   if (!flag) return run();
@@ -191,8 +193,8 @@ expectFromRecordsFindings({
   'publishTeamsSyncTargetsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
 
-test('gradingFunctions: the forty-three callables, wrapped, behave exactly as before', async () => {
-  assert.equal(GRADING_CALLABLES.length, 43);
+test('gradingFunctions: the forty-four callables, wrapped, behave exactly as before', async () => {
+  assert.equal(GRADING_CALLABLES.length, 44);
   const tables = {};
   for (const name of GRADING_CALLABLES) {
     const inputs = inputsOf(name) ?? OWN_INPUTS[name];
@@ -203,16 +205,15 @@ test('gradingFunctions: the forty-three callables, wrapped, behave exactly as be
     tables[name] = tableOf(inputs, await withSwitchOn(name, () => proveIdentical(GRADING, name, inputs, () => documentDb(seed), { extraCallers: STUDENTS })), STUDENTS);
   }
   if (process.env.PRINT_TABLES) console.log(JSON.stringify(tables));
-  assert.equal(Object.keys(tables).length, 43);
+  assert.equal(Object.keys(tables).length, 44);
   assert.deepEqual(tables, TABLES);
   // Every callable but requestMyTeamsSend answered its own caller here (that one is driven below).
   GRADING_CALLABLES.filter((name) => name !== 'requestMyTeamsSend')
     .forEach((name) => assert.ok(Object.values(tables[name]).some((row) => row.includes('A')), `${name} answered some caller`));
 });
 
-test('listClassTechniqueStages, as shipped (switch off): wrapped as before, and it answers no caller', async () => {
-  assert.notEqual(globalThis.__CALCULATOR_TECHNIQUES__, true);
-  const name = 'listClassTechniqueStages';
+for (const [name, flag] of Object.entries(SWITCHED_ON)) test(`${name}, as shipped (switch off): wrapped as before, and it answers no caller`, async () => {
+  assert.notEqual(globalThis[flag], true);
   const seed = await prepared(name);
   const table = tableOf(inputsOf(name), await proveIdentical(GRADING, name, inputsOf(name), () => documentDb(seed), { extraCallers: STUDENTS }), STUDENTS);
   assert.deepEqual(table, { 'its own input': 'U F F F F F F F F F F', 'no input': 'U I I I I I I I I I I' });
@@ -473,12 +474,12 @@ test('gradingFunctions: which functions reached a write in this proof, and why t
   // outlook, a student's grades as the teacher views them, and the student's
   // own; the student's own extensions).
   const READS = [
-    'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport', 'getStudentTeamsGrades', 'getTeamsSyncMirror',
+    'getClassNotesProgress', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport', 'getStudentTeamsGrades', 'getTeamsSyncMirror',
     'getTeamsSyncState', 'inspectStudentResponse', 'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadStudentCaseEvidence',
   ];
   if (process.env.PRINT_TABLES) console.log(JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() }));
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
-  assert.equal(RAN.size, 46);
+  assert.equal(RAN.size, 47);
 });
 
 test('gradingFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', () => {
@@ -492,6 +493,9 @@ test('gradingFunctions as shipped (R2 on), one district: every case above answer
     'ingestStudentSubmissions its own input, student of the class, unknown district': ['answer', 'database', 'log', 'requests', 'touches'],
     'recordClosedPractice its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
     'loadMyReviewWork its own input, student of the class, unknown district': ['answer', 'database', 'touches'],
+    // It checks the class and the assignment against the caller's district (lib/districtRead.js), so it refuses these two.
+    'getClassNotesProgress its own input, teacher, unknown district': ['answer', 'requests', 'touches'],
+    'getClassNotesProgress its own input, root administrator, unknown district': ['answer', 'requests', 'touches'],
     'expediteCheckpointsOnSectionClose, the backfill stamps it (another district)': ['log', 'requests'],
     'expediteCheckpointsOnSectionClose, the backfill stamps it (another district) (observed)': ['log', 'requests'],
     'expediteCheckpointsOnSectionClose, stamped again, this district to another': ['log', 'requests'],

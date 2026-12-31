@@ -1,8 +1,8 @@
 [
+{"key":"09b34e9027245329","at":"+95,2","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
 {"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 {"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
 {"key":"ad04ea89646185d0","at":"+24,37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-{"key":"c62f27b23e1a56f8","at":"+95","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 {"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 {"key":"f895c907d98dc0a4","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 ]

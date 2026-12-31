@@ -14,6 +14,7 @@
  * seeds, and nothing from a secure Test Cycle or a private Path session.
  */
 
+import { isNotesDraftEntry } from './classworkNotes.mjs';
 import { mergePracticeTrackers, samePracticeProgress } from './practiceTrackerMerge.mjs';
 import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
 
@@ -1080,7 +1081,11 @@ export const mergeWorkspaceDraftDocumentReport = ({ existing = null, patch } = {
   const accepted = [];
   const droppedKeys = [];
   let total = 0;
+  // The Classwork notes are done first, so by age they would be the first to go, and their teacher would be told a student
+  // who finished had not started (NOTES_PROGRESS). Their one small record is kept beside the caps: it costs no other work its place.
+  const notes = globalThis.__NOTES_PROGRESS__ ? ordered.find(isNotesDraftEntry) : null;
   for (const entry of ordered) {
+    if (globalThis.__NOTES_PROGRESS__ && entry === notes) continue;
     const bytes = entry.valueJson.length + (entry.fieldEditedAtJson?.length || 0);
     if (accepted.length >= MAX_WORKSPACE_DRAFT_ENTRIES || total + bytes > MAX_WORKSPACE_DOCUMENT_BYTES) {
       droppedKeys.push(entry.key);
@@ -1089,6 +1094,7 @@ export const mergeWorkspaceDraftDocumentReport = ({ existing = null, patch } = {
     total += bytes;
     accepted.push(entry);
   }
+  if (globalThis.__NOTES_PROGRESS__ && notes) accepted.push(notes);
 
   const existingResume = normalizeResume(existing?.resume);
   const resume = patch.hasResume

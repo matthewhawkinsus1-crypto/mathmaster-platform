@@ -6,6 +6,7 @@
 
 const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { getSharedSetting } = require("./lib/sharedSettings");
+const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
@@ -105,6 +106,7 @@ const {
   studentRequiredIndices,
   workspaceDraftRecovery,
   writeAdminAudit,
+  validDocumentId,
 } = require("./functionsCommon");
 
 // Explicit, audited correction workflow. Ordinary support-profile saves never call it.
@@ -4214,6 +4216,36 @@ exports.listClassTechniqueStages = onCall(withCallerDistrict("listClassTechnique
     truncated: roster.docs.length > TECHNIQUE_STAGES_STUDENT_LIMIT,
     items: counts.items,
   };
+}));
+
+/*
+ * WHO FINISHED THE NOTES, for one assignment and one class the caller teaches.
+ *
+ * A teacher may not read a student's work backup (firestore.rules): it holds
+ * all their unfinished answers. This reads it for them (lib/notesProgressStore.js)
+ * and answers with counts (shared/classworkNotesProgress.mjs): for each student, not started, started
+ * or finished, how many blanks are filled, and how many of those Show me gave.
+ * No word, answer or name. It writes nothing. While NOTES_PROGRESS is off it
+ * refuses (after asking for a sign-in) before it reads anything.
+ */
+exports.getClassNotesProgress = onCall(withCallerDistrict("getClassNotesProgress", async (request) => {
+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Sign in to see who finished the notes.");
+  const assignmentId = String(request.data?.assignmentId || "").trim();
+  const classId = String(request.data?.classId || "").trim();
+  if (!validDocumentId(assignmentId) || !validDocumentId(classId)) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
+  const { notesProgressOn } = await import("./shared/learningDesignSwitches.mjs");
+  if (!notesProgressOn()) throw new HttpsError("failed-precondition", "Seeing who finished the notes is off.");
+  const { classSnapshot } = await requireClassTeacher(request, classId);
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  if (inAnotherDistrict(classSnapshot)) throw new HttpsError("not-found", "That class no longer exists.");
+
+  const assignmentSnapshot = await getFirestore().collection("assignments").doc(assignmentId).get();
+  if (!assignmentSnapshot.exists || inAnotherDistrict(assignmentSnapshot)) throw new HttpsError("not-found", "That assignment no longer exists.");
+  const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+  if (!studentMatchesAssignmentAudience({ assignment, classId })) {
+    throw new HttpsError("failed-precondition", "That assignment is not assigned to this class.");
+  }
+  return require("./lib/notesProgressStore").classNotesProgress(getFirestore(), { assignment, classId, inAnotherDistrict, now: Date.now() });
 }));
 
 /**
