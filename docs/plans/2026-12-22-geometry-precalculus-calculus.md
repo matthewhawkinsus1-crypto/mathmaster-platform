@@ -305,7 +305,7 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *After Submit:* "You read the wave." "Check: Amplitude. The rest is right." "Not yet. Start with the high and low points."
   - *Boxes empty or not a number:* "Fill in every box first." "Write one number in each box, such as 3, −2 or 3π/4. Check: Period."
   - *Labels:* "Read the wave." "Read each answer off the graph." "What the graph shows." "Maximum", "Minimum", "Midline", "Amplitude", "Period", and "from x =" and "to x =".
-  - *Printed:* "Increasing on one whole stretch: from x = ____ to x = ____". On the key: "Increasing: from x = 0 to x = 2π, or any other whole stretch like it".
+  - *Printed:* "Increasing on one whole stretch: from x = ____ to x = ____". (Since your yes, these stand in a table with room to write, headed "Read the graph" and "Your answer". The two headings are new and wait for you with the words below.) On the key: "Increasing: from x = 0 to x = 2π, or any other whole stretch like it".
   - *Where no π is on the axis,* the number message says "such as 3, −2 or 1/2".
   - *Beside the graph:* "Every high point, low point and midline crossing is where two grid lines meet." "For π, press the π button or type pi." "One whole stretch where the wave is increasing."
 
@@ -326,7 +326,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 **Built, not turned on: reading a step or piecewise graph (P.2I, and symmetry for P.2D).** The graph is drawn. Students type the domain, the range and where the graph is increasing, decreasing or constant. You can also ask for the zeros, the maximum, the minimum and the symmetry.
 
-- **What counts.** Each answer is marked by itself. (−2, 3], "(-2, 3]" and "inf" for ∞ are all read. A range such as {4, 6, 8} is read too. For increasing, decreasing and constant, round brackets are always right. A square bracket is right too where that end is on the piece.
+- **What counts.** Each answer is marked by itself. (−2, 3], "(-2, 3]" and "inf" for ∞ are all read. A range such as {4, 6, 8} is read too. For increasing, decreasing and constant, round brackets are always right. A square bracket is right too where the graph, with its point at that end, still only rises, falls or stays level. So an algebra class and a calculus class are both marked right.
 - **Maximum and minimum** are for the whole graph. If the graph only comes near its highest point at an open dot, the answer is "none".
 - **Never asked:** a zero between two grid lines, or where the graph is increasing when two rising pieces meet at a jump, because classes answer that in two ways.
 - **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
@@ -335,7 +335,7 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Hints:* "The domain is every x-value the graph covers. Go from left to right." "The range is every y-value the graph reaches. Go from bottom to top." "The graph is increasing where it goes up from left to right. Give the x-values." "The graph is decreasing where it goes down from left to right. Give the x-values." "The graph is constant where it is level. Give the x-values." "A zero is an x-value where the graph meets the x-axis. An open dot is not on the graph." "The maximum is the greatest y-value on the graph. An open dot is not on the graph." "The minimum is the least y-value on the graph. An open dot is not on the graph." "Fold the graph along the y-axis: do the two sides match? Give it a half turn about the origin: is it the same graph?" "A filled dot takes a square bracket, and an open dot takes a round one. ∞ always takes a round one."
   - *After the button:* "You read the graph." "Check: Constant. The rest is right." "Not yet. Take one piece at a time, from left to right."
   - *Not finished, or not readable:* "Answer every part first. Still to do: Constant." "Check how you wrote Domain. Use intervals such as (−2, 3]." "Check how you wrote Zeros. Use numbers such as −3, 1, or none."
-  - *Printed:* "Domain: ____" and so on, and "Symmetry (circle one): about the y-axis, about the origin, neither".
+  - *Printed:* a table under the graph, headed "Read the graph" and "Your answer", with a row for each answer and room to write. Above the graph: "If there is none, write none." For symmetry: "Symmetry (circle one)", with "about the y-axis", "about the origin" and "neither".
 
 #### As a Live Challenge round
 
