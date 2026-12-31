@@ -2,9 +2,9 @@
 
 **Place it in the SAME push as lane C's C8** (`720f564d6b45`), right after it. Between the two, `tests/platform/teacherPhoneChecksInCi.test.mjs` is red, as it should be: the check is there and no job runs it.
 
-**The order:** lanes A, B and C's pieces, lane C's helper cure, `../workflow-for-a-b-c/` (`fc8570e268e7`), C8, this file, then the test below.
+**The order:** lanes A, B and C's pieces, lane C's helper cure, `../workflow-for-a-b-c/` (`fc8570e268e7`), C8, this file.
 
-**A SECOND FILE, TESTS ONLY, IN THE SAME PUSH:** `TEST-ONLY-OVERLAY-SHEETS-KNOW-THE-LIVE-ROOM.patch`, sha256 `3f27672cdb00ac73d171aecf587fee176b13f9ccba060ba697534af3cbb62877`. Once lane B's pieces and C8 are both there, lane B's `teacherPhoneOverlaySheets.test.mjs` is red: it knew one way of asking for a sheet behind the switch, and the Live room asks inside a loader. The app is right. The auditor found it and wrote the cure (`dcbc66fed4b8`); read here, with one line more: the Live room asks once only, as a second loader without the switch stayed green. The rule for every other screen is as strict as it was. Red before, green after; 7 breaks, 7 red; 65 of 65 of the phone, teacher Home and ledger tests. The auditor read that line, 02:12 UTC: right. The lead, 02:12 UTC: this is THE cure; lane C's auditor, 02:13 UTC: TAKE, in the same push as C8 (page at `62b5b86421` on `claude/lane-ll-audit-student-polish`). It leans on `teacherPhoneLiveRoom.test.mjs` (C8's) for three breaks it does not catch itself; that file must stay. It needs C8: without it, it is red.
+**Lane B's 14 must be there before C8:** `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, `bf6082d257c7`, in `slice-patches/t08b-teacher-phone-assigning/` on `claude/lane-t08b-teacher-phone-assigning`, right after lane B's 13. Without it lane B's own test is red once C8 lands. A cure of the same test that stood here, `3f27672cdb00`, is WITHDRAWN (the lead's word, 02:17 UTC). With 14 in its place, on all of track 8 together (tree `0f76c339fb29`): 613 of 613 phone, ledger and workflow tests.
 
 `WORKFLOW-TEACHER-PHONE-LIVE-ROOM-CHECK.patch`, sha256 `19a3cf57b2e1f561c618c20feed3c001379f97a03959dabe963e0a15f90c9a33`. No app code.
 
