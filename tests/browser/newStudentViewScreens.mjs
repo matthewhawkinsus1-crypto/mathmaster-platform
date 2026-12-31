@@ -270,6 +270,11 @@ const hideEverywhere = async () => {
   const { page, context } = view;
   const numbers = async () => (await page.locator('[data-next-grade="number"], [data-next-home-grade]').allInnerTexts()).filter((text) => /\d/.test(text));
   await page.waitForSelector('[data-next-home-grade]');
+  const corner = await page.locator('[data-next-hide]').evaluate((button) => {
+    const [card, box] = [button.closest('.svn-glance'), button].map((node) => node.getBoundingClientRect());
+    return { top: Math.round(box.top - card.top), right: Math.round(card.right - box.right) };
+  });
+  check('"Hide" is in the top corner of the grade\'s card', corner.top >= 8 && corner.top <= 14 && corner.right >= 8 && corner.right <= 14, JSON.stringify(corner));
   const before = (await numbers()).length;
   await page.getByRole('button', { name: 'Hide grade' }).press('Enter');
   check('Hide grade on a phone\'s Home hides every number there', before > 0 && (await numbers()).length === 0 && await page.getByRole('button', { name: 'Show grade' }).count() === 1, `${before} before`);

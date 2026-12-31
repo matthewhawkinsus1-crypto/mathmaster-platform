@@ -433,6 +433,11 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/draftEditTime.mjs
+      - name: The new student view's My Path, Recovery, Test Cycle, Tests and Rewards, and a secure Test as it is today (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewPlaces.mjs
 
   # The student-runtime gates, continued: student-runtime-3 ran these eighteen drivers in a row, 19.6 minutes on
   # main's run of 2026-12-19 (e27bcdda3). The first nine (about 8.6 minutes) stay there and the other nine (about 9.9)
@@ -566,11 +571,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewGrades.mjs
-      - name: The new student view's My Path, Recovery, Test Cycle, Tests and Rewards, and a secure Test as it is today (the build switch forced on for this test only)
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-        run: node tests/browser/newStudentViewPlaces.mjs
 
   # Student pass 3's drivers, continued (see pass3-student-screens).
   pass3-student-screens-2:
