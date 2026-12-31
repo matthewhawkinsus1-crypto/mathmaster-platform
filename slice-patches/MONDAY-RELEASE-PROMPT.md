@@ -15,8 +15,9 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 - **Every student opens MathMaster in the new student view.** The same work, grades and saves, on new screens. `<ITEM_14_CONFIRMED>` (The integrator writes `yes` here only when the last journeys found nothing that stops a student, loses work or gives a wrong grade, Q926. Without it this page is measured again.)
 - **The way back for one student** is a link: the site's address with `?classic=1` at the end. That student then has today's view on that device. `?studentView=new` brings the new one back. There is no button for it. A Chromebook that forgets everything at sign-out forgets this too.
 - **An old browser keeps today's view by itself:** Chrome before 105, Safari before 15.4, Firefox before 121. Nothing is said on the screen, and nothing is wrong.
+- On a phone, closing a worked example no longer brings the keypad up at once, and on the smallest phones the task makes room for the work while the keypad is up.
 - On a phone or a turned tablet the box a student types in stays in sight above the number keypad.
-- Worked examples move, step by step, when the student presses Next or Play. Classwork can open with notes, if the teacher ticked it.
+- **Only if 0009 is taken.** Worked examples move, step by step, when the student presses Next or Play. Classwork can open with notes, if the teacher ticked it.
 - On a Test, a tool a student never touched counts as "no answer yet". No score changes.
 
 **Teachers:**
@@ -38,12 +39,14 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, with `main-1d` before 1, 1b and 1c, `main-2d` after 2c, and `main-5` and `main-6` after `main-4` `<ONLY_IF_YES_TO_Q935_AND_Q936>` · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
+| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, with `main-1d` before 1, 1b and 1c, `main-2d` after 2c, and `main-5` and `main-6` after `main-4` · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
 | How many merges that is | `<MERGE_COUNT>` |
 | Program files changed | `<FILES_LINE>` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | `<FUNCTION_COUNT>` functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), `<Q935_AND_Q936_IF_YES>`, Q923 to Q926, Q929, Q934 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set), Q933 (index file), Q902 (export). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q923 to Q926, Q929, Q934 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+
+**Is patch 0009 of the switch-on set in this release** (moving worked examples, and notes in Classwork)? `<0009_TAKEN_YES_OR_NO>`. On 31 December it is held: two checks of the examples are red. Everything marked "only if 0009 is taken" counts only with a yes here. With a no its two switches stay `false`, and a printed `true` there is a STOP.
 
 **The switches, before and after.** Step 1 prints every one of them.
 
@@ -58,18 +61,20 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | `TEACHING_SETTINGS` | false | **true** |
 | `recommendations`, in two files | false in one, not there in the other | **true** in both |
 | `YOUR_SCHOOL` | false | **true** |
-| `MOVING_EXPLANATIONS` | false | **true** |
-| `CLASSWORK_NOTES` | false | **true** |
+| `MOVING_EXPLANATIONS` | false | **true**, only if 0009 is taken; otherwise false |
+| `CLASSWORK_NOTES` | false | **true**, only if 0009 is taken; otherwise false |
 
 **What a person downloads first**, in bytes, compressed:
 
 | | Live now | After | Change |
 |---|---|---|---|
 | Sign-in | 137,746 | 138,086 | +340 |
-| A student's Home | 667,382 | 669,223 | +1,841 |
-| A teacher's Home | 788,058 | 760,306 | −27,752 |
+| A student's Home | 667,382 | 669,224 | +1,842 |
+| A teacher's Home | 788,058 | 760,307 | −27,751 |
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 31 December: all the sets joined on the live commit (tree `692658305780`), without the keypad set's `main-1d`, `main-5` and `main-6`. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+The owner's yes to these totals: `<ANSWER_TO_Q938>`. **Without 0009** they are 138,086 / 669,046 / 760,091, so +340 / +1,664 / −27,967.
+
+`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 31 December: all the sets joined on the live commit (tree `ef84e58b916f`; without 0009 `99089dca66bb`), without the keypad set's `main-1d`, which is not cut yet. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school.
 
@@ -158,7 +163,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 . ~/mathmaster-monday/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
 ```
 
-- **The first: nine lines, all on.** Eight end in `= true;`, and the ninth reads `SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: true });`.
+- **The first: nine lines, all on if 0009 is taken.** Without it `MOVING_EXPLANATIONS` and `CLASSWORK_NOTES` are `false` and the other seven are on. A line that is on ends in `= true;`, and one reads `SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: true });`.
 - **The second: three lines, all `true`:** `useToolRule` once, `recommendations` in two files.
 - **The third has not changed:** `OWN_SETTINGS = 'readOwn'`; `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`; the other six are `false`.
 - **The fourth has not changed:** eight are `true`, only `refuseInactiveDistrict` is `false`.
@@ -233,7 +238,7 @@ Expect: `<FILES_LINE>`; nothing from the second; `<FUNCTION_COUNT>` functions on
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time it would end. **If it would end too late to do step 7 and the look an hour later today, say so; then it does not start.** Then wait until I type exactly:
 
-`yes, the Monday release (<NUMBER>): turn on the eleven switches of the table, the new student view for every student among them`
+`yes, the Monday release (<NUMBER>): turn on <ELEVEN_OR_NINE> switches of the table, the new student view for every student among them`
 
 ## 5. The release (this changes the live site)
 
@@ -307,7 +312,7 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | S5 | **The way back:** the same student opens `SITE/?classic=1` | Today's student view, with the same work and grades. It stays today's view after another reload |
 | S6 | The same student opens `SITE/?studentView=new` | The new view again |
 | S7 | **On a real Chromebook, by my own hands:** student two signs in with Google, opens the lesson, solves a question by keyboard and touchpad, submits, and presses Full screen once | The new Home; nothing covers the answer box or Submit; the answer counts. `Full screen is not available here` is no fault |
-| S8 | **On a real phone, by my own hands:** student one signs in by PIN, opens a question, taps its box so that the number keypad comes, types, turns the phone on its side and back | The places are in a bar at the bottom. **The box being typed in stays in sight above the keypad** each time. Submit can be reached |
+| S8 | **On a real phone, by my own hands:** student one signs in by PIN, opens a question, taps its box so that the number keypad comes, types, turns the phone on its side and back | The places are in a bar at the bottom. **The box being typed in stays in sight above the keypad** each time. If a worked example is open and the student closes it, the keypad does not jump up by itself. Submit can be reached |
 | S9 | I, as the teacher, open the preview of a student | Today's student view. That is right: the preview does not change |
 
 **If the Chromebook or the phone shows today's view in S7 or S8,** look at the browser's version first. Chrome before 105, Safari before 15.4 and Firefox before 121 keep today's view on purpose. With a newer one: STOP.
@@ -316,15 +321,17 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 
 ## 7. The made-up class (`R2 check`), a row for each switch
 
+**If 0009 is not taken,** rows T2, T3 and T4 are left out, and the report says `0009 NOT IN THIS RELEASE`. Worked examples still open, and stand still, as today.
+
 **Every Google sign-in is a real click of my own mouse.** A click made by a script is blocked as a pop-up, and then nothing happens and nothing says why.
 
 | | Switch | What I do | What I should see |
 |---|---|---|---|
 | T0 | none | One staff account, main administrator and teacher of `R2 check`, signs out and in with Google. Student one by PIN, student two with Google | Home, three times |
 | T1 | `LESSON_LINK_CHECK` | While I bring the lesson in (step 6), I open Check | `A web link you did not type here`, with `https://www.example.org/made-up`, as words. Saving waits. I press Remove: `You have looked at every web link.`, and saving works |
-| T2 | `CLASSWORK_NOTES` | Before I save it, I tick `Open Classwork with fill-in-the-word notes` and type: `An [[equation]] uses an equals sign to show that two expressions are equal.` | The card with its word shown as a filled blank |
-| T3 | `CLASSWORK_NOTES` | Student two opens Classwork | The note first, with an empty blank. The student can fill it in or go to Classwork at once. It is not graded |
-| T4 | `MOVING_EXPLANATIONS` | Student two goes on to the Classwork question | A worked example on **another** equation opens. Nothing moves until Next or Play is pressed; then each step moves and stops. With `No movement`, or reduced motion on the device, the finished step comes at once: also right |
+| T2 | `CLASSWORK_NOTES`, only if 0009 is taken | Before I save it, I tick `Open Classwork with fill-in-the-word notes` and type: `An [[equation]] uses an equals sign to show that two expressions are equal.` | The card with its word shown as a filled blank |
+| T3 | `CLASSWORK_NOTES`, only if 0009 is taken | Student two opens Classwork | The note first, with an empty blank. The student can fill it in or go to Classwork at once. It is not graded |
+| T4 | `MOVING_EXPLANATIONS`, only if 0009 is taken | Student two goes on to the Classwork question | A worked example on **another** equation opens. Nothing moves until Next or Play is pressed; then each step moves and stops. With `No movement`, or reduced motion on the device, the finished step comes at once: also right |
 | T5 | `TEACHING_SETTINGS` | Setup, Class settings, `How new lessons start`, `Choose`: for `R2 check` I write down one value, change it and save. Then I start a new lesson for that class | The new lesson begins with my value. The lesson of step 6 has not changed. Then I put the value back. **`Your choices could not load`: STOP** |
 | T6 | `AUTHORING_CARDS` | In the assignment maker I press `Copy Complete AI Build Request` and paste it into an empty text window. I send it to nobody | It holds the heading `How to write each action`. If something else comes out, it is this computer's clipboard: once more |
 | T7 | `YOUR_SCHOOL` | As the main administrator I open Administration | `Your school` is the first tab. Administration still opens on `Classes & rosters`. The tab opens and shows my school |
@@ -393,7 +400,7 @@ If a job of the night is `MISSING` or `FAILED`, or the entry of `scheduledJobRun
 
 ## The way back
 
-Always on a new yes from me and through the integrator. **From 5 to 8 January a way back is a switch change too: the owner decides it, for that one fault** (asked as Q937: `<ANSWER_TO_Q937>`). Before that, for one student, there is the link: `SITE/?classic=1` on their device. It needs no release.
+Always on a new yes from me and through the integrator. **From 5 to 8 January turning back one faulty switch is allowed, on my own yes for that one fault (Q937).** Nothing else is: no switch is turned on, and the way back of the whole release is a STOP and a question to me. For one student there is the link: `SITE/?classic=1` on their device. It needs no release.
 
 **The whole release:** a release of `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions together, through the integrator. No work and no grade is lost. What teachers chose in "How new lessons start", the notes on a lesson and the jobs' records stay stored and are not read. **Never the new website with the old functions.**
 
@@ -407,8 +414,8 @@ Always on a new yes from me and through the integrator. **From 5 to 8 January a 
 | `YOUR_SCHOOL` | The tab is gone | website |
 | `recommendations`, in **both** files | The button and its table are gone | functions, path-admin, website |
 | `TEACHING_SETTINGS` | New lessons start as before; the choices stay stored | functions, path-admin, website |
-| `MOVING_EXPLANATIONS` | Worked examples stand still | functions, path-admin, website |
-| `CLASSWORK_NOTES` | Classwork opens at once; the notes stay on the lesson | functions, path-admin, website |
+| `MOVING_EXPLANATIONS`, only if 0009 is taken | Worked examples stand still | functions, path-admin, website |
+| `CLASSWORK_NOTES`, only if 0009 is taken | Classwork opens at once; the notes stay on the lesson | functions, path-admin, website |
 | `RECORD_RIGHT_BY_DOK` | Nothing to see; the count stops | functions, path-admin, website |
 | `useToolRule` | An untouched tool may count as answered again; no score changes | functions |
 | `recordScheduledRuns` | No new records | functions |
