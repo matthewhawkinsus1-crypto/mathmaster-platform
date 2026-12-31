@@ -431,6 +431,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 05:06 UTC: FONTS, track 10 and its Firefox half: no link. Only track 13's first lane has still to answer
+
+Track 10: all 12 checkouts the app ran from have real folders; 0 in the 51 server logs kept. Firefox half: four checkouts, all copies; 0 in every log kept; its jobs said "math fonts served" 120 times, refused 0. What the logs do not prove: most walk logs were written over, and the Firefox half kept none from the servers it started for the screens of patches 10 and 11; for those the evidence is the real folder, not a log.
+
+Track 10's browser jobs on `1e40dec09b85`: the lane's own half 35 of 44 done, 35 pass, 0 red, 9 to go; the Firefox half's 44: 42 pass, 2 red (the forced-colours self test on a phone). **That closes what my 03:55 UTC entry left open: both were run on the bare base `d2941fbe7e47` and are red there too, on the same line; the two desktop sisters are red on the base as well, so expect them red in the last 9.** Whole unit suite and tools tests start after the 44. NOT READY.
+
 ## 31 December 2026, 05:02 UTC: FONTS, five more answers: four clean, TWO WIDTH READS OF THE HINTS SET NOT PROVED. Track 13's phone widths measured again with real fonts: they stand
 
 Twelve of fourteen have answered. Still to come: track 13's first lane, lane B, track 14, track 10.
