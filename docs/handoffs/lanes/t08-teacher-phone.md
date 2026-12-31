@@ -183,6 +183,13 @@ B and C start once A's switch and shared parts are pushed.
 
 In ONE step from the base, A, B and C together fail the switch ledger (1 without a box, 7 gone), on `afc3f8d44` and on the line's tip `50432559f`: where B and C clash the joined file needs its own record. It is in `slice-patches/t08-teacher-phone/records-for-one-landing/`, sha256 `03318f24002a`; with it, 0 on both. Audit TAKE, 08:34 UTC. My earlier "ledger 0" on the joined trees held because I had made that record by hand.
 
+## All of track 8 on the line's tip `4d25218b4`, 31 December, 08:34 to 08:48 UTC: green
+
+- **What:** A 01 to 05; B 06 to 15; C1, C3 to C7, C7B, C7C, C8; the workflow file with 15; the Live room's step; the record for one landing. End tree `5c1049faeacd`. All by `git am -3`; the only clash is `phoneLayouts.js` and its record.
+- **Off:** the build is the tip's, byte for byte, 744 files each. First load 133,811 / 628,899 / 758,412, change 0 / 0 / 0.
+- **The four phone jobs,** sealed rig, two at a time: 4 of 4, 20 of 20 checks. `-grading` 4.5 minutes, `-making` 7.1, `-class` 7.2, `-setup` 6.4. No mathematics font refused.
+- **The whole suite on this tree** is run by the auditor, not here. **Not run:** the other browser jobs, the emulator suites, Firefox, WebKit, a real phone.
+
 ## Run and not run
 
 Not run: the other browser jobs CI's planner names (88 job runs, as `vite.config.js` is touched), `teacher-new-view` on this cut by this lane, the emulator suites, Firefox, WebKit, a real phone, a real screen reader. The walk's scripts are in `t08-teacher-phone/walk/`.
