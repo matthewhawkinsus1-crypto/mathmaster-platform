@@ -5,8 +5,9 @@
 - **Base:** `main` at `06614a7ee2e2` with those 17 files, tree `ee900e707cdf`.
 - **End tree:** `a0f8c947de44`.
 - **The switch ledger, and how it lands:**
-  - The 17 files merged first, this folder in its own merge after them: use files 1 to 3. The ledger is at 0 from that `main`.
-  - All in one merge: use files 1 to 4. The ledger is at 0 from `06614a7ee2e2`, end tree `419e9641905c`. Without file 4 the ledger check fails.
+  - **Two merges, the simplest:** the 17 files first, this folder after them. Use files 1 to 3. The ledger is at 0 from that `main`.
+  - **One merge:** use files 1 to 4. The ledger is at 0 from `06614a7ee2e2`, end tree `419e9641905c`. Without file 4 the ledger check fails.
+- **A merge does not publish the Path release.** An administrator does, once the code is deployed (`docs/PATH_RELEASE_V2.md`). Two merges, then one deploy and one publish, publish it once, under the name below.
 - **New release:** `course-path-v2-bd339dc1554ce860`.
 
 ```
