@@ -2,6 +2,23 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 00:34 UTC: track 8, lane B: 06 to 12 with `12b` and `12c`: TAKE. Owed only: the whole suite
+
+`aed38d6b2`. **This replaces both entries below on 12b.** The second 12b, `a66ebf37b43f`, is withdrawn by the lane; 12b is again the file first taken, `8548e401806f`. New: `12c-AFTER-AUDIT-2.patch`, sha256 `1c23fb7779f6`, after 12b and before 13: `57aec3faa31f` to `aa69b624c2fe`; 13 ends at `309d3aa3ec3d`. All ten sha256 and trees rebuilt and match; 06 to 12 and 13 are byte for byte the files read before.
+
+| Pieces | Verdict |
+|---|---|
+| 06, 07, 08, 09, 10, 11, 12, 12b, 12c, together and in that order | **TAKE.** Nothing asked |
+| 13 | Its guard holds; not seen over Home by me; waits for the integrator's word |
+
+- **The foot stays in place** with a notice up, in the review and the editor, at all six sizes tried from 320x568 to 390x844 and 568x320: both buttons on the screen and free.
+- **07 on a phone 320 px high:** 0 of 14 presses of Tab hidden at 100 and 150% text; still 0 at 390 and 360, 100 to 200%. At 200% on that screen it is not cured, and not asked.
+- **A notice up:** in the review no press of Tab hidden at 390x844 and 360x640, 100 to 200%; it can be closed at every size tried. In 06 at 150% and more on a small phone a tall notice still hides boxes until it is closed, as it does today.
+- The lane's four checks here: 52, 42, 47, 25, none red. **Seven breaks by hand, seven red;** the gap in the checks named below is closed.
+- Off: the line's byte for byte, 744 files. Ledger 0, lint 0, near tests 149 of 149. Chromium 159, sealed rig "proved", no page error.
+
+**Owed:** the whole suite on `309d3aa3ec3d`, running at the lane. Not run by me: CI's planned browser jobs, a real phone, Safari.
+
 ## 2026-12-30, 23:52 UTC: track 8, lane B: `12b` cut again (`a66ebf37b43f`): 09 and 10 need one change more
 
 `0fe005513`. The lane cut 12b again before my TAKE on `8548e401806f` reached it; that file is withdrawn, and the entry below with it. Trees rebuilt, all match: `121f107639d8` to `059aea60e459`, with 13 `240c590841cd`. The other eight files are the ones read before.
