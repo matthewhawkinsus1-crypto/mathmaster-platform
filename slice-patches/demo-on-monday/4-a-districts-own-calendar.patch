@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index ddcd29bf2e76afe047e08c8ef37591d3f10f12ae..5f8cc4682d511bffda6faffc130ae694a30a1e85 100644
+index ddcd29bf2e..5f8cc4682d 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -149,6 +149,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -11,7 +11,7 @@ index ddcd29bf2e76afe047e08c8ef37591d3f10f12ae..5f8cc4682d511bffda6faffc130ae694
  | `DISTRICT_TENANCY.scopeJobWalks` | same | on (R6: cut on the owner's "Start lanes on the rules promotion and last three switches", 2026-12-20; cutting is not a yes to merge or release) | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is the unscoped one); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection | It changes which records a scheduled job finds, not a screen: with one district and every walked record stamped (readiness line 9 READY before the release), each job finds the same records it found before. A walked record with no district is found by no job (no finalize, archive or expiry for it), which is why line 9 must read READY first and line 11 must show no record overdue. Off, the undo (a release with it off), stays proven: `districtJobWalksSwitch.test.mjs` ("with the switch off"), `jobWalkScope.test.mjs` ("off") |
  | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
 diff --git a/docs/plans/switch-ledger/functions/lib/districtScreens.js.json b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
-index 11de0c71141ad2862f17bcba2ea7d781ae611883..21baa4e62037c899f718b99a9404d09869f665ab 100644
+index 11de0c7114..21baa4e620 100644
 --- a/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
 @@ -1,3 +1,6 @@
@@ -24,7 +24,7 @@ index 11de0c71141ad2862f17bcba2ea7d781ae611883..21baa4e62037c899f718b99a9404d098
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d743da4451b5fdf02322f5af85d1a70894545593
+index 0000000000..d743da4451
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
 @@ -0,0 +1,13 @@
@@ -42,18 +42,23 @@ index 0000000000000000000000000000000000000000..d743da4451b5fdf02322f5af85d1a708
 +{"key":"f55b790fb1ba1709","at":"+94,2","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
-index 3aea1bc91ded14e587b415791e12cbee2d755c5e..cfb3dafb6f3fba604c4c73480831f047acdb3eed 100644
+index 3aea1bc91d..0cdbd8c587 100644
 --- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
-@@ -1,5 +1,6 @@
+@@ -1,9 +1,11 @@
  [
  {"key":"0620cdb1420bd224","at":"+257","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 +{"key":"16c50400253bbbbc","at":"+125,4","box":"a","what":"A district's own school year, part one: the current district's last day of school ends no other district's, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every record is cut as before (notes/district-holds-its-calendar.md). Test: tests/platform/answerHistoryYearByDistrict.test.mjs."},
  {"key":"70f585b40b7e3017","at":"+208,2","box":"c","what":"R1: a comment only, the creation stamp still returns at once: requestDistrictFromAccount is off as shipped"},
  {"key":"8c78b4feebdeceac","at":"+275","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"aa875d1fbad3c438","at":"+139","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"bfdfb4b52a112cd5","at":"+15","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"c9b561f3f488343a","at":"+153","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"ecb428ab5f5e5f35","at":"+140,2","box":"a","what":"Live with every switch of this set off, and said so in the pull request: when the nightly answer-history reduction ends on its limit, the record of that run (recordScheduledRuns, on) carries `more`: 1 beside `reduced`. On every other night the record is as before, and what is reduced never changes. Tests: tests/platform/answerHistoryReductionScoped.test.mjs, answerHistoryYearByDistrict.test.mjs."},
+ {"key":"fbd0dd543e0c37de","at":"+283,2","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json b/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
-index 37d83e8ab9f37ebd69fd835a0e0c46f0c034049b..c391bb8aa5a6a5596658e5d6ee23bb63b78435a4 100644
+index 37d83e8ab9..c391bb8aa5 100644
 --- a/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/disciplineTracker.mjs.json
 @@ -1,4 +1,6 @@
@@ -66,7 +71,7 @@ index 37d83e8ab9f37ebd69fd835a0e0c46f0c034049b..c391bb8aa5a6a5596658e5d6ee23bb63
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..072517a946593e608006326a5576d1d9eb3ed0e7
+index 0000000000..072517a946
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/districtCalendar.mjs.json
 @@ -0,0 +1,3 @@
@@ -75,7 +80,7 @@ index 0000000000000000000000000000000000000000..072517a946593e608006326a5576d1d9
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a02791fc3c9764e71b0fcd545df6afc7e574c3b3
+index 0000000000..a02791fc3c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
 @@ -0,0 +1,5 @@
@@ -85,7 +90,7 @@ index 0000000000000000000000000000000000000000..a02791fc3c9764e71b0fcd545df6afc7
 +{"key":"f81987cea36a9ce5","at":"+126,4","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-index 5c7270a2978676ece390503fbec4cc541d28e9d1..180cc4a9099a68f10b39f7489b5e86f5fa6c19f2 100644
+index 5c7270a297..180cc4a909 100644
 --- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 @@ -12,6 +12,7 @@
@@ -115,7 +120,7 @@ index 5c7270a2978676ece390503fbec4cc541d28e9d1..180cc4a9099a68f10b39f7489b5e86f5
  {"key":"ebe0e687e72e6d35","at":"+418","box":"d","what":"An empty district on a stored record is none (the integrator's ruling of 2026-12-27): a write over such a record is stamped, where it was refused as another district's; every other record as before"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
-index 2d042f1641e43c7f8eb1c5fa857136c2df6ec818..c25d8070c788593f0bb3215424c529060cadbd50 100644
+index 2d042f1641..c25d8070c7 100644
 --- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
 @@ -1,7 +1,10 @@
@@ -131,7 +136,7 @@ index 2d042f1641e43c7f8eb1c5fa857136c2df6ec818..c25d8070c788593f0bb3215424c52906
 +{"key":"feb7c1930457fbef","at":"+387","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
-index 4cb01c95d3a42e5e5dc0ddc52503823d81943799..fdcd95251aa53077ef7bfa06c2073dbb07450a08 100644
+index 4cb01c95d3..fdcd95251a 100644
 --- a/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/schoolYearCalendar.mjs.json
 @@ -1,3 +1,6 @@
@@ -144,7 +149,7 @@ index 4cb01c95d3a42e5e5dc0ddc52503823d81943799..fdcd95251aa53077ef7bfa06c2073dbb
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..b8716b04e7ea3b5ae4431e7d02cbda11a3694a97
+index 0000000000..b8716b04e7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
 @@ -0,0 +1,10 @@
@@ -159,7 +164,7 @@ index 0000000000000000000000000000000000000000..b8716b04e7ea3b5ae4431e7d02cbda11
 +{"key":"ecffabe058d8186f","at":"+399","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
-index 100fc2061c6d2cc24559b4bd7e3735b3809e62e5..070296bd63063e13b662171e06cc9e566fdb00b5 100644
+index 100fc2061c..070296bd63 100644
 --- a/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/supportDeadline.mjs.json
 @@ -1,5 +1,8 @@
@@ -173,7 +178,7 @@ index 100fc2061c6d2cc24559b4bd7e3735b3809e62e5..070296bd63063e13b662171e06cc9e56
  ]
 diff --git a/docs/plans/switch-ledger/notes/district-holds-its-calendar.md b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..fd6e98a47195ab9ced936b238b26d369e555dce0
+index 0000000000..fd6e98a471
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/district-holds-its-calendar.md
 @@ -0,0 +1,39 @@
@@ -217,7 +222,7 @@ index 0000000000000000000000000000000000000000..fd6e98a47195ab9ced936b238b26d369
 +
 +**For the current district nothing changes,** off or on. Its built-in date must still be moved forward by hand when its next marking period begins.
 diff --git a/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json b/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json
-index e7792b9e1b51b8daa42ba9313983d3f140705728..7c9b3680ae157bc330fe441ff32a09757fe3d501 100644
+index e7792b9e1b..7c9b3680ae 100644
 --- a/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json
 +++ b/docs/plans/switch-ledger/src/curriculum/calendars/schoolYear2026-2027.js.json
 @@ -1,3 +1,4 @@
@@ -226,7 +231,7 @@ index e7792b9e1b51b8daa42ba9313983d3f140705728..7c9b3680ae157bc330fe441ff32a0975
  {"key":"ed3730b4ab96a1a6","at":"+6,2","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json b/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json
-index ae8fff01209ee0c7b038c90b309a133fd2201f9d..97da9a208c4d56249bd799969db08627fb0d7934 100644
+index ae8fff0120..97da9a208c 100644
 --- a/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json
 +++ b/docs/plans/switch-ledger/src/platform/admin/studentControlsMigration.js.json
 @@ -1,4 +1,6 @@
@@ -238,7 +243,7 @@ index ae8fff01209ee0c7b038c90b309a133fd2201f9d..97da9a208c4d56249bd799969db08627
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json b/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7723155ddad0e61df1e33712ce2f990c9c0b6662
+index 0000000000..7723155dda
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json
 @@ -0,0 +1,4 @@
@@ -247,7 +252,7 @@ index 0000000000000000000000000000000000000000..7723155ddad0e61df1e33712ce2f990c
 +{"key":"a88f0aa484d268cb","at":"+62","box":"a","what":"A district's own school years, part three: a Late Pass on work with no marking period is judged by another district's own termStarts, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json b/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json
-index 7db8aab19c7f558ff94f37ca8bed45f79599787e..4eb42f0228e419dbe8c1542a377451e6aa6520ce 100644
+index 7db8aab19c..4eb42f0228 100644
 --- a/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json
 +++ b/docs/plans/switch-ledger/src/platform/signals/classTimeFact.js.json
 @@ -1,5 +1,10 @@
@@ -262,7 +267,7 @@ index 7db8aab19c7f558ff94f37ca8bed45f79599787e..4eb42f0228e419dbe8c1542a377451e6
  {"key":"f891a74bb3a68358","at":"+31","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."}
  ]
 diff --git a/functions/lib/districtScreens.js b/functions/lib/districtScreens.js
-index 1c2e4c84120c2598d61dff2580054671a19dbd08..fbb30deba0570b1e656276e9ccb288fc08dcbc5f 100644
+index 1c2e4c8412..fbb30deba0 100644
 --- a/functions/lib/districtScreens.js
 +++ b/functions/lib/districtScreens.js
 @@ -11,16 +11,19 @@
@@ -287,7 +292,7 @@ index 1c2e4c84120c2598d61dff2580054671a19dbd08..fbb30deba0570b1e656276e9ccb288fc
  }
  
 diff --git a/functions/lib/studentAnswerHistoryStore.js b/functions/lib/studentAnswerHistoryStore.js
-index 265f14e73799f6f284c4dc6c6c66c68ebd232738..a949244a5d38e698e61c75747e3e99bdac754b53 100644
+index 265f14e737..a949244a5d 100644
 --- a/functions/lib/studentAnswerHistoryStore.js
 +++ b/functions/lib/studentAnswerHistoryStore.js
 @@ -90,8 +90,10 @@ async function recordAnswerAttempt(db, { capture, recordId, base, attempt, nowMs
@@ -370,7 +375,7 @@ index 265f14e73799f6f284c4dc6c6c66c68ebd232738..a949244a5d38e698e61c75747e3e99bd
  
  
 diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
-index 2fbb21b2e68304a4a1b8f3b2e6182d5fa720f47f..3b334272c7663ca270ec0806da1567d7c2d1d6b5 100644
+index 2fbb21b2e6..a62e396701 100644
 --- a/functions/platformFunctions.js
 +++ b/functions/platformFunctions.js
 @@ -124,9 +124,10 @@ exports.setStudentDataCaptureSwitch = onCall({ maxInstances: 2 }, withCallerDist
@@ -387,8 +392,18 @@ index 2fbb21b2e68304a4a1b8f3b2e6182d5fa720f47f..3b334272c7663ca270ec0806da1567d7
  exports.reduceStudentAnswerHistory = onSchedule({
    schedule: "23 4 * * *",
    timeZone: "America/Chicago",
+@@ -138,7 +139,8 @@ exports.reduceStudentAnswerHistory = onSchedule({
+     walkDistrict,
+     district: walkDistrict,
+   });
+-  countRun(() => ({ reduced: result.reduced }));
++  // `more`: the night ended on its limit, so the record of the run says so too.
++  countRun(() => ({ reduced: result.reduced, ...(result.more ? { more: 1 } : {}) }));
+   if (result.reduced) logger.info("Answer history reduced for ended school years", result);
+ }));
+ 
 diff --git a/functions/shared/disciplineTracker.mjs b/functions/shared/disciplineTracker.mjs
-index fcc9415bc40c44b6a407ed8d8065f544067528ed..fb1ea2fef0d3f72dbbad4a509afe0d54f316d93c 100644
+index fcc9415bc4..fb1ea2fef0 100644
 --- a/functions/shared/disciplineTracker.mjs
 +++ b/functions/shared/disciplineTracker.mjs
 @@ -22,7 +22,7 @@
@@ -411,7 +426,7 @@ index fcc9415bc40c44b6a407ed8d8065f544067528ed..fb1ea2fef0d3f72dbbad4a509afe0d54
  export const schoolDaysEndingOn = (dateKey, count) => {
 diff --git a/functions/shared/districtCalendar.mjs b/functions/shared/districtCalendar.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..9d5801affd1327fec832c7ba83f2bc32d7c7ad5c
+index 0000000000..9d5801affd
 --- /dev/null
 +++ b/functions/shared/districtCalendar.mjs
 @@ -0,0 +1,139 @@
@@ -555,7 +570,7 @@ index 0000000000000000000000000000000000000000..9d5801affd1327fec832c7ba83f2bc32
 +  ];
 +});
 diff --git a/functions/shared/districtProfile.mjs b/functions/shared/districtProfile.mjs
-index 35f15c905d06a43a46c07b32556a500334c912cd..8d1c4249f238d673f08381926c4494694c24547e 100644
+index 35f15c905d..8d1c4249f2 100644
 --- a/functions/shared/districtProfile.mjs
 +++ b/functions/shared/districtProfile.mjs
 @@ -27,6 +27,7 @@
@@ -586,7 +601,7 @@ index 35f15c905d06a43a46c07b32556a500334c912cd..8d1c4249f238d673f08381926c449469
  
    Object.keys(features).filter((key) => !DISTRICT_FEATURES[key] && !SERVER_ONLY_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
 diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
-index 6a099637a67d086b35c850095d34ca495be46a57..2a36ad55542d6c9d6071d4f9c039797057716b69 100644
+index 6a099637a6..2a36ad5554 100644
 --- a/functions/shared/districtTenancy.mjs
 +++ b/functions/shared/districtTenancy.mjs
 @@ -127,6 +127,17 @@ export const DISTRICT_TENANCY = Object.freeze({
@@ -640,7 +655,7 @@ index 6a099637a67d086b35c850095d34ca495be46a57..2a36ad55542d6c9d6071d4f9c0397970
  export const requestIsRunning = () => Boolean(requestContext());
  
 diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
-index 264ae71375d1452393d78e0d1b2fa23150270bf5..5239b4ff9384de885001dc00d7308dab30289e53 100644
+index 264ae71375..5239b4ff93 100644
 --- a/functions/shared/latePassStore.mjs
 +++ b/functions/shared/latePassStore.mjs
 @@ -35,6 +35,7 @@
@@ -662,7 +677,7 @@ index 264ae71375d1452393d78e0d1b2fa23150270bf5..5239b4ff9384de885001dc00d7308dab
  
    const decision = evaluateLatePassEligibility({
 diff --git a/functions/shared/schoolYearCalendar.mjs b/functions/shared/schoolYearCalendar.mjs
-index 0bcc196c6a807d8ed4015667cb0898ef8712d82b..a471195606ebbae9e70fa5b52a89c223c639dea4 100644
+index 0bcc196c6a..a471195606 100644
 --- a/functions/shared/schoolYearCalendar.mjs
 +++ b/functions/shared/schoolYearCalendar.mjs
 @@ -48,6 +48,8 @@
@@ -711,7 +726,7 @@ index 0bcc196c6a807d8ed4015667cb0898ef8712d82b..a471195606ebbae9e70fa5b52a89c223
  
  export default SCHOOL_YEAR_2026_27;
 diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
-index 6030c78ea31fa54531bda4413b7faa67881f55fb..7999c19e685ca7bb86b5816ba630057bed540230 100644
+index 6030c78ea3..7999c19e68 100644
 --- a/functions/shared/studentAnswerHistory.mjs
 +++ b/functions/shared/studentAnswerHistory.mjs
 @@ -20,6 +20,9 @@
@@ -792,7 +807,7 @@ index 6030c78ea31fa54531bda4413b7faa67881f55fb..7999c19e685ca7bb86b5816ba630057b
    return {
      ...record,
 diff --git a/functions/shared/supportDeadline.mjs b/functions/shared/supportDeadline.mjs
-index 7be4965285038eff928e1978354d7bb729882df7..8f83c77b996e25d84fcbcdb0d27d2d7a20b2eaa3 100644
+index 7be4965285..8f83c77b99 100644
 --- a/functions/shared/supportDeadline.mjs
 +++ b/functions/shared/supportDeadline.mjs
 @@ -28,7 +28,7 @@
@@ -818,7 +833,7 @@ index 7be4965285038eff928e1978354d7bb729882df7..8f83c77b996e25d84fcbcdb0d27d2d7a
    const match = String(dateKey || '').match(DATE_KEY);
    if (!match) return null;
 diff --git a/scripts/write-district-record.mjs b/scripts/write-district-record.mjs
-index 202591af64b67eab1b67cf13863b3de36a9ab654..cbaadd6106d42a840094b199eabe08c672a53cd5 100644
+index 202591af64..cbaadd6106 100644
 --- a/scripts/write-district-record.mjs
 +++ b/scripts/write-district-record.mjs
 @@ -39,6 +39,7 @@
@@ -839,7 +854,7 @@ index 202591af64b67eab1b67cf13863b3de36a9ab654..cbaadd6106d42a840094b199eabe08c6
 +else if (profileFile) console.log(`\nSCHOOL CALENDAR: none in this file. ${execute ? 'The record is written without one, and it' : 'It'} cannot be added to the record afterwards.`);
  if (profileFile) console.log(`\n${DISTRICT_FROM_FILE_NOTE}`);
 diff --git a/src/curriculum/calendars/schoolYear2026-2027.js b/src/curriculum/calendars/schoolYear2026-2027.js
-index 22b9915964220ba19924639b5a8a91a9d41e6fd5..0bbf8b8a5f56948a1657c6f6017b9a9caf6d45f8 100644
+index 22b9915964..0bbf8b8a5f 100644
 --- a/src/curriculum/calendars/schoolYear2026-2027.js
 +++ b/src/curriculum/calendars/schoolYear2026-2027.js
 @@ -3,6 +3,9 @@
@@ -853,7 +868,7 @@ index 22b9915964220ba19924639b5a8a91a9d41e6fd5..0bbf8b8a5f56948a1657c6f6017b9a9c
    closedDaysAsked,
    SCHOOL_YEAR_2026_27,
 diff --git a/src/platform/admin/studentControlsMigration.js b/src/platform/admin/studentControlsMigration.js
-index e1ecf4e5c4a1df252afb12886b693e7a90a18e0f..afd48d5e1074b170398ab722f08f2de31765c69f 100644
+index e1ecf4e5c4..afd48d5e10 100644
 --- a/src/platform/admin/studentControlsMigration.js
 +++ b/src/platform/admin/studentControlsMigration.js
 @@ -4,7 +4,7 @@ import {
@@ -875,7 +890,7 @@ index e1ecf4e5c4a1df252afb12886b693e7a90a18e0f..afd48d5e1074b170398ab722f08f2de3
    // Nothing recorded (null, '', 0) is no moment at all — never the epoch.
    typeof confirmedAtMs === 'number' && Number.isFinite(confirmedAtMs) && confirmedAtMs > 0
 diff --git a/src/platform/rewards/latePassNotAllowed.js b/src/platform/rewards/latePassNotAllowed.js
-index bb83acc5816f2566cc4ee55fb3c6a16592813d2b..afe65f9f43ab38e79887a2216a6da394e307a454 100644
+index bb83acc581..afe65f9f43 100644
 --- a/src/platform/rewards/latePassNotAllowed.js
 +++ b/src/platform/rewards/latePassNotAllowed.js
 @@ -59,6 +59,7 @@ import {
@@ -900,7 +915,7 @@ index bb83acc5816f2566cc4ee55fb3c6a16592813d2b..afe65f9f43ab38e79887a2216a6da394
      classDueAtMs: deadlines.classDueAtMs,
      finalCloseAtMs: deadlines.finalCloseAtMs,
 diff --git a/src/platform/signals/classTimeFact.js b/src/platform/signals/classTimeFact.js
-index 809d0fad8fe64e20281cfb6cc2f4ef95f404f58c..db0ceadfa65e225987ef213cebd0e1d70e2ec64d 100644
+index 809d0fad8f..db0ceadfa6 100644
 --- a/src/platform/signals/classTimeFact.js
 +++ b/src/platform/signals/classTimeFact.js
 @@ -28,7 +28,7 @@
@@ -941,7 +956,7 @@ index 809d0fad8fe64e20281cfb6cc2f4ef95f404f58c..db0ceadfa65e225987ef213cebd0e1d7
      if (!year || dateKey < year.from || dateKey > year.to) return unknown(CLASS_TIME_UNKNOWN.NO_CALENDAR);
      if (dateKey < year.firstDay || dateKey > year.lastDay) return { duringClass: false, reason: '' };
 diff --git a/tests/browser/realRules/demoDistrictJourney.mjs b/tests/browser/realRules/demoDistrictJourney.mjs
-index d2fe6e44fe5f682d0753cac79248217fe18bfe36..5d36497ad23ff671317d0fab5a706467c372147e 100644
+index d2fe6e44fe..5d36497ad2 100644
 --- a/tests/browser/realRules/demoDistrictJourney.mjs
 +++ b/tests/browser/realRules/demoDistrictJourney.mjs
 @@ -47,7 +47,9 @@ const check = (ok, label, detail = '') => {
@@ -981,7 +996,7 @@ index d2fe6e44fe5f682d0753cac79248217fe18bfe36..5d36497ad23ff671317d0fab5a706467
          check(notice === (own ? 'No district calendar is in use for this course right now' : '2026-27 district calendar is active'), `the ${who} teacher's Pacing screen says whose calendar is in use`, notice || said.slice(0, 200));
 diff --git a/tests/integration/demoDistrictRehearsal/demo-district.calendar.json b/tests/integration/demoDistrictRehearsal/demo-district.calendar.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..331b2f3d0f897b76c434eb217256b841ae06f098
+index 0000000000..331b2f3d0f
 --- /dev/null
 +++ b/tests/integration/demoDistrictRehearsal/demo-district.calendar.json
 @@ -0,0 +1,16 @@
@@ -1002,7 +1017,7 @@ index 0000000000000000000000000000000000000000..331b2f3d0f897b76c434eb217256b841
 +  ]
 +}
 diff --git a/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs b/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
-index 7ee62cb3317924492e37615526cfabc2352c5262..b81a671b7a1ac829ab7c1085f14c2f399fe85a46 100644
+index 7ee62cb331..b81a671b7a 100644
 --- a/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
 +++ b/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
 @@ -48,6 +48,8 @@ const { withStudentSupportDates } = await import('../../../functions/shared/supp
@@ -1044,7 +1059,7 @@ index 7ee62cb3317924492e37615526cfabc2352c5262..b81a671b7a1ac829ab7c1085f14c2f39
  });
  
 diff --git a/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs b/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
-index 3cdcafc8665eb83c03c652f8d8e5111769314e22..1432636371e88c92df854dfd73ea0693661fc468 100644
+index 3cdcafc866..1432636371 100644
 --- a/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
 +++ b/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
 @@ -6,12 +6,14 @@
@@ -1073,12 +1088,22 @@ index 3cdcafc8665eb83c03c652f8d8e5111769314e22..1432636371e88c92df854dfd73ea0693
    'src/platform/district/browserCarriesDistrict.js': Object.freeze(['BROWSER_CARRIES_DISTRICT', 'QUERIES_ASK_BY_DISTRICT']),
    'src/platform/district/ownSettingsSwitch.js': Object.freeze(['OWN_SETTINGS=readOwn']),
  });
+diff --git a/tests/platform/answerHistoryReductionScoped.test.mjs b/tests/platform/answerHistoryReductionScoped.test.mjs
+index a593871500..0eb90eb3a1 100644
+--- a/tests/platform/answerHistoryReductionScoped.test.mjs
++++ b/tests/platform/answerHistoryReductionScoped.test.mjs
+@@ -94,4 +94,5 @@ test('the scheduled job hands the reduction jobWalkDistrict\'s own answer as its
+   assert.match(body, /withEachDistrict\("reduceStudentAnswerHistory"/, 'one pass for each district');
+   assert.match(body, /const walkDistrict = await jobWalkDistrict\(\);/);
+   assert.match(body, /reduceEndedAnswerHistory\(getFirestore\(\), \{\s*walkDistrict,/, 'the pass\'s district is the reduction\'s walk');
++  assert.match(body, /countRun\(\(\) => \(\{ reduced: result\.reduced, \.\.\.\(result\.more \? \{ more: 1 \} : \{\}\) \}\)\)/, 'a night that ended on its limit says so in its record');
+ });
 diff --git a/tests/platform/answerHistoryYearByDistrict.test.mjs b/tests/platform/answerHistoryYearByDistrict.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..149ef66e558db9916f44adcf8e6b2c0437d510da
+index 0000000000..f65e202612
 --- /dev/null
 +++ b/tests/platform/answerHistoryYearByDistrict.test.mjs
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,174 @@
 +// THE CURRENT DISTRICT'S LAST DAY OF SCHOOL ENDS NO OTHER DISTRICT'S YEAR (districtHoldsItsCalendar, off as shipped).
 +//
 +// The yearly reduction of the answer history cuts a record to its first attempt once its school year has ended. The
@@ -1101,10 +1126,13 @@ index 0000000000000000000000000000000000000000..149ef66e558db9916f44adcf8e6b2c04
 +const store = require('../../functions/lib/studentAnswerHistoryStore.js');
 +const { withCallerDistrict, withEachDistrict } = require('../../functions/lib/districtRequest.js');
 +const { jobWalkDistrict } = require('../../functions/lib/jobWalkScope.js');
++const { standInScheduledRunSwitchesForTest } = require('../../functions/lib/scheduledRunRecord.js');
 +
 +const OTHER = 'later-district';
 +// A second known district, by the program's own list: this file measures the year, not how a district becomes known.
 +test.after(standInOver({ knownDistrictsFromRecords: false }));
++// The run's own record is another file's to test (scheduledRunRecord.test.mjs). There is no database here to write it to.
++test.after(standInScheduledRunSwitchesForTest({ recordScheduledRuns: false }));
 +test.after(standInDistrictProfilesForTest({ ...DISTRICT_PROFILE_DATA, [OTHER]: { ...DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID], name: 'Later District', shortName: 'Later' } }));
 +
 +const DAY_AFTER = Date.parse('2027-05-22T09:23:00Z');
@@ -1251,7 +1279,7 @@ index 0000000000000000000000000000000000000000..149ef66e558db9916f44adcf8e6b2c04
 +  } finally { store.resetCaptureSwitchCache(); }
 +});
 diff --git a/tests/platform/calendarFollowsDistrict.test.mjs b/tests/platform/calendarFollowsDistrict.test.mjs
-index 465e86c61c950ed45e5dda53503b5c701e75b971..2e0cda96b5c9f6f339c29a1085193cc47314fff8 100644
+index 465e86c61c..2e0cda96b5 100644
 --- a/tests/platform/calendarFollowsDistrict.test.mjs
 +++ b/tests/platform/calendarFollowsDistrict.test.mjs
 @@ -170,10 +170,10 @@ test('every module that reads the built-in dates asks whose they are', () => {
@@ -1269,7 +1297,7 @@ index 465e86c61c950ed45e5dda53503b5c701e75b971..2e0cda96b5c9f6f339c29a1085193cc4
    // The live class cannot be loaded here: its days are the ones the other screens read, asked the same way.
 diff --git a/tests/platform/districtOwnCalendar.test.mjs b/tests/platform/districtOwnCalendar.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3ffddc78a283a798b00fc98c75dd8381567ed74c
+index 0000000000..3ffddc78a2
 --- /dev/null
 +++ b/tests/platform/districtOwnCalendar.test.mjs
 @@ -0,0 +1,270 @@
@@ -1544,7 +1572,7 @@ index 0000000000000000000000000000000000000000..3ffddc78a283a798b00fc98c75dd8381
 +  }
 +});
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index d89a6ee2142518a86541190e99aa6256be8a27c3..bd66b8b472c986fe629fde584e3ecf63d3715aab 100644
+index d89a6ee214..bd66b8b472 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
 @@ -82,10 +82,12 @@ test('as shipped stamping is on and the shared settings are written twice (R1),
@@ -1562,7 +1590,7 @@ index d89a6ee2142518a86541190e99aa6256be8a27c3..bd66b8b472c986fe629fde584e3ecf63
    assert.deepEqual(DISTRICT_TENANCY, SHIPPED);
    assert.ok(Object.isFrozen(DISTRICT_TENANCY));
 diff --git a/vite.config.js b/vite.config.js
-index 593dd3b8b0a2b06d13c01e72e46bf065d9495d2b..616ebe182cd8effd239defe5048dca35eba342b4 100644
+index 593dd3b8b0..616ebe182c 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -80,6 +80,8 @@ export default defineConfig(() => {
