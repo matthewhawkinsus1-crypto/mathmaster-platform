@@ -21,6 +21,7 @@
  * (assignmentVersionEvents/{event}: copiesKept), every student's record is asked for a copy of this event, and the
  * count says how many were reached that way and how many were not reached at all.
  */
+import { DISTRICT_FIELD, storedDistrictOf } from '../../functions/shared/districtTenancy.mjs';
 import { storedLessonQuestions } from '../../functions/shared/collapsedQuestionRepair.mjs';
 import { mergeTracker, isSplitSummary, trackerForStorage, RESPONSE_DETAIL_COLLECTION } from '../../functions/shared/gradeEntryStorage.mjs';
 
@@ -255,7 +256,10 @@ export const restoreRepairCopies = async ({
     }
   }
   report.execution = execution;
+  // The run is one lesson's, so its entry is that lesson's district's; a lesson that names none gives it none.
+  const lessonDistrict = storedDistrictOf(lesson);
   await db.collection('adminAuditLog').add({
+    ...(lessonDistrict === undefined ? {} : { [DISTRICT_FIELD]: lessonDistrict }),
     action: RUN_AUDIT_ACTION,
     actorEmail: null,
     operator: String(operator),

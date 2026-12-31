@@ -24,7 +24,7 @@ import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictCo
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
-// The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
+// The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
 const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.

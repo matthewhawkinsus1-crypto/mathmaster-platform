@@ -343,7 +343,7 @@ const auditEntries = async (world) => (await db.collection('adminAuditLog').wher
   .map((doc) => doc.data()).filter((entry) => entry.details?.assignmentId === world.lessonId);
 
 test('the way back: a dry run writes nothing; told to write, each untouched student has their records back, and a student who has worked since is left alone', async () => {
-  const world = await seed('restore');
+  const world = await seed('restore', { lesson: { district: resolveDistrictProfile().id } });
   const original = await stored(world);
   const { eventId } = await call(teacherRequest(data(world), T1));
   const repaired = await stored(world);
@@ -391,6 +391,9 @@ test('the way back: a dry run writes nothing; told to write, each untouched stud
   const audit = await auditEntries(world);
   assert.equal(audit.length, 1);
   assert.equal(audit[0].operator, 'Test Operator');
+  // The entry is the lesson's district's.
+  assert.ok(after.lesson.district, 'the lesson names its district');
+  assert.equal(audit[0].district, after.lesson.district);
   assert.deepEqual(audit[0].details.execution, { restored: 1, changedSincePlan: 0, failed: 0, ...RAN_THROUGH });
   assert.doesNotMatch(JSON.stringify(audit[0]), /cqr-restore-s-/);
 
