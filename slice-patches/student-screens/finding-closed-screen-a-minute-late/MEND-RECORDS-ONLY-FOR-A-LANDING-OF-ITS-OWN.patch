@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:32:41 +0000
+Subject: [PATCH] Switch ledger: the closed screen's mend, boxed hunk by hunk,
+ for a landing of its own
+
+Records only. When the mend lands after the piece it mends is on main, the
+ledger counts its six hunks against that main, not the file as new. Used only
+then: in one landing with that piece it must be left out.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../src/platform/maintenance/maintenanceWatch.js.json     | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
+index 21f37f6ba0292029b2ab31f8793a539a086d5041..b2bdcb0ab9f3b3ba7d8196a5c047e27fd96f099e 100644
+--- a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
++++ b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"8ee01a2e2ef880e5","at":"+1,130 (added)","box":"b","what":"New file: when the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"}
++{"key":"70532bc1ededd7f6","at":"+49,2","box":"b","what":"The closed screen comes at its time: an asking can be counted from the reading of the clock already taken. Behind SHOW_MAINTENANCE (off)"},
++{"key":"7da895697e9c1b3b","at":"+54","box":"b","what":"The closed screen comes at its time: what shows is worked out from the reading it is given. Behind SHOW_MAINTENANCE (off)"},
++{"key":"b9f695738912a48c","at":"+64,4","box":"b","what":"The closed screen comes at its time: one reading of the clock for the phase, the view, the asking and the timer. Behind SHOW_MAINTENANCE (off)"},
++{"key":"bd0380f02dde1174","at":"+73,2","box":"b","what":"The closed screen comes at its time: the view and the asking use that one reading. Behind SHOW_MAINTENANCE (off)"},
++{"key":"cc606957a698b180","at":"+78,3","box":"b","what":"The closed screen comes at its time: the next timer uses that one reading, rounded up to a whole millisecond. Behind SHOW_MAINTENANCE (off)"},
++{"key":"d969744572a12b84","at":"+1,127 (added)","box":"b","what":"New file: when the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"e475252285dbf973","at":"+69,3","box":"b","what":"The closed screen comes at its time: the askings are counted from that one reading. Behind SHOW_MAINTENANCE (off)"}
+ ]
+-- 
+2.43.0
+

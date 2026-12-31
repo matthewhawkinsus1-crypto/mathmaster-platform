@@ -52,3 +52,16 @@ to mend yet.
 - **Audit: TAKE** (`docs/handoffs/lanes/audit-closed-screen.md` on `claude/lane-audit-t15c`).
 - Browser job `pass3-student-screens`, divided, on `b01c69d72b7c`: 10 of 10 steps, `maintenanceNotice` among them.
 - **The whole suite and `tests/tools`, on `b01c69d72b7c` (31 December, 02:11 to 03:13 UTC): 28,695 run, 28,693 pass, 0 fail, 2 skipped** (platform 26,484, tools 2,211). Lint 0.
+
+## WHICH FILES, BY WHAT IT LANDS WITH (31 December, 08:40 UTC)
+
+The "0" above is counted from `23f5bdcca`, so it holds only when the launch list and the mend go to main **in one landing**.
+Counted from a main that has the closing piece already, the mend alone is red: 6 hunks with no box, 1 record gone.
+
+| Landing | Take | Ledger, one step |
+| --- | --- | --- |
+| in one landing with the closing piece | the mend alone | 0 from `23f5bdcca` |
+| after the closing piece is on main | the mend, then `MEND-RECORDS-ONLY-FOR-A-LANDING-OF-ITS-OWN.patch` | 0 from `d2941fbe7e47`, `aba2c5f81edc` and `c255582ebd75`, each |
+
+With the records file: `d2941fbe7e47` to `0d5f4f93cbf8`; `aba2c5f81edc` to `0c5e56f37e1c`; `c255582ebd75` to `2b1dbd216551`. It
+changes one ledger record and nothing else. Never both ways: in one landing with the closing piece the records file is red.

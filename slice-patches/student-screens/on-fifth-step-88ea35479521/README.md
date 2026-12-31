@@ -34,6 +34,17 @@ Track 3's end is `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e` (`T-TEAMS-ONE-CARD-C
 
 With `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK` too (base `fbd4a48088fa`), before these or after: `365b7f5c63e8d89071ce7335026ed47bca43263c`.
 
+**WHETHER FILE 29 GOES IN DEPENDS ON THE LANDING (31 December, 08:40 UTC; the ledger in one step):**
+
+| Landing | Take | Ledger |
+| --- | --- | --- |
+| track 3 and these in ONE landing | all ten, END `c255582ebd75` | 0 from `23f5bdcca` and from `d2941fbe7e47` |
+| these AFTER track 3 is on main | nine, 21 to 28, **leave 29 out**, END `114ac5bc9675f67595a9f04c43e78156fdafc1f9` | 0 from `aba2c5f81edc`; with 29 it is red (1 hunk with no box, 1 record gone) |
+
+29 joins a record of track 3's with one of 26's, and changes nothing but that record. With the CI files (WORKFLOW-01 to 04 and
+the split's two), the closed screen's mend and its records file too, on top of the nine: `780dfb5019fa55a9b6ca004131e00eeccaa3b64c`, 0 from
+`aba2c5f81edc`; it differs from the tree that was run, `b01c69d72b7c`, in two ledger records only.
+
 **Audit: TAKE, all ten together, on this end** (student-polish audit, 31 December; `docs/handoffs/lanes/ll-audit-student-polish.md` on `claude/lane-ll-audit-student-polish` at `aaa4372a04`, top entry): every tree exact, 3,231 of 3,231 tests here.
 
 This end differs from `f8e9426c8788` in one file, `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, so what ran there stands for the app here. On this end itself: the unit test files these ten touch and `gradesIndexExemptions.test.mjs`, 90 of 90. Not run on it: any browser job. The whole suite ran on it with seven more files on top (WORKFLOW-01 to 04, the CI split's two and the closed screen's mend, tree `b01c69d72b7c`): 28,695 run, 0 fail, 2 skipped.
