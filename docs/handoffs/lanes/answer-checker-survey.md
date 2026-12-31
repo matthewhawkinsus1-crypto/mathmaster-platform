@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 02:07 UTC. Track 16: the first fix that goes ahead is green on the whole suite** (`80a2922d6945`: 25,067 tests, 25,065 pass, 0 fail, 2 skipped; tools 2,165, 0 fail). Browser jobs still owed.
+  - **Audit one:** TAKE on the math box fix as well; its three extra cases are in (tree `bb47a016c9ef`). So every file of this lane's set has a TAKE.
+  - **Running:** the whole suite on the second fix, then the third.
 - **2026-12-31 01:46 UTC. Track 16: both audits have confirmed the whole stack on its newest cuts** (end `af92767198d4`, answer forms `cffb525cc490`), once the whole suite and the browser jobs are green there. The first load of the whole set is on its page.
 - **2026-12-31 01:42 UTC. Track 16: the math box fix also covers roots, points and square brackets,** from audit one's typing. `fractions-as-typed/03` cut again, tree `d42dfa137164`. Audit one's TAKE stands on 03 to 06 and 08 of the stack and on answer forms 04.
 - **2026-12-31 01:31 UTC. Track 16: a third small fix, for the math box itself: a mixed number typed inside brackets with the space bar.** `slice-patches/fractions-as-typed/03`, tree `dc5ab4f0bfbb`. Seen broken, then right, in the real math editor behind the seal. It waits for the owner's yes and an audit.
