@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 14:31:04 +0000
-Subject: [PATCH 4/9] Show a teacher every web link that came with a lesson
+Date: Thu, 31 Dec 2026 14:38:36 +0000
+Subject: [PATCH 04/11] Show a teacher every web link that came with a lesson
  (LESSON_LINK_CHECK)
 
 When a teacher brings in a new lesson that holds a web address, Pre-Flight now
@@ -10,7 +10,7 @@ created once the teacher has pressed Keep or Remove on each. A lesson with no
 web address is not stopped. A lesson that already exists is asked only about
 an address that arrives while it is being reviewed.
 
-Asked of the owner; the number is not yet given.
+The owner's yes: Q915.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
@@ -24,7 +24,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  7 files changed, 13 insertions(+), 8 deletions(-)
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 642d1c1141..46b84b4a0c 100644
+index 5bafbc63b5..cb5badfe2f 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -186,7 +186,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -32,45 +32,45 @@ index 642d1c1141..46b84b4a0c 100644
  | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
  | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
 -| `LESSON_LINK_CHECK` | `src/platform/preflight/lessonLinksPreflight.js` (the built-in AI audit of 2026-12-22, risk 4) | off | in Pre-Flight, list every web address that came with a lesson, and hold a new lesson until the teacher keeps or removes each one (`docs/plans/switch-ledger/notes/lesson-links.md`) | `lessonLinksPreflight.test.mjs` ("the switch is off as shipped"); off, no lesson is read for addresses and no panel is drawn |
-+| `LESSON_LINK_CHECK` | `src/platform/preflight/lessonLinksPreflight.js` (the built-in AI audit of 2026-12-22, risk 4) | on (asked, Q341; the yes to turn it on not yet given) | in Pre-Flight, list every web address that came with a lesson, and hold a new lesson until the teacher keeps or removes each one (`docs/plans/switch-ledger/notes/lesson-links.md`) | `lessonLinksPreflight.test.mjs` ("the switch is on as shipped"); off, no lesson is read for addresses and no panel is drawn |
++| `LESSON_LINK_CHECK` | `src/platform/preflight/lessonLinksPreflight.js` (the built-in AI audit of 2026-12-22, risk 4) | on (Q915) | in Pre-Flight, list every web address that came with a lesson, and hold a new lesson until the teacher keeps or removes each one (`docs/plans/switch-ledger/notes/lesson-links.md`) | `lessonLinksPreflight.test.mjs` ("the switch is on as shipped"); off, no lesson is read for addresses and no panel is drawn |
  | `DISTRICT_FEATURES.gradebookSync` | `functions/shared/districtFeatures.mjs` (today's district: `districtProfileData.mjs`) | on | (a district feature: off for a district without it) | on for today's district, so every gate passes: `districtFeatureGate.test.mjs` |
  | `DISTRICT_FEATURES.studentGradebookView` | same | on | same | `districtFeatureGate.test.mjs`, `myTeamsGradesClient.test.mjs` |
  | `DISTRICT_FEATURES.attendanceMirror` | same | on | same | `districtFeatureGate.test.mjs` |
 diff --git a/docs/plans/switch-ledger/notes/lesson-links.md b/docs/plans/switch-ledger/notes/lesson-links.md
-index c533f5f4d3..66dcc46ee8 100644
+index c533f5f4d3..82e80ff4dc 100644
 --- a/docs/plans/switch-ledger/notes/lesson-links.md
 +++ b/docs/plans/switch-ledger/notes/lesson-links.md
 @@ -1,6 +1,8 @@
  # A web link in a lesson waits for the teacher (lane: built-in AI design)
  
 -**Nobody sees a change. One switch, off:** `LESSON_LINK_CHECK` in `src/platform/preflight/lessonLinksPreflight.js`. Turning it on changes what a teacher sees and must do before creating some lessons, so it is the owner's yes.
-+**The switch on, as a patch of its own (box a; asked, the owner's yes to turn it on not yet given).** It needs a website release and no server or rule change. To turn it back: the constant to false, and a website release.
++**The switch on, as a patch of its own (box a; Q915).** It needs a website release and no server or rule change. To turn it back: the constant to false, and a website release.
 +
 +**It came with one switch, off, and nobody saw a change:** `LESSON_LINK_CHECK` in `src/platform/preflight/lessonLinksPreflight.js`. Turning it on changes what a teacher sees and must do before creating some lessons, so it is the owner's yes.
  
  **Why.** The built-in AI audit of 22 December 2026 (its risk 4) found that a web link in an AI's answer can be posted to Google Classroom with no word in Pre-Flight.
  
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index a1990551e1..a83353cda7 100644
+index a1990551e1..0f70a382fb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -39,6 +39,7 @@
  {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
  {"key":"8922503200bee59f","at":"+1427","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
-+{"key":"8e6e2a0087cfca90","at":"+406","box":"a","what":"LESSON_LINK_CHECK on (asked, the owner's yes to turn it on not yet given): a new lesson with a web address in it waits in Pre-Flight until the teacher keeps or removes each one (lessonLinksPreflight.test.mjs)"},
++{"key":"8e6e2a0087cfca90","at":"+406","box":"a","what":"LESSON_LINK_CHECK on (Q915): a new lesson with a web address in it waits in Pre-Flight until the teacher keeps or removes each one (lessonLinksPreflight.test.mjs)"},
  {"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
  {"key":"90ddb0e691e2f908","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)"},
  {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
-index 468ab739c2..b8be190a29 100644
+index 468ab739c2..a5058d340c 100644
 --- a/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 +++ b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"513665e3b4308ad8","at":"+1,108 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
 +{"key":"513665e3b4308ad8","at":"+1,108 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
-+{"key":"f3d93721c51e6f5c","at":"+23,2","box":"a","what":"LESSON_LINK_CHECK on (asked, the owner's yes to turn it on not yet given): a new lesson with a web address in it waits in Pre-Flight until the teacher keeps or removes each one (lessonLinksPreflight.test.mjs)"}
++{"key":"f3d93721c51e6f5c","at":"+23,2","box":"a","what":"LESSON_LINK_CHECK on (Q915): a new lesson with a web address in it waits in Pre-Flight until the teacher keeps or removes each one (lessonLinksPreflight.test.mjs)"}
  ]
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
 index e66f30c386..980faeaab1 100644

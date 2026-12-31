@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 14:32:37 +0000
-Subject: [PATCH 6/9] A teacher chooses how new lessons start
+Date: Thu, 31 Dec 2026 14:38:53 +0000
+Subject: [PATCH 06/11] A teacher chooses how new lessons start
  (TEACHING_SETTINGS)
 
 Class Settings has a page, "How new lessons start". For all their classes, or
@@ -12,7 +12,7 @@ nothing gets today's values, and no lesson already made changes.
 
 The functions are released before the website.
 
-Asked of the owner; the number is not yet given.
+The owner's yes: Q918.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
@@ -45,7 +45,7 @@ index bf7b6f5994..a3a8916722 100644
  | `classes` | One class: its name, period, course and the teacher of record. Record id: random id for new classes; period-1..period-8 for migrated ones. | none | teacher email (teacherOfRecord) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `classes/classPointAnnouncements` | A class-wide announcement that a student earned points, showing only a "First L." label, the amount and the reason. Record id: random id. | name, grades | shortened student name only, no student id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 8c0f09cd54..58dbd4c7cb 100644
+index 95d6e34b11..8e1fc796da 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -53,12 +53,12 @@ index 8c0f09cd54..58dbd4c7cb 100644
  | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
 -| `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
-+| `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | on (asked, the owner's number not yet given) | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships on, and every value starts at today's), `teachingSettingsStore.test.mjs` (on, the callable goes on to the records; off, it refuses before it reads a setting or a class); off, the build is byte for byte its base |
++| `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | on (Q918) | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships on, and every value starts at today's), `teachingSettingsStore.test.mjs` (on, the callable goes on to the records; off, it refuses before it reads a setting or a class); off, the build is byte for byte its base |
  | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
  | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
-index 4e8d87ea9b..17aa49dd2f 100644
+index 4e8d87ea9b..c7010b923c 100644
 --- a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
 @@ -1,5 +1,8 @@
@@ -67,19 +67,19 @@ index 4e8d87ea9b..17aa49dd2f 100644
  {"key":"8623d7a20edda8d7","at":"+20,12","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
 -{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
 +{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
-+{"key":"8cc9c9b74da469ca","at":"+17","box":"a","what":"TEACHING_SETTINGS on (asked, the owner's number not yet given): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
-+{"key":"9eae85088ae9d811","at":"+6,3","box":"a","what":"TEACHING_SETTINGS on (asked, the owner's number not yet given): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
-+{"key":"a9c5d43185f43ee1","at":"+19","box":"a","what":"TEACHING_SETTINGS on (asked, the owner's number not yet given): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"}
++{"key":"8cc9c9b74da469ca","at":"+17","box":"a","what":"TEACHING_SETTINGS on (Q918): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
++{"key":"9eae85088ae9d811","at":"+6,3","box":"a","what":"TEACHING_SETTINGS on (Q918): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
++{"key":"a9c5d43185f43ee1","at":"+19","box":"a","what":"TEACHING_SETTINGS on (Q918): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/teacher-settings-step-1.md b/docs/plans/switch-ledger/notes/teacher-settings-step-1.md
-index 180e0a14f2..b38d4e7860 100644
+index 180e0a14f2..5db4800448 100644
 --- a/docs/plans/switch-ledger/notes/teacher-settings-step-1.md
 +++ b/docs/plans/switch-ledger/notes/teacher-settings-step-1.md
 @@ -1,6 +1,6 @@
  # Teacher settings, step 1: how a new lesson starts
  
 -Box **b**: behind `TEACHING_SETTINGS` (`functions/shared/teachingSettingsSwitch.mjs`), which is off. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` (its branch). Turning it on is its own question.
-+Box **b**: behind `TEACHING_SETTINGS` (`functions/shared/teachingSettingsSwitch.mjs`), which came off. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` (its branch). **The switch on is a patch of its own** (box a; asked, the owner's number not yet given): the functions are released first, then the website. To turn it back: the constant to false, and both releases again; what teachers chose stays stored and unread.
++Box **b**: behind `TEACHING_SETTINGS` (`functions/shared/teachingSettingsSwitch.mjs`), which came off. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` (its branch). **The switch on is a patch of its own** (box a; Q918): the functions are released first, then the website. To turn it back: the constant to false, and both releases again; what teachers chose stays stored and unread.
  
  **With the switch off, nothing changes:** the built files are the same, byte for byte, and the one new callable refuses before it reads a setting or a class.
  

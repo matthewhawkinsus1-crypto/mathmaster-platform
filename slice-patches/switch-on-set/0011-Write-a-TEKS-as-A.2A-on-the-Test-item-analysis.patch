@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:42:23 +0000
+Subject: [PATCH 11/11] Write a TEKS as "A.2A" on the Test item analysis
+
+The page said "texas:A.2A" where every other screen says "A.2A".
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../src/components/teacher/TestItemAnalysis.jsx.json       | 5 +++++
+ src/components/teacher/TestItemAnalysis.jsx                | 7 +++++--
+ tests/platform/testItemAnalysisScreen.test.mjs             | 3 ++-
+ 3 files changed, 12 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+new file mode 100644
+index 0000000000..d2716af648
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"032c41a8a1d656b4","at":"+80","box":"a","what":"the Test item analysis writes a TEKS as A.2A, not texas:A.2A (testItemAnalysisScreen.test.mjs)"},
++{"key":"62d8d6c2e6e5b583","at":"+106","box":"a","what":"the Test item analysis writes a TEKS as A.2A, not texas:A.2A (testItemAnalysisScreen.test.mjs)"},
++{"key":"c2121bd8bcc3bd62","at":"+27,3","box":"a","what":"the Test item analysis writes a TEKS as A.2A, not texas:A.2A (testItemAnalysisScreen.test.mjs)"}
++]
+diff --git a/src/components/teacher/TestItemAnalysis.jsx b/src/components/teacher/TestItemAnalysis.jsx
+index 8e210000e0..088c470fa2 100644
+--- a/src/components/teacher/TestItemAnalysis.jsx
++++ b/src/components/teacher/TestItemAnalysis.jsx
+@@ -24,6 +24,9 @@ const getTestItemAnalysis = ({ assignmentId, stage, classId }) => httpsCallable(
+ const cell = { padding: '6px 8px', borderBottom: '1px solid var(--mm-border)', textAlign: 'left', verticalAlign: 'top' };
+ const number = { ...cell, textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
+ 
++// "texas:A.2A" is how a TEKS is kept; "A.2A" is how every other screen writes it.
++const teksCode = (key) => String(key).replace(/^texas:/i, '');
++
+ const shareText = (entry, minimum) => (entry.percentCorrect === null || entry.percentCorrect === undefined
+   ? `Too few to read (fewer than ${minimum})`
+   : `${entry.percentCorrect}%`);
+@@ -74,7 +77,7 @@ export function ItemAnalysisResult({ result, stageLabel }) {
+                 {result.items.map((entry) => (
+                   <tr key={entry.item}>
+                     <th scope="row" style={cell}>{entry.number ? `${entry.number}. ` : ''}{entry.label || entry.item}</th>
+-                    <td style={cell}>{entry.teks.join(', ') || '—'}</td>
++                    <td style={cell}>{entry.teks.map(teksCode).join(', ') || '—'}</td>
+                     <td style={number}>{entry.answered}</td>
+                     <td style={number}>{entry.correct}</td>
+                     <td style={number}>{shareText(entry, minimum)}</td>
+@@ -100,7 +103,7 @@ export function ItemAnalysisResult({ result, stageLabel }) {
+               <tbody>
+                 {result.teks.map((entry) => (
+                   <tr key={entry.teks}>
+-                    <th scope="row" style={cell}>{entry.teks}</th>
++                    <th scope="row" style={cell}>{teksCode(entry.teks)}</th>
+                     <td style={number}>{entry.items}</td>
+                     <td style={number}>{entry.studentsAnswered}</td>
+                     <td style={number}>{entry.correct} of {entry.answered}</td>
+diff --git a/tests/platform/testItemAnalysisScreen.test.mjs b/tests/platform/testItemAnalysisScreen.test.mjs
+index 2b7d12b9dd..0513a50b36 100644
+--- a/tests/platform/testItemAnalysisScreen.test.mjs
++++ b/tests/platform/testItemAnalysisScreen.test.mjs
+@@ -65,7 +65,8 @@ test('rendered: the counts by question and by TEKS, a share only at the minimum,
+   assert.match(html, /9 released results in Algebra 1, 1st \(5\), Algebra 1, 2nd \(4\); 1 not released yet, and not counted\./);
+   assert.match(html, /<th scope="row"[^>]*>1. Domain and range<\/th>.*?>78%</);
+   assert.match(html, /2. Slope<\/th>.*?Too few to read \(fewer than 8\).*?2 left blank; 1 not yet marked/);
+-  assert.match(html, /texas:A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);
++  assert.match(html, /<th scope="row"[^>]*>A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);
++  assert.doesNotMatch(html, /texas:/, 'a TEKS is written as on every other screen');
+   const partly = renderToStaticMarkup(React.createElement(ItemAnalysisResult, { stageLabel: 'Test', result: { released: false, stage: 'test', students: 0, notYetReleased: 0, tooManyToCount: [{ classId: 'ruiz-p2', name: 'Algebra 1, 2nd' }] } }));
+   assert.match(partly, /Too many to count, and not counted here: Algebra 1, 2nd\./);
+   const none = renderToStaticMarkup(React.createElement(ItemAnalysisResult, { stageLabel: 'Retest', result: { released: false, stage: 'retest', students: 0, notYetReleased: 3 } }));
+-- 
+2.43.0
+

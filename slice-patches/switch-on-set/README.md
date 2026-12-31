@@ -1,31 +1,43 @@
-# The switch-on set: nine patches, one for each switch
+# The switch-on set: nine patches for the switches, and two small mends
 
-Cut on pull request 1041 merged with main (tree `64c2a6711931`). With all nine: tree `7b712fad0682`. Nothing here is on until the owner says yes to it, and only by number.
+Cut on main `39c9edb0c258` (tree `64c2a6711931`). With the nine: tree `5d1d63690d27`. With all eleven: tree `caa8338bd4b3`.
 
-`git am -3` them in order. Any one can be left out. Two leave a clash in the ledger's papers only, so take the ready version from `if-one-is-left-out/`: without 0006, use its 0008; without 0001, use its 0009.
+The owner's yes: Q912 to Q915 and Q917 to Q921, each only if its run with the switch on, the whole suite and audit seven pass. Q916 (`FOLD_LOOK_ALIKE_CHARACTERS`) is **not in the set**: with it on, an unworked division as an answer is marked right.
+
+`git am -3` them in order. Any one can be left out; 0010 goes with 0004, and 0011 with 0007. Two leave a clash in the ledger's papers only, so take the ready version from `if-one-is-left-out/`: without 0006, use its 0008; without 0001, use its 0009.
 
 | Patch | Switch | What a person sees with it on | Goes out with |
 |---|---|---|---|
-| 0001 | `RECORD_RIGHT_BY_DOK` | Nothing. MathMaster starts to count right answers at each DOK level, from that day on. | functions, website |
-| 0002 | `useToolRule` | On a Test, a tool a student opened and left as it was is "no answer yet", and the teacher's "left blank" and "In progress" counts agree. No score changes. A Test already open that day is read this way from its next save. | functions |
-| 0003 | `recordScheduledRuns` | Nothing. Each scheduled job leaves a small record with no person in it: about 6,250 a day. | the Firestore index file first (it deletes old records), then functions |
-| 0004 | `LESSON_LINK_CHECK` | A teacher who brings in a lesson with a web address in it is shown each one before saving, with Remove or Keep. Saving waits for the answer. It asks about the teacher's own pasted links too. None of the 63 lesson files here has one. | website |
-| 0005 | `AUTHORING_CARDS` | "Copy" gives a longer text for an outside AI, and the built-in AI reads the same: how to write each kind of question, with an example. Lessons for Grades 6 to 8 and Algebra I are no longer offered questions from a later course. | website |
-| 0006 | `TEACHING_SETTINGS` | Class Settings has "How new lessons start": a teacher chooses dates, sections, questions and minutes for new lessons, for all classes or one. Nothing chosen: today's values. | functions first, then website |
-| 0007 | `recommendations` | A Test with released results has a button, "Test item analysis": how many answered and were right, by question and by TEKS. No student is named. The main administrator does not get it. | functions, website |
-| 0008 | `YOUR_SCHOOL` | The main administrator, and no one else, gets a first tab in Administration: facts, counts, what is missing. | website |
-| 0009 | `MOVING_EXPLANATIONS`, `CLASSWORK_NOTES` (Q747, Q748) | Worked examples move on Next and Play. A teacher may tick fill-in-the-word note cards for a lesson; no lesson has them until then. | website |
+| 0001, Q912 | `RECORD_RIGHT_BY_DOK` | Nothing. MathMaster starts to count right answers at each DOK level, from that day on. | functions, website |
+| 0002, Q913 | `useToolRule` | On a Test, a tool a student opened and left as it was is "no answer yet", and the teacher's "left blank" and "In progress" counts agree. No score changes. A Test already open that day is read this way from its next save. | functions |
+| 0003, Q914 | `recordScheduledRuns` | Nothing. Each scheduled job leaves a small record with no person in it: about 6,250 a day. | the Firestore index file first (it deletes old records), then functions |
+| 0004, Q915 | `LESSON_LINK_CHECK` | A teacher who brings in a lesson with a web address in it is shown each one before saving, with Remove or Keep. Saving waits for the answer. It asks about the teacher's own pasted links too. None of the 63 lesson files here has one. | website |
+| 0005, Q917 | `AUTHORING_CARDS` | "Copy" gives a longer text for an outside AI, and the built-in AI reads the same: how to write each kind of question, with an example. Lessons for Grades 6 to 8 and Algebra I are no longer offered questions from a later course. | website |
+| 0006, Q918 | `TEACHING_SETTINGS` | Class Settings has "How new lessons start": a teacher chooses dates, sections, questions and minutes for new lessons, for all classes or one. Nothing chosen: today's values. | functions first, then website |
+| 0007, Q919 | `recommendations` | A Test with released results has a button, "Test item analysis": how many answered and were right, by question and by TEKS. No student is named. The main administrator does not get it. | functions, website |
+| 0008, Q920 | `YOUR_SCHOOL` | The main administrator, and no one else, gets a first tab in Administration: facts, counts, what is missing. | website |
+| 0009, Q747, Q748, Q921 | `MOVING_EXPLANATIONS`, `CLASSWORK_NOTES` | Worked examples move on Next and Play. A teacher may tick fill-in-the-word note cards for a lesson; no lesson has them until then. | website |
+| 0010 | none: a mend of 0004 | A teacher who answers a web link by keyboard stays in the list, and a line says when all are answered. | website |
+| 0011 | none: a mend of 0007 | The Test item analysis writes "A.2A", not "texas:A.2A". | website |
 
 To turn any of them back: the one word to `false`, and the same release again.
 
-**Not in the set:** `FOLD_LOOK_ALIKE_CHARACTERS`. With it on, a division left unworked is marked right.
+## The order of the release
 
-## Two small blemishes, seen with the switches on
+1. **Indexes**, for 0003 (below). It needs the owner's own yes.
+2. **Functions.** Before the website, for 0006: until they are out, "How new lessons start" says the choices could not load, and new lessons start as usual.
+3. **Website.**
 
-Neither is mended here. Each would be a patch of its own.
+`node scripts/release-firebase.mjs --execute` keeps this order.
 
-- 0007: the teacher reads "texas:2A.3A" where every other screen says "2A.3A".
-- 0004: after Keep is pressed by keyboard, the place in the panel is lost, and the teacher tabs back from the top.
+## 0003: how its records are deleted after 14 days
+
+- **The rule** is already in `firestore.indexes.json` on main (since 26 December), not in this patch. Whether a release has already put it out, this lane cannot see.
+- **To see whether it is on:** `gcloud firestore fields ttls list --project mathmaster-aleks`. It is on when `scheduledJobRuns` / `expireAt` reads `ACTIVE`.
+- **To put it out:** `firebase deploy --only firestore:indexes --project mathmaster-aleks`, run by whoever runs the release in Cloud Shell. It puts out everything in that file, so also the rule for `studentGoalWords`, which has nothing to delete while student goals are off, and any index not yet out.
+- **How long until it acts:** ten minutes or more to turn on. After that a record goes within about a day of its 14 days (Google's words: "typically deleted within 24 hours").
+- **Records written before it** are covered: each carries its own date, and the rule reads the date.
+- **A week with the switch on and no rule:** nothing breaks and nobody sees anything. About 6,250 records a day for one district, so 43,750 in the week, each about a third of a kilobyte by estimate: some 15 MB, and more with its index entries. They stay until the rule is on, and then go in their turn.
 
 ## What was run with the switch on
 
@@ -34,10 +46,10 @@ Neither is mended here. Each would be a patch of its own.
 | 0001 | platform and emulator tests; the averages of 600 made-up students, on and off | the same averages |
 | 0002 | platform and emulator tests | green |
 | 0003 | 14 of the 17 jobs, for real, on the emulator | each leaves one record and moves nothing else |
-| 0004 | my own walk: a lesson file with two links, laptop and phone, light and dark | works; the blemish above |
+| 0004 | my own walk: a lesson file with two links, laptop and phone, light and dark | works; the keyboard lost its place, which 0010 mends (`lessonLinksJourneys.mjs`, red before it, green after) |
 | 0005 | every card's example compiled and answered; the longest text is 157,680 letters, the server takes 240,000 | green |
 | 0006 | `startingValuesJourneys.mjs` | green, 0 findings |
-| 0007 | my own walk: made-up answers, counted by the server's own code, shown on the real screen; the callable's own tests | works; the blemish above |
+| 0007 | my own walk: made-up answers, counted by the server's own code, shown on the real screen; the callable's own tests | works; the TEKS were written "texas:A.2A", which 0011 mends (test red before it, green after) |
 | 0008 | `yourSchoolJourneys.mjs` | green, 0 findings |
 | 0009 | `classworkNotes.mjs`, `stepAlgebraReplayMoving.mjs`, `planeReplayMoving.mjs` | green, 0 findings |
 

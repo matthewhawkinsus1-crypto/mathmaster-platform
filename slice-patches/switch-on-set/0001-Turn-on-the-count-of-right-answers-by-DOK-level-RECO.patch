@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 14:30:25 +0000
-Subject: [PATCH 1/9] Turn on the count of right answers by DOK level
+Date: Thu, 31 Dec 2026 14:38:09 +0000
+Subject: [PATCH 01/11] Turn on the count of right answers by DOK level
  (RECORD_RIGHT_BY_DOK)
 
 From here on, each skill's record also keeps how many questions the student
 got right at each DOK level. Nobody sees a change: no level, no number and no
 screen. MASTERED_NEEDS_HARDER_RIGHT stays off.
 
-Asked of the owner; the number is not yet given.
+The owner's yes: Q912.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  8 files changed, 45 insertions(+), 20 deletions(-)
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index d3c992e182..cab79328ab 100644
+index d3c992e182..023e83148a 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -178,7 +178,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -31,24 +31,24 @@ index d3c992e182..cab79328ab 100644
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
  | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
 -| `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
-+| `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | on (asked, the owner's number not yet given) | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
++| `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | on (Q912) | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
  | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
  | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
 diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
-index 318059ffd2..74b8ca91e1 100644
+index 318059ffd2..f0f6eedb92 100644
 --- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
 @@ -2,5 +2,7 @@
  {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
  {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
  {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
-+{"key":"601ebcae97edd38c","at":"+73,2","box":"a","what":"RECORD_RIGHT_BY_DOK on (asked, the owner's number not yet given): each skill's record also keeps how many questions were answered right at each DOK level; no level, number or screen changes (masteredNeedsHarderRight.test.mjs, assignmentAverageSecureAtMost.test.mjs)"},
-+{"key":"6ab0dc841f870aff","at":"+83","box":"a","what":"RECORD_RIGHT_BY_DOK on (asked, the owner's number not yet given): each skill's record also keeps how many questions were answered right at each DOK level; no level, number or screen changes (masteredNeedsHarderRight.test.mjs, assignmentAverageSecureAtMost.test.mjs)"},
++{"key":"601ebcae97edd38c","at":"+73,2","box":"a","what":"RECORD_RIGHT_BY_DOK on (Q912): each skill's record also keeps how many questions were answered right at each DOK level; no level, number or screen changes (masteredNeedsHarderRight.test.mjs, assignmentAverageSecureAtMost.test.mjs)"},
++{"key":"6ab0dc841f870aff","at":"+83","box":"a","what":"RECORD_RIGHT_BY_DOK on (Q912): each skill's record also keeps how many questions were answered right at each DOK level; no level, number or screen changes (masteredNeedsHarderRight.test.mjs, assignmentAverageSecureAtMost.test.mjs)"},
  {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/mastered-needs-harder-right.md b/docs/plans/switch-ledger/notes/mastered-needs-harder-right.md
-index 775590f59d..ee56a92357 100644
+index 775590f59d..a55b5454f2 100644
 --- a/docs/plans/switch-ledger/notes/mastered-needs-harder-right.md
 +++ b/docs/plans/switch-ledger/notes/mastered-needs-harder-right.md
 @@ -2,7 +2,9 @@
@@ -58,7 +58,7 @@ index 775590f59d..ee56a92357 100644
 -Two switches in `functions/shared/learningDesignSwitches.mjs`, both **off** as shipped: `RECORD_RIGHT_BY_DOK` and `MASTERED_NEEDS_HARDER_RIGHT` (which does nothing without the first).
 +Two switches in `functions/shared/learningDesignSwitches.mjs`, `RECORD_RIGHT_BY_DOK` and `MASTERED_NEEDS_HARDER_RIGHT` (which does nothing without the first). Both came **off**.
 +
-+**`RECORD_RIGHT_BY_DOK` on, as a patch of its own (box a; asked, the owner's number not yet given).** From then on, each skill's record also keeps how many questions the student got right at each DOK level. Nobody sees a change: no level, no number and no screen. It counts from the day it goes on; answers given before that day are not counted. `MASTERED_NEEDS_HARDER_RIGHT` stays off. To turn it back: the constant to false and a release; the counts already kept are then not read.
++**`RECORD_RIGHT_BY_DOK` on, as a patch of its own (box a; Q912).** From then on, each skill's record also keeps how many questions the student got right at each DOK level. Nobody sees a change: no level, no number and no screen. It counts from the day it goes on; answers given before that day are not counted. `MASTERED_NEEDS_HARDER_RIGHT` stays off. To turn it back: the constant to false and a release; the counts already kept are then not read.
  
  - **Every hunk is box b.** Off, `tests/platform/masteredNeedsHarderRight.test.mjs` runs 4,000 answer sequences (30,003 answers) through the real scorer and nine real readers after every answer, and holds the digest that `main` `7410a50b033d` gives. With the recording alone on, the same table shows every screen unchanged and the stored entry changed only by `accumulator.rightByDok` and the row field `d`.
  - **The build:** with both off, every built file is byte for byte `main`'s (patch 3; patch 1 alone carries two unused argument names in `classifyMasteryStatus`).

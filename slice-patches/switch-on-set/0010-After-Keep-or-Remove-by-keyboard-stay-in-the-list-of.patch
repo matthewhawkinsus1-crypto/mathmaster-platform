@@ -1,0 +1,192 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:41:58 +0000
+Subject: [PATCH 10/11] After Keep or Remove by keyboard, stay in the list of
+ web links
+
+A teacher who answers a web link in Pre-Flight by keyboard was sent back to
+the top of the page after each answer. Now the next button in the list is
+ready, and after the last answer a line says every link has been looked at.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../teacher/LessonLinksPanel.jsx.json         |  5 ++
+ src/components/teacher/LessonLinksPanel.jsx   | 24 +++--
+ .../teacherWorkflow/lessonLinksJourneys.mjs   | 87 +++++++++++++++++++
+ tests/platform/lessonLinksPreflight.test.mjs  |  2 +-
+ 4 files changed, 111 insertions(+), 7 deletions(-)
+ create mode 100644 tests/browser/teacherWorkflow/lessonLinksJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json
+index 2c9e0b997d..a3dc4e8a4b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"09f8ad626a704a66","at":"+8,4","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
++{"key":"0e6034902d65f7d8","at":"+20,9","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
++{"key":"57f3b92e06ace4e2","at":"+45,3","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
++{"key":"896023e1cabaac30","at":"+13","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
++{"key":"a15fdac8451ed1fc","at":"+31","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
+ {"key":"b446b0a7fb50d6e4","at":"+1,43 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
+ ]
+diff --git a/src/components/teacher/LessonLinksPanel.jsx b/src/components/teacher/LessonLinksPanel.jsx
+index 7f9bb66482..a113018239 100644
+--- a/src/components/teacher/LessonLinksPanel.jsx
++++ b/src/components/teacher/LessonLinksPanel.jsx
+@@ -5,18 +5,30 @@
+  * (src/platform/preflight/lessonLinksPreflight.js). It computes nothing. The
+  * address is shown as text and never as a link: this screen must not be the
+  * place where an unknown page gets opened with one press.
++ *
++ * An answer takes its own button away, so the focus goes to the first button
++ * left, and after the last answer to a line that says so. Both are Tab stops:
++ * the review's dialog sends Tab from anything else back to its top.
+  */
+-import { useId } from 'react';
++import { useEffect, useId, useRef } from 'react';
+ import { ADDED_HONORS_QUESTION } from '../../platform/preflight/lessonLinksPreflight.js';
+ 
+ const BUTTON = { minHeight: 44, padding: '8px 13px', borderRadius: 8, border: '1px solid var(--mm-border-strong, var(--mm-warning-border))', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' };
+ 
+ export default function LessonLinksPanel({ links = [], onKeep, onRemove, onRemoveHonorsQuestion, headingLevel = 4 }) {
+   const headingId = useId();
+-  if (!links.length) return null;
++  const answered = useRef(false);
++  const place = useRef(null);
++  const count = links.length;
++  useEffect(() => { if (answered.current) (place.current?.querySelector('button') || place.current)?.focus(); }, [count]);
++  const answer = (act) => { answered.current = true; act(); };
++  if (!count) {
++    if (!answered.current) return null;
++    return <p ref={place} tabIndex={0} data-lesson-links-panel={0} style={{ margin: '0 0 18px', fontSize: 'calc(13 * var(--mm-px))' }}>You have looked at every web link.</p>;
++  }
+   const Heading = `h${headingLevel}`;
+   return (
+-    <section data-lesson-links-panel={links.length} aria-labelledby={headingId} style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-warning-border)', borderRadius: 10, background: 'var(--mm-warning-bg)', color: 'var(--mm-text)', textAlign: 'left', overflowWrap: 'anywhere' }}>
++    <section ref={place} data-lesson-links-panel={links.length} aria-labelledby={headingId} style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-warning-border)', borderRadius: 10, background: 'var(--mm-warning-bg)', color: 'var(--mm-text)', textAlign: 'left', overflowWrap: 'anywhere' }}>
+       <Heading id={headingId} style={{ margin: 0, fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-warning-text)' }}>
+         {links.length === 1 ? 'A web link you did not type here' : `${links.length} web links you did not type here`}
+       </Heading>
+@@ -30,9 +42,9 @@ export default function LessonLinksPanel({ links = [], onKeep, onRemove, onRemov
+             <span style={{ display: 'block' }}>{link.url}</span>
+             <span style={{ display: 'block', color: 'var(--mm-text-muted)' }}>Where: {link.places.join(', ')}</span>
+             <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+-              {link.removable && <button type="button" aria-label={`Remove ${link.url}`} onClick={() => onRemove(link.url)} style={BUTTON}>Remove</button>}
+-              {link.places.includes(ADDED_HONORS_QUESTION) && <button type="button" aria-label={`Remove the added Honors question, which holds ${link.url}`} onClick={onRemoveHonorsQuestion} style={BUTTON}>Remove the added Honors question</button>}
+-              <button type="button" aria-label={`Keep ${link.url}`} onClick={() => onKeep(link.url)} style={BUTTON}>Keep</button>
++              {link.removable && <button type="button" aria-label={`Remove ${link.url}`} onClick={() => answer(() => onRemove(link.url))} style={BUTTON}>Remove</button>}
++              {link.places.includes(ADDED_HONORS_QUESTION) && <button type="button" aria-label={`Remove the added Honors question, which holds ${link.url}`} onClick={() => answer(onRemoveHonorsQuestion)} style={BUTTON}>Remove the added Honors question</button>}
++              <button type="button" aria-label={`Keep ${link.url}`} onClick={() => answer(() => onKeep(link.url))} style={BUTTON}>Keep</button>
+             </span>
+             {!link.removable && link.places.some((place) => place !== ADDED_HONORS_QUESTION) && <span style={{ display: 'block', marginTop: 6 }}>To take it out, edit that part of the lesson and read it in again.</span>}
+           </li>
+diff --git a/tests/browser/teacherWorkflow/lessonLinksJourneys.mjs b/tests/browser/teacherWorkflow/lessonLinksJourneys.mjs
+new file mode 100644
+index 0000000000..13ab5a72eb
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/lessonLinksJourneys.mjs
+@@ -0,0 +1,87 @@
++// THE WEB LINKS THAT CAME WITH A LESSON, ANSWERED IN PRE-FLIGHT (LESSON_LINK_CHECK).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/lessonLinksJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher brings in a lesson with two web addresses in it, on a laptop and a
++// phone. The Check step lists both, as words, and the lesson cannot be saved.
++// Each is answered by keyboard: after an answer the focus is on the first
++// button left in the panel, and after the last one on a line that says so.
++// From both, Tab goes on from there.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const lesson = JSON.parse(readFileSync(new URL('../../../teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json', import.meta.url), 'utf8'));
++const POSTED = 'https://extra-help.example.com/lines';
++const ASKED = 'https://www.example.org/hint';
++lesson.classroomIntegration = { ...(lesson.classroomIntegration || { enabled: true }), additionalLinks: [{ title: 'Extra help', url: POSTED }] };
++lesson.sections.find(({ role }) => role === 'classwork').questions[0].prompt += ` See ${ASKED} first.`;
++
++for (const [label, width, height, colorScheme] of [['laptop', 1366, 900, 'light'], ['phone', 390, 844, 'dark']]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, colorScheme });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${label}: page error`, error.message));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 180000 });
++  const tab = page.locator('nav, aside').getByRole('button', { name: /Assignments/ }).first();
++  if (!(await tab.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await tab.click();
++  const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
++  await creator.waitFor({ timeout: 60000 });
++  if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.click();
++  await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'lesson.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lesson)) });
++  const review = page.locator('[aria-label="Lesson pre-flight review"]');
++  await review.waitFor({ timeout: 300000 });
++  await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Check/ }).click();
++  const panel = review.locator('[data-lesson-links-panel]');
++  await panel.waitFor({ timeout: 120000 });
++  const save = review.getByRole('button', { name: /^Save/ }).last();
++  const said = await panel.innerText();
++  check(said.includes(POSTED) && said.includes(ASKED), `${label}: both addresses are listed`, said);
++  check(await panel.locator('a').count() === 0, `${label}: as words, not as links`);
++  check(await save.isDisabled(), `${label}: the lesson waits for the answers`);
++  const short = await panel.getByRole('button').evaluateAll((all) => all.filter((each) => each.getBoundingClientRect().height < 43.9).length);
++  check(short === 0, `${label}: every button is at least 44px tall`);
++  await panel.scrollIntoViewIfNeeded();
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `lesson-links-${label}.png`) });
++
++  const focused = () => page.evaluate(() => ({ inPanel: Boolean(document.activeElement?.closest('[data-lesson-links-panel]')), text: (document.activeElement?.innerText || document.activeElement?.tagName || '').slice(0, 60) }));
++  const press = async (name) => { await panel.getByRole('button', { name }).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400); };
++  await press(`Keep ${ASKED}`);
++  let on = await focused();
++  check(on.inPanel && on.text === 'Remove', `${label}: after Keep the focus is on what is left`, JSON.stringify(on));
++  await page.keyboard.press('Tab');
++  check((await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === `Keep ${POSTED}`, `${label}: and Tab goes on from there`);
++  await press(`Remove ${POSTED}`);
++  on = await focused();
++  check(on.inPanel && on.text === 'You have looked at every web link.', `${label}: after the last answer the panel says so, with the focus on it`, JSON.stringify(on));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `lesson-links-answered-${label}.png`) });
++  await page.keyboard.press('Tab');
++  check((await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) !== 'Close pre-flight', `${label}: and Tab goes on from there, not back to the top`);
++  check(await save.isEnabled(), `${label}: and the lesson can be saved`);
++  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${label}: nothing scrolls sideways`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery web link is answered, and the keyboard keeps its place.');
+diff --git a/tests/platform/lessonLinksPreflight.test.mjs b/tests/platform/lessonLinksPreflight.test.mjs
+index d332285380..94d553274d 100644
+--- a/tests/platform/lessonLinksPreflight.test.mjs
++++ b/tests/platform/lessonLinksPreflight.test.mjs
+@@ -87,7 +87,7 @@ test('the Honors question an AI adds is kept beside the lesson, and its address
+   const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
+   assert.match(modal, /onRemoveHonorsQuestion=\{\(\) => \{ setHonorsEnrichmentQuestion\(null\);/);
+   const panel = executableSource(readFileSync('src/components/teacher/LessonLinksPanel.jsx', 'utf8'));
+-  assert.match(panel, /link\.places\.includes\(ADDED_HONORS_QUESTION\) && <button[^>]*onClick=\{onRemoveHonorsQuestion\}/);
++  assert.match(panel, /link\.places\.includes\(ADDED_HONORS_QUESTION\) && <button[^>]*onClick=\{\(\) => answer\(onRemoveHonorsQuestion\)\}/);
+ });
+ 
+ test('an e-mail address is not a web link, and a very long text is read at once', () => {
+-- 
+2.43.0
+

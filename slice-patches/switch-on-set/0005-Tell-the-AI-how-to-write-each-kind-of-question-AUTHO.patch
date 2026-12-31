@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 14:32:26 +0000
-Subject: [PATCH 5/9] Tell the AI how to write each kind of question
+Date: Thu, 31 Dec 2026 14:38:45 +0000
+Subject: [PATCH 05/11] Tell the AI how to write each kind of question
  (AUTHORING_CARDS)
 
 "Copy" on Create and Assign gives a longer text to paste into an outside AI,
@@ -10,7 +10,7 @@ now says what the student does and what the author must give, with one
 example. A lesson for Grades 6 to 8 or Algebra I is no longer offered
 questions from a later course.
 
-Asked of the owner; the number is not yet given.
+The owner's yes: Q917.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
@@ -24,7 +24,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  7 files changed, 40 insertions(+), 20 deletions(-)
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 46b84b4a0c..8c0f09cd54 100644
+index cb5badfe2f..95d6e34b11 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -167,7 +167,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -32,12 +32,12 @@ index 46b84b4a0c..8c0f09cd54 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
 -| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
-+| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | on (asked, the owner's number not yet given) | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("the switch is on: the instructions a teacher copies, and the built-in AI reads, have the cards", "with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
++| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | on (Q917) | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("the switch is on: the instructions a teacher copies, and the built-in AI reads, have the cards", "with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
  | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
  | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
-index 6913ce5d7e..2819038a43 100644
+index 6913ce5d7e..295f9d5f57 100644
 --- a/docs/plans/switch-ledger/notes/authoring-cards.md
 +++ b/docs/plans/switch-ledger/notes/authoring-cards.md
 @@ -6,7 +6,9 @@
@@ -47,7 +47,7 @@ index 6913ce5d7e..2819038a43 100644
 -**The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`, off. Off, the instructions are today's, letter for letter. Turning it on is a separate yes from the owner.
 +**The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`. It came off. Off, the instructions are as they were, letter for letter.
 +
-+**The switch on, as a patch of its own (box a; asked, the owner's number not yet given).** It needs a website release and no server or rule change. To turn it back: the constant to false, and a website release. With it on, every action the AI is told of is explained, and the seven that were never named are named (`authoringSheetAlarms.test.mjs`).
++**The switch on, as a patch of its own (box a; Q917).** It needs a website release and no server or rule change. To turn it back: the constant to false, and a website release. With it on, every action the AI is told of is explained, and the seven that were never named are named (`authoringSheetAlarms.test.mjs`).
  
  **The faults the cards showed are mended.** Making these cards showed three faults in how the import reads a question. All three are mended on `main` (#946 and #954): `solveLiteral` marked every answer wrong; `analyzeData` marked "linear" wrong on real data, because the import dropped the author's choice; and a line written as a(x − h) + k lost its h.
  
@@ -61,14 +61,14 @@ index 6913ce5d7e..2819038a43 100644
  **The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
  
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
-index b827f96645..14e0da4128 100644
+index b827f96645..a868dae1f4 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"36f6eb5752f46deb","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"}
 +{"key":"36f6eb5752f46deb","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"},
-+{"key":"9f93a15c5d00a3a8","at":"+25,2","box":"a","what":"AUTHORING_CARDS on (asked, the owner's number not yet given): the text a teacher copies for an outside AI, and the built-in AI reads, says how to write each kind of question (authoringCards.test.mjs, authoringSheetAlarms.test.mjs)"}
++{"key":"9f93a15c5d00a3a8","at":"+25,2","box":"a","what":"AUTHORING_CARDS on (Q917): the text a teacher copies for an outside AI, and the built-in AI reads, says how to write each kind of question (authoringCards.test.mjs, authoringSheetAlarms.test.mjs)"}
  ]
 diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
 index f8d3462691..2711bd294d 100644

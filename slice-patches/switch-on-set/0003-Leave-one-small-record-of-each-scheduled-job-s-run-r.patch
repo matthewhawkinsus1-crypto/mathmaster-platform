@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 14:30:50 +0000
-Subject: [PATCH 3/9] Leave one small record of each scheduled job's run
+Date: Thu, 31 Dec 2026 14:38:27 +0000
+Subject: [PATCH 03/11] Leave one small record of each scheduled job's run
  (recordScheduledRuns)
 
 Nobody in a school sees a change. Each scheduled job now leaves a record of
@@ -12,7 +12,7 @@ all ran.
 The rule that deletes each record after 14 days (firestore.indexes.json) is
 deployed apart from the code, first.
 
-Asked of the owner; the number is not yet given.
+The owner's yes: Q914.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
@@ -45,7 +45,7 @@ index 3919eb1cf8..bf7b6f5994 100644
  | `secureTestManifests` (to confirm) | The private blueprint of one secure test (question families and issuance settings). Only read by current server code. Record id: manifest id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `settings` | A school-wide settings document: bell schedule, grading periods, course profiles, folders, pacing, weekly goals, grading switch. Record id: fixed names (classSchedule, gradingPeriods, courseProfiles, assignmentFolders, classPacing, weeklyPathGoals, skillOverrides, serverGrading). | none | a teacher’s short note on a skill override (free text a teacher could put a name in) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 7f48d0a2d6..642d1c1141 100644
+index 75a748ac83..5bafbc63b5 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -200,7 +200,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -53,23 +53,23 @@ index 7f48d0a2d6..642d1c1141 100644
  | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
  | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
 -| `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
-+| `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (asked, the owner's number not yet given) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
++| `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (Q914) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
  
  ## Outside functions/ and src/
  
 diff --git a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
-index 15bf8c7b85..4277188967 100644
+index 15bf8c7b85..a823f0fd4a 100644
 --- a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
 @@ -1,3 +1,5 @@
  [
 -{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
-+{"key":"86ca5bc3b1529597","at":"+6","box":"a","what":"recordScheduledRuns on (asked, the owner's number not yet given): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"},
++{"key":"86ca5bc3b1529597","at":"+6","box":"a","what":"recordScheduledRuns on (Q914): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"},
 +{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."},
-+{"key":"d7fbb1f423dfe4f8","at":"+29","box":"a","what":"recordScheduledRuns on (asked, the owner's number not yet given): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"}
++{"key":"d7fbb1f423dfe4f8","at":"+29","box":"a","what":"recordScheduledRuns on (Q914): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/scheduled-run-record.md b/docs/plans/switch-ledger/notes/scheduled-run-record.md
-index d16f7f308a..6d9f3f0313 100644
+index d16f7f308a..5d3be26dc3 100644
 --- a/docs/plans/switch-ledger/notes/scheduled-run-record.md
 +++ b/docs/plans/switch-ledger/notes/scheduled-run-record.md
 @@ -1,4 +1,4 @@
@@ -85,7 +85,7 @@ index d16f7f308a..6d9f3f0313 100644
 +
 +## The switch on, as a patch of its own
 +
-+**(a)**; asked, the owner's number not yet given. Nobody in a school sees a change. Each scheduled job leaves one small record a run: its name, when it ran, how it ended and its counts; no person. About 6,250 records a day for one district (12,500 writes). `node scripts/scheduled-runs-report.mjs` reads them.
++**(a)**; Q914. Nobody in a school sees a change. Each scheduled job leaves one small record a run: its name, when it ran, how it ended and its counts; no person. About 6,250 records a day for one district (12,500 writes). `node scripts/scheduled-runs-report.mjs` reads them.
 +
 +It needs a server release. The rule that deletes a record after 14 days is in `firestore.indexes.json` and is deployed apart from the code, first: without it the records are kept. To turn it back: the constant to false, and a server release.
 diff --git a/functions/lib/scheduledRunRecord.js b/functions/lib/scheduledRunRecord.js

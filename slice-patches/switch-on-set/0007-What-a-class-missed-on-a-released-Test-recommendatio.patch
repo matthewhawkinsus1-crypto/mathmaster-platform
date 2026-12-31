@@ -1,14 +1,15 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 14:32:45 +0000
-Subject: [PATCH 7/9] What a class missed on a released Test (recommendations)
+Date: Thu, 31 Dec 2026 14:39:02 +0000
+Subject: [PATCH 07/11] What a class missed on a released Test
+ (recommendations)
 
 A Test with a released result has a button, "Test item analysis", for the
 teacher of the classes that sat it: how many answered each question, how many
 were right, and the same by TEKS. A share is shown only from eight students.
 It names no student, shows no typed answer, and changes nothing.
 
-Asked of the owner; the number is not yet given.
+The owner's yes: Q919.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
@@ -34,7 +35,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 58dbd4c7cb..4ca539221b 100644
+index 8e1fc796da..631c1c4786 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -195,7 +195,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -42,49 +43,49 @@ index 58dbd4c7cb..4ca539221b 100644
  | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
  | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
 -| `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
-+| `DISTRICT_FEATURES.recommendations` | same (the current district's profile sets it) | on (asked, the owner's number not yet given) | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations on), a teacher of the Test's classes is answered"; "with recommendations off, every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned on); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
++| `DISTRICT_FEATURES.recommendations` | same (the current district's profile sets it) | on (Q919) | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations on), a teacher of the Test's classes is answered"; "with recommendations off, every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned on); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
  | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
  | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
  | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
 diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
 new file mode 100644
-index 0000000000..81d807e000
+index 0000000000..9ca8c5f3f7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f7ce01e5d124e01e","at":"+42,2","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (asked, the owner's number not yet given): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
++{"key":"f7ce01e5d124e01e","at":"+42,2","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (Q919): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
 new file mode 100644
-index 0000000000..3827906043
+index 0000000000..41133e6185
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0520d057a9f230bc","at":"+160","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (asked, the owner's number not yet given): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
++{"key":"0520d057a9f230bc","at":"+160","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (Q919): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
-index 89063bce0b..2f7941df6d 100644
+index 89063bce0b..0685014c2e 100644
 --- a/docs/plans/switch-ledger/notes/classroom-faults.md
 +++ b/docs/plans/switch-ledger/notes/classroom-faults.md
 @@ -73,6 +73,8 @@ Audit two's two tests, added in the re-cut on main 6371bbbf (after CF4 merged; t
  
  ## ITA: secure Test item analysis, behind `recommendations` (off)
  
-+**The switch on is a patch of its own** (box a; asked, the owner's number not yet given): on for the current district, in `functions/shared/districtProfileData.mjs` and the site's copy in `districtLaterScreens.js`. What follows is how it was built, off.
++**The switch on is a patch of its own** (box a; Q919): on for the current district, in `functions/shared/districtProfileData.mjs` and the site's copy in `districtLaterScreens.js`. What follows is how it was built, off.
 +
  Seventeen hunks: thirteen box **b (behind a switch that is off, or loaded by nothing)** and four box **c (no behaviour change)**, in `functions/shared/districtFeatures.mjs`, `functions/shared/districtFeatureGate.mjs`, the new `functions/shared/testItemAnalysis.mjs`, `functions/testCycleFunctions.js`, `src/components/teacher/TestCycleControls.jsx`, the new `src/components/teacher/TestItemAnalysis.jsx` and `src/platform/district/districtLaterScreens.js`.
  
  The approved page (`docs/plans/2026-12-17-recommendations-from-student-data.md`, on the spine): 8.1 item 7 and the section 10 first slice, "just the facts by item and by TEKS". The new switch `DISTRICT_FEATURES.recommendations` is set by no district profile, so it is off for every district.
 diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 new file mode 100644
-index 0000000000..a838586566
+index 0000000000..61525e5bc8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d0603cf0418d775c","at":"+29,2","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (asked, the owner's number not yet given): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
++{"key":"d0603cf0418d775c","at":"+29,2","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (Q919): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
 +]
 diff --git a/functions/shared/districtFeatures.mjs b/functions/shared/districtFeatures.mjs
 index e1769e5447..35c3764f28 100644
