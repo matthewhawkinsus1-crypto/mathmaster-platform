@@ -90,7 +90,9 @@ What 0011b does:
 
 **With 0011b:** the whole platform suite, 25,088 passed, 2 skipped, 0 failed. It ran on the first cut of 0011b; the last cut (tree `35e1a291921c`) differs only in the two moving browser checks. On that tree: all four browser checks, the 3,346 platform tests that read browser scripts or CI files, lint and the switch ledger, all clean. Tools, rules and the emulator suites were not run again: 0011b changes no file they read. First load is as below, to the byte.
 
-**Audit seven** (31 December): TAKE for 0001 to 0008, 0010, 0011, and for 0012 once the keypad set is on main. **0009 is on hold** until it has read 0011b.
+**Audit seven: TAKE for the whole set** (31 December): 0001 to 0011 with 0011b, tree `35e1a291921c`, and 0012 once the keypad set is on main. 0009 and 0011b go together or not at all.
+
+**One limit, for after Monday, tests only:** for six plane examples (`planerw`, `planestd`, `planeps`, `planethree`, `planehz`, `planeaxis`) the exact moves are held only by the still check. The moving check is to hold them too.
 
 First load, compressed, sign-in / student Home / teacher Home, each patch on top of the ones before it:
 

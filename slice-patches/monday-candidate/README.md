@@ -4,7 +4,7 @@
 
 **This is the second pass** (31 December). On main `39c9edb0c258`. End tree: **`ff3247690ee7`**. No patch clashed, the switch ledger is clean, and no joined ledger record is needed.
 
-**Without 0009** (and so without 0011b), if audit seven does not take it: **`04376e83b934`**, also with no clash and a clean ledger. First load +340 / +1,664 / -27,967 bytes (measured by the release page's author, who built both end trees to the same sums). Its platform suite and browser checks run after those of the tree above.
+**Audit seven has taken 0009 with 0011b**, so Monday's tree is the one with them. The tree without both was `04376e83b934` (+340 / +1,664 / -27,967 bytes); it is a fallback only and was not run.
 
 **This list is out of date** (31 December, 20:02 UTC). The student view has a new 12b and new patches 15 to 19, which wait for audit six, and two of them for the owner. The trees above are what the runs below are made on; new end trees come once those patches are taken.
 
