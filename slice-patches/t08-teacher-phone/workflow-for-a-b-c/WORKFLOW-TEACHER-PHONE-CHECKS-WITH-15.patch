@@ -1,0 +1,261 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:51:24 +0000
+Subject: [PATCH] Workflow and its test only: the teacher's pages on a phone
+ are checked in CI, in four jobs
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ .../workflows/student-teacher-journeys.yml    | 177 ++++++++++++++++++
+ .../platform/teacherPhoneChecksInCi.test.mjs  |  47 +++++
+ 2 files changed, 224 insertions(+)
+ create mode 100644 tests/platform/teacherPhoneChecksInCi.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 84a505066ac7c44dd58913cf1ab0cbd13ac0cf0e..b0c3cd4f477f8f5c002c1cde9a0411373ecb36be 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -281,6 +281,10 @@ name: Student and Teacher Journeys
+ #                          (it does what the classic view does), and
+ #                          plainDistrictWalk.mjs (a district with every
+ #                          optional feature off, every tab of both views)
++#   a teacher's phone      (jobs teacher-phone-grading, -making, -class, -setup)
++#                          tests/browser/teacherWorkflow/teacherPhone*Journeys.mjs
++#                          (the teacher's pages in a phone's own layout, on),
++#                          on port 5298
+ #
+ # Pull requests that touch the app run the journeys (ci.yml calls this when a
+ # file in its area changes: scripts/lib/ciAreas.mjs). The throttled runs and
+@@ -1923,3 +1927,176 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/plainDistrictWalk.mjs
++
++  # The teacher's pages in a phone's own layout (TEACHER_PHONE_LAYOUT, off in the app and on in this harness), at two phone
++  # sizes, and as they were on anything wider. About twenty minutes in a row, so four jobs side by side by group of pages.
++  # tests/platform/teacherPhoneChecksInCi.test.mjs holds every one of these checks to exactly one job.
++  # The Grading pages, Students, Weekly Path and Pacing.
++  teacher-phone-grading:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-phone-grading,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness with a phone's own layout on
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort >/tmp/teacher-phone-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5298/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-phone-harness.log; exit 1
++      - name: The Gradebook fits a phone, and is a table everywhere else
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
++      - name: The Class grid on a phone, one lesson at a time
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
++      - name: Students on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneStudentsJourneys.mjs
++      - name: Mastery and Tests on a phone, the live proctor's buttons among them
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneMasteryTestsJourneys.mjs
++      - name: Weekly Path on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneWeeklyPathJourneys.mjs
++      - name: Pacing on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhonePacingJourneys.mjs
++
++  # Making a lesson and giving it.
++  teacher-phone-making:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-phone-making,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness with a phone's own layout on
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort >/tmp/teacher-phone-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5298/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-phone-harness.log; exit 1
++      - name: Assign to class on a phone
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
++      - name: Assignments on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
++      - name: The Library on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneLibraryJourneys.mjs
++      - name: The lesson review on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs
++      - name: Mathematics in a lesson on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneMathsJourneys.mjs
++      - name: The question editor on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
++
++  # The Class pages, Live Challenge and TEAMS.
++  teacher-phone-class:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-phone-class,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness with a phone's own layout on
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort >/tmp/teacher-phone-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5298/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-phone-harness.log; exit 1
++      - name: The Class page on a phone
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs
++      - name: Attendance and Conduct on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
++      - name: Live Challenge on a phone, the teacher's side
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs
++      - name: TEAMS on a phone, with a linked class
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs
++      - name: Files (CSV) on a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
++
++  # Setup and Families, then every phone page once more: each stays put.
++  teacher-phone-setup:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-phone-setup,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness with a phone's own layout on
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort >/tmp/teacher-phone-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5298/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-phone-harness.log; exit 1
++      - name: Setup and Families on a phone
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs
++      - name: Every phone page stays put
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
++        run: node tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+diff --git a/tests/platform/teacherPhoneChecksInCi.test.mjs b/tests/platform/teacherPhoneChecksInCi.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d91590d791ffb5a800e10b6f8f39c7fae64fcc07
+--- /dev/null
++++ b/tests/platform/teacherPhoneChecksInCi.test.mjs
+@@ -0,0 +1,47 @@
++// EVERY CHECK OF A TEACHER'S PAGE ON A PHONE RUNS IN CI, ONCE, WITH THE PHONE LAYOUT ON.
++//
++// The checks are tests/browser/teacherWorkflow/teacherPhone*Journeys.mjs, in four jobs of student-teacher-journeys.yml.
++// They say nothing on the plain harness, where the layout is off.
++import assert from 'node:assert/strict';
++import { readdirSync } from 'node:fs';
++import test from 'node:test';
++
++import { jobsOf, readWorkflow, runsOnPullRequest, stepsOf } from './helpers/ciWorkflows.mjs';
++
++// Checks still to come, and with what. The day one's file is here this test is red until it has a job, and its line goes.
++const WAITING = { teacherPhoneLiveRoomJourneys: 'the Live room\'s own piece' };
++const CHECKS = readdirSync(new URL('../browser/teacherWorkflow/', import.meta.url)).filter((name) => /^teacherPhone\w+Journeys\.mjs$/.test(name)).map((name) => name.slice(0, -4));
++const WORKFLOW = 'student-teacher-journeys.yml';
++const jobs = jobsOf(readWorkflow(WORKFLOW));
++const COMMAND = /^ {8}run: node tests\/browser\/teacherWorkflow\/(teacherPhone\w+Journeys)\.mjs\s*$/m;
++const HARNESS = /^ {10}npx vite --config tests\/browser\/teacherWorkflow\/teacherPhoneLayout\.vite\.config\.mjs --host 127\.0\.0\.1 --port 5298 --strictPort /m;
++// Each phone check a job runs, in order: { job, check, step, first } (`first`: nothing before it in its job is a check).
++const runs = Object.entries(jobs).flatMap(([job, body]) => stepsOf(body).filter((step) => COMMAND.test(step)).map((step, at) => ({ job, check: COMMAND.exec(step)[1], step, first: at === 0 })));
++
++test('every check of a teacher\'s page on a phone runs in exactly one job, after a failure too, on the harness with the layout on', () => {
++  assert.ok(CHECKS.length >= 18, `${CHECKS.length} checks found`);
++  for (const [check, why] of Object.entries(WAITING)) assert.ok(!CHECKS.includes(check), `${check} is here (${why}): give it a job in ${WORKFLOW} and take its line out of WAITING`);
++  for (const check of CHECKS) {
++    const found = runs.filter((run) => run.check === check);
++    assert.equal(found.length, 1, `${check} runs in ${found.map(({ job }) => job).join(' and ') || 'no job'}`);
++    const [{ job, step, first }] = found;
++    assert.match(job, /^teacher-phone-/, `${check} is in ${job}`);
++    assert.doesNotMatch(step + jobs[job].split(/^ {4}steps:/m)[0], /continue-on-error/, `${check} is let through when it fails`);
++    assert.match(step, /^ {10}TEACHER_HARNESS_ORIGIN: http:\/\/127\.0\.0\.1:5298$/m, `${check} asks the harness with the layout on`);
++    if (first) assert.doesNotMatch(step, /^ {8}if:/m, `${check} always runs`);
++    else assert.match(step, /^ {8}if: \$\{\{ !cancelled\(\) \}\}$/m, `${check} runs after an earlier one failed`);
++    assert.ok(runsOnPullRequest(WORKFLOW, `tests/browser/teacherWorkflow/${check}.mjs`), `a pull request that changes ${check} runs it`);
++  }
++  for (const { check } of runs) assert.ok(CHECKS.includes(check), `${check} is a file`);
++  assert.ok(runsOnPullRequest(WORKFLOW, 'src/components/teacher/phone/gradebookPhone.css'), 'and one that changes a phone sheet');
++});
++
++test('each phone job starts that harness before its first check', () => {
++  const phoneJobs = Object.entries(jobs).filter(([name]) => name.startsWith('teacher-phone-'));
++  assert.ok(phoneJobs.length >= 4);
++  for (const [name, body] of phoneJobs) {
++    const steps = stepsOf(body);
++    const server = steps.findIndex((step) => HARNESS.test(step));
++    assert.ok(server >= 0 && server < steps.findIndex((step) => COMMAND.test(step)), name);
++  }
++});
+-- 
+2.43.0
+

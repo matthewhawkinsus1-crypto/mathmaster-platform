@@ -6,6 +6,15 @@
 2. **One `gradeTransfer` line only.** Lane C's C1 adds it and its C6 changes it to bring a second sheet. Keep C6's, the one that names `filesPhone.css` and `teamsPhone.css`. **No unit test catches a mistake here** (tried; the TEAMS browser check should, not tried): with both left in, lint only warns ("Duplicate key"), and if C1's comes last the TEAMS tabs lose their layout on a phone.
 3. `docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json`: one record per state of the file, so the joined file needs a record of its own. **COMMIT the join first:** the ledger counts what is committed, and run before that `--prune` takes other lanes' records out. Then run `npm run ledger:switches -- --write-pending --prune`, give the new record box `b` with the text of the old ones, and run it again.
 
+**TWO FILES HERE, PLACE ONE, NEVER BOTH:**
+
+| Lane B's 15 (mathematics on a phone) | Place | sha256 |
+| --- | --- | --- |
+| is NOT beneath | `WORKFLOW-TEACHER-PHONE-CHECKS.patch` | `fc8570e268e7` READY |
+| IS beneath | `WORKFLOW-TEACHER-PHONE-CHECKS-WITH-15.patch` | `aec46f990c19d8983d84d9bc5582afe818445c21444cc8542174944b2f1bc227` NOT READY: its audit, and the four jobs with 15's final cut, are owed |
+
+The second is the first with one step more in `teacher-phone-making`, "Mathematics in a lesson on a phone", 19 checks in all. The test in it is the same. Each is red in the other's place, as it should be. The Live room's file (`19a3cf57b2e1`) goes on after either, unchanged. With 15's first cut (`141d179822af`), all of track 8 together, tree `a7a633558cc4`: ledger 0; 613 of 613 phone, ledger and workflow tests; 6 breaks of the new step, 6 red. All below is about the first.
+
 `WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `fc8570e268e7e865e4a698d5f4fc151dc1876c683f86ac85984e12db398b55af`. (`a010106264ec` is WITHDRAWN: its test could let a waiting check stay out for ever, and a check whose failure is let through. The workflow part is the same.) For the integrator to place. It changes `.github/workflows/student-teacher-journeys.yml` and adds one test, `tests/platform/teacherPhoneChecksInCi.test.mjs`. No app code.
 
 **Place it AFTER lane A's 01 to 05, lane B's 06 to 12 with 12b and 12c, and lane C's C1 and C3 to C7, AND lane C's `C7C-ONE-CLOCK-TESTS-ONLY.patch` (`77fc1316f832`, on `claude/lane-t08c-teacher-phone-live`; both pages read one clock, the words are compared exactly as before; audit TAKE, lane C's word 03:51 UTC. `4b80bf07282d` is WITHDRAWN): the audit's cure for three of lane C's checks (Class page, Files, Setup and Families), which go red when the phone page opens a minute after the laptop page. Without it `-setup` and `-class` fail by chance.** Before any of them its test is red, because a check it names is not there. It replaces `WORKFLOW-TEACHER-PHONE-CHECK.patch`.
