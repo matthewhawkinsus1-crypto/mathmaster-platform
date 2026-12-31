@@ -56,10 +56,10 @@ index 0000000000..a02791fc3c
 +{"key":"f81987cea36a9ce5","at":"+126,4","box":"a","what":"A district's own school years, part two: another district's closed days, year and last day are its own, from settings.schoolCalendar of its profile, behind DISTRICT_TENANCY.districtHoldsItsCalendar, off, and CALENDAR_FOLLOWS_DISTRICT's pair, off (Q908, the direction; its merge and its turning on come back to the owner). Off, and for the current district on, every date is what it was (notes/district-holds-its-calendar.md). Test: tests/platform/districtOwnCalendar.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-index 1a2b339597..3df211f02a 100644
+index 98d5610076..4238d71fb2 100644
 --- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-@@ -2,6 +2,7 @@
+@@ -3,6 +3,7 @@
  {"key":"07742184b8f912ea","at":"+122,8","box":"a","what":"The built-in calendar is the current district's alone, behind CALENDAR_FOLLOWS_DISTRICT and DISTRICT_TENANCY.calendarFollowsDistrict, a pair, both off: the owner's yes is asked by number and not yet given. Off, and for the current district on, every answer is what it was (notes/calendar-follows-district.md). Test: tests/platform/calendarFollowsDistrict.test.mjs."},
  {"key":"12b4309c5a916e7f","at":"+377,2","box":"c","what":"The rule for an empty district, as a function; nothing by itself"},
  {"key":"12d554ba18bc169d","at":"+501","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the tenancy module is told where a request's own answer is kept"},
@@ -67,7 +67,7 @@ index 1a2b339597..3df211f02a 100644
  {"key":"23b4cfa2a0eb4687","at":"+300","box":"b","what":"R2: an empty district on an account's record is none (the integrator's ruling of 2026-12-27); asked only with issueDistrictClaim or requestDistrictFromAccount on"},
  {"key":"27508417342d5f95","at":"+75","box":"a","what":"R2: requestDistrictFromAccount on (with issueDistrictClaim): each request is in its caller's own record's district; the owner's go-ahead G4 is NOT yet given, so this is cut on the lead's order \"Cut R2\" (2026-12-19) and held until G4; docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
  {"key":"2bc41d9aa30c13ec","at":"+53","box":"c","what":"R2: a comment only, the shipped switches' comment names what R1 and R2 turn on"},
-@@ -12,6 +13,7 @@
+@@ -13,6 +14,7 @@
  {"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
  {"key":"549b5560a51a3cc1","at":"+499","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: useRequestContextForDistrict takes the request's own answer as a second provider"},
  {"key":"59ec21c0883605e3","at":"+139","box":"a","what":"the new scheduled job's collection joins the list the jobs walk (tests/platform/districtJobWalksSwitch.test.mjs)"},
@@ -75,7 +75,7 @@ index 1a2b339597..3df211f02a 100644
  {"key":"6189cde0f9f850e6","at":"+318","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): a caller with no label, or an empty one with the switch on, is decided by the one known district; docs/plans/switch-ledger/notes/r5-claim-required.md"},
  {"key":"6bde009b5ba43308","at":"+285,30","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: no label is the one known district's while one is known; a request decides on its own answer, never on one a later request handed in; a failed read is 'try again'"},
  {"key":"73171631bc74eb07","at":"+118,2","box":"a","what":"readDistrictSettings on, the second settings release (the owner's yes to this release is asked by number and not yet given; held until then): the server reads the first district's own copy, compared equal to the shared document before the release (notes/own-settings.md)"},
-@@ -23,6 +25,7 @@
+@@ -24,6 +26,7 @@
  {"key":"a88f1e6a61c20ad0","at":"+363","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"a8b4cfec0b13684c","at":"+105","box":"a","what":"R7 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): knownDistrictsFromRecords on; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
  {"key":"aafad1d989ed6ea4","at":"+53","box":"c","what":"a comment only: the shipped switches comment names the second settings release"},
@@ -400,7 +400,7 @@ index 35f15c905d..8d1c4249f2 100644
  
    Object.keys(features).filter((key) => !DISTRICT_FEATURES[key] && !SERVER_ONLY_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
 diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
-index 4e9ba28e56..64a8fab513 100644
+index 4723183c7c..2a36ad5554 100644
 --- a/functions/shared/districtTenancy.mjs
 +++ b/functions/shared/districtTenancy.mjs
 @@ -128,10 +128,14 @@ export const DISTRICT_TENANCY = Object.freeze({

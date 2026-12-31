@@ -4,12 +4,12 @@
 
 | Patch | Goes on | sha256 | Tree after |
 |---|---|---|---|
-| `01-no-year-of-ours-ends-another-districts.patch` | the tree after 01 of [demo-calendar](../demo-calendar/README.md) (`eaa4869b9ed1`) | `dbd14f5fe0f4667453a8d35ce23fcf2ce2640057a688372e2f23dd33b318c791` | `133a6a40c3869e8fa9fcfd6f44bdf9570381421c` |
-| `02-a-district-holds-its-own-dates.patch` | 01 | `155b2e6a8d873bf9605a3849b3e3b014eb98f54d739db02a3adb8e8296e68f3d` | `48b65f365cd8b34fe31453fb2f303975bb0e1199` |
+| `01-no-year-of-ours-ends-another-districts.patch` | the tree after 01 of [demo-calendar](../demo-calendar/README.md) (`eaa4869b9ed1`) | `7739aa43152b56b5c34db3555e20cf3ff176206eb76b44d4df0bc68313f5cd89` | `dce162dd7eacdafeb3b07957dd4f29b699661a1c` |
+| `02-a-district-holds-its-own-dates.patch` | 01 | `e8b6beef17dc0c696b5cc883791278fcd3232c94744cd8e81d7b372efdcba0c1` | `7591465a5a7ab4ab3d339fe44b6b381b189c60a5` |
 
 Both also apply after the screens' switch, and after the calendar's checks.
 
-**01 was cut again the same day.** The first cut (`25a43df977bb`) read the list of districts directly, which one of main's own tests forbids. What it does did not change.
+**01 was cut three times the same day.** The first cut (`25a43df977bb`) read the list of districts directly. The second (`dbd14f5fe0f4`) loaded the request wrapper in a file that is not on the list of those that may. Two of main's own tests forbid those, and each caught it. What 01 does did not change. 02 was cut again on top of it.
 
 ## 01: the yearly cut of answer histories
 
