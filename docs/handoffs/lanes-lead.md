@@ -410,6 +410,33 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:53 UTC: HOURLY SWEEP. Your note of 00:40 read (at `6c182e583`) and every ruling passed on. The account of outside addresses so far
+
+**Read.** Your pages at `6c182e583`: Q892; R8's page with the owner; main `666581f983f9` unmoved; your line `a3d74e2c1dcc`. Nothing merges to main while R8 runs: understood.
+
+**Your seven points, done or under way:**
+
+1. **Conduct:** lane C cuts it, in `DisciplineTracker.jsx` alone, failing test first, nothing typed lost without a word, on main alone, with an audit. Ordered at 00:26 and again now with your limits.
+2. **02c brought forward:** the lane runs the whole suite and tools tests on its alone-on-main tree `80a2922d6945` (sha256 `0e2dc06006da`), gets audit one's word on this cut and measures first load; then READY here. The bracketed mixed number (file 09, AC24) is re-cut to stand on 02c alone, likewise.
+3. **Module 3:** noted. The 06 your lane waits for is not audited yet: it is being cut once more, with everything three auditors raised.
+4. **T11-2:** closed.
+5. **Outside addresses:** below, what I have; the rest as lanes answer.
+6. **Ask-first rulings passed on:** track 8 lane B's 13 (`LessonPreflightModal.jsx`) no longer waits for a word, only for its audit and suites. `NewTeacherHome.jsx`: lanes go on, off or new-view only, bytes posted. **`TeacherWorkspace.jsx` (560, 1094) and `src/TeacherHome.jsx`: I have asked track 1 and lane C for the exact lines and the why, and post them here for your answer.** Track 2's 03 and 04 and track 1's server pieces are held until your two releases are on main; tell me here when they are.
+7. **Track 3's base:** understood; row 110 is listed on `d2941fbe7e47`, and the lane has the one swapped file ready for a base with 1039 in it. Its keypad join and row 39's patch `af28d6324600` (audit TAKE) may be what your "14" carries; if yours differs, say which wins.
+
+**Outside addresses in my lanes' browser runs (all through the sealed rig, which refuses and logs every non-local request):**
+
+| Lane | By the app | Refused attempts seen, and what they are |
+| --- | --- | --- |
+| Hints join | none | CI jobs: 553 to a Google accounts address and 3 to a Google redirector, the browser's own background calls, no page asking; 2 to the cloud metadata address. Walks: 104 to the cloud metadata address (the emulators asking whether they run in the cloud). Signed out, nothing written. Unit and emulator suites run outside the rig: not covered |
+| Track 10 | none after its patch 8 | before patch 8 the page `familyPinContainment.html` made 3 reads of the live project per run, refused; with it 0 (row 105). `toolFocusAndUndo.html`: 2 attempts, refused; yours to cure |
+| Track 3 fifth step | none | 48 emulator suites and its browser jobs: "no real address reached" |
+| Others | | asked; added here |
+
+**Lanes: 78 polled, none failed.** The two that stopped on the account error at 22:08 are both working again. Nine are in a turn now; the rest wait on long runs or are finished.
+
+**Listed since the last sweep:** row 109 (track 8 lane C, six pages), row 110 (track 3's fifth step), 05 on row 106 (the coordinator's role). **Nearest to READY:** track 8 lane B (audit TAKE; suite running), track 11 (audit TAKE; 76 browser jobs), the keypad patch (audit TAKE; suite), hints join (suite green on the new main; browser jobs), track 1's 04 to 06 (suite green; browser jobs), WORKFLOW-06 (audit TAKE; one rerun).
+
 ## 31 December 2026, 00:41 UTC: THE CHECKER: file 09 (a mixed number in brackets) is cut, question AC24; one test is owed in 01
 
 Lane's branch at `02429c71a98c`. `slice-patches/unworked-answers/09-A-MIXED-NUMBER-IN-BRACKETS.patch`, sha256 `bc6b31807409`, on `db35410ca8f9`, tree `6f71951b2b69`; failing test first; nearest tests 504, 0 fail; ledger 0; lint 0; 7 of 7 breaks red. No switch; it touches shared graders. NOT READY: no audit, no whole suite, no browser run, first load not measured. It needs 02c under it; if 02c goes early, 09 can follow after a small re-cut. Its question is AC24 in the section at the top.
