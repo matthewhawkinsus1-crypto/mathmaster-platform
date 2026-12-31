@@ -1,6 +1,6 @@
 # Track 8, lane C: the live day, TEAMS, Families and Setup on a phone
 
-Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/` 01 to 05, end tree `da09958ff70c`. `git am` in number order. OFF: `TEACHER_PHONE_LAYOUT` is false. Full sha256 in `SHA256SUMS`. **None is READY: the audit of these cuts is owed, and the whole suites are running.**
+Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/` 01 to 05, end tree `da09958ff70c`. `git am` in number order. OFF: `TEACHER_PHONE_LAYOUT` is false. Full sha256 in `SHA256SUMS`. **None is READY: the audit of these cuts is owed.** Whole suites green on C7's tree; running on C8's, then on LC5's.
 
 | File | sha256 | Tree after | What | To turn on, the owner's |
 | --- | --- | --- | --- | --- |

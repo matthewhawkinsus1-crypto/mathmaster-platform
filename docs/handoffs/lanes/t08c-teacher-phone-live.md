@@ -58,4 +58,5 @@ Hashes, trees and what is withdrawn: the README of `slice-patches/t08c-teacher-p
 - **One red not explained for certain:** Failure notices at 360 once did not say the same words as on a laptop, and did in every later run. It was probably still loading; the check now waits up to ten seconds.
 - **Left as they are:** the bell times' table (W7), Google Classroom, Math Tools, Path Simulator, Demo.
 - **Not seen:** a raised hand, a lesson taught live, a student with supports or a review signal, Outlook with its forecast, "Extensions to decide", a game against a real server, any engine but Chromium, a real phone.
-- **Not run:** CI's other browser jobs, the emulator suites, both whole suites on LC5's tree.
+- **Whole suites on C7's tree, `85bd9dc50510`,** alone on the machine, ended 00:14 UTC, 31 December: `tests/platform` 25,715 tests, 25,713 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. Running next: C8's tree, then LC5's.
+- **Not run:** CI's other browser jobs, the emulator suites.
