@@ -1,6 +1,10 @@
 # A district's own calendar, in parts
 
-> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** The whole platform suite is now clean on the last tree. This line goes when the audit has passed the new sums.
+> **Audited, 31 December 2026: take, all four.** The merge and the turning on are still the owner's.
+>
+> **Say in the pull request that a part of 01 is live with every switch off:** the nightly job's paging, and its warning at its limit.
+>
+> The switch ledger is clean after each patch on the one before, but not when several are judged as one change: later patches rewrite lines of the earlier ones. A pull request that carries more than one of the calendar patches needs its ledger records joined first.
 
 **31 December 2026. The owner said yes to the direction (Q908). Parts 1 to 3 of [the page](../../docs/plans/2026-12-31-a-districts-own-calendar.md) are here, behind one switch, off. NOT APPLIED anywhere.** The merge and the turning on come back to the owner.
 

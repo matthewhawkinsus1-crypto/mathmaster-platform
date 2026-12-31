@@ -1,6 +1,8 @@
 # The built-in calendar stops at the current district
 
-> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** The whole platform suite is now clean on the last tree. This line goes when the audit has passed the new sums.
+> **Audited, 31 December 2026: take, both patches.** The merge and the turning on are still the owner's.
+>
+> The switch ledger is clean after each patch on the one before, but not when several are judged as one change: later patches rewrite lines of the earlier ones. A pull request that carries more than one of the calendar patches needs its ledger records joined first.
 
 **31 December 2026. One change behind a pair of switches, both off, and its checks. NOT APPLIED anywhere.** The owner said yes to the direction (Q907). Its merge and its turning on come back to him. Emulators and made-up people only.
 

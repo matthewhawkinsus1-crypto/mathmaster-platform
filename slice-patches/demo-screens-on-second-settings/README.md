@@ -1,6 +1,6 @@
 # The demo's own screens, cut again on the second settings release
 
-> **HELD, 31 December 2026. Cut again with the audit's changes, and still not to be taken.** This is about 07 and 10, and the rehearsal that lands with them. 01 to 06 and 08 did not change. The whole platform suite is now clean on the last tree. This line goes when the audit has passed the new sums.
+> **Audited, 31 December 2026: take, for every patch here and for the rehearsal.** Each merge is still the owner's, and 08 waits for his yes.
 
 **31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch (08), ready and held, and the two checks in CI (10), ready. NOT APPLIED anywhere.** Emulators and made-up people only.
 
@@ -30,7 +30,7 @@ Take 01 to 06 together: the switch ledger is clean after 06, not after each one.
 | **the switch**, held | `08-turn-the-screens-on.patch` | `9e098ac10dbd52955baaf982a0bd916fc6e8b5fb974838dfc1fa93c6eb0ff486` | on the tree after 06: `4e349d3b3a50`; after 07 and 10: `1f988a766365` |
 | **the two checks in CI** | `10-the-two-checks-in-ci.patch`, after 07 | `2a2d420893ff6d9a6968061a21381193fd56d14b1ff028600b28e5a845b980b7` | `a9c76876dc5573c15261b42e44445a64e9437825` |
 
-**The rehearsal, 07 and 10 land together or not at all.** Two of main's tests require that every rehearsal and every browser walk is run by CI. With the rehearsal or 07 and no 10, both tests fail, and they are right to. 10 changes the workflow. The owner said yes to the three together on 31 December 2026 (Q904). They wait for the audit and for his merge.
+**The rehearsal, 07 and 10 land together or not at all.** Two of main's tests require that every rehearsal and every browser walk is run by CI. With the rehearsal or 07 and no 10, both tests fail, and they are right to. 10 changes the workflow. The owner said yes to the three together on 31 December 2026 (Q904). The audit has passed them. They wait for his merge.
 
 10 adds a step for the rehearsal (limit 10 minutes) and one for the walk (limit 20 minutes), and raises that job's limit from 60 to 80 minutes.
 
