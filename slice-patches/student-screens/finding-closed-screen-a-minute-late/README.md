@@ -65,3 +65,5 @@ Counted from a main that has the closing piece already, the mend alone is red: 6
 
 With the records file: `d2941fbe7e47` to `0d5f4f93cbf8`; `aba2c5f81edc` to `0c5e56f37e1c`; `c255582ebd75` to `2b1dbd216551`. It
 changes one ledger record and nothing else. Never both ways: in one landing with the closing piece the records file is red.
+
+**Audit of the records file: TAKE** (the same page as the mend's, 31 December, 08:45 UTC).

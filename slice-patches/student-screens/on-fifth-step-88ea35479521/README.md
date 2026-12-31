@@ -46,7 +46,7 @@ With `T2-TEAMS-CLASS-JUST-UNLINKED-CHECK` too (base `fbd4a48088fa`), before thes
 the split's two), the closed screen's mend and its records file too, on top of the nine: `780dfb5019fa55a9b6ca004131e00eeccaa3b64c`, 0 from
 `aba2c5f81edc`; it differs from the tree that was run, `b01c69d72b7c`, in two ledger records only.
 
-**Audit: TAKE, all ten together, on this end** (student-polish audit, 31 December; `docs/handoffs/lanes/ll-audit-student-polish.md` on `claude/lane-ll-audit-student-polish` at `aaa4372a04`, top entry): every tree exact, 3,231 of 3,231 tests here.
+**Audit: TAKE on this end, both ways** (student-polish audit, 31 December; `docs/handoffs/lanes/ll-audit-student-polish.md` on `claude/lane-ll-audit-student-polish` at `bff34c47db`, top entry): all ten when track 3 is in the same landing; 21 to 28 without 29, END `114ac5bc9675`, when track 3 is already on main. Every tree exact; 3,231 of 3,231 tests here (its entry at `aaa4372a04`). **If main holds more records on the day, count the ledger again first.**
 
 This end differs from `f8e9426c8788` in one file, `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, so what ran there stands for the app here. On this end itself: the unit test files these ten touch and `gradesIndexExemptions.test.mjs`, 90 of 90. Not run on it: any browser job. The whole suite ran on it with seven more files on top (WORKFLOW-01 to 04, the CI split's two and the closed screen's mend, tree `b01c69d72b7c`): 28,695 run, 0 fail, 2 skipped.
 
