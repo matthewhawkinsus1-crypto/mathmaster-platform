@@ -1,8 +1,12 @@
 # The five demo and calendar groups, on the Monday candidate
 
-**31 December 2026. A trial. NOT APPLIED anywhere, and the runs with all five are not finished (those with 1 and 2 are, and are clean). Audit four (31 December): TAKE for all five as they are here, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. 5 also waits for the owner's own yes.** One patch for each pull request. Each merge and each turning on is the owner's.
+**31 December 2026. A trial. NOT APPLIED anywhere, and the runs with all five are not finished (those with 1 and 2 are, and are clean). Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2 is with it. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
 
-Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012.
+**Which tree.** The candidate's provisional last list (`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`) ends at `46d0281f25ef`. Its last word comes on Friday 1 January after 18:00 UTC, and the runs are made there again. On that list the new student view's patch 19 mends the same test page as 2 did, another way, so **2 is cut again on top of it** (31 December, evening). 1, 3, 4 and 5 apply unchanged. The table below is for that tree. If 19 is left out, use the 2 in `if-the-views-19-is-left-out/`, the one that was audited (`8956f9d5b009`).
+
+**The trees before it**, with that older 2, all with no clash and a clean ledger:
+
+First cut on tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012.
 
 **On the candidate's second pass, tree `67103424fd19` (31 December): the same five patches, the same sums, no clash.** No file of theirs is one the second pass changed, and the switch ledger is clean after each. Trees after 1 to 5: `64ce6e1fd9d6`, `34d10c29d3b1`, `1e2d621f261e`, `a2c1d60644ef`, `7ba389e80c41`. 5 can also go straight after 2 (`23948ff89857`), with 3 and 4 after it to the same last tree.
 
@@ -15,13 +19,15 @@ Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbb
 
 **With 1 and 2 on `ff3247690ee7` every run is finished and clean** (the table below). With all five the same runs are going now. Nothing more is run on `04376e83b934`.
 
+## The patches, on `46d0281f25ef`
+
 | Order | Patch | sha256 | Tree after |
 |---|---|---|---|
-| 1 | `1-the-demos-own-screens.patch`, switch off | `80c65e5e115dfd6cd66cefb20cb35b4af1fc7ab0bf7fcee4dabecbfe416a86d1` | `3cd716bbb3dfebea4f1a03a112d380c5b85834b1` |
-| 2 | `2-the-rehearsal-the-walk-and-ci.patch` (tests and the workflow, Q904) | `8956f9d5b00989408eba44e8cb4ae5e4fea3ac350ba5c0ae3d79991e2eaf0f33` | `c6ca99a1837230959ab91d5fe21bf37093abb652` |
-| 3 | `3-the-built-in-calendar.patch`, switch pair off (Q907) | `840c070604a6578e49969073ff735e31d8cc474a23a2fcf467ade5932482bef5` | `cc8f97ce524a26ba9182b125a609aa977468427f` |
-| 4 | `4-a-districts-own-calendar.patch`, switch off (Q908) | `e4ceeb6a98e932953dff98923e181b616fc38790e1cdfdb3fad651e9f1a30272` | `a4865503eeddabae554086e3bb84e5ad54d11bd4` |
-| 5 | `5-turn-the-screens-on.patch`, its own yes | `705a2c25ac377d5444b078ec26ad6f972b88b7ae042d24062149bd165cf73038` | `b96a7e7412957f491765f8b8f99f22aa695a0492` |
+| 1 | `1-the-demos-own-screens.patch`, switch off | `80c65e5e115dfd6cd66cefb20cb35b4af1fc7ab0bf7fcee4dabecbfe416a86d1` | `08b0a8cbb4db163746f0d4425363695e7907d35a` |
+| 2 | `2-the-rehearsal-the-walk-and-ci.patch` (tests and the workflow, Q904) | `ec4b8d92ce1a51ba3cf5305ff9536c16447641318e2eb617c61bc1436485c69f` | `8d04bacfd9da2cd71bbcd13a66c7760d441a65e6` |
+| 3 | `3-the-built-in-calendar.patch`, switch pair off (Q907) | `840c070604a6578e49969073ff735e31d8cc474a23a2fcf467ade5932482bef5` | `7d61a216a52a5baf3ba5a4dc60cf332ffbb4fa95` |
+| 4 | `4-a-districts-own-calendar.patch`, switch off (Q908) | `e4ceeb6a98e932953dff98923e181b616fc38790e1cdfdb3fad651e9f1a30272` | `73b57b04b6ed7671a8e1505d5d36107457dc8738` |
+| 5 | `5-turn-the-screens-on.patch`, its own yes | `705a2c25ac377d5444b078ec26ad6f972b88b7ae042d24062149bd165cf73038` | `f0448b030bc1d8a7d45cd117b02a076e59b51622` |
 
 Each is one change with its ledger records joined: the switch ledger is clean for each against the tree before it.
 
@@ -30,7 +36,7 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 ## What is new against the audited patches
 
 - **1: the new student view has a tab "Report card (TEAMS)".** Monday makes that view every student's start, and the demo has no TEAMS. With the screens' switch on, a student whose district has no gradebook sync no longer has the tab.
-- **2: the walk now sees the screens that ship.** Its test page knew only the district switches, so it drew today's student view and passed. It now takes every other switch from the app's own build, opens each Grades tab, and uses the guarded browser that Monday's set asks for. Without the mend in 1 it fails on that tab.
+- **2: the walk now sees the screens that ship.** Its test page knew only the district switches, so it drew today's student view and passed. It now takes every other switch from the app's own build, opens each Grades tab, and uses the guarded browser that Monday's set asks for. Without the mend in 1 it fails on that tab. **Cut again on the view's 19:** its helpers `signedInHere`, `STUDENT_HOME` and `logOutHere` stay as they are and the walk uses `signedInHere`; my own helper is gone; `REAL_RULES_AS_BUILT` stands on top of 19's lines in the test page's settings.
 - **4: a test, and the job's record** (cut again after the audit). One test of `answerHistoryYearByDistrict.test.mjs` failed on the candidate, which now records each scheduled run: the test read that record's own warning. It now stands the record in as off, and still goes red without the job's warning. And when a night ends on its limit, the run's record says `more`.
 - **5: Grades never asks for a TEAMS grade where the district has no gradebook sync** (cut again after the audit). Before, a dropped connection showed a demo student "Your TEAMS grade did not load", in today's Grades and the new one. One mend in `useMyTeamsGrades.js`, for both, and a test that goes red without it. **The demo's screens must not be turned on by an older cut of 5.**
 - **Joined by hand:** the switch's comment in `lessonLinksPreflight.js`, the page of what changes with every switch off, and ledger records.
@@ -56,7 +62,8 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 | **The whole suite there** | platform 25,238 tests: 25,236 pass, 0 fail, 2 skipped (they need an emulator). Tools 2,165 of 2,165 |
 | **The built site there, switches off, after 2 and after 4** | 916 files, every one the same as the candidate's |
 | The whole suite with the older 4 on `306c72450330` | 25,247 tests, 1 fail: the test the audit had found, mended in the 4 here. Tools 2,165 of 2,165 |
-| The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | running |
+| The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | rehearsal 14 of 14; walk 63 checks each, 0 findings; the whole suite is running |
+| The build, the rehearsal, the walk and the whole suite with 1 and the new 2, on `46d0281f25ef` | queued |
 
 ## Not run
 

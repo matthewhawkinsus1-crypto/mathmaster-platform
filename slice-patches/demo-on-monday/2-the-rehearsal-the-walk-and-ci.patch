@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
-index 3f1b1a7f57b75d5028af58023e49f9fe0123cd29..84f4fe2179e6927a7628ad3874a4edc1ee07f349 100644
+index 3f1b1a7f57..84f4fe2179 100644
 --- a/.github/workflows/full-platform-suite.yml
 +++ b/.github/workflows/full-platform-suite.yml
 @@ -259,7 +259,8 @@ jobs:
@@ -64,7 +64,7 @@ index 3f1b1a7f57b75d5028af58023e49f9fe0123cd29..84f4fe2179e6927a7628ad3874a4edc1
    # lint.
    audits-and-builds:
 diff --git a/package.json b/package.json
-index 95b032031d8a0b99091cf55b23e0c2497e80407c..1c0c08391ba854dc1c81d9e7695b523ebfb8495e 100644
+index 95b032031d..1c0c08391b 100644
 --- a/package.json
 +++ b/package.json
 @@ -67,6 +67,7 @@
@@ -84,7 +84,7 @@ index 95b032031d8a0b99091cf55b23e0c2497e80407c..1c0c08391ba854dc1c81d9e7695b523e
      "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
      "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
 diff --git a/tests/browser/emulator/firebaseRealRules.js b/tests/browser/emulator/firebaseRealRules.js
-index 235848e5a6216b41fecbf5714798362ff4932386..ff3844d04c1d9ef52735e9b831884030073faa53 100644
+index 235848e5a6..ff3844d04c 100644
 --- a/tests/browser/emulator/firebaseRealRules.js
 +++ b/tests/browser/emulator/firebaseRealRules.js
 @@ -16,7 +16,7 @@
@@ -107,7 +107,7 @@ index 235848e5a6216b41fecbf5714798362ff4932386..ff3844d04c1d9ef52735e9b831884030
    listLessonsOfClass: (classId) => answer(
 diff --git a/tests/browser/realRules/demoDistrictJourney.mjs b/tests/browser/realRules/demoDistrictJourney.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..06d3f68d9e05366b0ef64ba7810986f7409b8552
+index 0000000000..915230a57e
 --- /dev/null
 +++ b/tests/browser/realRules/demoDistrictJourney.mjs
 @@ -0,0 +1,438 @@
@@ -127,7 +127,7 @@ index 0000000000000000000000000000000000000000..06d3f68d9e05366b0ef64ba7810986f7
 +import assert from 'node:assert/strict';
 +import { mkdirSync, readFileSync } from 'node:fs';
 +import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
-+import { newSchoolPage as openPage, openRealRulesSchool, probe, repo, signInStudent, studentIsIn } from './realRulesSchool.mjs';
++import { newSchoolPage as openPage, openRealRulesSchool, probe, repo, signInStudent, signedInHere } from './realRulesSchool.mjs';
 +
 +const { chromium } = await import('../guardedBrowser.mjs');
 +const { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } = await import('../../../functions/shared/districtProfileData.mjs');
@@ -255,7 +255,7 @@ index 0000000000000000000000000000000000000000..06d3f68d9e05366b0ef64ba7810986f7
 +    const studentSays = [];
 +    for (const place of ['assignments', 'grades', 'rewards', 'path', 'path/progress', 'tests', 'live']) {
 +      await page.goto(`${school.origin}/${place}`, { timeout: 180_000 });
-+      await studentIsIn(page).waitFor({ timeout: 120_000 });
++      await signedInHere(page);
 +      await page.waitForTimeout(5000);
 +      let words = await page.locator('body').innerText();
 +      // The new view's Grades: every tab's words too.
@@ -275,7 +275,7 @@ index 0000000000000000000000000000000000000000..06d3f68d9e05366b0ef64ba7810986f7
 +    /* A Practice Pass, used from My Rewards: the words before, on the way and after. */
 +    {
 +      await page.goto(`${school.origin}/rewards`, { timeout: 180_000 });
-+      await studentIsIn(page).waitFor({ timeout: 120_000 });
++      await signedInHere(page);
 +      await page.waitForTimeout(5000);
 +      const words = async (step) => {
 +        await page.waitForTimeout(2500);
@@ -313,12 +313,12 @@ index 0000000000000000000000000000000000000000..06d3f68d9e05366b0ef64ba7810986f7
 +    page.on('response', (answer) => { if (/studentSignIn/.test(answer.url()) && answer.request().method() === 'POST') from = Date.now(); });
 +    await signInStudent(page, { studentId });
 +    const waited = Date.now() - from;
-+    const inside = await (lesson ? page.getByText(lesson).first() : studentIsIn(page)).waitFor({ timeout: 60_000 }).then(() => true, () => false);
++    const inside = await (lesson ? page.getByText(lesson).first().waitFor({ timeout: 60_000 }) : signedInHere(page)).then(() => true, () => false);
 +    check(inside, `the ${who} student goes in though the server never answers`, `${waited} ms after the PIN was accepted`);
 +    check(who === 'demo' ? asked > 0 : asked === 0, `the ${who} student ${who === 'demo' ? 'had asked' : 'asks nothing'}`, `${asked} questions`);
 +    if (who === 'demo' && inside) {
 +      await page.goto(`${school.origin}/rewards`, { timeout: 180_000 });
-+      await studentIsIn(page).waitFor({ timeout: 60_000 });
++      await signedInHere(page);
 +      await page.waitForTimeout(5000);
 +      const line = (await page.locator('body').innerText()).split('\n').find((entry) => NOT_IN_THE_DEMO.test(entry));
 +      check(!line, 'and My Rewards names no tool the demo does not have', line || '');
@@ -549,33 +549,11 @@ index 0000000000000000000000000000000000000000..06d3f68d9e05366b0ef64ba7810986f7
 +console.log(`\nAt ${WIDE} by ${HIGH}, out of a reader's reach sideways: ${wide.length ? `\n${wide.map((line) => `  ${line}`).join('\n')}` : 'nothing'}`);
 +console.log(failures.length ? `\n${failures.length} finding(s)` : '\nThe two districts\' people see their own in the browser, and nothing of the other\'s.');
 +process.exit(failures.length ? 1 : 0);
-diff --git a/tests/browser/realRules/realRulesSchool.mjs b/tests/browser/realRules/realRulesSchool.mjs
-index 986e39561ac243e6bdcf13b6f205b5ea7cce3611..ec345e142aa64ddc867d3f15c132a586cef95037 100644
---- a/tests/browser/realRules/realRulesSchool.mjs
-+++ b/tests/browser/realRules/realRulesSchool.mjs
-@@ -165,13 +165,16 @@ export async function newSchoolPage(browser, options = {}) {
-   return { context, page };
- }
- 
-+/** A student's screens are up: today's view shows Log Out; the new one marks the page and keeps Log Out in a panel. */
-+export const studentIsIn = (page) => page.locator('button:visible:has-text("Log Out"), [data-student-view="new"]').first();
-+
- /** The app's own sign-in screen: student ID and PIN, then the signed-in app. */
- export async function signInStudent(page, { studentId, pin = PIN, origin = ORIGIN }) {
-   await page.goto(`${origin}/`, { timeout: 180_000 });
-   await page.getByPlaceholder('e.g. S1042').first().fill(studentId, { timeout: 180_000 });
-   await page.getByLabel('PIN', { exact: true }).fill(pin);
-   await page.locator('.mm-login__submit').first().click();
--  await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
-+  await studentIsIn(page).waitFor({ timeout: 120_000 });
- }
- 
- /** What the rules answer this browser (emulator/firebaseRealRules.js). */
 diff --git a/tests/browser/realRules/vite.config.mjs b/tests/browser/realRules/vite.config.mjs
-index a882bb6004bcbafac1e160f369d161c09ace845d..df041d4dacf92ab9a779149e267c364349897f4c 100644
+index 71d3ac1230..f352b98fb5 100644
 --- a/tests/browser/realRules/vite.config.mjs
 +++ b/tests/browser/realRules/vite.config.mjs
-@@ -14,11 +14,15 @@
+@@ -14,12 +14,16 @@
   * hosts in its own process (realRulesSchool.mjs), so the browser makes no
   * cross-origin request for one.
   *
@@ -586,6 +564,7 @@ index a882bb6004bcbafac1e160f369d161c09ace845d..df041d4dacf92ab9a779149e267c3643
   * REAL_RULES_BROWSER_SWITCHES, when set, names the ones to read as on, comma
 - * separated, and every other as off (`none`: both off), for a comparison.
 + * separated, and every other as off (`none`: all off), for a comparison.
+  * The student view is the shipped one too (newStudentViewSwitch.js), as vite.config.js builds it.
 + *
 + * REAL_RULES_AS_BUILT=1 gives the page every other constant and module swap of
 + * the app's own build (vite.config.js), so the screens are the ones that ship:
@@ -593,7 +572,7 @@ index a882bb6004bcbafac1e160f369d161c09ace845d..df041d4dacf92ab9a779149e267c3643
   */
  import path from 'node:path';
  import { fileURLToPath } from 'node:url';
-@@ -26,8 +30,9 @@ import { defineConfig } from 'vite';
+@@ -27,8 +31,9 @@ import { defineConfig } from 'vite';
  import react from '@vitejs/plugin-react';
  import { swapModules } from '../emulator/swapModules.mjs';
  import { skipOpenedExample } from '../teacherWorkflow/skipOpenedExample.mjs';
@@ -602,9 +581,9 @@ index a882bb6004bcbafac1e160f369d161c09ace845d..df041d4dacf92ab9a779149e267c3643
  import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 +import appConfig from '../../../vite.config.js';
  import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
- 
- const here = path.dirname(fileURLToPath(import.meta.url));
-@@ -37,16 +42,18 @@ const standIn = path.join(repo, 'tests/browser/emulator/firebaseRealRules.js');
+ import { NEW_STUDENT_VIEW } from '../../../src/platform/student/newStudentViewSwitch.js';
+ import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
+@@ -40,16 +45,18 @@ const standIn = path.join(repo, 'tests/browser/emulator/firebaseRealRules.js');
  const project = String(process.env.GCLOUD_PROJECT || '');
  const port = Number(process.env.REAL_RULES_PORT || 5186);
  const callablesPort = Number(process.env.REAL_RULES_CALLABLES_PORT || 5187);
@@ -626,17 +605,19 @@ index a882bb6004bcbafac1e160f369d161c09ace845d..df041d4dacf92ab9a779149e267c3643
    plugins: [
      swapModules('mm-real-rules-harness', [
        [path.join(repo, 'src/firebase.js'), standIn],
-@@ -55,7 +62,9 @@ export default defineConfig({
+@@ -58,9 +65,10 @@ export default defineConfig({
      react(),
      skipOpenedExample(),
    ],
-+  ...(built ? { resolve: built.resolve } : {}),
+-  resolve: { alias: NEW_STUDENT_VIEW ? NEW_STUDENT_VIEW_ON_DEMAND : [] },
++  resolve: built?.resolve ?? { alias: NEW_STUDENT_VIEW ? NEW_STUDENT_VIEW_ON_DEMAND : [] },
    define: {
+     'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
 +    ...built?.define,
      'globalThis.__REAL_RULES_HARNESS__': JSON.stringify({
        project,
        firestore: String(process.env.FIRESTORE_EMULATOR_HOST || ''),
-@@ -63,6 +72,8 @@ export default defineConfig({
+@@ -68,6 +76,8 @@ export default defineConfig({
      }),
      // Whose settings the screens read and save (district/ownSettingsSwitch.js), as shipped unless named.
      ...ownSettingsConstants(process.env.REAL_RULES_OWN_SETTINGS || OWN_SETTINGS, CURRENT_DISTRICT_ID),
@@ -647,7 +628,7 @@ index a882bb6004bcbafac1e160f369d161c09ace845d..df041d4dacf92ab9a779149e267c3643
    server: {
 diff --git a/tests/integration/demoDistrictRehearsal/demo-district.profile.json b/tests/integration/demoDistrictRehearsal/demo-district.profile.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d42b079ba0cefa04de3399af7656023e76f2eb23
+index 0000000000..d42b079ba0
 --- /dev/null
 +++ b/tests/integration/demoDistrictRehearsal/demo-district.profile.json
 @@ -0,0 +1,18 @@
@@ -671,7 +652,7 @@ index 0000000000000000000000000000000000000000..d42b079ba0cefa04de3399af7656023e
 +}
 diff --git a/tests/integration/demoDistrictRehearsal/demo-people.first-run.json b/tests/integration/demoDistrictRehearsal/demo-people.first-run.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9b324b2d36ff15e408cb739dba86972e8d451142
+index 0000000000..9b324b2d36
 --- /dev/null
 +++ b/tests/integration/demoDistrictRehearsal/demo-people.first-run.json
 @@ -0,0 +1,62 @@
@@ -739,7 +720,7 @@ index 0000000000000000000000000000000000000000..9b324b2d36ff15e408cb739dba86972e
 +}
 diff --git a/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs b/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..df996fd997427c60facd947ad06625a3df31afea
+index 0000000000..df996fd997
 --- /dev/null
 +++ b/tests/integration/demoDistrictRehearsal/demoDistrict.test.mjs
 @@ -0,0 +1,817 @@
@@ -1562,7 +1543,7 @@ index 0000000000000000000000000000000000000000..df996fd997427c60facd947ad06625a3
 +});
 diff --git a/tests/integration/demoDistrictRehearsal/firebase.json b/tests/integration/demoDistrictRehearsal/firebase.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..103714410fb329d2d5389141abb7b603147bb1b9
+index 0000000000..103714410f
 --- /dev/null
 +++ b/tests/integration/demoDistrictRehearsal/firebase.json
 @@ -0,0 +1,20 @@
@@ -1588,7 +1569,7 @@ index 0000000000000000000000000000000000000000..103714410fb329d2d5389141abb7b603
 +}
 diff --git a/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs b/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6cca4050513ef43f794f759be4b8c9e55659b377
+index 0000000000..6cca405051
 --- /dev/null
 +++ b/tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs
 @@ -0,0 +1,50 @@
@@ -1644,7 +1625,7 @@ index 0000000000000000000000000000000000000000..6cca4050513ef43f794f759be4b8c9e5
 +});
 diff --git a/tests/integration/demoDistrictRehearsal/storage.rules b/tests/integration/demoDistrictRehearsal/storage.rules
 new file mode 100644
-index 0000000000000000000000000000000000000000..139bbaeb3d188dce4296b15bb1d4b27fef01b28f
+index 0000000000..139bbaeb3d
 --- /dev/null
 +++ b/tests/integration/demoDistrictRehearsal/storage.rules
 @@ -0,0 +1,11 @@
@@ -1660,7 +1641,7 @@ index 0000000000000000000000000000000000000000..139bbaeb3d188dce4296b15bb1d4b27f
 +  }
 +}
 diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
-index e666a9bf1d1ebbd4f1231b7f46d409380f31086e..9426d7f8b394d7921a0b0e48c802f99cea0c642b 100644
+index e666a9bf1d..9426d7f8b3 100644
 --- a/tests/platform/ciFirestoreSplit.test.mjs
 +++ b/tests/platform/ciFirestoreSplit.test.mjs
 @@ -70,6 +70,8 @@ const ADDED_SINCE = [
@@ -1673,7 +1654,7 @@ index e666a9bf1d1ebbd4f1231b7f46d409380f31086e..9426d7f8b394d7921a0b0e48c802f99c
  const PINNED = [...BEFORE, ...ADDED_SINCE];
  
 diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
-index 183cdb1c647a4064fedf10035fcf1f7a0148246e..50bafa7807c30abc6b3e7ada2053be4d375035ad 100644
+index 183cdb1c64..50bafa7807 100644
 --- a/tests/tools/runCiPlanLocally.test.mjs
 +++ b/tests/tools/runCiPlanLocally.test.mjs
 @@ -516,7 +516,7 @@ test('which steps the guard would refuse here: the real npm scripts, read throug
