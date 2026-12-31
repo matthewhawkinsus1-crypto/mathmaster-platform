@@ -17,14 +17,14 @@ Cut on **main `39c9edb0c258`**, tree `64c2a6711931`, 31 December 2026. Plain `gi
 | `11-CI-PLACES-STEP-MOVES-AND-HIDE-CORNER.patch` | `2bbcefc2fb8284c944f98e53bf6c5c91318ad0f9d4e0b0f3c00d037c9c80e127` | `739c6910028dff3cd055960e7ddccf9c6f60e499` |
 | `12-RECORDS-FOR-ALL-ELEVEN.patch` | `b7d514f0e63a14257fca4de106f18eed6452e6fc407dc90792a788537c90e9b7` | `937f314405d7c153b5cf6f854171f98031cc1c3c` |
 | `13-SWITCH-ON.patch` | `46ccfb7e4ef1efcf387f51e091ef18fd92f1c913adc3136bf71fbf538d8a15d1` | `33846a66f5bbb0cc3d84b5c85e7f7b2184f7c55c` |
-| `14-FOR-EVERY-STUDENT.patch` | `21d6268dd01607c9267d8373da19784b15d23899f72ad679ca28c2c936bed786` | `ea8fc09c979d0493c1eed6e12e886930b70fb131` |
+| `14-FOR-EVERY-STUDENT.patch` | `e9d4ef0ed893e2ed422245e4836553cdaed745a65a6b1c247c928523b35704d3` | `4921373f090a3530c173681f537b20dc38912989` |
 
 - **01 to 10** are 34 to 44 of the launch list (audit six: TAKE). No line of the app's code was changed to fit main. Joined by hand: `student-runtime-browser-gates.yml` and `ciAreas.mjs`, without the lines of a patch that is not on main (`maintenanceNotice`). **11** is 53b. **12** is ledger records only.
 - **13** turns the switch on. By itself it reaches only a device opened with `?studentView=new`.
 - **14** makes the new view where every student starts. It goes last.
 - **Switch ledger:** 0 from main after 12, after 13 and after 14.
-- **14 was cut again on 31 December, 16:50 UTC.** Tests only: two browser checks opened today's view with a plain address, which is the new view after 14. They now ask with `?classic=1`. No line of the app differs from the first cut.
-- **With the keypad set** (`main-1`, `1b`, `1c`, `2`, `2b`, `2c`, `2d`, `3-after-2` and `4`, Q931, of `claude/lane-tool-sample-never-graded`) under them, tree `9bcf456a8698`, all 14 apply unchanged: tree `dad6e5712c1f`, ledger 0. The final runs are on this tree.
+- **14 was cut twice more on 31 December.** First, tests only: two browser checks opened today's view with a plain address, which is the new view after 14; they now ask with `?classic=1`. Then audit six's one change: a browser without the CSS rule `:has()` (Chrome before 105, Safari before 15.4, Firefox before 121) keeps today's view, because at a laptop size the list of places would cover the answer box there. Three lines in `studentFrameSlot.js`, a test, and the tests' stand-in page now answers that question.
+- **With the keypad set** (`main-1`, `1b`, `1c`, `2`, `2b`, `2c`, `2d`, `3-after-2` and `4`, Q931, of `claude/lane-tool-sample-never-graded`) under them, tree `9bcf456a8698`, all 14 apply unchanged: tree `1fe2118c01f2`, ledger 0. The final runs are on this tree.
 - **With the switch-on set** (`claude/lane-support-records`, 0001 to 0011) the join has no clash. The records lane ran it on the first cut of 14: ledger clean, 661 of 661 tests in the files either lane changed.
 - **No server file changes.** Website only.
 
