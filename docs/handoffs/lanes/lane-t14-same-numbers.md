@@ -30,7 +30,7 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 | 04: breaks made on purpose, each only after the clean copy passes | tree `6e2c1057efa8` | 74 of 74 red; the five gaps named below are among them |
 | 04: switch ledger in one step; built site, switches off; first load; lint | tree `6e2c1057efa8` | 0; the base's byte for byte, 745 files; unchanged; no error |
 | 04: whole unit suite, and `tests/tools` | tree `6e2c1057efa8` | running |
-| 04 together with track 13's files | | NOT RUN yet: it waits for their condition |
+| 04 together with track 13's 01 to 20 (14 to 20 have no verdict yet), with the joining lines | tree `051c12dac591`, a scratch copy | both lanes' near tests, 179 of 179, and one of the two together; built site, both switches off: every file served is the base's; both switches on, over their lessons: no button that opens nothing, and no example of today lost. The switch ledger is not written for this tree |
 | Every test file the patches touch, and the switch ledger's | tree `6a026d90d06a`, by a script that refuses any other tree or a changed file | 99 tests, 99 pass. On the cut before, `e21ca72d8a7e`, one FAILED (98 of 99), and this page said "75 of 75": that count was a run on the cut before that one |
 | Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; tree `6a026d90d06a`, each only after the clean copy passes | 3 of 3; 113, of which 111 red. The 2 others, and 3 more the auditor found, are gaps in the tests, not faults found in the code: they go with a later piece |
 | Breaks made on purpose in 01b | tree `135d7059f56c` | 17 of 17 red |

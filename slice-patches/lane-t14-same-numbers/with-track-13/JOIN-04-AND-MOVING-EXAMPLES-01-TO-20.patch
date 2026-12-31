@@ -1,0 +1,139 @@
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 04aea817a..ad801ab35 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -31,6 +31,7 @@ import { buildQuestionHints, diagnosisHint, hintLadderView, hintRelease } from '
+ import { hintCostSentence } from './platform/supports/hints/hintCopy.js';
+ import { hintPanelFocusTarget, keepHintPanelInView, requestedHintPanelPlace } from './platform/supports/hints/hintPanelReveal.js';
+ import { pinnedReferenceCards } from './platform/supports/referenceCards/referenceCardRule.js';
++import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';
+ import { EXAMPLE_OPENED_ANNOUNCEMENT, exampleOpensByItself, exampleSectionRule, fadedExample, lessonExampleContext, workedExampleFor } from './platform/supports/workedExample/examplePlayer.js';
+ import { focusAfterYourTurn } from './platform/supports/workedExample/yourTurnFocus.js';
+ import { spotTheMistakeFor } from './platform/supports/workedExample/spotTheMistake.js';
+@@ -74,7 +75,7 @@ import GraphComparison from './GraphComparison';
+ import GraphStory from './GraphStory';
+ import ContextInterpretation from './ContextInterpretation';
+ import MathDisplay from './MathDisplay';
+-import { generateQuestion } from './problemGenerator';
++import { generateQuestion, isPersonalizedBlueprint } from './problemGenerator';
+ import { buildSupportUsage, getStudentSupportPresentation } from './studentSupport';
+ import { quarantineQuestionDraftFamily, removeQuestionDraftFamily, resetQuestionDraftFamily } from './questionDraftStorage';
+ import { graphingLinesKeyFor } from './components/calculator/graphingLineMemory.js';
+@@ -132,6 +133,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
+ // Asks exampleOpensByItself every condition but the example's own fade, which
+ // only the played example knows (a Step Algebra example played when wanted).
+ const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
++// Off as shipped: the build folds this to nothing, and useWrittenExamples.js with it.
++const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;
+ // A tool of the bar, drawn in its More menu (declutter).
+ const FOLDED_TOOL_STYLE = { padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
+ const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
+@@ -2357,6 +2360,14 @@ function QuestionEngineBody({
+     locked,
+   });
+   const playStepAlgebraExample = similarOpen || locked || exampleMayOpenByItself || exampleReplayFor === processedQuestion;
++  // MOVING_EXPLANATIONS (off as shipped): the moving examples written for this question, once their file is here. From then on
++  // workedExampleFor hands one over in place of today's words (movingExamples/writtenExamples.js).
++  const written = useWritten?.({
++    stored: question, question: processedQuestion, offered: exampleRule.offered, open: similarOpen,
++    // None may have a side and the answer of another question they are given, the exit ticket's too.
++    lesson: lessonQuestions, given: lessonGiven, varies: isPersonalizedBlueprint,
++    draw: (one) => generateQuestion(prepareQuestionForRuntimeRouting(one, { serverGraded }), generationKey, stableStudentProfile),
++  });
+   const similarExample = useMemo(
+     // With EXAMPLES_KEEP_CLEAR, never one of the student's own other questions (clearOfOwn.js).
+     () => (exampleRule.offered ? (globalThis.__EXAMPLES_KEEP_CLEAR__ ? clearExamples({ questions: lessonQuestions, question, studentProfile: stableStudentProfile }) : workedExampleFor)(processedQuestion, {
+@@ -2368,8 +2379,10 @@ function QuestionEngineBody({
+       subSkills: exampleRule.subSkills,
+       playStepAlgebra: playStepAlgebraExample,
+     }) : null),
+-    globalThis.__EXAMPLES_KEEP_CLEAR__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile]
+-      : [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
++    globalThis.__MOVING_EXPLANATIONS__ && globalThis.__EXAMPLES_KEEP_CLEAR__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile, written] :
++      globalThis.__EXAMPLES_KEEP_CLEAR__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, lessonQuestions, question, stableStudentProfile]
++        : globalThis.__MOVING_EXPLANATIONS__ ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, written]
++          : [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
+   );
+   // SPOT THE MISTAKE (WE-F): after an example, wherever the section shows one
+   // (so never on a DOL, quiz or test), built from this question's own common
+@@ -2455,6 +2468,8 @@ function QuestionEngineBody({
+   });
+   useEffect(() => {
+     if (!exampleOpensNow) return;
++    // One written where there was none is for the asking: nothing opens by itself that did not before.
++    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;
+     setExampleOpenedByItself(true);
+     setExampleReplayFor(processedQuestion);
+     setSimilarOpen(true);
+diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
+index 45c542854..4b87e9db2 100644
+--- a/src/platform/supports/workedExample/clearOfOwn.js
++++ b/src/platform/supports/workedExample/clearOfOwn.js
+@@ -31,6 +31,7 @@
+ import { generateQuestion, isPersonalizedBlueprint } from '../../../problemGenerator.js';
+ import { statedEquations } from '../families/siblingGuard.js';
+ import { questionAnswerValues } from '../hints/questionHints.js';
++import { withoutWritten } from './movingExamples/writtenExamples.js';
+ import { assignmentProblemKeys, workedExampleFor } from './examplePlayer.js';
+ import { noFacts, readInto } from './lineReading.js';
+ import { ownContextOf } from '../../generation/ownContext.js';
+@@ -444,7 +445,10 @@ const NEXT_TRIES = 12;
+ // The lesson's own example, or a moving one written for the question: one of a few, which may all be turned down.
+ const WRITTEN_BY_HAND = ['authored', 'written'];
+ 
+-export const clearExampleFor = (question, options = {}, own = null, ask = workedExampleFor) => {
++// Where MOVING_EXPLANATIONS is on too, `written: false` asks for what is behind the examples written for a question.
++const askFor = (question, { written = true, ...options } = {}) => (globalThis.__MOVING_EXPLANATIONS__ && !written ? withoutWritten(() => workedExampleFor(question, options)) : workedExampleFor(question, options));
++
++export const clearExampleFor = (question, options = {}, own = null, ask = askFor) => {
+   const example = ask(question, options);
+   if (!example || !Array.isArray(own)) return example;
+   // The question on screen too, as it was dealt: an example is like it, and is neither it nor its answer.
+@@ -488,7 +492,7 @@ const dealAhead = ({ questions, contextOf, studentProfile }) => {
+  * example, or one written for the question, is compared at once: it may have
+  * none to give way to, and a button that opens nothing is not offered.
+  */
+-export const clearExamples = ({ questions = null, question = null, studentProfile = null, ask = workedExampleFor }) => (processed, options = {}) => {
++export const clearExamples = ({ questions = null, question = null, studentProfile = null, ask = askFor }) => (processed, options = {}) => {
+   const asked = options.playStepAlgebra === false ? ask(processed, options) : null;
+   // A path or a recovery section leaves no lesson: the question on screen is compared all the same.
+   const contextOf = ownContextOf(questions);
+diff --git a/tests/platform/examplesKeepClearJoined.test.mjs b/tests/platform/examplesKeepClearJoined.test.mjs
+new file mode 100644
+index 000000000..ac822f398
+--- /dev/null
++++ b/tests/platform/examplesKeepClearJoined.test.mjs
+@@ -0,0 +1,33 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { clearExampleFor, clearExamples } from '../../src/platform/supports/workedExample/clearOfOwn.js';
++import { workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
++import { knowWritten } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
++
++/*
++ * EXAMPLES_KEEP_CLEAR and MOVING_EXPLANATIONS together, with the real player: a written example that is one of the
++ * student's own questions gives way to the next one written, and where all of them do, to the built-in one of today.
++ */
++globalThis.__MOVING_EXPLANATIONS__ = true;
++const question = { questionId: 'q', type: 'algebra', activityRole: 'classwork', prompt: 'Solve $5x + 1 = 41$.', equation: '5x + 1 = 41', answer: 'x = 8', answerFields: [{ id: 'a', label: 'x', answer: '8' }] };
++const theirs = (prompt) => ({ questionId: prompt, type: 'multiAnswer', activityRole: 'practice', prompt, answerFields: [{ id: 'a', label: 'x', answer: '7' }] });
++const written = (id, prompt) => ({ source: 'written', id, format: 'steps', prompt, steps: [{ show: 'So it is.', why: '' }], answer: '' });
++const known = (...plans) => knowWritten(question, { plans: plans.map((plan) => ({ ...plan, covers: [] })), pick: (_, from, { seed }) => from[seed % from.length] ?? null });
++
++test('all the written ones turned down: the built-in example of today plays, and the button says so', (t) => {
++  const today = workedExampleFor(question, { seed: 0 });
++  if (!today) { assert.fail('this question has a built-in example'); }
++  const mine = written('mine', 'Solve $3x + 2 = 23$.');
++  known(mine);
++  assert.equal(workedExampleFor(question, { seed: 0 }).id, 'mine', 'control: the written one comes first');
++  const played = clearExampleFor(question, { seed: 0 }, [theirs(mine.prompt)]);
++  assert.ok(played && played.source !== 'written', 'the built-in one');
++  assert.equal(workedExampleFor(question, { seed: 0 }).id, 'mine', 'and the next question of that kind has its written one again');
++  known(mine, written('free', 'Solve $9x + 4 = 49$.'));
++  assert.equal(clearExampleFor(question, { seed: 0 }, [theirs(mine.prompt)]).id, 'free');
++  // The question on screen itself, asked by the button.
++  known(written('same', question.prompt));
++  const offered = clearExamples({ questions: null, question })(question, { playStepAlgebra: false });
++  assert.ok(offered && offered.source !== 'written');
++  t.diagnostic(`${today.source}: ${today.prompt}`);
++});

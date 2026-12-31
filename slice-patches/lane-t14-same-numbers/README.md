@@ -21,6 +21,8 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 
 **04**, the same switch, on top of 03. **OWNER-GATED (WI6), NOT APPLIED. It is owed before this switch goes on at all.** It compares more carefully what 02 and 03 compare; it lets track 13's written moving examples stand beside them (switch `MOVING_EXPLANATIONS`), once the condition agreed with that lane is on their side; and it fills five gaps in the tests. One file of the app, `clearOfOwn.js`. The switch ledger's records are right for 02, 03 and 04 taken together. Anything more: detail with the owner.
 
+**`with-track-13/JOIN-04-AND-MOVING-EXAMPLES-01-TO-20.patch`** (`59375df0a35e183aa8d34cd782e614b7b37e72f8b1ead0db06639ebab3695fe6`) is NOT one of the numbered patches: do not apply it with them. It is how the two lanes' lines go together in `src/QuestionEngine.jsx`, and the one line that asks past the written examples (`withoutWritten`, their file 20). It stands on 04 plus track 13's 01 to 20 at `9313ee711e`, applied without their `src/QuestionEngine.jsx` and without the switch ledger's files and the switch table: tree `aa6e1d0631ae` to `051c12dac591`. Who places the second of the two lanes uses it, and writes the ledger's records again. Track 13's 14 to 20 have no verdict yet, so this has none either.
+
 | Shared file | 02 | 03 |
 | --- | --- | --- |
 | `src/QuestionEngine.jsx` | one import, the `similarExample` memo | one import, one line before `practiceLikeThis` |
