@@ -435,7 +435,7 @@ Lane C's auditor read both cures on a full join (its page at `39f492568b`): thre
 
 **The order for the whole of track 8, final:** lane A's 01 to 05; lane B's 06 to 12, 12b, 12c, 13, **14**; lane C's C1, C3 to C7, C7B; lane C's helper cure for the clock (to come); WORKFLOW-07 `fc8570e268e7`; C8 with WORKFLOW-08. LC5 apart.
 
-The to-and-fro on this file was mine: I ordered a second cut while a first was under way, then ruled before the comparison I had asked for was in. The pages and the READY rows were never affected.
+**Added 02:24 UTC, 31 December, all of track 8 joined, with C8, both workflow files and 14 in place: tree `0f76c339fb29`, ledger 0 (join committed first); 613 of 613 phone, ledger and workflow tests.** The whole suite is running on the same join but for that one test file (lane A's withdrawn cure in its place, tree `81d758585e5c`; over 5,100 passed, 0 fail so far); counts in about an hour. Lane A has withdrawn `3f27672cdb00` and its README points at 14. One small gap lane A sees in 14, not held against it: a second copy of the asking line in another loader outside the switch would stay green in 14; the switch-off byte-for-byte build check shows such a copy anyway. I leave 14 as audited. The to-and-fro on this file was mine: I ordered a second cut while a first was under way, then ruled before the comparison I had asked for was in. The pages and the READY rows were never affected.
 
 ## 31 December 2026, 02:16 UTC: TRACK 8: TWO CURES NOW EXIST FOR THE ONE TEST (crossed messages, my doing). TAKE NEITHER until I say which
 
