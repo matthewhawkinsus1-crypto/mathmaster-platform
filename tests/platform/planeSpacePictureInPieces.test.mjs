@@ -38,7 +38,9 @@ test('the pieces are a list beside the picture, not drawn, that the picture poin
 test('the status box is one paragraph, its heading ends in a full stop, and the chosen plane comes first where verdicts are withheld', () => {
   const tool = read('src/tools/planeSpace/PlaneSpace.jsx');
   assert.match(tool, /<div className="ps-meeting" role="status" aria-live="polite" data-plane-space-description="">\n\s+<p>\n/);
-  assert.match(tool, /<strong>Where you are\. <\/strong>/);
-  assert.match(tool, /<strong>\{tellsHowTheyMeet \? 'How the planes meet\. ' : 'What you have built\. '\}<\/strong>/);
+  // The space is outside the <strong>: inside, at its end, a screen reader dropped it ("meet.A and B"). The words on
+  // screen are the same either way, so the place of the space is what is held.
+  assert.match(tool, /<strong>Where you are\.<\/strong>\{' '\}\n/);
+  assert.match(tool, /<strong>\{tellsHowTheyMeet \? 'How the planes meet\.' : 'What you have built\.'\}<\/strong>\{' '\}\n/);
   assert.match(tool, /<span data-plane-space-sits="">Plane \{PLANE_NAMES\[selected\]\} is chosen\. \{builtWords\[selected\]\} \{sitsWords\[selected\]\} <\/span>\n\s+\{builtWords\.map\(\(words, index\) => \(index === selected \? null : /);
 });

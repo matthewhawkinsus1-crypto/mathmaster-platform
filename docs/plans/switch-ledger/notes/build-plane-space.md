@@ -79,3 +79,7 @@ Hunks in two files the tool already owned (`src/tools/planeSpace/PlaneSpace.jsx`
 Hunks in three files the tool already owned (`PlaneSpace.jsx`, `planeSpace.css`, and a comment), all box b: the status box becomes one paragraph whose heading ends in a full stop, and where verdicts are withheld the chosen plane comes first. The tool's own chunks only; the off build is again the base's, byte for byte.
 
 The records are keyed to the set measured from the base (patches 9 to 13 in one step), as every earlier patch of this lane was. Measured from one patch to the next the ledger reports a record of the earlier patch as gone, because a later patch moves the same hunk (the screen audit of patch 12 saw this for 11 and 12). The patches are meant to land together.
+
+## PLANE-SPACE-14-HEADING-SPACE (from the second listening)
+
+Two lines of `src/tools/planeSpace/PlaneSpace.jsx`, box b: the space after the status box's heading moves outside the `<strong>`. The tool's own chunk only; the off build is again the base's, byte for byte.

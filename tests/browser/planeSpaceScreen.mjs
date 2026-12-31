@@ -264,9 +264,12 @@ for (const role of ['practice', 'dol']) {
     //   - the status box is one paragraph, heading and sentences together, and the heading ends in a full stop, so
     //     the two are not run together and the sentences are not skipped when read down the page;
     //   - the picture's list is there, named, with one item for each plane.
-    const box = await region.evaluate((node) => ({ children: [...node.children].map((child) => child.tagName), heading: node.querySelector('p > strong')?.textContent }));
+    const box = await region.evaluate((node) => ({ children: [...node.children].map((child) => child.tagName), heading: node.querySelector('p > strong')?.textContent, next: node.querySelector('p > strong')?.nextSibling?.nodeType === Node.TEXT_NODE ? node.querySelector('p > strong').nextSibling.textContent : null }));
     assert.deepEqual(box.children, ['P'], `${role}: the status box holds one paragraph`);
-    assert.match(box.heading, /\. $/, `${role}: the heading ends in a full stop and a space: "${box.heading}"`);
+    // The full stop ends the heading; the space after it is a piece of text of its own, outside the <strong>. Inside,
+    // at its end, a screen reader dropped the space when it announced the box ("meet.A and B"; heard with Orca).
+    assert.match(box.heading, /\.$/, `${role}: the heading ends in a full stop: "${box.heading}"`);
+    assert.equal(box.next, ' ', `${role}: a space follows the heading, outside it: ${JSON.stringify(box.next)}`);
     const boxTree = await region.ariaSnapshot();
     assert.match(boxTree, role === 'practice' ? /- status:\s+- paragraph:\s+- strong: How the planes meet\.\s+- text: A and B / : /- status:\s+- paragraph:\s+- strong: What you have built\.\s+- text: "?Plane B is chosen\./, `${role}: the status box in the accessibility tree: ${boxTree}`);
     const pictureTree = await page.locator(`${ROOT} .ps-picture`).ariaSnapshot();

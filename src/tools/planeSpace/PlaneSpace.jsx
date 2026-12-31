@@ -274,18 +274,20 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
               listened to (Orca; the accessibility lane, 30 December): with the heading and the sentences as bare
               pieces side by side it ran them together ("How the planes meetA and B…") and, reading down the page,
               said the heading and skipped the sentences. Where verdicts are withheld the chosen plane comes first,
-              because that is the news after each change; the other two follow. */}
+              because that is the news after each change; the other two follow. The space after the heading is outside
+              the <strong>: at its end the space was dropped when the box was announced ("meet.A and B"), heard again
+              with Orca. */}
           <div className="ps-meeting" role="status" aria-live="polite" data-plane-space-description="">
             <p>
               {turning ? (
                 <>
-                  <strong>Where you are. </strong>
+                  <strong>Where you are.</strong>{' '}
                   <span>{said || 'All three planes meet in one point. Each move keeps that point where it is.'} </span>
                   <span data-plane-space-alone={tellsHowTheyMeet ? alone : undefined}>{said || !tellsHowTheyMeet ? '' : `${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}</span>
                 </>
               ) : (
                 <>
-                  <strong>{tellsHowTheyMeet ? 'How the planes meet. ' : 'What you have built. '}</strong>
+                  <strong>{tellsHowTheyMeet ? 'How the planes meet.' : 'What you have built.'}</strong>{' '}
                   {tellsHowTheyMeet
                     ? sentences.map((sentence) => <span key={sentence}>{sentence} </span>)
                     : (
