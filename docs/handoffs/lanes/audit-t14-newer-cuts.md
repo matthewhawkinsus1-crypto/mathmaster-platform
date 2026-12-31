@@ -8,7 +8,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | --- | --- | --- | --- |
 | 05, third cut | `08a9b67c7257` | `f9171cf34381` | **TAKE.** Same switch, off. To be in before the switch goes on |
 
-01 to 04 are unchanged. It takes the place of the two cuts before it; the fault the lane found in the second is mended. **Still owed, all from others:** the lane's whole suite, `tests/tools` and rig run on this tree, and the second reader's yes.
+01 to 04 are unchanged. It takes the place of the two cuts before it; the fault the lane found in the second is mended. **The second reader has said yes:** track 6's auditor, two sweeps with an assignment for each student, no condition. **The rig run is in, by the lane, on this tree:** proved, at 1366 and 360, no page error, nothing sideways. **Still owed:** the lane's whole suite and `tests/tools` on this tree.
 
 | What ran, on this tree itself | Result |
 | --- | --- |
