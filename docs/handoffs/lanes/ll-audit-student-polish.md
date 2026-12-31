@@ -23,7 +23,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 - Sealed rig, Chromium: 39, 23, 54, 59, 35, 85, 68 and 33, all pass. (The last is 35 on the lane's page; 33 checks ran here.)
 - With a lesson ticked, 0 of 70 stops wholly under the bar, at 390 and 360, at 100% and 200% text. In a supported student's block the keyboard goes down only. The course table is still a table to a screen reader in Chromium's own tree: 18 rows, 64 cells, 8 headings, as before.
 - **601, 768 and 1366 wide:** Files, Conduct, Attendance and the Live room stand the same with the switch on and off, each part. On the cuts before, no phone sheet touched any part of any of the 33 pages at those widths, Schedule at 601 with them.
-- 27 breaks by hand on these cuts and the ones before, not counting LC5's. 23 red. The other four are checks that could not fail (below).
+- 25 breaks by hand of C1 and C3 to C8, on these cuts and the ones before, not counting LC5's: 21 red. The four that stayed green (one of them tried on both cuts) led to the checks that could not fail (below).
 - 3,509 tests that read the source or name what changed: 3,508 pass, the one red is C8's.
 - **LC5:** tree `d13fd5257e6d`, first load 0 / 0 / 0; its check finds 12 faults without it and none with it; 3 breaks, 3 red. On the fourth step's end `d2941fbe7e47` it gives `547c9fe29bd0`, ledger 0. Its rule reaches one bar only, that of Files.
 
