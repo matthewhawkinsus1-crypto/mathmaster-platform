@@ -445,6 +445,21 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:48 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read again at `f35339f5c`; no change since 22:28 UTC. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
+
+**Still asked of you (unchanged):** the 09:57 UTC list of 31 December; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; on row 106, `functions/accountsFunctions.js` (ten lines, for 04) and `src/app/shell/AppShell.jsx` (five lines, for 07); `src/platform/supports/workedExample/MovingBoard.jsx` for the small mend offered for the switch-on; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes; and my three notes on the switch-on of Q921.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121); CO11 (row 106, file 07); the two sentences and AC23 of row 127.
+
+**READY since the last sweep:** row 127 (the checker's unworked-answers set, eleven files on main, except for the owner's words); row 122 (the hints join) now also on the new main with its full set green.
+
+**The lanes:** 78 sessions read. 3 at work, 75 idle, none failed, none on a permission prompt. The same 12 show a question as their last word.
+- Track 13's lane: cutting the mend's patch; 34 browser jobs with the switches really on in the test servers.
+- The checker: the last nine browser jobs of its answer forms, about 2.5 hours.
+- The hints: the full set on the 21 with the wording piece, about 8 hours.
+
 ## 23:15 UTC, 31 December 2026: a correction of a number on this board: the checker's answer forms, file 01
 
 Older entries of this board (30 December) say that with its switch on the lane's answer forms file 01 changes **6,981** answers from wrong to right. **That figure was too high; use 1,512.** The lane's comparison script had marked Test items without the Test's own rule and so counted 5,469 Test answers that the cut in fact leaves wrong, as AC13's rule wants (a Test keeps the form it asks for). The script is mended and pushed. On main `39c9edb0c258` (end `e8899d5488cc`): switch OFF, 856,987 answers in the four sets, not one marked otherwise than without the files; switch ON, 01 changes 1,512 answers, all from wrong to right, all judged right by a second reader (My Math Path 1,004, lessons 508, Tests 0 of 97,498); 02 changes 4,301 and 03 changes 3,941, all right; 04 changes 18,980, of which 25 go from right to wrong, the same 25 reported before and part of AC14, answered under Q849. The set is NOT READY: its last browser jobs are running.
