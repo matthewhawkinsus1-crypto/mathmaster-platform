@@ -1566,6 +1566,15 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## On main today: arriving at a staged question on a phone (31 December)
+
+The tool-sample lane asked me to prove it wrong that main, as built, opens the keypad on arrival at a staged question. I could not. I built the in-memory app as production is built, at `06614a7ee2e2` and with `main-3`, and arrived at the room lesson's Classwork Q4 by the chooser and by tapping Next.
+
+- **The keypad is up on arrival** on both builds at 320x568, 390x844 (each at 100% and 200% text) and 740x360. Upright there is no action bar until Done; after Done the keys are gone and the bar is there. On a Chromebook no keypad opens.
+- **The dev server hides this.** It runs each effect twice, so main's fault with fraction boxes takes their keypad as the page loads.
+- **The old check `workViewOpenerCover --check=room` is red on built main** (exit 1, "no action bar to read") and green on the dev server. So `main-3` is not at fault and stays **TAKE**, with the lane's mended check before or with it. That check, `main-2c`, is held for a recut and I have not judged it.
+- **A fault a student meets, not caused by `main-3`:** at 320x568 with normal text, the box being typed in is under the task header on arrival. The student sees the task and the keys and nothing else until Done. At 320x568 with 200% text, and on its side, the box shows and the step's name does not. At 390x844 with normal text both show. No real phone tried.
+
 ## For main: a turned tablet keeps the keypad on its fraction boxes (31 December): TAKE
 
 `main-3-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` (`1d00de1de928`) on `06614a7ee2e2`, tree `26487a0ed8a4`; or, after `main-2`, `main-3-after-2-…` (`e062d9521a0c`), tree `7816c03dd4c3`. Both match, and the code is the same in both. No switch.
@@ -1609,6 +1618,8 @@ The question keeps main's own phone layout and scrolling, 64 pixels shorter, and
 | 740x360, on its side | 111 | 6, by 16 pixels | 6, wholly |
 
 The row was over no box. The last 6 are in three transformation tools, and better than today.
+
+**Run again on a production build, the same.** The dev server can take the keypad from a fraction box (below, "On main today"), so I built the harness as production is built and tapped every box again: the same counts. 16 of the boxes at each size open MathMaster's keypad; the others have no number keypad on the page to cover them.
 
 **The way out is easy to find.** It is on the first screen for all 30 questions at all three sizes; with main's layout, for none. After typing it came back every time: 280 of 280 times after a tap outside the box, 27 of 27 after Done. So hiding it does not leave a stuck student without it.
 
