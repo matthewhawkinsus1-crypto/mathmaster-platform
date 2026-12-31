@@ -16,6 +16,7 @@
 - **`newViewPhoneFaultsJourneys` (LC5)** is not here: it needs the plain harness, so its place is `teacher-new-view`.
 - **Run so far:** 439 of 439 CI and workflow tests on lanes A, B and C together (`afc3f8d44` beneath); 9 breaks of the workflow and the folder, 9 red. It applies on the line's tip `a3d74e2c1`.
 - **The four jobs, as CI would run them, sealed rig, one at a time, 31 December, 00:51 to 01:14 UTC: 4 of 4 pass, 18 of 18 checks,** no call to an outside address. `-grading` 4.4 minutes, `-making` 5.4, `-class` 5.9, `-setup` 6.4.
-- **What they ran on:** lanes A, B and C put together here for the first time, on `afc3f8d44`.
+- **Again with everything in place,** lane B's 13 and 14, C7C, C8 and the Live room's step too, tree `dda85bb4b57f`, 03:13 to 03:26 UTC, two at a time: 4 of 4, 19 of 19 checks.
+- **What the first run ran on:** lanes A, B and C put together here for the first time, on `afc3f8d44`.
 - **The audit, 01:54 UTC: TAKE WITH CHANGES on `a010106264ec`** (`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10`, `7862e396f`). Its change to the test is in this cut, with the one it offered; **its word on this cut, 01:59 UTC: TAKE** (page at `0bdf7207e`), to be placed only after lane C's clock cure, lane C's C7C. It ran the four jobs too, two at a time, and saw `-setup` red once by the clock.
 - **Not run:** the whole suites on the three lanes together, GitHub's own runners.

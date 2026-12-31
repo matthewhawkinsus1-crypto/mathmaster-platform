@@ -171,6 +171,12 @@ B and C start once A's switch and shared parts are pushed.
 - **Off, all three lanes together:** the build is the base's, byte for byte, 744 files. First load 133,820 / 628,908 / 758,421, change 0 / 0 / 0. Lint exits 0; four style warnings more than the base, all in test files.
 - **ON, teacher's Home, step by step,** base 758,421 bytes: lane A 0; A and B 0; A, B and C without C8 -1 (758,420); **with C8 +244 (758,665). The 244 bytes are C8's alone,** its part of `src/TeacherHome.jsx`. Sign-in 0 at each; the student's Home 0, once -1. (This line first said they were the list of sheets and not C8's. That was WRONG: the trial behind it had put back only one of C8's files.)
 
+## The four phone jobs on ALL of track 8 together, 31 December, 03:13 to 03:26 UTC: 4 of 4, 19 of 19 checks
+
+- **What:** the tree of the whole suite above, with lane B's 14 (`bf6082d257c7`) for the withdrawn cure and lane C's C7C (`77fc1316f832`): tree `dda85bb4b57f`. Sealed rig, as CI runs them, two at a time: `-grading` 4.6 minutes, `-making` 5.9, `-class` 7.6, `-setup` 6.8.
+- **The clock, for lanes A and B:** their eleven checks do not use lane C's helper. With every page made to open 61 seconds later than the one before (a scratch change, not kept), `-grading` and `-making` pass, 11 of 11. They need no cure.
+- **Not run:** GitHub's own runners, Firefox, WebKit, a real phone, the emulator suites, the other browser jobs on this tree.
+
 ## Run and not run
 
 Not run: the other browser jobs CI's planner names (88 job runs, as `vite.config.js` is touched), `teacher-new-view` on this cut by this lane, the emulator suites, Firefox, WebKit, a real phone, a real screen reader. The walk's scripts are in `t08-teacher-phone/walk/`.
