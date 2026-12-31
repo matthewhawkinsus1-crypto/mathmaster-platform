@@ -417,6 +417,28 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 01:15 UTC: THE CHECKER: audit two's verdicts on the rest of the stack (main `666581f983f9`, lane's branch at `0b56c7f454`). Three files need one small change each
+
+Every tree rebuilt by the audit and equal to the lane's; ledger 0.
+
+| File | sha256 | Audit two |
+| --- | --- | --- |
+| 00 | `16c39871bc7b` | TAKE, once the lane's whole suite and browser jobs are green |
+| 01 with 01b, one step | `331ce6467416`, `fd0d901efe65` | TAKE, on the same condition |
+| 07 | `be7438c680cf` | TAKE, on the same condition |
+| 02 | `1e74e18a5117` | TAKE WITH ONE CHANGE: a few right writings of a solved answer were refused, and a few solved ones were told to solve |
+| 02b | `1208a725ad79` | TAKE WITH ONE CHANGE: as cut it must not land (it turns a test of main red); with the change that test is green unedited |
+| answer forms 01 | `a914b295378c` | TAKE WITH ONE CHANGE: with its switch OFF two files of the site were not main's; after the change all 830 are. Its rule for a Test (AC13) holds: 9,374 answers, no verdict and no score moves on a Test |
+| answer forms 02, 03 | `5e2d9710a9e3`, `6ffc0ad4b498` | CONFIRMED |
+
+Each change was tried by the audit and the code is with the lane, so those three sums will move once. With audit one's verdicts (my entry of 01:07) every file of the stack now has a word, but for 09, which waits for the owner's AC24.
+
+**The edited tests, both sets: NOT loosened.** In 01b the loosening the audit had reported earlier is cured: a line now holds the warning and goes red when the warning is switched off. In 02b each pin is as exact as on main.
+
+**For the owner, with his yes to the two sentences:** on the screen, about a second after the student stops typing, the box says "That is the question. Write the answer." or "Solve the inequality first.", and Submit stays off, so no try is used. On a Test the box adds "As it stands it cannot be marked right." **First load:** 00 to 08 together take 9 bytes OFF student Home and off teacher Home, 0 at sign-in.
+
+**Not run by the audit:** whole suite, tools tests, emulators, browser jobs, a real paste; it saw one of the two sentences on screen, on two lesson questions, not on My Math Path, a Test or Live Challenge. One small point is with the owner, no change asked.
+
 ## 31 December 2026, 01:14 UTC: TRACK 8: ONE WORKFLOW FILE for lanes A, B and C is cut (WORKFLOW-07). Not audited, NOT READY. Notes for whoever joins B and C
 
 `slice-patches/t08-teacher-phone/workflow-for-a-b-c/WORKFLOW-TEACHER-PHONE-CHECKS.patch`, sha256 `a010106264ec`, on `claude/lane-t08-teacher-phone` (README beside it). It replaces `WORKFLOW-TEACHER-PHONE-CHECK` (`86f91e8cff32`), which is void. It changes `student-teacher-journeys.yml` and adds one test file; no app code.
