@@ -6,11 +6,11 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ### 31 December 2026, 02:16 UTC: the same test, two cures: TAKE lane B's 14; lane A's file is withdrawn
 
-**THE LEAD'S LAST WORD, 02:17 UTC: lane B's 14, `bf6082d257c7`, is the cure, after its 13. Lane A's `3f27672cdb00` is withdrawn; do not place it.** The TAKE holds for that sum only: lane B had taken the file off its branch and is putting the same one back.
+**THE LEAD'S LAST WORD, 02:17 UTC: lane B's 14, `bf6082d257c7`, is the cure, after its 13. Lane A's `3f27672cdb00` is withdrawn; do not place it.** The TAKE holds for that sum. Lane B had taken the file off its branch; it is back at `a80cd5f2d4`, the same sum, checked here.
 
 They edit the same lines and do not go together (tried).
 
-**TAKE:** `claude/lane-t08b-teacher-phone-assigning` at `ca911434e`, `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, after lane B's 13. Tests only.
+**TAKE:** `claude/lane-t08b-teacher-phone-assigning` at `a80cd5f2d4`, `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, after lane B's 13. Tests only.
 
 | | Lane B's 14 `bf6082d257c7` | Lane A's `3f27672cdb00` |
 | --- | --- | --- |
