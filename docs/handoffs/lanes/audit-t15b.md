@@ -325,7 +325,7 @@ Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my
 - An equation of an example planted in the lesson was found by the same test.
 - This is a test of what is given away, by one program. It is not a verdict on 05 to 10, which is with that lane's auditor.
 
-**The test was mended after this, and the lesson run again: the same result.** Lane 13d found two gaps in it: it left out very short rules, and it did not read an exit ticket written in plain words. The version at `a69fe48d9` has both gaps; use the newest.
+**The test was mended after this, and the lesson run again: the same result.** Lanes 13d and 13c found its gaps: it left out very short rules, did not read an exit ticket written in plain words, did not read a fraction in a power, and took inner ids for numbers. The version at `a69fe48d9` has all of these; use the newest.
 
 The test is `docs/handoffs/lanes/audit-t15b/by-value.mjs`; its first lines say how to run it and how to read it.
 
