@@ -117,8 +117,8 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
 | P.2D | describe | Suits | Choices |  |
 | P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
-| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, step and piecewise graphs with π on the axis. | F |
-| P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine and cosine. | F |
+| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, arcsine, arccosine, step and piecewise graphs with π on the axis. | F |
+| P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine, cosine, arcsine and arccosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: graphing sine and cosine with π on the axis. | F |
 | P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, or a step or piecewise graph. | F |
 | P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
@@ -309,7 +309,18 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Where no π is on the axis,* the number message says "such as 3, −2 or 1/2".
   - *Beside the graph:* "Every high point, low point and midline crossing is where two grid lines meet." "For π, press the π button or type pi." "One whole stretch where the wave is increasing."
 
-**Still to build for P.2F to P.2I:** relative maximum and minimum of a piecewise graph, zeros of a sine or cosine graph, and the graphs of arcsine and arccosine.
+**Built, not turned on: arcsine and arccosine graphs (P.2F, P.2G).** Students see an equation such as y = 2 arcsin x. They place the middle point of the graph and one of its two ends, and the graph is drawn. The y-axis is marked in π.
+
+- **What counts.** Either end is right. The middle point, how far the graph goes across, how far it goes up and down, and which way it goes each earn their own part. The graph can be stretched, flipped or moved.
+- **Printed:** the student draws on an empty grid. The key shows the graph, its middle and its two ends.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *On the screen:* "Arcsine and Arccosine Graphs." "Two points draw the whole graph." "Place the middle point of the graph, then one of its two ends." "Press the grid to place the middle point. Press again to place either end." "Middle point", "End point".
+  - *Hints:* "Arcsine and arccosine take only numbers from −1 to 1. Set what is inside equal to −1 and to 1 to find the two ends." "The middle point is where what is inside is 0." "arcsin 0 = 0 and arcsin 1 = π/2. arccos 0 = π/2 and arccos 1 = 0."
+  - *After Submit:* "That is the graph." "That is a different graph. Start with the middle point." "Check how far the graph goes across. The rest is right." The other parts are named "the middle point", "how far the graph goes up and down" and "which way the graph goes".
+  - *Two points that make no graph:* "The two points are one above the other, so they make no graph. Move one left or right." "The two points are at the same height, so they make no graph. Move one up or down."
+  - *Printed:* "Draw the graph. Put a filled dot at each end."
+
+**Still to build for P.2F to P.2I:** relative maximum and minimum of a piecewise graph, zeros of a sine or cosine graph, and reading a drawn arcsine or arccosine graph.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

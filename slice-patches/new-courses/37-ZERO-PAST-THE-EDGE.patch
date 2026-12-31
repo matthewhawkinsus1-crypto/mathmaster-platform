@@ -1,0 +1,74 @@
+From 99acdab5100f7da9cdec44836174e147366a9e5e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:09:28 +0000
+Subject: [PATCH] Reading a piecewise graph: a zero past the edge of the grid
+ is not asked for
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/pieceGraph/pieceReading.mjs.json         | 5 ++++-
+ functions/shared/toolMath/pieceGraph/pieceReading.mjs        | 5 ++++-
+ tests/platform/pieceReading.test.mjs                         | 5 +++++
+ 3 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index a6b72d01619cb8c12a712930542ef7911ad5b9f1..ed9d9ec00a67a6552f57f2298b46a3af7c13717a 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"af18eaf07be1ad8a","at":"+1,194 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
++{"key":"af18eaf07be1ad8a","at":"+1,194 (added)","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"b8c793a95c18633b","at":"+97,2","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"c8d3ea64c2141bc3","at":"+111","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"},
++{"key":"e6575218928c7a40","at":"+54","box":"b","what":"reading a drawn step or piecewise graph (P.2I, P.2D), behind NEW_COURSES, off; notes/precalculus-f5-piecewise.md"}
+ ]
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 2c97f5a06376e92376a1a7107a7933b774c13b93..25a5d44513817bbbddb4950d94cf9856f9d824f2 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -51,7 +51,7 @@ const way = ({ slope }) => Math.sign(slope.top);
+ const ends = ({ lo, hi }) => [lo ?? -Infinity, hi ?? Infinity];
+ 
+ /** What each ask is, from the graph as graphOf gives it: spans in grid steps, from left to right. */
+-export const featuresOf = ({ grid: { xStep, yStep }, key }) => {
++export const featuresOf = ({ grid: { xStep, yStep, left }, key }) => {
+   const heights = key.map((span) => {
+     const low = span.lo === null ? -way(span) * Infinity : heightAt(span, span.lo) * yStep;
+     const high = span.hi === null ? way(span) * Infinity : heightAt(span, span.hi) * yStep;
+@@ -94,6 +94,8 @@ export const featuresOf = ({ grid: { xStep, yStep }, key }) => {
+     symmetry: folds ? 'y-axis' : turns ? 'origin' : 'neither',
+     // Read by asksOf alone: what stops a feature from being asked.
+     onAxis: key.some((span) => way(span) === 0 && span.rise.top === 0), between: crossings.some((x) => !Number.isInteger(x)),
++    // An arrow may meet the axis past the edge of the grid (16 steps wide), where nobody sees it.
++    unseen: crossings.some((x) => x < left || x > left + 16),
+     jumps: { increasing: jumps(1), decreasing: jumps(-1) }, both: folds && turns,
+   };
+ };
+@@ -106,6 +108,7 @@ export const asksOf = (asks, read) => {
+   const jump = ['increasing', 'decreasing'].find((ask) => list.includes(ask) && features.jumps[ask]);
+   if (jump) return `asks where the graph is ${jump}, and two pieces that are both ${jump} meet at a jump, which classes answer in two ways. Change one of them, or leave ${jump} out of \`asks\``;
+   if (list.includes('zeros') && features.onAxis) return 'asks for the zeros, and a piece lies along the x-axis. Move it, or leave zeros out of `asks`';
++  if (list.includes('zeros') && features.unseen) return 'asks for the zeros, and one is past the edge of the grid. Change xFrom, or leave zeros out of `asks`';
+   if (list.includes('zeros') && features.between) return 'asks for the zeros, and one falls between two lines of the grid. Move the graph, or leave zeros out of `asks`';
+   if (list.includes('symmetry') && features.both) return 'asks for the symmetry of a graph that has both kinds. Move it off the x-axis';
+   return list;
+diff --git a/tests/platform/pieceReading.test.mjs b/tests/platform/pieceReading.test.mjs
+index b0f10bd40996249760acbfb1660c7a2539600a27..eb3b65270f459ddb6ed54de80c66fc666ed08cad 100644
+--- a/tests/platform/pieceReading.test.mjs
++++ b/tests/platform/pieceReading.test.mjs
+@@ -193,6 +193,11 @@ test('a question that cannot be asked is refused, with the reason', () => {
+   wrong({ pieces: [{ slope: -1, intercept: 0, from: -4, to: 0, open: 'to' }, { slope: -1, intercept: 2, from: 0, to: 3 }], asks: ['decreasing'] }, /both decreasing meet at a jump/);
+   wrong({ pieces: [{ intercept: 0, from: -4, to: 0 }], asks: ['zeros'] }, /lies along the x-axis/);
+   wrong({ pieces: [{ slope: 2, intercept: 1, from: -4, to: 0 }], asks: ['zeros'], grid: { yFrom: -8 } }, /falls between two lines of the grid/);
++  const past = { pieces: [{ slope: 16, intercept: 72, to: 0.5, open: 'to' }], grid: { xStep: 0.5, xFrom: -3.5, yStep: 10, yFrom: -10 } };
++  wrong({ ...past, asks: ['zeros'] }, /past the edge of the grid. Change xFrom/);
++  assert.deepEqual(pieceQuestionProblems({ ...ITEMS.usual, ...past, asks: ['domain'] }), []);
++  // On the very edge it is seen.
++  [[{ slope: 1, intercept: 8, to: 0 }, []], [{ slope: 1, intercept: -8, from: 4 }, []]].forEach(([piece, none]) => assert.deepEqual(pieceQuestionProblems({ ...ITEMS.usual, pieces: [piece], grid: { yFrom: -4 }, asks: ['zeros'] }), none));
+   wrong({ pieces: [{ intercept: 0, from: -4, to: 4 }], asks: ['symmetry'] }, /both kinds/);
+   wrong({ mode: 'readPieces' }, /mode must be drawPieces or describePieces/);
+   wrong({ pieces: undefined }, /needs `pieces`/);
+-- 
+2.43.0
+

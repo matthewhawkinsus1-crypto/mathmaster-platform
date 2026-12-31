@@ -1,0 +1,112 @@
+From 91f1b1f00415b632bfc9225339808d0a793fcf7f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:29:27 +0000
+Subject: [PATCH] Unfinished answers: an arcsine or arccosine graph, by the
+ names of its points
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/unfinishedNewCourses.mjs.json    | 4 +++-
+ functions/shared/serverGrading/unfinishedNewCourses.mjs   | 6 ++++--
+ tests/browser/unfinishedAnswer.mjs                        | 4 ++--
+ tests/platform/unfinishedNewCourses.test.mjs              | 8 +++++---
+ 4 files changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index a245177e6c059072ba5b1c264ca0b00441ff3ac7..aa212e8828f82a197417cde0d71afb7b223785bc 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"4292fb98907272e2","at":"+1,87 (added)","box":"b","what":"an unfinished answer uses no try, for a piecewise graph to read (P.2I), behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES, both off; notes/precalculus-f5-piecewise.md"}
++{"key":"4292fb98907272e2","at":"+1,87 (added)","box":"b","what":"an unfinished answer uses no try, for a piecewise graph to read (P.2I), behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES, both off; notes/precalculus-f5-piecewise.md"},
++{"key":"647487e3e858b410","at":"+76","box":"b","what":"what is missing from an arcsine or arccosine graph, behind both switches, off; notes/precalculus-f4-waves.md"},
++{"key":"6e8b3afc85ffae59","at":"+85,3","box":"b","what":"what is missing from an arcsine or arccosine graph, behind both switches, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+index 2588956a4afd5106e50624aaab1508c4dacee5ed..7183e8cc9a2ecff93353038984fe35d572c50641 100644
+--- a/functions/shared/serverGrading/unfinishedNewCourses.mjs
++++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+@@ -73,7 +73,7 @@ const pieceGraph = (question, mode, work) => (mode === 'describePieces' ? descri
+   made(`piece-${index + 1}-b`, `Piece ${index + 1}, second end`, Boolean(b)),
+ ] : [])));
+ 
+-/* ---------- Sine and Cosine Graphs ---------- */
++/* ---------- Sine and Cosine Graphs, and arcsine and arccosine ones ---------- */
+ // A wave to read: a box holds one number or it is not finished. A stretch's two boxes are said by one name.
+ const readings = (question, answers) => askedBoxes(readWave(question, { issued: true })).map(({ ask, fields }) => {
+   const parts = fields.map((field) => {
+@@ -82,6 +82,8 @@ const readings = (question, answers) => askedBoxes(readWave(question, { issued:
+   });
+   return { ...(parts.find(({ state }) => state === PART_STATES.EMPTY) || parts.find(({ state }) => state === PART_STATES.HALF) || parts[0]), id: ask };
+ });
+-const waveGraph = (question, mode, work) => (mode === 'describeWave' ? readings(question, record(work.answers)) : [made('middle', 'Midline point', Boolean(work.middle)), made('turn', 'High or low point', Boolean(work.turn))]);
++// Its two points, by the names on their buttons.
++const WAVE_POINTS = /* @__PURE__ */ Object.freeze({ drawWave: ['Midline point', 'High or low point'], drawInverse: ['Middle point', 'End point'] });
++const waveGraph = (question, mode, work) => (mode === 'describeWave' ? readings(question, record(work.answers)) : ['middle', 'turn'].map((which, index) => made(which, WAVE_POINTS[mode][index], Boolean(work[which]))));
+ 
+ export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph });
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index ad1b9aa794c85b47e6724dba1f868e6a70953d16..adca2b3682ed9f54e637dae44ae5d7b51e3bad5f 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -28,7 +28,7 @@ import { openToolDraftRenderer } from '../platform/helpers/toolDraftRender.mjs';
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+-import { WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import { INVERSE_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNFINISHED_RULES } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -65,7 +65,7 @@ const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { v
+ const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
+ const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
+ await renderer.close();
+-const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch] } : {};
++const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine] } : {};
+ if (!NEW) for (const entry of FINISHED_TOOL_WORK) {
+   const question = entry.question || scenes.get(entry.scene);
+   if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
+diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
+index 186270ddf2ab125c78a9e077bb5f771d46d8ce9c..3406df63fb3160ada8ff78d230c4f8c3b0e8d327 100644
+--- a/tests/platform/unfinishedNewCourses.test.mjs
++++ b/tests/platform/unfinishedNewCourses.test.mjs
+@@ -10,7 +10,7 @@ import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs'
+ import { PLANE_FIGURE_ITEMS } from '../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../browser/pieceGraphItems.mjs';
+-import { WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
++import { INVERSE_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
+ 
+ const HELD = ['__NEW_COURSES__', '__UNFINISHED_ANSWER_USES_NO_TRY__'].map((name) => [name, globalThis[name]]);
+ let rules;
+@@ -30,14 +30,14 @@ before(async () => {
+     captured[tool] = JSON.parse(await readFile(new URL(`./fixtures/captured${file}.json`, import.meta.url), 'utf8'));
+   }
+   Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedPieceReading.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.pieceGraph[`read-${name}`] = item; });
+-  Object.assign(captured.waveGraph, JSON.parse(await readFile(new URL('./fixtures/capturedWaveReading.json', import.meta.url), 'utf8')));
++  Object.assign(captured.waveGraph, JSON.parse(await readFile(new URL('./fixtures/capturedWaveReading.json', import.meta.url), 'utf8')), JSON.parse(await readFile(new URL('./fixtures/capturedInverseGraph.json', import.meta.url), 'utf8')));
+ });
+ after(() => {
+   HELD.forEach(([name, value]) => { if (value === undefined) delete globalThis[name]; else globalThis[name] = value; });
+   return renderer?.close();
+ });
+ 
+-const ITEMS = { planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS } };
++const ITEMS = { planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS } };
+ const missing = (tool, question, work) => rules.unfinishedParts(tool, manifest.TOOL_GRADING_DECLARATIONS[tool], question, work).map(({ name, state }) => (state === 'half' ? `${name} (half)` : name));
+ const complete = (tool, question, work) => grading.gradeToolWork({ toolId: tool, question, work }).isComplete;
+ const each = (visit) => Object.keys(ITEMS).forEach((tool) => Object.entries(captured[tool]).forEach(([item, { rawWork }]) => visit(tool, ITEMS[tool][item], rawWork, `${tool} ${item}`)));
+@@ -92,6 +92,8 @@ const CASES = () => {
+     ['pieceGraph', PIECE_READING_ITEMS.usual, { answers: { domain: '[-6, ∞]', range: 'none', decreasing: 'none', constant: ' ' } }, ['Domain (half)', 'Range (half)', 'Increasing', 'Constant']],
+     ['pieceGraph', PIECE_READING_ITEMS.vee, { answers: { decreasing: '(-5, 0)', zeros: '±3', maximum: 'y =', minimum: 'none' } }, ['Zeros (half)', 'Maximum (half)', 'Symmetry']],
+     ['waveGraph', WAVE_ITEMS.sine, { middle: { x: 0, y: 1 }, turn: null }, ['High or low point']],
++    ['waveGraph', INVERSE_ITEMS.arcsine, { middle: null, turn: null }, ['Middle point', 'End point']],
++    ['waveGraph', INVERSE_ITEMS.arcsine, { middle: { x: 0, y: 0 }, turn: null }, ['End point']],
+     ['waveGraph', WAVE_READING_ITEMS.usual, { answers: { maximum: '4', midline: 'y =', amplitude: '3 ft', period: '3/' } }, ['Minimum', 'Midline (half)', 'Amplitude (half)', 'Period (half)']],
+     ['waveGraph', WAVE_READING_ITEMS.stretch, { answers: { period: '4π', increasingFrom: '0', decreasingFrom: 'x = ', decreasingTo: '9' } }, ['Increasing', 'Decreasing (half)']],
+   ];
+-- 
+2.43.0
+
