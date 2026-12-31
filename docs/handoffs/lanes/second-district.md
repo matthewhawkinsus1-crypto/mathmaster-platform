@@ -2,7 +2,7 @@
 
 **Branch:** `claude/lane-t01-second-district`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December 2026. **Reports to:** the lanes lead.
 
-## Now (31 December 2026, 08:35 UTC)
+## Now (31 December 2026, 15:02 UTC)
 
 | Piece | State |
 | --- | --- |
@@ -17,6 +17,21 @@
 **Corrected, one landing:** 04, 04b, 05, 05b in one merge onto the line's end `d2941fbe7e47` FAILS the switch ledger; 04 and 05 without the two "b" files pass. The pass mark passes from `ad2e1ba374aa` and fails from `9c9f13f819e7`; a records-only file mends that. No code changed. Which files for which landing: the table in the patches' `README.md`.
 
 One matter with the lead, detail with the owner.
+
+## Light check on the new main, `39c9edb0c258` (tree `64c2a6711931`)
+
+No recut, no whole suite, no build, no browser. "The joined end" is a scratch tree: main, the line's tip `7867fcc5e`, and the line's patches 54 to 61 (57z8, a browser script, left out: it does not apply there), with main's copy of the three switch-ledger records that conflict.
+
+| Set | Applies unchanged | Tree | Ledger, one step | Near tests |
+| --- | --- | --- | --- | --- |
+| 02, then 03 | yes, on main | `8a733a1d59e2`, `703c285bc234` | 0 from main | 81 files, 1,102 of 1,102 |
+| 04, then 05, no "b" files | not on main alone, never cut for it; **yes on the joined end** | `a7d065bea087` from `803b37872d84` | 0 from the joined end | 152 files, 1,647 of 1,647 |
+| The pass mark | not on main alone, as before; its code applies on the joined end, its one ledger record does not | | not run | not run |
+| 01 (held) | yes, on main | `b8a85810232b` | not run | not run; this merge also changed the two-district rehearsal, which 01 changes |
+
+First load: no file these patches change was changed by the merge. The merge changed `src/platform/district/ownSettingsSwitch.js`, so the base's own numbers should be measured again.
+
+The auditor, 31 December, on `de2dedefdbc9`: TAKE on both records-only files.
 
 ## The patches
 
