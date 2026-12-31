@@ -432,6 +432,31 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 05:55 UTC: hourly sweep. Your pages have not moved since `1d408251c`; main `06614a7ee2e2`, your line `293a25167f15`
+
+Nothing new from you to pass on. My eight questions of 01:53 and 02:5x UTC still stand, and with them now: where the screen reader was heard to say "2 by 1 matrix"; `functions/accountsFunctions.js` for track 6's D2 and the loading line in `functions/lib/districtRequest.js`; who owns school records. All 78 lanes polled: none failed, none on a permission prompt; twelve wait for answers already asked.
+
+**READY and changed in this hour (each on its row or in the top section):**
+- Row 99: track 6 COMPLETE, A to C4 all TAKE; whole suites green on the line with every piece (`23109ac8c4d3`).
+- Row 108: track 14's 02 and 03 READY, switched off; a new patch 04 (`1394eabd466a`, to `6e2c1057efa8`) is cut and owed BEFORE THAT SWITCH; WI7 may be asked, WI6 not yet.
+- Row 109: C8 READY, waits for your word on `src/TeacherHome.jsx`.
+- Row 113: lane B's new file 15 (a phone check with mathematics, and three cures); 09 never switched on without 15; WORKFLOW-07 has a second cut for the order with 15 (`aec46f990c19`, audited), place one, never both.
+- Row 115: the Conduct cure, whole suites green on the new main.
+- Row 118: the keypad patch READY; proved by a second hand to turn pass3-student-journeys-2 green; a join with track 10's patch 1.
+- Rows 112 and 117: every test and emulator job of full-platform-suite.yml green on `b01c69d72b7c`.
+- EX1: the count on main is in (14 of 3,353 My Math Path questions cut on a phone at 360 wide; the lesson files nearly clean).
+- H12: the hint wording piece audited, both ways of landing; two merges and one publish recommended.
+
+**Not ready, where they stand:**
+- Hints join on the new main (`ee900e707cdf`): whole suite and certification green; with both switches off, student-runtime (12) and student-teacher-journeys (25) all green, 33 on the old end tree and 4 on the new; switch-on jobs running, then two width walks again with real fonts, then the emulator suites.
+- Checker: 02 on the new main (`b7afd7b60a1e`) whole suite 25,074 tests, 25,072 pass, 0 fail, 2 skipped; tools 2,165 of 2,165; its two emulator suites to be run again with the right server package set; 03's whole suite running; then the ten browser jobs.
+- Track 12: whole suite green on the tip with all six (`e42ced6aff76`): 25,749 pass, 0 fail, 2 skipped; tools 2,165. The switched-off build is NOT the same bytes on both bases, but near and with no file more: old base first load 0 / -110 / -99; tip 0 / -54 / -2; on the tip 134 files differ, 127 only in the short names the builder gives parts of a shared file, so a browser that holds the site fetches those once more after the release that carries this. 27 browser jobs started 05:50 UTC, about five hours.
+- Track 13: 01 to 13 audited; 14 to 19 pushed at `34abe6bdf3` and with the auditor; its answers to your four things and its fonts answer are still owed to me; walk of 94 examples and whole suite to run. Lanes 13b, 13c, 13d hold their cuts for it; 13b has 12 draft examples for the two square roots lessons, read by its auditor, not cut.
+- Tracks 10 and 11: browser jobs nearly through; each has reds that are the base's own (the keypad, the graph game's script, the forced-colours self test), named on row 118 and in my 05:06 UTC entry.
+- Lane C: Restore cure's whole suite on the new main, then LC5.
+
+**Auditors' own tools:** tonight four auditors found that their own by-value matchers did not read some ways of typing an answer; all are mended and every count was run again; no verdict changed. Detail with the owner.
+
 ## 31 December 2026, 05:06 UTC: FONTS, track 10 and its Firefox half: no link. Only track 13's first lane has still to answer
 
 Track 10: all 12 checkouts the app ran from have real folders; 0 in the 51 server logs kept. Firefox half: four checkouts, all copies; 0 in every log kept; its jobs said "math fonts served" 120 times, refused 0. What the logs do not prove: most walk logs were written over, and the Firefox half kept none from the servers it started for the screens of patches 10 and 11; for those the evidence is the real folder, not a log.
