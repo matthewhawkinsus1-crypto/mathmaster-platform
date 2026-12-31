@@ -58,7 +58,7 @@ The full suite was run on this tree's first cut (25,876 tests, 1 fails, the base
 
 On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --new-courses` 344 ok; full suite 25,891 tests, 25,888 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, which fails on the base without these patches too); tools tests 2,165 of 2,165; the switches-off build is the same as the base's, file by file; CI job `polish-screens`, all 59 checks pass.
 
-46 (tests only) goes on after those as it is, and gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`; ledger 0. The full suite was not run again for it.
+46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
 Checks of the four in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 

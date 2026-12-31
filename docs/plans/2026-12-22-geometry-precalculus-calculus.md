@@ -335,7 +335,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 - **What counts.** π may be typed as π or pi. A decimal for π, such as 3.14, is wrong. For increasing and decreasing, round and square brackets are both right.
 - **Never asked:** a zero that falls between two grid lines, or a relative maximum, because this graph has one only at its ends and classes answer that in two ways.
 - **For you to decide when the switch is about to go on: may students see these words?** I recommend yes. The boxes, hints and messages are the ones on the list for reading a piecewise graph, without the sentence about open dots. New:
-  - *On the screen:* "Write an interval such as (−2, 3]. If there is none, write none. For π, press the π button or type pi." "The middle point and both ends are where two grid lines meet."
+  - *On the screen:* "Write an interval such as (−2, 3]. If there is none, write none. Write π, not a decimal: press the π button or type pi." "The middle point and both ends are where two grid lines meet."
   - *After the button:* "Not yet. Start with the two ends of the graph."
 
 **Not built for P.2F to P.2I:** tangent and arctangent graphs, and curved pieces in a piecewise graph.

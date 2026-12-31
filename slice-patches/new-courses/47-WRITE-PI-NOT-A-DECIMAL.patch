@@ -1,0 +1,56 @@
+From e526da18a60ef853aed1bb9dc35f2c7dc5a7db5f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:02:36 +0000
+Subject: [PATCH] =?UTF-8?q?Reading=20an=20arcsine=20graph:=20the=20words?=
+ =?UTF-8?q?=20by=20the=20boxes=20say=20to=20write=20=CF=80,=20not=20a=20de?=
+ =?UTF-8?q?cimal?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json | 3 ++-
+ src/tools/waveGraph/DescribeInverse.jsx                        | 2 +-
+ tests/browser/inverseReading.mjs                               | 2 +-
+ 3 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+index 10e0056588fb12268daca0818c074e0ea03a7363..82190dd09137f9d6eb656a97f6dbebf791447bad 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"9127589bcc9e2d59","at":"+1,50 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
++{"key":"9127589bcc9e2d59","at":"+1,50 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
++{"key":"c67bd6945c1e1c82","at":"+41","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
+ ]
+diff --git a/src/tools/waveGraph/DescribeInverse.jsx b/src/tools/waveGraph/DescribeInverse.jsx
+index a3ca992089b2607778d19ac7fc2ce4e5ae8a8e11..440f293a9a9fa5a599293a55597b2a4381f41062 100644
+--- a/src/tools/waveGraph/DescribeInverse.jsx
++++ b/src/tools/waveGraph/DescribeInverse.jsx
+@@ -38,7 +38,7 @@ const INVERSE = {
+   rule: (asks) => [
+     ...(asks.some(isInterval) ? ['Write an interval such as (−2, 3].'] : []),
+     ...(asks.some((ask) => isTyped(ask) && kindOf(ask) !== 'set') ? ['If there is none, write none.'] : []),
+-    ...(asks.some(isHeight) ? ['For π, press the π button or type pi.'] : []),
++    ...(asks.some(isHeight) ? ['Write π, not a decimal: press the π button or type pi.'] : []),
+   ].join(' '),
+   ruled: isTyped,
+   hints: {},
+diff --git a/tests/browser/inverseReading.mjs b/tests/browser/inverseReading.mjs
+index 1e73f52fa9311724fac0fb8d3e9aecbc944c64b9..a4deef65845088ea484df5cd48bc29f3d7801e9f 100644
+--- a/tests/browser/inverseReading.mjs
++++ b/tests/browser/inverseReading.mjs
+@@ -95,7 +95,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await matches(page, { f: Math.asin, from: -1, to: 1 }, where);
+     assert.equal(await page.locator(GRID).getAttribute('aria-label'), 'A curve on a grid. It goes from (−1, −π/2), filled dot, through (0, 0), to (1, π/2), filled dot.');
+     // The rule stands by the boxes, and each box is described by it.
+-    const rule = page.getByText('Write an interval such as (−2, 3]. If there is none, write none. For π, press the π button or type pi.');
++    const rule = page.getByText('Write an interval such as (−2, 3]. If there is none, write none. Write π, not a decimal: press the π button or type pi.');
+     await rule.waitFor();
+     assert.equal(await box(page, 'range').getAttribute('aria-describedby'), await rule.getAttribute('id'), where);
+     await box(page, 'domain').focus();
+-- 
+2.43.0
+

@@ -1,0 +1,27 @@
+From d32196e5a495550bf36abff5928bcfdfb8dfd880 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:03:34 +0000
+Subject: [PATCH] =?UTF-8?q?New=20courses:=20the=20switch=20ledger=20with?=
+ =?UTF-8?q?=20the=20words=20for=20=CF=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+index 82190dd09137f9d6eb656a97f6dbebf791447bad..d6b00ad355f53a7a82ea9a988dcbee8a6149d1b7 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeInverse.jsx.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"9127589bcc9e2d59","at":"+1,50 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"},
+-{"key":"c67bd6945c1e1c82","at":"+41","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
++{"key":"0db5625792d6b3e8","at":"+1,50 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: reading a drawn arcsine or arccosine graph"}
+ ]
+-- 
+2.43.0
+

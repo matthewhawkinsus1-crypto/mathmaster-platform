@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 46 patches, in order
+# Geometry and Precalculus: 48 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 46. Applied in order, they give the last tree below.
-- **44 to 46 are new, for both audits** (items 19 and 20 below). 1 to 40 are the same files.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 48. Applied in order, they give the last tree below.
+- **47 and 48 are new, for both audits** (item 21 below): one sentence on the screen, and the ledger.
+- **44 to 46** (items 19 and 20 below). Audit ten: TAKE, nothing owed. With audit eight. 1 to 40 are the same files.
 - **41 to 43 are cut again** after both audits' first reading: one marking repair in 41, with its test, and one way of writing a set that 41 had stopped reading. 42 is unchanged; 43 is counted again. Audits eight and ten: TAKE, nothing owed (items 16 to 18 below).
 - **37 to 40** (items 13 to 15 below). Audits eight and ten: TAKE, with the two in `with-arcsine-graphs/`.
 - **35 and 36** (reading a drawn step or piecewise graph, item 12). Audits eight and ten: TAKE, with the two in `with-read-a-piecewise-graph/`.
@@ -61,6 +62,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 44 | Reading a graph: an arcsine or an arccosine (P.2I) | `623f64c06d424186f7d60eb56c13fef1db044995` | `69c2eb380d339a4742f73e6decea6b77f9318c7d` | `c84016db94b245a37c5db9a4fe5db9c3e0113402e0c6c6d5821ddd6c5172a038` |
 | 45 | New courses: the switch ledger with an arcsine or an arccosine to read | `1b7eb929e76accd9a5e1bf1df83107a70c616192` | `a24540cf74bb571c208a7c05ee4f94faf757cefd` | `978236596bf799437d0c6f65e3df879485a41c5be1c0f1b6f0f637d1f8f991f1` |
 | 46 | Reading a graph: the browser checks hold the rule beside a box to its screen-reader description | `e3e1818309aa43f9877b77e34173f1854ca7ea63` | `c5cf6a9ea9e4ffac928782c3feae08692630264c` | `07fd2fde30aa7fe102dd711ce80932739e556c356cb17f14e53c145076a1571e` |
+| 47 | Reading an arcsine graph: the words by the boxes say to write π, not a decimal | `e526da18a60ef853aed1bb9dc35f2c7dc5a7db5f` | `4b11f3c8d02d08e3967c7d25d332f3927f6cf3e0` | `9e56ca83af25a68348c84cadc163490be2c9add7128ee2d448ac1b359fa89941` |
+| 48 | New courses: the switch ledger with the words for π | `d32196e5a495550bf36abff5928bcfdfb8dfd880` | `03eb9e4b113fd83961d12829582dfdebbc25be98` | `b14b1761f29e183646205db91e1ee10730cb09da5287cef2df687942ebac12b5` |
 
 ## What is not as the audits read it
 
@@ -91,6 +94,7 @@ Everything not named here is the audited code, moved.
     - An interval may hold brackets inside its ends: [−(1/2)π, (1/2)π], and [(−12/2), ∞) for a piecewise graph. Before, that was "not readable", never wrong.
     - A repair to 38: My Math Path's quality check said an arcsine question had no answer key, because it looked for a wave's field alone.
 20. **The rule beside a box is what a screen reader says for it** (46), audit eight's idea: one line in `waveReading.mjs` and one in `pieceReading.mjs` hold it. Tests only.
+21. **"Write π, not a decimal: press the π button or type pi."** (47), audit ten's idea. It was "For π, press the π button or type pi." Marking is not touched. `inverseReading.mjs` passes at every size with the new words; switches off, built, the same as the base; ledger 0 for 47, and over the whole set with 48; lint 0. The full suite was not run again.
 
 ## Checks
 
