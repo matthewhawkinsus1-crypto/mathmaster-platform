@@ -2,6 +2,35 @@
 
 By the auditor for track 3, asked by the lanes lead, 31 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
+## The final joined tree: track 13's 01 to 27, track 14's 05, the new joining file
+
+| Piece | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| Track 13's 27, a switch of its own | `d020b0dc89d6` | with 01 to 26 on 05: `4b5ebaf9e128` | **TAKE.** Its line in `vite.config.js` waits for the integrator's word, by the lane's own page |
+| The joining file, for 01 to 27 | `428978f80d48` | `ade4fcb5b594` | **TAKE** |
+
+Both trees equal to the lanes'. The joining file for 01 to 25, `303e5885c5e3`, is no longer the one to use. Everything is off as shipped.
+
+| What ran, on `ade4fcb5b594` | Result |
+| --- | --- |
+| Every changed line | read |
+| Site with every switch off | 745 files, byte for byte the base's |
+| Site with `MOVING_EXPLANATIONS` on alone | byte for byte the base's with that switch on |
+| Site with `WRITTEN_EXAMPLES` on alone | byte for byte the one with all off, as it should be |
+| The list both lanes share: a test that both sides' entries stay when both switches are on | there, for six settings. It runs the list from the source; it does not draw the page |
+| Breaks by my own hand, after a clean pass; among them each side's entries left out of that list | 12 of 12 caught |
+| The sealed rig, proved; all switches on, 1366 and 360: the named cases, the box under the answer page, file 26's questions | all right |
+| The same: all 186 Classwork and Practice questions of the three lessons and their Honors copies | all right; an example opens by itself only where today's does |
+| The whole suite, `node_modules` a real copy, nothing uncommitted | 26,037 tests, 26,035 pass, 0 fail, 2 skipped |
+| `tests/tools` | 2,169 of 2,169 |
+| Lint; ledger from `9c9f13f819e7` in one step | 0 errors; 0 |
+
+A first run of the whole suite had one red: my own look scripts, left in the tests' folder. They were taken out and the whole run made again. Lane 13b's 03 and 11 go on top cleanly: `a3932608752a`, ledger 0.
+
+**Not run by me:** the real app signed in with the switches on; Safari and Firefox; the browser jobs and emulator suites; track 13's own walk on this tree (it ran on the one before).
+
+## The joined tree before that: 01 to 25
+
 **Verdict: TAKE, both switches off.** Before track 13's switch goes on: its file 26, or the owner's word on what 26 is about.
 
 **The tree, rebuilt by me from the files:** track 14's 05 (`f9171cf34381`), track 13's 01 to 25 at `d5b1d5eafa` without their `src/QuestionEngine.jsx` and its ledger record: `d411345a657b`; with the joining file `303e5885c5e3`: `4e83178773ac`. Both equal to the lane's. Every line of theirs in that one source file is in the joining file.
