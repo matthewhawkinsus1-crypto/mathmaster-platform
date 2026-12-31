@@ -1,0 +1,140 @@
+diff --git a/docs/plans/switch-ledger/notes/submit-first-in-the-page.md b/docs/plans/switch-ledger/notes/submit-first-in-the-page.md
+new file mode 100644
+index 0000000000..21f6f554de
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/submit-first-in-the-page.md
+@@ -0,0 +1,7 @@
++# The new student view: Submit is first in the page where it is first on the screen
++
++Behind NEW_STUDENT_VIEW, which is off. The built site is the same, byte for byte.
++
++On a laptop the new view's question is in columns, and its tools stand in one with Submit at the top. The page had Submit after them, and a style rule (`reading-flow`) put the Tab key in the drawn order. Only Chrome has that rule: in Firefox 155 Tab reached Submit last, after six other buttons. The two parts now change place in the page itself when the question is in columns, and back when it is not; what is open in them stays.
++
++Not changed: "Learning goal" is drawn under the work and is still before it in the page, as in today's view. One press more before the answer box in Firefox.
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+index 47e41ea2e1..af3fbc9135 100644
+--- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -3,5 +3,9 @@
+ {"key":"5b02f730fb27365d","at":"+491,2","box":"a","what":"a space key on MathMaster's phone keypad, for a mixed number, only where a fraction is taken"},
+ {"key":"661d605db6c7c38f","at":"+260,2","box":"a","what":"a tool's number box still opens MathMaster's keypad after a small tablet is turned and turned back; numberEntry.test.mjs and tests/browser/teacherWorkflow/resizeLoopJourneys.mjs"},
+ {"key":"6ea5ee2726a8305e","at":"+244","box":"a","what":"a tool's number box still opens MathMaster's keypad after a small tablet is turned and turned back; numberEntry.test.mjs and tests/browser/teacherWorkflow/resizeLoopJourneys.mjs"},
+-{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"906e811f4cb27d0c","at":"+518,7","box":"b","what":"NEW_STUDENT_VIEW is off: the built site is the same, all 746 files, names and bytes. On, and in columns, the tools' own column has Submit before the tools in the page, as it is drawn (notes/submit-first-in-the-page.md)"},
++{"key":"9e57eb0f1395d496","at":"+110,2","box":"b","what":"NEW_STUDENT_VIEW is off: the built site is the same, all 746 files, names and bytes. On, and in columns, the tools' own column has Submit before the tools in the page, as it is drawn (notes/submit-first-in-the-page.md)"},
++{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"ce4dd158e575de8e","at":"+669,2","box":"b","what":"NEW_STUDENT_VIEW is off: the built site is the same, all 746 files, names and bytes. On, and in columns, the tools' own column has Submit before the tools in the page, as it is drawn (notes/submit-first-in-the-page.md)"},
++{"key":"fa36041c2eeed220","at":"+21","box":"b","what":"NEW_STUDENT_VIEW is off: the built site is the same, all 746 files, names and bytes. On, and in columns, the tools' own column has Submit before the tools in the page, as it is drawn (notes/submit-first-in-the-page.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/layout/questionColumns.js.json b/docs/plans/switch-ledger/src/platform/layout/questionColumns.js.json
+new file mode 100644
+index 0000000000..a4200365de
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/layout/questionColumns.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4caeb42a236c95d4","at":"+1,19 (added)","box":"b","what":"NEW_STUDENT_VIEW is off: the built site is the same, all 746 files, names and bytes. On, and in columns, the tools' own column has Submit before the tools in the page, as it is drawn (notes/submit-first-in-the-page.md)"}
++]
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index d20cc301f9..a96512be75 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -18,6 +18,7 @@ import { isBrowserPinchZoomed, readStableViewportBox } from '../../platform/mobi
+ import { useQuestionLifecycle } from '../../platform/question/QuestionLifecycleContext.jsx';
+ import { LANGUAGE_TOOLS } from '../../platform/student/studentWords.js';
+ import { acceptsFractionEntry, applyNumberKey } from '../../platform/interaction/numberEntry.js';
++import { useQuestionColumns } from '../../platform/layout/questionColumns.js';
+ import { ACTION_BAR_HEIGHT_VAR, STICKY_TASK_HEIGHT_VAR, stickyHeightRef } from '../../platform/layout/stickyHeightRef.js';
+ 
+ const NUMERIC_SELECTOR = 'input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"], input[data-mathmaster-mobile-keypad="true"]';
+@@ -106,6 +107,8 @@ export const MobileViewportContainer = ({
+   const [isLandscape, setIsLandscape] = useState(detectLandscape);
+   const [numericTarget, setNumericTarget] = useState(null);
+   const { terminal: questionTerminal } = useQuestionLifecycle();
++  // eslint-disable-next-line react-hooks/rules-of-hooks -- a build has the switch on or off for good, never both
++  const columns = globalThis.__NEW_STUDENT_VIEW__ && useQuestionColumns();
+   const [visualViewport, setVisualViewport] = useState(() => readStableViewportBox(typeof window !== 'undefined' ? window : null));
+ 
+   // Terminal question state owns every input surface, not only Work View.
+@@ -513,6 +516,13 @@ export const MobileViewportContainer = ({
+   if (globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar && isMobile && !isLandscape && (actionButtons || workBar)) {
+     workBar = React.createElement(globalThis.mathmasterQuestionWorkBar, null, workBar);
+   }
++  // Its laptop has the tools in a column, Submit at the top: in the page they stand in that order too, so that Tab and
++  // a screen reader come to Submit first (questionColumns.js). Keyed: a part that changes place keeps what is open in it.
++  const barParts = globalThis.__NEW_STUDENT_VIEW__ && [
++    workBar && <div key="tools" className="mathmaster-desktop-action-bar-tools">{workBar}</div>,
++    actionButtons && <div key="submit" className="mathmaster-desktop-action-bar-primary">{actionButtons}</div>,
++  ];
++  if (globalThis.__NEW_STUDENT_VIEW__ && columns) barParts.reverse();
+   return (
+     <div
+       ref={rootRef}
+@@ -657,8 +667,8 @@ export const MobileViewportContainer = ({
+           focused by keyboard or by a tool lands above it, not under it. */}
+       {!workspaceActive && !isMobile && (workBar || actionButtons) && (
+         <div ref={stickyHeightRef(ACTION_BAR_HEIGHT_VAR)} className="mathmaster-desktop-action-bar">
+-          {workBar && <div className="mathmaster-desktop-action-bar-tools">{workBar}</div>}
+-          {actionButtons && <div className="mathmaster-desktop-action-bar-primary">{actionButtons}</div>}
++          {globalThis.__NEW_STUDENT_VIEW__ ? barParts : workBar && <div className="mathmaster-desktop-action-bar-tools">{workBar}</div>}
++          {!globalThis.__NEW_STUDENT_VIEW__ && actionButtons && <div className="mathmaster-desktop-action-bar-primary">{actionButtons}</div>}
+         </div>
+       )}
+ 
+diff --git a/src/platform/layout/questionColumns.js b/src/platform/layout/questionColumns.js
+new file mode 100644
+index 0000000000..93ed970d8f
+--- /dev/null
++++ b/src/platform/layout/questionColumns.js
+@@ -0,0 +1,19 @@
++import { useSyncExternalStore } from 'react';
++
++/*
++ * WHETHER THE NEW STUDENT VIEW'S QUESTION IS IN COLUMNS: the task, the work, the tools beside it.
++ *
++ * StudentQuestionFrame.jsx says so on the page (`data-question-layout`), after the question is first drawn and again
++ * when the window changes. The tools' own column has Submit at the top, and the page has it there too: `reading-flow`
++ * in studentQuestion.css puts Tab in that order in Chrome alone, and in Firefox Tab reached Submit last.
++ */
++const page = () => (typeof document === 'undefined' ? null : document.documentElement);
++const inColumns = () => page()?.dataset.questionLayout === 'columns';
++const watch = (changed) => {
++  if (!page() || typeof MutationObserver !== 'function') return () => {};
++  const observer = new MutationObserver(changed);
++  observer.observe(page(), { attributes: true, attributeFilter: ['data-question-layout'] });
++  return () => observer.disconnect();
++};
++
++export const useQuestionColumns = () => useSyncExternalStore(watch, inColumns, () => false);
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 14302b1a8d..ff2bf09e9d 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -570,6 +570,27 @@ const frame = () => [
+       await close();
+     }));
+   }],
++  // Read from the page and not by pressing Tab: Chrome's Tab follows the columns by a style rule that other browsers
++  // do not have, and would pass with Submit anywhere.
++  ['frame: Submit is first in the tools for every browser', async () => {
++    const { page, errors, close } = await openQuestion('classwork/1');
++    const order = () => page.evaluate(() => {
++      const [submit, tools] = ['primary', 'tools'].map((part) => document.querySelector(`.mathmaster-desktop-action-bar-${part}`));
++      const first = submit?.compareDocumentPosition(tools) & Node.DOCUMENT_POSITION_FOLLOWING ? submit : tools;
++      const [a, b] = [submit, tools].map((part) => part.getBoundingClientRect());
++      return { layout: document.documentElement.dataset.questionLayout, page: first === submit ? 'submit' : 'tools', drawn: a.top < b.top - 2 || a.left < b.left - 2 ? 'submit' : 'tools' };
++    });
++    const wide = await order();
++    check(wide.layout === 'columns' && wide.page === 'submit' && wide.drawn === 'submit', 'frame: in columns, Submit is above the tools and before them in the page', JSON.stringify(wide));
++    // The window is narrowed with something half done: the parts change place and nothing is drawn anew.
++    await page.evaluate(() => { document.querySelector('.mathmaster-desktop-action-bar-tools').dataset.kept = 'yes'; });
++    await page.setViewportSize({ width: 900, height: 768 });
++    await page.waitForFunction(() => document.documentElement.dataset.questionLayout !== 'columns');
++    await page.waitForTimeout(300);
++    const narrow = { ...await order(), kept: await page.locator('.mathmaster-desktop-action-bar-tools[data-kept="yes"]').count() };
++    check(narrow.page === 'tools' && narrow.drawn === 'tools' && narrow.kept === 1 && errors.length === 0, 'frame: out of columns, the tools are before Submit again, and are the same ones', JSON.stringify([narrow, errors]));
++    await close();
++  }],
+   ['frame: the due time', async () => {
+     await Promise.all([['a laptop', LAPTOP], ['a phone', PHONE], ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a narrow laptop', 1000, 700]].map(([name, width, height]) => [name, { viewport: { width, height } }])].flatMap(([name, device]) => [true, false].map(async (set) => {
+       const { page, errors, close } = await openQuestion('classwork/1', { device, settings: { lesson: set ? { dueAt: '2027-06-01T23:59' } : { dueAt: null, lateDueAt: null }, question: {} } });
