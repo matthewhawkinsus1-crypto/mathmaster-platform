@@ -39,7 +39,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, with `main-1d` before 1, 1b and 1c, `main-2d` after 2c, and `main-5` and `main-6` after `main-4` · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
+| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, in the order 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6 · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
 | How many merges that is | `<MERGE_COUNT>` |
 | Program files changed | `<FILES_LINE>` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | `<FUNCTION_COUNT>` functions, every definition the same; no rule, no index and no database rule changes |
@@ -69,12 +69,12 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | | Live now | After | Change |
 |---|---|---|---|
 | Sign-in | 137,746 | 138,086 | +340 |
-| A student's Home | 667,382 | 669,224 | +1,842 |
-| A teacher's Home | 788,058 | 760,307 | −27,751 |
+| A student's Home | 667,382 | 669,222 | +1,840 |
+| A teacher's Home | 788,058 | 760,305 | −27,753 |
 
-The owner's yes to these totals: `<ANSWER_TO_Q938>`. **Without 0009** they are 138,086 / 669,046 / 760,091, so +340 / +1,664 / −27,967.
+The owner's yes to these totals: **Q938**. They are measured again on the merged commit, and a difference of more than about ten bytes goes back to the owner before this page is used. **Without 0009** they are 138,086 / 669,046 / 760,091, so +340 / +1,664 / −27,967.
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 31 December: all the sets joined on the live commit (tree `ef84e58b916f`; without 0009 `99089dca66bb`), without the keypad set's `main-1d`, which is not cut yet. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 31 December: all the sets joined on the live commit (tree `06bf6eb5f0f7`; without 0009 `80f02dabd73e`). A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school.
 
