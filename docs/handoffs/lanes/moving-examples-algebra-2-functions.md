@@ -45,6 +45,20 @@ Every cut before these is withdrawn. 01 to 04 start from the tree `6dfb800e415c`
 - **The owner's answer ME1:** written examples wait for their audit, his own yes and a Spanish-speaking teacher's read. **No Spanish-speaking teacher has read the Spanish.**
 - Whole suite on `b4795df276dd`: 26,153 tests, 26,151 passed, 0 failed, 2 skipped by themselves. `tests/tools`: 2,174 of 2,174. **Not run:** Safari, Firefox.
 
+## A written example that would open by itself where nothing does today
+
+**21 questions**, counted with the app's own functions on `c0077e796f91`, 20 made-up assignments, the same each time. All are the second Classwork question of a skill. Track 13's file 26 is to keep them closed; nothing changes here.
+
+| Lesson | Questions |
+| --- | --- |
+| Lesson 1 bridge | 1 |
+| Lesson 1, day 2 | 1 |
+| Lesson 2, day 2 | 1 |
+| Lesson 3 | 1 |
+| Lesson 4 | 1 |
+| Thanksgiving packet | 16 |
+| The other four | 0 |
+
 ## For the first lane
 
 - The checker did not compare a problem's numbers with its working. It has my script for that, and one that varies the assignment.
