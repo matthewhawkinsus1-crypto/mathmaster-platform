@@ -444,6 +444,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:12 UTC, 31 December 2026: for the integrator: the switch-on, browser side, second note (bare main `39c9edb0c258`, sealed rig, scratch only)
+
+**The two red commands are proved to be checks of the still board.** With both switches OFF, CI's job student-replays passes whole, 6 of 6 commands. So `tests/browser/stepAlgebraReplay.mjs` and `tests/browser/planeReplay.mjs` must be served with `MOVING_EXPLANATIONS` held off once it is on for students (a workflow change; yours and the owner's; the lane wrote nothing for it).
+
+**The cases that were not checked with the switch on, now looked at in a scratch check: 478 checks, 0 fail.** Two graph examples (an inequality and a system of two lines) in the test page CI's replay checks use, not the whole app: a short review shows no example, picture or Play button (1366 and a 390 wide phone); by keyboard every control is reached with a focus ring, and "No movement" works; Read aloud reads every step with its why; at 200% text nothing scrolls sideways or is cut off (1366, 390, 320 wide); light, dark and forced colours hold their contrast. **The lane found nothing a student would meet because the switch is on.**
+
+**Two display faults seen in the screenshots, both there with the switches OFF too, so not caused by the switch; noted for the polish list, not mended:** on a phone at 200% text "Skip to my question" covers part of the pop-up's title; in dark forced colours the point labels of a graph cannot be read on the test page (whether the app itself shows it is being checked).
+
+**Still unchecked with the switch on, being done at the next gap:** the rest of `planeReplay.mjs`: the faded example, Practice on request, the warm-up's line, and the other forms of a line and of inequalities.
+
+**Jobs so far:** 7 of 39 finished, 6 green, 1 red as above (two commands, the still board).
+
 ## 20:52 UTC, 31 December 2026: for the integrator: the switch-on, browser side, first findings (bare main `39c9edb0c258`, both switches of Q921 on, sealed rig, scratch only)
 
 **CI's job student-replays: 4 of its 6 commands pass, 2 are red.** By the lane's reading, not yet proved by a run with the switches off, both are red because they read the STILL board that `MOVING_EXPLANATIONS` replaces:
