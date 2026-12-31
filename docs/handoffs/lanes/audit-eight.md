@@ -295,6 +295,21 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Relative maximums, zeros of a wave, square brackets on the key (new courses lane, 41 to 43, at `3b20527a27`): TAKE WITH CHANGES
+
+**One fault, in 41: a wrong answer is marked right.** On a wave that never meets the x-axis, the zeros are "none". Any number that is not on the grid's steps is marked right there. On y = sin x + 3, "3", "1/7", "0.3" and "1, 2" are all marked right; "0" and "π" are wrong, as they should be. On y = 2 cos + 4 with a period of 12, "π" is marked right. In `waveReading.mjs`, `readingParts`, such a number becomes `null`, and a list of `null` joins to the same empty text as no list at all. The lane's tests add only whole steps to the list, so they pass. Waves that do have zeros were marked right in all my trials.
+
+**A small thing, in 41:** a domain typed `{x = 4, x = 6}` was read on 40, and on 41 is "not an answer yet". It is never marked wrong.
+
+**The rest of what I read is good.** Every tree matches, the join's `7ae99537a575` included. What the lane asked me to look hardest at:
+- **The rules beside their boxes:** seen above the box, and read out with it, at 390 and 320 wide; the zeros one at 1366 too.
+- **The zeros box at 320:** 200 px wide and 44 tall, with its π button beside it and nothing sideways.
+- **The printed rows:** 53 questions on 51, 50 and 50 pages, nothing cut off. "Zeros from x = −π to x = 3π" fits its row, and the key says "Decreasing: (−5, 0), or [−5, 0]", which was my idea.
+
+`waveReading.mjs` and `pieceReading.mjs` pass at every size. My 49 trial answers on piecewise graphs are marked as on 40.
+
+**Not run yet, waiting for the new cut:** the ledgers, the switches-off builds, lint, the related tests, the join and my planted faults.
+
 ### Arcsine and arccosine graphs, brackets at a jump, room on paper (new courses lane, 37 to 40, at `fef74076f8`): TAKE
 
 Patches 1 to 36 are the files I took before. Every tree matches: `9702e94856df`, `995423c52ec8`, `9a75922fa91e` and `c37d579cec0b` for 37 to 40, and `332afe2b4916` at the end of the join. Audit ten has the marking and the key.
