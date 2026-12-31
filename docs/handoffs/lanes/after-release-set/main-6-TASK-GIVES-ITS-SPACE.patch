@@ -172,7 +172,7 @@ index b154562cfd..ec0de512a9 100644
   *
 diff --git a/tests/browser/taskGivesRoomPhone.mjs b/tests/browser/taskGivesRoomPhone.mjs
 new file mode 100644
-index 0000000000..5314219597
+index 0000000000..c199cbf3dd
 --- /dev/null
 +++ b/tests/browser/taskGivesRoomPhone.mjs
 @@ -0,0 +1,168 @@
@@ -190,9 +190,9 @@ index 0000000000..5314219597
 + */
 +import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 +import { fileURLToPath } from 'node:url';
-+import { chromium } from './guardedBrowser.mjs';
 +import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 +
++const { chromium } = await import('./guardedBrowser.mjs');
 +const option = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
 +const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 +const APP = '/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&questions=room';
@@ -411,7 +411,7 @@ index fe7efd6ec8..2df226d8cf 100644
 +  assert.doesNotMatch(rule, /display|visibility/, 'a screen reader still reads the task, in its place');
 +});
 diff --git a/tests/platform/workViewOpenerCover.test.mjs b/tests/platform/workViewOpenerCover.test.mjs
-index 3c231dc0a7..15bb29e733 100644
+index a783ad6247..0f68c41403 100644
 --- a/tests/platform/workViewOpenerCover.test.mjs
 +++ b/tests/platform/workViewOpenerCover.test.mjs
 @@ -598,7 +598,7 @@ test('the sweep fails a phone question left without room for its work at a large

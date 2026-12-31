@@ -1,5 +1,5 @@
 diff --git a/tests/browser/accessibility/keyboardAndReaderChecks.mjs b/tests/browser/accessibility/keyboardAndReaderChecks.mjs
-index 8c3edc22f..ee34c50a4 100644
+index 8c3edc22f0..ee34c50a48 100644
 --- a/tests/browser/accessibility/keyboardAndReaderChecks.mjs
 +++ b/tests/browser/accessibility/keyboardAndReaderChecks.mjs
 @@ -74,7 +74,7 @@ const tabUntil = async (page, test, max = 40) => {
@@ -12,7 +12,7 @@ index 8c3edc22f..ee34c50a4 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessibility/sweep.mjs b/tests/browser/accessibility/sweep.mjs
-index 3f60930ac..864819786 100644
+index 3f60930acd..864819786a 100644
 --- a/tests/browser/accessibility/sweep.mjs
 +++ b/tests/browser/accessibility/sweep.mjs
 @@ -197,7 +197,7 @@ const runScreen = async (browser, origins, screen, viewport, theme, counters) =>
@@ -25,7 +25,7 @@ index 3f60930ac..864819786 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
-index aa7b837aa..ab6386db4 100644
+index aa7b837aaa..ab6386db45 100644
 --- a/tests/browser/accessibilityCertification.mjs
 +++ b/tests/browser/accessibilityCertification.mjs
 @@ -520,7 +520,7 @@ const main = async () => {
@@ -38,7 +38,7 @@ index aa7b837aa..ab6386db4 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessibilityFixes.mjs b/tests/browser/accessibilityFixes.mjs
-index 5fa5a1e58..c3fd22acd 100644
+index 5fa5a1e584..c3fd22acda 100644
 --- a/tests/browser/accessibilityFixes.mjs
 +++ b/tests/browser/accessibilityFixes.mjs
 @@ -14,7 +14,7 @@ import { startServers, stopServers } from './accessibility/servers.mjs';
@@ -51,7 +51,7 @@ index 5fa5a1e58..c3fd22acd 100644
  const cases = (await Promise.all(files.map(async (file) => (await import(`./accessibilityFixes/cases/${file}`)).default))).flat()
    .filter((entry) => !only.size || only.has(entry.id));
 diff --git a/tests/browser/accessibilityKeyboardReachSelfTest.mjs b/tests/browser/accessibilityKeyboardReachSelfTest.mjs
-index 917925687..54d2c7b69 100644
+index 917925687c..54d2c7b69a 100644
 --- a/tests/browser/accessibilityKeyboardReachSelfTest.mjs
 +++ b/tests/browser/accessibilityKeyboardReachSelfTest.mjs
 @@ -32,7 +32,7 @@
@@ -64,7 +64,7 @@ index 917925687..54d2c7b69 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/accessibilityTeacherAdminTabs.mjs b/tests/browser/accessibilityTeacherAdminTabs.mjs
-index aea7a6395..b47c8beb0 100644
+index aea7a63952..b47c8beb03 100644
 --- a/tests/browser/accessibilityTeacherAdminTabs.mjs
 +++ b/tests/browser/accessibilityTeacherAdminTabs.mjs
 @@ -32,7 +32,7 @@ import { openTeacherApp } from './accessibilityTeacherScreens.mjs';
@@ -77,7 +77,7 @@ index aea7a6395..b47c8beb0 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessibilityTeacherLandmarks.mjs b/tests/browser/accessibilityTeacherLandmarks.mjs
-index 8ba38041a..1d2bc48f9 100644
+index 8ba38041ac..1d2bc48f97 100644
 --- a/tests/browser/accessibilityTeacherLandmarks.mjs
 +++ b/tests/browser/accessibilityTeacherLandmarks.mjs
 @@ -58,7 +58,7 @@ const screenNamed = (id) => {
@@ -90,7 +90,7 @@ index 8ba38041a..1d2bc48f9 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessibilityTeacherLiveClassTabs.mjs b/tests/browser/accessibilityTeacherLiveClassTabs.mjs
-index f273c620d..f60c125fd 100644
+index f273c620d7..f60c125fde 100644
 --- a/tests/browser/accessibilityTeacherLiveClassTabs.mjs
 +++ b/tests/browser/accessibilityTeacherLiveClassTabs.mjs
 @@ -37,7 +37,7 @@ const origins = { app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5
@@ -103,7 +103,7 @@ index f273c620d..f60c125fd 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessibilityTeacherMenus.mjs b/tests/browser/accessibilityTeacherMenus.mjs
-index e17fee2ad..e110e570f 100644
+index e17fee2adf..e110e570f6 100644
 --- a/tests/browser/accessibilityTeacherMenus.mjs
 +++ b/tests/browser/accessibilityTeacherMenus.mjs
 @@ -46,7 +46,7 @@ const origins = { app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5
@@ -116,7 +116,7 @@ index e17fee2ad..e110e570f 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessibilityTeacherStudentDetailTabs.mjs b/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
-index 7b1cb82f3..015bf8a4e 100644
+index 7b1cb82f38..015bf8a4e1 100644
 --- a/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
 +++ b/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
 @@ -26,7 +26,7 @@ import { weekKeyFor } from '../../functions/shared/weeklyPathGrade.mjs';
@@ -129,7 +129,7 @@ index 7b1cb82f3..015bf8a4e 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/accessiblePrimitives.mjs b/tests/browser/accessiblePrimitives.mjs
-index 9fad4c463..fa57dac5b 100644
+index 9fad4c4637..fa57dac5bf 100644
 --- a/tests/browser/accessiblePrimitives.mjs
 +++ b/tests/browser/accessiblePrimitives.mjs
 @@ -20,7 +20,7 @@
@@ -142,7 +142,7 @@ index 9fad4c463..fa57dac5b 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/accommodationReviewQa.mjs b/tests/browser/accommodationReviewQa.mjs
-index aed61c7d5..78bd99990 100644
+index aed61c7d58..78bd999907 100644
 --- a/tests/browser/accommodationReviewQa.mjs
 +++ b/tests/browser/accommodationReviewQa.mjs
 @@ -4,7 +4,7 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through Firebase emulators:e
@@ -155,7 +155,7 @@ index aed61c7d5..78bd99990 100644
  // the page are told theirs).
  const VITE_PORT = Number(process.env.ACCOMMODATION_QA_PORT || 5199);
 diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
-index 06e2a0e60..f92d16f10 100644
+index 06e2a0e60d..f92d16f104 100644
 --- a/tests/browser/afterLastMiss.mjs
 +++ b/tests/browser/afterLastMiss.mjs
 @@ -45,7 +45,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -168,7 +168,7 @@ index 06e2a0e60..f92d16f10 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/algebra1Module2Topic2.mjs b/tests/browser/algebra1Module2Topic2.mjs
-index 2e6e5e95e..a85bf19f6 100644
+index 2e6e5e95e3..a85bf19f66 100644
 --- a/tests/browser/algebra1Module2Topic2.mjs
 +++ b/tests/browser/algebra1Module2Topic2.mjs
 @@ -33,9 +33,8 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
@@ -183,7 +183,7 @@ index 2e6e5e95e..a85bf19f6 100644
  const LAPTOP = { width: 1366, height: 768 };
  const PHONE = { width: 390, height: 844 };
 diff --git a/tests/browser/algebra2DividingPolynomialsLesson.mjs b/tests/browser/algebra2DividingPolynomialsLesson.mjs
-index cc2d01253..9119aa8dc 100644
+index cc2d012533..9119aa8dcc 100644
 --- a/tests/browser/algebra2DividingPolynomialsLesson.mjs
 +++ b/tests/browser/algebra2DividingPolynomialsLesson.mjs
 @@ -32,9 +32,8 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
@@ -198,7 +198,7 @@ index cc2d01253..9119aa8dc 100644
  const LAPTOP = { width: 1366, height: 768 };
  const PHONE = { width: 390, height: 844 };
 diff --git a/tests/browser/algebra2MatricesLesson.mjs b/tests/browser/algebra2MatricesLesson.mjs
-index e1b18a5a1..ae6cd99f7 100644
+index e1b18a5a1e..ae6cd99f7b 100644
 --- a/tests/browser/algebra2MatricesLesson.mjs
 +++ b/tests/browser/algebra2MatricesLesson.mjs
 @@ -27,9 +27,8 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
@@ -213,7 +213,7 @@ index e1b18a5a1..ae6cd99f7 100644
  const LAPTOP = { width: 1366, height: 768 };
  const PHONE = { width: 390, height: 844 };
 diff --git a/tests/browser/algebra2PolynomialsLesson.mjs b/tests/browser/algebra2PolynomialsLesson.mjs
-index 4586a87a5..3741ca610 100644
+index 4586a87a51..3741ca6107 100644
 --- a/tests/browser/algebra2PolynomialsLesson.mjs
 +++ b/tests/browser/algebra2PolynomialsLesson.mjs
 @@ -25,9 +25,8 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
@@ -228,7 +228,7 @@ index 4586a87a5..3741ca610 100644
  const LAPTOP = { width: 1366, height: 768 };
  const PHONE = { width: 390, height: 844 };
 diff --git a/tests/browser/algebra2RadicalStepAlgebra.mjs b/tests/browser/algebra2RadicalStepAlgebra.mjs
-index 96927510f..5b8129a35 100644
+index 96927510f7..5b8129a35a 100644
 --- a/tests/browser/algebra2RadicalStepAlgebra.mjs
 +++ b/tests/browser/algebra2RadicalStepAlgebra.mjs
 @@ -56,7 +56,6 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
@@ -249,7 +249,7 @@ index 96927510f..5b8129a35 100644
  try {
    for (const name of selected) {
 diff --git a/tests/browser/algebraicSubstitutionHandoff.mjs b/tests/browser/algebraicSubstitutionHandoff.mjs
-index 7b2f25c5e..73d8eff6d 100644
+index 7b2f25c5e2..73d8eff6dd 100644
 --- a/tests/browser/algebraicSubstitutionHandoff.mjs
 +++ b/tests/browser/algebraicSubstitutionHandoff.mjs
 @@ -41,7 +41,7 @@ import path from 'node:path';
@@ -262,7 +262,7 @@ index 7b2f25c5e..73d8eff6d 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/algebraicSystems3x3.mjs b/tests/browser/algebraicSystems3x3.mjs
-index e43c03373..e1d5cd205 100644
+index e43c033737..e1d5cd2051 100644
 --- a/tests/browser/algebraicSystems3x3.mjs
 +++ b/tests/browser/algebraicSystems3x3.mjs
 @@ -58,7 +58,7 @@ import {
@@ -275,7 +275,7 @@ index e43c03373..e1d5cd205 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/answerRoundTrip.mjs b/tests/browser/answerRoundTrip.mjs
-index 99450f75c..b7a5502c5 100644
+index 99450f75ca..b7a5502c56 100644
 --- a/tests/browser/answerRoundTrip.mjs
 +++ b/tests/browser/answerRoundTrip.mjs
 @@ -20,7 +20,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -288,7 +288,7 @@ index 99450f75c..b7a5502c5 100644
  const require = createRequire(import.meta.url);
  const mathPath = require('../../functions/lib/mathPath.js');
 diff --git a/tests/browser/assessmentLeakGates.mjs b/tests/browser/assessmentLeakGates.mjs
-index 54a9cadf5..29c495283 100644
+index 54a9cadf5e..29c4952836 100644
 --- a/tests/browser/assessmentLeakGates.mjs
 +++ b/tests/browser/assessmentLeakGates.mjs
 @@ -76,7 +76,7 @@ import { REFERENCE_CARD_TEXT } from '../../src/platform/supports/referenceCards/
@@ -301,7 +301,7 @@ index 54a9cadf5..29c495283 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/assignmentGraphingCalculator.mjs b/tests/browser/assignmentGraphingCalculator.mjs
-index f91a7239f..215074e9f 100644
+index f91a7239f5..215074e9f3 100644
 --- a/tests/browser/assignmentGraphingCalculator.mjs
 +++ b/tests/browser/assignmentGraphingCalculator.mjs
 @@ -21,7 +21,7 @@
@@ -314,7 +314,7 @@ index f91a7239f..215074e9f 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/assignmentMobile.mjs b/tests/browser/assignmentMobile.mjs
-index e8ee7a15e..3abfc1faa 100644
+index e8ee7a15ef..3abfc1faaa 100644
 --- a/tests/browser/assignmentMobile.mjs
 +++ b/tests/browser/assignmentMobile.mjs
 @@ -45,7 +45,7 @@ import { writeFileSync } from 'node:fs';
@@ -327,7 +327,7 @@ index e8ee7a15e..3abfc1faa 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/blankSubmit.mjs b/tests/browser/blankSubmit.mjs
-index e6990e738..bcc6ae2d1 100644
+index e6990e7383..bcc6ae2d1c 100644
 --- a/tests/browser/blankSubmit.mjs
 +++ b/tests/browser/blankSubmit.mjs
 @@ -53,7 +53,7 @@ if (!process.env.BLANK_SUBMIT_HARNESS_ORIGIN) {
@@ -340,7 +340,7 @@ index e6990e738..bcc6ae2d1 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/calculatorKeyboard.mjs b/tests/browser/calculatorKeyboard.mjs
-index 7e1e22088..eeb071ae2 100644
+index 7e1e22088b..eeb071ae2d 100644
 --- a/tests/browser/calculatorKeyboard.mjs
 +++ b/tests/browser/calculatorKeyboard.mjs
 @@ -20,7 +20,7 @@
@@ -353,7 +353,7 @@ index 7e1e22088..eeb071ae2 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/calculatorTechnique.mjs b/tests/browser/calculatorTechnique.mjs
-index 51bf0ed68..2c433a4c0 100644
+index 51bf0ed680..2c433a4c03 100644
 --- a/tests/browser/calculatorTechnique.mjs
 +++ b/tests/browser/calculatorTechnique.mjs
 @@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
@@ -366,7 +366,7 @@ index 51bf0ed68..2c433a4c0 100644
  const shots = process.env.SHOTS || null;
  const launchOptions = {};
 diff --git a/tests/browser/calculatorTechniqueAnswerChoices.mjs b/tests/browser/calculatorTechniqueAnswerChoices.mjs
-index 225be1f0d..a3216070e 100644
+index 225be1f0d1..a3216070e8 100644
 --- a/tests/browser/calculatorTechniqueAnswerChoices.mjs
 +++ b/tests/browser/calculatorTechniqueAnswerChoices.mjs
 @@ -17,7 +17,7 @@
@@ -379,7 +379,7 @@ index 225be1f0d..a3216070e 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/capabilityCertification.mjs b/tests/browser/capabilityCertification.mjs
-index f3d1602a3..0ce59fefb 100644
+index f3d1602a3e..0ce59fefb5 100644
 --- a/tests/browser/capabilityCertification.mjs
 +++ b/tests/browser/capabilityCertification.mjs
 @@ -43,7 +43,7 @@ import path from 'node:path';
@@ -392,7 +392,7 @@ index f3d1602a3..0ce59fefb 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/captureRegistryToolResponses.mjs b/tests/browser/captureRegistryToolResponses.mjs
-index 56551b452..61c27b415 100644
+index 56551b452a..61c27b4155 100644
 --- a/tests/browser/captureRegistryToolResponses.mjs
 +++ b/tests/browser/captureRegistryToolResponses.mjs
 @@ -26,7 +26,7 @@
@@ -405,7 +405,7 @@ index 56551b452..61c27b415 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
  
 diff --git a/tests/browser/captureToolResponses.mjs b/tests/browser/captureToolResponses.mjs
-index fdb839137..2e61c48f5 100644
+index fdb8391374..2e61c48f51 100644
 --- a/tests/browser/captureToolResponses.mjs
 +++ b/tests/browser/captureToolResponses.mjs
 @@ -29,8 +29,7 @@
@@ -419,7 +419,7 @@ index fdb839137..2e61c48f5 100644
  import { readFile } from 'node:fs/promises';
  
 diff --git a/tests/browser/caseTimelineClosedDays.mjs b/tests/browser/caseTimelineClosedDays.mjs
-index 8a373a89e..0a9e6f68c 100644
+index 8a373a89e8..0a9e6f68c8 100644
 --- a/tests/browser/caseTimelineClosedDays.mjs
 +++ b/tests/browser/caseTimelineClosedDays.mjs
 @@ -13,14 +13,13 @@
@@ -439,7 +439,7 @@ index 8a373a89e..0a9e6f68c 100644
  const failures = [];
  let passed = 0;
 diff --git a/tests/browser/ccmrPlanHub.mjs b/tests/browser/ccmrPlanHub.mjs
-index da61c88fc..faedf0b9b 100644
+index da61c88fcb..faedf0b9b6 100644
 --- a/tests/browser/ccmrPlanHub.mjs
 +++ b/tests/browser/ccmrPlanHub.mjs
 @@ -25,7 +25,7 @@
@@ -452,7 +452,7 @@ index da61c88fc..faedf0b9b 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5216';
  const MIN_TAP = 44;
 diff --git a/tests/browser/classRewardsQa.mjs b/tests/browser/classRewardsQa.mjs
-index 346b80c55..2ee2cd6b0 100644
+index 346b80c55e..2ee2cd6b07 100644
 --- a/tests/browser/classRewardsQa.mjs
 +++ b/tests/browser/classRewardsQa.mjs
 @@ -33,8 +33,7 @@ import assert from 'node:assert/strict';
@@ -466,7 +466,7 @@ index 346b80c55..2ee2cd6b0 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/classTechniqueStages.mjs b/tests/browser/classTechniqueStages.mjs
-index c82c554bb..f81dc6834 100644
+index c82c554bb8..f81dc68340 100644
 --- a/tests/browser/classTechniqueStages.mjs
 +++ b/tests/browser/classTechniqueStages.mjs
 @@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
@@ -479,7 +479,7 @@ index c82c554bb..f81dc6834 100644
  const shots = process.env.SHOTS || null;
  const launchOptions = {};
 diff --git a/tests/browser/classworkNotes.mjs b/tests/browser/classworkNotes.mjs
-index d7f02d4e3..2b21571f1 100644
+index d7f02d4e3b..2b21571f1b 100644
 --- a/tests/browser/classworkNotes.mjs
 +++ b/tests/browser/classworkNotes.mjs
 @@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
@@ -492,7 +492,7 @@ index d7f02d4e3..2b21571f1 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/clickMapLetterbox.mjs b/tests/browser/clickMapLetterbox.mjs
-index 59da13b27..21168a257 100644
+index 59da13b273..21168a257f 100644
 --- a/tests/browser/clickMapLetterbox.mjs
 +++ b/tests/browser/clickMapLetterbox.mjs
 @@ -18,7 +18,7 @@
@@ -505,7 +505,7 @@ index 59da13b27..21168a257 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/closedQuestionEnter.mjs b/tests/browser/closedQuestionEnter.mjs
-index dc8e1f224..dfe2cbc55 100644
+index dc8e1f2244..dfe2cbc556 100644
 --- a/tests/browser/closedQuestionEnter.mjs
 +++ b/tests/browser/closedQuestionEnter.mjs
 @@ -10,7 +10,7 @@
@@ -518,7 +518,7 @@ index dc8e1f224..dfe2cbc55 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/closedVerdictChip.mjs b/tests/browser/closedVerdictChip.mjs
-index 9cb0c3306..0817cc46b 100644
+index 9cb0c33063..0817cc46b8 100644
 --- a/tests/browser/closedVerdictChip.mjs
 +++ b/tests/browser/closedVerdictChip.mjs
 @@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
@@ -531,7 +531,7 @@ index 9cb0c3306..0817cc46b 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/colourAloneCues.mjs b/tests/browser/colourAloneCues.mjs
-index c793b90f0..6787e169e 100644
+index c793b90f02..6787e169e6 100644
 --- a/tests/browser/colourAloneCues.mjs
 +++ b/tests/browser/colourAloneCues.mjs
 @@ -314,7 +314,7 @@ const main = async () => {
@@ -544,7 +544,7 @@ index c793b90f0..6787e169e 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/composedDraftRestore.mjs b/tests/browser/composedDraftRestore.mjs
-index dee87d191..c6da2258c 100644
+index dee87d191e..c6da2258c7 100644
 --- a/tests/browser/composedDraftRestore.mjs
 +++ b/tests/browser/composedDraftRestore.mjs
 @@ -36,7 +36,7 @@
@@ -557,7 +557,7 @@ index dee87d191..c6da2258c 100644
  const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
  // When the server copy arrives: `after` the question has mounted (a read
 diff --git a/tests/browser/composedOutcomePolicy.mjs b/tests/browser/composedOutcomePolicy.mjs
-index 22abc2e89..5c97476d5 100644
+index 22abc2e89b..5c97476d52 100644
 --- a/tests/browser/composedOutcomePolicy.mjs
 +++ b/tests/browser/composedOutcomePolicy.mjs
 @@ -19,7 +19,7 @@
@@ -570,7 +570,7 @@ index 22abc2e89..5c97476d5 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/composedReopenSubmit.mjs b/tests/browser/composedReopenSubmit.mjs
-index bcfb5279f..2b2db9137 100644
+index bcfb5279f4..2b2db91372 100644
 --- a/tests/browser/composedReopenSubmit.mjs
 +++ b/tests/browser/composedReopenSubmit.mjs
 @@ -12,7 +12,7 @@
@@ -583,7 +583,7 @@ index bcfb5279f..2b2db9137 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5203';
  const PAGE = `${ORIGIN}/tests/browser/draftPersistence.html`;
 diff --git a/tests/browser/contrastReview.mjs b/tests/browser/contrastReview.mjs
-index 3db386e29..b65715178 100644
+index 3db386e299..b657151789 100644
 --- a/tests/browser/contrastReview.mjs
 +++ b/tests/browser/contrastReview.mjs
 @@ -512,7 +512,7 @@ const main = async () => {
@@ -596,7 +596,7 @@ index 3db386e29..b65715178 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/contrastReviewSelfTest.mjs b/tests/browser/contrastReviewSelfTest.mjs
-index c7c7839e6..86f069677 100644
+index c7c7839e60..86f0696779 100644
 --- a/tests/browser/contrastReviewSelfTest.mjs
 +++ b/tests/browser/contrastReviewSelfTest.mjs
 @@ -72,7 +72,7 @@ const PAGES = {
@@ -609,7 +609,7 @@ index c7c7839e6..86f069677 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/darkModeCertification.mjs b/tests/browser/darkModeCertification.mjs
-index cfcfffe45..b59b34e68 100644
+index cfcfffe450..b59b34e68d 100644
 --- a/tests/browser/darkModeCertification.mjs
 +++ b/tests/browser/darkModeCertification.mjs
 @@ -46,7 +46,7 @@ import { auditFailures, auditTheme } from './themeAudit.mjs';
@@ -622,7 +622,7 @@ index cfcfffe45..b59b34e68 100644
  const origin = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
  const appOrigin = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 diff --git a/tests/browser/day1SystemsJourney.mjs b/tests/browser/day1SystemsJourney.mjs
-index 7ffdd6d60..0db1dff89 100644
+index 7ffdd6d60d..0db1dff89f 100644
 --- a/tests/browser/day1SystemsJourney.mjs
 +++ b/tests/browser/day1SystemsJourney.mjs
 @@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
@@ -635,7 +635,7 @@ index 7ffdd6d60..0db1dff89 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/day2NonuniqueJourneys.mjs b/tests/browser/day2NonuniqueJourneys.mjs
-index e7e7cf60d..ab4aa3e12 100644
+index e7e7cf60d3..ab4aa3e12d 100644
 --- a/tests/browser/day2NonuniqueJourneys.mjs
 +++ b/tests/browser/day2NonuniqueJourneys.mjs
 @@ -395,7 +395,7 @@ const JOURNEYS = {
@@ -648,7 +648,7 @@ index e7e7cf60d..ab4aa3e12 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/divisionReplay.mjs b/tests/browser/divisionReplay.mjs
-index e0b4f3d85..52781ae67 100644
+index e0b4f3d855..52781ae67d 100644
 --- a/tests/browser/divisionReplay.mjs
 +++ b/tests/browser/divisionReplay.mjs
 @@ -34,7 +34,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -661,7 +661,7 @@ index e0b4f3d85..52781ae67 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/dolCloseCopy.mjs b/tests/browser/dolCloseCopy.mjs
-index 99fe8dbc6..013c5eab5 100644
+index 99fe8dbc64..013c5eab51 100644
 --- a/tests/browser/dolCloseCopy.mjs
 +++ b/tests/browser/dolCloseCopy.mjs
 @@ -37,7 +37,7 @@ import path from 'node:path';
@@ -674,7 +674,7 @@ index 99fe8dbc6..013c5eab5 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/draftEditTime.mjs b/tests/browser/draftEditTime.mjs
-index a42c3e5d9..199709ca8 100644
+index a42c3e5d95..199709ca8c 100644
 --- a/tests/browser/draftEditTime.mjs
 +++ b/tests/browser/draftEditTime.mjs
 @@ -27,7 +27,7 @@
@@ -687,7 +687,7 @@ index a42c3e5d9..199709ca8 100644
  const PAGE = `${ORIGIN}/tests/browser/draftPersistence.html`;
  const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 diff --git a/tests/browser/draftPersistence.mjs b/tests/browser/draftPersistence.mjs
-index 8c688d475..c092b5d34 100644
+index 8c688d475e..c092b5d34d 100644
 --- a/tests/browser/draftPersistence.mjs
 +++ b/tests/browser/draftPersistence.mjs
 @@ -35,7 +35,7 @@ import path from 'node:path';
@@ -700,7 +700,7 @@ index 8c688d475..c092b5d34 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/duplicateTabs.mjs b/tests/browser/duplicateTabs.mjs
-index 9f7dcaeab..e8f304fe8 100644
+index 9f7dcaeab5..e8f304fe86 100644
 --- a/tests/browser/duplicateTabs.mjs
 +++ b/tests/browser/duplicateTabs.mjs
 @@ -15,7 +15,7 @@
@@ -713,7 +713,7 @@ index 9f7dcaeab..e8f304fe8 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/durableOutboxRecovery.mjs b/tests/browser/durableOutboxRecovery.mjs
-index 5f817ba94..fb4dd5d7b 100644
+index 5f817ba945..fb4dd5d7bb 100644
 --- a/tests/browser/durableOutboxRecovery.mjs
 +++ b/tests/browser/durableOutboxRecovery.mjs
 @@ -10,7 +10,7 @@
@@ -726,7 +726,7 @@ index 5f817ba94..fb4dd5d7b 100644
  
  const browser = await chromium.launch();
 diff --git a/tests/browser/editorKeyRoundTrip.mjs b/tests/browser/editorKeyRoundTrip.mjs
-index 85220edf1..d3f7d4479 100644
+index 85220edf17..d3f7d44793 100644
 --- a/tests/browser/editorKeyRoundTrip.mjs
 +++ b/tests/browser/editorKeyRoundTrip.mjs
 @@ -48,7 +48,7 @@ import { readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
@@ -739,7 +739,7 @@ index 85220edf1..d3f7d4479 100644
  const require = createRequire(import.meta.url);
  const here = path.dirname(fileURLToPath(import.meta.url));
 diff --git a/tests/browser/enterContractSurvey.mjs b/tests/browser/enterContractSurvey.mjs
-index 384897c3a..860573693 100644
+index 384897c3a8..860573693d 100644
 --- a/tests/browser/enterContractSurvey.mjs
 +++ b/tests/browser/enterContractSurvey.mjs
 @@ -26,7 +26,7 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
@@ -752,7 +752,7 @@ index 384897c3a..860573693 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/errorRecovery.mjs b/tests/browser/errorRecovery.mjs
-index 0ee3fc77a..1110863db 100644
+index 0ee3fc77a2..1110863dbd 100644
 --- a/tests/browser/errorRecovery.mjs
 +++ b/tests/browser/errorRecovery.mjs
 @@ -13,7 +13,7 @@
@@ -765,7 +765,7 @@ index 0ee3fc77a..1110863db 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
-index aa3447167..427e187f4 100644
+index aa34471678..427e187f4b 100644
 --- a/tests/browser/everyQuestionRenders.mjs
 +++ b/tests/browser/everyQuestionRenders.mjs
 @@ -75,7 +75,7 @@ if (process.argv.includes('--serve')) {
@@ -778,7 +778,7 @@ index aa3447167..427e187f4 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  
 diff --git a/tests/browser/familyPinContainment.mjs b/tests/browser/familyPinContainment.mjs
-index e162678e7..3de020284 100644
+index e162678e72..3de020284c 100644
 --- a/tests/browser/familyPinContainment.mjs
 +++ b/tests/browser/familyPinContainment.mjs
 @@ -11,7 +11,7 @@
@@ -799,7 +799,7 @@ index e162678e7..3de020284 100644
    const pageErrors = [];
    page.on('pageerror', (error) => pageErrors.push(error.message));
 diff --git a/tests/browser/feedbackReasons2.mjs b/tests/browser/feedbackReasons2.mjs
-index 3fd9e24ed..d5278b5b9 100644
+index 3fd9e24ed6..d5278b5b9d 100644
 --- a/tests/browser/feedbackReasons2.mjs
 +++ b/tests/browser/feedbackReasons2.mjs
 @@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
@@ -812,7 +812,7 @@ index 3fd9e24ed..d5278b5b9 100644
  const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/feedbackReasons2');
  mkdirSync(ARTIFACTS, { recursive: true });
 diff --git a/tests/browser/feedbackTeaches.mjs b/tests/browser/feedbackTeaches.mjs
-index ed860262f..1e3c28dae 100644
+index ed860262f2..1e3c28daee 100644
 --- a/tests/browser/feedbackTeaches.mjs
 +++ b/tests/browser/feedbackTeaches.mjs
 @@ -30,7 +30,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -825,7 +825,7 @@ index ed860262f..1e3c28dae 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/feedbackTeachesHintPlace.mjs b/tests/browser/feedbackTeachesHintPlace.mjs
-index 21b57f698..946e30457 100644
+index 21b57f698c..946e304571 100644
 --- a/tests/browser/feedbackTeachesHintPlace.mjs
 +++ b/tests/browser/feedbackTeachesHintPlace.mjs
 @@ -31,7 +31,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -838,7 +838,7 @@ index 21b57f698..946e30457 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/figureDescriptions.mjs b/tests/browser/figureDescriptions.mjs
-index 2c33d9d0c..3164e9483 100644
+index 2c33d9d0c2..3164e9483f 100644
 --- a/tests/browser/figureDescriptions.mjs
 +++ b/tests/browser/figureDescriptions.mjs
 @@ -43,7 +43,7 @@ import path from 'node:path';
@@ -851,7 +851,7 @@ index 2c33d9d0c..3164e9483 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/focusSafeToolControls.mjs b/tests/browser/focusSafeToolControls.mjs
-index 3dc7fbc33..87e1907c0 100644
+index 3dc7fbc33f..87e1907c04 100644
 --- a/tests/browser/focusSafeToolControls.mjs
 +++ b/tests/browser/focusSafeToolControls.mjs
 @@ -28,7 +28,7 @@
@@ -864,7 +864,7 @@ index 3dc7fbc33..87e1907c0 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/forcedColorsCertification.mjs b/tests/browser/forcedColorsCertification.mjs
-index f49ae1127..c0540f361 100644
+index f49ae1127a..c0540f3610 100644
 --- a/tests/browser/forcedColorsCertification.mjs
 +++ b/tests/browser/forcedColorsCertification.mjs
 @@ -277,7 +277,7 @@ const main = async () => {
@@ -877,7 +877,7 @@ index f49ae1127..c0540f361 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/forcedColorsSelfTest.mjs b/tests/browser/forcedColorsSelfTest.mjs
-index c2ab20ad2..011126eb4 100644
+index c2ab20ad24..011126eb42 100644
 --- a/tests/browser/forcedColorsSelfTest.mjs
 +++ b/tests/browser/forcedColorsSelfTest.mjs
 @@ -253,7 +253,7 @@ const expectedFor = (name, scheme) => [...(Array.isArray(PAGES[name].expect) ? P
@@ -890,7 +890,7 @@ index c2ab20ad2..011126eb4 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/fractionProbe.mjs b/tests/browser/fractionProbe.mjs
-index 33f4f86a2..e6bff7f76 100644
+index 33f4f86a2c..e6bff7f762 100644
 --- a/tests/browser/fractionProbe.mjs
 +++ b/tests/browser/fractionProbe.mjs
 @@ -8,7 +8,7 @@
@@ -903,7 +903,7 @@ index 33f4f86a2..e6bff7f76 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
  const browser = await chromium.launch({
 diff --git a/tests/browser/fractionTemplateGrading.mjs b/tests/browser/fractionTemplateGrading.mjs
-index d1d26217e..0b2b4413c 100644
+index d1d26217e9..0b2b4413c8 100644
 --- a/tests/browser/fractionTemplateGrading.mjs
 +++ b/tests/browser/fractionTemplateGrading.mjs
 @@ -21,7 +21,7 @@
@@ -916,7 +916,7 @@ index d1d26217e..0b2b4413c 100644
  
  const failures = [];
 diff --git a/tests/browser/gradeCenterMobile.mjs b/tests/browser/gradeCenterMobile.mjs
-index e9b448853..ce42abd9f 100644
+index e9b4488533..ce42abd9f1 100644
 --- a/tests/browser/gradeCenterMobile.mjs
 +++ b/tests/browser/gradeCenterMobile.mjs
 @@ -26,7 +26,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
@@ -929,7 +929,7 @@ index e9b448853..ce42abd9f 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/graphDescription.mjs b/tests/browser/graphDescription.mjs
-index e704d9485..7a54da329 100644
+index e704d9485a..7a54da329a 100644
 --- a/tests/browser/graphDescription.mjs
 +++ b/tests/browser/graphDescription.mjs
 @@ -19,7 +19,7 @@
@@ -942,7 +942,7 @@ index e704d9485..7a54da329 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
-index 486677721..bcea80c64 100644
+index 4866777213..bcea80c642 100644
 --- a/tests/browser/graphFeatureRushGame.mjs
 +++ b/tests/browser/graphFeatureRushGame.mjs
 @@ -49,7 +49,7 @@ import { explainLateBatches } from './support/lateRushBatches.mjs';
@@ -955,7 +955,7 @@ index 486677721..bcea80c64 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/graphKeyboardRoute.mjs b/tests/browser/graphKeyboardRoute.mjs
-index 9c36d9dda..6dcdbee76 100644
+index 9c36d9ddac..6dcdbee765 100644
 --- a/tests/browser/graphKeyboardRoute.mjs
 +++ b/tests/browser/graphKeyboardRoute.mjs
 @@ -32,7 +32,7 @@
@@ -968,7 +968,7 @@ index 9c36d9dda..6dcdbee76 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/graphPointCheck.mjs b/tests/browser/graphPointCheck.mjs
-index 007daf878..a338e1680 100644
+index 007daf8784..a338e1680a 100644
 --- a/tests/browser/graphPointCheck.mjs
 +++ b/tests/browser/graphPointCheck.mjs
 @@ -32,7 +32,7 @@
@@ -981,7 +981,7 @@ index 007daf878..a338e1680 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/graphingCalculatorDesmos.mjs b/tests/browser/graphingCalculatorDesmos.mjs
-index 63e971da2..2109ca262 100644
+index 63e971da28..2109ca262f 100644
 --- a/tests/browser/graphingCalculatorDesmos.mjs
 +++ b/tests/browser/graphingCalculatorDesmos.mjs
 @@ -47,7 +47,7 @@ import assert from 'node:assert/strict';
@@ -994,7 +994,7 @@ index 63e971da2..2109ca262 100644
  const shots = process.env.SHOTS || '';
  if (shots) mkdirSync(shots, { recursive: true });
 diff --git a/tests/browser/graphingCalculatorNoRoom.mjs b/tests/browser/graphingCalculatorNoRoom.mjs
-index 2e8fa98fb..31bae0bf2 100644
+index 2e8fa98fb0..31bae0bf23 100644
 --- a/tests/browser/graphingCalculatorNoRoom.mjs
 +++ b/tests/browser/graphingCalculatorNoRoom.mjs
 @@ -12,7 +12,7 @@
@@ -1008,7 +1008,7 @@ index 2e8fa98fb..31bae0bf2 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/guardedBrowser.mjs b/tests/browser/guardedBrowser.mjs
 new file mode 100644
-index 000000000..382367e36
+index 0000000000..382367e366
 --- /dev/null
 +++ b/tests/browser/guardedBrowser.mjs
 @@ -0,0 +1,107 @@
@@ -1120,7 +1120,7 @@ index 000000000..382367e36
 +  })),
 +};
 diff --git a/tests/browser/hintsThatFit.mjs b/tests/browser/hintsThatFit.mjs
-index f0b2fc94e..c7e967891 100644
+index f0b2fc94ea..c7e967891a 100644
 --- a/tests/browser/hintsThatFit.mjs
 +++ b/tests/browser/hintsThatFit.mjs
 @@ -21,7 +21,7 @@
@@ -1133,7 +1133,7 @@ index f0b2fc94e..c7e967891 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/hostAccessibility.mjs b/tests/browser/hostAccessibility.mjs
-index 9faacc763..e383e614f 100644
+index 9faacc7632..e383e614f8 100644
 --- a/tests/browser/hostAccessibility.mjs
 +++ b/tests/browser/hostAccessibility.mjs
 @@ -26,7 +26,7 @@
@@ -1146,7 +1146,7 @@ index 9faacc763..e383e614f 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/keyboardSweep.mjs b/tests/browser/keyboardSweep.mjs
-index 71017a1e2..ff2838b91 100644
+index 71017a1e2a..ff2838b91b 100644
 --- a/tests/browser/keyboardSweep.mjs
 +++ b/tests/browser/keyboardSweep.mjs
 @@ -467,7 +467,7 @@ const PAGE_HELPERS = () => {
@@ -1159,7 +1159,7 @@ index 71017a1e2..ff2838b91 100644
  // The container's Chromium (a symlink to the binary) when it is there;
  // otherwise whatever Playwright resolves on its own.
 diff --git a/tests/browser/lineGraphGame.mjs b/tests/browser/lineGraphGame.mjs
-index af74a83c1..1b1862b5c 100644
+index af74a83c16..1b1862b5c6 100644
 --- a/tests/browser/lineGraphGame.mjs
 +++ b/tests/browser/lineGraphGame.mjs
 @@ -56,7 +56,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
@@ -1172,7 +1172,7 @@ index af74a83c1..1b1862b5c 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/linearMultipleRepresentations.mjs b/tests/browser/linearMultipleRepresentations.mjs
-index 5be0b28c7..b2d0982e1 100644
+index 5be0b28c74..b2d0982e18 100644
 --- a/tests/browser/linearMultipleRepresentations.mjs
 +++ b/tests/browser/linearMultipleRepresentations.mjs
 @@ -71,9 +71,8 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
@@ -1187,7 +1187,7 @@ index 5be0b28c7..b2d0982e1 100644
  const { deriveLinearMultipleRepresentations, resolveRequiredCards } = await import(path.join(ROOT, 'functions/shared/toolMath/representationBridge/linearMultipleRepresentationsMath.mjs'));
  
 diff --git a/tests/browser/liveChallengeAutoSubmit.mjs b/tests/browser/liveChallengeAutoSubmit.mjs
-index a9749e27e..4f8f0b46e 100644
+index a9749e27e0..4f8f0b46e4 100644
 --- a/tests/browser/liveChallengeAutoSubmit.mjs
 +++ b/tests/browser/liveChallengeAutoSubmit.mjs
 @@ -53,7 +53,8 @@ import { balanced, cancelPair, declareOutcome, relationState, relationStatus } f
@@ -1209,7 +1209,7 @@ index a9749e27e..4f8f0b46e 100644
    page.on('pageerror', (error) => findings.push({ journey: 'page', detail: String(error) }));
    await page.goto(`${PAGE}${query}`);
 diff --git a/tests/browser/liveChallengeChoiceKeyboard.mjs b/tests/browser/liveChallengeChoiceKeyboard.mjs
-index 7628f6e0b..77dbd5b53 100644
+index 7628f6e0b6..77dbd5b533 100644
 --- a/tests/browser/liveChallengeChoiceKeyboard.mjs
 +++ b/tests/browser/liveChallengeChoiceKeyboard.mjs
 @@ -33,7 +33,7 @@ const PENDING_KEY = 'live-challenge-pending-a11y-room~910002-0-1';
@@ -1222,7 +1222,7 @@ index 7628f6e0b..77dbd5b53 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/liveChallengeGame.mjs b/tests/browser/liveChallengeGame.mjs
-index 5a2957f8e..f561dfd97 100644
+index 5a2957f8e9..f561dfd97a 100644
 --- a/tests/browser/liveChallengeGame.mjs
 +++ b/tests/browser/liveChallengeGame.mjs
 @@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
@@ -1235,7 +1235,7 @@ index 5a2957f8e..f561dfd97 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/liveChallengeProjectorPrivacyQa.mjs b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
-index fe3cad615..c3280ea26 100644
+index fe3cad6156..c3280ea261 100644
 --- a/tests/browser/liveChallengeProjectorPrivacyQa.mjs
 +++ b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
 @@ -63,8 +63,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
@@ -1249,7 +1249,7 @@ index fe3cad615..c3280ea26 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/liveChallengeRepeatedMatches.mjs b/tests/browser/liveChallengeRepeatedMatches.mjs
-index 50099de1a..e239a9b35 100644
+index 50099de1a1..e239a9b35e 100644
 --- a/tests/browser/liveChallengeRepeatedMatches.mjs
 +++ b/tests/browser/liveChallengeRepeatedMatches.mjs
 @@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
@@ -1262,7 +1262,7 @@ index 50099de1a..e239a9b35 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/liveChallengeSharedDeviceQa.mjs b/tests/browser/liveChallengeSharedDeviceQa.mjs
-index fe90cdc95..5c6b1338b 100644
+index fe90cdc952..5c6b1338b2 100644
 --- a/tests/browser/liveChallengeSharedDeviceQa.mjs
 +++ b/tests/browser/liveChallengeSharedDeviceQa.mjs
 @@ -26,8 +26,7 @@ import { balancedMove } from './stepAlgebraDriver.mjs';
@@ -1276,7 +1276,7 @@ index fe90cdc95..5c6b1338b 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
-index 360bb79b7..3121d3e6e 100644
+index 360bb79b7e..3121d3e6e4 100644
 --- a/tests/browser/liveChallengeShellQa.mjs
 +++ b/tests/browser/liveChallengeShellQa.mjs
 @@ -80,7 +80,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
@@ -1298,7 +1298,7 @@ index 360bb79b7..3121d3e6e 100644
    if (init) await context.addInitScript(init.fn, init.arg);
    const page = await context.newPage();
 diff --git a/tests/browser/liveChallengeTeachingQa.mjs b/tests/browser/liveChallengeTeachingQa.mjs
-index e6c6ed4fd..e805bd215 100644
+index e6c6ed4fd0..e805bd2156 100644
 --- a/tests/browser/liveChallengeTeachingQa.mjs
 +++ b/tests/browser/liveChallengeTeachingQa.mjs
 @@ -55,8 +55,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
@@ -1321,7 +1321,7 @@ index e6c6ed4fd..e805bd215 100644
    const page = await context.newPage();
    const errors = [];
 diff --git a/tests/browser/lmrProcessMode.mjs b/tests/browser/lmrProcessMode.mjs
-index 67e5a6108..24ca6873a 100644
+index 67e5a61086..24ca6873a0 100644
 --- a/tests/browser/lmrProcessMode.mjs
 +++ b/tests/browser/lmrProcessMode.mjs
 @@ -53,8 +53,7 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
@@ -1335,7 +1335,7 @@ index 67e5a6108..24ca6873a 100644
  const { deriveLinearMultipleRepresentations } = await import(path.join(ROOT, 'functions/shared/toolMath/representationBridge/linearMultipleRepresentationsMath.mjs'));
  
 diff --git a/tests/browser/mathBoxFocus.mjs b/tests/browser/mathBoxFocus.mjs
-index fd980aeee..c89f74c93 100644
+index fd980aeee5..c89f74c930 100644
 --- a/tests/browser/mathBoxFocus.mjs
 +++ b/tests/browser/mathBoxFocus.mjs
 @@ -37,7 +37,7 @@
@@ -1348,7 +1348,7 @@ index fd980aeee..c89f74c93 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/mathEntryContract.mjs b/tests/browser/mathEntryContract.mjs
-index e0c1cca4d..5fd264799 100644
+index e0c1cca4d6..5fd2647993 100644
 --- a/tests/browser/mathEntryContract.mjs
 +++ b/tests/browser/mathEntryContract.mjs
 @@ -18,7 +18,7 @@ import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
@@ -1361,7 +1361,7 @@ index e0c1cca4d..5fd264799 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
  
 diff --git a/tests/browser/mathFontsProduction.mjs b/tests/browser/mathFontsProduction.mjs
-index c238e1af5..b3f81550e 100644
+index c238e1af54..b3f81550e7 100644
 --- a/tests/browser/mathFontsProduction.mjs
 +++ b/tests/browser/mathFontsProduction.mjs
 @@ -20,7 +20,7 @@ import net from 'node:net';
@@ -1374,7 +1374,7 @@ index c238e1af5..b3f81550e 100644
  const failures = [];
  const check = (ok, label, detail = '') => {
 diff --git a/tests/browser/mathKeypadToolbar.mjs b/tests/browser/mathKeypadToolbar.mjs
-index 200dde029..954f32de7 100644
+index 200dde0298..954f32de75 100644
 --- a/tests/browser/mathKeypadToolbar.mjs
 +++ b/tests/browser/mathKeypadToolbar.mjs
 @@ -13,7 +13,7 @@
@@ -1387,7 +1387,7 @@ index 200dde029..954f32de7 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/mathSpeech.mjs b/tests/browser/mathSpeech.mjs
-index a27e17c1b..db078fb13 100644
+index a27e17c1bb..db078fb136 100644
 --- a/tests/browser/mathSpeech.mjs
 +++ b/tests/browser/mathSpeech.mjs
 @@ -23,7 +23,7 @@
@@ -1400,7 +1400,7 @@ index a27e17c1b..db078fb13 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/mathToolInteractionContrast.mjs b/tests/browser/mathToolInteractionContrast.mjs
-index fe4c7f622..109bf22f8 100644
+index fe4c7f622e..109bf22f85 100644
 --- a/tests/browser/mathToolInteractionContrast.mjs
 +++ b/tests/browser/mathToolInteractionContrast.mjs
 @@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
@@ -1413,7 +1413,7 @@ index fe4c7f622..109bf22f8 100644
  const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
  const artifacts = 'tests/browser/artifacts/mathToolContrast';
 diff --git a/tests/browser/matrixLabFeedback.mjs b/tests/browser/matrixLabFeedback.mjs
-index 3d8f06a95..74017bad5 100644
+index 3d8f06a95b..74017bad5d 100644
 --- a/tests/browser/matrixLabFeedback.mjs
 +++ b/tests/browser/matrixLabFeedback.mjs
 @@ -42,8 +42,7 @@ import path from 'node:path';
@@ -1427,7 +1427,7 @@ index 3d8f06a95..74017bad5 100644
  
  const findings = [];
 diff --git a/tests/browser/matrixStudentPanel.mjs b/tests/browser/matrixStudentPanel.mjs
-index a87743741..9c861cd15 100644
+index a877437411..9c861cd156 100644
 --- a/tests/browser/matrixStudentPanel.mjs
 +++ b/tests/browser/matrixStudentPanel.mjs
 @@ -19,14 +19,13 @@
@@ -1447,7 +1447,7 @@ index a87743741..9c861cd15 100644
  const failures = [];
  let passed = 0;
 diff --git a/tests/browser/mobileLayoutAudit.mjs b/tests/browser/mobileLayoutAudit.mjs
-index 788dbad51..d1504321a 100644
+index 788dbad519..d1504321ac 100644
 --- a/tests/browser/mobileLayoutAudit.mjs
 +++ b/tests/browser/mobileLayoutAudit.mjs
 @@ -23,7 +23,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -1460,7 +1460,7 @@ index 788dbad51..d1504321a 100644
  const mathPath = require('../../functions/lib/mathPath.js');
  
 diff --git a/tests/browser/moduleRecoveryLock.mjs b/tests/browser/moduleRecoveryLock.mjs
-index 565321f31..d99dd0853 100644
+index 565321f313..d99dd0853b 100644
 --- a/tests/browser/moduleRecoveryLock.mjs
 +++ b/tests/browser/moduleRecoveryLock.mjs
 @@ -10,7 +10,7 @@
@@ -1473,7 +1473,7 @@ index 565321f31..d99dd0853 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
-index 2328778a6..7a4182117 100644
+index 2328778a6a..7a41821175 100644
 --- a/tests/browser/myMathPathLandmarks.mjs
 +++ b/tests/browser/myMathPathLandmarks.mjs
 @@ -23,7 +23,7 @@ const origins = { app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5
@@ -1486,7 +1486,7 @@ index 2328778a6..7a4182117 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/myMathPathProgress.mjs b/tests/browser/myMathPathProgress.mjs
-index 38ca3a1b0..6326af9f3 100644
+index 38ca3a1b08..6326af9f3c 100644
 --- a/tests/browser/myMathPathProgress.mjs
 +++ b/tests/browser/myMathPathProgress.mjs
 @@ -21,7 +21,7 @@
@@ -1499,7 +1499,7 @@ index 38ca3a1b0..6326af9f3 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5214';
  const SHOTS = process.env.AUDIT_SCREENSHOTS || null;
 diff --git a/tests/browser/myPathFreezeFailure.mjs b/tests/browser/myPathFreezeFailure.mjs
-index 8c19ab232..9397b27ee 100644
+index 8c19ab2320..9397b27eec 100644
 --- a/tests/browser/myPathFreezeFailure.mjs
 +++ b/tests/browser/myPathFreezeFailure.mjs
 @@ -19,11 +19,10 @@
@@ -1516,7 +1516,7 @@ index 8c19ab232..9397b27ee 100644
  const failures = [];
  const check = (ok, message) => { if (!ok) failures.push(message); };
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index 536af2fcb..d29320a9f 100644
+index 536af2fcbf..d29320a9fc 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
 @@ -55,7 +55,7 @@ if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
@@ -1529,7 +1529,7 @@ index 536af2fcb..d29320a9f 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index cfb2fbdaa..ff5bffa9a 100644
+index cfb2fbdaa9..ff5bffa9a7 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -60,7 +60,7 @@ if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
@@ -1542,7 +1542,7 @@ index cfb2fbdaa..ff5bffa9a 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index d44e36ab1..65af7d7fd 100644
+index d44e36ab1e..65af7d7fd6 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -51,7 +51,7 @@ if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
@@ -1555,7 +1555,7 @@ index d44e36ab1..65af7d7fd 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/numberBoxWords.mjs b/tests/browser/numberBoxWords.mjs
-index d40a2148e..e1d4268c2 100644
+index d40a2148ef..e1d4268c28 100644
 --- a/tests/browser/numberBoxWords.mjs
 +++ b/tests/browser/numberBoxWords.mjs
 @@ -14,7 +14,7 @@
@@ -1568,7 +1568,7 @@ index d40a2148e..e1d4268c2 100644
  const FILE = process.env.FIXTURE || new URL('../fixtures/numberBoxTyping.json', import.meta.url);
  const RECORD = process.env.RECORD || '';
 diff --git a/tests/browser/pathProgressTruth.mjs b/tests/browser/pathProgressTruth.mjs
-index 0f452b221..16331e8b3 100644
+index 0f452b2210..16331e8b3a 100644
 --- a/tests/browser/pathProgressTruth.mjs
 +++ b/tests/browser/pathProgressTruth.mjs
 @@ -10,7 +10,7 @@
@@ -1581,7 +1581,7 @@ index 0f452b221..16331e8b3 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5209';
  // The page's own server, by any loopback name (CI serves on 127.0.0.1): every
 diff --git a/tests/browser/pathRetention.mjs b/tests/browser/pathRetention.mjs
-index f2d7249ef..c58842eb8 100644
+index f2d7249ef6..c58842eb81 100644
 --- a/tests/browser/pathRetention.mjs
 +++ b/tests/browser/pathRetention.mjs
 @@ -21,7 +21,7 @@
@@ -1594,7 +1594,7 @@ index f2d7249ef..c58842eb8 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5213';
  const MIN_TAP = 44;
 diff --git a/tests/browser/pathSessionEnd.mjs b/tests/browser/pathSessionEnd.mjs
-index 57b905713..974305b67 100644
+index 57b905713e..974305b679 100644
 --- a/tests/browser/pathSessionEnd.mjs
 +++ b/tests/browser/pathSessionEnd.mjs
 @@ -27,7 +27,7 @@
@@ -1607,7 +1607,7 @@ index 57b905713..974305b67 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5212';
  const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || null;
 diff --git a/tests/browser/pathTopicBrowser.mjs b/tests/browser/pathTopicBrowser.mjs
-index 75b8f5466..3667dee51 100644
+index 75b8f5466e..3667dee516 100644
 --- a/tests/browser/pathTopicBrowser.mjs
 +++ b/tests/browser/pathTopicBrowser.mjs
 @@ -15,7 +15,7 @@
@@ -1620,7 +1620,7 @@ index 75b8f5466..3667dee51 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5215';
  // The page's own server, by any loopback name (CI serves on 127.0.0.1): every
 diff --git a/tests/browser/phoneToolPanelReach.mjs b/tests/browser/phoneToolPanelReach.mjs
-index 13a8642e7..9e65611c6 100644
+index 13a8642e7c..9e65611c67 100644
 --- a/tests/browser/phoneToolPanelReach.mjs
 +++ b/tests/browser/phoneToolPanelReach.mjs
 @@ -17,7 +17,7 @@
@@ -1633,7 +1633,7 @@ index 13a8642e7..9e65611c6 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/pinchZoomTyping.mjs b/tests/browser/pinchZoomTyping.mjs
-index 5654f2716..089afe55c 100644
+index 5654f2716f..089afe55c6 100644
 --- a/tests/browser/pinchZoomTyping.mjs
 +++ b/tests/browser/pinchZoomTyping.mjs
 @@ -32,7 +32,7 @@
@@ -1646,7 +1646,7 @@ index 5654f2716..089afe55c 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/planePhoneReach.mjs b/tests/browser/planePhoneReach.mjs
-index f175b3002..ef6cef750 100644
+index f175b3002d..ef6cef750b 100644
 --- a/tests/browser/planePhoneReach.mjs
 +++ b/tests/browser/planePhoneReach.mjs
 @@ -22,7 +22,7 @@
@@ -1659,7 +1659,7 @@ index f175b3002..ef6cef750 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/planeReadoutEscape.mjs b/tests/browser/planeReadoutEscape.mjs
-index d4d30d157..787619107 100644
+index d4d30d157b..787619107c 100644
 --- a/tests/browser/planeReadoutEscape.mjs
 +++ b/tests/browser/planeReadoutEscape.mjs
 @@ -21,7 +21,7 @@
@@ -1672,7 +1672,7 @@ index d4d30d157..787619107 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/planeReplay.mjs b/tests/browser/planeReplay.mjs
-index 193f374b3..073607edc 100644
+index 193f374b3c..073607edcc 100644
 --- a/tests/browser/planeReplay.mjs
 +++ b/tests/browser/planeReplay.mjs
 @@ -37,7 +37,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -1685,7 +1685,7 @@ index 193f374b3..073607edc 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/planeReplayMoving.mjs b/tests/browser/planeReplayMoving.mjs
-index 32b126620..2e354c260 100644
+index 32b1266207..2e354c2606 100644
 --- a/tests/browser/planeReplayMoving.mjs
 +++ b/tests/browser/planeReplayMoving.mjs
 @@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
@@ -1698,7 +1698,7 @@ index 32b126620..2e354c260 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/planeSpace.mjs b/tests/browser/planeSpace.mjs
-index be9be00f4..2f036c936 100644
+index be9be00f45..2f036c9361 100644
 --- a/tests/browser/planeSpace.mjs
 +++ b/tests/browser/planeSpace.mjs
 @@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
@@ -1711,7 +1711,7 @@ index be9be00f4..2f036c936 100644
  const shots = process.env.SHOTS || null;
  const launchOptions = {};
 diff --git a/tests/browser/planeSpaceFit.mjs b/tests/browser/planeSpaceFit.mjs
-index 033f6b3d2..78591bd52 100644
+index 033f6b3d27..78591bd525 100644
 --- a/tests/browser/planeSpaceFit.mjs
 +++ b/tests/browser/planeSpaceFit.mjs
 @@ -30,7 +30,7 @@ import assert from 'node:assert/strict';
@@ -1724,7 +1724,7 @@ index 033f6b3d2..78591bd52 100644
  const shots = process.env.SHOTS || null;
  const launchOptions = {};
 diff --git a/tests/browser/planeSpaceLesson.mjs b/tests/browser/planeSpaceLesson.mjs
-index f02e48192..762c8783d 100644
+index f02e481920..762c8783db 100644
 --- a/tests/browser/planeSpaceLesson.mjs
 +++ b/tests/browser/planeSpaceLesson.mjs
 @@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
@@ -1737,7 +1737,7 @@ index f02e48192..762c8783d 100644
  const shots = process.env.SHOTS || null;
  const launchOptions = {};
 diff --git a/tests/browser/planeSpaceScreen.mjs b/tests/browser/planeSpaceScreen.mjs
-index 49f93e8c0..8cbf390cb 100644
+index 49f93e8c0c..8cbf390cb8 100644
 --- a/tests/browser/planeSpaceScreen.mjs
 +++ b/tests/browser/planeSpaceScreen.mjs
 @@ -31,7 +31,7 @@
@@ -1750,7 +1750,7 @@ index 49f93e8c0..8cbf390cb 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/planeSpaceTurn.mjs b/tests/browser/planeSpaceTurn.mjs
-index 9870f7b3d..0a403fac9 100644
+index 9870f7b3db..0a403fac96 100644
 --- a/tests/browser/planeSpaceTurn.mjs
 +++ b/tests/browser/planeSpaceTurn.mjs
 @@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
@@ -1763,7 +1763,7 @@ index 9870f7b3d..0a403fac9 100644
  const shots = process.env.SHOTS || null;
  const launchOptions = {};
 diff --git a/tests/browser/plotInteraction.mjs b/tests/browser/plotInteraction.mjs
-index 2688af146..d8ad96178 100644
+index 2688af1460..d8ad961781 100644
 --- a/tests/browser/plotInteraction.mjs
 +++ b/tests/browser/plotInteraction.mjs
 @@ -25,7 +25,7 @@
@@ -1776,7 +1776,7 @@ index 2688af146..d8ad96178 100644
  
  const DEVICES = {
 diff --git a/tests/browser/questionEditorPreflight.mjs b/tests/browser/questionEditorPreflight.mjs
-index de5897b56..aa831b801 100644
+index de5897b56a..aa831b8012 100644
 --- a/tests/browser/questionEditorPreflight.mjs
 +++ b/tests/browser/questionEditorPreflight.mjs
 @@ -47,7 +47,7 @@ import path from 'node:path';
@@ -1789,7 +1789,7 @@ index de5897b56..aa831b801 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/questionEditorSupersession.mjs b/tests/browser/questionEditorSupersession.mjs
-index 6b1261db8..2b34907ac 100644
+index 6b1261db80..2b34907ace 100644
 --- a/tests/browser/questionEditorSupersession.mjs
 +++ b/tests/browser/questionEditorSupersession.mjs
 @@ -34,7 +34,7 @@ import { writeFileSync } from 'node:fs';
@@ -1802,7 +1802,7 @@ index 6b1261db8..2b34907ac 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/questionFamilyCases.mjs b/tests/browser/questionFamilyCases.mjs
-index 579215b7c..87e72b5bc 100644
+index 579215b7cc..87e72b5bc5 100644
 --- a/tests/browser/questionFamilyCases.mjs
 +++ b/tests/browser/questionFamilyCases.mjs
 @@ -48,7 +48,7 @@ import {
@@ -1815,7 +1815,7 @@ index 579215b7c..87e72b5bc 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/questionFigures.mjs b/tests/browser/questionFigures.mjs
-index 1a21181f7..c71c0dcb3 100644
+index 1a21181f74..c71c0dcb38 100644
 --- a/tests/browser/questionFigures.mjs
 +++ b/tests/browser/questionFigures.mjs
 @@ -19,7 +19,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -1828,7 +1828,7 @@ index 1a21181f7..c71c0dcb3 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/radicalReplay.mjs b/tests/browser/radicalReplay.mjs
-index 3750f66a0..517b6ce3e 100644
+index 3750f66a00..517b6ce3ef 100644
 --- a/tests/browser/radicalReplay.mjs
 +++ b/tests/browser/radicalReplay.mjs
 @@ -33,7 +33,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -1841,7 +1841,7 @@ index 3750f66a0..517b6ce3e 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/radicalWorkshop.mjs b/tests/browser/radicalWorkshop.mjs
-index 076a75f4b..66561a0d2 100644
+index 076a75f4b9..66561a0d22 100644
 --- a/tests/browser/radicalWorkshop.mjs
 +++ b/tests/browser/radicalWorkshop.mjs
 @@ -42,7 +42,6 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
@@ -1862,7 +1862,7 @@ index 076a75f4b..66561a0d2 100644
  
  const findings = [];
 diff --git a/tests/browser/readAloudTranslate.mjs b/tests/browser/readAloudTranslate.mjs
-index f54969602..a78965873 100644
+index f54969602d..a789658732 100644
 --- a/tests/browser/readAloudTranslate.mjs
 +++ b/tests/browser/readAloudTranslate.mjs
 @@ -65,7 +65,7 @@ import { readOpenerCover } from './support/openerCover.mjs';
@@ -1875,20 +1875,20 @@ index f54969602..a78965873 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/realRules/districtSwitchesJourney.mjs b/tests/browser/realRules/districtSwitchesJourney.mjs
-index b58cde196..1ad2c9ebe 100644
+index 9d09b81290..9225968236 100644
 --- a/tests/browser/realRules/districtSwitchesJourney.mjs
 +++ b/tests/browser/realRules/districtSwitchesJourney.mjs
-@@ -33,7 +33,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/
+@@ -40,7 +40,7 @@ import { OWN_SETTINGS } from '../../../src/platform/district/ownSettingsSwitch.j
  import { DISTRICT_FIELD, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
  import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
  
 -const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 +const { chromium } = await import('../guardedBrowser.mjs');
  
- if (!BROWSER_CARRIES_DISTRICT || !QUERIES_ASK_BY_DISTRICT) throw new Error('This journey is for a build that ships both district switches on.');
- // The sign-in labels each account, and each request goes by its account's district: what release R2 turns on.
+ // The position the built app runs in (vite.config.mjs).
+ const POSITION = process.env.REAL_RULES_OWN_SETTINGS || OWN_SETTINGS;
 diff --git a/tests/browser/realRules/lateSignInAnswer.mjs b/tests/browser/realRules/lateSignInAnswer.mjs
-index 000af4bd3..b98cca609 100644
+index 000af4bd30..b98cca6092 100644
 --- a/tests/browser/realRules/lateSignInAnswer.mjs
 +++ b/tests/browser/realRules/lateSignInAnswer.mjs
 @@ -12,7 +12,7 @@
@@ -1901,7 +1901,7 @@ index 000af4bd3..b98cca609 100644
  const STUDENT = '910001';
  const PASSWORD = 'made-up-password';
 diff --git a/tests/browser/realRules/newClassJourney.mjs b/tests/browser/realRules/newClassJourney.mjs
-index 293396746..9e65fff83 100644
+index 2933967469..9e65fff834 100644
 --- a/tests/browser/realRules/newClassJourney.mjs
 +++ b/tests/browser/realRules/newClassJourney.mjs
 @@ -27,7 +27,7 @@ import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
@@ -1914,7 +1914,7 @@ index 293396746..9e65fff83 100644
  const PASSWORD = 'harness-only';
  const PIN = '4826';
 diff --git a/tests/browser/realRules/sharedDeviceSupportRecords.mjs b/tests/browser/realRules/sharedDeviceSupportRecords.mjs
-index 754f35caf..3be9d5616 100644
+index 754f35cafa..3be9d5616a 100644
 --- a/tests/browser/realRules/sharedDeviceSupportRecords.mjs
 +++ b/tests/browser/realRules/sharedDeviceSupportRecords.mjs
 @@ -16,7 +16,7 @@
@@ -1927,7 +1927,7 @@ index 754f35caf..3be9d5616 100644
  const FIRST = '910001';
  const SECOND = '910003';
 diff --git a/tests/browser/realRules/storedCopyJourney.mjs b/tests/browser/realRules/storedCopyJourney.mjs
-index 8b8c60f95..d278fa5fb 100644
+index 8b8c60f954..d278fa5fb0 100644
 --- a/tests/browser/realRules/storedCopyJourney.mjs
 +++ b/tests/browser/realRules/storedCopyJourney.mjs
 @@ -20,7 +20,7 @@
@@ -1940,7 +1940,7 @@ index 8b8c60f95..d278fa5fb 100644
  const MOVED = '910002';
  const STUDENT = '910003';
 diff --git a/tests/browser/realRules/studentLessonJourney.mjs b/tests/browser/realRules/studentLessonJourney.mjs
-index 55079802b..7f258714b 100644
+index 55079802b9..7f258714b6 100644
 --- a/tests/browser/realRules/studentLessonJourney.mjs
 +++ b/tests/browser/realRules/studentLessonJourney.mjs
 @@ -33,7 +33,7 @@
@@ -1953,7 +1953,7 @@ index 55079802b..7f258714b 100644
  const SHOTS = process.env.REAL_RULES_SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/recoveryDiscovery.mjs b/tests/browser/recoveryDiscovery.mjs
-index 581305698..b5d9c35f8 100644
+index 5813056980..b5d9c35f8d 100644
 --- a/tests/browser/recoveryDiscovery.mjs
 +++ b/tests/browser/recoveryDiscovery.mjs
 @@ -27,7 +27,7 @@ import { mkdirSync } from 'node:fs';
@@ -1974,7 +1974,7 @@ index 581305698..b5d9c35f8 100644
    const errors = [];
    page.on('pageerror', (error) => errors.push(error.message));
 diff --git a/tests/browser/recoveryReadiness.mjs b/tests/browser/recoveryReadiness.mjs
-index 1b54b788d..de831c9fd 100644
+index 1b54b788de..de831c9fd5 100644
 --- a/tests/browser/recoveryReadiness.mjs
 +++ b/tests/browser/recoveryReadiness.mjs
 @@ -22,7 +22,7 @@ import { mkdirSync } from 'node:fs';
@@ -1987,7 +1987,7 @@ index 1b54b788d..de831c9fd 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const OUT = process.env.RECOVERY_SHOTS_DIR || path.join(here, 'artifacts/recoveryReadiness');
 diff --git a/tests/browser/referenceCards.mjs b/tests/browser/referenceCards.mjs
-index 8aa92714d..a39a8d461 100644
+index 8aa92714d6..a39a8d461f 100644
 --- a/tests/browser/referenceCards.mjs
 +++ b/tests/browser/referenceCards.mjs
 @@ -43,7 +43,7 @@ import { REFERENCE_CARD_TEXT } from '../../src/platform/supports/referenceCards/
@@ -2000,7 +2000,7 @@ index 8aa92714d..a39a8d461 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/regressionCalculatorPhone.mjs b/tests/browser/regressionCalculatorPhone.mjs
-index 7e0f1c2bf..977c999fc 100644
+index 7e0f1c2bf6..977c999fc2 100644
 --- a/tests/browser/regressionCalculatorPhone.mjs
 +++ b/tests/browser/regressionCalculatorPhone.mjs
 @@ -1,7 +1,7 @@
@@ -2013,7 +2013,7 @@ index 7e0f1c2bf..977c999fc 100644
  const launchOptions = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/relationPlotGrading.mjs b/tests/browser/relationPlotGrading.mjs
-index 7410e625c..c6a76cb51 100644
+index 7410e625c8..c6a76cb519 100644
 --- a/tests/browser/relationPlotGrading.mjs
 +++ b/tests/browser/relationPlotGrading.mjs
 @@ -14,7 +14,7 @@
@@ -2026,7 +2026,7 @@ index 7410e625c..c6a76cb51 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/relationSquareRoot.mjs b/tests/browser/relationSquareRoot.mjs
-index bd1133e9a..7231a746e 100644
+index bd1133e9a5..7231a746e4 100644
 --- a/tests/browser/relationSquareRoot.mjs
 +++ b/tests/browser/relationSquareRoot.mjs
 @@ -36,8 +36,7 @@ import path from 'node:path';
@@ -2040,7 +2040,7 @@ index bd1133e9a..7231a746e 100644
  const REFUSED = /will not apply square roots here/;
  const settle = (page, ms = 300) => page.waitForTimeout(ms);
 diff --git a/tests/browser/renderAudit.mjs b/tests/browser/renderAudit.mjs
-index 457cfc316..275475c3d 100644
+index 457cfc3169..275475c3d2 100644
 --- a/tests/browser/renderAudit.mjs
 +++ b/tests/browser/renderAudit.mjs
 @@ -28,7 +28,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -2053,7 +2053,7 @@ index 457cfc316..275475c3d 100644
  const require = createRequire(import.meta.url);
  const mathPath = require('../../functions/lib/mathPath.js');
 diff --git a/tests/browser/renderStability.mjs b/tests/browser/renderStability.mjs
-index 118188081..2654c04f3 100644
+index 1181880814..2654c04f37 100644
 --- a/tests/browser/renderStability.mjs
 +++ b/tests/browser/renderStability.mjs
 @@ -31,7 +31,7 @@
@@ -2066,7 +2066,7 @@ index 118188081..2654c04f3 100644
  const IDLE_WINDOW_MS = Number(process.env.IDLE_WINDOW_MS || 1500);
  const IDLE_COMMIT_LIMIT = 3;
 diff --git a/tests/browser/representationBridgePhoneStages.mjs b/tests/browser/representationBridgePhoneStages.mjs
-index d80e57ef5..bd34ec18b 100644
+index d80e57ef59..bd34ec18b5 100644
 --- a/tests/browser/representationBridgePhoneStages.mjs
 +++ b/tests/browser/representationBridgePhoneStages.mjs
 @@ -29,7 +29,7 @@
@@ -2079,7 +2079,7 @@ index d80e57ef5..bd34ec18b 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/responseFormats.mjs b/tests/browser/responseFormats.mjs
-index 7e8ede0ab..4753d9ce7 100644
+index 7e8ede0ab4..4753d9ce79 100644
 --- a/tests/browser/responseFormats.mjs
 +++ b/tests/browser/responseFormats.mjs
 @@ -38,7 +38,6 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
@@ -2100,7 +2100,7 @@ index 7e8ede0ab..4753d9ce7 100644
  
  const findings = [];
 diff --git a/tests/browser/reviewMyWork.mjs b/tests/browser/reviewMyWork.mjs
-index 9d5053638..690003452 100644
+index 9d5053638b..690003452f 100644
 --- a/tests/browser/reviewMyWork.mjs
 +++ b/tests/browser/reviewMyWork.mjs
 @@ -24,7 +24,7 @@
@@ -2113,7 +2113,7 @@ index 9d5053638..690003452 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5214';
  const SHOTS = process.env.SHOTS || null;
 diff --git a/tests/browser/rewardsQa.mjs b/tests/browser/rewardsQa.mjs
-index 71e7823f8..a2cc4c47f 100644
+index 71e7823f8a..a2cc4c47fe 100644
 --- a/tests/browser/rewardsQa.mjs
 +++ b/tests/browser/rewardsQa.mjs
 @@ -28,7 +28,7 @@ import path from 'node:path';
@@ -2126,7 +2126,7 @@ index 71e7823f8..a2cc4c47f 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/scratchpadKept.mjs b/tests/browser/scratchpadKept.mjs
-index d08aebc74..5a512a7df 100644
+index d08aebc748..5a512a7df9 100644
 --- a/tests/browser/scratchpadKept.mjs
 +++ b/tests/browser/scratchpadKept.mjs
 @@ -14,7 +14,7 @@
@@ -2139,7 +2139,7 @@ index d08aebc74..5a512a7df 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/secureAccessParity.mjs b/tests/browser/secureAccessParity.mjs
-index 1d131ceac..37f0a39e7 100644
+index 1d131ceac6..37f0a39e78 100644
 --- a/tests/browser/secureAccessParity.mjs
 +++ b/tests/browser/secureAccessParity.mjs
 @@ -44,7 +44,7 @@ import { speechTextFor } from '../../src/platform/language/speechText.js';
@@ -2152,7 +2152,7 @@ index 1d131ceac..37f0a39e7 100644
  const require = createRequire(import.meta.url);
  const mathPath = require('../../functions/lib/mathPath.js');
 diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
-index 65a1ca7ea..dea714c6e 100644
+index 65a1ca7ea7..dea714c6e7 100644
 --- a/tests/browser/secureExamNavigation.mjs
 +++ b/tests/browser/secureExamNavigation.mjs
 @@ -82,7 +82,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -2165,7 +2165,7 @@ index 65a1ca7ea..dea714c6e 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/secureExamToolFocus.mjs b/tests/browser/secureExamToolFocus.mjs
-index fca39fb75..29be22755 100644
+index fca39fb750..29be227551 100644
 --- a/tests/browser/secureExamToolFocus.mjs
 +++ b/tests/browser/secureExamToolFocus.mjs
 @@ -76,7 +76,7 @@ const TOOLS = {
@@ -2178,7 +2178,7 @@ index fca39fb75..29be22755 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/secureResults.mjs b/tests/browser/secureResults.mjs
-index beda926e1..806c781d5 100644
+index beda926e19..806c781d58 100644
 --- a/tests/browser/secureResults.mjs
 +++ b/tests/browser/secureResults.mjs
 @@ -53,7 +53,7 @@ import path from 'node:path';
@@ -2191,7 +2191,7 @@ index beda926e1..806c781d5 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/secureSaveRetry.mjs b/tests/browser/secureSaveRetry.mjs
-index c0e096c25..3e065b068 100644
+index c0e096c256..3e065b0681 100644
 --- a/tests/browser/secureSaveRetry.mjs
 +++ b/tests/browser/secureSaveRetry.mjs
 @@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
@@ -2204,7 +2204,7 @@ index c0e096c25..3e065b068 100644
  const PORT = 5249;
  const ORIGIN = `http://localhost:${PORT}`;
 diff --git a/tests/browser/secureTestSavesWhatIsShown.mjs b/tests/browser/secureTestSavesWhatIsShown.mjs
-index 23e30446a..ca1c461fd 100644
+index 23e30446a2..ca1c461fd5 100644
 --- a/tests/browser/secureTestSavesWhatIsShown.mjs
 +++ b/tests/browser/secureTestSavesWhatIsShown.mjs
 @@ -18,7 +18,7 @@ import { spawn } from 'node:child_process';
@@ -2217,7 +2217,7 @@ index 23e30446a..ca1c461fd 100644
  const PORT = Number(process.env.SECURE_NAV_PORT || 5247);
  const ORIGIN = process.env.SECURE_NAV_ORIGIN || `http://localhost:${PORT}`;
 diff --git a/tests/browser/secureTimeWarning.mjs b/tests/browser/secureTimeWarning.mjs
-index 2c730e47b..ae9e70360 100644
+index 2c730e47ba..ae9e703606 100644
 --- a/tests/browser/secureTimeWarning.mjs
 +++ b/tests/browser/secureTimeWarning.mjs
 @@ -9,7 +9,7 @@ import { spawn } from 'node:child_process';
@@ -2230,7 +2230,7 @@ index 2c730e47b..ae9e70360 100644
  const PORT = 5248;
  const ORIGIN = `http://localhost:${PORT}`;
 diff --git a/tests/browser/secureTimeWarningAddedTime.mjs b/tests/browser/secureTimeWarningAddedTime.mjs
-index 9fb9eda35..219995227 100644
+index 9fb9eda35d..2199952271 100644
 --- a/tests/browser/secureTimeWarningAddedTime.mjs
 +++ b/tests/browser/secureTimeWarningAddedTime.mjs
 @@ -11,7 +11,7 @@ import { spawn } from 'node:child_process';
@@ -2243,7 +2243,7 @@ index 9fb9eda35..219995227 100644
  const SHOTS = process.env.SECURE_WARNING_SHOTS || '';
  const PORT = 5249;
 diff --git a/tests/browser/sequenceBuildScreen.mjs b/tests/browser/sequenceBuildScreen.mjs
-index 2184b838b..ad495532d 100644
+index 2184b838bd..ad495532d9 100644
 --- a/tests/browser/sequenceBuildScreen.mjs
 +++ b/tests/browser/sequenceBuildScreen.mjs
 @@ -32,7 +32,7 @@
@@ -2256,7 +2256,7 @@ index 2184b838b..ad495532d 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/showTheStep.mjs b/tests/browser/showTheStep.mjs
-index c54661b04..bc21fee4e 100644
+index c54661b045..bc21fee4e1 100644
 --- a/tests/browser/showTheStep.mjs
 +++ b/tests/browser/showTheStep.mjs
 @@ -40,7 +40,7 @@ import { ASSESSMENT_LEAK_SELECTORS, ASSESSMENT_LEAK_TEXTS } from './support/asse
@@ -2269,7 +2269,7 @@ index c54661b04..bc21fee4e 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/smallPathFixes.mjs b/tests/browser/smallPathFixes.mjs
-index 3538c44a3..2f0ff50c7 100644
+index 3538c44a36..2f0ff50c75 100644
 --- a/tests/browser/smallPathFixes.mjs
 +++ b/tests/browser/smallPathFixes.mjs
 @@ -19,7 +19,7 @@
@@ -2282,7 +2282,7 @@ index 3538c44a3..2f0ff50c7 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5217';
  const MIN_TAP = 44;
 diff --git a/tests/browser/stagedQuestion.mjs b/tests/browser/stagedQuestion.mjs
-index ac34ffde6..1e0284a24 100644
+index ac34ffde68..1e0284a24b 100644
 --- a/tests/browser/stagedQuestion.mjs
 +++ b/tests/browser/stagedQuestion.mjs
 @@ -64,7 +64,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
@@ -2295,7 +2295,7 @@ index ac34ffde6..1e0284a24 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/staleTabRecord.mjs b/tests/browser/staleTabRecord.mjs
-index 0d40a6588..830c340a7 100644
+index 0d40a6588c..830c340a71 100644
 --- a/tests/browser/staleTabRecord.mjs
 +++ b/tests/browser/staleTabRecord.mjs
 @@ -19,7 +19,7 @@
@@ -2309,7 +2309,7 @@ index 0d40a6588..830c340a7 100644
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/standInFirebase.js b/tests/browser/standInFirebase.js
 new file mode 100644
-index 000000000..ce90766bf
+index 0000000000..ce90766bfe
 --- /dev/null
 +++ b/tests/browser/standInFirebase.js
 @@ -0,0 +1,19 @@
@@ -2333,7 +2333,7 @@ index 000000000..ce90766bf
 +// whether the network is up. A transaction asks even when off, so the host too.
 +await disableNetwork(db);
 diff --git a/tests/browser/stepAlgebraFirstOperand.mjs b/tests/browser/stepAlgebraFirstOperand.mjs
-index ee61b5825..e327e7e19 100644
+index ee61b5825c..e327e7e193 100644
 --- a/tests/browser/stepAlgebraFirstOperand.mjs
 +++ b/tests/browser/stepAlgebraFirstOperand.mjs
 @@ -84,7 +84,7 @@
@@ -2346,7 +2346,7 @@ index ee61b5825..e327e7e19 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
  const JOURNEYS = ['plain', 'cold', 'steps', 'list', 'blind', 'space', 'check', 'refused', 'cancel', 'double'];
 diff --git a/tests/browser/stepAlgebraReplay.mjs b/tests/browser/stepAlgebraReplay.mjs
-index 43a1bed68..0cd367063 100644
+index 43a1bed689..0cd367063e 100644
 --- a/tests/browser/stepAlgebraReplay.mjs
 +++ b/tests/browser/stepAlgebraReplay.mjs
 @@ -36,7 +36,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -2359,7 +2359,7 @@ index 43a1bed68..0cd367063 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/stepAlgebraReplayMoving.mjs b/tests/browser/stepAlgebraReplayMoving.mjs
-index 82900fc29..7437f802e 100644
+index 82900fc29f..7437f802e5 100644
 --- a/tests/browser/stepAlgebraReplayMoving.mjs
 +++ b/tests/browser/stepAlgebraReplayMoving.mjs
 @@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
@@ -2372,7 +2372,7 @@ index 82900fc29..7437f802e 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/stepAlgebraStructureTools.mjs b/tests/browser/stepAlgebraStructureTools.mjs
-index 7b975a6dd..2f2e0c4c2 100644
+index 7b975a6dd9..2f2e0c4c2f 100644
 --- a/tests/browser/stepAlgebraStructureTools.mjs
 +++ b/tests/browser/stepAlgebraStructureTools.mjs
 @@ -65,7 +65,7 @@ import path from 'node:path';
@@ -2385,7 +2385,7 @@ index 7b975a6dd..2f2e0c4c2 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/stepNotQueued.mjs b/tests/browser/stepNotQueued.mjs
-index 2e559ed31..044de0248 100644
+index 2e559ed316..044de02488 100644
 --- a/tests/browser/stepNotQueued.mjs
 +++ b/tests/browser/stepNotQueued.mjs
 @@ -25,7 +25,7 @@
@@ -2398,7 +2398,7 @@ index 2e559ed31..044de0248 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
  const findings = [];
 diff --git a/tests/browser/stepSolverClickNotDrag.mjs b/tests/browser/stepSolverClickNotDrag.mjs
-index 7876ab165..b3c74dca4 100644
+index 7876ab1658..b3c74dca4c 100644
 --- a/tests/browser/stepSolverClickNotDrag.mjs
 +++ b/tests/browser/stepSolverClickNotDrag.mjs
 @@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
@@ -2411,7 +2411,7 @@ index 7876ab165..b3c74dca4 100644
  const ARTIFACTS = path.join(path.resolve(here, '../..'), 'tests/browser/artifacts/stepSolverClickNotDrag');
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 diff --git a/tests/browser/stepSolverNoShakeNonMistake.mjs b/tests/browser/stepSolverNoShakeNonMistake.mjs
-index 9f4f4f6c3..becbf865f 100644
+index 9f4f4f6c38..becbf865f8 100644
 --- a/tests/browser/stepSolverNoShakeNonMistake.mjs
 +++ b/tests/browser/stepSolverNoShakeNonMistake.mjs
 @@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
@@ -2424,7 +2424,7 @@ index 9f4f4f6c3..becbf865f 100644
  const ARTIFACTS = path.join(path.resolve(here, '../..'), 'tests/browser/artifacts/stepSolverNoShakeNonMistake');
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 diff --git a/tests/browser/studentAccessibleNames.mjs b/tests/browser/studentAccessibleNames.mjs
-index c8730a3b0..bedcab192 100644
+index c8730a3b0f..bedcab1920 100644
 --- a/tests/browser/studentAccessibleNames.mjs
 +++ b/tests/browser/studentAccessibleNames.mjs
 @@ -279,7 +279,7 @@ const runCompleteBadge = async (page, viewport) => {
@@ -2437,7 +2437,7 @@ index c8730a3b0..bedcab192 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/studentGradesRaise.mjs b/tests/browser/studentGradesRaise.mjs
-index 08703fb21..5089ffde1 100644
+index 08703fb217..5089ffde17 100644
 --- a/tests/browser/studentGradesRaise.mjs
 +++ b/tests/browser/studentGradesRaise.mjs
 @@ -24,7 +24,7 @@ import path from 'node:path';
@@ -2450,7 +2450,7 @@ index 08703fb21..5089ffde1 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5212';
  const shotsIndex = process.argv.indexOf('--shots');
 diff --git a/tests/browser/studentHomeToday.mjs b/tests/browser/studentHomeToday.mjs
-index e4e45d74f..49ffd9395 100644
+index e4e45d74f4..49ffd93953 100644
 --- a/tests/browser/studentHomeToday.mjs
 +++ b/tests/browser/studentHomeToday.mjs
 @@ -27,7 +27,7 @@ import { mkdirSync } from 'node:fs';
@@ -2463,7 +2463,7 @@ index e4e45d74f..49ffd9395 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5211';
  const shotsAt = process.argv.indexOf('--shots');
 diff --git a/tests/browser/studentResultUpNext.mjs b/tests/browser/studentResultUpNext.mjs
-index 3d16f9d75..7eb929967 100644
+index 3d16f9d750..7eb9299674 100644
 --- a/tests/browser/studentResultUpNext.mjs
 +++ b/tests/browser/studentResultUpNext.mjs
 @@ -27,14 +27,7 @@ import { mkdirSync } from 'node:fs';
@@ -2483,7 +2483,7 @@ index 3d16f9d75..7eb929967 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5213';
  const shotsArg = process.argv.indexOf('--shots');
 diff --git a/tests/browser/studentShellLargeText.mjs b/tests/browser/studentShellLargeText.mjs
-index 250ce9db0..079afa94e 100644
+index 250ce9db02..079afa94e9 100644
 --- a/tests/browser/studentShellLargeText.mjs
 +++ b/tests/browser/studentShellLargeText.mjs
 @@ -85,7 +85,7 @@ const origins = {
@@ -2504,7 +2504,7 @@ index 250ce9db0..079afa94e 100644
    // The teacher harness writes its schedule from the clock ("closes 2:44
    // PM"): screenshots compared across runs need one fixed time.
 diff --git a/tests/browser/studentUxPlatform.mjs b/tests/browser/studentUxPlatform.mjs
-index 5a4ac757d..ae64a65be 100644
+index 5a4ac757d0..ae64a65bef 100644
 --- a/tests/browser/studentUxPlatform.mjs
 +++ b/tests/browser/studentUxPlatform.mjs
 @@ -79,7 +79,7 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
@@ -2517,7 +2517,7 @@ index 5a4ac757d..ae64a65be 100644
  
  const LAPTOP = { viewport: { width: 1366, height: 768 } };
 diff --git a/tests/browser/studentWhatChanged.mjs b/tests/browser/studentWhatChanged.mjs
-index 19829c4ba..fc5b5829f 100644
+index 19829c4ba6..fc5b5829fd 100644
 --- a/tests/browser/studentWhatChanged.mjs
 +++ b/tests/browser/studentWhatChanged.mjs
 @@ -19,7 +19,7 @@
@@ -2530,7 +2530,7 @@ index 19829c4ba..fc5b5829f 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5215';
  const SHOTS = process.argv[2] || null;
 diff --git a/tests/browser/submitNotQueued.mjs b/tests/browser/submitNotQueued.mjs
-index 6a86ac230..5eeb7025c 100644
+index 6a86ac2305..5eeb7025c7 100644
 --- a/tests/browser/submitNotQueued.mjs
 +++ b/tests/browser/submitNotQueued.mjs
 @@ -11,7 +11,7 @@
@@ -2543,7 +2543,7 @@ index 6a86ac230..5eeb7025c 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
  const findings = [];
 diff --git a/tests/browser/support/newStudentViewHarness.mjs b/tests/browser/support/newStudentViewHarness.mjs
-index 7a241a5d4..d1405e8a8 100644
+index 7a241a5d40..d1405e8a8d 100644
 --- a/tests/browser/support/newStudentViewHarness.mjs
 +++ b/tests/browser/support/newStudentViewHarness.mjs
 @@ -27,7 +27,7 @@ export const startNewStudentView = async () => {
@@ -2556,7 +2556,7 @@ index 7a241a5d4..d1405e8a8 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/systemsBackSubstitution.mjs b/tests/browser/systemsBackSubstitution.mjs
-index 454a35b16..9b520d098 100644
+index 454a35b163..9b520d098a 100644
 --- a/tests/browser/systemsBackSubstitution.mjs
 +++ b/tests/browser/systemsBackSubstitution.mjs
 @@ -47,7 +47,7 @@ import {
@@ -2569,7 +2569,7 @@ index 454a35b16..9b520d098 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/systemsRushScreens.mjs b/tests/browser/systemsRushScreens.mjs
-index 6c3ad033c..9f07912a4 100644
+index 6c3ad033ce..9f07912a4a 100644
 --- a/tests/browser/systemsRushScreens.mjs
 +++ b/tests/browser/systemsRushScreens.mjs
 @@ -43,7 +43,7 @@ const VITE_PORT = Number(process.env.SYSTEMS_RUSH_VITE_PORT || 5199);
@@ -2582,7 +2582,7 @@ index 6c3ad033c..9f07912a4 100644
  const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
  
 diff --git a/tests/browser/systemsWorkspaceStudio.mjs b/tests/browser/systemsWorkspaceStudio.mjs
-index c2d9167c9..de4b1b40c 100644
+index c2d9167c90..de4b1b40cd 100644
 --- a/tests/browser/systemsWorkspaceStudio.mjs
 +++ b/tests/browser/systemsWorkspaceStudio.mjs
 @@ -71,7 +71,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
@@ -2595,7 +2595,7 @@ index c2d9167c9..de4b1b40c 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/targetSizePinnedBar.mjs b/tests/browser/targetSizePinnedBar.mjs
-index d1b47d7ca..3cf425a3c 100644
+index d1b47d7ca8..3cf425a3c4 100644
 --- a/tests/browser/targetSizePinnedBar.mjs
 +++ b/tests/browser/targetSizePinnedBar.mjs
 @@ -14,7 +14,7 @@
@@ -2608,7 +2608,7 @@ index d1b47d7ca..3cf425a3c 100644
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/teacherGuides/walk.mjs b/tests/browser/teacherGuides/walk.mjs
-index cdd17b004..c093acfcf 100644
+index cdd17b0042..c093acfcfe 100644
 --- a/tests/browser/teacherGuides/walk.mjs
 +++ b/tests/browser/teacherGuides/walk.mjs
 @@ -21,7 +21,7 @@ import { GUIDE_NAMES } from '../../../src/platform/teacher/guides/guideNames.js'
@@ -2621,7 +2621,7 @@ index cdd17b004..c093acfcf 100644
  const USUAL = args.includes('--usual');
  const PICTURES = args.includes('--pictures') && !USUAL;
 diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
-index b284fc2b7..c77300773 100644
+index b284fc2b7e..c773007736 100644
 --- a/tests/browser/teacherScreensA11ySweep.mjs
 +++ b/tests/browser/teacherScreensA11ySweep.mjs
 @@ -535,7 +535,7 @@ const runSweep = async () => {
@@ -2634,7 +2634,7 @@ index b284fc2b7..c77300773 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/teacherViewMeasure.mjs b/tests/browser/teacherViewMeasure.mjs
-index 3f4c97063..f79cdee96 100644
+index 3f4c97063e..f79cdee96f 100644
 --- a/tests/browser/teacherViewMeasure.mjs
 +++ b/tests/browser/teacherViewMeasure.mjs
 @@ -20,7 +20,7 @@ import path from 'node:path';
@@ -2647,7 +2647,7 @@ index 3f4c97063..f79cdee96 100644
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1${process.argv.includes('--full-load') ? '&load=full' : ''}`;
  const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 diff --git a/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
-index 22856955b..c76121717 100644
+index 22856955b3..c76121717f 100644
 --- a/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -2660,7 +2660,7 @@ index 22856955b..c76121717 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
-index 87c5fa59b..2cca771f2 100644
+index 87c5fa59ba..2cca771f2c 100644
 --- a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
 @@ -42,7 +42,7 @@ import { fileURLToPath } from 'node:url';
@@ -2673,7 +2673,7 @@ index 87c5fa59b..2cca771f2 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
-index 6bb132260..e39f4779c 100644
+index 6bb132260d..e39f4779cb 100644
 --- a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -2686,7 +2686,7 @@ index 6bb132260..e39f4779c 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs b/tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
-index f5441d514..c3e46d52f 100644
+index f5441d5148..c3e46d52fe 100644
 --- a/tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
 @@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
@@ -2699,7 +2699,7 @@ index f5441d514..c3e46d52f 100644
  const { callGeminiAssignmentAuthor } = createRequire(import.meta.url)('../../../functions/lib/geminiAssignmentAi.js');
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 diff --git a/tests/browser/teacherWorkflow/appUrlJourneys.mjs b/tests/browser/teacherWorkflow/appUrlJourneys.mjs
-index 0af2dbe17..8cbecb0f6 100644
+index 0af2dbe170..8cbecb0f65 100644
 --- a/tests/browser/teacherWorkflow/appUrlJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/appUrlJourneys.mjs
 @@ -42,7 +42,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -2712,7 +2712,7 @@ index 0af2dbe17..8cbecb0f6 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs b/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs
-index 1b2afcd20..fe763f4b3 100644
+index 1b2afcd200..fe763f4b31 100644
 --- a/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs
 @@ -52,7 +52,7 @@ import { newSchoolContext } from './schoolClock.mjs';
@@ -2725,7 +2725,7 @@ index 1b2afcd20..fe763f4b3 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854e..e740de3f7 100644
+index ed739854ed..e740de3f73 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -65,7 +65,7 @@
@@ -2738,7 +2738,7 @@ index ed739854e..e740de3f7 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const LIVE_CHALLENGE_ORIGIN = process.env.LIVE_CHALLENGE_HARNESS_ORIGIN || 'http://127.0.0.1:5189';
 diff --git a/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
-index 01c8172f9..1ee03796f 100644
+index 01c8172f9e..1ee03796f2 100644
 --- a/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -2751,7 +2751,7 @@ index 01c8172f9..1ee03796f 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
-index 265861839..77d98c37f 100644
+index 2658618390..77d98c37f8 100644
 --- a/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
 @@ -19,7 +19,7 @@ import { mkdirSync } from 'node:fs';
@@ -2764,7 +2764,7 @@ index 265861839..77d98c37f 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs b/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
-index 783d8468a..059cdfe8c 100644
+index 783d8468a9..059cdfe8c2 100644
 --- a/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -2777,7 +2777,7 @@ index 783d8468a..059cdfe8c 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
-index 7bb394cfa..b6b23acb6 100644
+index 7bb394cfab..b6b23acb6a 100644
 --- a/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -2790,7 +2790,7 @@ index 7bb394cfa..b6b23acb6 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs b/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
-index cf0d3b5aa..7cf2cc219 100644
+index cf0d3b5aad..7cf2cc219c 100644
 --- a/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
 @@ -23,7 +23,7 @@ import { mkdirSync } from 'node:fs';
@@ -2803,7 +2803,7 @@ index cf0d3b5aa..7cf2cc219 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
-index bf3120e00..615b97f30 100644
+index bf3120e006..615b97f300 100644
 --- a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
 @@ -59,7 +59,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -2816,7 +2816,7 @@ index bf3120e00..615b97f30 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
-index 0910d1900..c44314e67 100644
+index 0910d19006..c44314e679 100644
 --- a/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
 @@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
@@ -2829,7 +2829,7 @@ index 0910d1900..c44314e67 100644
  const { getDocument } = await import(functionsRequire.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 diff --git a/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs b/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
-index a57405d57..173cb16a5 100644
+index a57405d575..173cb16a58 100644
 --- a/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -2842,7 +2842,7 @@ index a57405d57..173cb16a5 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs b/tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
-index 813bcb18a..52ff4fdba 100644
+index 813bcb18ab..52ff4fdbab 100644
 --- a/tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -2855,7 +2855,7 @@ index 813bcb18a..52ff4fdba 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
-index 991e3c759..973994746 100644
+index 991e3c759d..973994746f 100644
 --- a/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -2868,7 +2868,7 @@ index 991e3c759..973994746 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/classroomStepsJourneys.mjs b/tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
-index fcd83c76f..61f4adfa6 100644
+index fcd83c76fb..61f4adfa64 100644
 --- a/tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -2881,7 +2881,7 @@ index fcd83c76f..61f4adfa6 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs b/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
-index 4e72135a8..ec06eb611 100644
+index 4e72135a82..ec06eb6114 100644
 --- a/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
 @@ -16,7 +16,7 @@ import path from 'node:path';
@@ -2894,7 +2894,7 @@ index 4e72135a8..ec06eb611 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs b/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
-index f45c01061..04b0ed1f9 100644
+index f45c01061a..04b0ed1f96 100644
 --- a/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
 @@ -15,7 +15,7 @@
@@ -2907,7 +2907,7 @@ index f45c01061..04b0ed1f9 100644
  const SHOTS = process.env.SCREENSHOT_DIR || '';
  const SCENARIO = 'd7=1&p3StartMin=40&p3EndMin=3&questions=real';
 diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
-index 2892cba85..dcb335a57 100644
+index 2892cba854..dcb335a57c 100644
 --- a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
 @@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
@@ -2920,7 +2920,7 @@ index 2892cba85..dcb335a57 100644
  const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1`;
  mkdirSync(ARTIFACTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
-index 7ec6fd66d..2873accdf 100644
+index 7ec6fd66de..2873accdf6 100644
 --- a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -2933,7 +2933,7 @@ index 7ec6fd66d..2873accdf 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs b/tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
-index 5c85fbe4a..2546a4baa 100644
+index 5c85fbe4ae..2546a4baa2 100644
 --- a/tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
 @@ -11,7 +11,7 @@ import { mkdirSync } from 'node:fs';
@@ -2946,7 +2946,7 @@ index 5c85fbe4a..2546a4baa 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/connectionLostLine.mjs b/tests/browser/teacherWorkflow/connectionLostLine.mjs
-index da46e7e3c..d9842b299 100644
+index da46e7e3cf..d9842b299c 100644
 --- a/tests/browser/teacherWorkflow/connectionLostLine.mjs
 +++ b/tests/browser/teacherWorkflow/connectionLostLine.mjs
 @@ -7,7 +7,7 @@
@@ -2959,7 +2959,7 @@ index da46e7e3c..d9842b299 100644
  const SHOTS = process.env.SCREENSHOT_DIR || '';
  const SCENARIO = 'd7=1&p3StartMin=20&p3EndMin=30&questions=real';
 diff --git a/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs b/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
-index 63f498bb3..e08fe06fb 100644
+index 63f498bb3d..e08fe06fb3 100644
 --- a/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -2972,7 +2972,7 @@ index 63f498bb3..e08fe06fb 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
-index e6ed8ce54..5bcd1349b 100644
+index e6ed8ce543..5bcd1349be 100644
 --- a/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
 @@ -14,7 +14,7 @@ import { mkdirSync } from 'node:fs';
@@ -2985,7 +2985,7 @@ index e6ed8ce54..5bcd1349b 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs b/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
-index ca754e6c7..f23165fce 100644
+index ca754e6c74..f23165fce1 100644
 --- a/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
 @@ -13,7 +13,7 @@
@@ -2998,7 +2998,7 @@ index ca754e6c7..f23165fce 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
-index 4c6e761db..62bf75e59 100644
+index 4c6e761db7..62bf75e596 100644
 --- a/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
 @@ -22,7 +22,7 @@ import { mkdirSync } from 'node:fs';
@@ -3011,7 +3011,7 @@ index 4c6e761db..62bf75e59 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
-index 79f147a8e..2cb51fabe 100644
+index 79f147a8e8..2cb51fabe8 100644
 --- a/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3024,7 +3024,7 @@ index 79f147a8e..2cb51fabe 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/districtIdJourneys.mjs b/tests/browser/teacherWorkflow/districtIdJourneys.mjs
-index cbb2a6714..0aa614247 100644
+index cbb2a6714b..0aa6142473 100644
 --- a/tests/browser/teacherWorkflow/districtIdJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/districtIdJourneys.mjs
 @@ -44,7 +44,7 @@ import { DISTRICT_ID_CORRECTION as CASE, TEACHER_EMAIL } from './fixture.js';
@@ -3037,7 +3037,7 @@ index cbb2a6714..0aa614247 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/districtListsJourneys.mjs b/tests/browser/teacherWorkflow/districtListsJourneys.mjs
-index 33828d504..5ffda7c91 100644
+index 33828d5040..5ffda7c911 100644
 --- a/tests/browser/teacherWorkflow/districtListsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/districtListsJourneys.mjs
 @@ -31,7 +31,7 @@ import { QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserC
@@ -3050,7 +3050,7 @@ index 33828d504..5ffda7c91 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/dividingPolynomialsPhoneJourneys.mjs b/tests/browser/teacherWorkflow/dividingPolynomialsPhoneJourneys.mjs
-index 1a235b6ef..2e8229c82 100644
+index 1a235b6eff..2e8229c828 100644
 --- a/tests/browser/teacherWorkflow/dividingPolynomialsPhoneJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/dividingPolynomialsPhoneJourneys.mjs
 @@ -29,7 +29,7 @@
@@ -3063,7 +3063,7 @@ index 1a235b6ef..2e8229c82 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const SHOTS = process.env.DIVIDING_PHONE_SHOTS || '';
 diff --git a/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs b/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
-index 326197afe..8fdaf3217 100644
+index 326197afe5..8fdaf32173 100644
 --- a/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
 @@ -42,7 +42,7 @@ import { fileURLToPath } from 'node:url';
@@ -3076,7 +3076,7 @@ index 326197afe..8fdaf3217 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs b/tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
-index a5fd57834..acd3793e0 100644
+index a5fd578340..acd3793e0c 100644
 --- a/tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
 @@ -45,7 +45,7 @@ import { fileURLToPath } from 'node:url';
@@ -3089,7 +3089,7 @@ index a5fd57834..acd3793e0 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs
-index ade782f03..7140b3463 100644
+index ade782f03b..7140b3463d 100644
 --- a/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs
 @@ -81,7 +81,7 @@ import { newSchoolContext, schoolNow } from './schoolClock.mjs';
@@ -3102,7 +3102,7 @@ index ade782f03..7140b3463 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
-index 7b6ed4ed1..8c2e73878 100644
+index 7b6ed4ed1a..8c2e738783 100644
 --- a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
 @@ -26,7 +26,7 @@
@@ -3115,7 +3115,7 @@ index 7b6ed4ed1..8c2e73878 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/enduranceJourneys.mjs b/tests/browser/teacherWorkflow/enduranceJourneys.mjs
-index bc80ba675..052334171 100644
+index bc80ba675c..052334171a 100644
 --- a/tests/browser/teacherWorkflow/enduranceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/enduranceJourneys.mjs
 @@ -33,7 +33,7 @@
@@ -3128,7 +3128,7 @@ index bc80ba675..052334171 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ROUNDS = Math.max(3, Number(process.env.ROUNDS || 6));
 diff --git a/tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs b/tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
-index 34d987b5f..791f18ef1 100644
+index 34d987b5ff..791f18ef1f 100644
 --- a/tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
 +++ b/tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
 @@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
@@ -3141,7 +3141,7 @@ index 34d987b5f..791f18ef1 100644
  const ARTIFACTS = process.env.SCREENSHOT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/exitTicketTimingNeverSet');
  mkdirSync(ARTIFACTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
-index 5469bd42f..551c6cd49 100644
+index 5469bd42f9..551c6cd499 100644
 --- a/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3154,7 +3154,7 @@ index 5469bd42f..551c6cd49 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
-index cd4be047c..1f69b0b57 100644
+index cd4be047c6..1f69b0b574 100644
 --- a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
 @@ -39,7 +39,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -3167,7 +3167,7 @@ index cd4be047c..1f69b0b57 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs
-index a9f860edd..295b86881 100644
+index a9f860edda..295b86881f 100644
 --- a/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs
 @@ -36,7 +36,7 @@
@@ -3180,7 +3180,7 @@ index a9f860edd..295b86881 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/finalStandingsNames.mjs b/tests/browser/teacherWorkflow/finalStandingsNames.mjs
-index b8ec2383a..5a2cdba65 100644
+index b8ec2383ac..5a2cdba65c 100644
 --- a/tests/browser/teacherWorkflow/finalStandingsNames.mjs
 +++ b/tests/browser/teacherWorkflow/finalStandingsNames.mjs
 @@ -13,7 +13,7 @@
@@ -3193,7 +3193,7 @@ index b8ec2383a..5a2cdba65 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
-index d86f8cfff..f47fa8080 100644
+index d86f8cfff8..f47fa80801 100644
 --- a/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3206,7 +3206,7 @@ index d86f8cfff..f47fa8080 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/findWithAndJourneys.mjs b/tests/browser/teacherWorkflow/findWithAndJourneys.mjs
-index ef5f71b68..72b12fe9a 100644
+index ef5f71b68d..72b12fe9aa 100644
 --- a/tests/browser/teacherWorkflow/findWithAndJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/findWithAndJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3219,7 +3219,7 @@ index ef5f71b68..72b12fe9a 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/findWorkJourneys.mjs b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
-index d118f4f9d..8680fa414 100644
+index d118f4f9da..8680fa414c 100644
 --- a/tests/browser/teacherWorkflow/findWorkJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
 @@ -44,7 +44,7 @@ import { newSchoolContext } from './schoolClock.mjs';
@@ -3232,7 +3232,7 @@ index d118f4f9d..8680fa414 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs b/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
-index 435cdd0e6..907b1a09c 100644
+index 435cdd0e68..907b1a09c3 100644
 --- a/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
 @@ -23,7 +23,7 @@ import { mkdirSync } from 'node:fs';
@@ -3245,7 +3245,7 @@ index 435cdd0e6..907b1a09c 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/gradeExportPerfProbe.mjs b/tests/browser/teacherWorkflow/gradeExportPerfProbe.mjs
-index ba5bb4889..29213e0bd 100644
+index ba5bb48896..29213e0bd6 100644
 --- a/tests/browser/teacherWorkflow/gradeExportPerfProbe.mjs
 +++ b/tests/browser/teacherWorkflow/gradeExportPerfProbe.mjs
 @@ -46,7 +46,7 @@
@@ -3258,7 +3258,7 @@ index ba5bb4889..29213e0bd 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5304';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale`;
 diff --git a/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs b/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs
-index 864ab5740..4ee0c43bf 100644
+index 864ab57409..4ee0c43bf2 100644
 --- a/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs
 @@ -11,7 +11,7 @@ import { mkdirSync } from 'node:fs';
@@ -3271,7 +3271,7 @@ index 864ab5740..4ee0c43bf 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
-index 8a06d1226..9e96764f5 100644
+index 8a06d1226f..9e96764f51 100644
 --- a/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
 @@ -19,7 +19,7 @@ import { mkdirSync } from 'node:fs';
@@ -3284,7 +3284,7 @@ index 8a06d1226..9e96764f5 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs b/tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
-index faa3b8d99..874b00b19 100644
+index faa3b8d99e..874b00b190 100644
 --- a/tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
 @@ -20,7 +20,7 @@ import path from 'node:path';
@@ -3297,7 +3297,7 @@ index faa3b8d99..874b00b19 100644
  const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/gradesOpensOnWork');
  mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
-index e9fc78755..0ff24b5bf 100644
+index e9fc78755d..0ff24b5bf4 100644
 --- a/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
 @@ -14,7 +14,7 @@ import { mkdirSync } from 'node:fs';
@@ -3310,7 +3310,7 @@ index e9fc78755..0ff24b5bf 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs b/tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
-index 0ce2bac01..9ac660c3d 100644
+index 0ce2bac010..9ac660c3d0 100644
 --- a/tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
 @@ -18,7 +18,7 @@ import path from 'node:path';
@@ -3323,7 +3323,7 @@ index 0ce2bac01..9ac660c3d 100644
  const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/homeBadge');
  mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
-index 3ca5491c7..585d43220 100644
+index 3ca5491c7b..585d432207 100644
 --- a/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3336,7 +3336,7 @@ index 3ca5491c7..585d43220 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
-index 73c085b7d..9ce90e1e0 100644
+index 73c085b7dc..9ce90e1e01 100644
 --- a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
 @@ -48,7 +48,7 @@ import { promisingAGraph } from '../../platform/helpers/ccmrGraphPromiseFixtures
@@ -3349,7 +3349,7 @@ index 73c085b7d..9ce90e1e0 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/identityPerfProbe.mjs b/tests/browser/teacherWorkflow/identityPerfProbe.mjs
-index 9e65d0c7f..52fbfd4bc 100644
+index 9e65d0c7f0..52fbfd4bc0 100644
 --- a/tests/browser/teacherWorkflow/identityPerfProbe.mjs
 +++ b/tests/browser/teacherWorkflow/identityPerfProbe.mjs
 @@ -31,7 +31,7 @@
@@ -3362,7 +3362,7 @@ index 9e65d0c7f..52fbfd4bc 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok${process.env.HARNESS_QUERY || ''}`;
 diff --git a/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs b/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
-index 2529ed344..28fe0a1be 100644
+index 2529ed3446..28fe0a1be4 100644
 --- a/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
 @@ -63,7 +63,7 @@ import {
@@ -3375,7 +3375,7 @@ index 2529ed344..28fe0a1be 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs b/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs
-index 86b67c31a..2fe6472f9 100644
+index 86b67c31af..2fe6472f96 100644
 --- a/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -3388,7 +3388,7 @@ index 86b67c31a..2fe6472f9 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
-index bd0ef8ebf..5d1b983a3 100644
+index bd0ef8ebf8..5d1b983a37 100644
 --- a/tests/browser/teacherWorkflow/journeys.mjs
 +++ b/tests/browser/teacherWorkflow/journeys.mjs
 @@ -43,7 +43,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -3401,7 +3401,7 @@ index bd0ef8ebf..5d1b983a3 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/keyboardPhoneJourneys.mjs b/tests/browser/teacherWorkflow/keyboardPhoneJourneys.mjs
-index df0cb68c6..7f5efd930 100644
+index df0cb68c64..7f5efd930b 100644
 --- a/tests/browser/teacherWorkflow/keyboardPhoneJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/keyboardPhoneJourneys.mjs
 @@ -26,7 +26,7 @@
@@ -3414,7 +3414,7 @@ index df0cb68c6..7f5efd930 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const SHOTS = process.env.KEYBOARD_SHOTS || '';
 diff --git a/tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs b/tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
-index 7e6ec9222..7645e5c38 100644
+index 7e6ec9222c..7645e5c380 100644
 --- a/tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3427,7 +3427,7 @@ index 7e6ec9222..7645e5c38 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/latePassStepJourneys.mjs b/tests/browser/teacherWorkflow/latePassStepJourneys.mjs
-index 3abc540d8..2a0a615ee 100644
+index 3abc540d82..2a0a615ee3 100644
 --- a/tests/browser/teacherWorkflow/latePassStepJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/latePassStepJourneys.mjs
 @@ -40,7 +40,7 @@ import { auditAccessibility } from '../accessibilityAudit.mjs';
@@ -3440,7 +3440,7 @@ index 3abc540d8..2a0a615ee 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const SHOTS = process.env.LATE_PASS_SHOTS || '';
 diff --git a/tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs b/tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
-index 8ea4e2ac2..4a3b3911f 100644
+index 8ea4e2ac20..4a3b3911fa 100644
 --- a/tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
 @@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
@@ -3453,7 +3453,7 @@ index 8ea4e2ac2..4a3b3911f 100644
  const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
  const SHOTS = process.env.SHOTS || '';
 diff --git a/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
-index d3883c205..b937bee78 100644
+index d3883c205b..b937bee782 100644
 --- a/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
 @@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
@@ -3466,7 +3466,7 @@ index d3883c205..b937bee78 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
-index 12b30ea00..7be485884 100644
+index 12b30ea009..7be4858845 100644
 --- a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
 +++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
 @@ -22,7 +22,7 @@ import { mkdirSync } from 'node:fs';
@@ -3479,7 +3479,7 @@ index 12b30ea00..7be485884 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs b/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
-index 96d2de832..a4957abdc 100644
+index 96d2de8322..a4957abdcc 100644
 --- a/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
 @@ -18,7 +18,7 @@ import path from 'node:path';
@@ -3492,7 +3492,7 @@ index 96d2de832..a4957abdc 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/longGameJourneys.mjs b/tests/browser/teacherWorkflow/longGameJourneys.mjs
-index 79d45ea0a..e3ede7873 100644
+index 79d45ea0a2..e3ede7873f 100644
 --- a/tests/browser/teacherWorkflow/longGameJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/longGameJourneys.mjs
 @@ -28,7 +28,7 @@ import { newSchoolContext } from './schoolClock.mjs';
@@ -3505,7 +3505,7 @@ index 79d45ea0a..e3ede7873 100644
  const SHOTS = process.env.LONG_GAME_SHOTS || '';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
-index 7c00c17d4..104ddc88a 100644
+index 7c00c17d4f..104ddc88a1 100644
 --- a/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3518,7 +3518,7 @@ index 7c00c17d4..104ddc88a 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs b/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs
-index 923ec9148..da9e3b70b 100644
+index 923ec91488..da9e3b70b9 100644
 --- a/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs
 @@ -36,7 +36,7 @@ import { mkdirSync } from 'node:fs';
@@ -3531,7 +3531,7 @@ index 923ec9148..da9e3b70b 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const SHOTS = process.env.MATRIX_PHONE_SHOTS || '';
 diff --git a/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs b/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
-index 56029f1f1..dfb90bf6d 100644
+index 56029f1f1f..dfb90bf6d2 100644
 --- a/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3544,7 +3544,7 @@ index 56029f1f1..dfb90bf6d 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
-index b8b8c159e..17fdbc12d 100644
+index b8b8c159ed..17fdbc12da 100644
 --- a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
 @@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
@@ -3557,7 +3557,7 @@ index b8b8c159e..17fdbc12d 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs b/tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
-index 42b0e7cf6..e707071ae 100644
+index 42b0e7cf68..e707071aeb 100644
 --- a/tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3570,7 +3570,7 @@ index 42b0e7cf6..e707071ae 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 9acd80814..8d6b7c010 100644
+index 9acd80814e..8d6b7c0105 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -21,7 +21,7 @@ import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
@@ -3583,7 +3583,7 @@ index 9acd80814..8d6b7c010 100644
  const ARTIFACTS = process.env.SHOTS_DIR || path.resolve(here, '../artifacts/newTeacherViewParity');
  const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs b/tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs
-index c014910c9..15b455cd9 100644
+index c014910c9e..15b455cd9e 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs
 @@ -9,7 +9,7 @@
@@ -3596,7 +3596,7 @@ index c014910c9..15b455cd9 100644
  const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
  const DEVICES = { iPhone: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) ${SAFARI}`, iPad: `Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X) ${SAFARI}` };
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs b/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
-index 1dafb0198..b1cd79c86 100644
+index 1dafb01985..b1cd79c863 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
 @@ -15,7 +15,7 @@
@@ -3609,7 +3609,7 @@ index 1dafb0198..b1cd79c86 100644
  const SHOTS = process.env.SHOTS_DIR || null;
  const WIDTHS = [390, 744, 760, 761, 768, 820, 834, 860, 861, 880, 1024, 1180, 1366];
 diff --git a/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
-index 3834db541..a68678334 100644
+index 3834db5413..a686783347 100644
 --- a/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -3622,7 +3622,7 @@ index 3834db541..a68678334 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
-index 72a68581f..fd9c45fa6 100644
+index 72a68581f7..fd9c45fa65 100644
 --- a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
 @@ -17,7 +17,7 @@ import { QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserC
@@ -3635,7 +3635,7 @@ index 72a68581f..fd9c45fa6 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs b/tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
-index 2c7a66eb2..d2ade2db8 100644
+index 2c7a66eb2b..d2ade2db85 100644
 --- a/tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3648,7 +3648,7 @@ index 2c7a66eb2..d2ade2db8 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs b/tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
-index ac6c3035d..62ab439e4 100644
+index ac6c3035d3..62ab439e40 100644
 --- a/tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3661,7 +3661,7 @@ index ac6c3035d..62ab439e4 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs b/tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
-index b7407cd1f..b2644a952 100644
+index b7407cd1f4..b2644a9527 100644
 --- a/tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -3674,7 +3674,7 @@ index b7407cd1f..b2644a952 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
-index b04885ab1..7cf3ca370 100644
+index b04885ab1a..7cf3ca3703 100644
 --- a/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -3687,7 +3687,7 @@ index b04885ab1..7cf3ca370 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs b/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
-index 63953f58f..40921b3f9 100644
+index 63953f58f5..40921b3f98 100644
 --- a/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3700,7 +3700,7 @@ index 63953f58f..40921b3f9 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs b/tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
-index d56631d7a..a8a34bb04 100644
+index d56631d7a5..a8a34bb043 100644
 --- a/tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
 @@ -21,7 +21,7 @@ import path from 'node:path';
@@ -3713,7 +3713,7 @@ index d56631d7a..a8a34bb04 100644
  const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/oneNextButton');
  mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/oneUniqueStudentJourneys.mjs b/tests/browser/teacherWorkflow/oneUniqueStudentJourneys.mjs
-index c4e4a4c7b..1f537ac86 100644
+index c4e4a4c7b1..1f537ac86e 100644
 --- a/tests/browser/teacherWorkflow/oneUniqueStudentJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/oneUniqueStudentJourneys.mjs
 @@ -12,7 +12,7 @@ import { mkdirSync } from 'node:fs';
@@ -3726,7 +3726,7 @@ index c4e4a4c7b..1f537ac86 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs b/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
-index 23dda1e6c..d16fa82b2 100644
+index 23dda1e6c8..d16fa82b25 100644
 --- a/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3739,7 +3739,7 @@ index 23dda1e6c..d16fa82b2 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs b/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
-index f9fc3d356..4bf254103 100644
+index f9fc3d356f..4bf254103e 100644
 --- a/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -3752,7 +3752,7 @@ index f9fc3d356..4bf254103 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs b/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
-index 9d487a3b8..4eb0b524a 100644
+index 9d487a3b8d..4eb0b524ab 100644
 --- a/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
 @@ -23,7 +23,7 @@ import path from 'node:path';
@@ -3765,7 +3765,7 @@ index 9d487a3b8..4eb0b524a 100644
  const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/pathMarkedChoice');
  mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
-index 381e0c0bb..d61fad9a0 100644
+index 381e0c0bb8..d61fad9a05 100644
 --- a/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
@@ -3778,7 +3778,7 @@ index 381e0c0bb..d61fad9a0 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs b/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
-index 6383e76cb..3de4adf8a 100644
+index 6383e76cb2..3de4adf8ab 100644
 --- a/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
 @@ -71,7 +71,7 @@ import { mkdirSync } from 'node:fs';
@@ -3791,7 +3791,7 @@ index 6383e76cb..3de4adf8a 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/plainDistrictWalk.mjs b/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
-index d178f8ad9..a5c5dcd0e 100644
+index d178f8ad95..a5c5dcd0e2 100644
 --- a/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
 +++ b/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
 @@ -12,7 +12,7 @@
@@ -3804,7 +3804,7 @@ index d178f8ad9..a5c5dcd0e 100644
  const PRINT = process.argv.includes('--print');
  const SHOTS = process.env.SHOTS_DIR || null;
 diff --git a/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs b/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
-index 4984304a0..e276472ea 100644
+index 4984304a09..e276472ea1 100644
 --- a/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3817,7 +3817,7 @@ index 4984304a0..e276472ea 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/practicePassSwitchJourneys.mjs b/tests/browser/teacherWorkflow/practicePassSwitchJourneys.mjs
-index 21828b54d..acc39ad52 100644
+index 21828b54dd..acc39ad527 100644
 --- a/tests/browser/teacherWorkflow/practicePassSwitchJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/practicePassSwitchJourneys.mjs
 @@ -38,7 +38,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -3830,7 +3830,7 @@ index 21828b54d..acc39ad52 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs b/tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs
-index c05cc38b5..adda6a719 100644
+index c05cc38b5e..adda6a7197 100644
 --- a/tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs
 @@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
@@ -3843,7 +3843,7 @@ index c05cc38b5..adda6a719 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs b/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
-index d98515d00..d46dea9ab 100644
+index d98515d005..d46dea9ab9 100644
 --- a/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
 @@ -45,7 +45,7 @@ import { fileURLToPath } from 'node:url';
@@ -3856,7 +3856,7 @@ index d98515d00..d46dea9ab 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
-index 2d3a6c60d..9bda0d1e2 100644
+index 2d3a6c60d3..9bda0d1e2c 100644
 --- a/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
@@ -3869,7 +3869,7 @@ index 2d3a6c60d..9bda0d1e2 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/printFromDarkTheme.mjs b/tests/browser/teacherWorkflow/printFromDarkTheme.mjs
-index 6ca6b5bad..f3a96e451 100644
+index 6ca6b5badc..f3a96e4515 100644
 --- a/tests/browser/teacherWorkflow/printFromDarkTheme.mjs
 +++ b/tests/browser/teacherWorkflow/printFromDarkTheme.mjs
 @@ -13,7 +13,7 @@
@@ -3882,7 +3882,7 @@ index 6ca6b5bad..f3a96e451 100644
  const APP = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=`;
  const findings = [];
 diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
-index ac2ece20a..de93655cf 100644
+index ac2ece20a1..de93655cf1 100644
 --- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
 @@ -53,7 +53,7 @@ import { watchOpening } from './openingWatch.mjs';
@@ -3895,7 +3895,7 @@ index ac2ece20a..de93655cf 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs b/tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
-index 1e934097b..6d8bac243 100644
+index 1e934097ba..6d8bac2432 100644
 --- a/tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
 @@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
@@ -3908,7 +3908,7 @@ index 1e934097b..6d8bac243 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const ARTIFACTS = path.resolve(here, '../artifacts/proctorSubmit');
 diff --git a/tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs b/tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
-index 190b3da0b..5e3a0ec38 100644
+index 190b3da0bb..5e3a0ec38c 100644
 --- a/tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -3921,7 +3921,7 @@ index 190b3da0b..5e3a0ec38 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
-index e996f8213..ddce50d3f 100644
+index e996f82134..ddce50d3f8 100644
 --- a/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
 @@ -11,7 +11,7 @@
@@ -3934,7 +3934,7 @@ index e996f8213..ddce50d3f 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
-index 8f9a1ec85..5acab21ad 100644
+index 8f9a1ec85c..5acab21ad9 100644
 --- a/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -3947,7 +3947,7 @@ index 8f9a1ec85..5acab21ad 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
-index 3185a29a5..dde9a0f1f 100644
+index 3185a29a58..dde9a0f1f5 100644
 --- a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
 @@ -22,7 +22,7 @@ import { mkdirSync } from 'node:fs';
@@ -3960,7 +3960,7 @@ index 3185a29a5..dde9a0f1f 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs b/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
-index c4621f690..e1e779296 100644
+index c4621f6901..e1e7792961 100644
 --- a/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
 @@ -51,7 +51,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -3973,7 +3973,7 @@ index c4621f690..e1e779296 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
-index 9cf529043..a926db436 100644
+index 9cf5290435..a926db4362 100644
 --- a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
 @@ -50,7 +50,7 @@ import {
@@ -3986,7 +3986,7 @@ index 9cf529043..a926db436 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
-index 4ba669a3f..e1ebc4f4c 100644
+index 4ba669a3f3..e1ebc4f4cf 100644
 --- a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
 @@ -80,7 +80,7 @@ import {
@@ -3999,7 +3999,7 @@ index 4ba669a3f..e1ebc4f4c 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs b/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
-index 82f4150d2..25ad000c4 100644
+index 82f4150d2a..25ad000c4a 100644
 --- a/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
 @@ -16,7 +16,7 @@ import path from 'node:path';
@@ -4012,7 +4012,7 @@ index 82f4150d2..25ad000c4 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/referenceCloseFitsJourneys.mjs b/tests/browser/teacherWorkflow/referenceCloseFitsJourneys.mjs
-index 5a3f06903..dea0d50ab 100644
+index 5a3f06903a..dea0d50ab0 100644
 --- a/tests/browser/teacherWorkflow/referenceCloseFitsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/referenceCloseFitsJourneys.mjs
 @@ -14,7 +14,7 @@ import { mkdirSync } from 'node:fs';
@@ -4025,7 +4025,7 @@ index 5a3f06903..dea0d50ab 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs b/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
-index a70ce767d..42f3791b5 100644
+index a70ce767d9..42f3791b5b 100644
 --- a/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
 @@ -19,7 +19,7 @@ import { mkdirSync } from 'node:fs';
@@ -4038,7 +4038,7 @@ index a70ce767d..42f3791b5 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
-index 59f1b98c1..eb3480b05 100644
+index 59f1b98c10..eb3480b054 100644
 --- a/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
 @@ -17,7 +17,7 @@ import path from 'node:path';
@@ -4051,7 +4051,7 @@ index 59f1b98c1..eb3480b05 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs b/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
-index 83c2bc812..f6d62ada4 100644
+index 83c2bc8128..f6d62ada4a 100644
 --- a/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -4064,7 +4064,7 @@ index 83c2bc812..f6d62ada4 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs b/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
-index 46d7dfed0..99e1a339e 100644
+index 46d7dfed04..99e1a339e1 100644
 --- a/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
 @@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
@@ -4077,7 +4077,7 @@ index 46d7dfed0..99e1a339e 100644
  const ORIGIN = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
  mkdirSync(ARTIFACTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/resizeLoopJourneys.mjs b/tests/browser/teacherWorkflow/resizeLoopJourneys.mjs
-index d6db87846..78204ab08 100644
+index d6db878467..78204ab08d 100644
 --- a/tests/browser/teacherWorkflow/resizeLoopJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/resizeLoopJourneys.mjs
 @@ -33,7 +33,7 @@
@@ -4090,7 +4090,7 @@ index d6db87846..78204ab08 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const CYCLES = Number(process.env.CYCLES || 3);
 diff --git a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
-index 1251affb4..65714d697 100644
+index 1251affb44..65714d6977 100644
 --- a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
 @@ -38,7 +38,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -4103,7 +4103,7 @@ index 1251affb4..65714d697 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs b/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs
-index 794b625a2..86316b146 100644
+index 794b625a2a..86316b146c 100644
 --- a/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs
 @@ -57,7 +57,7 @@
@@ -4116,7 +4116,7 @@ index 794b625a2..86316b146 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs b/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
-index aac44cb35..a07c65647 100644
+index aac44cb354..a07c656478 100644
 --- a/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
 @@ -18,7 +18,7 @@ import path from 'node:path';
@@ -4129,7 +4129,7 @@ index aac44cb35..a07c65647 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs b/tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
-index 6a99e009c..e630e4f74 100644
+index 6a99e009c2..e630e4f74c 100644
 --- a/tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
 @@ -19,7 +19,7 @@ import { mkdirSync } from 'node:fs';
@@ -4142,7 +4142,7 @@ index 6a99e009c..e630e4f74 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/sectionDoorJourneys.mjs b/tests/browser/teacherWorkflow/sectionDoorJourneys.mjs
-index 66558f7e4..89f9762d0 100644
+index 66558f7e4f..89f9762d05 100644
 --- a/tests/browser/teacherWorkflow/sectionDoorJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/sectionDoorJourneys.mjs
 @@ -40,7 +40,7 @@ import path from 'node:path';
@@ -4155,7 +4155,7 @@ index 66558f7e4..89f9762d0 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/sessionReadsProbe.mjs b/tests/browser/teacherWorkflow/sessionReadsProbe.mjs
-index 6a508ed95..a0aee426b 100644
+index 6a508ed956..a0aee426be 100644
 --- a/tests/browser/teacherWorkflow/sessionReadsProbe.mjs
 +++ b/tests/browser/teacherWorkflow/sessionReadsProbe.mjs
 @@ -120,7 +120,7 @@ import { writeFileSync } from 'node:fs';
@@ -4168,7 +4168,7 @@ index 6a508ed95..a0aee426b 100644
  const ORIGIN = process.env.PROBE_ORIGIN || 'http://127.0.0.1:5304';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
-index 645b32c77..cd400e711 100644
+index 645b32c778..cd400e7113 100644
 --- a/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -4181,7 +4181,7 @@ index 645b32c77..cd400e711 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
-index 8b246522f..a91bebd74 100644
+index 8b246522fd..a91bebd74d 100644
 --- a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
 @@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
@@ -4194,7 +4194,7 @@ index 8b246522f..a91bebd74 100644
  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
  const ARTIFACTS = path.join(repo, 'tests/browser/artifacts/setupGuard');
 diff --git a/tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs b/tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs
-index 19201bf2d..382fe97fd 100644
+index 19201bf2d1..382fe97fd9 100644
 --- a/tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs
 @@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
@@ -4207,7 +4207,7 @@ index 19201bf2d..382fe97fd 100644
  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
  const ARTIFACTS = path.join(repo, 'tests/browser/artifacts/setupTitleOnce');
 diff --git a/tests/browser/teacherWorkflow/staarModeJourneys.mjs b/tests/browser/teacherWorkflow/staarModeJourneys.mjs
-index 429dcb1b8..19f60892b 100644
+index 429dcb1b85..19f60892b5 100644
 --- a/tests/browser/teacherWorkflow/staarModeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/staarModeJourneys.mjs
 @@ -47,7 +47,7 @@ import path from 'node:path';
@@ -4220,7 +4220,7 @@ index 429dcb1b8..19f60892b 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
-index 5cf15b499..f6905f321 100644
+index 5cf15b4998..f6905f321b 100644
 --- a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
 @@ -16,7 +16,7 @@ import { readFile } from 'node:fs/promises';
@@ -4233,7 +4233,7 @@ index 5cf15b499..f6905f321 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/startingValuesJourneys.mjs b/tests/browser/teacherWorkflow/startingValuesJourneys.mjs
-index 661eff081..ee3b894fa 100644
+index 661eff0818..ee3b894fa5 100644
 --- a/tests/browser/teacherWorkflow/startingValuesJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/startingValuesJourneys.mjs
 @@ -31,7 +31,7 @@ import path from 'node:path';
@@ -4246,7 +4246,7 @@ index 661eff081..ee3b894fa 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5294';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
-index 36aac2123..f617c2dcd 100644
+index 36aac21232..f617c2dcd4 100644
 --- a/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
 @@ -14,7 +14,7 @@ import { mkdirSync } from 'node:fs';
@@ -4259,7 +4259,7 @@ index 36aac2123..f617c2dcd 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
-index 25a57d3ee..4c814f496 100644
+index 25a57d3eef..4c814f4967 100644
 --- a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 @@ -60,7 +60,7 @@
@@ -4272,7 +4272,7 @@ index 25a57d3ee..4c814f496 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs b/tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
-index 603961678..56f355678 100644
+index 6039616783..56f3556784 100644
 --- a/tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
 @@ -15,7 +15,7 @@ import { mkdirSync } from 'node:fs';
@@ -4285,7 +4285,7 @@ index 603961678..56f355678 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
-index a0e31a336..b4b721a45 100644
+index a0e31a3368..b4b721a455 100644
 --- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
 @@ -57,7 +57,7 @@ import { fileURLToPath } from 'node:url';
@@ -4298,7 +4298,7 @@ index a0e31a336..b4b721a45 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
-index b354b8c1d..63820a2b0 100644
+index b354b8c1d7..63820a2b0b 100644
 --- a/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
 +++ b/tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
 @@ -85,7 +85,7 @@ import { createAppRenderMeasures } from '../support/appRenderMeasures.mjs';
@@ -4311,7 +4311,7 @@ index b354b8c1d..63820a2b0 100644
  const ORIGIN = process.env.PERF_ORIGIN || 'http://127.0.0.1:5303';
  const PAGE = process.env.PAGE || '/tests/browser/teacherWorkflow/index.html';
 diff --git a/tests/browser/teacherWorkflow/studentScreenChange.mjs b/tests/browser/teacherWorkflow/studentScreenChange.mjs
-index 11cf14b9f..abb98c94a 100644
+index 11cf14b9f8..abb98c94a8 100644
 --- a/tests/browser/teacherWorkflow/studentScreenChange.mjs
 +++ b/tests/browser/teacherWorkflow/studentScreenChange.mjs
 @@ -38,7 +38,7 @@
@@ -4324,7 +4324,7 @@ index 11cf14b9f..abb98c94a 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844')
 diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
-index f7a53c8ae..0bdc4d60e 100644
+index f7a53c8ae3..0bdc4d60e9 100644
 --- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
 @@ -28,7 +28,7 @@ import { newSchoolContext } from './schoolClock.mjs';
@@ -4337,7 +4337,7 @@ index f7a53c8ae..0bdc4d60e 100644
  const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/submitAndFinish');
  mkdirSync(ARTIFACTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/submitWhatIsShown.mjs b/tests/browser/teacherWorkflow/submitWhatIsShown.mjs
-index 641240c66..d1f006110 100644
+index 641240c66b..d1f0061107 100644
 --- a/tests/browser/teacherWorkflow/submitWhatIsShown.mjs
 +++ b/tests/browser/teacherWorkflow/submitWhatIsShown.mjs
 @@ -32,7 +32,7 @@
@@ -4350,7 +4350,7 @@ index 641240c66..d1f006110 100644
  const STUDENT = '910004';
  const STALL_MS = 1200;
 diff --git a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
-index 30424bc30..adf133b6e 100644
+index 30424bc30d..adf133b6e5 100644
 --- a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
 @@ -50,7 +50,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -4363,7 +4363,7 @@ index 30424bc30..adf133b6e 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs b/tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
-index 3665a4c2d..6cc085322 100644
+index 3665a4c2d6..6cc0853224 100644
 --- a/tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
 @@ -24,7 +24,7 @@ import { createRequire } from 'node:module';
@@ -4376,7 +4376,7 @@ index 3665a4c2d..6cc085322 100644
  const { getDocument } = await import(functionsRequire.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 diff --git a/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs b/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
-index 4f8a49709..43684af14 100644
+index 4f8a49709e..43684af146 100644
 --- a/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
 +++ b/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
 @@ -78,7 +78,7 @@
@@ -4389,7 +4389,7 @@ index 4f8a49709..43684af14 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs b/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
-index 636c21143..b9c38e614 100644
+index 636c211437..b9c38e614d 100644
 --- a/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
 @@ -21,7 +21,7 @@ import { mkdirSync } from 'node:fs';
@@ -4402,7 +4402,7 @@ index 636c21143..b9c38e614 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs b/tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
-index c15c8e8da..c55882365 100644
+index c15c8e8da7..c55882365e 100644
 --- a/tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
 @@ -19,7 +19,7 @@ import { mkdirSync } from 'node:fs';
@@ -4415,7 +4415,7 @@ index c15c8e8da..c55882365 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs b/tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
-index ac5e48864..9192f83db 100644
+index ac5e488641..9192f83db2 100644
 --- a/tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
 @@ -18,7 +18,7 @@ import { mkdirSync } from 'node:fs';
@@ -4428,7 +4428,7 @@ index ac5e48864..9192f83db 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs b/tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs
-index f87ac7efe..32af4aa73 100644
+index f87ac7efe1..32af4aa732 100644
 --- a/tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs
 @@ -51,7 +51,7 @@ import { fileURLToPath } from 'node:url';
@@ -4441,7 +4441,7 @@ index f87ac7efe..32af4aa73 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs b/tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs
-index 66ab68767..58e57e5fe 100644
+index 66ab68767b..58e57e5fea 100644
 --- a/tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs
 @@ -44,7 +44,7 @@ import { newSchoolContext } from './schoolClock.mjs';
@@ -4454,7 +4454,7 @@ index 66ab68767..58e57e5fe 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/teamsGradeJourneys.mjs b/tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
-index 46fccafa7..76876a3f0 100644
+index 46fccafa72..76876a3f05 100644
 --- a/tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
 @@ -63,7 +63,7 @@ import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
@@ -4467,7 +4467,7 @@ index 46fccafa7..76876a3f0 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs b/tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs
-index 90fbfdbb4..abc6670ef 100644
+index 90fbfdbb47..abc6670ef6 100644
 --- a/tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs
 @@ -29,7 +29,7 @@ import { GRADE_EXPORT_SCALE, gradeExportScaleReadback } from './gradeExportScale
@@ -4480,7 +4480,7 @@ index 90fbfdbb4..abc6670ef 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale`;
 diff --git a/tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs b/tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs
-index fe74bb239..e23b49ed4 100644
+index fe74bb2390..e23b49ed40 100644
 --- a/tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs
 @@ -29,7 +29,7 @@ import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
@@ -4493,7 +4493,7 @@ index fe74bb239..e23b49ed4 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const SHOTS = process.env.TEAMS_SET_SHOTS || '';
 diff --git a/tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs b/tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
-index 3f3b2f7d5..a86b53236 100644
+index 3f3b2f7d57..a86b532362 100644
 --- a/tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
 @@ -63,7 +63,7 @@ import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
@@ -4506,7 +4506,7 @@ index 3f3b2f7d5..a86b53236 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs b/tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
-index 75ff96055..ef8416464 100644
+index 75ff960556..ef84164649 100644
 --- a/tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
 @@ -47,7 +47,7 @@ import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
@@ -4519,7 +4519,7 @@ index 75ff96055..ef8416464 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/teamsPassesJourneys.mjs b/tests/browser/teacherWorkflow/teamsPassesJourneys.mjs
-index f3fb4bca5..f7a33c71f 100644
+index f3fb4bca5b..f7a33c71f4 100644
 --- a/tests/browser/teacherWorkflow/teamsPassesJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsPassesJourneys.mjs
 @@ -36,7 +36,7 @@ import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
@@ -4532,7 +4532,7 @@ index f3fb4bca5..f7a33c71f 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 diff --git a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
-index ebfc02d40..e7693ad53 100644
+index ebfc02d40a..e7693ad53d 100644
 --- a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
 @@ -50,7 +50,7 @@ import { fileURLToPath } from 'node:url';
@@ -4545,7 +4545,7 @@ index ebfc02d40..e7693ad53 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs b/tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs
-index 6f793ab3f..f3f4f8430 100644
+index 6f793ab3f5..f3f4f84301 100644
 --- a/tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs
 @@ -14,7 +14,7 @@ import { mkdirSync } from 'node:fs';
@@ -4558,7 +4558,7 @@ index 6f793ab3f..f3f4f8430 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/testInClassJourneys.mjs b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
-index 0dcdab506..765a34818 100644
+index 0dcdab5064..765a34818d 100644
 --- a/tests/browser/teacherWorkflow/testInClassJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -4571,7 +4571,7 @@ index 0dcdab506..765a34818 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs b/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
-index 62162b678..b1f6df490 100644
+index 62162b6781..b1f6df490f 100644
 --- a/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
 @@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
@@ -4584,7 +4584,7 @@ index 62162b678..b1f6df490 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/walkthroughJourneys.mjs b/tests/browser/teacherWorkflow/walkthroughJourneys.mjs
-index dbd3e5210..cbeb6ca72 100644
+index dbd3e52103..cbeb6ca727 100644
 --- a/tests/browser/teacherWorkflow/walkthroughJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/walkthroughJourneys.mjs
 @@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
@@ -4597,7 +4597,7 @@ index dbd3e5210..cbeb6ca72 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
-index d203d652f..424063005 100644
+index d203d652fb..4240630057 100644
 --- a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
 @@ -83,7 +83,7 @@ if (UNKNOWN_ONLY.length) {
@@ -4610,7 +4610,7 @@ index d203d652f..424063005 100644
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
 diff --git a/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs b/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
-index ff3158fac..34c1d71fe 100644
+index ff3158faca..34c1d71fef 100644
 --- a/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
 @@ -17,7 +17,7 @@ import { mkdirSync } from 'node:fs';
@@ -4623,7 +4623,7 @@ index ff3158fac..34c1d71fe 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
-index 6d724c139..9d2a30c89 100644
+index 6d724c1394..9d2a30c898 100644
 --- a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
 +++ b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
 @@ -15,7 +15,7 @@
@@ -4636,7 +4636,7 @@ index 6d724c139..9d2a30c89 100644
  const PREPARED = 'Practice for this skill is being prepared. Your teacher can see when it is ready.';
  const REFUSED = 'does not have enough published course practice';
 diff --git a/tests/browser/teacherWorkflow/yourSchoolJourneys.mjs b/tests/browser/teacherWorkflow/yourSchoolJourneys.mjs
-index 2a5ed1d1f..0dfa55d3f 100644
+index 2a5ed1d1fb..0dfa55d3f3 100644
 --- a/tests/browser/teacherWorkflow/yourSchoolJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/yourSchoolJourneys.mjs
 @@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
@@ -4649,7 +4649,7 @@ index 2a5ed1d1f..0dfa55d3f 100644
  const SHOTS = process.env.SHOTS || '';
  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 diff --git a/tests/browser/teamsAuditGrid.mjs b/tests/browser/teamsAuditGrid.mjs
-index e540ba372..31f75dfac 100644
+index e540ba3729..31f75dfacd 100644
 --- a/tests/browser/teamsAuditGrid.mjs
 +++ b/tests/browser/teamsAuditGrid.mjs
 @@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
@@ -4662,7 +4662,7 @@ index e540ba372..31f75dfac 100644
  
  const failures = [];
 diff --git a/tests/browser/teamsEmailPage.mjs b/tests/browser/teamsEmailPage.mjs
-index 4e9808a3a..a146497ae 100644
+index 4e9808a3ac..a146497ae9 100644
 --- a/tests/browser/teamsEmailPage.mjs
 +++ b/tests/browser/teamsEmailPage.mjs
 @@ -11,12 +11,12 @@
@@ -4681,7 +4681,7 @@ index 4e9808a3a..a146497ae 100644
  const failures = [];
  const check = (ok, label, detail = '') => {
 diff --git a/tests/browser/teamsFailureNotices.mjs b/tests/browser/teamsFailureNotices.mjs
-index 0720c634f..a7bbd9f88 100644
+index 0720c634f6..a7bbd9f88e 100644
 --- a/tests/browser/teamsFailureNotices.mjs
 +++ b/tests/browser/teamsFailureNotices.mjs
 @@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
@@ -4694,7 +4694,7 @@ index 0720c634f..a7bbd9f88 100644
  
  const failures = [];
 diff --git a/tests/browser/teamsReportCardPage.mjs b/tests/browser/teamsReportCardPage.mjs
-index aa11e2714..43e8b44b4 100644
+index aa11e27142..43e8b44b44 100644
 --- a/tests/browser/teamsReportCardPage.mjs
 +++ b/tests/browser/teamsReportCardPage.mjs
 @@ -14,11 +14,11 @@ import { teamsPage } from '../../extensions/teams-sync/lib/teamsPage.js';
@@ -4712,7 +4712,7 @@ index aa11e2714..43e8b44b4 100644
    route.fulfill({ status: 200, contentType: 'text/html', body: pages.get(url.pathname) || '<html><body>other</body></html>' });
  });
 diff --git a/tests/browser/teksMathMasterRecord.mjs b/tests/browser/teksMathMasterRecord.mjs
-index b2e9794fa..785d3d50d 100644
+index b2e9794fa8..785d3d50db 100644
 --- a/tests/browser/teksMathMasterRecord.mjs
 +++ b/tests/browser/teksMathMasterRecord.mjs
 @@ -9,14 +9,13 @@
@@ -4732,7 +4732,7 @@ index b2e9794fa..785d3d50d 100644
  const failures = [];
  const check = (ok, message) => { if (!ok) failures.push(message); };
 diff --git a/tests/browser/testCycleDevice.mjs b/tests/browser/testCycleDevice.mjs
-index 3730b13eb..2e3e89689 100644
+index 3730b13ebd..2e3e896893 100644
 --- a/tests/browser/testCycleDevice.mjs
 +++ b/tests/browser/testCycleDevice.mjs
 @@ -22,7 +22,7 @@
@@ -4745,7 +4745,7 @@ index 3730b13eb..2e3e89689 100644
  // One cold dev-server start per run; see the first page.goto below.
  const COLD_SERVER_BUDGET_MS = 180000;
 diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
-index 5808dfe14..69aef9f6f 100644
+index 5808dfe142..69aef9f6f4 100644
 --- a/tests/browser/testCycleLifecycleQa.mjs
 +++ b/tests/browser/testCycleLifecycleQa.mjs
 @@ -56,7 +56,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
@@ -4758,7 +4758,7 @@ index 5808dfe14..69aef9f6f 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/testCycleRichToolQa.mjs b/tests/browser/testCycleRichToolQa.mjs
-index 380526d13..3db748173 100644
+index 380526d131..3db7481733 100644
 --- a/tests/browser/testCycleRichToolQa.mjs
 +++ b/tests/browser/testCycleRichToolQa.mjs
 @@ -53,7 +53,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
@@ -4771,7 +4771,7 @@ index 380526d13..3db748173 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/testCycleSecureWorkflowQa.mjs b/tests/browser/testCycleSecureWorkflowQa.mjs
-index 0e90b62ae..30db1a7b3 100644
+index 0e90b62ae1..30db1a7b3b 100644
 --- a/tests/browser/testCycleSecureWorkflowQa.mjs
 +++ b/tests/browser/testCycleSecureWorkflowQa.mjs
 @@ -46,7 +46,7 @@ import path from 'node:path';
@@ -4784,7 +4784,7 @@ index 0e90b62ae..30db1a7b3 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/thanksgivingPacketCheck.mjs b/tests/browser/thanksgivingPacketCheck.mjs
-index 4337a9cc9..ac7382cf3 100644
+index 4337a9cc99..ac7382cf3a 100644
 --- a/tests/browser/thanksgivingPacketCheck.mjs
 +++ b/tests/browser/thanksgivingPacketCheck.mjs
 @@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url';
@@ -4797,7 +4797,7 @@ index 4337a9cc9..ac7382cf3 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  
 diff --git a/tests/browser/toolAttemptOutcome.mjs b/tests/browser/toolAttemptOutcome.mjs
-index f1fbf0426..d1a094365 100644
+index f1fbf0426a..d1a0943650 100644
 --- a/tests/browser/toolAttemptOutcome.mjs
 +++ b/tests/browser/toolAttemptOutcome.mjs
 @@ -40,7 +40,7 @@
@@ -4810,7 +4810,7 @@ index f1fbf0426..d1a094365 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/toolChoiceGroups.mjs b/tests/browser/toolChoiceGroups.mjs
-index 99a01b211..1db6bdb8c 100644
+index 99a01b211e..1db6bdb8cb 100644
 --- a/tests/browser/toolChoiceGroups.mjs
 +++ b/tests/browser/toolChoiceGroups.mjs
 @@ -221,7 +221,7 @@ const runFigureMatch = async (page) => {
@@ -4823,7 +4823,7 @@ index 99a01b211..1db6bdb8c 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/toolDraftSyncSweep.mjs b/tests/browser/toolDraftSyncSweep.mjs
-index a838a825e..1260895b6 100644
+index a838a825e5..1260895b69 100644
 --- a/tests/browser/toolDraftSyncSweep.mjs
 +++ b/tests/browser/toolDraftSyncSweep.mjs
 @@ -32,7 +32,7 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
@@ -4836,7 +4836,7 @@ index a838a825e..1260895b6 100644
  const { draftBackedToolIds } = await import(path.join(repo, 'src/tools/toolStatePersistence.js'));
  
 diff --git a/tests/browser/toolFocusAndUndo.mjs b/tests/browser/toolFocusAndUndo.mjs
-index 47e8f8277..8874acac4 100644
+index 47e8f8277b..8874acac4e 100644
 --- a/tests/browser/toolFocusAndUndo.mjs
 +++ b/tests/browser/toolFocusAndUndo.mjs
 @@ -19,7 +19,7 @@
@@ -4849,7 +4849,7 @@ index 47e8f8277..8874acac4 100644
  const ONLY = (process.argv.find((arg) => arg.startsWith('--only=')) || '').slice('--only='.length) || null;
  
 diff --git a/tests/browser/toolKeyboardDataModelingAndSystemsCss.mjs b/tests/browser/toolKeyboardDataModelingAndSystemsCss.mjs
-index 62109d5a1..7005c4057 100644
+index 62109d5a11..7005c40579 100644
 --- a/tests/browser/toolKeyboardDataModelingAndSystemsCss.mjs
 +++ b/tests/browser/toolKeyboardDataModelingAndSystemsCss.mjs
 @@ -50,7 +50,7 @@ import {
@@ -4862,7 +4862,7 @@ index 62109d5a1..7005c4057 100644
  const launchOptions = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/toolKeyboardDragAlternatives.mjs b/tests/browser/toolKeyboardDragAlternatives.mjs
-index 583090dd2..9048691f1 100644
+index 583090dd21..9048691f12 100644
 --- a/tests/browser/toolKeyboardDragAlternatives.mjs
 +++ b/tests/browser/toolKeyboardDragAlternatives.mjs
 @@ -37,7 +37,7 @@
@@ -4875,7 +4875,7 @@ index 583090dd2..9048691f1 100644
  const launch = { args: ['--no-sandbox'] };
  const executablePath = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/toolKeyboardNumberLine.mjs b/tests/browser/toolKeyboardNumberLine.mjs
-index 4369a1f57..8dec7a993 100644
+index 4369a1f577..8dec7a9935 100644
 --- a/tests/browser/toolKeyboardNumberLine.mjs
 +++ b/tests/browser/toolKeyboardNumberLine.mjs
 @@ -29,7 +29,7 @@
@@ -4888,7 +4888,7 @@ index 4369a1f57..8dec7a993 100644
  const launch = { args: ['--no-sandbox'] };
  const executablePath = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/toolKeyboardRegression.mjs b/tests/browser/toolKeyboardRegression.mjs
-index cf273c0b5..faa4ceffd 100644
+index cf273c0b5b..faa4ceffd9 100644
 --- a/tests/browser/toolKeyboardRegression.mjs
 +++ b/tests/browser/toolKeyboardRegression.mjs
 @@ -23,7 +23,7 @@
@@ -4901,7 +4901,7 @@ index cf273c0b5..faa4ceffd 100644
  const launchOptions = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/toolKeyboardRelationMapping.mjs b/tests/browser/toolKeyboardRelationMapping.mjs
-index d731ca2cc..93cd705af 100644
+index d731ca2ccb..93cd705afe 100644
 --- a/tests/browser/toolKeyboardRelationMapping.mjs
 +++ b/tests/browser/toolKeyboardRelationMapping.mjs
 @@ -33,7 +33,7 @@
@@ -4914,7 +4914,7 @@ index d731ca2cc..93cd705af 100644
  const launchOptions = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/toolKeyboardThreePlane.mjs b/tests/browser/toolKeyboardThreePlane.mjs
-index c3aa4271f..975a39466 100644
+index c3aa4271fd..975a394664 100644
 --- a/tests/browser/toolKeyboardThreePlane.mjs
 +++ b/tests/browser/toolKeyboardThreePlane.mjs
 @@ -34,7 +34,7 @@
@@ -4927,7 +4927,7 @@ index c3aa4271f..975a39466 100644
  const launch = { args: ['--no-sandbox'] };
  const executablePath = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/toolOpenAudit.mjs b/tests/browser/toolOpenAudit.mjs
-index 589968431..c23c55c39 100644
+index 5899684318..c23c55c392 100644
 --- a/tests/browser/toolOpenAudit.mjs
 +++ b/tests/browser/toolOpenAudit.mjs
 @@ -19,7 +19,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
@@ -4940,7 +4940,7 @@ index 589968431..c23c55c39 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/toolOutcomeReach.mjs b/tests/browser/toolOutcomeReach.mjs
-index 121f5ba5e..ce74c4f69 100644
+index 121f5ba5e9..ce74c4f69c 100644
 --- a/tests/browser/toolOutcomeReach.mjs
 +++ b/tests/browser/toolOutcomeReach.mjs
 @@ -32,7 +32,7 @@ import { supportSentences } from '../../src/platform/language/packs/esSupport.js
@@ -4953,7 +4953,7 @@ index 121f5ba5e..ce74c4f69 100644
  const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/toolOutcomeReach');
  mkdirSync(ARTIFACTS, { recursive: true });
 diff --git a/tests/browser/toolPolicyGates.mjs b/tests/browser/toolPolicyGates.mjs
-index 0f881ff24..887b6138f 100644
+index 0f881ff240..887b6138fd 100644
 --- a/tests/browser/toolPolicyGates.mjs
 +++ b/tests/browser/toolPolicyGates.mjs
 @@ -34,7 +34,7 @@
@@ -4966,7 +4966,7 @@ index 0f881ff24..887b6138f 100644
  const AUTHORED_BRIDGE_HINT = 'AUTHORED-BRIDGE-HINT';
  
 diff --git a/tests/browser/touchAfterScreenshot.mjs b/tests/browser/touchAfterScreenshot.mjs
-index aec8b1d2a..c1b8f6a94 100644
+index aec8b1d2a8..c1b8f6a94d 100644
 --- a/tests/browser/touchAfterScreenshot.mjs
 +++ b/tests/browser/touchAfterScreenshot.mjs
 @@ -19,7 +19,7 @@
@@ -4979,7 +4979,7 @@ index aec8b1d2a..c1b8f6a94 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/typedEntryRefusal.mjs b/tests/browser/typedEntryRefusal.mjs
-index c1d8b1752..ec4622183 100644
+index c1d8b17520..ec46221838 100644
 --- a/tests/browser/typedEntryRefusal.mjs
 +++ b/tests/browser/typedEntryRefusal.mjs
 @@ -32,7 +32,7 @@
@@ -4992,7 +4992,7 @@ index c1d8b1752..ec4622183 100644
  
  const failures = [];
 diff --git a/tests/browser/unansweredChoiceGates.mjs b/tests/browser/unansweredChoiceGates.mjs
-index 68eecfb2a..7fc3a7307 100644
+index 68eecfb2a4..7fc3a73074 100644
 --- a/tests/browser/unansweredChoiceGates.mjs
 +++ b/tests/browser/unansweredChoiceGates.mjs
 @@ -27,7 +27,7 @@
@@ -5005,7 +5005,7 @@ index 68eecfb2a..7fc3a7307 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/unchangedConfirmWorkView.mjs b/tests/browser/unchangedConfirmWorkView.mjs
-index e48a48a97..805b5aaa2 100644
+index e48a48a976..805b5aaa29 100644
 --- a/tests/browser/unchangedConfirmWorkView.mjs
 +++ b/tests/browser/unchangedConfirmWorkView.mjs
 @@ -18,7 +18,7 @@
@@ -5018,7 +5018,7 @@ index e48a48a97..805b5aaa2 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/undoTyping.mjs b/tests/browser/undoTyping.mjs
-index 2222d1924..c8eedf975 100644
+index 2222d1924b..c8eedf9754 100644
 --- a/tests/browser/undoTyping.mjs
 +++ b/tests/browser/undoTyping.mjs
 @@ -19,7 +19,7 @@
@@ -5031,7 +5031,7 @@ index 2222d1924..c8eedf975 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/warmupChallengeRender.mjs b/tests/browser/warmupChallengeRender.mjs
-index 0ad0adac5..389ed0add 100644
+index 0ad0adac5d..389ed0add8 100644
 --- a/tests/browser/warmupChallengeRender.mjs
 +++ b/tests/browser/warmupChallengeRender.mjs
 @@ -30,7 +30,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
@@ -5052,7 +5052,7 @@ index 0ad0adac5..389ed0add 100644
  const consoleErrors = [];
  const pageErrors = [];
 diff --git a/tests/browser/warmupReopenDraft.mjs b/tests/browser/warmupReopenDraft.mjs
-index 21ada3090..850295e6f 100644
+index 21ada30901..850295e6f3 100644
 --- a/tests/browser/warmupReopenDraft.mjs
 +++ b/tests/browser/warmupReopenDraft.mjs
 @@ -18,7 +18,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
@@ -5065,7 +5065,7 @@ index 21ada3090..850295e6f 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
 diff --git a/tests/browser/weeklyPathSwap.mjs b/tests/browser/weeklyPathSwap.mjs
-index 1e488de5a..706b031fe 100644
+index 1e488de5af..706b031feb 100644
 --- a/tests/browser/weeklyPathSwap.mjs
 +++ b/tests/browser/weeklyPathSwap.mjs
 @@ -29,7 +29,7 @@
@@ -5078,7 +5078,7 @@ index 1e488de5a..706b031fe 100644
  const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5211';
  const MIN_TAP = 44;
 diff --git a/tests/browser/wheelEscape.mjs b/tests/browser/wheelEscape.mjs
-index d8275258b..678f96d9a 100644
+index d8275258ba..678f96d9ab 100644
 --- a/tests/browser/wheelEscape.mjs
 +++ b/tests/browser/wheelEscape.mjs
 @@ -14,7 +14,7 @@
@@ -5091,7 +5091,7 @@ index d8275258b..678f96d9a 100644
  const launch = { args: ['--no-sandbox'] };
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/workBarPrimaryLabel.mjs b/tests/browser/workBarPrimaryLabel.mjs
-index 0888c4d0a..e24a85039 100644
+index 0888c4d0ab..e24a85039a 100644
 --- a/tests/browser/workBarPrimaryLabel.mjs
 +++ b/tests/browser/workBarPrimaryLabel.mjs
 @@ -33,7 +33,7 @@
@@ -5104,7 +5104,7 @@ index 0888c4d0a..e24a85039 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/workViewCertification.mjs b/tests/browser/workViewCertification.mjs
-index 902f03852..3836ce004 100644
+index 902f03852c..3836ce004c 100644
 --- a/tests/browser/workViewCertification.mjs
 +++ b/tests/browser/workViewCertification.mjs
 @@ -6,7 +6,7 @@ import path from 'node:path';
@@ -5117,7 +5117,7 @@ index 902f03852..3836ce004 100644
  const origin = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
  const shotsRoot = process.env.WORK_VIEW_CERTIFICATION_SHOTS || path.join(repo, 'tests/browser/artifacts/workViewStage4');
 diff --git a/tests/browser/workViewHelpReach.mjs b/tests/browser/workViewHelpReach.mjs
-index c0eec6bbd..170e633df 100644
+index c0eec6bbd9..170e633df9 100644
 --- a/tests/browser/workViewHelpReach.mjs
 +++ b/tests/browser/workViewHelpReach.mjs
 @@ -47,7 +47,7 @@
@@ -5130,7 +5130,7 @@ index c0eec6bbd..170e633df 100644
  
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/browser/workViewMatrix.mjs b/tests/browser/workViewMatrix.mjs
-index 738edc090..60169391e 100644
+index 738edc090c..60169391eb 100644
 --- a/tests/browser/workViewMatrix.mjs
 +++ b/tests/browser/workViewMatrix.mjs
 @@ -44,7 +44,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
@@ -5143,7 +5143,7 @@ index 738edc090..60169391e 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
-index 8b453aeaa..6c90e4a17 100644
+index 8b453aeaaf..6c90e4a177 100644
 --- a/tests/browser/workViewOpenerCover.mjs
 +++ b/tests/browser/workViewOpenerCover.mjs
 @@ -1414,7 +1414,7 @@ const main = async () => {
@@ -5156,7 +5156,7 @@ index 8b453aeaa..6c90e4a17 100644
    if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
    else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 diff --git a/tests/browser/workViewReference.mjs b/tests/browser/workViewReference.mjs
-index 1395ed275..a9edc81fb 100644
+index 1395ed275d..a9edc81fb6 100644
 --- a/tests/browser/workViewReference.mjs
 +++ b/tests/browser/workViewReference.mjs
 @@ -20,7 +20,7 @@
@@ -5169,7 +5169,7 @@ index 1395ed275..a9edc81fb 100644
  const launchOptions = {};
  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 diff --git a/tests/browser/workViewTerminalTransition.mjs b/tests/browser/workViewTerminalTransition.mjs
-index a080c6b97..1d2402471 100644
+index a080c6b977..1d24024718 100644
 --- a/tests/browser/workViewTerminalTransition.mjs
 +++ b/tests/browser/workViewTerminalTransition.mjs
 @@ -1,4 +1,4 @@
@@ -5179,7 +5179,7 @@ index a080c6b97..1d2402471 100644
  const browser = await chromium.launch();
  
 diff --git a/tests/browser/workedExamplePlayer.mjs b/tests/browser/workedExamplePlayer.mjs
-index 75e5a6a4b..f51409286 100644
+index 75e5a6a4bc..f514092866 100644
 --- a/tests/browser/workedExamplePlayer.mjs
 +++ b/tests/browser/workedExamplePlayer.mjs
 @@ -58,7 +58,7 @@ import { ASSESSMENT_LEAK_TEXTS } from './support/assessmentLadderWords.mjs';
@@ -5192,7 +5192,7 @@ index 75e5a6a4b..f51409286 100644
  if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
  const browser = await chromium.launch(launch);
 diff --git a/tests/browser/workflowStepEnter.mjs b/tests/browser/workflowStepEnter.mjs
-index 1c24c549f..c249eab6c 100644
+index 1c24c549f9..c249eab6c7 100644
 --- a/tests/browser/workflowStepEnter.mjs
 +++ b/tests/browser/workflowStepEnter.mjs
 @@ -28,7 +28,7 @@
@@ -5206,7 +5206,7 @@ index 1c24c549f..c249eab6c 100644
  const launch = { args: ['--no-sandbox'] };
 diff --git a/tests/platform/browserScriptsStayOnThisMachine.test.mjs b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
 new file mode 100644
-index 000000000..99b637a89
+index 0000000000..99b637a89f
 --- /dev/null
 +++ b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
 @@ -0,0 +1,118 @@

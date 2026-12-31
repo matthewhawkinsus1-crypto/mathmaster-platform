@@ -92,6 +92,30 @@ Row 556 (4) made the tools' number boxes text boxes, so `getByRole('spinbutton')
 
 **Run with it:** `unansweredChoiceGates` 79 checks, `assessmentLeakGates` 273, `graphKeyboardRoute` 124, `figureDescriptions`, `readAloudTranslate` and `blankSubmit`: all pass. `captureToolResponses` ends red: it cannot drive `relationMapping`, `intervalNumberLine`, `intervalNumberLineRays` and `functionInvestigation`. It fails on the same four without any of this set, and CI runs it for two other tools only. The tools changed here are captured, and the stored captures do not change.
 
+## For main: the whole set on `39c9edb0c258` (31 December, 15:40 UTC). Use this table
+
+Tree of that main: `64c2a6711931`. Apply in this order; the third column is the tree after each patch. The sections below keep the trees on the main before (`06614a7ee2e2`).
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `main-1-BROWSER-SCRIPTS-STAY-HERE.patch` | `6139750402c0ccacb2ae06828ee8dc30c6d064eda694b80fff3086d113e671d1` | `d7678534a22e` |
+| `main-1b-CLOSE-THE-WAYS-ROUND.patch` | `b968bc9b7396323770b60e2447dded2f9c9cc8d66fdf214b66268f031e80f3d6` | `31dab1b9012a` |
+| `main-1c-ONE-DASH.patch` | `3cf734d3f86b8bf6fe762b5d96943ddba7592050b7ea1be65493c4db78d2b0da` | `c93907300ef5` |
+| `main-2-SLOW-PHONE-BOX-ABOVE-THE-KEYPAD.patch` | `4acc6721b87d25dfba5ae9a0651ccbeca9a2046ade1e7134e89090acf8bdb115` | `b83ff6c2d450` |
+| `main-2b-STEADY-CHECK.patch` | `63ea9f39b731ca46b886f46e81b47c52415eb3272a72ed87f1d4c1e7e2891855` | `3d113b40b715` |
+| `main-2c-OPENER-CHECK-READS-THE-ARRIVAL.patch` | `88754edd6f4b59afcc839d0e43050117a40bdc0ec4f65f9a49f42e584a9eeb2f` | `189a9776a864` |
+| `main-2d-THE-SAME-ON-A-BUILT-COPY-IN-CI.patch` | `9d5663ac7fb2ca78d76125874f3613e09040b51d6bf331ad469262a30e2d0375` | `a3abeef85d07` |
+| `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.patch` | `be088177faca76fbebcdf8fdfef96a539d5985456f7c8b8a20cfe89a45a36a96` | `4a7e83f48e45` |
+| `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `9bcf456a8698` |
+| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` | `6db3c94e249b9f013fa35e0123ec83776d1011a998707f9a1c3f1016bbf7f8b2` | `c421f1cae766` |
+| `main-6-TASK-GIVES-ITS-SPACE.patch` | `73d9f2db7806307b1b5a3c2952ff575768b66bb576ba2d428e87d709d288b447` | `28fed7793d00` |
+
+- **`main-1` changed:** three context lines in `districtSwitchesJourney.mjs`, which that main rewrote just below the line the patch changes. The lines it adds and takes away are the same.
+- **`main-5` changed:** `exampleClosesPhone.mjs` loads the guarded browser the way `main-1`'s test asks (that test was red without it), and `newStudentViewQuestion.mjs` (in CI) looks on a phone for what Q905 decides: two checks named the answer box and Tools, now the step's heading, with no keypad up, and the work's first heading. A laptop's two are as they were. No code of the app changed.
+- **`main-6` changed:** the same one line in `taskGivesRoomPhone.mjs`.
+- The other eight are the audited files, byte for byte.
+- The full platform and tools suites and the phone scenes are running on the end tree, after a clean `npm ci`.
+
 ## For main: browser scripts stay on this machine
 
 `main-1-BROWSER-SCRIPTS-STAY-HERE.patch`, sha256 `7b0a187777b2539029e8dbf67bd3bd0fc6e56702d51d796edc4ded3149f164b3`. Cut on main `06614a7ee2e2`; tree after it `9ae3e8efea6f`. Tests only: 382 files, all under `tests/`. No product code, no switch.
@@ -216,8 +240,8 @@ In this order, after `main-1`, `1b`, `1c`, `main-2`, `2b`, `2c` and `main-3-afte
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
 | `main-4-BOX-IN-SIGHT-ABOVE-THE-KEYPAD.patch` | `4df034c1e195fb16e58319ba27ba418d5294e7959a6966d0bc2cd095fddde21a` | `af52436069fa` |
-| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (Q905) | `184a72cc0085fd772520088e7ee8d01cdb785c2efe8794c0dd8fbc20a268bd29` | `e63b13a1c39f` |
-| `main-6-TASK-GIVES-ITS-SPACE.patch` (Q911) | `f38405ad6c5d9839dc2bd2374610492337e3ca8dec005ecc88eb9c9ab8ad8b93` | `2491a98ba547` |
+| `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (Q905) | `6db3c94e249b9f013fa35e0123ec83776d1011a998707f9a1c3f1016bbf7f8b2` | see the table for `39c9edb0c258` |
+| `main-6-TASK-GIVES-ITS-SPACE.patch` (Q911) | `73d9f2db7806307b1b5a3c2952ff575768b66bb576ba2d428e87d709d288b447` | see the table for `39c9edb0c258` |
 
 ### `main-4`: the box being typed into is in sight above the keypad
 

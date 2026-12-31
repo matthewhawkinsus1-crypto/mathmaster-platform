@@ -120,10 +120,10 @@ index 2c6d2dab47..4d836d98fa 100644
    if (empty && acceptsFocus(empty, doc) && typeof empty.focus === 'function') {
 diff --git a/tests/browser/exampleClosesPhone.mjs b/tests/browser/exampleClosesPhone.mjs
 new file mode 100644
-index 0000000000..ca2950500d
+index 0000000000..9d50957d7a
 --- /dev/null
 +++ b/tests/browser/exampleClosesPhone.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,144 @@
 +/*
 + * WHERE THE CURSOR IS WHEN THE WORKED EXAMPLE CLOSES (the owner, Q905, 2026-12-31).
 + *
@@ -140,8 +140,9 @@ index 0000000000..ca2950500d
 + * example each way a student can: Skip, Escape, and "Your turn" on its last slide.
 + */
 +import { fileURLToPath } from 'node:url';
-+import { chromium } from './guardedBrowser.mjs';
 +import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const { chromium } = await import('./guardedBrowser.mjs');
 +
 +const option = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
 +const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
@@ -267,6 +268,35 @@ index 0000000000..ca2950500d
 +  console.log(`${results.filter(Boolean).length} ok, ${results.filter((passed) => !passed).length} failed`);
 +  process.exit(results.length && results.every(Boolean) ? 0 : 1);
 +}
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index ff5bffa9a7..2bb9aa9c26 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -836,7 +836,9 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device,
+     row('the worked example', { where: 'classwork/1', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
+       check(await inSight(page, '[data-example-dialog]') && await page.evaluate(() => document.querySelector('[data-example-dialog]').contains(document.activeElement)), `${label}, opens over the frame with focus in it`);
+       await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+-      check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('math-field')), `${label}, closes by keyboard and the cursor is in the answer box`, await active(page));
++      // On a phone, on the step's heading, with no keypad over it (owner decision Q905).
++      const [landed, where] = device === 'phone' ? ['h1, h2, h3, h4, h5, h6', "step's heading"] : ['math-field', 'answer box'];
++      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), landed) && !(device === 'phone' && await opened(page, '.mathmaster-mobile-numeric-keypad')), `${label}, closes by keyboard and the cursor is ${device === 'phone' ? 'on' : 'in'} the ${where}`, await active(page));
+     }),
+     row('Tips, in Notes', { where: 'classwork/3' }, async (page, label) => {
+       if (device === 'phone') await press(page, '[data-question-tools]');
+@@ -884,10 +886,11 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device,
+       await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+       check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('[data-work-heading]')), `${label}, gives focus to the work's own heading`, await active(page));
+     }),
+-    row('an example closed on work with no cursor and no heading', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
++    row('an example closed on work with no cursor and no heading marked for it', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
+       await page.evaluate(() => document.querySelectorAll('[data-work-heading]').forEach((heading) => heading.removeAttribute('data-work-heading')));
+       await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+-      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '[data-question-tools]' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? 'Tools' : 'Hint'}`, await active(page));
++      // A phone goes to the first heading of the work it draws, marked or not (owner decision Q905).
++      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '.mathmaster-question-tool-workspace :is(h1, h2, h3, h4, h5, h6)' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? "the work's first heading" : 'Hint'}`, await active(page));
+     }),
+     row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
+       await tabTo(page, '.math-tool-workspace [role="radio"]');
 diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
 index feb466b0c5..eba015cbda 100644
 --- a/tests/browser/workViewOpenerCover.mjs
@@ -325,7 +355,7 @@ index feb466b0c5..eba015cbda 100644
            await keypad.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
            await settled(page, 500);
 diff --git a/tests/platform/workViewOpenerCover.test.mjs b/tests/platform/workViewOpenerCover.test.mjs
-index 95d0f217c7..3c231dc0a7 100644
+index dc3975b9b9..a783ad6247 100644
 --- a/tests/platform/workViewOpenerCover.test.mjs
 +++ b/tests/platform/workViewOpenerCover.test.mjs
 @@ -600,6 +600,9 @@ test('the sweep fails a phone question left without room for its work at a large
