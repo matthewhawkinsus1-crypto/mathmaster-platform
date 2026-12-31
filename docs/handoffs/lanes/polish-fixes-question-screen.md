@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 17:45 UTC: track 13: 28 READY but for the owner's own yes; the switch-on list is being made
+
+- **28's whole suite** on `9bd212e2330d`: 3,006 files, 28,385 tests, 28,383 pass, 0 fail, 2 skipped; lint 0. Run in twelve parts that are kept, as the machine restarted twice today in the middle of a suite; those two are not counted.
+- **The auditor of track 13, 16:50 UTC, in short:** TAKE on 28 `32962bdd3d43`, nothing owed. The renamed row loosens nothing.
+- **The lanes lead, 16:48 UTC, in short:** on bare main `39c9edb0c258`, in scratch, run the whole suite with `MOVING_EXPLANATIONS` on, then with `CLASSWORK_NOTES` on too, and list every red test, sorted. No patch for the switches; a short list file in this folder.
+- **Running:** the first of those two.
+
 ## 31 December, 16:47 UTC: track 13: TAKE on 28 by one auditor; a note for whoever turns the switches on
 
 - **The auditor of track 6, 16:36 UTC, in short:** TAKE on 28 `32962bdd3d43`. A suggestion: on the day both switches go on, its new test goes red. Not cut again for that: it is in a note in `slice-patches/moving-examples/README.md`, with every test that goes red, tried.

@@ -87,11 +87,11 @@ Tried on 01 to 28 (`9bd212e2330d`) with the tests nearest to the two switches, 4
 
 ## 28: CI tries the moving pictures alone too. A separate file; 01 to 27 land without it
 
-**NOT READY. It changes `.github/workflows/student-teacher-journeys.yml`: it needs the owner's own yes, through the integrator.** `workflow-28/28-CI-TRIES-THE-MOVING-PICTURES-ALONE.patch`, sha256 `32962bdd3d438c51df2a40cf88b63674e0c46ad04b8a2e19e87b9b14f4224e1f`, on 01 to 27 **and the workflow file**: `1ceccc9b0b9d` to `9bd212e2330d`; on the posted end `68b44b11bd10`.
+**READY but for the owner's own yes, through the integrator, as it changes `.github/workflows/student-teacher-journeys.yml`.** Both auditors: TAKE (16:36 and 16:50 UTC). `workflow-28/28-CI-TRIES-THE-MOVING-PICTURES-ALONE.patch`, sha256 `32962bdd3d438c51df2a40cf88b63674e0c46ad04b8a2e19e87b9b14f4224e1f`, on 01 to 27 **and the workflow file**: `1ceccc9b0b9d` to `9bd212e2330d`; on the posted end `68b44b11bd10`.
 
 - **Why:** `MOVING_EXPLANATIONS` may be turned on before `WRITTEN_EXAMPLES`. Since 27 the one moving server of job `student-replays` has both on, so nothing in CI tries the first alone.
 - **What:** that server has `MOVING_EXPLANATIONS` alone again, its file as it was before 27, for `stepAlgebraReplayMoving` and `planeReplayMoving`. The walk of the written examples gets a server of its own with both, on port 5197: one step more in the workflow, and the walk's step is sent there. Nothing of the app changes.
-- **Ran:** its test is red without the change; four breaks, each red; 380 of 380 near tests; ledger 0 as one commit on both bases. **Running:** the whole suite.
+- **Ran:** its test is red without the change; four breaks, each red; 380 of 380 near tests; ledger 0 as one commit on both bases. The whole suite with `tests/tools` on `9bd212e2330d`, nothing uncommitted, in twelve parts one after another: 3,006 files, 28,385 tests, 28,383 pass, 0 fail, 2 skipped; lint 0.
 - **Minutes it adds, measured** on the sealed rig, the whole job three times, green each time, nothing outside reached: **about 10 seconds.** The walk with its server takes 153 and 149 s with 28, 141 s without. The whole job took 833 and 808 s with it and 787 s without, of a limit of 20 minutes; most of that difference is in steps that 28 does not touch, so it is the machine's own.
 
 ## 27: a switch of its own
