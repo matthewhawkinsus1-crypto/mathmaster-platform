@@ -2,6 +2,19 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 05:40 UTC: track 8, lane B, `15-MATHEMATICS-ON-A-PHONE` `141d179822af`: TAKE WITH ONE CHANGE, in the check only
+
+After 14: `58685fcfabfa` to `4f8f3667cb93`, rebuilt. **It mends a fault my TAKE on 09 missed:** at 360 wide the system's first equation lost its right side in "See it as a student". I had driven the review with no long mathematics in it. By the lanes lead's word 09 is never taken without 15.
+
+- **The three cures are right.** A: without it the system is 13 px cut at 360, red. B and C: without them the editor and the preview's controls slide, red. The check: 74 of 74 here, seven math fonts loaded, "outside of Vite" 0.
+- **Nothing else changes inside the preview:** its two fieldsets are back at the 0 px of their own style, so everything in it is 20 px wider, and that is all; 105 parts before and after. In the editor the question's words now break inside the card (342 px at 390, 312 at 360); none is squeezed narrow.
+
+**The change: the exception lets other faults through.** The check excuses any trouble whose line begins with the long sum's name. I planted two on that sum alone: **not drawn at all, and cut 30 px at the bottom. Both passed,** printed as "NOT CURED: cannot be slid". It must excuse one thing only, a right end that cannot be reached: `/^12x\+15x[^{]*: \{"right":\d+,"left":-\d+,"down":0\}$/` in place of `startsWith`. Tried: the true page stays green; not drawn, cut below, and cut at the left are red.
+
+**For the order:** the new check is a `teacherPhone*Journeys.mjs`, so **with 15 beneath, WORKFLOW-07's own test is red until the check has a job** (tried). It belongs in `teacher-phone-making`.
+
+- Off: the line's byte for byte, 744 files. Ledger 0, lint 0, phone and ledger unit tests 150 of 150. The whole suite: the lane's, once, after the change.
+
 ## 2026-12-31, 03:37 UTC: track 8: the clock cure cut again, second read: sound. And every phone check on the whole of track 8: green
 
 **`C7C-ONE-CLOCK-TESTS-ONLY.patch`, sha256 `77fc1316f832`,** `e850f7bf7e9b` to `01b3812b344c`, rebuilt. The verdict is lane C's auditor's; this is the second read, and I find nothing to change.
