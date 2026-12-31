@@ -33,7 +33,7 @@ Two of the files differ from this lane's older copies:
 
 It is made the real way: somebody signs in with a student ID nobody has. The server counts it in `authThrottle` with no district. One is made before the first export. A second is made in the last test, while a visiting group uses the demo.
 
-In each of the four full ways back the test holds that:
+In each of the five full ways back the test holds that:
 
 - the export says complete, and says it left the guess in no district's export;
 - the readback passes;
