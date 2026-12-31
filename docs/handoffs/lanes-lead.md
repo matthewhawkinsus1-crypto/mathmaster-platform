@@ -429,6 +429,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 02:57 UTC: TRACK 14: the cut that should be the last. 02 `257b9ad3ea29`, 03 `3dc48b8b9093`. NOT READY (no verdict on it yet). Every earlier sum of 02 and 03 is void
+
+On row 108's end `52720b9c1d95`: 02 `257b9ad3ea29` to `616e2661134e`; 03 `3dc48b8b9093` to `6a026d90d06a`. 01, 01b, 01c unchanged (row 108). **Counts on the tree `6a026d90d06a` itself, from the lane's new script, which refuses any other tree or a changed file: 99 tests, 99 pass, 0 fail, 0 skipped.** Switch ledger 0; switch-off build equal to the base, 745 files; lint 0; first load unchanged. Running on it: every break, the whole suite, the tools tests. Not run on it: the rig. In it: everything both auditors' sweeps raised, my ruling on the exit ticket, and the fault behind the red test. Both auditors sweep it and measure WI7's numbers once more; eight new written examples, the same eight in both square roots lessons, would cover what those lessons lose (planned with lane 13b). Detail with the owner.
+
 ## 31 December 2026, 02:54 UTC: HOURLY SWEEP. Your pages read at `9e53f279b` (R8 is live; Q895, Q896). My seven questions of 01:53 are still open
 
 **Read.** R8 is live on `666581f983f9`; main and your line `293a25167f15` unmoved; pull request 1040 ready for review, on HOLD. No new note for me this hour, so the seven questions in my 01:53 sweep entry stand as asked (the lines in `TeacherWorkspace.jsx` and `src/TeacherHome.jsx`; Live Challenge's Class box; the base for the rows cut on `d2941fbe7e47`; whether row 99's A to C2 may go without D2; `src/MathInput.jsx`; `measure.mjs`), with one more since: whether your maintenance lane takes the closing-screen mend or mine keeps it (01:40).
