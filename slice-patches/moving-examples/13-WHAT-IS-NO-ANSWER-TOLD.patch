@@ -1,0 +1,174 @@
+From 8cc64d96651d6e609f21c1b19ab6daf105875ea0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 03:43:38 +0000
+Subject: [PATCH] Moving examples: what is no answer told, and two answers that
+ were not read
+
+Asked for by the lanes that write. In a step, the index of a root, an
+exponent of -1, and a side that is only 0 are no longer taken for the answer,
+unless the question asks for an index or a power. A letter alone that equals 0
+still is, and so is a number said in words.
+
+Where a figure or a card stands on the screen is not an answer. Figures sorted
+by kind have none that an example could tell, so an example may be shown.
+
+A review that says "x = 5 (x = 0 does not check)" is now read as both.
+
+The writer's guide says the first two, and that a borrowed card's question is
+added to the covers of that card's plan.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...026-12-30-moving-examples-writers-guide.md |  4 +--
+ .../movingExamples/knownAnswers.js.json       |  2 +-
+ .../movingExamples/planForm.js.json           |  2 +-
+ .../movingExamples/knownAnswers.js            | 14 +++++++---
+ .../workedExample/movingExamples/planForm.js  | 13 ++++++++--
+ tests/platform/movingExamplesPlans.test.mjs   | 26 +++++++++++++++++++
+ 6 files changed, 51 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index 1d02bc1878..0bc1f0d555 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -90,7 +90,7 @@ An arrow is gone in the next step. Repeat it where the student must still read i
+ 
+ 1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself.
+    - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example. Small answers clash most: an answer of 2 is "shown" by any 2 in a step, and by `x = 20`, which begins with it. So make the second plan's numbers and its answer begin with other digits. Whether numbers vary is the platform's own answer (`canGenerateDistinctVariants`), the one track 14 reads.
+-   - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1.
++   - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1, the 3 in `\sqrt[3]{x}` is not the answer 3, and the 0 in `0 = x^{2} - 9` is not the answer 0. **In words it is one:** say "the first two equations", not "equations 1 and 2".
+    - **A Warm-Up needs two.** A whole class has the same numbers in it, and each assignment its own, so the program tries 60 assignments.
+    - **An answer counts however it is written.** A root, a built fraction, a decimal or a product that comes to the student's answer is that answer. Every line counts: `from`, `doing`, `gives`, and what a plane shows.
+    - **Keep away from the lesson's own lines.** Beside its question, an example must not show one of the student's sides worked out. It must not share a side and an answer with any question of the lesson.
+@@ -98,7 +98,7 @@ An arrow is gone in the next step. Repeat it where the student must still read i
+ 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
+    - **For a yes or no, or an either-or question, mix the cases.** If every example shows the other case, a student learns that the answer is the example's opposite.
+    - **Some answers nothing can tell** (some matrix answers, a transformation to build). The player shows no written example there, and the program names the questions: `NEVER SHOWN`. Leave them out.
+-4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. Its steps are your words, so they must say no answer that the card in words does not. A Classwork question that names no card can borrow one from an earlier question on its skill: the program says which. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
++4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. Its steps are your words, so they must say no answer that the card in words does not. A Classwork question that names no card can borrow one from an earlier question on its skill: the program says which. Add that question to the `covers` of the card's plan: nothing moves there by itself. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
+ 5. **Exit tickets and tests show no example,** so nothing is written for them.
+ 
+ Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+index 1225409a7c..9c904adbaa 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"8c440637cf174687","at":"+1,94 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"}
++{"key":"6d1cb8d368582452","at":"+1,100 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index b60989a66b..7db5c3662c 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"27462b7d24564b09","at":"+1,407 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"470424a3a2245227","at":"+1,416 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/knownAnswers.js b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+index 50feedb5f6..0ccc79bfc0 100644
+--- a/src/platform/supports/workedExample/movingExamples/knownAnswers.js
++++ b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+@@ -77,18 +77,24 @@ const cardAnswers = ({ type, items, workflow }) => [
+ const lineAnswers = ({ orientation, value }) => (isNumber(value) && ['horizontal', 'vertical'].includes(orientation) ? [`${orientation === 'horizontal' ? 'y' : 'x'}=${value}`] : []);
+ const chosenAnswers = ({ workflow, grading }) => (Array.isArray(workflow) ? workflow : []).flatMap(({ id, choices }) => (Array.isArray(choices) ? choices : []).filter((choice) => choice.id === grading?.[id]).map(({ label }) => String(label ?? '')));
+ 
++// "Linear: figures 1 and 4": where a figure or a card stands on the screen, no number of anyone's mathematics.
++const PLACES = /\b(?:figure|card|graph)s? \d+(?:(?:, and |, | and )\d+)*/gi;
++// "x = 5 (x = 0 does not check)": a bracket whose other half went with the words.
++const halves = (piece) => (piece.split('(').length === piece.split(')').length ? [piece] : piece.split(/[()]/));
+ // "−1 < x < 9, written (−1, 9)", "Quotient x + 5, remainder 0": what stands between the words.
+ const reviewed = ({ solutionReview }) => {
+-  const summary = String(solutionReview?.answerSummary || '').replace(/\$/g, '');
++  const summary = String(solutionReview?.answerSummary || '').replace(/\$/g, '').replace(PLACES, ';');
+   const pairs = summary.match(/[[(][^()[\]]*,[^()[\]]*[\])]/g) || [];
+-  const rest = pairs.reduce((left, pair) => left.replace(pair, ';'), summary).split(/[;,:]|\.(?!\d)|(?<![A-Za-z\\])[A-Za-z]{2,}(?![A-Za-z(])|\s[–—]\s/).map((piece) => piece.trim());
++  const rest = pairs.reduce((left, pair) => left.replace(pair, ';'), summary).split(/[;,:]|\.(?!\d)|(?<![A-Za-z\\])[A-Za-z]{2,}(?![A-Za-z(])|\s[–—]\s/).flatMap(halves).map((piece) => piece.trim());
+   return [...pairs, ...rest].filter((piece) => /\d/.test(piece));
+ };
+ 
+-/** The question's answers as text, or null where it has one and nothing here can tell it. */
++/** The question's answers as text (none, where they are only places on the screen), or null where it has one and nothing here can tell it. */
+ export const knownAnswers = (question) => {
+   const told = [...questionAnswerValues(question), ...exampleOnlyAnswers(question)];
+   const all = told.length ? told : [radicalAnswers, syntheticAnswers, systemAnswers, boundaryAnswers, cardAnswers, lineAnswers, chosenAnswers, reviewed].flatMap((read) => read(question || {}));
+   const answers = [...new Set(all.map((value) => String(value).replace(/\$/g, '').trim()).filter(Boolean))];
+-  return answers.length ? answers : null;
++  // Figures sorted by kind, and nothing more in the review: the answer is known, and it is no mathematics an example could tell.
++  const onlyPlaces = question?.type === 'figureMatch' && String(question.solutionReview?.answerSummary || '').search(PLACES) >= 0;
++  return answers.length || onlyPlaces ? answers : null;
+ };
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index e2df113d33..67798c02a6 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -309,6 +309,13 @@ const linesOf = (example) => [...example.steps.flatMap(({ show, why, board }) =>
+   ...list(board?.plane?.says).map((line) => `$${line}$`),
+ ]), example.answer].map((line) => String(line ?? '').replace(/\\textcolor\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$1'));
+ 
++// To factor, one side is made 0, and a check can come to 0 = 0: that tells nobody that x is 0. A letter alone that equals 0 does.
++const noZeroSides = (text) => text.replace(/\$([^$]+)\$/g, (whole, formula) => {
++  const parts = formula.split(SIGN);
++  if (parts.length < 3 || parts.some((side, place) => place % 2 === 0 && /^\s*[a-z]\s*$/i.test(side))) return whole;
++  return `$${parts.map((part, place) => (place % 2 === 0 && part.trim() === '0' ? ' ' : part)).join('')}$`;
++});
++
+ /** The way an example gives one of the question's answers, however it is written, or null. */
+ export const saysTheAnswer = (question, example) => {
+   const answers = knownAnswers(question);
+@@ -325,10 +332,12 @@ export const saysTheAnswer = (question, example) => {
+   const whole = lines.map((line) => flat(line));
+   const spelled = written.find((answer) => whole.some((line) => writes(line, flat(answer))));
+   if (spelled) return `it writes “${spelled}”, an answer to this question`;
+-  // 3. A plain number, wherever a number is written: not in a power, unless the question asks for one, and not as the 1 of "one over".
++  // 3. A plain number, wherever a number is written: not in a power or as a root's index, unless the question asks for one, not as the 1 of
++  //    "one over", and not as a side that is only 0.
+   const powers = /exponent|power|\\square|\\placeholder|_{2,}|\^\s*\{?[^{}\s]*[a-z]/i.test(question?.prompt || '');
++  const index = powers || /\bindex\b|radical form|root form/i.test(question?.prompt || '');
+   const steps = example.steps.map(({ show, why }) => `${show} ${why}`);
+-  const numbers = steps.map((line) => (powers ? line : line.replace(/\^(?:\{\d+\}|\d)/g, '^{ }')).replace(/\\frac\{1\}/g, '\\frac{ }'));
++  const numbers = steps.map((line) => (powers ? line : line.replace(/\^(?:\{-?\d+\}|\d)/g, '^{ }')).replace(/\\sqrt\[\d+\]/g, (root) => (index ? root : '\\sqrt')).replace(/\\frac\{1\}/g, '\\frac{ }')).map(noZeroSides);
+   // Told or worked out, each is looked for as if it were the only one.
+   const asked = questionAnswerValues(question).length ? question : { ...question, answerFields: undefined, acceptedAnswers: answers };
+   const safe = (some) => similarExampleIsSafe(asked, { prompt: example.prompt, steps: some, answer: example.answer });
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index 54ee4ff23f..2dad7c4e15 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -584,3 +584,29 @@ test('what a plane shows is held to its words: shading, arrows, and a drawing th
+   const looks = planFaults({ ...good(), proof: 'words', because: 'b', steps: [line('Look.', 'The graph goes up.'), line('Look.')] }).byEye.join('\n');
+   assert.match(looks, /step 1: speaks of the graph, and shows none/);
+ });
++
++test('an index, a side that is only 0 and a figure\'s number are not an answer told', () => {
++  const find = (id, type) => lessonFiles().flatMap((name) => lessonQuestions(name)).find((question) => question.questionId === id && (!type || question.type === type));
++  const says = (question, show, answer = '$z = 88$') => givesAway(question, { prompt: 'Another problem.', steps: [{ show, why: '' }], answer });
++  // The 3 of a cube root is no number of the line, as a power is not; asked for the index, it is.
++  const three = { prompt: 'Solve the equation.', answerFields: [{ id: 'x', answer: '3' }] };
++  assert.equal(says(three, 'Cube both sides. $\\sqrt[3]{x + 40} = 7$.'), null);
++  assert.ok(says(three, 'So $x = 3$.'));
++  assert.ok(says({ ...three, prompt: 'What is the index of the radical?' }, 'Look at $\\sqrt[3]{x + 40}$.'));
++  assert.equal(says({ prompt: 'Solve the equation.', answerFields: [{ id: 'x', answer: '-1' }] }, 'Ask for $A^{-1}$.'), null);
++  // Its candidates are 5 and 0. To factor, one side is made 0.
++  const radical = find('srh-cw-1', 'signSolutionAnalyzer');
++  assert.deepEqual(knownAnswers(radical), ['5', '0'], 'the question this rests on');
++  assert.equal(says(radical, 'Move all of it to one side. $0 = x^{2} - 70x + 1000$.'), null);
++  assert.equal(says(radical, 'It fits. $0 = 0$.'), null);
++  assert.ok(says(radical, 'One of them is 0.'), 'said in words it is still read');
++  assert.ok(says(radical, 'So $x = 0$.'));
++  assert.ok(says(radical, 'So $0 = x$.'));
++  // The same question in Step Algebra says them in its review, one of them in brackets.
++  assert.deepEqual([...knownAnswers(find('srh-cw-1', 'stepAlgebra'))].sort(), ['x = 0', 'x = 5']);
++  // Figures sorted by kind: their numbers are places on the screen. Nothing else is told, and that is known.
++  assert.deepEqual(knownAnswers(find('q_section-3_3_7')), []);
++  assert.equal(says(find('q_section-3_3_7'), 'The input 1 comes once and 3 comes twice.'), null);
++  assert.deepEqual(knownAnswers(find('l2-pr-8')), ['f(x) + 8', '2f(x)', '(1/2)f(x)', 'f(x − 7)']);
++  assert.ok(knownAnswers(find('l3m-cw-4')).every((answer) => !/^\d+$/.test(answer)), 'cards by number');
++});
+-- 
+2.43.0
+

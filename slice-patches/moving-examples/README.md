@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**NOT READY.** 06 to 12 have no verdict yet, and the whole suite waits for it.
+**NOT READY.** 06 to 15 have no verdict yet, and the whole suite waits for it. **Lanes that build on these: the sums to stand on are 01 to 14 below, tree `09cb736920a2` after 14.** A word of the audit can still move them.
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -19,7 +19,7 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `d43525c2b66ff466c108a6a2c6564626889d3eb8bfeb756a70bfa88ffb5c7d05` | `f68825d3461e` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**The audit: TAKE on 01, 02, 04, 05 and the workflow file, on the sums here.** 03: TAKE WITH CHANGES, only for an opening page cut at 360 px, which 07 now cures, so 03's file is the same. 06 to 12 wait for its word.
+**The audit: TAKE on 01, 02, 04, 05 and the workflow file, on the sums here.** 03: TAKE WITH CHANGES, only for an opening page cut at 360 px, which 07 now cures, so 03's file is the same. 06 to 15 wait for its word.
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
@@ -32,9 +32,12 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `10-THE-PARTS-OF-A-PLAN-AGREE.patch` | `8f3342370d93237d180759ea4363a6be0d6af60d24d7f91c44c581b307748564` | `635a252a2b22` | the checker ties the problem, its working and the spoken answer; tries 60 assignments where a class shares its numbers; follows a borrowed card; keeps an example away from the lines of its own lesson; names the questions whose answer nothing can tell |
 | `11-NOT-NEAR-ANOTHER-QUESTION-OF-THEIRS.patch` | `3e451a7792e09c8810d5b18ea784382c1fed4be90002bce48d740fa192a675fe` | `0d738981c595` | **new.** The player passes over an example that has a side of an equation, worked out or not, and the answer of another question the student is given, exit ticket too. It asks about the questions that are the same for every student and the one on screen |
 | `12-WHAT-A-PLANE-SHOWS.patch` | `6c2d906b7ffe3951561a72d93bdf89ea3a3113718edb62cc3bcafc2c6cf71574` | `17d7849718ee` | **new.** Checker and guide: arrows, shading and words that draw are held to the drawing. `>=` is read as one sign |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `096248fe5f47` on 12 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `13-WHAT-IS-NO-ANSWER-TOLD.patch` | `37ab023d547cb4fd2c52cb5047b3eef326e3a69d65d57163d7431ede16daec71` | `8693be0a34ee` | **new, asked for by the writers.** A root's index, an exponent of -1 and a side that is only 0 are not taken for the answer. Nor is a figure's or a card's number. Two answers a review gives in brackets are now read |
+| `14-STACKED-LINES-READ-ALOUD.patch` | `8a43d113e50754c4c084139e868badaa102d59cf2f08e1d99a15402bdf9084ad` | `09cb736920a2` | **new.** Equations one under the other are read aloud one after another, not as "a 2 by 1 matrix", in English and Spanish. `speechText.js`, only with the switch on |
+| `15-ALGEBRA-1-M3-T2-L4.patch` | `9b0d32bad8628bfcb4e52e5f6da3f80709d359c4421f132afd52ee16c26ac563` | `25b10a8ba49f` | **a new lesson:** 31 examples for 46 of the 48 questions of Module 3, Topic 2, Lesson 4 and its Honors copy. Two Warm-Ups need a number line, which the board cannot draw. **Not watched in a browser yet** |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `6f9fabd2802c` on 15 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
-**What 11 cannot see.** Where each student has numbers of their own, which ones another question was given is known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), and that file is not mine to touch. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
+**The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 
 | | Passed over |
 | --- | --- |
@@ -59,7 +62,14 @@ Audit of track 13, 30 December, 19:17 UTC: TAKE WITH CHANGES on the cuts before 
 
 Its "not conditions" are made too, but for the CI line, which is with the lanes lead.
 
-## Ran on the cuts of 31 December, 03:00 UTC
+## Ran on 13 to 15, 31 December, 03:55 UTC
+
+- The 50 tests of the plans and the player, and the speech tests. Each new part was broken once and its test was red. One test of 14 was green before the change too: in the player the picture is hidden from a screen reader, and the step's sentence already said each equation by itself. It now holds that.
+- **Trees:** `git apply --index` and `git am` give the same one. On the launch line's posted end (`d2941fbe7e47`): `15ebaed56a1d` after 12, `414c0bbb96bf` after 13, `ec13535e3a45` after 14, `b0dd64d7a45d` after 15, `71a818febb00` with the workflow file. Ledger 0 from both bases.
+- **Every lane's plans on 13:** 70 faults, all for the lanes, each told its own.
+- **Not run yet:** the wider list of near tests, the switch-off build and the walk on 13 to 15; the whole suite.
+
+## Ran on 01 to 12, 31 December, 03:00 UTC
 
 - **Every test that names a file these patches change:** 7,261 of 7,261, in the files of a wider list than before, on `5508fc9e96ed`. One line of the writers' guide changed after it. The 47 tests of the plans and the player are among them.
 - **Each new part was broken once** and its test was red. Two breaks in 11 passed at first (their questions drawn more than once; the lesson's own card): its test now holds both.

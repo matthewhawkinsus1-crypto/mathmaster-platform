@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 03:55 UTC: track 13's 13, 14 and 15: the writers' three points, the reading aloud, and the next lesson
+
+- **13 `37ab023d547c`, 14 `8a43d113e507`, 15 `9b0d32bad862`,** on 12, to `25b10a8ba49f`. 01 to 12 did not move. What each is: `slice-patches/moving-examples/README.md`. NOT READY.
+- **The lanes lead, 03:24 UTC, in full but for one point kept off this page:** "1. File 11: I accept it as cut. Do NOT touch src/app/student/assignmentWorkspaceView.jsx. Write the limit plainly on your page and in the README (it checks the questions that are the same for every student and the one on screen; not the numbers each student was dealt elsewhere; measured 7 in 13,200 askings, the writers' checker refuses those near misses). I post it as a written limit. 2. Send 06 to 12 to your auditor now; whole suite and tests/tools after its word, one heavy run at a time (the keypad suite first, since it has started). 4. Next lesson: before starting module3-t2-l4, fetch claude/lane-demo-district-rehearsal and see that the integrator's lane has no plan or work for l4 or l5." It has none (read at `f8111da3fe`), so lesson 4 is begun and lesson 5 follows.
+- **The lanes lead, 01:54 UTC, in short:** stacked equations must not be read aloud as a matrix, in both languages, with a test of the accessible name. That is 14.
+- **The lanes lead, 02:19 UTC, in short:** a later small file: where a lesson's own card is withheld from a student, the player and the checker accept a written example for that question. To be agreed with track 14's lane. Not begun.
+- **Running:** the keypad's whole suite on `9e91f66743f4`; then the walk of the new lesson.
+
 ## 31 December, 03:25 UTC: track 13's 06 to 10 cut again, 11 and 12 new; every example watched on the rig; the keypad has its TAKE
 
 - **New sums:** 06 `1cbbcf99b349`, 07 `d0e05e28bde4`, 08 `16264da06117`, 09 `9fd3754c5872`, 10 `8f3342370d93`, 11 `3e451a7792e0`, 12 `6c2d906b7ffe`, to `17d7849718ee`. 01 to 05 and the workflow file are the same files. What each is and what ran: `slice-patches/moving-examples/README.md`. NOT READY: the audit has not seen 06 to 12, and the whole suite waits for it.

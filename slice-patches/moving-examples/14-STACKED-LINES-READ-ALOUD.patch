@@ -1,0 +1,132 @@
+From 2aaf8f889c294f0145fb81bdab81afd3426fc4cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 03:52:43 +0000
+Subject: [PATCH] Moving examples: lines one under the other are not read aloud
+ as a matrix
+
+Two equations stacked in one formula were said as "a 2 by 1 matrix: row 1".
+Each is now read by itself, as a system in a brace already is, in English and
+in Spanish. A long line broken at its sign is read as the one line it is. A
+matrix is still read as a matrix.
+
+In the player the picture is hidden from a screen reader, and the step's own
+sentence says each equation. A test now holds that too.
+
+Only with MOVING_EXPLANATIONS on; off, nothing is read in a new way.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/platform/language/speechText.js.json  |  4 +-
+ src/platform/language/speechText.js           |  7 ++-
+ .../movingExamplesInThePlayer.test.mjs        | 46 ++++++++++++++++++-
+ 3 files changed, 54 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/language/speechText.js.json b/docs/plans/switch-ledger/src/platform/language/speechText.js.json
+index 46b4a505a3..a26ecbf1d2 100644
+--- a/docs/plans/switch-ledger/src/platform/language/speechText.js.json
++++ b/docs/plans/switch-ledger/src/platform/language/speechText.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"87bd197ffb598b91","at":"+326,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++{"key":"199f5f9f0b6077b9","at":"+1887","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  plainSetsToWords(logBasesToWords(typedNotEqual(blanksToWords(ellipsisBlanks(dollarUnits(markedNames(slashesBetweenWords(arrowsAsCharacter"},
++{"key":"87bd197ffb598b91","at":"+326,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"fbf100de713fadd1","at":"+313,5","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const LINES_ENVIRONMENT = /\\\\begin\\{array\\}\\{l\\}([\\s\\S]*?)\\\\end\\{array\\}/g;"}
+ ]
+diff --git a/src/platform/language/speechText.js b/src/platform/language/speechText.js
+index fca48a1b67..6ed993af4e 100644
+--- a/src/platform/language/speechText.js
++++ b/src/platform/language/speechText.js
+@@ -310,6 +310,11 @@ const MATRIX_ENVIRONMENT = /\\begin\{([bpvBV]?matrix|smallmatrix|array)\}(?:\{[^
+ // before a text is split, so a brace written without $…$ is read whole too.
+ const CASES_ENVIRONMENT = /\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g;
+ const casesSpeech = (body) => ` ${String(body).split(/\\\\(?:\[[^\]]*\])?/).map((row) => row.replace(/&/g, ' ').trim()).filter(Boolean).join('; ')} `;
++// The lines of a moving example, one under the other (planForm.js), are not a matrix: each is read by itself, as a system is.
++// A row that starts with \quad is the rest of the line before it, broken at its sign.
++const LINES_ENVIRONMENT = /\\begin\{array\}\{l\}([\s\S]*?)\\end\{array\}/g;
++const linesSpeech = (body) => casesSpeech(body.replace(/\\\\(?:\[[^\]]*\])?\s*\\quad(?![A-Za-z])/g, ' '));
++const withLinesRead = (raw) => (globalThis.__MOVING_EXPLANATIONS__ ? String(raw ?? '').replace(LINES_ENVIRONMENT, (match, body) => linesSpeech(body)) : raw);
+ 
+ // f(x − 7) and f(x) − 7 are opposite transformations, so the words must differ:
+ // an input of more than one term is "the quantity", as a bracket is everywhere
+@@ -1879,7 +1884,7 @@ const proseArrowsToWords = (segments, w, letters) => {
+ // log with no base is read with the mathematics around it, in mathToSpeech:
+ // said here, "1/-ln(x)" lost its fraction to the prose.)
+ const writtenNotationToSpokenForm = (raw, w, { mark = false } = {}) => unicodeMathToSpokenForm(
+-  plainSetsToWords(logBasesToWords(typedNotEqual(blanksToWords(ellipsisBlanks(dollarUnits(markedNames(slashesBetweenWords(arrowsAsCharacters(escapedPercents(String(raw ?? '').replace(CASES_ENVIRONMENT, (match, body) => casesSpeech(body)))), w), w, mark), w)), w)), w), w), w, { mark },
++  plainSetsToWords(logBasesToWords(typedNotEqual(blanksToWords(ellipsisBlanks(dollarUnits(markedNames(slashesBetweenWords(arrowsAsCharacters(escapedPercents(String(withLinesRead(raw) ?? '').replace(CASES_ENVIRONMENT, (match, body) => casesSpeech(body)))), w), w, mark), w)), w)), w), w), w, { mark },
+ );
+ 
+ /**
+diff --git a/tests/platform/movingExamplesInThePlayer.test.mjs b/tests/platform/movingExamplesInThePlayer.test.mjs
+index e4e8350566..542b3dab35 100644
+--- a/tests/platform/movingExamplesInThePlayer.test.mjs
++++ b/tests/platform/movingExamplesInThePlayer.test.mjs
+@@ -12,16 +12,19 @@ globalThis.__MOVING_EXPLANATIONS__ = true;
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import test from 'node:test';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
+ import { createServer } from 'vite';
+ import { catalogueText } from '../../scripts/build-moving-catalogue.mjs';
+ import { MOVING_EXAMPLE_UNITS } from '../../scripts/lib/movingExampleUnits.mjs';
+ import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
+-import { movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { buildMovingExample, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { theirQuestions } from '../../src/platform/supports/workedExample/movingExamples/useWrittenExamples.js';
+ import { questionMark } from '../../src/platform/supports/workedExample/movingExamples/questionMark.js';
+ import { knowWritten, writtenInPlaceOf } from '../../src/platform/supports/workedExample/movingExamples/writtenExamples.js';
+ import { writtenWordsFor } from '../../src/platform/supports/workedExample/movingExamples/writtenWords.js';
+ import { lessonFiles, lessonQuestions, readLessonsFrom, readUnit, storedQuestions, unitFiles } from './helpers/movingExamplesCheck.mjs';
++import { mathSpeechLabel } from '../../src/platform/language/mathSpeechLabel.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+ readLessonsFrom(new URL('../../teacher-import-jsons', import.meta.url));
+@@ -164,3 +167,44 @@ test('the questions a student is given, the same for every student, are handed t
+   assert.equal(handed, theirs);
+   assert.match(executableSource(read('src/QuestionEngine.jsx')), /useWritten\?\.\(\{[^;]*lesson: lessonQuestions, given: lessonGiven, varies: isPersonalizedBlueprint/);
+ });
++
++const system = () => ({
++  id: 'a-system', covers: [], problem: 'Solve $x + y = 15$ and $x - y = 7$.', es: { problem: '…' }, start: ['x + y = 15', 'x - y = 7'],
++  steps: [
++    { line: { doing: ['x + y = 15', 'x = y + 7'], gives: ['x + y = 15', 'x = y + 7'] }, keeps: 'solutions', say: 'Get x alone.', es: { say: '…' } },
++    { check: { put: { x: '11', y: '4' } }, say: 'Check.', es: { say: '…' } },
++  ],
++  answer: 'x = 11, y = 4',
++});
++
++test('lines one under the other are read aloud one after another, never as a matrix', () => {
++  const [{ board }, { board: checked }] = buildMovingExample(system()).steps;
++  const heard = (latex, language = 'en') => mathSpeechLabel({ value: `$${latex}$`, language });
++  assert.match(board.before, /\\begin\{array\}/, 'what this is about');
++  assert.equal(heard(board.before), 'x plus y equals 15; x minus y equals 7');
++  assert.equal(heard(board.before, 'es'), 'x más y es igual a 15; x menos y es igual a 7');
++  assert.equal(heard(checked.after), '15 equals 15; 7 equals 7');
++  // A long line broken at its sign is still one line.
++  const long = buildMovingExample({ ...system(), start: '0.4(2x + 15) + 0.1x = 0.6(x + 40)', steps: [{ line: { doing: '0.4(2x + 15) + 0.1x = 0.6(x + 40)', gives: '0.9x + 6 = 0.6x + 24' }, say: 's' }, { check: { in: 'x = 60', put: { x: '60' } }, say: 's' }], answer: 'x = 60' }).steps[0].board.before;
++  assert.match(long, /\\quad/, 'broken');
++  assert.equal(heard(long), heard('0.4(2x + 15) + 0.1x = 0.6(x + 40)'));
++  // A matrix is still a matrix, and with the switch off nothing is read in a new way.
++  assert.match(heard('\\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}'), /^a 2 by 1 matrix/);
++  globalThis.__MOVING_EXPLANATIONS__ = false;
++  try { assert.match(heard(board.before), /^a 2 by 1 matrix: row 1/); } finally { globalThis.__MOVING_EXPLANATIONS__ = true; }
++});
++
++test('a screen reader is told a step that moves in its sentence, each equation by itself; the picture is hidden from it', async () => {
++  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__MOVING_EXPLANATIONS__': 'true' } });
++  try {
++    const { MovingBoard } = await server.ssrLoadModule('/src/platform/supports/workedExample/MovingBoard.jsx');
++    const MathText = ({ children }) => createElement('i', null, String(children).replace(/\$([^$]+)\$/g, (_, formula) => mathSpeechLabel({ value: formula })));
++    const [slide] = buildMovingExample(system()).steps;
++    const page = renderToStaticMarkup(createElement(MovingBoard, { MathText, slide, moving: { beat: 0, last: 2, noMotion: true, slow: false } }));
++    // The picture and the words beside it are hidden; what is left is what is heard.
++    const told = page.slice(page.indexOf('data-moving-spoken')).replace(/^[^>]*>/, '').replace(/<[^>]+>/g, '');
++    assert.equal(told, 'Get x alone. x plus y equals 15, x equals y plus 7.');
++    assert.match(page, /<div aria-hidden="true" data-moving-stage=""/);
++    assert.match(page, /<p aria-hidden="true" data-moving-words=""/);
++  } finally { await server.close(); }
++});
+-- 
+2.43.0
+
