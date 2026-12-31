@@ -1,6 +1,6 @@
 # Track 8, lane B: making and giving work on a phone
 
-**READY, all ten files, 31 December 2026.** The audit's TAKE is in on every one (`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `9db36a0bb`), and the whole suite is green on both ends: `309d3aa3ec3d` `tests/platform` 25,717 tests, 25,715 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; `0c128b898c89`, the line's tip `ca7dc16a5`, `tests/platform` 25,728 tests, 25,726 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The switch stays off; turning it on waits for PH1.
+**READY, 06 to 13 and 14, 31 December 2026.** With 14 in, on `0ff98d6cd5ae`: `tests/platform` 25,729 tests, 25,727 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. Of 06 to 13: The audit's TAKE is in on every one (`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `9db36a0bb`), and the whole suite is green on both ends: `309d3aa3ec3d` `tests/platform` 25,717 tests, 25,715 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; `0c128b898c89`, the line's tip `ca7dc16a5`, `tests/platform` 25,728 tests, 25,726 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The switch stays off; turning it on waits for PH1.
 
 **06, 07, 09 and 10 NEVER WITHOUT `12b` AND `12c`** (the audit's findings, cured). Order: 06 to 12, 12b, 12c, then 13. 14 goes after 13, before or after C8.
 
@@ -30,7 +30,7 @@ Base: `eb49e40c0b33` (tree `08b3011bee22`), the tip of `claude/lane-after-releas
 | `12b-AFTER-AUDIT` | `57aec3faa31f` | the audit's findings on 06 and 07, cured, and the same cure in 09 and 10. **06, 07, 09 and 10 must not land without it. It goes after 12 and before 13** | the same |
 | `12c-AFTER-AUDIT-2` | `aa69b624c2fe` | the audit's three small points after 12b, and the keyboard under a notice | the same |
 | `13-REVIEW-OVER-ANY-TAB` | `309d3aa3ec3d` | the lesson review's layout over any tab: one line in `LessonPreflightModal.jsx`. The integrator's ruling, 31 December: that file is not ask-first, go on | the same |
-| `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY` | `58685fcfabfa` | one unit test, no page: it knows how lane C's Live room (C8) asks for its sheet. **C8 must not land after these without it** | the whole suite; lane C's auditor's TAKE is in |
+| `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY` | `58685fcfabfa` | one unit test, no page: it knows how lane C's Live room (C8) asks for its sheet. **C8 must not land after these without it** | nothing |
 
 **Without 13:** the review has its phone layout from the Assignments tab, where "Assign to class" lands. Opened from a lesson's details over another tab (Home, say), it is as it is today.
 

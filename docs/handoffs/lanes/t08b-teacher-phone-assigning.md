@@ -4,7 +4,7 @@ Branch `claude/lane-t08b-teacher-phone-assigning`. **Base: `eb49e40c0b33` (tree 
 
 Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question editor, 6 Weekly Path, 7 Pacing. One patch a page.
 
-**READY, all ten files, 31 December 2026:** the audit's TAKE on every one, the whole suite green on both ends. The counts are under "The audit". Where a section below says NOT READY, it was so when written.
+**READY, 06 to 13 and 14, 31 December 2026.** 14 has its own section. Of 06 to 13: the audit's TAKE on every one, the whole suite green on both ends. The counts are under "The audit". Where a section below says NOT READY, it was so when written.
 
 ## Pieces 1 to 3: cut, the whole suite green, NOT READY (audit owed)
 
@@ -101,7 +101,7 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 The trees between were not run whole.
 
-## 14, tests only, for lane C's Live room: TAKE; NOT READY until the whole suite is in
+## 14, tests only, for lane C's Live room: TAKE; the whole suite green; READY
 
 `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`. After 13. **C8 must not land after 06 to 13 without it.** The audit found that with these files beneath, C8 (`720f564d6b45`) turns `teacherPhoneOverlaySheets.test.mjs` red: the Live room asks for its sheet inside a loader, and the test knew only a line of its own. No page is wrong. The audit's cure is the ground of this one. This one is also green before C8 is there, so it can land first; and it holds the sheet inside the one loader.
 
@@ -114,6 +114,7 @@ The trees between were not run whole.
 - **Red first:** the old test, with C8's files there, 1 of 3 red. The new one green, with C8's files and without. C8's files were laid on this lane's end for this without their ledger records.
 - **Broken on purpose:** with C8 21, 21 red; without 13, 13 red. Among them all it caught before: no guard, another switch, a failure not caught, an import at the top, a sheet nobody asks for.
 - On `0ff98d6cd5ae`: phone and ledger tests 23 of 23, `tests/tools` 2,165 of 2,165, ledger 0. On lane C's files, its phone tests too: 17 of 17.
+- **The whole suite on `0ff98d6cd5ae`:** `tests/platform` 25,729 tests, 25,727 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165.
 - Not tried on the integrator's end `d2941fbe7e47`.
 - **Read by lane C's auditor: TAKE** (`claude/lane-ll-audit-student-polish` at `39f492568b`), on a true join with lanes A and C and C8: 4 of 4, phone unit tests 12 of 12, 11 breaks 11 red.
 - **The lanes lead's ruling, 31 December, 02:17 UTC:** of two cuts of this cure this one lands, after 13, with the ten. Lane A's `3f27672cdb00` is withdrawn: three of the auditor's breaks slip past it. For some minutes before that this file was off the branch; it is the very same file.
