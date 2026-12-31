@@ -122,3 +122,15 @@ README there are green; the README also says what was not run. When `main` moves
 
 `slice-patches/lesson-hint-wording/`: the hints' wording, after the join. End tree `a0f8c947de44`, release `course-path-v2-bd339dc1554ce860`.
 Audited, owner-gated, not applied.
+
+## Light check on the next `main`, 31 December 2026
+
+`main` moved to `39c9edb0c258` (tree `64c2a6711931`). Applied and checked there, nothing cut again:
+
+| File set | Applies unchanged | End tree | Switch ledger in one step | Near tests |
+| --- | --- | --- | --- | --- |
+| `slice-patches/hints-join/`, 17 files | yes, in order | `ab737109008c` | 0 | 5,481 of 5,481 pass |
+| `slice-patches/lesson-hint-wording/`, files 1 to 3 after the 17 | yes | `3b9364deea09` | 0 from the joined commit | with file 4, below |
+| the same with file 4, all 21 in one step | yes | `b1ba58b652b6` | 0 | 5,484 of 5,484 pass |
+
+First load: the 17 change it by 0 / 0 / 0 from this `main`. The whole suite, the browser jobs and the emulator suites have not been run on it.
