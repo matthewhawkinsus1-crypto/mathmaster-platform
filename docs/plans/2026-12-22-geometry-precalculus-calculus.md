@@ -117,10 +117,10 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
 | P.2D | describe | Suits | Choices |  |
 | P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
-| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, arcsine, arccosine, arctangent, step and piecewise graphs with π on the axis. | F |
+| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, secant, cosecant, arcsine, arccosine, arctangent, step and piecewise graphs with π on the axis. | F |
 | P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine, cosine, arcsine and arccosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: drawing an arcsine or arccosine graph with π on the axis, and reading its domain. | F |
-| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, an arcsine, arccosine or arctangent graph, or a tangent or cotangent graph. | F |
+| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, an arcsine, arccosine or arctangent graph, a tangent or cotangent graph, or a secant or cosecant graph. | F |
 | P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
 | P.2K | analyze | Suits | Polynomial Workshop for holes and vertical asymptotes; typed equation for horizontal and oblique ones |  |
 | P.2L | determine, explore | **In part** | Choices for the type of break. Exploring the calculator's limits is not something we can grade | questions |
@@ -372,7 +372,21 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Reading, hints:* "The domain is every x-value the graph covers. This graph goes on past both edges of the grid." "The range is every y-value the graph reaches. Look at the two dashed lines." "A horizontal asymptote is a level line the graph gets close to and never meets. Give the y-value of each dashed line."
   - *Reading, after Submit:* "Not yet. Start with the two dashed lines."
 
-**Not built for P.2F to P.2I:** secant and cosecant graphs, and curved pieces in a piecewise graph.
+**Built, not turned on: secant and cosecant graphs (P.2F to draw, P.2I to read).** To draw one, the student places two points: where an asymptote crosses the midline, and the turning point of a branch next to it. Every branch and every dashed asymptote is drawn through them. To read one, you choose from the period, asymptotes, range, relative maximum, relative minimum, zeros, increasing, decreasing and symmetry. The first five are asked if you choose none.
+
+- **What counts.** For y = sec x the range is (−∞, −1] ∪ [1, ∞), with a square bracket at each turning point. The relative maximum is −1 and the relative minimum is 1, so the maximum is the lower of the two. For increasing or decreasing, any one whole stretch between an asymptote and a turning point is right, with a round or a square bracket at the turning point. A decimal for π is wrong.
+- **Never asked:** the domain, because classes write it in many ways. The asymptotes say the same thing. Zeros can be asked only when the graph has none, or touches the x-axis where two grid lines meet.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes. The rest are already on this page. New:
+  - *Title and names:* "Secant and Cosecant Graphs", "Asymptote point", "Turning point".
+  - *Drawing:* "Place a point where an asymptote crosses the midline, then the turning point of a branch next to it." "Press the grid to place the asymptote point, on the midline. Press again to place the turning point of a branch next to it."
+  - *Drawing, hints:* "sec x is 1 ÷ cos x, and csc x is 1 ÷ sin x. There is an asymptote wherever the cosine or the sine is 0." "Picture the cosine or sine wave with the same numbers. The asymptotes go through its midline points, and the branches turn at its high and low points." "From an asymptote to the next turning point is one quarter of the period." "A branch above the midline opens up, and a branch below it opens down."
+  - *Drawing, after Submit:* "Check where the branches open up." "That is a different graph. Start with the midline."
+  - *Reading:* "The turning point of every branch is where two grid lines meet." "If there is no zero, write none." "For increasing and decreasing, give one whole stretch between an asymptote and a turning point." "For relative maximum and relative minimum, give the y-value." "Write an interval such as (−2, 3]. Join two with ∪."
+  - *Reading, hints:* "The graph repeats after one branch that opens up and one that opens down. The period is how far along the x-axis the two of them go." "The range is every y-value the graph reaches. No part of the graph is between the turning points of the two kinds of branches." "A relative maximum is higher than the graph just to its left and just to its right. Look at a branch that opens down." "A relative minimum is lower than the graph just to its left and just to its right. Look at a branch that opens up." "A turning point is on the graph. The graph never reaches an asymptote or ∞, so each takes a round bracket."
+  - *Reading, after Submit:* "Use an interval such as (−2, 3]."
+  - *Printed key:* "A branch opens up from (0, 1) and one opens down from (−π, −1), and each comes again every 2π." "Increasing: (0, π/2), or any other whole stretch like it, with a round or a square bracket at the turning point."
+
+**Not built for P.2F to P.2I:** curved pieces in a piecewise graph.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

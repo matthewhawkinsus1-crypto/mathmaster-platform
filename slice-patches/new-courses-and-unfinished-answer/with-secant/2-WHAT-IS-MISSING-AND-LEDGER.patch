@@ -1,0 +1,430 @@
+From 37326eebec8bd5d1db67c4cb6b72978fcb4ee26d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:34:47 +0000
+Subject: [PATCH] Both sets: a secant graph's missing points and boxes are
+ named, and the switch ledger
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/pathQuestionQuality.mjs.json    |  3 +--
+ .../functions/shared/pathWaveGraphGrading.mjs.json   |  6 +-----
+ .../serverGrading/declarations/waveGraph.mjs.json    |  5 +----
+ .../shared/serverGrading/tools/waveGraph.mjs.json    |  4 +---
+ .../serverGrading/unfinishedNewCourses.mjs.json      |  2 +-
+ .../shared/toolMath/pieceGraph/pieceReading.mjs.json |  3 +--
+ .../shared/toolMath/waveGraph/markWave.mjs.json      |  4 +---
+ .../shared/toolMath/waveGraph/waveGrid.mjs.json      |  3 +--
+ .../shared/toolMath/waveGraph/waveLengths.mjs.json   |  3 +--
+ .../shared/toolMath/waveGraph/waveMarks.mjs.json     |  5 +----
+ .../shared/toolMath/waveGraph/waveMath.mjs.json      |  7 +------
+ .../src/platform/contract/semanticValidation.js.json |  5 ++---
+ .../src/platform/contract/waveGraphIntent.js.json    |  6 +-----
+ .../resources/assignmentWorksheetVisuals.js.json     |  8 ++------
+ .../platform/resources/newCourseWorksheet.js.json    |  8 +-------
+ .../src/tools/pieceGraph/ReadGraph.jsx.json          |  3 +--
+ .../src/tools/toolStatePersistence.js.json           |  3 +--
+ .../src/tools/waveGraph/WaveGraph.jsx.json           | 10 +---------
+ .../src/tools/waveGraph/WaveLines.jsx.json           |  6 +-----
+ .../src/tools/waveGraph/waveDrawing.js.json          |  5 +----
+ .../shared/serverGrading/unfinishedNewCourses.mjs    |  8 +++++---
+ tests/browser/unfinishedAnswer.mjs                   |  4 ++--
+ tests/platform/unfinishedNewCourses.test.mjs         | 12 ++++++++----
+ 23 files changed, 37 insertions(+), 86 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index b1766b73a35606a3e899cacc4915c4d632a8dc41..d8b673c93d0c4a0f74ff5f48262a0107a71e99f4 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -1,9 +1,8 @@
+ [
+-{"key":"650eb9b2d64090c2","at":"+95,8","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"},
++{"key":"3e533ac45d79135b","at":"+95,8","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"c9033256aada3c68","at":"+101","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"cdd8e8da096d9bec","at":"+136","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+index e4784592083f5f0a63ef1604aa60943a68aeba4f..b4628e192788e53bb81fd88dac191e6878381a1c 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"074f47fd7bc65330","at":"+19,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"5de6118e4303fc9e","at":"+6","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"7da308752d2fdc04","at":"+10","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"b59e84c66f08a958","at":"+1,39 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"f161b9154ec564a0","at":"+15","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"898123ee89452b6a","at":"+1,40 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+index 683b992106f1200422e6719c4de29032305716e9..7817f932cea736d288e6b7eb75844e4aa4d05f10 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"428680eb3272785f","at":"+1,30 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"4e0457a3d0ffac66","at":"+28","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"59e60fb908480105","at":"+3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"75ea2a1973c7bdf1","at":"+24,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"cf66b84cc23ffa6c","at":"+1,32 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+index fa3b38ff0d476b06764d97e59db5e08dd1e715ec..bab69cb559215936533577c63227235ad9707830 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"5ab7eb800dc24085","at":"+8,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"aec8fb4c4f26fde2","at":"+32","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"c6ae6c6fd7b3c42d","at":"+1,33 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"375947873ffbd6d3","at":"+1,34 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index e95c4d31a755d52fd89ccb6eb6a9dadef434a291..775cb912d6cbb97336ffe312c41c2af61e20b82e 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"06805c719c85cdd6","at":"+1,95 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"a0ef9eab2fd4384c","at":"+1,97 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index 6fa38dae18841add5831f4fc1600da233fca3b36..19a9810b38f091b893cc99de74bbcb5e7fcd95ca 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"bbfa19d3c3f9691d","at":"+36","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"d6b6f24e38184fc4","at":"+1,241 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"3680e2ee4f1c39dc","at":"+1,241 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+index 092a739a03e540cf492c3ba1f178ffc8ba825811..746fdfb7ee2dabc31c8a259b94d6d2b7550369ca 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"063ad2bcc5064b01","at":"+6","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"7a5b2250d1fc4261","at":"+1,10 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"c427df67ed923995","at":"+11","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"9ee69b4e4bf9e59b","at":"+1,11 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json
+index 1fe0f987e351f5c6de7073aa193095beba38578e..d673c3573c0e9e1871b8793ba24fafe76b25b5ee 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"735821637d70f98e","at":"+2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"7c1d9c36fb5b266e","at":"+1,32 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: drawing a tangent or a cotangent graph"}
++{"key":"23e960bb9a2ba538","at":"+1,32 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json
+index c37d786196b77a580750781a3b1dc2e1b02d2693..296dd20bd43728b0642acd893b6a5cf2b6e89b01 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"13dcf3fdbfdb17df","at":"+42,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"23cf58b37cd89783","at":"+1,53 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
++{"key":"d2ac51286d5bbdd4","at":"+1,53 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
+index 69bdfdc9efdde11b112fc69da674d917ed6df016..788ef0784b43ced0d1d2c9e68c81c651aad851ed 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"107fa4782a9feaaf","at":"+25","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"4c652ebfbea6e95f","at":"+18","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"5586849c5dbea280","at":"+14,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"a4637253381247d1","at":"+1,37 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
++{"key":"392d7dd2a5c789fb","at":"+1,40 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+index 6bcb5e529577465a56d0cda3e53b4c34bcd0a4d3..2d0c1b6ec0bf21f5d6a03b74bd4589316c2f551f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"0fc3517bbb229ebe","at":"+149","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"96ea96156aece8b7","at":"+34","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"b39b9e6b62d846ac","at":"+27","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"c19cae8d3ccc7e8e","at":"+87","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"fec3d000aa07e728","at":"+17,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"ff83f383800cc9e6","at":"+1,159 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"7d0076ca1c7d70c6","at":"+1,163 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+index bc4431d59888d8139fee0a4e4a6e3bdf849937de..d811ea0abe10876bd0a8651b17f99530667d0d3d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+@@ -1,5 +1,4 @@
+ [
+-{"key":"9ccd3cef41d49f94","at":"+231,8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"f6041b0544ce5e91","at":"+237,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"c122fe5c1baade1a","at":"+231,10","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+index e6c9ed1f9ed0bb3eba53525c0d30515cc5c70190..cfab0577e4d704ca9bdf5aa37608cfdd95e217fc 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"0edaffa75db88e2e","at":"+1,32 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"709dabd941628ac8","at":"+6","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"781fc02ec65ed118","at":"+17","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"c831d49ef83662ac","at":"+13","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"f27abfb3ec5d1cb4","at":"+27,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"68490c253ca3e4c0","at":"+1,34 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index f3f2a63b505e60ceb5c8dae58c4cd852c8aaae1e..bc48774f56da1f571967099c1eb0e53a6a3f3957 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,13 +1,11 @@
+ [
+ {"key":"06d4a081c6113b66","at":"+202","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+-{"key":"0a6565ed9b709ccf","at":"+688,90","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"0f20c2537aa8cf54","at":"+771,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1da135eca3f81f28","at":"+485","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1e544f7a9be48251","at":"+5,2","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"21f79f9a9bc54d4c","at":"+767,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"227e551019bcba9e","at":"+396","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"286488563222fa4c","at":"+341,14","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"29c5f397e04a4910","at":"+398","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -29,6 +27,7 @@
+ {"key":"74852d2ae0b71b70","at":"+400","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"75549551d63d5206","at":"+390,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"7e05452ddd6f3f69","at":"+411,2","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
++{"key":"7e11eacbb9f179a6","at":"+16,3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"7e35d58ba724a871","at":"+385","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"7fbd19c217822e8c","at":"+489,5","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"809d07317fb172bd","at":"+20","box":"b","what":"wave graphs, arcsine and arccosine graphs, or a drawn graph to read (P.2D, P.2F, P.2G, P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md and notes/precalculus-f5-piecewise.md"},
+@@ -44,12 +43,10 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"b05bb7647294fa39","at":"+754,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"bf3eec0912ec797a","at":"+16,3","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -58,11 +55,10 @@
+ {"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+-{"key":"e2f4c3a7563eef06","at":"+773","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"e5ec3b525fc3f243","at":"+504,4","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"eb897ed9de6bcd26","at":"+688,90","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+-{"key":"f52eaf041b107876","at":"+17","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"f6cc3137142337d6","at":"+250,51","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index eb5379727d79f8b6d472bdea7213073c0f39709e..24a03493174870d773d483b768efd7fccd6c9fcf 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"34fe6dee9d97bbc7","at":"+205,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"56d7860ae5291b78","at":"+1,230 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"6193ac595283b9d6","at":"+17","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"6546168efb6cd8b5","at":"+20","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"73790ff3ba48a15b","at":"+201,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"b04d8ee0b3f00d7b","at":"+197,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"c1b5e8dffc5b70e9","at":"+209,3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"52f1dc54103b0cb5","at":"+1,234 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+index 19d1b6c2879ed7b00895f35cc03d89d010623138..9a96c461f08d64130b1931f86b22acb648585d5a 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"7ca72083a284b8c6","at":"+1,163 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"bf30a81e3655dccd","at":"+19,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"f4e7c4f982fb5c69","at":"+1,164 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index f6e7bb09bc3a2c6229468d8233694ff2958a72e6..6250e1ae13ea0f357f08b1dfee362e4be401a47e 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,8 +1,7 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"328a8f1c40dfd0e3","at":"+216,20","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"67399d55e9e7928c","at":"+233","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"7cadf392c09fea5d","at":"+216,20","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index c5b72761abb12db74aa985668fdb398663cef9dd..910144f7a640d5b890f8914dbbea94c333bffde2 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"18aae3f47c4e73c9","at":"+81,9","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"24023223f6835823","at":"+16","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"2efc95e04adeca0b","at":"+18","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"5b718e5984543d72","at":"+1,214 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"b75cd237cee9d19a","at":"+31","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"b938bbf1ec2bd7f5","at":"+13","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"c394c8497abced12","at":"+28,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"c899e32a8781d480","at":"+193","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"cd4c31a3577f18e3","at":"+100","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"3fdcad1bf4836e72","at":"+1,227 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+index 6a2e4c7c96619983bf1e39cf3c5b5608891abf5c..c40ad08a7f0e3bd463d934a9a698064b189acd88 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"10ace6154431951a","at":"+1,52 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"895da765fc35468d","at":"+3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"8c5cc47f2e076271","at":"+35,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"9ef6ad6ee20ed7a1","at":"+41,3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"d80f3beb1c1230ee","at":"+31,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"d3e914eed46e94a3","at":"+1,55 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+index c1b5741e0c2f270367a4607cec847a1b30fb86de..bb98cabb1e44093187ee11615e143cb15870fd81 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"5d0d884fb1bfbedd","at":"+1,42 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
+-{"key":"748316aaf7e25614","at":"+40,12","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"9084c9f8cda46296","at":"+7","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+-{"key":"9a0e9020aaf4cc99","at":"+12","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"64c4d10d53b54632","at":"+1,56 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+index 30f8c76944732035fdb1716b31cc67072d8c2a9b..70f2898ff744f1ffceee552340de87e0df613ae5 100644
+--- a/functions/shared/serverGrading/unfinishedNewCourses.mjs
++++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+@@ -11,6 +11,8 @@ import { MIRROR_LINES, MOVE_TYPES, TURNS, readPlaneFigure } from '../toolMath/pl
+ import { readWave } from '../toolMath/waveGraph/waveMath.mjs';
+ import { INVERSE_MODE, INVERSE_READING_MODE } from '../toolMath/waveGraph/inverseMath.mjs';
+ import { readInverseAnswer } from '../toolMath/waveGraph/inverseReading.mjs';
++import { SECANT_READING_MODE } from '../toolMath/waveGraph/secantMath.mjs';
++import { readSecantAnswer } from '../toolMath/waveGraph/secantReading.mjs';
+ import { TANGENT_READING_MODE } from '../toolMath/waveGraph/tangentMath.mjs';
+ import { readTangentAnswer } from '../toolMath/waveGraph/tangentReading.mjs';
+ import { askedBoxes, askLabel, readTypedIn } from '../toolMath/waveGraph/waveReading.mjs';
+@@ -67,7 +69,7 @@ const proofBuilder = (question, mode, work) => {
+ };
+ 
+ /* ---------- Step and Piecewise Graphs ---------- */
+-// A graph to read, piecewise, an arcsine's or a tangent's: a box holds what its question can be answered with, or it is not finished.
++// A graph to read, piecewise, an arcsine's, a tangent's or a secant's: a box holds what its question can be answered with, or it is not finished.
+ const described = (asks, answers, reads) => asks.map((ask) => {
+   const part = box(ask, pieceAskLabel(ask), answers[ask]);
+   return part.state === PART_STATES.DONE && reads(ask, answers[ask]) === null ? { ...part, state: PART_STATES.HALF } : part;
+@@ -87,9 +89,9 @@ const readings = (question, answers) => askedBoxes(readWave(question, { issued:
+   return { ...(parts.find(({ state }) => state === PART_STATES.EMPTY) || parts.find(({ state }) => state === PART_STATES.HALF) || parts[0]), id: ask };
+ });
+ // Its two points, by the names on their buttons.
+-const WAVE_POINTS = /* @__PURE__ */ Object.freeze({ drawWave: ['Midline point', 'High or low point'], drawInverse: ['Middle point', 'End point'], drawTangent: ['Middle point', 'Second point'], arctangent: ['Middle point', 'Second point'] });
++const WAVE_POINTS = /* @__PURE__ */ Object.freeze({ drawWave: ['Midline point', 'High or low point'], drawInverse: ['Middle point', 'End point'], drawTangent: ['Middle point', 'Second point'], drawSecant: ['Asymptote point', 'Turning point'], arctangent: ['Middle point', 'Second point'] });
+ const pointsFor = (question, mode) => WAVE_POINTS[mode === INVERSE_MODE && readWave(question, { issued: true }).flat ? 'arctangent' : mode];
+ const graphReadings = (question, answers, readAnswer) => { const read = readWave(question, { issued: true }); return described(read.asks, answers, (ask, typed) => readAnswer(read, ask, typed)); };
+-const waveGraph = (question, mode, work) => (mode === INVERSE_READING_MODE ? graphReadings(question, record(work.answers), readInverseAnswer) : mode === TANGENT_READING_MODE ? graphReadings(question, record(work.answers), readTangentAnswer) : mode === 'describeWave' ? readings(question, record(work.answers)) : ['middle', 'turn'].map((which, index) => made(which, pointsFor(question, mode)[index], Boolean(work[which]))));
++const waveGraph = (question, mode, work) => (mode === INVERSE_READING_MODE ? graphReadings(question, record(work.answers), readInverseAnswer) : mode === TANGENT_READING_MODE ? graphReadings(question, record(work.answers), readTangentAnswer) : mode === SECANT_READING_MODE ? graphReadings(question, record(work.answers), readSecantAnswer) : mode === 'describeWave' ? readings(question, record(work.answers)) : ['middle', 'turn'].map((which, index) => made(which, pointsFor(question, mode)[index], Boolean(work[which]))));
+ 
+ export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph });
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index 4597b5fafb978ab131008f323e1afd713046e108..055028f1772f2ec70cc4ff13c09c9d98968539b6 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -28,7 +28,7 @@ import { openToolDraftRenderer } from '../platform/helpers/toolDraftRender.mjs';
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+-import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNFINISHED_RULES } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -65,7 +65,7 @@ const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { v
+ const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
+ const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
+ await renderer.close();
+-const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual] } : {};
++const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual], secantGraph: [SECANT_ITEMS.secant], secantReading: [SECANT_READING_ITEMS.usual] } : {};
+ if (!NEW) for (const entry of FINISHED_TOOL_WORK) {
+   const question = entry.question || scenes.get(entry.scene);
+   if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
+diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
+index bb2bfeef393cb0535528499d23f2fd2131800f7c..7d175fc19744edfc55172706c4c553a029bc8bd2 100644
+--- a/tests/platform/unfinishedNewCourses.test.mjs
++++ b/tests/platform/unfinishedNewCourses.test.mjs
+@@ -10,7 +10,7 @@ import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs'
+ import { PLANE_FIGURE_ITEMS } from '../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../browser/pieceGraphItems.mjs';
+-import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
++import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
+ 
+ const HELD = ['__NEW_COURSES__', '__UNFINISHED_ANSWER_USES_NO_TRY__'].map((name) => [name, globalThis[name]]);
+ let rules;
+@@ -33,13 +33,14 @@ before(async () => {
+   Object.assign(captured.waveGraph, JSON.parse(await readFile(new URL('./fixtures/capturedWaveReading.json', import.meta.url), 'utf8')), JSON.parse(await readFile(new URL('./fixtures/capturedInverseGraph.json', import.meta.url), 'utf8')), JSON.parse(await readFile(new URL('./fixtures/capturedInverseReading.json', import.meta.url), 'utf8')));
+   Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedTangentReading.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.waveGraph[`branch-${name}`] = item; });
+   Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedArctanGraph.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.waveGraph[`level-${name}`] = item; });
++  Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedSecantGraph.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.waveGraph[`secant-${name}`] = item; });
+ });
+ after(() => {
+   HELD.forEach(([name, value]) => { if (value === undefined) delete globalThis[name]; else globalThis[name] = value; });
+   return renderer?.close();
+ });
+ 
+-const ITEMS = { planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, item]) => [`branch-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, item]) => [`level-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, item]) => [`level-read-${name}`, item])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
++const ITEMS = { planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, item]) => [`branch-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, item]) => [`level-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, item]) => [`level-read-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, item]) => [`secant-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, item]) => [`secant-read-${name}`, item])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
+ const missing = (tool, question, work) => rules.unfinishedParts(tool, manifest.TOOL_GRADING_DECLARATIONS[tool], question, work).map(({ name, state }) => (state === 'half' ? `${name} (half)` : name));
+ const complete = (tool, question, work) => grading.gradeToolWork({ toolId: tool, question, work }).isComplete;
+ const each = (visit) => Object.keys(ITEMS).forEach((tool) => Object.entries(captured[tool]).forEach(([item, { rawWork }]) => visit(tool, ITEMS[tool][item], rawWork, `${tool} ${item}`)));
+@@ -105,6 +106,9 @@ const CASES = () => {
+     ['waveGraph', ARCTANGENT_ITEMS.plain, { middle: { x: 0, y: 0 }, turn: null }, ['Second point']],
+     ['waveGraph', ARCTANGENT_READING_ITEMS.every, { answers: { domain: 'all real numbers', range: '-π/2 to π/2', horizontalAsymptotes: 'x = 0', increasing: 'none', decreasing: '(-∞, ∞)', zeros: '4', maximum: 'none', symmetry: 'origin' } }, ['Range (half)', 'Horizontal asymptotes (half)', 'Minimum']],
+     ['waveGraph', TANGENT_READING_ITEMS.every, { answers: { asymptotes: 'π/2 + πn', zeros: '0', increasing: 'none', decreasing: '0 to π', range: '(-inf, inf)' } }, ['Period', 'Asymptotes (half)', 'Decreasing (half)', 'Symmetry']],
++    ['waveGraph', SECANT_ITEMS.secant, { middle: null, turn: null }, ['Asymptote point', 'Turning point']],
++    ['waveGraph', SECANT_ITEMS.secant, { middle: { x: 2, y: 0 }, turn: null }, ['Turning point']],
++    ['waveGraph', SECANT_READING_ITEMS.every, { answers: { period: 'π', asymptotes: 'x = πn', range: '(-∞, 0] [4, ∞)', relativeMaximum: 'x = 1', zeros: 'none', increasing: '0 to π/2', decreasing: '(π/2, π)', symmetry: 'origin' } }, ['Asymptotes (half)', 'Range (half)', 'Relative maximum (half)', 'Relative minimum', 'Increasing (half)']],
+     ['waveGraph', TANGENT_READING_ITEMS.beam, { answers: { asymptotes: '0', period: '3', increasing: '[1, 2]' } }, []],
+     ['waveGraph', WAVE_READING_ITEMS.usual, { answers: { maximum: '4', midline: 'y =', amplitude: '3 ft', period: '3/' } }, ['Minimum', 'Midline (half)', 'Amplitude (half)', 'Period (half)']],
+     ['waveGraph', WAVE_READING_ITEMS.zeros, { answers: { zeros: 'π/4 5π/4' } }, ['Amplitude', 'Zeros (half)']],
+@@ -202,11 +206,11 @@ test('a piecewise graph to read: what the rule calls finished is what the grader
+   assert.ok(checked > 300, String(checked));
+ });
+ 
+-test('an arcsine, an arccosine, an arctangent, a tangent or a cotangent to read: what the rule calls finished is what the grader reads, whatever is typed, and the server\'s copy gets the same list', async () => {
++test('an arcsine, an arccosine, an arctangent, a tangent, a cotangent, a secant or a cosecant to read: what the rule calls finished is what the grader reads, whatever is typed, and the server\'s copy gets the same list', async () => {
+   const { issuedWave } = await import('../../functions/shared/toolMath/waveGraph/waveMath.mjs');
+   const typed = ['', ' ', '4', 'π', '-pi, pi', 'y = π', 'x = 1', '3 4', '(1, 2)', '[1, 2', '[-π/2, π/2]', '[-(1/2)π, 1.57]', '[-∞, 2)', '{0, π}', 'none', '∞', 'origin', 'neither', '1/0', '-'];
+   let checked = 0;
+-  [...Object.entries(INVERSE_READING_ITEMS), ...Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question]), ...Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question])].forEach(([name, question]) => {
++  [...Object.entries(INVERSE_READING_ITEMS), ...Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question]), ...Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question]), ...Object.entries(SECANT_READING_ITEMS).map(([name, question]) => [`secant-read-${name}`, question])].forEach(([name, question]) => {
+     const { answers } = captured.waveGraph[name].rawWork;
+     Object.keys(answers).forEach((ask) => typed.forEach((text) => {
+       const work = { answers: { ...answers, [ask]: text } };
+-- 
+2.43.0
+

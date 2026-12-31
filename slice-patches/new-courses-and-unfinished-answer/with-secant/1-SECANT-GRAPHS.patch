@@ -1,0 +1,2288 @@
+From d04254b4a44a9044ccd9d50130415e7610fa962e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:33:24 +0000
+Subject: [PATCH] Secant and cosecant graphs, to draw and to read (P.2F, P.2I)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |   3 +
+ .../new-courses/teacher-import/README.md      |   1 +
+ .../Secant_and_Cosecant_Graphs.json           | 137 ++++++++
+ .../shared/pathQuestionQuality.mjs.json       |   1 +
+ .../shared/pathWaveGraphGrading.mjs.json      |   6 +-
+ .../declarations/waveGraph.mjs.json           |   5 +-
+ .../serverGrading/tools/waveGraph.mjs.json    |   2 +
+ .../toolMath/pieceGraph/pieceReading.mjs.json |   1 +
+ .../toolMath/waveGraph/markWave.mjs.json      |   4 +-
+ .../toolMath/waveGraph/secantMath.mjs.json    |   3 +
+ .../toolMath/waveGraph/secantReading.mjs.json |   3 +
+ .../toolMath/waveGraph/waveGrid.mjs.json      |   1 +
+ .../toolMath/waveGraph/waveLengths.mjs.json   |   1 +
+ .../toolMath/waveGraph/waveMarks.mjs.json     |   3 +
+ .../toolMath/waveGraph/waveMath.mjs.json      |   5 +
+ .../contract/semanticValidation.js.json       |   3 +-
+ .../platform/contract/waveGraphIntent.js.json |   6 +-
+ .../assignmentWorksheetVisuals.js.json        |   4 +
+ .../resources/newCourseWorksheet.js.json      |   8 +-
+ .../src/tools/pieceGraph/ReadGraph.jsx.json   |   3 +-
+ .../src/tools/toolStatePersistence.js.json    |   1 +
+ .../tools/waveGraph/DescribeSecant.jsx.json   |   3 +
+ .../src/tools/waveGraph/WaveGraph.jsx.json    |  10 +-
+ .../src/tools/waveGraph/WaveLines.jsx.json    |   6 +-
+ .../src/tools/waveGraph/waveDrawing.js.json   |   5 +-
+ functions/shared/pathQuestionQuality.mjs      |   2 +-
+ functions/shared/pathWaveGraphGrading.mjs     |   9 +-
+ .../serverGrading/declarations/waveGraph.mjs  |   6 +-
+ .../shared/serverGrading/tools/waveGraph.mjs  |   5 +-
+ .../toolMath/pieceGraph/pieceReading.mjs      |   2 +-
+ .../shared/toolMath/waveGraph/markWave.mjs    |   3 +-
+ .../shared/toolMath/waveGraph/secantMath.mjs  | 149 +++++++++
+ .../toolMath/waveGraph/secantReading.mjs      |  78 +++++
+ .../shared/toolMath/waveGraph/waveGrid.mjs    |   2 +-
+ .../shared/toolMath/waveGraph/waveLengths.mjs |   4 +-
+ .../shared/toolMath/waveGraph/waveMarks.mjs   |   5 +-
+ .../shared/toolMath/waveGraph/waveMath.mjs    |   8 +-
+ scripts/lib/ciAreas.mjs                       |   1 +
+ src/platform/contract/semanticValidation.js   |   2 +
+ src/platform/contract/waveGraphIntent.js      |   8 +-
+ .../resources/assignmentWorksheetVisuals.js   |  12 +-
+ src/platform/resources/newCourseWorksheet.js  |  18 +-
+ src/tools/pieceGraph/ReadGraph.jsx            |   3 +-
+ src/tools/toolStatePersistence.js             |   2 +-
+ src/tools/waveGraph/DescribeSecant.jsx        |  71 ++++
+ src/tools/waveGraph/WaveGraph.jsx             |  21 +-
+ src/tools/waveGraph/WaveLines.jsx             |  13 +-
+ src/tools/waveGraph/waveDrawing.js            |  14 +
+ tests/browser/arctanGraph.mjs                 |   8 +
+ tests/browser/newCourseWorksheet.mjs          |  20 +-
+ tests/browser/newCourseWorksheetMain.jsx      |   4 +-
+ tests/browser/planeFiguresMain.jsx            |   9 +-
+ tests/browser/secantGraph.mjs                 | 251 ++++++++++++++
+ tests/browser/tangentReading.mjs              |   8 +
+ tests/browser/waveGraphItems.mjs              |  23 ++
+ .../fixtures/capturedSecantGraph.json         | 101 ++++++
+ tests/platform/fixtures/toolDraftScenes.mjs   |   4 +-
+ tests/platform/newCourseWorksheet.test.mjs    |  10 +
+ tests/platform/newCoursesBrowserCi.test.mjs   |   4 +
+ tests/platform/pieceGraph.test.mjs            |   2 +-
+ tests/platform/secantGraph.test.mjs           | 312 ++++++++++++++++++
+ 61 files changed, 1353 insertions(+), 66 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/Secant_and_Cosecant_Graphs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantMath.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantReading.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
+ create mode 100644 functions/shared/toolMath/waveGraph/secantMath.mjs
+ create mode 100644 functions/shared/toolMath/waveGraph/secantReading.mjs
+ create mode 100644 src/tools/waveGraph/DescribeSecant.jsx
+ create mode 100644 tests/browser/secantGraph.mjs
+ create mode 100644 tests/platform/fixtures/capturedSecantGraph.json
+ create mode 100644 tests/platform/secantGraph.test.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index a61ac66026e1fbad183b07b7e0da3a20766ee170..6adca6da3372552ab322a74cd4f168794f91d926 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -81,6 +81,9 @@ jobs:
+       - name: Arctangent graphs
+         if: ${{ !cancelled() }}
+         run: node tests/browser/arctanGraph.mjs
++      - name: Secant and cosecant graphs
++        if: ${{ !cancelled() }}
++        run: node tests/browser/secantGraph.mjs
+ 
+   new-courses-pictures:
+     runs-on: ubuntu-24.04
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index 258daa8310c5e2580ead4f7655cb9031a0396910..52557a9fecbcdaef96ec66d5fdc985618c06c6de 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -12,6 +12,7 @@
+ - `Reading_an_Arcsine_or_Arccosine_Graph.json`: six Precalculus questions, two for Classwork and four for Practice: read the domain, range, where the graph goes up or down, zeros, greatest and least values, and symmetry. Marked by `tests/platform/inverseReading.test.mjs`.
+ - `Reading_a_Tangent_or_Cotangent_Graph.json`: six Precalculus questions, two for Classwork and four for Practice: read the period, asymptotes, zeros, range, where the graph goes up or down, and symmetry. Marked by `tests/platform/tangentReading.test.mjs`.
+ - `Arctangent_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph an arctangent from its equation, or read its domain, range, asymptotes, zeros and more. Marked by `tests/platform/arctanGraph.test.mjs`.
++- `Secant_and_Cosecant_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph a secant or a cosecant from its equation, or read its period, asymptotes, range, relative maximum and minimum, zeros and more. Marked by `tests/platform/secantGraph.test.mjs`.
+ - `Reading_a_Wave.json`: eight Precalculus questions, two for Classwork and six for Practice: read the highest and lowest values, midline, amplitude, period, zeros, and where the wave goes up or down. Marked by `tests/platform/waveReading.test.mjs`.
+ 
+ They are examples and need a teacher's review before a class sees them. For the proofs, check the names of the reasons, and that every way you would accept is stored.
+diff --git a/docs/plans/new-courses/teacher-import/Secant_and_Cosecant_Graphs.json b/docs/plans/new-courses/teacher-import/Secant_and_Cosecant_Graphs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..94f5a679044d986f46dae0707bfef5e526f76b0c
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Secant_and_Cosecant_Graphs.json
+@@ -0,0 +1,137 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — Secant and cosecant graphs",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Secant and cosecant graphs",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "se-01",
++          "studentActions": [
++            "drawSecant"
++          ],
++          "standard": "P.2F",
++          "prompt": "Graph y = csc x.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "secant": {
++            "fn": "csc"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "se-02",
++          "studentActions": [
++            "describeSecant"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. Describe it.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "secant": {
++            "fn": "csc"
++          },
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "se-03",
++          "studentActions": [
++            "drawSecant"
++          ],
++          "standard": "P.2F",
++          "prompt": "Graph y = 3 sec x.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "secant": {
++            "fn": "sec",
++            "stretch": 3
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "se-04",
++          "studentActions": [
++            "drawSecant"
++          ],
++          "standard": "P.2F",
++          "prompt": "Graph y = −2 sec(2x).",
++          "dok": 2,
++          "difficultyBand": 2,
++          "secant": {
++            "fn": "sec",
++            "stretch": -2,
++            "period": "π"
++          },
++          "grid": {
++            "xStep": "π/8",
++            "xFrom": "-π"
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "se-05",
++          "studentActions": [
++            "drawSecant"
++          ],
++          "standard": "P.2F",
++          "prompt": "Graph y = 2 csc(x − π/4) − 1.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "secant": {
++            "fn": "csc",
++            "stretch": 2,
++            "shift": "π/4",
++            "up": -1
++          },
++          "questionWeight": 1
++        },
++        {
++          "questionId": "se-06",
++          "studentActions": [
++            "describeSecant"
++          ],
++          "standard": "P.2I",
++          "prompt": "The graph of y = f(x) is shown. Read each part off it.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "secant": {
++            "fn": "sec",
++            "stretch": 2,
++            "up": -2
++          },
++          "asks": [
++            "range",
++            "relativeMaximum",
++            "relativeMinimum",
++            "zeros",
++            "increasing",
++            "decreasing",
++            "symmetry"
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index 186148c9be55a34c3bcb9ea46462c59ac0fdcfb1..b1766b73a35606a3e899cacc4915c4d632a8dc41 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -3,6 +3,7 @@
+ {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"c9033256aada3c68","at":"+101","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"cdd8e8da096d9bec","at":"+136","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+index c3d7d2aee4ae87c4f4d12c4862ad5707b1dff4d5..e4784592083f5f0a63ef1604aa60943a68aeba4f 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"b59e84c66f08a958","at":"+1,39 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"074f47fd7bc65330","at":"+19,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"5de6118e4303fc9e","at":"+6","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"7da308752d2fdc04","at":"+10","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b59e84c66f08a958","at":"+1,39 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"f161b9154ec564a0","at":"+15","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+index 8defc65bc12884df9eb96e56ed522fd960fd899e..683b992106f1200422e6719c4de29032305716e9 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"428680eb3272785f","at":"+1,30 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"428680eb3272785f","at":"+1,30 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"4e0457a3d0ffac66","at":"+28","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"59e60fb908480105","at":"+3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"75ea2a1973c7bdf1","at":"+24,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+index 81a429d14c105589703dcb5593708a22d6eb6b99..fa3b38ff0d476b06764d97e59db5e08dd1e715ec 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"5ab7eb800dc24085","at":"+8,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"aec8fb4c4f26fde2","at":"+32","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"c6ae6c6fd7b3c42d","at":"+1,33 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index cb2c0969bc678dab129d7aba1a9d3eb33195c270..6fa38dae18841add5831f4fc1600da233fca3b36 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"bbfa19d3c3f9691d","at":"+36","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"d6b6f24e38184fc4","at":"+1,241 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+index e250ecf4561ad781839529d29bc84cb40ffd6ccb..092a739a03e540cf492c3ba1f178ffc8ba825811 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/markWave.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"7a5b2250d1fc4261","at":"+1,10 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"063ad2bcc5064b01","at":"+6","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"7a5b2250d1fc4261","at":"+1,10 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
++{"key":"c427df67ed923995","at":"+11","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f1fe1354f5da0a74e0c5d95dd5d18d4d018e951
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantMath.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"58d59ab686c31455","at":"+1,149 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantReading.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..685297c04b37e39826612fa0be068a101cb2059b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/secantReading.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"14da9bb9b027dfe8","at":"+1,78 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json
+index d8af6dea670c99374c944cfab397b0206d6b6b70..1fe0f987e351f5c6de7073aa193095beba38578e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveGrid.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"735821637d70f98e","at":"+2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"7c1d9c36fb5b266e","at":"+1,32 (added)","box":"b","what":"Geometry and Precalculus behind NEW_COURSES, off: drawing a tangent or a cotangent graph"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json
+index dac9164d68db7b267daa64ef072817bc1423c08c..c37d786196b77a580750781a3b1dc2e1b02d2693 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveLengths.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"13dcf3fdbfdb17df","at":"+42,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"23cf58b37cd89783","at":"+1,53 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
+index 461f7f4a3901138bc62bc35308d241d309574148..69bdfdc9efdde11b112fc69da674d917ed6df016 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMarks.mjs.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"107fa4782a9feaaf","at":"+25","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"4c652ebfbea6e95f","at":"+18","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"5586849c5dbea280","at":"+14,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"a4637253381247d1","at":"+1,37 (added)","box":"b","what":"An unfinished answer uses no try, for the new courses' tools, off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+index b2060da93f1cd9efa067d1edba33594d54733d5f..6bcb5e529577465a56d0cda3e53b4c34bcd0a4d3 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"0fc3517bbb229ebe","at":"+149","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"96ea96156aece8b7","at":"+34","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b39b9e6b62d846ac","at":"+27","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"c19cae8d3ccc7e8e","at":"+87","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"fec3d000aa07e728","at":"+17,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"ff83f383800cc9e6","at":"+1,159 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+index 757ccdc5bebc09d7a0bd79bd094f1fce23209f24..bc4431d59888d8139fee0a4e4a6e3bdf849937de 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"9ccd3cef41d49f94","at":"+231,8","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+-{"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"d20dfbca4d1abad1","at":"+15","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
++{"key":"f6041b0544ce5e91","at":"+237,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+index fc377b1b0d14c59cff8d3b5a0cb7365ec21924b4..e6c9ed1f9ed0bb3eba53525c0d30515cc5c70190 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"0edaffa75db88e2e","at":"+1,32 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"0edaffa75db88e2e","at":"+1,32 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"709dabd941628ac8","at":"+6","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"781fc02ec65ed118","at":"+17","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"c831d49ef83662ac","at":"+13","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"f27abfb3ec5d1cb4","at":"+27,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 81270121773a14a10d0423b74c285df7287b6ce3..f3f2a63b505e60ceb5c8dae58c4cd852c8aaae1e 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -7,6 +7,7 @@
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1da135eca3f81f28","at":"+485","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1e544f7a9be48251","at":"+5,2","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"21f79f9a9bc54d4c","at":"+767,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"227e551019bcba9e","at":"+396","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"286488563222fa4c","at":"+341,14","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"29c5f397e04a4910","at":"+398","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -43,6 +44,7 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"b05bb7647294fa39","at":"+754,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+@@ -56,9 +58,11 @@
+ {"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
++{"key":"e2f4c3a7563eef06","at":"+773","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"e5ec3b525fc3f243","at":"+504,4","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"f52eaf041b107876","at":"+17","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"f6cc3137142337d6","at":"+250,51","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 33b1b7dc70caf263fbb9bdcb65474fc3ee60f59d..eb5379727d79f8b6d472bdea7213073c0f39709e 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"56d7860ae5291b78","at":"+1,230 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"34fe6dee9d97bbc7","at":"+205,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"56d7860ae5291b78","at":"+1,230 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"6193ac595283b9d6","at":"+17","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"6546168efb6cd8b5","at":"+20","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"73790ff3ba48a15b","at":"+201,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b04d8ee0b3f00d7b","at":"+197,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"c1b5e8dffc5b70e9","at":"+209,3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+index acb9f34fbb7ead54feec8982a02df3c130c9226b..19d1b6c2879ed7b00895f35cc03d89d010623138 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/ReadGraph.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"7ca72083a284b8c6","at":"+1,163 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"}
++{"key":"7ca72083a284b8c6","at":"+1,163 (added)","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
++{"key":"bf30a81e3655dccd","at":"+19,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 2d7308f77985cad2f6b5d7311cdf3a2eef3bfde3..f6e7bb09bc3a2c6229468d8233694ff2958a72e6 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -2,6 +2,7 @@
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"328a8f1c40dfd0e3","at":"+216,20","box":"b","what":"reading a tangent or a cotangent graph; runs only with NEW_COURSES on"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"67399d55e9e7928c","at":"+233","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f00cce0d82a10b4962e5b0c814848613179df72
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/DescribeSecant.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2d23e47717ed9a30","at":"+1,71 (added)","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index 677115e69a4ddfae3c5107bf5cb421889427f888..c5b72761abb12db74aa985668fdb398663cef9dd 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"5b718e5984543d72","at":"+1,214 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"18aae3f47c4e73c9","at":"+81,9","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"24023223f6835823","at":"+16","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"2efc95e04adeca0b","at":"+18","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"5b718e5984543d72","at":"+1,214 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"b75cd237cee9d19a","at":"+31","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"b938bbf1ec2bd7f5","at":"+13","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"c394c8497abced12","at":"+28,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"c899e32a8781d480","at":"+193","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"cd4c31a3577f18e3","at":"+100","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+index b253fcefb53757c28cf23d8c5ff78af6fcc2aee3..6a2e4c7c96619983bf1e39cf3c5b5608891abf5c 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveLines.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"10ace6154431951a","at":"+1,52 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"10ace6154431951a","at":"+1,52 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"895da765fc35468d","at":"+3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"8c5cc47f2e076271","at":"+35,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"9ef6ad6ee20ed7a1","at":"+41,3","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"d80f3beb1c1230ee","at":"+31,2","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+index 83c4c7f17223ff84d61101c3ace308c28489c053..c1b5741e0c2f270367a4607cec847a1b30fb86de 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/waveDrawing.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"5d0d884fb1bfbedd","at":"+1,42 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"}
++{"key":"5d0d884fb1bfbedd","at":"+1,42 (added)","box":"b","what":"arctangent graphs, to draw and to read; runs only with NEW_COURSES on"},
++{"key":"748316aaf7e25614","at":"+40,12","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"9084c9f8cda46296","at":"+7","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"9a0e9020aaf4cc99","at":"+12","box":"b","what":"Secant and cosecant graphs (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/functions/shared/pathQuestionQuality.mjs b/functions/shared/pathQuestionQuality.mjs
+index cecaf8b012e0dc7510846c8be7c895f7aa6484a4..d87f4c78c4068a717e65ae8e3bea7796622152f5 100644
+--- a/functions/shared/pathQuestionQuality.mjs
++++ b/functions/shared/pathQuestionQuality.mjs
+@@ -98,7 +98,7 @@ const newCourseToolAnswer = (tool, question) => (tool === 'planeFigures' && list
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'proofBuilder' && list(question.statements).length > 0)
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'unitCircle' && Boolean(question.angle || question.where))
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'pieceGraph' && Boolean(question.pieces))
+-  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'waveGraph' && Boolean(question.wave || question.inverse || question.tangent));
++  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'waveGraph' && Boolean(question.wave || question.inverse || question.tangent || question.secant));
+ 
+ const hasExpectedAnswer = (question = {}) => {
+   // Points placed on a number line: where each belongs is the key.
+diff --git a/functions/shared/pathWaveGraphGrading.mjs b/functions/shared/pathWaveGraphGrading.mjs
+index b854c5465e0bc6a4aba764fc7d3062cce45ae745..54783aee4438553465ce20047f4cabe062d8d75d 100644
+--- a/functions/shared/pathWaveGraphGrading.mjs
++++ b/functions/shared/pathWaveGraphGrading.mjs
+@@ -3,20 +3,21 @@
+  * (pathToolContracts.mjs), behind NEW_COURSES (newCoursesSwitch.mjs).
+  *
+  * The browser gets issuedWave's named fields: the prompt and the grid, and of a graph to
+- * describe what is drawn and what is asked. The server keeps the wave (or the arcsine, or the tangent), and marks with the marks every other screen uses.
++ * describe what is drawn and what is asked. The server keeps the wave (or the arcsine, the tangent or the secant), and marks with the marks every other screen uses.
+  */
+ import { ASKED_FIELDS, issuedWave, readWave } from './toolMath/waveGraph/waveMath.mjs';
+ import { ARCTANGENT_ASKS, INVERSE_ASKS } from './toolMath/waveGraph/inverseMath.mjs';
++import { SECANT_ASKS } from './toolMath/waveGraph/secantMath.mjs';
+ import { TANGENT_ASKS } from './toolMath/waveGraph/tangentMath.mjs';
+ import { partsOfWave } from './toolMath/waveGraph/markWave.mjs';
+ import { marksOf } from './toolMath/partMarks.mjs';
+ 
+-const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'wave', 'inverse', 'tangent', 'grid', 'asks']);
++const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'wave', 'inverse', 'tangent', 'secant', 'grid', 'asks']);
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ const isPlace = (place) => place === null || (isObject(place) && Number.isInteger(place.x) && Number.isInteger(place.y));
+ 
+-const FIELDS = /* @__PURE__ */ Object.values(ASKED_FIELDS).flat().concat(INVERSE_ASKS, ARCTANGENT_ASKS, TANGENT_ASKS);
+-// A tangent may have five asymptotes or zeros on its grid, each typed with its x =.
++const FIELDS = /* @__PURE__ */ Object.values(ASKED_FIELDS).flat().concat(INVERSE_ASKS, ARCTANGENT_ASKS, TANGENT_ASKS, SECANT_ASKS);
++// A tangent or a secant may have six asymptotes or zeros on its grid, each typed with its x =.
+ const most = (field) => (field === 'asymptotes' || field === 'zeros' ? 80 : 60);
+ const areAnswers = (answers) => isObject(answers) && Object.entries(answers).every(([field, typed]) => FIELDS.includes(field) && typeof typed === 'string' && typed.length <= most(field));
+ 
+diff --git a/functions/shared/serverGrading/declarations/waveGraph.mjs b/functions/shared/serverGrading/declarations/waveGraph.mjs
+index 9df86cb64e2251185588b55cb13daf63aa4ac2c3..f723cc5c3bfe3910bbec9ff17c1588dbc5f60f40 100644
+--- a/functions/shared/serverGrading/declarations/waveGraph.mjs
++++ b/functions/shared/serverGrading/declarations/waveGraph.mjs
+@@ -1,6 +1,6 @@
+ /*
+  * Grading declaration for the `waveGraph` registry tool, sine and cosine graphs,
+- * arcsine and arccosine ones, and tangent and cotangent ones
++ * arcsine and arccosine ones, tangent and cotangent ones, and secant and cosecant ones
+  * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece F).
+  *
+  * Marked by the shared grader (../tools/waveGraph.mjs) from the question's own wave.
+@@ -21,9 +21,11 @@ export const waveGraphDeclaration = () => {
+       //   describeInverse  { answers: { domain: '[-1, 1]', range: '[-π/2, π/2]' } }    as typed (toolMath/waveGraph/inverseReading.mjs)
+       //   drawTangent   as drawWave: `middle` is the middle of a branch, `turn` the point a quarter of a period from it (toolMath/waveGraph/tangentMath.mjs)
+       //   describeTangent  { answers: { period: 'π', asymptotes: '-π/2, π/2' } }    as typed (toolMath/waveGraph/tangentReading.mjs)
++      //   drawSecant    as drawWave: `middle` is where an asymptote crosses the midline, `turn` the turning point beside it (toolMath/waveGraph/secantMath.mjs)
++      //   describeSecant  { answers: { period: '2π', range: '(-∞, -1] ∪ [1, ∞)' } }    as typed (toolMath/waveGraph/secantReading.mjs)
+       contractVersion: 1,
+       defaultMode: 'drawWave',
+-      modes: { drawWave: SHARED, describeWave: SHARED, drawInverse: SHARED, describeInverse: SHARED, drawTangent: SHARED, describeTangent: SHARED },
++      modes: { drawWave: SHARED, describeWave: SHARED, drawInverse: SHARED, describeInverse: SHARED, drawTangent: SHARED, describeTangent: SHARED, drawSecant: SHARED, describeSecant: SHARED },
+     });
+   }
+   return built;
+diff --git a/functions/shared/serverGrading/tools/waveGraph.mjs b/functions/shared/serverGrading/tools/waveGraph.mjs
+index 3a896bf502c0d7c3edcc3a96c70c0e12fe63ca3b..f681f75f4ba2b23f016173e349abc0bd46974cd9 100644
+--- a/functions/shared/serverGrading/tools/waveGraph.mjs
++++ b/functions/shared/serverGrading/tools/waveGraph.mjs
+@@ -5,7 +5,8 @@
+  *
+  * What is right, part by part: toolMath/waveGraph/waveMarks.mjs for a wave the student
+  * draws, waveReading.mjs for one the student reads, inverseReading.mjs for an arcsine or an
+- * arccosine to read, tangentReading.mjs for a tangent or a cotangent (markWave.mjs chooses).
++ * arccosine to read, tangentReading.mjs for a tangent or a cotangent, secantReading.mjs
++ * for a secant or a cosecant (markWave.mjs chooses).
+  *
+  * While NEW_COURSES is off nothing is graded ('new-courses-off').
+  */
+@@ -28,6 +29,6 @@ const marked = (question, work) => {
+  */
+ let bound = null;
+ export const waveGraphGrader = () => {
+-  if (!bound) bound = bindToolGrader(waveGraphDeclaration(), 'waveGraph', { drawWave: marked, describeWave: marked, drawInverse: marked, describeInverse: marked, drawTangent: marked, describeTangent: marked });
++  if (!bound) bound = bindToolGrader(waveGraphDeclaration(), 'waveGraph', { drawWave: marked, describeWave: marked, drawInverse: marked, describeInverse: marked, drawTangent: marked, describeTangent: marked, drawSecant: marked, describeSecant: marked });
+   return bound;
+ };
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 185b541c1e03ebe1c153f3a515efbc60304e44c8..3c74bdf611729e9bcbb3ca349f0dd71f6dd59508 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -33,7 +33,7 @@
+ import { readTyped, splitNumbers } from '../waveGraph/waveReading.mjs';
+ 
+ const LABELS = { domain: 'Domain', range: 'Range', increasing: 'Increasing', decreasing: 'Decreasing', constant: 'Constant', zeros: 'Zeros', maximum: 'Maximum', minimum: 'Minimum', relativeMaximum: 'Relative maximum', relativeMinimum: 'Relative minimum', symmetry: 'Symmetry' };
+-/** What only a tangent or a cotangent is asked (waveGraph/tangentReading.mjs), and an arctangent (waveGraph/inverseReading.mjs). */
++/** What only a tangent or a secant is asked (waveGraph/tangentReading.mjs, secantReading.mjs), and an arctangent (waveGraph/inverseReading.mjs). */
+ const TANGENT_LABELS = { period: 'Period', asymptotes: 'Asymptotes', horizontalAsymptotes: 'Horizontal asymptotes' };
+ export const askLabel = (ask) => LABELS[ask] || TANGENT_LABELS[ask];
+ export const PIECE_ASKS = /* @__PURE__ */ Object.keys(LABELS);
+diff --git a/functions/shared/toolMath/waveGraph/markWave.mjs b/functions/shared/toolMath/waveGraph/markWave.mjs
+index 8f7a8c231a20e254327c7bd86d26dc2d6d47dc7d..cde040fcc86e31a390ea6072974034d832711805 100644
+--- a/functions/shared/toolMath/waveGraph/markWave.mjs
++++ b/functions/shared/toolMath/waveGraph/markWave.mjs
+@@ -3,8 +3,9 @@
+  * (serverGrading/tools/waveGraph.mjs) and My Math Path's contract (pathWaveGraphGrading.mjs).
+  */
+ import { inverseReadingParts } from './inverseReading.mjs';
++import { secantReadingParts } from './secantReading.mjs';
+ import { tangentReadingParts } from './tangentReading.mjs';
+ import { waveParts } from './waveMarks.mjs';
+ import { readingParts } from './waveReading.mjs';
+ 
+-export const partsOfWave = (read, work) => ({ describeWave: readingParts, describeInverse: inverseReadingParts, describeTangent: tangentReadingParts }[read.mode] || waveParts)(read, work);
++export const partsOfWave = (read, work) => ({ describeWave: readingParts, describeInverse: inverseReadingParts, describeTangent: tangentReadingParts, describeSecant: secantReadingParts }[read.mode] || waveParts)(read, work);
+diff --git a/functions/shared/toolMath/waveGraph/secantMath.mjs b/functions/shared/toolMath/waveGraph/secantMath.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..71cf11476128fdd2dba4c36dd179c4f880e6d017
+--- /dev/null
++++ b/functions/shared/toolMath/waveGraph/secantMath.mjs
+@@ -0,0 +1,149 @@
++/*
++ * SECANT AND COSECANT GRAPHS: THE MATHEMATICS (waveGraph's `drawSecant`, P.2F, and
++ * `describeSecant`, P.2I), behind NEW_COURSES.
++ *
++ * csc x is 1 ÷ sin x and sec x is 1 ÷ cos x, so the graph goes with a sine or cosine wave: an
++ * asymptote wherever the wave crosses its midline, and a branch turning at each of its high
++ * and low points. It is drawn from two points: where an asymptote crosses the midline, and
++ * the turning point of a branch beside it, a quarter of a period to either side.
++ *
++ *   secant   { fn: 'sec', stretch: 2, period: '2π', shift: 'π/4', up: 1 }
++ *            is y = 2 sec(x − π/4) + 1; fn is 'sec' or 'csc'. A negative stretch flips it. All
++ *            but fn may be left out: stretch is then 1, period 2π, shift and up 0.
++ *   grid     a wave's (waveGrid.mjs)
++ *
++ * The student's work is a wave's: { middle: { x, y }, turn: { x, y } }, in whole grid steps
++ * from the origin. `key` is { x, y, quarter, tall }: an asymptote whose branch to the right
++ * opens up, the first at or after 0; the midline; a quarter of the period; and how far each
++ * turning point is from the midline. Any branch the student starts from makes the same key.
++ *
++ * `describeSecant` draws the graph for the student, who types what `asks` names (secantReading.mjs).
++ *
++ * Pure: run by the browser tool, the question checks and the server's grader.
++ */
++import { COLUMNS, ROWS, isObject, issuedGrid, readGrid, wrap } from './waveGrid.mjs';
++import { curveText, inSteps, lengthText, readLength, times } from './waveLengths.mjs';
++
++export const SECANT_MODE = 'drawSecant';
++export const SECANT_READING_MODE = 'describeSecant';
++export const isSecantMode = (mode) => mode === SECANT_MODE || mode === SECANT_READING_MODE;
++export const SECANT_ASKS = /* @__PURE__ */ Object.freeze(['period', 'asymptotes', 'range', 'relativeMaximum', 'relativeMinimum', 'zeros', 'increasing', 'decreasing', 'symmetry']);
++const USUAL_SECANT_ASKS = /* @__PURE__ */ Object.freeze(['period', 'asymptotes', 'range', 'relativeMaximum', 'relativeMinimum']);
++const LIST_MOST = 6; // more is copying, not reading
++const ROOM = 2; // grid steps a branch has past its turning point, so that it is seen to bend
++
++/** `first`, and every place a whole number of `apart` from it, from `low` to `high`. */
++const every = (first, apart, low, high) => {
++  const start = first + apart * Math.ceil((low - first) / apart);
++  return Array.from({ length: Math.max(0, Math.floor((high - start) / apart) + 1) }, (_, index) => start + apart * index);
++};
++/** Every asymptote on the grid, in x-steps. */
++export const secantAsymptotes = ({ left }, { x, quarter }) => every(x, 2 * quarter, left, left + COLUMNS);
++/** Every branch on the grid, whole or in part: where it turns, and 1 when it opens up or −1 when it opens down. */
++export const secantBranches = ({ left }, { x, y, quarter, tall }) => every(x + quarter, 2 * quarter, left - quarter + 1, left + COLUMNS + quarter - 1).map((at) => {
++  const opens = wrap(at - x, 4 * quarter) === quarter ? 1 : -1;
++  return { x: at, y: y + opens * tall, opens };
++});
++/** Every turning point on the grid. */
++export const secantTurns = (grid, key) => secantBranches(grid, key).filter(({ x }) => x >= grid.left && x <= grid.left + COLUMNS);
++/** Every zero on the grid, in x-steps: none, or the turning points on the x-axis; null when they fall between two of the student's places. */
++export const secantZeros = (grid, key) => (Math.abs(key.y) > key.tall ? null : secantTurns(grid, key).filter(({ y }) => y === 0).map(({ x }) => x));
++
++/** What a `describeSecant` question asks, or what is wrong with it. */
++const readAsks = (asks, grid, key) => {
++  if (asks !== undefined && (!Array.isArray(asks) || !asks.length || new Set(asks).size !== asks.length || !asks.every((ask) => SECANT_ASKS.includes(ask)))) return `has \`asks\` that is not a list of different ones of ${SECANT_ASKS.join(', ')}`;
++  const list = [...(asks || USUAL_SECANT_ASKS)];
++  const noAxis = { x: grid.bottom > 0 || grid.bottom < -ROWS, y: grid.left > 0 || grid.left < -COLUMNS };
++  if (list.includes('asymptotes') && secantAsymptotes(grid, key).length > LIST_MOST) return `asks for the asymptotes, and more than ${LIST_MOST} are on its grid. Choose a smaller xStep`;
++  if (list.includes('zeros') && noAxis.x) return 'asks for the zeros, and the x-axis is not on its grid. Change yFrom, or leave zeros out of `asks`';
++  if (list.includes('zeros') && !secantZeros(grid, key)) return 'asks for the zeros, and they fall between two lines of the grid. Set `up` to no more than the stretch, or leave zeros out of `asks`';
++  if (list.includes('symmetry') && (noAxis.x || noAxis.y)) return 'asks for the symmetry, and the origin is not on its grid. Change xFrom or yFrom, or leave symmetry out of `asks`';
++  return list;
++};
++const isKey = (key) => isObject(key) && ['x', 'y', 'quarter', 'tall'].every((name) => Number.isInteger(key[name])) && key.quarter > 0 && key.tall > 0;
++
++/** The question as the tool, the checks and the grader read it, or the first thing wrong with it. `issued` is as in waveMath.mjs's readWave. */
++export const readSecant = (question = {}, { issued = false } = {}) => {
++  const fail = (reason) => ({ ok: false, reason });
++  const { secant } = question;
++  const mode = question.mode === SECANT_READING_MODE ? SECANT_READING_MODE : SECANT_MODE;
++  if (issued && secant === undefined) {
++    const step = readLength(question.grid?.xStep);
++    const grid = step ? readGrid(question.grid, step.pi) : 'did not arrive whole';
++    if (typeof grid === 'string') return fail('did not arrive whole');
++    if (mode === SECANT_MODE) return { ok: true, mode, grid };
++    const asks = isKey(question.curve) ? readAsks(question.asks, grid, question.curve) : 'did not arrive whole';
++    return typeof asks === 'string' ? fail('did not arrive whole') : { ok: true, mode, grid, asks, curve: question.curve };
++  }
++  if (!isObject(secant)) return fail('needs `secant`: its fn, stretch, period, shift and up');
++  const { fn, stretch = 1, up = 0 } = secant;
++  if (fn !== 'sec' && fn !== 'csc') return fail('needs a secant whose fn is "sec" or "csc"');
++  const period = readLength(secant.period ?? '2π');
++  if (!period || period.top <= 0) return fail('needs a period such as "2π", "π" or 8');
++  const grid = readGrid(question.grid, period.pi);
++  if (typeof grid === 'string') return fail(grid);
++  if (typeof stretch !== 'number' || !Number.isInteger(stretch / grid.yStep) || stretch === 0) return fail('needs a stretch on the grid, not 0. Set the grid\'s yStep if it is a large or a half number');
++  if (typeof up !== 'number' || !Number.isInteger(up / grid.yStep)) return fail('needs an up on the grid');
++  const cycle = inSteps(period, grid.xStep);
++  if (cycle === null || cycle % 4 !== 0) return fail('has points that fall between the grid\'s x-steps. Choose an xStep that divides a quarter of the period');
++  if (cycle > COLUMNS) return fail('has a cycle wider than its grid. Choose a larger xStep');
++  const shift = readLength(secant.shift ?? 0);
++  const along = shift && inSteps(shift, grid.xStep);
++  if (!Number.isInteger(along)) return fail('has a shift that is not on the grid');
++  const [y, tall, quarter] = [up / grid.yStep + 0, Math.abs(stretch) / grid.yStep, cycle / 4];
++  if (y - tall - ROOM < grid.bottom || y + tall + ROOM > grid.bottom + ROWS) return fail(`has branches with no room on its grid: leave ${ROOM} steps above the high turning points and below the low ones. Change yStep or yFrom`);
++  // A secant is a cosecant a quarter of a period back, and a flipped one is half a period along.
++  const key = { x: wrap(along - (fn === 'sec' ? quarter : 0) + (stretch < 0 ? 2 * quarter : 0), cycle), y, quarter, tall };
++  const read = { ok: true, mode, grid, key, secant: { fn, stretch, period, shift, up } };
++  if (mode === SECANT_MODE) return read;
++  const asks = readAsks(question.asks, grid, key);
++  return typeof asks === 'string' ? fail(asks) : { ...read, asks, curve: key };
++};
++
++/** What the server sends of a question, by name: the prompt and the grid, never the function; of a graph to read, what is drawn and what is asked as well. */
++export const issuedSecant = (question = {}) => {
++  const read = readSecant(question);
++  return read.ok ? { prompt: String(question.prompt || ''), mode: read.mode, grid: issuedGrid(read.grid), ...(read.mode === SECANT_READING_MODE ? { asks: read.asks, curve: read.curve } : {}) } : {};
++};
++
++const isPlace = (place) => isObject(place) && Number.isInteger(place.x) && Number.isInteger(place.y);
++/** The graph through a point where an asymptote crosses the midline and the turning point beside it, as `key` is written; null when they make none. */
++export const secantThrough = (middle, turn) => {
++  if (!isPlace(middle) || !isPlace(turn) || middle.x === turn.x || middle.y === turn.y) return null;
++  const quarter = Math.abs(turn.x - middle.x);
++  const opensRight = (turn.y > middle.y) === (turn.x > middle.x);
++  return { x: wrap(middle.x + (opensRight ? 0 : 2 * quarter), 4 * quarter), y: middle.y, quarter, tall: Math.abs(turn.y - middle.y) };
++};
++
++/**
++ * What is right, part by part. All four right is the right graph, whichever branch the student
++ * started from. `position`: the right graph has an asymptote there, and the branch on that side
++ * of it opens the same way. Two points that make no graph are not an answer yet. No part tells
++ * more than was placed.
++ */
++export const secantParts = (read, work) => {
++  const { grid, key } = read;
++  const { middle, turn } = work || {};
++  const isOn = (place) => isPlace(place) && place.x >= grid.left && place.x <= grid.left + COLUMNS && place.y >= grid.bottom && place.y <= grid.bottom + ROWS;
++  const drawn = isOn(middle) && isOn(turn) ? secantThrough(middle, turn) : null;
++  const response = drawn ? [middle, turn].map(({ x, y }) => `(${lengthText(times(grid.xStep, x))}, ${numberText(y * grid.yStep)})`).join(', ') : '';
++  const part = (id, label, isRight) => ({ id, label, isComplete: Boolean(drawn), isCorrect: Boolean(drawn) && isRight(), response });
++  return [
++    part('midline', 'The midline', () => drawn.y === key.y),
++    part('stretch', 'The vertical stretch', () => drawn.tall === key.tall),
++    part('period', 'The period', () => drawn.quarter === key.quarter),
++    part('position', 'Where the branches open up', () => wrap(middle.x - key.x, 4 * key.quarter) === ((turn.y > middle.y) === (turn.x > middle.x) ? 0 : 2 * key.quarter)),
++  ];
++};
++const numberText = (value) => String(value + 0).replace('-', '−');
++
++/** The first asymptote on the grid, from the left, that has the next one on the grid too. A whole cycle is on the grid, so there is one. */
++const firstPair = (grid, key) => { const [from] = secantAsymptotes(grid, key); return [from, from + 2 * key.quarter]; };
++/** The graph in words, for a printed key. */
++export const secantText = ({ grid, key, secant: { fn, stretch, period, shift, up } }) => {
++  const x = (steps) => lengthText(times(grid.xStep, steps));
++  const [from, to] = firstPair(grid, key);
++  const turns = secantTurns(grid, key);
++  const turning = (way) => { const { x: at, y } = turns.find(({ opens }) => opens === way); return `(${x(at)}, ${numberText(y * grid.yStep)})`; };
++  return `${curveText({ fn, front: stretch, up, period, shift })}. Asymptotes x = ${x(from)} and x = ${x(to)}, then one every ${x(2 * key.quarter)}. A branch opens up from ${turning(1)} and one opens down from ${turning(-1)}, and each comes again every ${lengthText(period)}.`;
++};
+diff --git a/functions/shared/toolMath/waveGraph/secantReading.mjs b/functions/shared/toolMath/waveGraph/secantReading.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..869a1a83095e6fab69f1fc0216eca163095509d3
+--- /dev/null
++++ b/functions/shared/toolMath/waveGraph/secantReading.mjs
+@@ -0,0 +1,78 @@
++/*
++ * READING A DRAWN SECANT OR COSECANT GRAPH (waveGraph's `describeSecant`: P.2I), behind
++ * NEW_COURSES: the graph is on the grid with its asymptotes, and the student types what they
++ * read off it. `asks` (secantMath.mjs) says what:
++ *
++ *   period                   a length: 2π. Two branches, one that opens up and one that opens down
++ *   asymptotes, zeros        every one from the left edge of the grid to the right edge, both
++ *                            counted. The graph may have no zero: "none"
++ *   range                    (−∞, −1] ∪ [1, ∞)
++ *   relativeMaximum, relativeMinimum   the y of the turning points: −1 and 1. The branches that
++ *                            open down have the maximum, so it is the lower of the two
++ *   increasing, decreasing   one whole stretch, from an asymptote to a turning point or from a
++ *                            turning point to an asymptote. Any of them is right, on the grid or
++ *                            past it, and so are several. At the turning point either bracket is right.
++ *   symmetry                 chosen: 'y-axis', 'origin' or 'neither'
++ *
++ * A bracket at an asymptote is round: the graph is never there. Every number is counted in
++ * steps of its own axis, so 3.14 is not π. Lists, intervals and "none" are read by the
++ * piecewise graphs' rules (pieceGraph/pieceReading.mjs). The work is { answers: { period: '2π', … } }, as typed.
++ *
++ * Pure: run by the tool, My Math Path's contract, the printed key and the server's grader.
++ */
++import { SYMMETRIES, answerParts, askLabel, isRelative, readPieceAnswer } from '../pieceGraph/pieceReading.mjs';
++import { secantAsymptotes, secantTurns, secantZeros } from './secantMath.mjs';
++import { COLUMNS, wrap } from './waveGrid.mjs';
++import { lengthText, lowest, times } from './waveLengths.mjs';
++import { stepsReader } from './waveReading.mjs';
++
++/** Is this answer read along the x-axis, where π may be? */
++export const isAlong = (ask) => ask !== 'range' && ask !== 'symmetry' && !isRelative(ask);
++// A y-step may be a half.
++const numbersFor = ({ grid }) => (ask) => stepsReader(isAlong(ask) ? grid.xStep : lowest(grid.yStep * 2, 2, false));
++
++/** What each ask is: a value, or a rule for what was read where many are right. */
++const featuresOf = ({ grid, key }) => {
++  const { x, y, quarter, tall } = key;
++  const cycle = 4 * quarter;
++  /* The four stretches of a cycle, from the asymptote `x`: down to the turning point of the branch
++     that opens up, up from it, up to the turning point of the one that opens down, down from it. */
++  const place = (at) => wrap(at - x, cycle) / quarter;
++  const isStretch = (starts) => ({ lo, hi, loIn, hiIn }) => hi - lo === quarter && starts.includes(place(lo)) && !(loIn && place(lo) % 2 === 0) && !(hiIn && place(hi) % 2 === 0);
++  const stretch = (starts) => (found) => found.length > 0 && found.every(isStretch(starts));
++  const one = (value) => ({ counted: [value], withEnds: [value] });
++  return {
++    period: [cycle], asymptotes: secantAsymptotes(grid, key), zeros: secantZeros(grid, key),
++    range: [{ lo: -Infinity, hi: y - tall, loIn: false, hiIn: true }, { lo: y + tall, hi: Infinity, loIn: true, hiIn: false }],
++    relativeMaximum: one(y - tall), relativeMinimum: one(y + tall),
++    increasing: stretch([1, 2]), decreasing: stretch([0, 3]),
++    // Folded along the line through a turning point it is the same graph, and so it is after a half turn about any place where an asymptote crosses the midline.
++    symmetry: wrap(x - quarter, 2 * quarter) === 0 ? 'y-axis' : y === 0 && wrap(x, 2 * quarter) === 0 ? 'origin' : 'neither',
++  };
++};
++
++/** What was typed for `ask`, or null when it is not an answer yet. */
++export const readSecantAnswer = (read, ask, value) => readPieceAnswer(ask, value, numbersFor(read)(ask));
++export const secantReadingParts = (read, work) => answerParts(read.asks, featuresOf(read), work, numbersFor(read));
++
++/** The answers in words, for a printed key. */
++export const secantReadingAnswers = (read) => {
++  const { grid, key, asks } = read;
++  const { quarter } = key;
++  const features = featuresOf(read);
++  const x = (steps) => lengthText(times(grid.xStep, steps));
++  const y = (steps) => String(steps * grid.yStep + 0).replace('-', '−');
++  // The turning point nearest x = 0 with a whole branch on the grid: a cycle fits, so there is one of each.
++  const nearest = (way) => secantTurns(grid, key).filter((turn) => turn.opens === way && turn.x - quarter >= grid.left && turn.x + quarter <= grid.left + COLUMNS).sort((a, b) => Math.abs(a.x) - Math.abs(b.x) || b.x - a.x)[0]?.x;
++  const stretch = (up) => {
++    const [opensUp, opensDown] = [nearest(1), nearest(-1)];
++    const [from, to] = opensUp === undefined ? (up ? [opensDown - quarter, opensDown] : [opensDown, opensDown + quarter]) : up ? [opensUp, opensUp + quarter] : [opensUp - quarter, opensUp];
++    return `(${x(from)}, ${x(to)}), or any other whole stretch like it, with a round or a square bracket at the turning point`;
++  };
++  const says = {
++    period: () => x(4 * quarter), asymptotes: () => features.asymptotes.map((at) => `x = ${x(at)}`).join(', '), zeros: () => features.zeros.map(x).join(', ') || 'none',
++    range: () => `(−∞, ${y(key.y - key.tall)}] ∪ [${y(key.y + key.tall)}, ∞)`, relativeMaximum: () => y(key.y - key.tall), relativeMinimum: () => y(key.y + key.tall),
++    increasing: () => stretch(true), decreasing: () => stretch(false), symmetry: () => SYMMETRIES[features.symmetry].toLowerCase(),
++  };
++  return asks.map((ask) => `${askLabel(ask)}: ${says[ask]()}`);
++};
+diff --git a/functions/shared/toolMath/waveGraph/waveGrid.mjs b/functions/shared/toolMath/waveGraph/waveGrid.mjs
+index 7a377191659b014130f57ca68b9de408667692c1..9dbedab58e24ac7644e3b4d86694ffe3ec6e09a6 100644
+--- a/functions/shared/toolMath/waveGraph/waveGrid.mjs
++++ b/functions/shared/toolMath/waveGraph/waveGrid.mjs
+@@ -1,5 +1,5 @@
+ /*
+- * THE GRID OF A WAVE OR A TANGENT: 16 steps wide and 12 tall, an x-step that may be a
++ * THE GRID OF A WAVE, A TANGENT OR A SECANT: 16 steps wide and 12 tall, an x-step that may be a
+  * fraction of π, and plain numbers up its side. (An arcsine's has π up its side: inverseMath.mjs.) Pure.
+  */
+ import { inSteps, lengthText, readLength, times } from './waveLengths.mjs';
+diff --git a/functions/shared/toolMath/waveGraph/waveLengths.mjs b/functions/shared/toolMath/waveGraph/waveLengths.mjs
+index fdf8ba31483030d18e10432ee57b57a4152ac0e0..e8f85f6263bd2ffdb20ace319fed2bee39496cb2 100644
+--- a/functions/shared/toolMath/waveGraph/waveLengths.mjs
++++ b/functions/shared/toolMath/waveGraph/waveLengths.mjs
+@@ -39,8 +39,8 @@ export const inSteps = (length, step) => {
+ 
+ /** The equation, as a book writes it: y = −2 sin(2(x − π/4)) + 1. `front` is the number in front, `up` the one at the end. */
+ export const curveText = ({ fn, front, up, period, shift }) => {
+-  // A sine goes round once in 2π, a tangent in π.
+-  const turn = fn === 'sin' || fn === 'cos' ? 2 : 1;
++  // A tangent and a cotangent go round once in π, the others in 2π.
++  const turn = fn === 'tan' || fn === 'cot' ? 1 : 2;
+   const by = gcd(turn * period.under, period.top);
+   // That over the period: a whole number or a fraction when the period has π, and a multiple of π when it has not.
+   const [top, under] = [lengthText({ top: (turn * period.under) / by, under: 1, pi: !period.pi }), period.top / by];
+diff --git a/functions/shared/toolMath/waveGraph/waveMarks.mjs b/functions/shared/toolMath/waveGraph/waveMarks.mjs
+index 733cb33af189f922a17c4e5d2098165d98345945..e029b33240a146663fbd18f0fd9fb74bde5af11e 100644
+--- a/functions/shared/toolMath/waveGraph/waveMarks.mjs
++++ b/functions/shared/toolMath/waveGraph/waveMarks.mjs
+@@ -11,15 +11,18 @@
+  * wave (one above the other, or side by side) are not an answer yet.
+  *
+  * An arcsine or an arccosine is drawn with the same two points and has parts of its own
+- * (inverseMath.mjs), and so is a tangent or a cotangent (tangentMath.mjs). No part tells more than the student placed: ids and labels go back to the browser.
++ * (inverseMath.mjs), and so is a tangent or a cotangent (tangentMath.mjs), and
++ * a secant or a cosecant (secantMath.mjs). No part tells more than the student placed: ids and labels go back to the browser.
+  */
+ import { INVERSE_MODE, inverseParts } from './inverseMath.mjs';
++import { SECANT_MODE, secantParts } from './secantMath.mjs';
+ import { TANGENT_MODE, tangentParts } from './tangentMath.mjs';
+ import { onGrid, waveThrough, xText, yText } from './waveMath.mjs';
+ 
+ export const waveParts = (read, work) => {
+   if (read.mode === INVERSE_MODE) return inverseParts(read, work);
+   if (read.mode === TANGENT_MODE) return tangentParts(read, work);
++  if (read.mode === SECANT_MODE) return secantParts(read, work);
+   const { middle, turn } = work || {};
+   const drawn = onGrid(read, middle) && onGrid(read, turn) ? waveThrough(middle, turn) : null;
+   const { key } = read;
+diff --git a/functions/shared/toolMath/waveGraph/waveMath.mjs b/functions/shared/toolMath/waveGraph/waveMath.mjs
+index 9688375b0328fd2898eea98c5f5a16792b5b4f6a..9046ce84e857931536b5a7bf7f452727bad0201f 100644
+--- a/functions/shared/toolMath/waveGraph/waveMath.mjs
++++ b/functions/shared/toolMath/waveGraph/waveMath.mjs
+@@ -14,7 +14,8 @@
+  *         from two points in the same way, with its own `inverse` (inverseMath.mjs), and
+  *         `describeInverse` one to read (inverseReading.mjs). `drawTangent` is a tangent or a
+  *         cotangent to draw, with its own `tangent` (tangentMath.mjs), and `describeTangent` one
+- *         to read (tangentReading.mjs).
++ *         to read (tangentReading.mjs). `drawSecant` and `describeSecant` are a secant or a
++ *         cosecant, with its own `secant` (secantMath.mjs, secantReading.mjs).
+  *
+  * Every place is a whole number of grid steps from the origin, never a decimal, so two waves
+  * are the same or they are not: a student who starts one cycle along draws the same wave.
+@@ -23,13 +24,14 @@
+  * The lists are marked __PURE__ so a build with NEW_COURSES off drops this file whole.
+  */
+ import { isInverseMode, issuedInverse, readInverse } from './inverseMath.mjs';
++import { isSecantMode, issuedSecant, readSecant } from './secantMath.mjs';
+ import { isTangentMode, issuedTangent, readTangent } from './tangentMath.mjs';
+ import { COLUMNS, ROWS, isObject, issuedGrid, readGrid, wrap } from './waveGrid.mjs';
+ import { curveText, inSteps, lengthText, readLength, times } from './waveLengths.mjs';
+ 
+ export { COLUMNS, ROWS } from './waveGrid.mjs';
+ export { inSteps, lengthText, lowest, readLength } from './waveLengths.mjs';
+-export const WAVE_MODES = /* @__PURE__ */ Object.freeze(['drawWave', 'describeWave', 'drawInverse', 'describeInverse', 'drawTangent', 'describeTangent']);
++export const WAVE_MODES = /* @__PURE__ */ Object.freeze(['drawWave', 'describeWave', 'drawInverse', 'describeInverse', 'drawTangent', 'describeTangent', 'drawSecant', 'describeSecant']);
+ /** What `describeWave` can ask, and the boxes each is typed in. */
+ export const ASKED_FIELDS = /* @__PURE__ */ Object.freeze({
+   maximum: ['maximum'], minimum: ['minimum'], midline: ['midline'], amplitude: ['amplitude'], period: ['period'],
+@@ -82,6 +84,7 @@ const isCurve = (curve) => isObject(curve) && ['midline', 'height', 'quarter', '
+ export const readWave = (question = {}, { issued = false } = {}) => {
+   if (isInverseMode(question.mode)) return readInverse(question, { issued });
+   if (isTangentMode(question.mode)) return readTangent(question, { issued });
++  if (isSecantMode(question.mode)) return readSecant(question, { issued });
+   const fail = (reason) => ({ ok: false, reason });
+   const mode = question.mode === 'describeWave' ? 'describeWave' : 'drawWave';
+   if (issued && question.wave === undefined) {
+@@ -143,6 +146,7 @@ export const waveText = (wave) => `${equationText(wave)}. Amplitude ${Math.abs(w
+ export const issuedWave = (question = {}) => {
+   if (isInverseMode(question.mode)) return issuedInverse(question);
+   if (isTangentMode(question.mode)) return issuedTangent(question);
++  if (isSecantMode(question.mode)) return issuedSecant(question);
+   const read = readWave(question);
+   if (!read.ok) return {};
+   const drawn = read.mode === 'describeWave' ? { asks: read.asks, curve: read.curve } : {};
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 95724eec9c56c191bb9006cf503cb5f827c57378..a302796de21ae291af6e15ff421ae77cc15184cf 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -238,6 +238,7 @@ export const CI_AREAS = {
+     'tests/browser/inverseReading*',
+     'tests/browser/tangentReading*',
+     'tests/browser/arctanGraph*',
++    'tests/browser/secantGraph*',
+     'tests/browser/waveReading*',
+     'tests/browser/support/touchEmulation*',
+     'tests/browser/exactAnswers*',
+diff --git a/src/platform/contract/semanticValidation.js b/src/platform/contract/semanticValidation.js
+index ecd1c42119129e42628c92731174dae338a6c6c0..00ad504675d19e2e1b64859a697ec6fc9107277b 100644
+--- a/src/platform/contract/semanticValidation.js
++++ b/src/platform/contract/semanticValidation.js
+@@ -234,6 +234,8 @@ const VISUAL_PROMISES = [
+       || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && String(question.toolId || question.type) === 'waveGraph' && question.mode === 'describeInverse' && isObject(question.inverse))
+       // and the tangent or cotangent.
+       || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && String(question.toolId || question.type) === 'waveGraph' && question.mode === 'describeTangent' && isObject(question.tangent))
++      // and the secant or cosecant.
++      || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && String(question.toolId || question.type) === 'waveGraph' && question.mode === 'describeSecant' && isObject(question.secant))
+       // Step and Piecewise Graphs draws the graph it asks a student to read.
+       || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && String(question.toolId || question.type) === 'pieceGraph' && question.mode === 'describePieces' && nonEmptyArray(question.pieces))
+       || composedHasStage(composed, ['functionGraph', 'coordinatePlot', 'graphFeatureSelect'])
+diff --git a/src/platform/contract/waveGraphIntent.js b/src/platform/contract/waveGraphIntent.js
+index 398fc1860be9ef7570d780a6bfb2f185a56855e0..dcfee26ca96851c24f53f9f41daee06724d534ed 100644
+--- a/src/platform/contract/waveGraphIntent.js
++++ b/src/platform/contract/waveGraphIntent.js
+@@ -3,18 +3,18 @@
+  * piece F): the studentActions for the `waveGraph` tool, and the lines the teacher's AI is
+  * told. Used only through newCourseIntents.js.
+  */
+-const ACTIONS = ['drawWave', 'describeWave', 'drawInverse', 'describeInverse', 'drawTangent', 'describeTangent'];
++const ACTIONS = ['drawWave', 'describeWave', 'drawInverse', 'describeInverse', 'drawTangent', 'describeTangent', 'drawSecant', 'describeSecant'];
+ export const waveActions = () => ACTIONS;
+ export const waveModeFor = (actions = []) => ACTIONS.find((action) => actions.includes(action)) || null;
+ 
+ /** The question's own fields, as the tool reads them (waveMath.mjs readWave). */
+ export const waveFields = (q, actions) => {
+   const mode = q.mode || waveModeFor(actions) || 'drawWave';
+-  return { type: 'waveGraph', toolId: 'waveGraph', mode, ...(mode === 'drawInverse' || mode === 'describeInverse' ? { inverse: q.inverse } : mode === 'drawTangent' || mode === 'describeTangent' ? { tangent: q.tangent } : { wave: q.wave }), grid: q.grid, ...(mode === 'describeWave' || mode === 'describeInverse' || mode === 'describeTangent' ? { asks: q.asks } : {}) };
++  return { type: 'waveGraph', toolId: 'waveGraph', mode, ...(mode === 'drawInverse' || mode === 'describeInverse' ? { inverse: q.inverse } : mode === 'drawTangent' || mode === 'describeTangent' ? { tangent: q.tangent } : mode === 'drawSecant' || mode === 'describeSecant' ? { secant: q.secant } : { wave: q.wave }), grid: q.grid, ...(mode === 'describeWave' || mode === 'describeInverse' || mode === 'describeTangent' || mode === 'describeSecant' ? { asks: q.asks } : {}) };
+ };
+ 
+ export const waveContractLines = () => [
+-  '## Sine and Cosine Graphs (Precalculus P.2F, P.2G, P.2H, P.2I — the student draws a wave, or reads one, or draws or reads an arcsine, arccosine or arctangent graph, or draws or reads a tangent or cotangent graph)',
++  '## Sine and Cosine Graphs (Precalculus P.2F, P.2G, P.2H, P.2I — the student draws a wave, or reads one, or draws or reads an arcsine, arccosine or arctangent graph, or draws or reads a tangent, cotangent, secant or cosecant graph)',
+   '- `drawWave`: the student places one point on the midline and the high or low point next to it, and the wave is drawn through them. Any right pair of points on the wave is right.',
+   '- `"wave": { "fn": "sin", "amplitude": 2, "period": "π", "shift": "π/4", "midline": 1 }` is y = 2 sin(2(x − π/4)) + 1. A negative amplitude flips the wave. `shift` and `midline` may be left out: they are 0.',
+   '- `describeWave` (P.2I): the wave is drawn, and the student types what they read off it. Same `wave` and `grid`. `"asks": ["maximum", "minimum", "midline", "amplitude", "period", "increasing", "decreasing"]`, any of them in any order; the first five when left out. The last two ask for one whole stretch, from x = to x = , and take any one on the wave. Never write the equation or the values in the prompt.',
+@@ -24,6 +24,8 @@ export const waveContractLines = () => [
+   '- `describeInverse` (P.2I, and P.2H for the domain): the arcsine or arccosine graph is drawn, and the student types what they read off it. Same `inverse` and `grid`. `"asks": ["domain", "range", "increasing", "decreasing", "zeros", "maximum", "minimum", "symmetry"]`, any of them in any order; the first four when left out. Answers are intervals such as [−1, 1], numbers, or none; symmetry is a choice (y-axis, origin, neither). A zero must be where a line of the grid meets the x-axis. Never write the equation or the answers in the prompt.',
+   '- `drawTangent` (P.2F): the student places the middle point of one branch of a tangent or cotangent graph and the point a quarter of a period to either side of it, and the whole graph is drawn with its asymptotes. `"tangent": { "fn": "tan", "stretch": 2, "period": "π", "shift": "π/4", "up": 1 }` is y = 2 tan(x − π/4) + 1; `fn` is "tan" or "cot". All but `fn` may be left out: `period` is then "π". A negative `stretch` flips the graph. Its `grid` is a wave\'s. One whole branch must be on the grid. The prompt must give the equation.',
+   '- `describeTangent` (P.2I): the tangent or cotangent graph is drawn with its asymptotes, and the student types what they read off it. Same `tangent` and `grid`. `"asks": ["period", "asymptotes", "zeros", "range", "increasing", "decreasing", "symmetry"]`, any of them in any order; `period`, `asymptotes` and `range` when left out. Asymptotes and zeros are every one on the grid; for zeros, `up` must be 0 or as large as `stretch`. Increasing and decreasing take any one whole stretch between two asymptotes, or none; symmetry is a choice (y-axis, origin, neither). Never write the equation or the answers in the prompt.',
++  '- `drawSecant` (P.2F): the student places the point where an asymptote of a secant or cosecant graph crosses the midline and the turning point of a branch beside it, and the whole graph is drawn with its asymptotes. `"secant": { "fn": "sec", "stretch": 2, "period": "2π", "shift": "π/4", "up": 1 }` is y = 2 sec(x − π/4) + 1; `fn` is "sec" or "csc". All but `fn` may be left out: `period` is then "2π". A negative `stretch` flips the graph. Its `grid` is a wave\'s. A whole period must fit, with two grid steps above and below the turning points. The prompt must give the equation.',
++  '- `describeSecant` (P.2I): the secant or cosecant graph is drawn with its asymptotes, and the student types what they read off it. Same `secant` and `grid`. `"asks": ["period", "asymptotes", "range", "relativeMaximum", "relativeMinimum", "zeros", "increasing", "decreasing", "symmetry"]`, any of them in any order; the first five when left out. Asymptotes and zeros are every one on the grid, and no more than six asymptotes; for zeros, `up` must be no farther from 0 than `stretch`. Increasing and decreasing take any one whole stretch between an asymptote and a turning point; symmetry is a choice (y-axis, origin, neither). Never write the equation or the answers in the prompt.',
+   '- For `drawWave` the screen never says the equation, so the prompt must: give the equation, or describe the wave ("amplitude 3, period π, midline y = −1, starting at the midline and going up at x = 0").',
+   '- `grid` is optional. It is 16 steps wide and 12 tall: `"xStep"` (default "π/4", or 1 when the period has no π), `"xFrom"`, `"yStep"` (default 1) and `"yFrom"` (default −6 steps). A quarter of the period must be a whole number of x-steps, a whole cycle must fit, and the wave must stay on the grid.',
+   '- A real-world wave: a period without π, and axis labels. A Ferris wheel: `"wave": { "fn": "cos", "amplitude": -25, "period": 12, "midline": 30 }, "grid": { "yStep": 5, "yFrom": 0, "xLabel": "Minutes", "yLabel": "Height (feet)" }`.',
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index b8ca4b7f66b2837b36fcd508f5db0ede56a66a66..2cb983516b60d21bb1ca7a22e838676fdb00031f 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -14,7 +14,7 @@ import { placePointLabels } from '../../tools/shared/planePointLabels.js';
+ import { continuationFunctionEndpoints, readVerticalLines, restrictedFunctionEndpoints, verticalLineEndpoints } from '../graph/staticGraphEnds.js';
+ import { cellWords, tableSetting } from './worksheetLongContent.js';
+ import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
+-import { inverseEnds, inversePoints, levelAsymptotes, tangentAsymptotes, tangentBranches, waveGridParts, wavePoints } from '../../tools/waveGraph/waveDrawing.js';
++import { inverseEnds, inversePoints, levelAsymptotes, secantAsymptotes, secantCurves, tangentAsymptotes, tangentBranches, waveGridParts, wavePoints } from '../../tools/waveGraph/waveDrawing.js';
+ import { MIDDLE, RADIUS, SIZE, at, labelPlace, turnPath } from '../../tools/unitCircle/circleDrawing.js';
+ import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
+ import { BOTTOM, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, gridParts, pieceOf, pieceShape, placeAt } from '../../tools/pieceGraph/pieceDrawing.js';
+@@ -751,8 +751,8 @@ const pieceGridVisual = ({ grid, key }) => drawingGrid({
+   },
+ });
+ 
+-// A sine or cosine graph, and on a key the wave; or an arcsine's or arccosine's, with its two ends; or an arctangent's, a tangent's or cotangent's, with its asymptotes.
+-const waveGridVisual = ({ grid, key, inverse, tangent }) => drawingGrid({
++// A sine or cosine graph, and on a key the wave; or an arcsine's or arccosine's, with its two ends; or an arctangent's, a tangent's, a cotangent's, a secant's or a cosecant's, with its asymptotes.
++const waveGridVisual = ({ grid, key, inverse, tangent, secant }) => drawingGrid({
+   name: 'Grid marked for a wave', grid, parts: waveGridParts({ grid }), mark: 'data-wave-number',
+   draw: (svg) => {
+     if (key) addSvg(svg, 'polyline', { points: wavePoints(grid, key), fill: 'none', stroke: '#202124', 'stroke-width': 3, 'data-wave-curve': '' });
+@@ -764,13 +764,13 @@ const waveGridVisual = ({ grid, key, inverse, tangent }) => drawingGrid({
+       addSvg(svg, 'polyline', { points: inversePoints(grid, inverse), fill: 'none', stroke: '#202124', 'stroke-width': 3, 'data-wave-curve': '' });
+       (inverse.flat ? [] : inverseEnds(inverse)).map((end) => placeAt(grid, end)).forEach(([cx, cy]) => addSvg(svg, 'circle', { cx, cy, r: 5.5, fill: '#202124', 'data-wave-end': '' }));
+     }
+-    if (tangent) {
+-      tangentAsymptotes(grid, tangent).map((x) => placeAt(grid, { x, y: 0 })[0]).forEach((x) => {
++    if (tangent || secant) {
++      (tangent ? tangentAsymptotes(grid, tangent) : secantAsymptotes(grid, secant)).map((x) => placeAt(grid, { x, y: 0 })[0]).forEach((x) => {
+         // One on the y-axis is dashed too: a line of paper goes under each.
+         addSvg(svg, 'line', { x1: x, x2: x, y1: TOP, y2: BOTTOM, stroke: '#fff', 'stroke-width': 4 });
+         addSvg(svg, 'line', { x1: x, x2: x, y1: TOP, y2: BOTTOM, stroke: '#202124', 'stroke-width': 2, 'stroke-dasharray': '7 5', 'data-wave-asymptote': '' });
+       });
+-      tangentBranches(grid, tangent).forEach((points) => addSvg(svg, 'polyline', { points, fill: 'none', stroke: '#202124', 'stroke-width': 3, 'data-wave-curve': '' }));
++      (tangent ? tangentBranches(grid, tangent) : secantCurves(grid, secant)).forEach((points) => addSvg(svg, 'polyline', { points, fill: 'none', stroke: '#202124', 'stroke-width': 3, 'data-wave-curve': '' }));
+     }
+   },
+ });
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 56a1379248f21b5be5acd9ab60c6037d073af99c..da82f8eefb58c932196a9a3c9a09f4f29993933a 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -14,8 +14,10 @@
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
+ import { angleText, circleLabels, readUnitCircle, turnText } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ import { inverseText } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
++import { secantText } from '../../../functions/shared/toolMath/waveGraph/secantMath.mjs';
+ import { tangentText } from '../../../functions/shared/toolMath/waveGraph/tangentMath.mjs';
+ import { COLUMNS, readWave, waveText, xText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
++import { secantReadingAnswers } from '../../../functions/shared/toolMath/waveGraph/secantReading.mjs';
+ import { tangentReadingAnswers } from '../../../functions/shared/toolMath/waveGraph/tangentReading.mjs';
+ import { inverseReadingAnswers } from '../../../functions/shared/toolMath/waveGraph/inverseReading.mjs';
+ import { askedBoxes, askLabel, readingAnswers } from '../../../functions/shared/toolMath/waveGraph/waveReading.mjs';
+@@ -192,19 +194,21 @@ export const waveWorksheet = (question, { includeAnswers = false } = {}) => {
+       answerLines: [inverseText(read)],
+     };
+   }
+-  if (read.mode === 'drawTangent') {
++  if (read.mode === 'drawTangent' || read.mode === 'drawSecant') {
++    const isTangent = read.mode === 'drawTangent';
+     return {
+       givens: ['Draw the graph across the whole grid. Draw each asymptote as a dashed line.'],
+-      visuals: [{ kind: 'waveGrid', grid, ...(includeAnswers ? { tangent: key } : {}) }],
+-      answerLines: [tangentText(read)],
++      visuals: [{ kind: 'waveGrid', grid, ...(includeAnswers ? (isTangent ? { tangent: key } : { secant: key }) : {}) }],
++      answerLines: [isTangent ? tangentText(read) : secantText(read)],
+     };
+   }
+-  if (read.mode === 'describeTangent') {
++  if (read.mode === 'describeTangent' || read.mode === 'describeSecant') {
++    const isTangent = read.mode === 'describeTangent';
+     const label = (ask) => (ask === 'asymptotes' || ask === 'zeros' ? `${pieceAskLabel(ask)} from x = ${xText(read, grid.left)} to x = ${xText(read, grid.left + COLUMNS)}` : ask === 'increasing' || ask === 'decreasing' ? `${pieceAskLabel(ask)} on one whole stretch` : pieceAskLabel(ask));
+     return {
+-      givens: read.asks.some((ask) => ask === 'increasing' || ask === 'decreasing') ? ['If there is none, write none.'] : [],
+-      visuals: [{ kind: 'waveGrid', grid, tangent: key }, ...(includeAnswers ? [] : [pieceAnswerTable(read.asks, label)])],
+-      answerLines: tangentReadingAnswers(read).map((line) => `${line}.`),
++      givens: [[...(read.asks.some(isRelative) ? ['For a relative maximum or minimum, give the y-value.'] : []), ...(read.asks.some((ask) => (isTangent ? ask === 'increasing' || ask === 'decreasing' : ask === 'zeros')) ? ['If there is none, write none.'] : [])].join(' ')].filter(Boolean),
++      visuals: [{ kind: 'waveGrid', grid, ...(isTangent ? { tangent: key } : { secant: key }) }, ...(includeAnswers ? [] : [pieceAnswerTable(read.asks, label)])],
++      answerLines: (isTangent ? tangentReadingAnswers : secantReadingAnswers)(read).map((line) => `${line}.`),
+     };
+   }
+   if (read.mode === 'describeInverse') {
+diff --git a/src/tools/pieceGraph/ReadGraph.jsx b/src/tools/pieceGraph/ReadGraph.jsx
+index 774d42e74706b47268e1d27a953e777b92a7f6b1..b0992e758f8722a54ce091f87e91d8021983deec 100644
+--- a/src/tools/pieceGraph/ReadGraph.jsx
++++ b/src/tools/pieceGraph/ReadGraph.jsx
+@@ -16,7 +16,8 @@ import useGridText from './useGridText.js';
+  * the graph is on the grid, and the student types its domain, range, where it goes up, down
+  * or stays level, its zeros and its greatest and least values, and chooses its symmetry.
+  * DescribePieces.jsx draws a step or piecewise graph in it, and waveGraph/DescribeInverse.jsx
+- * an arcsine or an arccosine, and waveGraph/DescribeTangent.jsx a tangent or a cotangent: each says how in its `kind`.
++ * an arcsine or an arccosine, and waveGraph/DescribeTangent.jsx a tangent or a cotangent, and
++ * waveGraph/DescribeSecant.jsx a secant or a cosecant: each says how in its `kind`.
+  *
+  *   title, grader          the tool's own
+  *   mark                   'piece' or 'wave', in the names the browser tests look for
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 122c347c3ed62a23c8e078f5619f2bcdd5a8b535..70a9f65257d4fd574a9eec9658063c94af88370e 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -230,7 +230,7 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+     nextKind: 'How the next end will look once placed (filled, open, arrow). A placed end keeps its own, which is draft-backed.',
+   }) } : null),
+   // Sine and cosine graphs (only in a build with the switch on).
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { waveGraph: entry(['waveGraph/WaveGraph.jsx', 'waveGraph/DescribeWave.jsx', 'waveGraph/DescribeInverse.jsx', 'waveGraph/DescribeTangent.jsx'], {
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { waveGraph: entry(['waveGraph/WaveGraph.jsx', 'waveGraph/DescribeWave.jsx', 'waveGraph/DescribeInverse.jsx', 'waveGraph/DescribeTangent.jsx', 'waveGraph/DescribeSecant.jsx'], {
+     holding: 'Which of the two points the next press or arrow key moves. Selection, not an answer; both points are draft-backed.',
+   }) } : null),
+   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
+diff --git a/src/tools/waveGraph/DescribeSecant.jsx b/src/tools/waveGraph/DescribeSecant.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..85f18573b971ed1edcce695130ec39ccc79fa3a9
+--- /dev/null
++++ b/src/tools/waveGraph/DescribeSecant.jsx
+@@ -0,0 +1,71 @@
++import React from 'react';
++import { waveGraphGrader } from '../../../functions/shared/serverGrading/tools/waveGraph.mjs';
++import { secantAsymptotes, secantTurns } from '../../../functions/shared/toolMath/waveGraph/secantMath.mjs';
++import { isAlong, readSecantAnswer } from '../../../functions/shared/toolMath/waveGraph/secantReading.mjs';
++import { COLUMNS, xText, yText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
++import { askLabel, isRelative } from '../../../functions/shared/toolMath/pieceGraph/pieceReading.mjs';
++import ReadGraph from '../pieceGraph/ReadGraph.jsx';
++import { waveGridParts } from './waveDrawing.js';
++import WaveLines, { SecantCurve } from './WaveLines.jsx';
++
++/*
++ * READING A SECANT OR COSECANT GRAPH (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
++ * piece F): the drawing and the words; the boxes and the buttons are the piecewise graphs'
++ * (ReadGraph.jsx). The π button is there when the x-axis has π; "pi" is read as well.
++ */
++const inWords = (read) => {
++  const { grid, curve } = read;
++  const turns = secantTurns(grid, curve).map(({ x, y, opens }) => `One branch opens ${opens > 0 ? 'up' : 'down'} from (${xText(read, x)}, ${yText(read, y)}).`);
++  return `A curve on a grid, in branches, with a dashed vertical line at ${secantAsymptotes(grid, curve).map((x) => `x = ${xText(read, x)}`).join(', ')}. ${turns.join(' ')}`;
++};
++
++function Drawing({ read, parts, numbers }) {
++  return (
++    <>
++      <WaveLines parts={parts} numbers={numbers} />
++      <SecantCurve grid={read.grid} graph={read.curve} />
++    </>
++  );
++}
++
++const isStretch = (ask) => ask === 'increasing' || ask === 'decreasing';
++const both = (asks) => asks.map((ask) => askLabel(ask).toLowerCase()).join(' and ');
++const ruleOf = (read) => (asks) => {
++  const [lists, stretches] = [asks.filter((ask) => ask === 'asymptotes' || ask === 'zeros'), asks.filter(isStretch)];
++  return [
++    ...(lists.length ? [`For ${both(lists)}, give every one from x = ${xText(read, read.grid.left)} to x = ${xText(read, read.grid.left + COLUMNS)}. Put a comma between two.${asks.includes('zeros') ? ' If there is no zero, write none.' : ''}`] : []),
++    ...(stretches.length ? [`For ${both(stretches)}, give one whole stretch between an asymptote and a turning point.`] : []),
++    ...(asks.some(isRelative) ? [`For ${both(asks.filter(isRelative))}, give the y-value.`] : []),
++    ...(stretches.length || asks.includes('range') ? [`Write an interval such as (−2, 3].${asks.includes('range') ? ' Join two with ∪.' : ''}`] : []),
++    ...(read.grid.xStep.pi && asks.some(isAlong) ? ['Write π, not a decimal: press the π button or type pi.'] : []),
++  ].join('\n');
++};
++const SECANT = {
++  title: 'Secant and Cosecant Graphs', grader: waveGraphGrader, mark: 'wave', most: 80, nameWidth: 112, inWords, parts: waveGridParts, Drawing,
++  readAnswer: readSecantAnswer,
++  steps: () => ['Each asymptote is a dashed line.', 'The turning point of every branch is where two grid lines meet.'],
++  ruled: (ask) => ask !== 'symmetry',
++  hints: {
++    period: 'The graph repeats after one branch that opens up and one that opens down. The period is how far along the x-axis the two of them go.',
++    asymptotes: 'An asymptote is a line the graph gets close to and never meets. Give the x-value of each dashed line.',
++    range: 'The range is every y-value the graph reaches. No part of the graph is between the turning points of the two kinds of branches.',
++    relativeMaximum: 'A relative maximum is higher than the graph just to its left and just to its right. Look at a branch that opens down.',
++    relativeMinimum: 'A relative minimum is lower than the graph just to its left and just to its right. Look at a branch that opens up.',
++  },
++  brackets: 'A turning point is on the graph. The graph never reaches an asymptote or ∞, so each takes a round bracket.',
++  // Only a zero can be missing from this graph.
++  always: (ask) => ask !== 'zeros',
++  different: 'Not yet. Start with the asymptotes.',
++};
++
++export default function DescribeSecant(props) {
++  const { read } = props;
++  const { pi } = read.grid.xStep;
++  const kind = {
++    ...SECANT, rule: ruleOf(read),
++    symbols: { ...(pi && read.asks.some(isAlong) ? { π: 'pi' } : {}), ...(read.asks.includes('range') ? { '∞': 'infinity', '∪': 'the union sign' } : {}) },
++    takes: (ask) => ask === 'range' || (pi && isAlong(ask)),
++    written: { set: 'intervals such as (−2, 3]', stretches: 'an interval such as (−2, 3]', list: pi ? 'numbers such as 0, π' : 'numbers such as −3, 1' },
++  };
++  return <ReadGraph {...props} kind={kind} />;
++}
+diff --git a/src/tools/waveGraph/WaveGraph.jsx b/src/tools/waveGraph/WaveGraph.jsx
+index 255add6b9791ac35d4224ed5f78d348bd4e7181f..2cf59494f42faf9778f597fe45010e1fab30f0cc 100644
+--- a/src/tools/waveGraph/WaveGraph.jsx
++++ b/src/tools/waveGraph/WaveGraph.jsx
+@@ -10,10 +10,12 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { waveGraphGrader } from '../../../functions/shared/serverGrading/tools/waveGraph.mjs';
+ import { COLUMNS, ROWS, readWave, waveThrough, xText, yText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
+ import { inverseThrough } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
++import { secantThrough } from '../../../functions/shared/toolMath/waveGraph/secantMath.mjs';
+ import { tangentThrough } from '../../../functions/shared/toolMath/waveGraph/tangentMath.mjs';
+ import { BOTTOM, CELL, HEIGHT, LEFT, RIGHT, TOP, WIDTH, placeAt, waveGridParts } from './waveDrawing.js';
+-import WaveLines, { InverseCurve, TangentCurve, WaveCurve } from './WaveLines.jsx';
++import WaveLines, { InverseCurve, SecantCurve, TangentCurve, WaveCurve } from './WaveLines.jsx';
+ import DescribeInverse from './DescribeInverse.jsx';
++import DescribeSecant from './DescribeSecant.jsx';
+ import DescribeTangent from './DescribeTangent.jsx';
+ import DescribeWave from './DescribeWave.jsx';
+ import useGridText from '../pieceGraph/useGridText.js';
+@@ -23,9 +25,10 @@ import useGridText from '../pieceGraph/useGridText.js';
+  * piece F). The student places a point on the midline and the high or low point next to
+  * it; the wave is drawn through them, across the whole grid. An arcsine or arccosine graph
+  * is drawn the same way, from its middle and one end, an arctangent from its middle and a second point, and a tangent or cotangent graph
+- * from the middle of a branch and the point a quarter of a period from it (KINDS). A wave to read instead is
++ * from the middle of a branch and the point a quarter of a period from it, and a secant or cosecant graph
++ * from where an asymptote crosses the midline and the turning point beside it (KINDS). A wave to read instead is
+  * DescribeWave.jsx, an arcsine, arccosine or arctangent to read DescribeInverse.jsx, and a tangent or
+- * cotangent to read DescribeTangent.jsx.
++ * cotangent to read DescribeTangent.jsx, and a secant or cosecant to read DescribeSecant.jsx.
+  *
+  * Every verdict is the shared grader's, the one the server runs.
+  */
+@@ -75,6 +78,15 @@ const KINDS = {
+     none: 'so they make no graph', right: 'That is the graph.', different: 'That is a different graph. Start with the middle point.',
+     hints: ['A branch is the part of the graph between two asymptotes. Its middle point is halfway between them.', 'The period of tan x and of cot x is π. The period of tan(2x) is π/2.', 'tan 0 = 0 and tan(π/4) = 1. cot(π/2) = 0 and cot(π/4) = 1.'],
+   },
++  drawSecant: {
++    title: 'Secant and Cosecant Graphs', subtitle: 'Two points draw the whole graph.', through: secantThrough,
++    names: { middle: 'Asymptote point', turn: 'Turning point' },
++    parts: { midline: 'the midline', stretch: 'the vertical stretch', period: 'the period', position: 'where the branches open up' },
++    task: 'Place a point where an asymptote crosses the midline, then the turning point of a branch next to it.',
++    first: 'Press the grid to place the asymptote point, on the midline. Press again to place the turning point of a branch next to it.',
++    none: 'so they make no graph', right: 'That is the graph.', different: 'That is a different graph. Start with the midline.',
++    hints: ['sec x is 1 ÷ cos x, and csc x is 1 ÷ sin x. There is an asymptote wherever the cosine or the sine is 0.', 'Picture the cosine or sine wave with the same numbers. The asymptotes go through its midline points, and the branches turn at its high and low points.', 'From an asymptote to the next turning point is one quarter of the period.', 'A branch above the midline opens up, and a branch below it opens down.'],
++  },
+ };
+ 
+ export default function WaveGraph({ questionData = {}, onAction }) {
+@@ -85,6 +97,7 @@ export default function WaveGraph({ questionData = {}, onAction }) {
+   if (read.mode === 'describeWave') return <DescribeWave questionData={questionData} read={read} onAction={onAction} />;
+   if (read.mode === 'describeInverse') return <DescribeInverse questionData={questionData} read={read} onAction={onAction} />;
+   if (read.mode === 'describeTangent') return <DescribeTangent questionData={questionData} read={read} onAction={onAction} />;
++  if (read.mode === 'describeSecant') return <DescribeSecant questionData={questionData} read={read} onAction={onAction} />;
+   return <DrawWave questionData={questionData} read={read} onAction={onAction} />;
+ }
+ 
+@@ -177,7 +190,7 @@ function DrawWave({ questionData, read, onAction }) {
+             <g aria-hidden="true">
+               <WaveLines parts={parts} numbers={numbers} />
+               {isWave && middle ? <line x1={LEFT} x2={RIGHT} y1={placeAt(grid, middle)[1]} y2={placeAt(grid, middle)[1]} strokeDasharray="7 5" strokeWidth="2" style={{ stroke: 'var(--mm-text-strong)' }} data-wave-midline="" data-mm-plane-part="line" /> : null}
+-              {!wave ? null : isWave ? <WaveCurve grid={grid} wave={wave} clipId={clipId} /> : read.mode === 'drawTangent' ? <TangentCurve grid={grid} graph={wave} /> : <InverseCurve grid={grid} graph={wave} clipId={clipId} />}
++              {!wave ? null : isWave ? <WaveCurve grid={grid} wave={wave} clipId={clipId} /> : read.mode === 'drawTangent' ? <TangentCurve grid={grid} graph={wave} /> : read.mode === 'drawSecant' ? <SecantCurve grid={grid} graph={wave} /> : <InverseCurve grid={grid} graph={wave} clipId={clipId} />}
+               {['middle', 'turn'].filter((which) => places[which]).map((which) => {
+                 const [cx, cy] = placeAt(grid, places[which]);
+                 const hollow = which === 'middle';
+diff --git a/src/tools/waveGraph/WaveLines.jsx b/src/tools/waveGraph/WaveLines.jsx
+index 99270337dbdc64512ff98ee1518f70b362122fb5..baaabd3b4247ada91fcfadf9b7b5f8b751a0c1e7 100644
+--- a/src/tools/waveGraph/WaveLines.jsx
++++ b/src/tools/waveGraph/WaveLines.jsx
+@@ -1,6 +1,6 @@
+ import React from 'react';
+ import { inverseEnds } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
+-import { BOTTOM, LEFT, NUMBER_GAP, RIGHT, TOP, inversePoints, levelAsymptotes, placeAt, tangentAsymptotes, tangentBranches, wavePoints } from './waveDrawing.js';
++import { BOTTOM, LEFT, NUMBER_GAP, RIGHT, TOP, inversePoints, levelAsymptotes, placeAt, secantAsymptotes, secantCurves, tangentAsymptotes, tangentBranches, wavePoints } from './waveDrawing.js';
+ 
+ /*
+  * What a wave's grid is made of, on both of its screens (WaveGraph.jsx, DescribeWave.jsx):
+@@ -28,16 +28,19 @@ export function WaveCurve({ grid, wave, clipId }) {
+   return <polyline points={wavePoints(grid, wave)} clipPath={`url(#${clipId})`} fill="none" strokeWidth="3.5" strokeLinejoin="round" style={{ stroke: 'var(--mm-primary)' }} data-wave-curve="" data-mm-plane-part="line" />;
+ }
+ 
+-/** Every branch of a tangent or a cotangent on the grid, with a dashed line at each asymptote. One on the y-axis is dashed too: a line of paper goes under each. */
+-export function TangentCurve({ grid, graph }) {
++/** Every branch of a graph on the grid, with a dashed line at each asymptote. One on the y-axis is dashed too: a line of paper goes under each. */
++function Branches({ grid, asymptotes, branches }) {
+   return (
+     <>
+-      {tangentAsymptotes(grid, graph).map((x) => placeAt(grid, { x, y: 0 })[0]).flatMap((x) => [<line key={`under${x}`} x1={x} x2={x} y1={TOP} y2={BOTTOM} strokeWidth="4" style={{ stroke: 'var(--mm-graph-bg)' }} data-mm-plane-part="halo" />, <line key={x} x1={x} x2={x} y1={TOP} y2={BOTTOM} strokeDasharray="7 5" strokeWidth="2" style={{ stroke: 'var(--mm-text-strong)' }} data-wave-asymptote="" data-mm-plane-part="line" />])}
+-      {tangentBranches(grid, graph).map((points) => <polyline key={points} points={points} fill="none" strokeWidth="3.5" strokeLinejoin="round" style={{ stroke: 'var(--mm-primary)' }} data-wave-curve="" data-mm-plane-part="line" />)}
++      {asymptotes.map((x) => placeAt(grid, { x, y: 0 })[0]).flatMap((x) => [<line key={`under${x}`} x1={x} x2={x} y1={TOP} y2={BOTTOM} strokeWidth="4" style={{ stroke: 'var(--mm-graph-bg)' }} data-mm-plane-part="halo" />, <line key={x} x1={x} x2={x} y1={TOP} y2={BOTTOM} strokeDasharray="7 5" strokeWidth="2" style={{ stroke: 'var(--mm-text-strong)' }} data-wave-asymptote="" data-mm-plane-part="line" />])}
++      {branches.map((points) => <polyline key={points} points={points} fill="none" strokeWidth="3.5" strokeLinejoin="round" style={{ stroke: 'var(--mm-primary)' }} data-wave-curve="" data-mm-plane-part="line" />)}
+     </>
+   );
+ }
+ 
++export const TangentCurve = ({ grid, graph }) => <Branches grid={grid} asymptotes={tangentAsymptotes(grid, graph)} branches={tangentBranches(grid, graph)} />;
++export const SecantCurve = ({ grid, graph }) => <Branches grid={grid} asymptotes={secantAsymptotes(grid, graph)} branches={secantCurves(grid, graph)} />;
++
+ /** An arcsine or an arccosine, with a dot at each end, where it stops; or an arctangent, with a dashed line at each asymptote, and paper under it as above. What is off the grid is cut off. */
+ export function InverseCurve({ grid, graph, clipId }) {
+   const onGrid = ([x, y]) => x >= LEFT && x <= RIGHT && y >= TOP && y <= BOTTOM;
+diff --git a/src/tools/waveGraph/waveDrawing.js b/src/tools/waveGraph/waveDrawing.js
+index ca25138dcc175fb305ffb36fef1f148231c7a6fe..61d58b53582ee9f2fd1aee4837ea6725d81df5ba 100644
+--- a/src/tools/waveGraph/waveDrawing.js
++++ b/src/tools/waveGraph/waveDrawing.js
+@@ -4,10 +4,12 @@
+  * graphs' (pieceDrawing.js), with a wave's own numbers along it. Pure: no React.
+  */
+ import { COLUMNS, ROWS, heightAt, xText, yText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
++import { secantBranches } from '../../../functions/shared/toolMath/waveGraph/secantMath.mjs';
+ import { tangentMiddles } from '../../../functions/shared/toolMath/waveGraph/tangentMath.mjs';
+ import { gridParts, placeAt } from '../pieceGraph/pieceDrawing.js';
+ 
+ export { inverseEnds, levelAsymptotes } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
++export { secantAsymptotes } from '../../../functions/shared/toolMath/waveGraph/secantMath.mjs';
+ export { tangentAsymptotes } from '../../../functions/shared/toolMath/waveGraph/tangentMath.mjs';
+ export { BOTTOM, CELL, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, placeAt } from '../pieceGraph/pieceDrawing.js';
+ 
+@@ -35,6 +37,18 @@ export const tangentBranches = (grid, key) => tangentMiddles(grid, key).map((mid
+   }).join(' ');
+ }).filter(Boolean);
+ 
++/** A secant or a cosecant: the same, a branch at each turning point. */
++export const secantCurves = (grid, key) => secantBranches(grid, key).map(({ x, opens }) => {
++  // The angle from its turning point, where the branch leaves the grid: its height is `tall` ÷ the cosine of it.
++  const most = Math.acos(key.tall / (opens > 0 ? grid.bottom + ROWS - key.y : key.y - grid.bottom));
++  const angle = (at) => ((at - x) * Math.PI) / (2 * key.quarter);
++  const [from, to] = [Math.max(-most, angle(grid.left)), Math.min(most, angle(grid.left + COLUMNS))];
++  return from >= to ? null : Array.from({ length: 97 }, (_, index) => {
++    const turned = from + ((to - from) * index) / 96;
++    return placeAt(grid, { x: x + (turned * 2 * key.quarter) / Math.PI, y: key.y + (opens * key.tall) / Math.cos(turned) }).map((value) => value.toFixed(2)).join(',');
++  }).join(' ');
++}).filter(Boolean);
++
+ /** The wave across the whole grid, as the points of a polyline. */
+ export const wavePoints = (grid, wave) => Array.from({ length: COLUMNS * 12 + 1 }, (_, index) => {
+   const x = grid.left + index / 12;
+diff --git a/tests/browser/arctanGraph.mjs b/tests/browser/arctanGraph.mjs
+index d0fe4da72654552117363e0bb0bfefe66d49955e..0788dea66d7c8f3d42104fe8026009a371508a15 100644
+--- a/tests/browser/arctanGraph.mjs
++++ b/tests/browser/arctanGraph.mjs
+@@ -202,6 +202,14 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+       await page.locator('[data-hint-panel]:visible').getByText(hint).waitFor({ timeout: 10000 });
+       await page.close();
+     }
++    // Beside an answer written as an interval, the last hint is about its brackets. It opens after a try.
++    const { page } = await open('read-every', 'range&tries=1');
++    await page.locator('[data-hint-control]').click();
++    const panel = page.locator('[data-hint-panel]:visible');
++    await panel.locator('button', { hasText: 'Show a hint' }).click();
++    await panel.locator('button', { hasText: 'Show the next hint' }).click();
++    await panel.getByText('The graph never reaches an asymptote or ∞, so each takes a round bracket.').waitFor({ timeout: 10000 });
++    await page.close();
+   }
+   console.log(`${where}: arctangent graphs drawn and read: pass`);
+ }
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 375827cae3793f1dfaf2d37e529035086dc86e3f..0d7dade1481fb4ffab43b3fa7190042a5a3eadb6 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -95,6 +95,20 @@ const TANGENTS_READ = {
+   'The graph shows the bright spot of a light': [(x) => 10 * Math.tan((Math.PI * x) / 8), 3, [-4, 4]],
+   'what symmetry does the graph have?': [(x) => -Math.tan(2 * x), 5, [-3, -1, 1, 3].map((part) => (part * Math.PI) / 4)],
+ };
++/** A secant's or cosecant's function, how many branches are drawn, and its asymptotes. */
++const SECANTS = {
++  'Graph y = sec x.': [(x) => 1 / Math.cos(x), 5, [-1, 1, 3, 5].map((part) => (part * Math.PI) / 2)],
++  'Graph y = 2 csc x.': [(x) => 2 / Math.sin(x), 4, [-1, 0, 1, 2, 3].map((part) => part * Math.PI)],
++  'Graph y = −3 csc(2(x − π/8)) + 1.': [(x) => -3 / Math.sin(2 * (x - Math.PI / 8)) + 1, 5, [-7, -3, 1, 5].map((part) => (part * Math.PI) / 8)],
++  'A light turns 10 feet from a long wall.': [(x) => 10 / Math.cos((Math.PI * x) / 8), 3, [-4, 4]],
++};
++// Drawn on every copy: the student reads it.
++const SECANTS_READ = {
++  'Describe the graph of y = f(x) that is shown.': [(x) => 1 / Math.cos(x), 5, [-1, 1, 3, 5].map((part) => (part * Math.PI) / 2)],
++  'Read all of this off the graph of y = f(x).': [(x) => -2 / Math.sin(x) + 2, 4, [-1, 0, 1, 2, 3].map((part) => part * Math.PI)],
++  'The middle branch shows the length of a beam': [(x) => 10 / Math.cos((Math.PI * x) / 8), 3, [-4, 4]],
++  'Where are the asymptotes of this graph': [(x) => 1 / Math.sin(2 * x), 4, [-2, -1, 0, 1, 2].map((part) => (part * Math.PI) / 2)],
++};
+ /** An arctangent's function and its two level asymptotes, the lower first. */
+ const ARCTANGENTS = {
+   'Graph y = 2 arctan x.': [(x) => 2 * Math.atan(x), [-Math.PI, Math.PI]],
+@@ -132,7 +146,7 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+   assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
+   // Every circle and piecewise graph, found by its question's own words.
+-  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length + Object.keys(INVERSES_READ).length + Object.keys(TANGENTS).length + Object.keys(TANGENTS_READ).length + Object.keys(ARCTANGENTS).length + Object.keys(ARCTANGENTS_READ).length, `${mode}: a drawing for each question`);
++  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length + Object.keys(INVERSES_READ).length + Object.keys(TANGENTS).length + Object.keys(SECANTS).length + Object.keys(SECANTS_READ).length + Object.keys(TANGENTS_READ).length + Object.keys(ARCTANGENTS).length + Object.keys(ARCTANGENTS_READ).length, `${mode}: a drawing for each question`);
+   const showing = (prompt) => { const found = drawings.filter(({ says }) => says.includes(prompt)); assert.equal(found.length, 1, `${mode}: ${prompt}`); return found[0]; };
+   drawings.forEach(({ says, width, lines }) => { assert.ok(width >= 300, `${mode}: ${width}px wide: ${says}`); assert.equal(lines, 0, `${mode}: the drawing is the place to answer, with no empty box under it: ${says}`); });
+   for (const [prompt, { turn, marks }] of Object.entries(CIRCLES)) {
+@@ -164,9 +178,9 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+     [curve[0], curve.at(-1), ...ends].forEach(({ x, y }, index) => { const end = [from, to][index % 2]; assert.ok(Math.abs(at(x) - end) < 0.01 && Math.abs(at(y) - f(end)) < 0.01, `${mode}: an end at (${at(x)}, ${at(y)}): ${prompt}`); });
+     assert.ok(curve.length > 60 && curve.slice(1, -1).every(({ x, y }) => [-0.002, 0, 0.002].some((by) => Math.abs(f(Math.max(from, Math.min(to, at(x) + by))) - at(y)) < 0.02) || Math.min(at(x) - from, to - at(x)) < 0.01), `${mode}: the curve is the function: ${prompt}`);
+   }
+-  for (const [prompt, [f, count, edges]] of Object.entries({ ...TANGENTS, ...TANGENTS_READ })) {
++  for (const [prompt, [f, count, edges]] of Object.entries({ ...TANGENTS, ...TANGENTS_READ, ...SECANTS, ...SECANTS_READ })) {
+     const { wave, branches = null, asymptotes = null, bare = 0 } = showing(prompt);
+-    if (mode === 'student' && !TANGENTS_READ[prompt]) { assert.deepEqual([wave, branches, asymptotes], [null, null, null], `a student's grid is empty: ${prompt}`); continue; }
++    if (mode === 'student' && !TANGENTS_READ[prompt] && !SECANTS_READ[prompt]) { assert.deepEqual([wave, branches, asymptotes], [null, null, null], `a student's grid is empty: ${prompt}`); continue; }
+     const at = ([first, last, part]) => numberOf(first) + part * (numberOf(last) - numberOf(first));
+     assert.equal(branches.length, count, `${mode}: branches: ${prompt}`);
+     assert.equal(bare, 0, `${mode}: every asymptote is seen dashed: ${prompt}`);
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index e862f4b58c942e25ebf4486b4240df3797e93c70..cf3b52a3d296065d92da01335c4566389e1ff075 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -8,7 +8,7 @@ import examples from '../../docs/plans/new-courses/teacher-import/Proof_Builder.
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+-import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import '../../src/index.css';
+ 
+@@ -19,7 +19,7 @@ const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text:
+ const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
+ // Figures that reach far from the origin: the paper's grid is wider than the screen's.
+ const reaching = (far) => ({ ...PLANE_FIGURE_ITEMS.rule, questionId: `far-${far}`, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
+-const everyQuestion = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), ...Object.values(INVERSE_READING_ITEMS), ...Object.values(TANGENT_ITEMS), ...Object.values(TANGENT_READING_ITEMS), ...Object.values(ARCTANGENT_ITEMS), ...Object.values(ARCTANGENT_READING_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++const everyQuestion = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), ...Object.values(INVERSE_READING_ITEMS), ...Object.values(TANGENT_ITEMS), ...Object.values(TANGENT_READING_ITEMS), ...Object.values(ARCTANGENT_ITEMS), ...Object.values(ARCTANGENT_READING_ITEMS), ...Object.values(SECANT_ITEMS), ...Object.values(SECANT_READING_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
+ 
+ // Printed as two papers, ?part=1 and ?part=2: one of them all takes minutes to make.
+ const half = Math.ceil(everyQuestion.length / 2);
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 9ce8bec690636ce3e996dcc74a2fbd9e609b6945..743427da4c21fc864cb042d862969bb50b908c5d 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -1,7 +1,8 @@
+ // THE NEW COURSES' TOOLS (Shapes on the Plane, the Proof Builder, the Unit Circle, step and piecewise graphs, sine and cosine graphs), mounted through the real QuestionEngine the way App.jsx
+ // mounts a student's question, in a dev server whose build constant has
+-// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs, tangentGraph.mjs, waveReading.mjs, inverseReading.mjs, tangentReading.mjs and arctanGraph.mjs.
++// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs, tangentGraph.mjs, waveReading.mjs, inverseReading.mjs, tangentReading.mjs, arctanGraph.mjs and secantGraph.mjs.
+ //
++//   &tries=1    the question already tried once: its second hint opens after a try
+ //   ?setting=1  Pre-Flight's setting for written proofs, on its own
+ //   ?item=image|preimage|moves|rule|write|free|order|link|turn|back|wheel|side|sine|reference|piece-rays|piece-three|piece-parking|piece-corner|describe-usual|describe-vee|describe-rays|describe-parking|inverse-arcsine|inverse-arccosine|inverse-moved|inverse-steep|wave-sine|wave-moved|wave-told|wave-ferris|read-usual|read-stretch|read-tide    which question; ex-01 to ex-10 are Exact_Answers.json, ex-theta is ex-05 in θ
+ //   &path=1      an exact-answer box (ex-01 to ex-10) as My Math Path draws it (corrections: as a Test's Corrections draw it)
+@@ -20,7 +21,7 @@ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS, freeOf } from './proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+-import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
++import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import EXACT_SET from '../../docs/plans/new-courses/teacher-import/Exact_Answers.json';
+ import PathResponseFields from '../../src/components/student/PathResponseFields.jsx';
+ import { withQuestionWords } from '../../src/platform/interaction/exactAnswerKeys.js';
+@@ -48,7 +49,7 @@ function Setting() {
+ }
+ const params = new URLSearchParams(window.location.search);
+ const item = params.get('item') || 'image';
+-const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, question]) => [`tangent-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, question]) => [`level-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
++const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, question]) => [`tangent-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, question]) => [`level-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, question]) => [`secant-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, question]) => [`secant-read-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
+ if (params.get('asks')) authored.asks = params.get('asks').split(',');
+ const issued = params.get('issued') === '1' ? buildPublicToolPayload(authored) : null;
+ window.__mmGraded = [];
+@@ -71,7 +72,7 @@ createRoot(document.getElementById('root')).render(
+         {params.get('setting') === '1' ? <Setting /> : params.get('path') ? <PathBox question={authored} /> : <QuestionEngine
+           question={issued ? { ...questionFromToolPayload(issued), questionId: authored.questionId } : authored}
+           serverGrading={serverGrading}
+-          questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++          questionRecord={params.get('tries') ? { status: 'attempted', attemptCount: Number(params.get('tries')) } : { status: 'unattempted', attemptCount: 0 }}
+           generationKey={`plane-figures|${item}|${Boolean(issued)}`}
+           activityRole="practice"
+           maximumAttempts={3}
+diff --git a/tests/browser/secantGraph.mjs b/tests/browser/secantGraph.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1537bcaecd0ea5b95ce6b02a3bdaf5cf4b27acfb
+--- /dev/null
++++ b/tests/browser/secantGraph.mjs
+@@ -0,0 +1,251 @@
++/*
++ * SECANT AND COSECANT GRAPHS, DRAWN AND READ, IN A REAL BROWSER, WITH THE SWITCH ON
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece F). Real Chromium at 1366x768,
++ * 390x844 and 320x640, each question mounted through QuestionEngine.
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/secantGraph.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ * Every branch is compared with 1 ÷ Math.cos or Math.sin, and each dashed line with its asymptote,
++ * by the numbers on the axes. Then all of it as My Math Path sends the question. CAPTURE=<file> writes the last
++ * raw work of each, which tests/platform/secantGraph.test.mjs marks.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++const { PI, cos, sin } = Math;
++const GRID = '[data-wave-grid]';
++const box = (page, ask) => page.locator(`[data-piece-box="${ask}"]`);
++const number = (says) => { const [, minus, top, pi, under] = /^(−?)(\d*(?:\.\d+)?)(π?)(?:\/(\d+))?$/.exec(says); return ((minus ? -1 : 1) * Number(top || 1) * (pi ? Math.PI : 1)) / Number(under || 1); };
++const words = (page) => page.locator('[data-wave-words] p').allTextContents();
++const check = async (page, count) => {
++  // Submit opens a moment after the first entry (ToolRuntimeContext.jsx); this is faster than a hand.
++  await page.waitForFunction(() => !document.querySelector('[data-mm-enter-action="submit"]').hasAttribute('data-mm-blank-submit'));
++  await page.locator('[data-mm-enter-action="submit"]').click();
++  await page.waitForFunction((wanted) => window.__mmGraded.length === wanted, count, { timeout: 10000 });
++  return page.evaluate(() => window.__mmGraded.at(-1));
++};
++/** The branches and the dashed lines, in the units along the axes. */
++const matches = async (page, { f, count, edges }, where) => {
++  const { numbers, branches, lines, bare } = await page.locator(GRID).evaluate((svg) => {
++    const mid = (node) => { const { left, top, width, height } = node.getBoundingClientRect(); return [left + width / 2, top + height / 2]; };
++    return {
++      numbers: [...svg.querySelectorAll('[data-wave-number]')].map((node) => ({ says: node.textContent, at: mid(node), up: node.getAttribute('text-anchor') === 'end' })),
++      branches: [...svg.querySelectorAll('[data-wave-curve]')].map((line) => { const scale = line.getScreenCTM(); return [...line.points].map((point) => { const { x, y } = point.matrixTransform(scale); return [x, y]; }); }),
++      lines: [...svg.querySelectorAll('[data-wave-asymptote]')].map(mid),
++      // One on the y-axis would look solid, but for the line of paper under it.
++      bare: [...svg.querySelectorAll('[data-wave-asymptote]')].filter((line) => { const under = line.previousElementSibling; return !(under?.dataset.mmPlanePart === 'halo' && under.getAttribute('x1') === line.getAttribute('x1') && getComputedStyle(under).stroke === getComputedStyle(svg).backgroundColor && parseFloat(getComputedStyle(under).strokeWidth) > 2); }).length,
++    };
++  });
++  const along = (up) => { const list = numbers.filter((entry) => entry.up === up); const [first, last] = [list[0], list.at(-1)]; const axis = Number(up); return (place) => number(first.says) + ((place[axis] - first.at[axis]) * (number(last.says) - number(first.says))) / (last.at[axis] - first.at[axis]); };
++  const [x, y] = [along(false), along(true)];
++  assert.deepEqual([branches.length, lines.length], [count, edges.length], where);
++  assert.equal(bare, 0, `${where}: every asymptote is seen dashed`);
++  lines.forEach((line, index) => assert.ok(Math.abs(x(line) - edges[index]) < 0.05, `${where}: a dashed line at ${x(line).toFixed(2)}, not ${edges[index].toFixed(2)}`));
++  // Beside an asymptote the graph stands upright, so a place is held to the function within a hair of it across.
++  const tall = Math.abs(number(numbers.filter(({ up }) => up).at(-1).says) - number(numbers.filter(({ up }) => up)[0].says));
++  branches.flat().forEach((place) => {
++    const near = [-0.03, 0, 0.03].map((nudge) => f(x(place) + nudge));
++    assert.ok(y(place) > Math.min(...near) - tall / 100 && y(place) < Math.max(...near) + tall / 100, `${where}: the graph is at (${x(place).toFixed(2)}, ${y(place).toFixed(2)})`);
++  });
++};
++
++const captured = {};
++for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true], [320, 640, 'small', false]]) {
++  const where = `${width}x${height}${issued ? ', issued by the server' : ''}`;
++  const open = async (item, asks = '') => {
++    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: device !== 'laptop' });
++    const errors = [];
++    // A worktree whose node_modules is a link serves the math fonts from outside its root (403); the app does not.
++    page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++    page.on('console', (message) => { if (message.type() === 'error' && !/favicon\.ico$|\/@fs\/.*\.woff2$/.test(message.location().url || '')) errors.push(`${message.text()} ${message.location().url || ''}`); });
++    await page.goto(`${origin}/tests/browser/waveGraph.html?item=secant-${item}${issued ? '&issued=1' : ''}${asks ? `&asks=${asks}` : ''}`, { waitUntil: 'networkidle' });
++    await page.locator(GRID).waitFor();
++    await page.getByText('Secant and Cosecant Graphs').first().waitFor();
++    return { page, errors, item, shot: async (name) => { if (shots) await screenshotKeepingTouch(page, { path: path.join(shots, `secant-${name}-${device}${issued ? '-issued' : ''}.png`), fullPage: device !== 'laptop' }); } };
++  };
++  const close = async ({ page, errors, item }) => {
++    const controls = await page.locator('[data-piece-box], [data-piece-symbol], [data-piece-choice], [data-wave-hold], [data-wave-move]').evaluateAll((nodes) => nodes.map((node) => { const { width: w, height: h } = node.getBoundingClientRect(); return { w, h, name: node.getAttribute('aria-label') || node.closest('label')?.innerText.trim() || node.textContent }; }));
++    controls.forEach(({ w, h, name }) => assert.ok(name && w >= 43.5 && h >= 43.5, `${where} ${item}: ${name} is ${w}x${h}`));
++    (await page.locator('[data-piece-ask] span').evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.scrollWidth - node.clientWidth]))).forEach(([name, over]) => assert.ok(over <= 0, `${where}: ${name} is ${over}px wider than its place`));
++    if (issued) {
++      assert.deepEqual(await page.evaluate(() => Object.keys(window.__mmIssued.tool).sort()), item.startsWith('read-') ? ['asks', 'curve', 'grid', 'mode', 'prompt'] : ['grid', 'mode', 'prompt'], `${where} ${item}: only the named fields travel`);
++      captured[item] = { pathToolId: 'waveGraph', rawWork: await page.evaluate(() => window.__mmGraded.at(-1).raw) };
++    }
++    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++    assert.ok(wide <= 0, `${where} ${item}: the page scrolls sideways by ${wide}px`);
++    assert.deepEqual(errors, [], `${where} ${item}: errors`);
++    await page.close();
++  };
++  const says = async (page, text) => { if (!issued) await page.getByText(text).first().waitFor({ timeout: 5000 }); };
++
++  // y = sec x by the keyboard: a quarter of a period too near first, then right. It starts from an asymptote.
++  {
++    const view = await open('secant'); const { page } = view;
++    assert.deepEqual(await words(page), ['Asymptote point: not placed yet.', 'Turning point: not placed yet.'], where);
++    await page.locator(GRID).focus();
++    for (const key of ['ArrowRight', 'ArrowRight', 'Space', 'ArrowLeft', 'ArrowUp']) await page.keyboard.press(key);
++    await matches(page, { f: (x) => 1 / sin(2 * (PI / 2 - x)), count: 8, edges: [-2, -1, 0, 1, 2, 3, 4, 5, 6].map((part) => (part * PI) / 2) }, where);
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Check the period. The rest is right.');
++    await page.locator(GRID).focus();
++    await page.keyboard.press('ArrowLeft');
++    assert.deepEqual(await words(page), ['Asymptote point: (π/2, 0).', 'Turning point: (0, 1).'], where);
++    await matches(page, { f: (x) => 1 / cos(x), count: 5, edges: [-1, 1, 3, 5].map((part) => (part * PI) / 2) }, where);
++    assert.equal((await check(page, 2)).isCorrect, true, where);
++    await says(page, 'That is the graph.');
++    await view.shot('secant-right');
++    await page.emulateMedia({ forcedColors: 'active' });
++    const inks = await page.locator('[data-wave-curve], [data-wave-asymptote]').evaluateAll((nodes) => nodes.map((node) => [getComputedStyle(node).stroke, getComputedStyle(node.ownerSVGElement).backgroundColor]));
++    assert.ok(inks.length === 9 && inks.every(([ink, paper]) => ink !== paper), `${where}: seen in a contrast theme`);
++    await close(view);
++  }
++
++  // y = 2 csc x by pressing the grid: the wrong way first. An asymptote is on the y-axis.
++  {
++    const view = await open('cosecant'); const { page } = view;
++    const press = async (column, row) => { const spot = await page.locator(GRID).evaluate((svg, [x, y]) => { const [first, last] = [...svg.querySelectorAll('[data-wave-number]')].filter((node) => node.getAttribute('text-anchor') !== 'end').reduce(([a], node) => [a || node, node], []); const middle = (node) => { const { left, width } = node.getBoundingClientRect(); return left + width / 2; }; const step = (middle(last) - middle(first)) / 16; const [low] = [...svg.querySelectorAll('[data-wave-number][text-anchor="end"]')].map((node) => { const { top, height } = node.getBoundingClientRect(); return top + height / 2; }).sort((a, b) => b - a); return [middle(first) + (x + 4) * step, low - (y + 6) * step]; }, [column, row]); await page.mouse.click(...spot); };
++    await page.locator(GRID).scrollIntoViewIfNeeded();
++    await press(0, 0); await press(2, -2);
++    assert.deepEqual(await words(page), ['Asymptote point: (0, 0).', 'Turning point: (π/2, −2).'], where);
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Check where the branches open up. The rest is right.');
++    await page.locator(GRID).scrollIntoViewIfNeeded();
++    await press(2, 2);
++    await matches(page, { f: (x) => 2 / sin(x), count: 4, edges: [-1, 0, 1, 2, 3].map((part) => part * PI) }, where);
++    assert.equal((await check(page, 2)).isCorrect, true, where);
++    await view.shot('cosecant-right');
++    await close(view);
++  }
++
++  // y = −3 csc(2(x − π/8)) + 1 by the buttons.
++  {
++    const view = await open('moved'); const { page } = view;
++    const move = async (name, times) => { for (let count = 0; count < times; count += 1) await page.locator(`[data-wave-move="${name}"]`)[device === 'laptop' ? 'click' : 'tap'](); };
++    await move('right', 1); await move('up', 1);
++    await page.locator('[data-wave-hold="turn"]').click();
++    await move('right', 2);
++    assert.match((await words(page))[2], /at the same height, so they make no graph/, where);
++    await move('down', 3);
++    assert.deepEqual(await words(page), ['Asymptote point: (π/8, 1).', 'Turning point: (3π/8, −2).'], where);
++    await matches(page, { f: (x) => -3 / sin(2 * (x - PI / 8)) + 1, count: 5, edges: [-7, -3, 1, 5].map((part) => (part * PI) / 8) }, where);
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('moved-right');
++    await close(view);
++  }
++
++  // No π along its axis, and both axes named.
++  {
++    const view = await open('beam'); const { page } = view;
++    await page.locator(GRID).focus();
++    for (const key of [...Array(4).fill('ArrowRight'), 'Space', ...Array(4).fill('ArrowLeft'), 'ArrowUp', 'ArrowUp']) await page.keyboard.press(key);
++    await matches(page, { f: (x) => 10 / cos((PI * x) / 8), count: 3, edges: [-4, 4] }, where);
++    await page.getByText('Feet', { exact: true }).waitFor();
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('beam-right');
++    await close(view);
++  }
++
++  // y = sec x to read: one box empty, one that cannot be read, a slip, then right.
++  {
++    const view = await open('read-usual'); const { page } = view;
++    await matches(page, { f: (x) => 1 / cos(x), count: 5, edges: [-1, 1, 3, 5].map((part) => (part * PI) / 2) }, where);
++    assert.match(await page.locator(GRID).getAttribute('aria-label'), /^A curve on a grid, in branches, with a dashed vertical line at x = −π\/2, x = π\/2, x = 3π\/2, x = 5π\/2\. One branch opens down from \(−π, −1\)\. One branch opens up from \(0, 1\)\. One branch opens down from \(π, −1\)\./);
++    const rule = page.getByText('For asymptotes, give every one from x = −π to x = 3π. Put a comma between two. For relative maximum and relative minimum, give the y-value. Write an interval such as (−2, 3]. Join two with ∪. Write π, not a decimal: press the π button or type pi.');
++    await rule.waitFor();
++    for (const ask of ['period', 'asymptotes', 'range', 'relativeMaximum', 'relativeMinimum']) assert.equal(await box(page, ask).getAttribute('aria-describedby'), await rule.getAttribute('id'), `${where} ${ask}`);
++    await box(page, 'period').focus();
++    for (const typed of ['pi', '-pi/2, pi/2, 3pi/2, 5pi/2', '(-inf, -1] and more', '-1']) { await page.keyboard.type(typed); await page.keyboard.press('Tab'); }
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Answer every part first. Still to do: Relative minimum.');
++    await box(page, 'relativeMinimum').fill('1');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
++    await says(page, 'Check how you wrote Range. Use intervals such as (−2, 3].');
++    // The buttons write at the cursor, in the box last used.
++    await box(page, 'range').fill('(-, -1]  [1, )');
++    for (const [symbol, place] of [['∞', 2], ['∪', 9], ['∞', 15]]) { await box(page, 'range').evaluate((node, spot) => { node.focus(); node.setSelectionRange(spot, spot); }, place); await page.locator(`[data-piece-symbol="${symbol}"]`).click(); await page.waitForFunction((spot) => document.activeElement?.selectionStart === spot, place + 1); }
++    assert.equal(await box(page, 'range').inputValue(), '(-∞, -1] ∪ [1, ∞)', where);
++    assert.equal((await check(page, 3)).isCorrect, false, where);
++    await says(page, 'Check: Period. The rest is right.');
++    await view.shot('usual-slip');
++    await box(page, 'period').fill('2pi');
++    assert.equal((await check(page, 4)).isCorrect, true, where);
++    await says(page, 'You read the graph.');
++    await close(view);
++  }
++
++  // Everything that can be asked.
++  {
++    const view = await open('read-every'); const { page } = view;
++    await matches(page, { f: (x) => -2 / sin(x) + 2, count: 4, edges: [-1, 0, 1, 2, 3].map((part) => part * PI) }, where);
++    await page.getByText('For asymptotes and zeros, give every one from x = −π to x = 3π. Put a comma between two. If there is no zero, write none. For increasing and decreasing, give one whole stretch between an asymptote and a turning point.').waitFor();
++    for (const [ask, typed] of Object.entries({ period: '2π', asymptotes: '-π, 0, π, 2π, 3π', range: '(-∞, 0] ∪ [4, ∞)', relativeMaximum: '4', relativeMinimum: '0', zeros: 'π/2, 5π/2', increasing: '(0, π/2]', decreasing: '(π/2, π)' })) await box(page, ask).fill(typed);
++    await page.locator('[data-piece-choice="neither"]').click();
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Check: Relative maximum and Relative minimum. The rest is right.');
++    await box(page, 'relativeMaximum').fill('0'); await box(page, 'relativeMinimum').fill('4');
++    assert.equal((await check(page, 2)).isCorrect, true, where);
++    await view.shot('every-right');
++    await close(view);
++  }
++
++  // It never meets the x-axis, and nothing along its axis has π.
++  {
++    const view = await open('read-beam'); const { page } = view;
++    await matches(page, { f: (x) => 10 / cos((PI * x) / 8), count: 3, edges: [-4, 4] }, where);
++    assert.equal(await page.locator('[data-piece-symbol]').count(), 0, `${where}: nothing here has π, ∞ or ∪ in it`);
++    for (const [ask, typed] of Object.entries({ relativeMinimum: '-10', zeros: '0', increasing: '(-4, 0)' })) await box(page, ask).fill(typed);
++    assert.equal((await check(page, 1)).isCorrect, false, where);
++    await says(page, 'Not yet. Start with the asymptotes.');
++    await box(page, 'increasing').fill('0 to 4'); await box(page, 'zeros').fill('no zero');
++    assert.equal((await check(page, 2)).isCorrect, false, where);
++    await says(page, 'Check how you wrote Zeros and Increasing. Use numbers such as −3, 1 and an interval such as (−2, 3], or none.');
++    for (const [ask, typed] of Object.entries({ relativeMinimum: '10', zeros: 'none', increasing: '[0, 4)' })) await box(page, ask).fill(typed);
++    assert.equal((await check(page, 3)).isCorrect, true, where);
++    await close(view);
++  }
++
++  {
++    const view = await open('read-narrow'); const { page } = view;
++    await matches(page, { f: (x) => 1 / sin(2 * x), count: 4, edges: [-2, -1, 0, 1, 2].map((part) => (part * PI) / 2) }, where);
++    await box(page, 'asymptotes').fill('-π, -π/2, 0, π/2, π');
++    await page.locator('[data-piece-choice="origin"]').click();
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await close(view);
++  }
++
++  // Its own hints: each question asks one thing, so its hint is the first; an interval's brackets are the second.
++  if (!issued) {
++    const BRACKETS = 'A turning point is on the graph. The graph never reaches an asymptote or ∞, so each takes a round bracket.';
++    for (const [ask, ...hints] of [
++      ['period', 'The graph repeats after one branch that opens up and one that opens down. The period is how far along the x-axis the two of them go.'],
++      ['asymptotes', 'An asymptote is a line the graph gets close to and never meets. Give the x-value of each dashed line.'],
++      ['range', 'The range is every y-value the graph reaches. No part of the graph is between the turning points of the two kinds of branches.', BRACKETS],
++      ['relativeMaximum', 'A relative maximum is higher than the graph just to its left and just to its right. Look at a branch that opens down.'],
++      ['relativeMinimum', 'A relative minimum is lower than the graph just to its left and just to its right. Look at a branch that opens up.'],
++    ]) {
++      const { page } = await open('read-every', `${ask}&tries=1`);
++      const panel = page.locator('[data-hint-panel]:visible');
++      await page.locator('[data-hint-control]').click();
++      for (const [index, hint] of hints.entries()) {
++        await panel.locator('button', { hasText: index ? 'Show the next hint' : 'Show a hint' }).click();
++        await panel.getByText(hint).waitFor({ timeout: 10000 });
++      }
++      await page.close();
++    }
++  }
++  console.log(`${where}: secant and cosecant graphs drawn and read: pass`);
++}
++await browser.close();
++if (process.env.CAPTURE) writeFileSync(process.env.CAPTURE, `${JSON.stringify(captured, null, 2)}\n`);
+diff --git a/tests/browser/tangentReading.mjs b/tests/browser/tangentReading.mjs
+index dce94c14fe2927959f5c988f3ced7830028d9c94..9be89158a86eab24e30fcc0dac5b58c3beabec65 100644
+--- a/tests/browser/tangentReading.mjs
++++ b/tests/browser/tangentReading.mjs
+@@ -194,6 +194,14 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+       await page.locator('[data-hint-panel]:visible').getByText(hint).waitFor({ timeout: 10000 });
+       await page.close();
+     }
++    // Beside an answer written as an interval, the last hint is about its brackets. It opens after a try.
++    const { page } = await open('every', 'range&tries=1');
++    await page.locator('[data-hint-control]').click();
++    const panel = page.locator('[data-hint-panel]:visible');
++    await panel.locator('button', { hasText: 'Show a hint' }).click();
++    await panel.locator('button', { hasText: 'Show the next hint' }).click();
++    await panel.getByText('The graph never reaches an asymptote or ∞, so each takes a round bracket.').waitFor({ timeout: 10000 });
++    await page.close();
+   }
+   console.log(`${where}: tangent and cotangent graphs read by keyboard, finger and the π and ∞ buttons: pass`);
+ }
+diff --git a/tests/browser/waveGraphItems.mjs b/tests/browser/waveGraphItems.mjs
+index 3198903a23962400bf24e8a320d9ccb7f6cf389d..0ce4fcccb13c521b7cb8c0d5e17ecfa1c789a0a8 100644
+--- a/tests/browser/waveGraphItems.mjs
++++ b/tests/browser/waveGraphItems.mjs
+@@ -92,3 +92,26 @@ export const TANGENT_READING_ITEMS = {
+   // y = −tan(2x): the origin is the middle of a branch.
+   narrow: { ...readTangent, questionId: 'tr-narrow', tangent: { fn: 'tan', stretch: -1, period: 'π/2' }, grid: { xStep: 'π/8', xFrom: '-π' }, asks: ['zeros', 'symmetry'], prompt: 'Where is f(x) = 0, and what symmetry does the graph have?' },
+ };
++
++/* Secant and cosecant graphs to draw and to read: for secantGraph.mjs and tests/platform/secantGraph.test.mjs. */
++const secant = { type: 'waveGraph', toolId: 'waveGraph', mode: 'drawSecant' };
++export const SECANT_ITEMS = {
++  secant: { ...secant, questionId: 'sc-secant', secant: { fn: 'sec' }, prompt: 'Graph y = sec x.' },
++  // An asymptote on the y-axis.
++  cosecant: { ...secant, questionId: 'sc-cosecant', secant: { fn: 'csc', stretch: 2 }, prompt: 'Graph y = 2 csc x.' },
++  // Flipped, a half as wide, and moved right and up.
++  moved: { ...secant, questionId: 'sc-moved', secant: { fn: 'csc', stretch: -3, period: 'π', shift: 'π/8', up: 1 }, grid: { xStep: 'π/8', xFrom: '-π' }, prompt: 'Graph y = −3 csc(2(x − π/8)) + 1.' },
++  // No π along its axis; both axes have names.
++  beam: { ...secant, questionId: 'sc-beam', secant: { fn: 'sec', stretch: 10, period: 16 }, grid: { xFrom: -8, yStep: 5, xLabel: 'Seconds', yLabel: 'Feet' }, prompt: 'A light turns 10 feet from a long wall. At x seconds the formula y = 10 sec((π/8)x) gives the length of its beam. Graph y.' },
++};
++const readSecant = { ...secant, mode: 'describeSecant' };
++export const SECANT_READING_ITEMS = {
++  // y = sec x, and the five usual readings.
++  usual: { ...readSecant, questionId: 'sr-usual', secant: { fn: 'sec' }, prompt: 'Describe the graph of y = f(x) that is shown.' },
++  // y = −2 csc x + 2: an asymptote on the y-axis, and the branches that open down turn on the x-axis.
++  every: { ...readSecant, questionId: 'sr-every', secant: { fn: 'csc', stretch: -2, up: 2 }, asks: ['period', 'asymptotes', 'range', 'relativeMaximum', 'relativeMinimum', 'zeros', 'increasing', 'decreasing', 'symmetry'], prompt: 'Read all of this off the graph of y = f(x).' },
++  // y = 10 sec((π/8)x): no π along its axis, and it never meets the x-axis.
++  beam: { ...readSecant, questionId: 'sr-beam', secant: { fn: 'sec', stretch: 10, period: 16 }, grid: { xFrom: -8, yStep: 5, xLabel: 'Seconds', yLabel: 'Feet' }, asks: ['relativeMinimum', 'zeros', 'increasing'], prompt: 'The middle branch shows the length of a beam of light that turns beside a wall.' },
++  // y = csc(2x): the same after a half turn about the origin.
++  narrow: { ...readSecant, questionId: 'sr-narrow', secant: { fn: 'csc', period: 'π' }, grid: { xStep: 'π/8', xFrom: '-π' }, asks: ['asymptotes', 'symmetry'], prompt: 'Where are the asymptotes of this graph, and what is its symmetry?' },
++};
+diff --git a/tests/platform/fixtures/capturedSecantGraph.json b/tests/platform/fixtures/capturedSecantGraph.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b779829ec82bd691d91f190f96b54fb34021aa82
+--- /dev/null
++++ b/tests/platform/fixtures/capturedSecantGraph.json
+@@ -0,0 +1,101 @@
++{
++  "secant": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "middle": {
++        "x": 2,
++        "y": 0
++      },
++      "turn": {
++        "x": 0,
++        "y": 1
++      }
++    }
++  },
++  "cosecant": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "middle": {
++        "x": 0,
++        "y": 0
++      },
++      "turn": {
++        "x": 2,
++        "y": 2
++      }
++    }
++  },
++  "moved": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "middle": {
++        "x": 1,
++        "y": 1
++      },
++      "turn": {
++        "x": 3,
++        "y": -2
++      }
++    }
++  },
++  "beam": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "middle": {
++        "x": 4,
++        "y": 0
++      },
++      "turn": {
++        "x": 0,
++        "y": 2
++      }
++    }
++  },
++  "read-usual": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "period": "2pi",
++        "asymptotes": "-pi/2, pi/2, 3pi/2, 5pi/2",
++        "range": "(-∞, -1] ∪ [1, ∞)",
++        "relativeMaximum": "-1",
++        "relativeMinimum": "1"
++      }
++    }
++  },
++  "read-every": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "period": "2π",
++        "asymptotes": "-π, 0, π, 2π, 3π",
++        "range": "(-∞, 0] ∪ [4, ∞)",
++        "relativeMaximum": "0",
++        "relativeMinimum": "4",
++        "zeros": "π/2, 5π/2",
++        "increasing": "(0, π/2]",
++        "decreasing": "(π/2, π)",
++        "symmetry": "neither"
++      }
++    }
++  },
++  "read-beam": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "relativeMinimum": "10",
++        "zeros": "none",
++        "increasing": "[0, 4)"
++      }
++    }
++  },
++  "read-narrow": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "answers": {
++        "asymptotes": "-π, -π/2, 0, π/2, π",
++        "symmetry": "origin"
++      }
++    }
++  }
++}
+diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
+index 29b83b99fc166d09b9ae5b48f5c2589c929bdd2c..83c61605acfd891decaaebc0a44d9d1bf488185a 100644
+--- a/tests/platform/fixtures/toolDraftScenes.mjs
++++ b/tests/platform/fixtures/toolDraftScenes.mjs
+@@ -17,7 +17,7 @@ import { PLANE_FIGURE_ITEMS } from '../../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../../browser/pieceGraphItems.mjs';
+-import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../../browser/waveGraphItems.mjs';
++import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../../browser/waveGraphItems.mjs';
+ 
+ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
+   { id: 'systemsWorkspace-algebraic', type: 'systemsWorkspace', mode: 'algebraic' },
+@@ -106,7 +106,7 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   // Step and piecewise graphs: the ends placed, or what is typed.
+   ...Object.entries({ ...PIECE_ITEMS, ...PIECE_READING_ITEMS }).map(([id, question]) => ({ id: `pieceGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
+   // Sine and cosine graphs: the two points.
+-  ...Object.entries({ ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([id, question]) => [`drawn-${id}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([id, question]) => [`branch-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([id, question]) => [`level-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([id, question]) => [`level-read-${id}`, question])) }).map(([id, question]) => ({ id: `waveGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
++  ...Object.entries({ ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([id, question]) => [`drawn-${id}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([id, question]) => [`branch-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([id, question]) => [`level-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([id, question]) => [`level-read-${id}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([id, question]) => [`secant-${id}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([id, question]) => [`secant-read-${id}`, question])) }).map(([id, question]) => ({ id: `waveGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
+ ].map((question) => Object.freeze(question)));
+ 
+ /*
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 98609930ffe629462c1564be774b7983fbfc47b0..3405329cb10511ff2ad1c3db6bfddba9388cd974 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -377,3 +377,13 @@ test('an arctangent: a student\'s grid to draw on is empty, one to read is drawn
+   assert.deepEqual(answers.answerLines, ['Zeros: none.', 'Minimum: none.', 'Range: (0, π).']);
+   assert.deepEqual([ranged.givens, ranged.visuals[1].table.rows.map(([name]) => name)], [['The graph goes on without end to the left and to the right.'], ['Domain', 'Range', 'Horizontal asymptotes']], 'none is not an answer to these');
+ });
++
++test('a secant: a student\'s grid to draw on is empty, one to read is drawn with its asymptotes, and the key says them', () => {
++  const [[paper, full], [reading, answers], [stretched]] = run(ON, 'const { SECANT_ITEMS: L, SECANT_READING_ITEMS: M } = await import(process.cwd() + "/tests/browser/waveGraphItems.mjs"); return [[student(L.secant), key(L.secant)], [student(M.beam), key(M.beam)], [student(M.narrow)]];');
++  assert.deepEqual([paper.givens, Object.keys(paper.visuals[0]).sort(), 'answerLines' in paper], [['Draw the graph across the whole grid. Draw each asymptote as a dashed line.'], ['grid', 'kind'], false]);
++  assert.deepEqual(full.visuals[0].secant, { x: 6, y: 0, quarter: 2, tall: 1 });
++  assert.deepEqual(full.answerLines, ['y = sec(x). Asymptotes x = −π/2 and x = π/2, then one every π. A branch opens up from (0, 1) and one opens down from (−π, −1), and each comes again every 2π.']);
++  assert.deepEqual([reading.givens, reading.visuals[1].table.rows.map(([name]) => name), reading.visuals[0].secant, 'answerLines' in reading], [['For a relative maximum or minimum, give the y-value. If there is none, write none.'], ['Relative minimum', 'Zeros from x = −8 to x = 8', 'Increasing on one whole stretch'], { x: 12, y: 0, quarter: 4, tall: 2 }, false]);
++  assert.deepEqual(answers.answerLines, ['Relative minimum: 10.', 'Zeros: none.', 'Increasing: (0, 4), or any other whole stretch like it, with a round or a square bracket at the turning point.']);
++  assert.deepEqual([stretched.givens, stretched.visuals[1].table.rows.map(([name]) => name)], [[], ['Asymptotes from x = −π to x = π', 'Symmetry (circle one)']], 'none is not an answer to these');
++});
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+index 464f31711eefbcba5f31de484a6640bb3b5eb9ee..3d36e5a8f4b011e1fb7797c9bbe27faf71607fa4 100644
+--- a/tests/platform/newCoursesBrowserCi.test.mjs
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -64,6 +64,10 @@ test('a change to one of the tools runs it; a change elsewhere in the app waits
+     'functions/shared/toolMath/waveGraph/tangentReading.mjs',
+     'tests/browser/tangentReading.mjs',
+     'tests/browser/arctanGraph.mjs',
++    'src/tools/waveGraph/DescribeSecant.jsx',
++    'functions/shared/toolMath/waveGraph/secantMath.mjs',
++    'functions/shared/toolMath/waveGraph/secantReading.mjs',
++    'tests/browser/secantGraph.mjs',
+     'functions/shared/toolMath/waveGraph/waveMath.mjs',
+     'functions/shared/pathWaveGraphGrading.mjs',
+     'functions/shared/serverGrading/declarations/waveGraph.mjs',
+diff --git a/tests/platform/pieceGraph.test.mjs b/tests/platform/pieceGraph.test.mjs
+index 472e8c042160ebcce3bbc8cdb1c2971044a41114..e507fa60debe41929523a50cf38d782596050621 100644
+--- a/tests/platform/pieceGraph.test.mjs
++++ b/tests/platform/pieceGraph.test.mjs
+@@ -346,6 +346,6 @@ test('in every registry, for Precalculus, held to the gates every tool is held t
+   assert.match(source, /gradeToolCheck\(pieceGraphGrader\(\), questionData, work\)/);
+   // The screen that reads a graph is shared: each kind names the grader of its own tool.
+   assert.match(reading, /gradeToolCheck\(kind\.grader\(\), questionData, work\)/);
+-  for (const [file, grader] of [['pieceGraph/DescribePieces', 'pieceGraphGrader'], ['waveGraph/DescribeInverse', 'waveGraphGrader'], ['waveGraph/DescribeTangent', 'waveGraphGrader']]) assert.match(readFileSync(new URL(`../../src/tools/${file}.jsx`, import.meta.url), 'utf8'), new RegExp(` grader: ${grader},`));
++  for (const [file, grader] of [['pieceGraph/DescribePieces', 'pieceGraphGrader'], ['waveGraph/DescribeInverse', 'waveGraphGrader'], ['waveGraph/DescribeTangent', 'waveGraphGrader'], ['waveGraph/DescribeSecant', 'waveGraphGrader']]) assert.match(readFileSync(new URL(`../../src/tools/${file}.jsx`, import.meta.url), 'utf8'), new RegExp(` grader: ${grader},`));
+   for (const text of [source, reading]) assert.match(text, /useReportToolWork\(work\)/);
+ });
+diff --git a/tests/platform/secantGraph.test.mjs b/tests/platform/secantGraph.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9929626d7e8ac73ad840dffac50044729cbe06b
+--- /dev/null
++++ b/tests/platform/secantGraph.test.mjs
+@@ -0,0 +1,312 @@
++/*
++ * SECANT AND COSECANT GRAPHS (waveGraph's drawSecant, P.2F, and describeSecant, P.2I), WITH
++ * NEW_COURSES ON: drawn, read, marked, issued by the server, assigned and printed.
++ * The build constant is set before anything is imported (this file is its own process). What is
++ * right is worked out here with Math.sin and Math.cos from the numbers in the question, never from the tool's code.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++const { SECANT_ITEMS: DRAWN, SECANT_READING_ITEMS: ITEMS, TANGENT_ITEMS, WAVE_ITEMS } = await import('../browser/waveGraphItems.mjs');
++const { readWave, waveQuestionProblems } = await import('../../functions/shared/toolMath/waveGraph/waveMath.mjs');
++const { secantText, secantThrough } = await import('../../functions/shared/toolMath/waveGraph/secantMath.mjs');
++const { secantReadingAnswers } = await import('../../functions/shared/toolMath/waveGraph/secantReading.mjs');
++const { placeAt, secantAsymptotes, secantCurves } = await import('../../src/tools/waveGraph/waveDrawing.js');
++const { waveGraphGrader } = await import('../../functions/shared/serverGrading/tools/waveGraph.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { buildPrivateToolGrading, buildPublicToolPayload, getPathToolContract, gradePathResponse } = await import('../../functions/shared/pathToolContracts.mjs');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++
++const IMPORT = readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Secant_and_Cosecant_Graphs.json', import.meta.url), 'utf8');
++const at = (x, y) => ({ x, y });
++const mark = (question, work) => {
++  const browser = waveGraphGrader().grade(question, work);
++  const server = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'waveGraph', work: structuredClone(work) }) });
++  const path = gradePathResponse({ privateGrading: JSON.parse(JSON.stringify(buildPrivateToolGrading(question))), raw: work });
++  assert.deepEqual([server.isComplete, server.isCorrect, server.score], [browser.isComplete, browser.isCorrect, browser.score], 'browser and server agree');
++  assert.deepEqual([path.isCorrect, path.score], [browser.isCorrect, browser.score], 'and My Math Path');
++  return browser;
++};
++const right = (question, middle, turn) => mark(question, { middle, turn }).parts.filter((part) => part.isCorrect).map((part) => part.id).join(' ');
++/** true, false, or null when what was typed is not an answer yet. */
++const one = (question, ask, typed) => { const [part] = mark({ ...question, asks: [ask] }, { answers: { [ask]: typed } }).parts; return part.isComplete ? part.isCorrect : null; };
++const all = (question, ask, wanted, list) => list.forEach((typed) => assert.equal(one(question, ask, typed), wanted, `${question.questionId} ${ask}: ${typed}`));
++
++const number = (value) => {
++  const [, minus, top, pi, under] = /^(-?)([\d.]*)(π?)(?:\/(\d+))?$/.exec(String(value).replace(/−/g, '-'));
++  return ((minus ? -1 : 1) * Number(top || 1) * (pi ? Math.PI : 1)) / Number(under || 1);
++};
++/** The authored function, and the wave it is 1 ÷ of. */
++const functionOf = ({ fn, stretch = 1, period = '2π', shift = 0, up = 0 }) => {
++  const angle = (x) => (2 * Math.PI * (x - number(shift))) / number(period);
++  const wave = (x) => (fn === 'sec' ? Math.cos(angle(x)) : Math.sin(angle(x)));
++  return { wave, f: (x) => stretch / wave(x) + up, up, stretch, period: number(period) };
++};
++const near = (a, b) => Math.abs(a - b) < 1e-9;
++const steps = (question) => { const read = readWave(question); return [number(question.grid?.xStep ?? (read.grid.xStep.pi ? 'π/4' : 1)), question.grid?.yStep ?? 1, read.grid]; };
++
++const RIGHT = {
++  usual: { period: '2π', asymptotes: '-π/2, π/2, 3π/2, 5π/2', range: '(-∞, -1] ∪ [1, ∞)', relativeMaximum: '-1', relativeMinimum: '1' },
++  every: { period: '2π', asymptotes: '-π, 0, π, 2π, 3π', range: '(-∞, 0] ∪ [4, ∞)', relativeMaximum: '0', relativeMinimum: '4', zeros: 'π/2, 5π/2', increasing: '(0, π/2)', decreasing: '(π/2, π)', symmetry: 'neither' },
++  beam: { relativeMinimum: '10', zeros: 'none', increasing: '(0, 4)' },
++  narrow: { asymptotes: '-π, -π/2, 0, π/2, π', symmetry: 'origin' },
++};
++
++test('every pair of points on the grid: right exactly when an asymptote crosses the midline at one and the graph turns at the other, beside it', () => {
++  for (const question of [...Object.values(DRAWN), ...compileTeacherImport(IMPORT).questions.filter(({ mode }) => mode === 'drawSecant')]) {
++    const { wave, f, up, period } = functionOf(question.secant);
++    const [dx, dy, { left, bottom }] = steps(question);
++    const grader = waveGraphGrader();
++    let rights = 0;
++    let wantedCount = 0;
++    for (let x = left; x <= left + 16; x += 1) for (let u = left; u <= left + 16; u += 1) for (let y = bottom; y <= bottom + 12; y += 1) for (let v = bottom; v <= bottom + 12; v += 1) {
++      const wanted = near(y * dy, up) && near(wave(x * dx), 0) && near(Math.abs(u - x) * dx, period / 4) && near(v * dy, f(u * dx));
++      const { isCorrect } = grader.grade(question, { middle: at(x, y), turn: at(u, v) });
++      if (isCorrect !== wanted) assert.fail(`${question.questionId}: (${x}, ${y}) and (${u}, ${v}) is ${wanted}`);
++      // And the screen draws the same graph through any of them.
++      if (wanted) assert.deepEqual(secantThrough(at(x, y), at(u, v)), readWave(question).key, question.questionId);
++      rights += Number(isCorrect); wantedCount += Number(wanted);
++    }
++    assert.ok(rights === wantedCount && rights >= 4, `${question.questionId}: ${rights} right pairs`);
++  }
++});
++
++test('the branches drawn are the function, to the edges of the grid, and the dashed lines are where its wave is 0', () => {
++  for (const question of [...Object.values(DRAWN), ...Object.values(ITEMS), ...compileTeacherImport(IMPORT).questions]) {
++    const read = readWave(question);
++    const { wave, f, period } = functionOf(question.secant);
++    const [dx, dy, { left, bottom }] = steps(question);
++    const [[x0, y0], [x1, y1]] = [placeAt(read.grid, at(0, 0)), placeAt(read.grid, at(1, 1))];
++    const curves = secantCurves(read.grid, read.key).map((line) => line.split(' ').map((pair) => { const [px, py] = pair.split(',').map(Number); return [((px - x0) / (x1 - x0)) * dx, ((py - y0) / (y1 - y0)) * dy]; }));
++    const edges = [left * dx, (left + 16) * dx];
++    assert.deepEqual(secantAsymptotes(read.grid, read.key), Array.from({ length: 17 }, (_, index) => left + index).filter((x) => near(wave(x * dx), 0)), question.questionId);
++    curves.forEach((points) => {
++      assert.equal(points.length, 97, question.questionId);
++      points.forEach(([x, y]) => { const about = [-0.01, 0, 0.01].map((by) => f(x + by * dx)); assert.ok(y > Math.min(...about) - 0.02 * dy && y < Math.max(...about) + 0.02 * dy, `${question.questionId} at ${x}: ${y}, not ${f(x)}`); });
++      // Each end of a branch is at the top, the bottom or a side of the grid, and never past it.
++      [points[0], points.at(-1)].forEach(([x, y]) => assert.ok([bottom * dy, (bottom + 12) * dy].some((edge) => Math.abs(y - edge) < 0.01 * dy) || edges.some((edge) => Math.abs(x - edge) < 0.01 * dx), `${question.questionId}: ends at (${x}, ${y})`));
++      points.forEach(([x, y]) => assert.ok(x > edges[0] - 0.01 * dx && x < edges[1] + 0.01 * dx && y > bottom * dy - 0.01 * dy && y < (bottom + 12) * dy + 0.01 * dy, question.questionId));
++    });
++    // Nothing is left out: wherever the function is on the grid, a branch goes by.
++    for (let x = edges[0] + 0.01 * dx; x < edges[1]; x += period / 97) if (f(x) > bottom * dy && f(x) < (bottom + 12) * dy) assert.ok(curves.some((points) => points[0][0] <= x + 0.01 * dx && points.at(-1)[0] >= x - 0.01 * dx), `${question.questionId}: no branch at ${x}`);
++  }
++});
++
++test('drawn: each part is read by itself, and says no more than was placed', () => {
++  const { moved } = DRAWN;
++  // y = −3 csc(2(x − π/8)) + 1, in steps of π/8: an asymptote at 1, and the branch to its right turns at (3, −2).
++  assert.equal(right(moved, at(1, 1), at(3, -2)), 'midline stretch period position');
++  assert.equal(right(moved, at(1, 1), at(-1, 4)), 'midline stretch period position');
++  assert.equal(right(moved, at(5, 1), at(3, -2)), 'midline stretch period position');
++  assert.equal(right(moved, at(1, 0), at(3, -3)), 'stretch period position');
++  assert.equal(right(moved, at(1, 1), at(3, -1)), 'midline period position');
++  assert.equal(right(moved, at(1, 1), at(2, -2)), 'midline stretch position');
++  assert.equal(right(moved, at(1, 1), at(3, 4)), 'midline stretch period');
++  assert.equal(right(moved, at(2, 1), at(4, -2)), 'midline stretch period');
++  assert.equal(right(DRAWN.secant, at(0, 0), at(2, 1)), 'midline stretch period', 'a cosecant is not a secant');
++  assert.deepEqual(mark(moved, { middle: at(1, 1), turn: at(3, -2) }).parts.map(({ label, response }) => [label, response]), ['The midline', 'The vertical stretch', 'The period', 'Where the branches open up'].map((label) => [label, '(π/8, 1), (3π/8, −2)']));
++  [[at(2, 0), null], [null, at(0, 1)], [at(2, 0), at(2, 1)], [at(2, 0), at(0, 0)], [at(2, 0), at(0, 7)], [at(14, 0), at(0, 1)]].forEach(([middle, turn]) => {
++    const { isComplete, isCorrect } = mark(DRAWN.secant, { middle, turn });
++    assert.deepEqual([isComplete, isCorrect], [false, false], JSON.stringify([middle, turn]));
++  });
++});
++
++test('read: each reading is marked by itself, and all of them make a right answer', () => {
++  Object.entries(RIGHT).forEach(([name, answers]) => {
++    const { isComplete, isCorrect, score, parts } = mark(ITEMS[name], { answers });
++    assert.deepEqual([isComplete, isCorrect, score, parts.map(({ id }) => id)], [true, true, 1, readWave(ITEMS[name]).asks], name);
++    Object.keys(answers).forEach((ask) => {
++      const slip = { symmetry: 'y-axis', range: '(-7, 7)', increasing: '(-7, 7)', decreasing: '(-7, 7)' }[ask] || '7';
++      assert.deepEqual(mark(ITEMS[name], { answers: { ...answers, [ask]: slip } }).parts.filter((part) => !part.isCorrect).map(({ id }) => id), [ask], `${name} ${ask}`);
++    });
++  });
++  assert.deepEqual(mark(ITEMS.every, { answers: RIGHT.every }).parts.map(({ label }) => label), ['Period', 'Asymptotes', 'Range', 'Relative maximum', 'Relative minimum', 'Zeros', 'Increasing', 'Decreasing', 'Symmetry']);
++});
++
++test('read: an answer counts however a student writes it, and a likely slip does not', () => {
++  const { usual, every, beam, narrow } = ITEMS;
++  all(usual, 'period', true, ['2pi', '2 π', '4π/2']);
++  all(usual, 'period', false, ['π', '6.28', '2', 'π/2', '-2π']);
++  all(usual, 'asymptotes', true, ['x = -pi/2, x = pi/2, x = 3pi/2, x = 5pi/2', '5π/2, 3π/2, π/2, -π/2']);
++  all(usual, 'asymptotes', false, ['-π/2, π/2', 'π/2', '-π/2, π/2, 3π/2', 'none', '0, π, 2π', '-1.57, 1.57, 4.71, 7.85']);
++  all(usual, 'range', true, ['(−∞, −1] ∪ [1, ∞)', '(-inf, -1] U [1, inf)', '[1, ∞) ∪ (-∞, -1]', '(-∞,-1]u[1,∞)']);
++  all(usual, 'range', false, ['(-∞, -1) ∪ (1, ∞)', '(-∞, ∞)', '[-1, 1]', '[1, ∞)', '(-∞, 1] ∪ [-1, ∞)', '(-∞, -π] ∪ [π, ∞)', 'all real numbers']);
++  // Two intervals with nothing between them cannot be read as one set, and are not marked wrong.
++  all(usual, 'range', null, ['(-∞, -1] [1, ∞)', 'y <= -1 or y >= 1', '(-∞, -1], [1, ∞)', '']);
++  // The maximum is the lower of the two: a student who swaps them is told so.
++  all(usual, 'relativeMaximum', true, ['-1', 'y = -1', '−1']);
++  all(usual, 'relativeMaximum', false, ['1', 'none', '0', '-π', '-1, 1']);
++  all(usual, 'relativeMaximum', null, ['x = -1', '(π, -1)', '']);
++  all(usual, 'relativeMinimum', true, ['1', 'y=1']);
++  all(usual, 'relativeMinimum', false, ['-1', '∅', '6']);
++  // y = −2 csc x + 2. It rises from an asymptote at 0 to (π/2, 0), and from (3π/2, 4) to the asymptote at 2π.
++  all(every, 'increasing', true, ['(0, π/2)', '(0, π/2]', '(3π/2, 2π)', '[3π/2, 2π)', '(2π, 5π/2)', '(-π/2, 0)', '(100π, 201π/2)', '(0, π/2) and (3π/2, 2π)', '(0, π/2), (3π/2, 2π)', '(0, pi/2]']);
++  all(every, 'increasing', false, ['[0, π/2]', '[0, π/2)', '(3π/2, 2π]', '(0, π)', '(π/2, π)', 'none', '(0, 1.57)', '(0, π/4)', '(3π/2, 5π/2)', '(0, π/2) and (π/2, π)', '(-π/2, π/2)']);
++  all(every, 'increasing', null, ['0 to π/2', 'x > 0', '']);
++  all(every, 'decreasing', true, ['(π/2, π)', '[π/2, π)', '(π, 3π/2)', '(π, 3π/2]']);
++  all(every, 'decreasing', false, ['(π/2, π]', '[π, 3π/2]', '(π/2, 3π/2)', '(0, π/2)', 'none']);
++  all(every, 'zeros', true, ['π/2, 5π/2', 'x = π/2 and x = 5π/2', '0.5π, 2.5π']);
++  all(every, 'zeros', false, ['π/2', 'none', '0', '3π/2', 'π/2, 3π/2, 5π/2']);
++  all(every, 'symmetry', false, ['y-axis', 'origin']);
++  all(beam, 'zeros', true, ['none', 'no', '∅']);
++  all(beam, 'zeros', false, ['0', '10']);
++  all(beam, 'increasing', true, ['[0, 4)', '(4, 8)', '(4, 8]']);
++  all(narrow, 'symmetry', true, ['origin']);
++  all(narrow, 'symmetry', false, ['y-axis', 'neither']);
++});
++
++test('GENERATED: every reading is the function\'s own', () => {
++  const seen = { off: 0, crowded: 0, 'y-axis': 0, origin: 0, neither: 0, touching: 0, none: 0, refused: 0 };
++  const eighth = Math.PI / 8;
++  const says = (x) => { const count = Math.round(x / eighth); assert.ok(near(x, count * eighth), String(x)); return count === 0 ? '0' : `${count}π/8`; };
++  for (const fn of ['sec', 'csc']) for (const stretch of [1, -1, 2, -3]) for (const period of ['π', 'π/2', '2π']) for (const shift of [0, 'π/8', '-π/4', 'π/2']) for (const up of [0, 1, -2, 3]) {
++    const question = { ...ITEMS.every, secant: { fn, stretch, period, shift, up }, grid: { xStep: 'π/8', xFrom: '-π' }, asks: ['period'] };
++    const where = JSON.stringify(question.secant);
++    const fits = Math.abs(up) + Math.abs(stretch) <= 4;
++    assert.equal(waveQuestionProblems(question).length === 0, fits, where);
++    if (!fits) { seen.off += 1; continue; }
++    const { wave, f, period: cycle } = functionOf(question.secant);
++    const places = Array.from({ length: 17 }, (_, index) => (index - 8) * eighth);
++    const asymptotes = places.filter((x) => near(wave(x), 0));
++    // Sampled between the asymptotes: how high it comes up from below the midline, and how low it comes down from above.
++    const heights = Array.from({ length: 1600 }, (_, index) => ((index - 800) * Math.PI) / 800).filter((x) => Math.abs(wave(x)) > 1e-6).map((x) => f(x));
++    const [top, floor] = [Math.max(...heights.filter((y) => y < up)), Math.min(...heights.filter((y) => y > up))].map((y) => Math.round(y * 1e6) / 1e6);
++    const between = [0.137, 0.71, 1.93, 2.61];
++    const even = between.every((x) => near(f(x), f(-x)));
++    const odd = between.every((x) => near(f(x), -f(-x)));
++    const symmetry = even ? 'y-axis' : odd ? 'origin' : 'neither';
++    seen[symmetry] += 1;
++    // Every stretch of a quarter of a period on the grid: does it go up all the way, or down?
++    const quarter = Math.round(cycle / 4 / eighth);
++    const stretches = places.slice(0, -quarter).map((x) => [x, x + quarter * eighth]).filter(([from]) => near(wave(from), 0) || near(Math.abs(wave(from)), 1));
++    const rises = ([from, to]) => { const inside = Array.from({ length: 9 }, (_, index) => f(from + ((to - from) * (index + 1)) / 10)); return inside.every((y, index) => index === 0 || y > inside[index - 1]); };
++    const [ups, downs] = [stretches.filter(rises), stretches.filter((part) => !rises(part))];
++    assert.ok(ups.length > 0 && downs.length > 0, where);
++    const answers = { period: says(cycle), range: `(-∞, ${top}] ∪ [${floor}, ∞)`, relativeMaximum: String(top), relativeMinimum: String(floor), increasing: `(${ups.map((part) => part.map(says).join(', ')).join(') and (')})`, decreasing: `(${says(downs[0][0])}, ${says(downs[0][1])})`, symmetry };
++    const grade = (asks, typed) => waveGraphGrader().grade({ ...question, asks }, { answers: typed }).parts.filter((part) => !part.isCorrect).map(({ id }) => id);
++    const short = { ...answers, increasing: `(${says(ups[0][0])}, ${says(ups[0][1])})` };
++    assert.deepEqual(grade(Object.keys(short), short), [], `${where} ${JSON.stringify(short)}`);
++    if (answers.increasing.length <= 80) assert.deepEqual(grade(['increasing'], answers), [], where);
++    assert.deepEqual(grade(['increasing', 'decreasing'], { increasing: answers.decreasing, decreasing: short.increasing }), ['increasing', 'decreasing'], where);
++    const crowded = waveQuestionProblems({ ...question, asks: ['asymptotes'] }).join();
++    assert.equal(/more than 6/.test(crowded), asymptotes.length > 6, where);
++    if (crowded) seen.crowded += 1;
++    else assert.deepEqual(grade(['asymptotes'], { asymptotes: asymptotes.map(says).join(', ') }), [], where);
++    const zeros = places.filter((x) => Math.abs(wave(x)) > 1e-6 && near(f(x), 0));
++    const refused = waveQuestionProblems({ ...question, asks: ['zeros'] }).join();
++    assert.equal(/between two lines/.test(refused), Math.abs(up) > Math.abs(stretch), where);
++    if (refused) { seen.refused += 1; continue; }
++    assert.equal(heights.some((y) => Math.abs(y) < 1e-9), zeros.length > 0, where);
++    assert.deepEqual(grade(['zeros'], { zeros: zeros.map(says).join(', ') || 'none' }), [], where);
++    seen[zeros.length ? 'touching' : 'none'] += 1;
++  }
++  assert.ok(Object.values(seen).every((count) => count > 5), JSON.stringify(seen));
++});
++
++test('a question that cannot be asked is refused, with the reason', () => {
++  [...Object.values(DRAWN), ...Object.values(ITEMS)].forEach((item) => assert.deepEqual(waveQuestionProblems(item), []));
++  const wrong = (item, change, reason) => assert.match(waveQuestionProblems({ ...item, ...change }).join(' '), reason, JSON.stringify(change));
++  const { secant } = DRAWN;
++  wrong(secant, { secant: undefined }, /needs `secant`/);
++  wrong(secant, { secant: { fn: 'tan' } }, /"sec" or "csc"/);
++  wrong(secant, { secant: { fn: 'sec', stretch: 0 } }, /a stretch on the grid, not 0/);
++  wrong(secant, { secant: { fn: 'sec', stretch: 1.5 } }, /a stretch on the grid/);
++  wrong(secant, { secant: { fn: 'sec', up: 0.5 } }, /an up on the grid/);
++  wrong(secant, { secant: { fn: 'sec', period: '-2π' } }, /needs a period/);
++  wrong(secant, { secant: { fn: 'sec', period: 'π/2' } }, /divides a quarter of the period/);
++  wrong(secant, { secant: { fn: 'sec', period: '6π' } }, /a cycle wider than its grid/);
++  wrong(secant, { secant: { fn: 'sec', shift: 'π/3' } }, /a shift that is not on the grid/);
++  wrong(secant, { secant: { fn: 'sec', stretch: 5 } }, /no room on its grid: leave 2 steps/);
++  wrong(secant, { secant: { fn: 'sec', stretch: 3, up: -2 } }, /no room on its grid/);
++  wrong(secant, { secant: { fn: 'sec', stretch: 3, up: 2 } }, /no room on its grid/);
++  assert.deepEqual(waveQuestionProblems({ ...secant, secant: { fn: 'sec', stretch: 4 } }), []);
++  ['midline', 'domain', 'maximum', 'constructor'].forEach((ask) => wrong(ITEMS.usual, { asks: [ask] }, /different ones of period, asymptotes, range, relativeMaximum/));
++  wrong(ITEMS.usual, { asks: [] }, /different ones of/);
++  wrong(ITEMS.usual, { asks: ['period', 'period'] }, /different ones of/);
++  wrong(ITEMS.usual, { asks: ['zeros'], grid: { yFrom: 1 }, secant: { fn: 'sec', up: 6 } }, /the x-axis is not on its grid/);
++  wrong(ITEMS.usual, { asks: ['symmetry'], grid: { xFrom: 'π/4' } }, /the origin is not on its grid/);
++  wrong(ITEMS.usual, { secant: { fn: 'sec', period: 'π' }, asks: undefined }, /more than 6 are on its grid/);
++  assert.deepEqual(readWave(ITEMS.usual).asks, ['period', 'asymptotes', 'range', 'relativeMaximum', 'relativeMinimum']);
++});
++
++test('issued: the function never travels, and a copy is never marked', () => {
++  const secret = (item) => buildPublicToolPayload({ ...item, answer: 'SECRET', grid: { ...item.grid, note: 'SECRET' }, secant: { ...item.secant, note: 'SECRET' } }).tool;
++  Object.entries(DRAWN).forEach(([name, item]) => {
++    const tool = secret(item);
++    assert.doesNotMatch(JSON.stringify(tool), /SECRET|"secant"|"stretch"|"fn"/, name);
++    assert.deepEqual(Object.keys(tool).sort(), ['grid', 'mode', 'prompt'], name);
++    const seen = readWave(tool, { issued: true });
++    assert.deepEqual([seen.ok, seen.mode, seen.grid, seen.key], [true, 'drawSecant', readWave(item).grid, undefined], name);
++    assert.equal(waveGraphGrader().grade({ type: 'waveGraph', ...tool }, { middle: at(2, 0), turn: at(0, 1) }).reason, 'invalid-question', name);
++  });
++  Object.entries(ITEMS).forEach(([name, item]) => {
++    const tool = secret(item);
++    assert.doesNotMatch(JSON.stringify(tool), /SECRET|"secant"|"fn"|"stretch"/, name);
++    assert.deepEqual(Object.keys(tool).sort(), ['asks', 'curve', 'grid', 'mode', 'prompt'], name);
++    const [seen, own] = [readWave(tool, { issued: true }), readWave(item)];
++    assert.deepEqual([seen.ok, seen.mode, seen.asks, seen.curve, seen.key], [true, 'describeSecant', own.asks, own.key, undefined], name);
++    assert.equal(waveGraphGrader().grade({ type: 'waveGraph', ...tool }, { answers: RIGHT[name] }).reason, 'invalid-question', name);
++    [{ curve: undefined }, { curve: { ...tool.curve, tall: 0 } }, { curve: { ...tool.curve, x: 'a' } }, { asks: ['midline'] }].forEach((change) => assert.equal(readWave({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
++  });
++});
++
++test('a tangent\'s field does not make a secant, nor a secant\'s a tangent; a long list of asymptotes is taken', () => {
++  assert.equal(readWave({ ...DRAWN.secant, mode: 'drawTangent' }).ok, false);
++  assert.equal(readWave({ ...TANGENT_ITEMS.tangent, mode: 'drawSecant' }).ok, false);
++  assert.equal(readWave({ ...WAVE_ITEMS.sine, mode: 'drawSecant' }).ok, false);
++  const valid = (answers) => getPathToolContract('waveGraph').validateStudentResponse({ answers }).valid;
++  assert.equal(valid({ asymptotes: 'x = -11pi/12, x = -5pi/12, x = pi/12, x = 7pi/12, x = 13pi/12' }), true);
++  assert.equal(valid({ relativeMaximum: '1' }), true);
++  assert.equal(valid({ relativeMaximum: '1'.repeat(61) }), false);
++  assert.equal(valid({ secant: 'x' }), false);
++});
++
++test('the printed key says the equation, the asymptotes and both kinds of branch, and answers the grader takes', () => {
++  assert.deepEqual(Object.values(DRAWN).map((item) => secantText(readWave(item))), [
++    'y = sec(x). Asymptotes x = −π/2 and x = π/2, then one every π. A branch opens up from (0, 1) and one opens down from (−π, −1), and each comes again every 2π.',
++    'y = 2 csc(x). Asymptotes x = −π and x = 0, then one every π. A branch opens up from (π/2, 2) and one opens down from (−π/2, −2), and each comes again every 2π.',
++    'y = −3 csc(2(x − π/8)) + 1. Asymptotes x = −7π/8 and x = −3π/8, then one every π/2. A branch opens up from (−π/8, 4) and one opens down from (−5π/8, −2), and each comes again every π.',
++    'y = 10 sec((π/8)x). Asymptotes x = −4 and x = 4, then one every 8. A branch opens up from (0, 10) and one opens down from (−8, −10), and each comes again every 16.',
++  ]);
++  const like = ', or any other whole stretch like it, with a round or a square bracket at the turning point';
++  assert.deepEqual(secantReadingAnswers(readWave(ITEMS.every)), ['Period: 2π', 'Asymptotes: x = −π, x = 0, x = π, x = 2π, x = 3π', 'Range: (−∞, 0] ∪ [4, ∞)', 'Relative maximum: 0', 'Relative minimum: 4', 'Zeros: π/2, 5π/2', `Increasing: (−π/2, 0)${like}`, `Decreasing: (−π, −π/2)${like}`, 'Symmetry: neither']);
++  // One cycle fills the grid, and only a branch that opens down is whole on it.
++  const wide = { ...ITEMS.beam, secant: { fn: 'sec', stretch: -10, period: 16 }, asks: ['increasing', 'decreasing'] };
++  assert.deepEqual(secantReadingAnswers(readWave(wide)), [`Increasing: (−4, 0)${like}`, `Decreasing: (0, 4)${like}`]);
++  [...Object.values(ITEMS), wide].forEach((question) => {
++    const read = readWave(question);
++    const answers = Object.fromEntries(secantReadingAnswers(read).map((line, index) => [read.asks[index], line.replace(/^[^:]+: /, '').replace(like, '').replace('about the origin', 'origin')]));
++    assert.equal(mark(question, { answers }).isCorrect, true, JSON.stringify(answers));
++  });
++});
++
++test('raw work captured from a real browser is marked as the student was told', () => {
++  const captured = JSON.parse(readFileSync(new URL('./fixtures/capturedSecantGraph.json', import.meta.url), 'utf8'));
++  const items = { ...DRAWN, ...Object.fromEntries(Object.entries(ITEMS).map(([name, item]) => [`read-${name}`, item])) };
++  assert.deepEqual(Object.keys(captured).sort(), Object.keys(items).sort());
++  Object.entries(captured).forEach(([name, { rawWork }]) => assert.equal(mark(items[name], rawWork).isCorrect, true, name));
++});
++
++test('assigned: six questions import with no error, and the server marks each; the answers are worked by hand', () => {
++  const { model, questions, semantic } = compileTeacherImport(IMPORT);
++  assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
++  // An asymptote point, then the turning point beside it, in grid steps; or what is typed.
++  const drawn = (middle, turn) => ({ middle: at(...middle), turn: at(...turn) });
++  const HAND = {
++    'se-01': drawn([0, 0], [2, 1]),
++    'se-02': { answers: { period: '2π', asymptotes: '-π, 0, π, 2π, 3π', range: '(-∞, -1] ∪ [1, ∞)', relativeMaximum: '-1', relativeMinimum: '1' } },
++    'se-03': drawn([2, 0], [0, 3]), 'se-04': drawn([2, 0], [0, -2]), 'se-05': drawn([1, -1], [3, 1]),
++    // y = 2 sec x − 2: it turns at (0, 0) and at (π, −4).
++    'se-06': { answers: { range: '(-∞, -4] ∪ [0, ∞)', relativeMaximum: '-4', relativeMinimum: '0', zeros: '0, 2π', increasing: '[0, π/2)', decreasing: '(-π/2, 0]', symmetry: 'y-axis' } },
++  };
++  assert.deepEqual(questions.map((question) => question.questionId), Object.keys(HAND));
++  const authored = JSON.parse(IMPORT).sections.flatMap((section) => section.questions);
++  assert.deepEqual(authored.map(({ standard }) => standard), ['P.2F', 'P.2I', 'P.2F', 'P.2F', 'P.2F', 'P.2I']);
++  questions.forEach((question, index) => {
++    assert.deepEqual([question.type, question.mode, question.secant, question.asks], ['waveGraph', authored[index].studentActions[0], authored[index].secant, authored[index].asks], question.questionId);
++    assert.equal(mark(question, HAND[question.questionId]).isCorrect, true, question.questionId);
++  });
++});
+-- 
+2.43.0
+

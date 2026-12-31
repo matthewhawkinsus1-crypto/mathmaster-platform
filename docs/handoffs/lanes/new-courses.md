@@ -76,8 +76,9 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Patches 49 to 53, tangent and cotangent graphs (P.2F),** and a check for a piecewise graph's hints (audit eight's idea), and P.2H named on arcsin x and arccos x (52, 53). With both sets in, `with-tangent-graphs/`. **Audits eight and ten: TAKE, nothing owed.** Joined tree `1c6159bde964`: 25,901 tests, 25,898 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 pass; `polish-screens` all 59; `unfinishedAnswer.mjs --new-courses` 387; switches off, built, the same as the base. 52 and 53 came after that run and had the checks near them. The words wait for the owner, on the plan page.
 - **Patches 54 and 55, reading a tangent or cotangent graph (P.2I).** With both sets in, `with-reading-tangent/`. **Audits eight and ten: TAKE, nothing owed.** Audit eight: no test holds the round-bracket hint of a tangent to read; a line for it goes in `tangentReading.mjs` with the next patch. The words wait for the owner, on the plan page. It also makes an asymptote on the y-axis plain to see, on screen and on paper, which audit eight saw was not.
 - **Patches 56 and 57, arctangent graphs, to draw and to read (P.2F, P.2G, P.2I).** With both sets in, `with-arctangent/`. **Ready for audit:** the full run's only red is the base's own (`recordsWithoutDistrict`). The words wait for the owner, on the plan page.
+- **Patches 58 and 59, secant and cosecant graphs, to draw and to read (P.2F, P.2I),** and the round-bracket hint check audit eight asked for. With both sets in, `with-secant/`. **Not ready for audit yet:** the last full run is going. The words wait for the owner, on the plan page.
 - **Seen, not touched:** read-aloud says "arcsin x" and "arctan x" as they are written; it says "tangent of x" for tan x.
-- **Next:** audit findings; secant and cosecant; curved pieces; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
+- **Next:** audit findings; curved pieces; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief
 

@@ -67,6 +67,15 @@ On that last tree: planted faults in the rule 3 of 3 red; `unfinishedAnswer --ne
 
 On that last tree: the planted fault in the rule red, ledger 0, lint 0. Full run on the joined tree cebe95e1c6de: 25,927 tests, 25,924 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 516 of 516.
 
+**With 58 too** (secant and cosecant graphs), after those: the two in [`with-secant/`](with-secant/), not 58 or 59.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | 58, on this tree; its code is the same, with switch-ledger files joined | `d04254b4a44a9044ccd9d50130415e7610fa962e` | `91a354d2b1df3157a6733e31167b61017a73d670` | `e489ceab568d55f725a92a22c97a31cb769150ef1a23d9d61902593e528ebe41` |
+| 2 | Its missing points and boxes are named, and the switch ledger | `37326eebec8bd5d1db67c4cb6b72978fcb4ee26d` | `8dd5fb3b9bc498004c3129b74deebed47b595404` | `f9039363ce8ede82c90f496988a94a0e6278346911ffa99de8bf084220a5f9b2` |
+
+On that last tree: planted faults in the rule red, ledger 0, lint 0; the last full run is going.
+
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
 **With 49 too** (tangent and cotangent graphs), after those: `git am` 1 of [`with-tangent-graphs/`](with-tangent-graphs/) in place of 49, then 50 as it is, then 2 in place of 51, 3 in place of 52 and 4 in place of 53.
