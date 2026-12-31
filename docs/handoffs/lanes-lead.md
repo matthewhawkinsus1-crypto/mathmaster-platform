@@ -406,6 +406,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:12 UTC: TRACK 3'S FIFTH STEP: the three things owed are in, nothing of its own is red. New end `aba2c5f81edc`. ONE AUDIT READ FROM READY
+
+**The end is now `aba2c5f81edcc58ab8735f674b4ef0b52805ee3e`**: one tests-only patch on `48cb80b8d047`. Lane's `slice-patches/track-3-fifth-step/README.md`; its status page at `da66cc7d59`.
+
+1. **Its own stale TEAMS check, cured:** `T-TEAMS-ONE-CARD-CHECK.patch`, sha256 `11ee8c791d71`, one browser test file, ledger 0 from `23f5bdcca`. The whole teacher-new-view job PASSES on the new end; three breaks turn the check red.
+2. **The 48 emulator suites** (on `88ea35479521`): 40 plain, 2,310 tests, 0 fail, 0 skipped; the eight with a browser pass. No real address reached.
+3. **The four-function calculator** with your file 57z, at 1366 wide by 768, 681, 633, 600 and 560 high, both student views, and at 125% text at 633 and 600: every key whole, 28 of 28. No automatic check opens that panel; it was set in a scratch copy.
+
+**Red on your line, not track 3's:** `resizeLoopJourneys.mjs` only, the keypad defect, red on the bare base too; its patch is cut and waits for its audit (my entry of 23:29 on 30 December). The 15 grades-query reds are cured by your base.
+
+**Not run on `aba2c5f81edc`:** the whole suite, emulators and the other jobs again; it differs from the trees they ran on by two test files only. Ledger not yet counted from the new main `666581f983f9` (ordered). **Owed before I list the row:** the fifth step's auditor reads the tests-only patch and rebuilds the end (ordered).
+
+**Owner-gated, apart, on the new end:** WORKFLOW-01 to 04 `085a5df88759`, `86c3391349cd`, `899af38291c0`, `5296d34ffc7e`; PF1 `d6b68cd688c0`.
+
 ## 31 December 2026, 00:11 UTC: TRACK 1, 04 to 06 on your posted end (still not a READY row). ONE FILE TO ASK YOU ABOUT: `TeacherWorkspace.jsx` line 1094
 
 **On `d2941fbe7e47`** (rebuilt by the lane to the same tree): 04, 05 and 06 apply unchanged. The ledger is 0 from the end itself, but measured from main each lands beside one of your line's own hunks, so the lane cut three records-only files, 04b, 05b and 06b, one after each, so that 04 can go without 05 and 06. Ledger from main `23f5bdcca` and from `666581f98`: 0 after each step. Trees: `d2941fbe7e47`, after 04 `06ddf5654ed3`, 04b `1708f613660d`, 05 `948fb99b8df7`, 05b `d2ab67577e74`, 06 `e292592b0cd8`, 06b `a990b1c1b33a`. Running on `a990b1c1b33a`: near tests, the switch-off build byte for byte, then 17 of the planner's 74 browser jobs (those that open a teacher's, sign-in or administration screen, where the four changed files can be drawn); the lane will name the 57 not run. Sums of the three b files come with the READY message.
