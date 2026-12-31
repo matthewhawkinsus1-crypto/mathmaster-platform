@@ -9,21 +9,21 @@ index 0000000000..d5466f041a
 +`src/platform/supports/workedExample/pathExamples/` (new): 37 written examples for ten Algebra 1 standards (A.6B, A.6C, A.7B, A.8A, A.10A to A.10F). **On their own nothing loads them.** The design is `docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md`. Held by `tests/platform/pathMovingExamples.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js.json
 new file mode 100644
-index 0000000000..c9df392c9b
+index 0000000000..4d7c7809fd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c52a3f72affb21df","at":"+1,242 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
++{"key":"5228cae9e8e5ee1b","at":"+1,242 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js.json
 new file mode 100644
-index 0000000000..b3d5a25b29
+index 0000000000..f1fe50aaf4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5f23215cd9671641","at":"+1,166 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
++{"key":"bdc38256c9384762","at":"+1,166 (added)","box":"b","what":"Moving examples for My Math Path; loaded by nothing on their own"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/algebra1Quadratics.js.json
 new file mode 100644
@@ -45,7 +45,7 @@ index 0000000000..8b2fafa39f
 +]
 diff --git a/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js b/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js
 new file mode 100644
-index 0000000000..b2c0309c1f
+index 0000000000..d2d555cd76
 --- /dev/null
 +++ b/src/platform/supports/workedExample/pathExamples/algebra1Polynomials.js
 @@ -0,0 +1,242 @@
@@ -67,23 +67,23 @@ index 0000000000..b2c0309c1f
 +    {
 +      id: 'add-two-polynomials',
 +      covers: [family('A.10A:v2-add-quadratics', 'Add the polynomials and write the complete simplified result'), family('A.10A:v2-reverse-missing-polynomial', 'Add the polynomials and report each combined coefficient')],
-+      problem: 'Add: $(14x^2 - 9x + 17) + (8x^2 - 16x + 13)$.',
-+      es: { problem: 'Suma: $(14x^2 - 9x + 17) + (8x^2 - 16x + 13)$.' },
-+      start: '(14x^2 - 9x + 17) + (8x^2 - 16x + 13)',
++      problem: 'Add $24x^2 - 29x + 37$ and $28x^2 - 36x + 33$.',
++      es: { problem: 'Suma $24x^2 - 29x + 37$ y $28x^2 - 36x + 33$.' },
++      start: '(24x^2 - 29x + 37) + (28x^2 - 36x + 33)',
 +      steps: [
-+        { line: { from: ['14x^2 - 9x + 17', '8x^2 - 16x + 13'], doing: '14x^2 + 8x^2', gives: '22x^2' }, keeps: 'words', because: '14 + 8 is 22', ...w('Add the $x^2$ terms.', 'Only like terms can be put together.', 'Suma los términos con $x^2$.', 'Solo se pueden juntar términos semejantes.') },
-+        { line: { from: ['14x^2 - 9x + 17', '8x^2 - 16x + 13'], doing: '-9x - 16x', gives: '-25x' }, keeps: 'words', because: '-9 - 16 is -25', ...w('Add the x terms.', 'The sign in front of a term goes with it.', 'Suma los términos con x.', 'El signo delante de un término va con él.') },
-+        { line: { from: ['14x^2 - 9x + 17', '8x^2 - 16x + 13'], doing: '17 + 13', gives: '30' }, keeps: 'words', because: '17 + 13 is 30', ...w('Add the plain numbers.', 'They are like terms too.', 'Suma los números solos.', 'También son términos semejantes.') },
-+        { line: { from: ['22x^2', '-25x', '30'], doing: '22x^2 + (-25x) + 30', gives: '22x^2 - 25x + 30' }, keeps: 'words', because: 'the three sums, written as one polynomial', ...w('Write the three parts together.', 'The highest power goes first.', 'Escribe juntas las tres partes.', 'La potencia más alta va primero.') },
-+        checkAtOne('(14 - 9 + 17) + (8 - 16 + 13) = 27', '22 - 25 + 30 = 27'),
++        { line: { from: ['24x^2 - 29x + 37', '28x^2 - 36x + 33'], doing: '24x^2 + 28x^2', gives: '52x^2' }, keeps: 'words', because: '24 + 28 is 52', ...w('Add the $x^2$ terms.', 'Only like terms can be put together.', 'Suma los términos con $x^2$.', 'Solo se pueden juntar términos semejantes.') },
++        { line: { from: ['24x^2 - 29x + 37', '28x^2 - 36x + 33'], doing: '-29x - 36x', gives: '-65x' }, keeps: 'words', because: '-29 - 36 is -65', ...w('Add the x terms.', 'The sign in front of a term goes with it.', 'Suma los términos con x.', 'El signo delante de un término va con él.') },
++        { line: { from: ['24x^2 - 29x + 37', '28x^2 - 36x + 33'], doing: '37 + 33', gives: '70' }, keeps: 'words', because: '37 + 33 is 70', ...w('Add the plain numbers.', 'They are like terms too.', 'Suma los números solos.', 'También son términos semejantes.') },
++        { line: { from: ['52x^2', '-65x', '70'], doing: '52x^2 + (-65x) + 70', gives: '52x^2 - 65x + 70' }, keeps: 'words', because: 'the three sums, written as one polynomial', ...w('Write the three parts together.', 'The highest power goes first.', 'Escribe juntas las tres partes.', 'La potencia más alta va primero.') },
++        checkAtOne('(24 - 29 + 37) + (28 - 36 + 33) = 57', '52 - 65 + 70 = 57'),
 +      ],
-+      answer: '22x^2 - 25x + 30',
++      answer: '52x^2 - 65x + 70',
 +    },
 +    {
 +      id: 'subtract-a-polynomial',
 +      covers: [family('A.10A:v2-subtract-quadratics', 'Subtract and simplify completely'), family('A.10A:v2-error-analysis-subtraction', 'changes the sign of only the first term of the second polynomial')],
-+      problem: 'Subtract: $(30x^2 + 9x - 14) - (7x^2 - 16x + 12)$.',
-+      es: { problem: 'Resta: $(30x^2 + 9x - 14) - (7x^2 - 16x + 12)$.' },
++      problem: 'From $30x^2 + 9x - 14$, take away $7x^2 - 16x + 12$.',
++      es: { problem: 'A $30x^2 + 9x - 14$, réstale $7x^2 - 16x + 12$.' },
 +      start: '(30x^2 + 9x - 14) - (7x^2 - 16x + 12)',
 +      steps: [
 +        { line: { from: '-(7x^2 - 16x + 12)', doing: '-1(7x^2 - 16x + 12)', gives: '-7x^2 + 16x - 12' }, keeps: 'value', ...w('Change the sign of every term you take away.', 'The minus sign belongs to the whole group.', 'Cambia el signo de cada término que restas.', 'El signo menos es de todo el grupo.') },
@@ -165,17 +165,17 @@ index 0000000000..b2c0309c1f
 +    {
 +      id: 'binomial-times-a-trinomial',
 +      covers: [family('A.10B:v2-linear-times-quadratic', 'Keep the answer in descending powers of $x$.'), family('A.10B:v2-linear-times-quadratic', 'write the complete degree-3 product in descending powers')],
-+      problem: 'Multiply: $(x + 10)(x^2 + 55x - 7)$.',
-+      es: { problem: 'Multiplica: $(x + 10)(x^2 + 55x - 7)$.' },
-+      start: '(x + 10)(x^2 + 55x - 7)',
++      problem: 'Multiply: $(x + 70)(x^2 + 90x - 80)$.',
++      es: { problem: 'Multiplica: $(x + 70)(x^2 + 90x - 80)$.' },
++      start: '(x + 70)(x^2 + 90x - 80)',
 +      steps: [
-+        { line: { from: '(x + 10)(x^2 + 55x - 7)', doing: 'x(x^2 + 55x - 7)', gives: 'x^3 + 55x^2 - 7x' }, keeps: 'words', because: 'x times each of the three terms', ...w('Multiply the trinomial by x.', 'Each term goes up one power.', 'Multiplica el trinomio por x.', 'Cada término sube una potencia.') },
-+        { line: { from: '(x + 10)(x^2 + 55x - 7)', doing: '10(x^2 + 55x - 7)', gives: '10x^2 + 550x - 70' }, keeps: 'words', because: '10 times each of the three terms', ...w('Multiply the trinomial by 10.', 'The second term of the group needs its turn too.', 'Multiplica el trinomio por 10.', 'Al segundo término del grupo también le toca.') },
-+        { line: { from: ['x^3 + 55x^2 - 7x', '10x^2 + 550x - 70'], doing: ['55x^2 + 10x^2', '-7x + 550x'], gives: ['65x^2', '543x'] }, keeps: 'words', because: '55 + 10 is 65, and -7 + 550 is 543', ...w('Put like terms together.', 'The same power of x goes with the same power of x.', 'Junta los términos semejantes.', 'Cada potencia de x va con la misma potencia de x.') },
-+        { line: { doing: 'x^3 + 65x^2 + 543x + (-70)', gives: 'x^3 + 65x^2 + 543x - 70' }, keeps: 'words', because: 'x cubed and -70 have no like terms, so they stay as they are', ...w('Write it all, highest power first.', 'The first and last terms had no like terms.', 'Escríbelo todo, con la potencia más alta primero.', 'El primer término y el último no tenían términos semejantes.') },
-+        checkAtOne('(1 + 10)(1 + 55 - 7) = 539', '1 + 65 + 543 - 70 = 539'),
++        { line: { from: '(x + 70)(x^2 + 90x - 80)', doing: 'x(x^2 + 90x - 80)', gives: 'x^3 + 90x^2 - 80x' }, keeps: 'words', because: 'x times each of the three terms', ...w('Multiply the trinomial by x.', 'Each term goes up one power.', 'Multiplica el trinomio por x.', 'Cada término sube una potencia.') },
++        { line: { from: '(x + 70)(x^2 + 90x - 80)', doing: '70(x^2 + 90x - 80)', gives: '70x^2 + 6300x - 5600' }, keeps: 'words', because: '70 times each of the three terms', ...w('Multiply the trinomial by 70.', 'The second term of the group needs its turn too.', 'Multiplica el trinomio por 70.', 'Al segundo término del grupo también le toca.') },
++        { line: { from: ['x^3 + 90x^2 - 80x', '70x^2 + 6300x - 5600'], doing: ['90x^2 + 70x^2', '-80x + 6300x'], gives: ['160x^2', '6220x'] }, keeps: 'words', because: '90 + 70 is 160, and -80 + 6300 is 6220', ...w('Put like terms together.', 'The same power of x goes with the same power of x.', 'Junta los términos semejantes.', 'Cada potencia de x va con la misma potencia de x.') },
++        { line: { doing: 'x^3 + 160x^2 + 6220x + (-5600)', gives: 'x^3 + 160x^2 + 6220x - 5600' }, keeps: 'words', because: 'x cubed and -5600 have no like terms, so they stay as they are', ...w('Write it all, highest power first.', 'The first and last terms had no like terms.', 'Escríbelo todo, con la potencia más alta primero.', 'El primer término y el último no tenían términos semejantes.') },
++        checkAtOne('(1 + 70)(1 + 90 - 80) = 781', '1 + 160 + 6220 - 5600 = 781'),
 +      ],
-+      answer: 'x^3 + 65x^2 + 543x - 70',
++      answer: 'x^3 + 160x^2 + 6220x - 5600',
 +    },
 +    {
 +      id: 'divide-by-one-term',
@@ -202,7 +202,7 @@ index 0000000000..b2c0309c1f
 +      start: '\\frac{340x^2 + 380x}{20x}',
 +      steps: [
 +        { line: { from: ['340x^2 + 380x', '20x'], doing: '\\frac{340x^2 + 380x}{20x}', gives: '\\frac{340x^2}{20x} + \\frac{380x}{20x}' }, keeps: 'words', because: 'the cost of one is the total divided by how many, and a sum is divided term by term', ...w('Divide the total cost by the number of shirts.', 'Every term on top is divided by $20x$.', 'Divide el costo total entre el número de camisetas.', 'Cada término de arriba se divide entre $20x$.') },
-+        { line: { doing: '\\frac{340}{20}x + \\frac{380}{20}', gives: '17x + 19' }, keeps: 'words', because: '340 divided by 20 is 17 and one x is left, and 380 divided by 20 is 19 and no x is left', ...w('Work out each part.', 'Divide the numbers, and take 1 from each power of x.', 'Calcula cada parte.', 'Divide los números y quita 1 a cada potencia de x.') },
++        { line: { doing: '\\frac{340}{20}x + \\frac{380}{20}', gives: '17x + 19' }, keeps: 'words', because: '340 divided by 20 is 17 and one x is left, and 380 divided by 20 is 19 and no x is left', ...w('Work out each part.', 'Divide the numbers. One x above goes with the x below.', 'Calcula cada parte.', 'Divide los números. Una x de arriba se va con la x de abajo.') },
 +        { line: { doing: '20x(17x + 19)', gives: '340x^2 + 380x' }, keeps: 'words', because: '20x times 17x is 340x squared, and 20x times 19 is 380x', ...w('Check. Multiply by $20x$.', 'You should get back the total cost.', 'Comprueba. Multiplica por $20x$.', 'Debes volver al costo total.') },
 +      ],
 +      answer: '17x + 19',
@@ -293,7 +293,7 @@ index 0000000000..b2c0309c1f
 +};
 diff --git a/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js b/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js
 new file mode 100644
-index 0000000000..b09d98bc4b
+index 0000000000..6e21fc5641
 --- /dev/null
 +++ b/src/platform/supports/workedExample/pathExamples/algebra1QuadraticEquations.js
 @@ -0,0 +1,166 @@
@@ -426,15 +426,15 @@ index 0000000000..b09d98bc4b
 +    {
 +      id: 'constant-term-from-zeros',
 +      covers: [family('A.7B:v2-factor-from-zeros', 'constant term')],
-+      problem: 'A quadratic starts with $x^2$ and has zeros $-13$ and $17$. Find its constant term.',
-+      es: { problem: 'Una función cuadrática empieza con $x^2$ y tiene ceros $-13$ y $17$. Encuentra su término constante.', answer: 'El término constante es $-221$.' },
-+      start: '(-13)(17)',
++      problem: 'A quadratic starts with $x^2$ and has zeros $-11$ and $33$. Find its constant term.',
++      es: { problem: 'Una función cuadrática empieza con $x^2$ y tiene ceros $-11$ y $33$. Encuentra su término constante.', answer: 'El término constante es $-363$.' },
++      start: '(-11)(33)',
 +      steps: [
-+        { line: { from: ['x = -13', 'x = 17'], doing: ['x + 13 = -13 + 13', 'x - 17 = 17 - 17'], gives: ['x + 13 = 0', 'x - 17 = 0'] }, keeps: 'solutions', ...w('Turn each zero into a factor.', 'Each factor is 0 at its own zero.', 'Convierte cada cero en un factor.', 'Cada factor vale 0 en su propio cero.') },
-+        { line: { from: '(x + 13)(x - 17)', doing: 'x^2 - 17x + 13x - 221', gives: 'x^2 - 4x - 221' }, keeps: 'value', ...w('Multiply the two factors.', 'The last term comes from the two plain numbers.', 'Multiplica los dos factores.', 'El último término sale de los dos números solos.') },
-+        { line: { from: 'x^2 - 4x - 221', doing: '13(-17)', gives: '-221' }, keeps: 'words', because: 'the constant term of the expanded form is 13 times -17', ...w('Read the term with no x.', 'That is the constant term.', 'Lee el término sin x.', 'Ese es el término constante.') },
++        { line: { from: ['x = -11', 'x = 33'], doing: ['x - (-11)', 'x - 33'], gives: ['x + 11', 'x - 33'] }, keeps: 'words', because: 'x minus each zero is a factor', ...w('Turn each zero into a factor.', 'Take each zero away from x.', 'Convierte cada cero en un factor.', 'Réstale a x cada cero.') },
++        { line: { from: '(x + 11)(x - 33)', doing: 'x^2 - 33x + 11x - 363', gives: 'x^2 - 22x - 363' }, keeps: 'value', ...w('Multiply the two factors.', 'The last term comes from the two plain numbers.', 'Multiplica los dos factores.', 'El último término sale de los dos números solos.') },
++        { line: { from: 'x^2 - 22x - 363', doing: '11(-33)', gives: '-363' }, keeps: 'words', because: 'the constant term of the expanded form is 11 times -33', ...w('Read the term with no x.', 'That is the constant term.', 'Lee el término sin x.', 'Ese es el término constante.') },
 +      ],
-+      answer: '-221', answerSays: 'The constant term is $-221$.',
++      answer: '-363', answerSays: 'The constant term is $-363$.',
 +    },
 +    {
 +      id: 'when-is-it-back-at-zero',
@@ -745,10 +745,10 @@ index 0000000000..c1f4b42398
 +createRoot(document.getElementById('root')).render(<ExampleDialog example={buildMovingExample(plan)} onDone={() => {}} />);
 diff --git a/tests/platform/pathMovingExamples.test.mjs b/tests/platform/pathMovingExamples.test.mjs
 new file mode 100644
-index 0000000000..29100ad977
+index 0000000000..d39baef9cf
 --- /dev/null
 +++ b/tests/platform/pathMovingExamples.test.mjs
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,113 @@
 +// MOVING EXAMPLES FOR MY MATH PATH (src/platform/supports/workedExample/pathExamples/): each is true, is written well,
 +// and is safe for every student. A My Math Path page never holds its question's answers, so it cannot look for itself:
 +// here every version a family can draw is drawn many times over, and the example is held against the answers.
@@ -780,7 +780,10 @@ index 0000000000..29100ad977
 +};
 +const asked = ({ family, says }) => questionsOf(family).filter(({ prompt }) => prompt.includes(says));
 +const numbers = (text) => new Set((String(text).replace(/\^\{?\d+\}?/g, '').match(/\d+/g) || []).filter((number) => number !== '0'));
++// The guard reads the answers of a lesson's question. A My Math Path question keeps its own under another name, so they are handed over here.
++const withAnswers = (question) => ({ ...question, answerFields: (question.responseFields || []).map((field) => ({ ...field, answer: field.expected, acceptedAnswers: field.accepted })) });
 +const answersOf = (question) => numbers((question.responseFields || []).map(({ expected }) => expected).join(' '));
++const plainAnswersOf = (question) => (question.responseFields || []).flatMap(({ expected, accepted }) => [expected, accepted ?? []].flat()).map(String).filter((answer) => /^-?\d+(?:\.\d+)?$/.test(answer)).map((answer) => answer.replace('-', '')).filter((number) => number !== '0');
 +
 +test('every example is true, step by step, and written as the writers guide asks', () => {
 +  assert.deepEqual(unit.plans.flatMap((plan) => [...planFaults(plan).faults, ...wordFaults(plan)]), []);
@@ -834,8 +837,13 @@ index 0000000000..29100ad977
 +  for (const plan of unit.plans) {
 +    const example = buildMovingExample(plan);
 +    const ends = numbers(plan.answer);
++    const shown = numbers(example.steps.map(({ show, why, board }) => [show, why, board?.before, board?.applied, board?.after].join(' ')).join(' '));
 +    for (const cover of plan.covers) for (const question of asked(cover)) {
-+      assert.equal(givesAway(question, example), null, `${plan.id}: ${question.prompt}`);
++      const reason = givesAway(withAnswers(question), example);
++      if (reason !== 'one of its answers is written in a step') assert.equal(reason, null, `${plan.id}: ${question.prompt}`);
++      // That reason is told of the 1 in "put 1 in for x" too, which helps nobody. So every number the student is asked for is looked for
++      // here, on all the board draws and says, 1 and powers aside.
++      assert.deepEqual(plainAnswersOf(question).filter((number) => number !== '1' && shown.has(number)), [], `${plan.id}: ${question.prompt}`);
 +      // Stricter than the player's own look: the example's answer shares no number with the student's.
 +      assert.deepEqual([...answersOf(question)].filter((number) => ends.has(number)), [], `${plan.id}: ${question.prompt}`);
 +    }

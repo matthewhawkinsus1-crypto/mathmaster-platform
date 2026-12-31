@@ -99,12 +99,12 @@ index 4657404359..3459601c52 100644
  {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/forQuestion.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/forQuestion.js.json
 new file mode 100644
-index 0000000000..e38fd1888a
+index 0000000000..729ab07865
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/pathExamples/forQuestion.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"185060e819283b16","at":"+1,27 (added)","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"}
++{"key":"359f989d66ca8637","at":"+1,32 (added)","box":"b","what":"A moving example after two misses in My Math Path, behind PATH_MOVING_EXAMPLES, off as shipped"}
 +]
 diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
 index 48767e4a22..b3bad00f25 100644
@@ -254,10 +254,10 @@ index 63a422a1fb..d15a8cf69e 100644
          {/* Beside the way back, never in its place: a second press of Next must not give up the question. */}
 diff --git a/src/platform/supports/workedExample/pathExamples/forQuestion.js b/src/platform/supports/workedExample/pathExamples/forQuestion.js
 new file mode 100644
-index 0000000000..f24be1f1ea
+index 0000000000..8879247037
 --- /dev/null
 +++ b/src/platform/supports/workedExample/pathExamples/forQuestion.js
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,32 @@
 +/*
 + * THE MOVING EXAMPLE FOR ONE MY MATH PATH QUESTION, or null
 + * (docs/plans/2026-12-30-moving-examples-in-my-math-path-design.md).
@@ -266,7 +266,8 @@ index 0000000000..f24be1f1ea
 + * one file its standard is in. A question no example was written for, and a
 + * file that cannot be fetched, give null: the student sees what they see today.
 + */
-+import { movingExampleFor } from '../movingExamples/planForm.js';
++import { authoredExampleLeak } from '../authoredExampleGuard.js';
++import { buildMovingExample } from '../movingExamples/planForm.js';
 +
 +const FILES = [
 +  [/:A\.(?:8A|10E):/, () => import('./algebra1Quadratics.js')],
@@ -282,8 +283,12 @@ index 0000000000..f24be1f1ea
 +  const file = FILES.find(([standard]) => standard.test(String(question?.familyId || '')))?.[1];
 +  if (!file) return null;
 +  const { default: { plans } } = await file();
-+  const example = movingExampleFor(question, plans.filter(({ covers }) => covers.some(({ family, says }) => family === question.familyId && String(question.prompt || '').includes(says))));
-+  return example && { ...example, onPath: true, ...(SPANISH_READ ? {} : { wordsFor: null }) };
++  const plan = plans.find(({ covers }) => covers.some(({ family, says }) => family === question.familyId && String(question.prompt || '').includes(says)));
++  if (!plan) return null;
++  // The page is sent no answer, so nothing here can look for it in the example. pathMovingExamples.test.mjs does, with the
++  // answers, over what the whole bank draws. Here: never the student's own problem.
++  const example = buildMovingExample(plan);
++  return authoredExampleLeak(question, example) ? null : { ...example, onPath: true, ...(SPANISH_READ ? {} : { wordsFor: null }) };
 +};
 diff --git a/tests/browser/pathExampleCard.html b/tests/browser/pathExampleCard.html
 new file mode 100644
@@ -618,10 +623,10 @@ index 0000000000..372d6d0285
 +  assert.match(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'), /globalThis\.__PATH_EXAMPLES__ && example\?\.onPath && slide\.last \? <button ref=\{nextRef\} [^>]*onClick=\{next\} style=\{primaryButton\}>Back to mine</);
 +});
 diff --git a/tests/platform/pathMovingExamples.test.mjs b/tests/platform/pathMovingExamples.test.mjs
-index 29100ad977..b7ff593f71 100644
+index d39baef9cf..dc4aa3b4e6 100644
 --- a/tests/platform/pathMovingExamples.test.mjs
 +++ b/tests/platform/pathMovingExamples.test.mjs
-@@ -98,8 +98,3 @@ test('a question that asks which case it is has no example here', () => {
+@@ -106,8 +106,3 @@ test('a question that asks which case it is has no example here', () => {
    for (const question of choosing) assert.equal(covers.some(({ family, says }) => family === question.familyId && question.prompt.includes(says)), false, question.prompt);
  });
  
