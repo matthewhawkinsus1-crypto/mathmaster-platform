@@ -2,7 +2,21 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
-**Where it stands: the audit says TAKE on all ten at `1e40dec09b85` and on the nine without patch 4 at `eb744f5cef9d`. The owner said yes to 5, 6, 10 and 11; patch 4 is not answered. Not READY: the rest of CI's browser jobs and the whole unit suite are owed.**
+**Where it stands: the long runs are done and no red comes from these patches. The audit says TAKE on all ten at `1e40dec09b85` and on the nine without patch 4 at `eb744f5cef9d`; its last word on the long runs is asked. The owner said yes to 5, 6, 10 and 11; patch 4 (B2) is not answered.**
+
+## 2026-12-31, 07:05 UTC: the long runs on all ten, `1e40dec09b85`, finished
+
+| What | Result |
+|---|---|
+| CI's 88 browser jobs, Chromium, sealed | **83 pass, 5 red.** Every red is the base's own |
+| The whole unit suite, `tests/platform` | 26,192 run: **26,190 pass, 0 fail, 2 skipped** |
+| `tests/tools` | **2,175 of 2,175** |
+| `pass3-student-journeys-2` with the keypad cure in, `8cca95973208` | **PASS** (926 s) |
+| Emulator suites | **NOT run**, by the lead's ruling (below) |
+
+**The five reds.** Four are `forced-colours` and `forced-colours-lab`, phone and desktop: `math-fixed-colour light found nothing`, red on the bare base `d2941fbe7e47` too, the same line (the Firefox half's runs); CI's own browser is older and passes it. The fifth is `pass3-student-journeys-2` (`resizeLoopJourneys.mjs`), red on the bare base in two other lanes' runs and green here once the keypad cure `af28d6324600` is in.
+
+**Not run:** any long run on the nine without 4 (its tree differs from the ten by patch 4 only), and the unit suite with the keypad cure in. **Calls to real addresses:** all refused, none got out. In my half: 6 to `firestore.googleapis.com` and 9 to `www.google.com`, from the test pages `keyboardSweep.html`, `workViewCertification.html` and `feedbackReasons2.html`.
 
 ## 2026-12-31, 03:45 UTC: CI's 88 browser jobs on `1e40dec09b85`, so far
 

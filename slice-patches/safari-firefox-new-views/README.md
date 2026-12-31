@@ -44,6 +44,8 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 **Not run yet:** the whole unit suite with 6 and 7, `tests/tools`, CI's other browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
 
 
+**The long runs on all ten, `1e40dec09b85` (31 December, 07:01 UTC): CI's 88 browser jobs, 83 pass and 5 red, every red the base's own; `tests/platform` 26,190 pass, 0 fail, 2 skipped; `tests/tools` 2,175 of 2,175. Emulator suites NOT run, by the lead's ruling.** The status page names the five.
+
 **If `slice-patches/phone-keypad-mark/KEEP-THE-KEYPAD-MARK.patch` (`af28d6324600`) goes on the end first,** use `on-end-d2941fbe7e47/1-after-keypad-mark-SUBMIT-FIRST-IN-THE-PAGE.patch` in place of 1: the same source and tests, one switch record joined, to `de39f5620587`. One or the other, never both. All the other files are the same; the ten with it: `8cca95973208`. Audit: TAKE.
 
 ## On the integrator's end `d2941fbe7e47` (list 34 to 61 as at `0efb9ca4b`)
