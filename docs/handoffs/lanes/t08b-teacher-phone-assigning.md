@@ -123,15 +123,15 @@ The trees between were not run whole.
 
 `node_modules` was never a link where a browser was used: a fresh `npm ci`, and hard-link copies of it. "outside of Vite" counts 0 in every log kept, and 0 in a new run. All 20 font faces load from this server. The seven checks were run again that way, 251 parts, no finding, and **not one of them asked for a mathematics font: none of their screens draws mathematics.** So no width here was measured in a stand-in font, and **the review and the editor on a phone, with a lesson whose questions show mathematics, have not been measured at all.** Seen since: file 15, below.
 
-## 15, mathematics on a phone: CUT, NOT READY (its audit and the whole suite owed)
+## 15, mathematics on a phone: SECOND CUT, NOT READY (the audit reads one line; the whole suite is running)
 
-`15-MATHEMATICS-ON-A-PHONE.patch`, sha256 `141d179822af`. After 14. By the lanes lead: 09 is never taken without 15 once 15 has its TAKE.
+`15-MATHEMATICS-ON-A-PHONE.patch`, sha256 `9f306264d17f`. After 14. (First cut `141d179822af`, withdrawn: the audit's one change, in the check only.) By the lanes lead: 09 is never taken without 15 once 15 has its TAKE.
 
 | On | Before | After |
 | --- | --- | --- |
-| this lane's end | `58685fcfabfa` | `4f8f3667cb93` |
-| the line at `ca7dc16a5` | `0ff98d6cd5ae` | `a67743770d73` |
-| the line at `293a25167` | `99b7a8fc0946` | `461acc55256a` |
+| this lane's end | `58685fcfabfa` | `f96d0091d109` |
+| the line at `ca7dc16a5` | `0ff98d6cd5ae` | `b909f1103776` |
+| the line at `293a25167` | `99b7a8fc0946` | `58e8d980585e` |
 
 An eighth browser check, `teacherPhoneMathsJourneys.mjs`: a lesson with built fractions, a root, a long equation and a system, at 390 and 360 wide, 100 to 200% text, in the mathematics fonts (7 faces, all served; it is red if one is refused). 74 parts. Before the cures, 9 of them red (A 1, B 6, C 2):
 
@@ -144,7 +144,7 @@ Pictures, before the cure and after: `pictures/maths-before-after.jpg`. **Broken
 **Not cured here, `src/MathDisplay.jsx`, with the lanes lead for the owner (EX1):**
 
 - D: a long equation on a line of its own is cut at its box's edge and slides inside it, with nothing to show that. The check holds that it can be slid to its end, and prints how much is out of sight.
-- E: a long equation inside a sentence is cut and cannot be slid, on a student's own page too. The check prints it as NOT CURED. Letting it slide the simple way was tried in a break: it then clips fractions in a sentence.
+- E: a long equation inside a sentence is cut and cannot be slid, on a student's own page too. The check prints it as NOT CURED, and lets by only that: not drawn, cut below or cut at the left are red, 3 of 3. Letting it slide the simple way was tried in a break: it then clips fractions in a sentence.
 
 ## Owner questions
 

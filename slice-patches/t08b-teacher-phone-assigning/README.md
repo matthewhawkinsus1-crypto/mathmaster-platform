@@ -31,7 +31,7 @@ Base: `eb49e40c0b33` (tree `08b3011bee22`), the tip of `claude/lane-after-releas
 | `12c-AFTER-AUDIT-2` | `aa69b624c2fe` | the audit's three small points after 12b, and the keyboard under a notice | the same |
 | `13-REVIEW-OVER-ANY-TAB` | `309d3aa3ec3d` | the lesson review's layout over any tab: one line in `LessonPreflightModal.jsx`. The integrator's ruling, 31 December: that file is not ask-first, go on | the same |
 | `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY` | `58685fcfabfa` | one unit test, no page: it knows how lane C's Live room (C8) asks for its sheet. **C8 must not land after these without it** | nothing |
-| `15-MATHEMATICS-ON-A-PHONE` | `4f8f3667cb93` | mathematics in the lesson review and the editor: a check in the real fonts, and three cures in 09's and 10's own sheets. **09 never without 15** (once it has its TAKE) | the audit; the whole suite |
+| `15-MATHEMATICS-ON-A-PHONE` | `f96d0091d109` | mathematics in the lesson review and the editor: a check in the real fonts, and three cures in 09's and 10's own sheets. **09 never without 15** (once it has its TAKE) | the audit; the whole suite |
 
 **Without 13:** the review has its phone layout from the Assignments tab, where "Assign to class" lands. Opened from a lesson's details over another tab (Home, say), it is as it is today.
 
