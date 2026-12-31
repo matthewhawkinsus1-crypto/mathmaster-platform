@@ -2,7 +2,7 @@
 
 **Session:** https://claude.ai/code/session_01L3q7PSaGBYcPssRGmLfEiL. **Branch:** `claude/lane-t13b-moving-examples-algebra-1`. **Patches:** `slice-patches/t13b-moving-examples/`.
 
-**31 December 2026, 06:15 UTC.** All ten units are cut at `997a91aa4`. The next edits are made and wait in `slice-patches/t13b-moving-examples/next/HELD-EDITS.diff` (on the ten together; not a cut): 208 examples for 350 of the 413 questions, 0 faults on track 13's 01 to 17 and played to the end on laptop and phone by track 13's own walk on its 01 to 14; its only reds are four problems whose prices it takes for formulas. These edits need track 13's set under them, no longer 01 alone. One recut follows when that set is audited. Not READY.
+**31 December 2026, 06:20 UTC.** All ten units are cut at `997a91aa4`. The next edits are made and wait in `slice-patches/t13b-moving-examples/next/HELD-EDITS.diff` (on the ten together; not a cut): 210 examples for 353 of the 413 questions, 0 faults on track 13's 01 to 20 (tree `7cb499aa1f4b`, 14 to 20 not audited yet). Played to the end on laptop and phone, with the mathematics' own fonts, by track 13's own walk: two units on its 01 to 20, the other eight on its 01 to 14. These edits need track 13's set under them, no longer 01 alone. One recut follows when that set is audited. Not READY.
 
 **Drafts, not cut and not audited:** `next/DRAFT-SQUARE-ROOTS-STAND-INS.diff`, 12 examples for the 29 questions of the two square roots lessons whose card can be withheld (nine kinds; one has three sets of numbers and one has two). 0 faults on track 13's checker with its 17. Not watched in a browser.
 
