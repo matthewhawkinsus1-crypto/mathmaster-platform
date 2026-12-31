@@ -124,17 +124,6 @@ The classic view has no class bar on Discipline Tracker, so it cannot happen the
 
 **Conduct's whole suites on main's tree, `7099c63d9fae`,** alone on the machine, ended 02:08 UTC, 31 December: `tests/platform` 25,070 tests, 25,068 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, `75bf83ade041` is **READY on main, NOT APPLIED: it waits only for the owner's yes, CF1.** On the fourth step's end its whole suites are still to run.
 
-## Three checks that went red by the clock: C7C, tests only
+## Three checks that go red by the clock: being cured, tests only
 
-`C7C-CLOCK-TESTS-ONLY.patch`, sha256 `4b80bf07282d`, after C7B: tree `6e361f81fd5a`. Found by the audit of lane A's WORKFLOW file. No page was wrong: the checks compare the phone's words with the laptop's, and the phone's page opens later, so a time on it can be a minute on. Now a time of day and a count of minutes are each read as one, in `wordsOf`.
-
-| Sealed rig, the phone's clock set one minute later than the laptop's | Without the cure | With it | With it, a wrong word planted on the phone |
-| --- | --- | --- | --- |
-| Class page | 21 of 23 | 23 of 23 | red (21) |
-| Files | 37 of 39 | 39 of 39 | red (37) |
-| Setup and Families | 83 of 85 | 85 of 85 | red (73) |
-| Attendance and Conduct 54, Live Challenge 59, TEAMS 37, pages keeping their own layout 33 | not run | all pass | not run |
-
-- As committed, with no shift: Class page 23, Files 39, Setup and Families 85, Attendance and Conduct 54, Live Challenge 59, all pass.
-- **What these checks no longer see:** a time of day or a count of minutes that is wrong on the phone alone. The layouts are stylesheets and cannot change a word.
-- Near unit tests 215 of 215, lint 0, ledger 0 from `afc3f8d44`. No whole suite on this tree: it differs from C7B's by this one browser helper.
+Found by the audit of lane A's WORKFLOW file. Class page, Files, and Setup and Families compare the phone's words with the laptop's; the phone's page opens later, so a time on it can be a minute on. No page is wrong. The first cure, C7C `4b80bf07282d`, read every time of day as one. **Withdrawn by the lanes lead, 02:28 UTC: no check may ask less.** The next cut gives both pages the same clock and compares the words exactly.
