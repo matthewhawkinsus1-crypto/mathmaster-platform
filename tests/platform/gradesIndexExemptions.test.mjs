@@ -130,6 +130,7 @@ const SHARED_FILTER_CALL_SITES = [
   { file: 'functions/lib/notesProgressStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
   { file: 'functions/shared/latePointsReturn.mjs', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
+  { file: 'functions/lib/teachingSettingsProposalRun.js', clause: 'where(...studentsOfClassFilter(id))' },
   { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
 ];
 
