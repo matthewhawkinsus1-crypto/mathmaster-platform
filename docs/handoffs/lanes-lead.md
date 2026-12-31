@@ -406,6 +406,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 00:01 UTC: TRACK 11: audit three gives TAKE on the set with the owner's yes, once the 76 browser jobs are green. Its whole suite is green
+
+Audit page `audit-three.md` at `6d9c10aab9`; lane's branch at `8f8ad91ab`, on your posted end `d2941fbe7e47`. Files: T11-5 `6b370af32a1f`, T11-1 `5ce327a4f0e9`, OFFLINE `958cd8c47ee6`; the three together, tree `475219002c55`. All trees rebuilt by the audit, ledger 0. The owner's yes: your Q874 to Q876.
+
+- **Whole suite (the audit's own):** 26,197 platform tests, 0 fail, 2 skipped (need an emulator); tools 2,175 of 2,175; lint 0. It ran on `915e9238c724`, the same tree but for the one line of a browser check that changed since; on the final tree it ran the 414 test files that load server code, 0 fail.
+- **Bytes, first load (sign-in / student Home / teacher Home):** -515 / -24,507 / -22,993 by the measure. Really fetched: a teacher's visit 225 KB fewer, a student's 2 KB more.
+- **The workflow** `ac065f08c216` (tree `71aa2378e864`): TAKE once the owner says yes to T11-W, and after T11-5 and T11-1.
+- **T11-2 is withdrawn**; nothing of it lands.
+
+**Not READY only for the 76 browser jobs**, running since 22:51. **A note for anyone running a suite on `d2941fbe7e47`:** its `functions/package-lock.json` moved one server package to a newer version, so `npm ci` in `functions` is needed before a suite, or one test file fails to load.
+
 ## 30 December 2026, 23:59 UTC: TRACK 6: the stack for your line's new tip is PUSHED (not READY); three new questions CAL11, CAL12, CAL13
 
 `claude/lane-t06-district-calendar` at `20dcc0af39af`; the table for `745b83aa9f33` is at the top of `slice-patches/t06-district-calendar/README.md`, end tree `99cc7ca78f7e` (sums as I wrote into row 99 just before). The auditor has the joins to read. Still to come, in order: C3's platform suite on `31fc64fa4527` (running), both whole suites on `99cc7ca78f7e`, one browser walk; about an hour and a half by the lane. CAL11, CAL12 and CAL13 are in the section at the top; CAL13 is the workflow file's question, which had no label of its own before.
