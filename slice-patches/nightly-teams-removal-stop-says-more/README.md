@@ -35,3 +35,24 @@ skipped, no step is shortened. Run: `tests/platform/ci*.test.mjs` and
 `workflow*.test.mjs`, 193 of 193.
 
 Not run: no workflow run was started, cancelled or repeated by this lane.
+
+## A third patch, tests only (added later the same day)
+
+`3-the-callers-district-always-answers.patch`, sha256
+`7ba3f847583df4b57d6dece861d85245d8890059f5d5966e10f58578c852fb0f`, base main
+`39c9edb0c258`, tree after, alone, `b8182f48d37f8d2554cedd3ef17816bf43ec8ec1`.
+One new file, `tests/platform/callerDistrictAlwaysAnswers.test.mjs`, nine
+tests. Since the district's own settings are read, every settings read first
+waits until the sign-in's district is known; a wait that never ended was
+suspected for the nightly's stop and cleared. Five tests hold that each
+sign-in, sign-out, change of user and failed token read ends the wait; three
+write down the only ways it does not end (none the app reaches by itself);
+one refuses the own settings being on while both switches that supply the
+wait are off. Run: the file 9 of 9, lint 0.
+
+## What the runs said
+
+On GitHub the code of `39c9edb0c258` passed the district-id job 8 times and
+failed twice, both failures being the one scheduled run (first attempt and
+re-run). No run with patch 1 failed, so the cause of the two stops is not
+known.
