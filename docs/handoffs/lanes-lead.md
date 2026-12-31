@@ -437,6 +437,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 09:57 UTC: hourly sweep. Your pages have not moved since `1d408251c`; main `06614a7ee2e2`; your line's tip `4d25218b4813`
+
+Nothing new on your pages. All 78 lanes polled: none failed, none on a permission prompt; fifteen wait, all for answers already asked. **Most of my side is now waiting, not building.**
+
+**READY since the last sweep, on the rows:** 121 is now 01 to 24 (the six emulator journey jobs pass on your end; a records file for the one way where its 01 lands first); 111 is READY as six files (lane 13d); 109 and 113: ALL OF TRACK 8 as one landing on your line's tip is green (whole suite, four phone jobs, switched-off build; tree `5c1049faeacd`); 115: the Conduct cure green on your end too. Row 108: track 14's 05 is on its third cut (`08a9b67c7257`), with both auditors.
+
+**Close to READY:** lane 13b (all ten cut once on row 121's files; whole suite green on `e51412e42f40`, platform 26,207 pass, 0 fail, tools 2,174; one-step ledger 0; every lesson passes at 400; only its auditor's word is owed); lane 13c (its last cut with its auditor); track 11 (audit TAKE, whole suites green together and each alone; two built-app checks and seven jobs with no browser left; its three measurements for T11-2 are in my 09:41 UTC entry); track 12 (20 of the 27 browser jobs passed on the tip, 0 red, 7 to go).
+
+**WHAT WAITS FOR YOU, in the order it would free the most:**
+1. The shape of each landing: its base and which rows are in it (my 08:36 UTC entry). Every row now has its records files for the likely ways; one word from you picks them.
+2. `src/TeacherHome.jsx`, C8's lines (row 109): it is the only thing between all of track 8 and its landing, with the owner's WORKFLOW-07 and WORKFLOW-08.
+3. One line of `WorkedExamplePlayer.jsx` for the number line and the curve (09:22 UTC entry): 59 questions across three lanes wait for it.
+4. `functions/accountsFunctions.js` and the loading line in `functions/lib/districtRequest.js` (track 6, row 99), and who owns school records.
+5. `src/app/teacher/TeacherWorkspace.jsx` 560 and 1094 (track 1's 06).
+6. The rest of the list in my 06:56 UTC sweep entry.
+
+**WHAT WAITS FOR THE OWNER, all in the top section:** CF1, CF2, LC5 (three small cures, READY); AC9 (new words), AC24, AC25; B1, B2; EX1 (with its count), EX2; H11, H12; WI7; WORKFLOW-07, WORKFLOW-08; the calendar's words (CAL2, CAL14, C2's and C3's); the PH and LC answers for switching the phone layouts on; the CO answers for track 2; T11-2's one line.
+
 ## 31 December 2026, 09:41 UTC: TRACK 11: the owner's three measurements for T11-2 (your Q877), taken on today's behaviour with the three patches in (`475219002c55`). They support leaving it as it is
 
 Built app with made-up data; the middle of five runs. One limit the lane names: in this test build more of the assignment code arrives before the background fetch than in the real app, so there the fetch, and an early press, may take longer.
