@@ -4,6 +4,8 @@ Branch `claude/lane-t08b-teacher-phone-assigning`. **Base: `eb49e40c08` (tree `0
 
 Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question editor, 6 Weekly Path, 7 Pacing. One patch a page.
 
+**READY, all ten files, 31 December 2026:** the audit's TAKE on every one, the whole suite green on both ends. The counts are under "The audit". Where a section below says NOT READY, it was so when written.
+
 ## Pieces 1 to 3: cut, the whole suite green, NOT READY (audit owed)
 
 | Piece | File | sha256 | Tree before | Tree after |
@@ -67,9 +69,9 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **Not seen:** the editor on a lesson students have worked on, or with a replaced question; Weekly Path with a short week, a swap or a mastery band that is a button. No made-up lesson or student here has them.
 
-## The audit: TAKE on 06 to 12 with 12b and 12c, nothing owed by it; NOT READY until the whole suite is in
+## The audit: TAKE on all ten files; the whole suite green; READY
 
-`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`: TAKE on 06 to 12 with 12b. At `6e98f9bf6`: **TAKE on 06 to 12 with 12b and 12c, nothing asked;** it saw the foot's buttons free with a notice up at six sizes. 13's guard holds; **the integrator ruled on 31 December that its file is not ask-first (`priority-list.md` at `6c182e583`), so it waits only for the auditor to see it over Home.** The steps: `t08b-teacher-phone-assigning/rig/review-over-home.mjs`. **06, 07, 09 and 10 never without 12b and 12c.**
+`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`: TAKE on 06 to 12 with 12b. At `6e98f9bf6`: **TAKE on 06 to 12 with 12b and 12c, nothing asked;** it saw the foot's buttons free with a notice up at six sizes. 13's guard holds; **the integrator ruled on 31 December that its file is not ask-first (`priority-list.md` at `6c182e583`), and at `9db36a0bb` the auditor has seen it over Home, with the patch and without: TAKE.** The steps: `t08b-teacher-phone-assigning/rig/review-over-home.mjs`. **06, 07, 09 and 10 never without 12b and 12c.**
 
 | File | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
@@ -90,7 +92,14 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **Checked:** the four checks have 52, 42, 47 and 25 parts, none red. **Broken on purpose:** 12b 5, 5 red; 12c 8, 8 red. **Off:** the base's byte for byte. **Ledger** 0, **lint** exit 0, phone unit tests and `switchLedger` 22 of 22. **Wider, and the usual view:** 15 of 16 pictures the same; the Assign form at 601 is off by 1 shade in 10 pixels.
 
-**On the line's tip `ca7dc16a5`:** all apply as they are after lane A's five, `652103b56023` after 12c, `0c128b898c89` after 13, ledger 0. The whole suite runs there next, after the one on `309d3aa3ec3d`.
+**On the line's tip `ca7dc16a5`:** all apply as they are after lane A's five, `652103b56023` after 12c, `0c128b898c89` after 13, ledger 0.
+
+**The whole suite, each end alone, all ten files in:**
+
+- `309d3aa3ec3d`: `tests/platform` 25,717 tests, 25,715 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165.
+- `0c128b898c89`, on the line's tip: `tests/platform` 25,728 tests, 25,726 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165.
+
+The trees between were not run whole.
 
 ## Owner questions
 
