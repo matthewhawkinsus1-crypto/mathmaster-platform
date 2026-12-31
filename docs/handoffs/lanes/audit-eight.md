@@ -295,6 +295,42 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Reading a drawn step or piecewise graph (new courses lane, 33 to 36, at `2203a01946`): TAKE, with two small things to mend later
+
+Patches 1 to 32 are the files I took before. Every tree matches: `34b336e1c429` with 34, `927ca6a31b63` with 36, `35341f53985f` for 33 and 34 on the join, `07152094c33f` at the end of the join. Audit ten has the marking and the key. **33 and 34 mend both of my points on reading a wave:** the bracketed numbers I named are read, and a test now goes red if the screen stops reporting what is typed.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**Drawing a piecewise graph is as it was.** I drew on five questions at two sizes, before and after the grid moved to `PieceLines.jsx`: grid, lines, filled and open dots. The markup is the same, character for character. My drawings had no arrow; the lane's `pieceGraph.mjs` has, and passes.
+
+**What I was asked to look hardest at:**
+- **The ∞ and ∪ buttons** write in the box last used, at the cursor, and typing goes on from there. I built `(-∞, 2) ∪ {4}` in Range with Domain empty, and Domain stayed empty.
+- **The drawing in words** gives each piece, its ends, and filled or open. It matches the picture.
+- **The messages** name the part to look at and never the answer.
+- **The unfinished rule:** the join's browser check passes, 258 of 258.
+- **The printed page:** see point 2.
+
+**Two small things, neither a reason to wait:**
+
+1. **A calculus answer is marked wrong at some jumps.** The screen takes `[1, 4]` as well as `(1, 4)` because calculus classes write it. In the lane's own first example the graph rises to an open dot at (−1, 2), and the filled dot there is higher, at 4. By the calculus definition it is increasing on `[-6, -1]`, and decreasing on `[2, ∞)` in the same way. Both are marked wrong. `(-6, -1)` and `(2, ∞)` are right. This is marking, so it is for audit ten and the lane to settle.
+2. **On paper, the answer lines are in the box headed "Given", close together.** They are about 5 mm apart, which is tight for writing `(−∞, 2) ∪ {4}` by hand, and an answer is not a given. The printed wave page I took last time has the same. The paper also does not say to write "none".
+
+| Check | Result |
+|---|---|
+| Switch ledger: 33 on 32, 35 on 34, the whole set, the join's new rule, the whole join | 0, all five |
+| Lint, on 36 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 36 | 484 files, 5,509 tests: 5,507 pass, 2 fail |
+| The same on the join | 488 files, 5,553 tests: 5,551 pass, the same 2 fail |
+| `pieceReading.mjs`, 1366, 390 and 320 wide, and as the server sends it | pass, on the browser here and on Chrome 140 |
+| `pieceGraph.mjs` | pass |
+| `newCourseWorksheet.mjs` | 47 questions; 45, 44 and 44 pages, nothing cut off |
+| Faults I planted | 12 of 12 red: 9 in the tests, 3 more in the browser check |
+| Dark, 1366 and 390 wide | the graph's line 8.3 to 1, the words at least 5.6 to 1 |
+
+The two red tests are red on the base too: `recordsWithoutDistrict`, and one that needs a server package my folder does not have.
+
+**Not run:** the whole suite and `polish-screens`; the lane ran both on the join. The new words wait for the owner.
+
 ### Reading a drawn wave (new courses lane, 31 and 32, at `a6765209d0`): TAKE, with two small things to mend later
 
 Patches 1 to 30 are the files I took before, unchanged. All six new files match their sha256s, and every tree matches: `5d2f44e3399e` with 32, `fd21c2d10da8` where the two sets meet, `055cc402e700` at the end of the join. Audit ten has the marking and the key.
