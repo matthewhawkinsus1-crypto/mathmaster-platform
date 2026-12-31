@@ -1,0 +1,989 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index fd80edc0a..5f031c66b 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -44,7 +44,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `assignmentReviewScreenshots` | A screenshot image a teacher attached to a review note on an assignment question. Record id: generated id (shot_ + random). | none | teacher uid (owner); image content is whatever was on the teacher screen | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `assignmentVersionEvents` | An audit event for a change of assignment content version (release created, upgrade approved, question repaired) with the approver. Record id: random id. | none | teacher/admin email (approver) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `assignments` | One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to, its Google Classroom links and, for each class, the grading rules it was given with (written only by the server, only while the LESSON_RULES switch is on; off as shipped). Record id: random assignment id. | ID, messages | teacher identity; legacy per-student fields (deadlines, extensions, excusals, extra attempts, and a recovery audit with the teacher’s typed reason) may remain until the privacy migration strips them; answer keys until the key split completes | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `authThrottle` | A counter of recent failed attempts, with a lock-out time: wrong sign-in attempts for one student ID, or wrong attempts by one signed-in Google account to link itself to a student ID. Record id: student_ + student id (uppercased), or googleLink_ + account id. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `authThrottle` | A counter of recent failed attempts, with a lock-out time: wrong sign-in attempts for one student ID, or wrong attempts by one signed-in Google account to link itself to a student ID. Record id: student_ + student id (uppercased), or googleLink_ + account id. | ID | none | A counter is deleted when its person next signs in. One that carries a district is kept until the district's data is deleted at the end of its contract. One that carries no district (a wrong guess at an ID nobody has) belongs to no district: it is in no district's export and no district's deletion removes it. A scheduled job that deletes such a counter 30 days after it was last written is built and switched off (deleteOldNobodysCounters); until it is on, such a counter has no automatic expiry. |
+ | `classJoinCodes` | A six-character code a teacher issued so students can join one class; holds the class id, name and period. Record id: the join code. | none | uid of the teacher who created it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classPointAccounts` | One student's Class Points wallet for one class: the current balance. Record id: length:studentId:classId. | ID, grades | teacher emails authorised to see it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classPointIdempotencyKeys` | A technical marker that an award request was already processed, pointing at the points transaction it produced, with a copy of what the award was (student, class, points, reason). Record id: hash of class id + student id + request id. | ID, grades, messages | the fingerprint is readable text: the student id, the points and the reason a teacher typed | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index d3c992e18..104dbb684 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -200,6 +200,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
++| `NOBODYS_COUNTER_SWITCHES.deleteOldNobodysCounters` | `functions/lib/nobodysCounterSweep.js` | off | nothing while off: the nightly job reads nothing and deletes nothing (`tests/platform/nobodysCounterSweep.test.mjs`). On, it deletes a counter of wrong sign-in guesses that carries no district, holds nothing, is named for no person and was last written more than 30 days ago |
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ 
+ ## Outside functions/ and src/
+diff --git a/docs/plans/switch-ledger/functions/lib/nobodysCounterSweep.js.json b/docs/plans/switch-ledger/functions/lib/nobodysCounterSweep.js.json
+new file mode 100644
+index 000000000..ddedc171a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/nobodysCounterSweep.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c8048cd10e16faaa","at":"+1,171 (added)","box":"b","what":"The clean-up of old counters that are nobody's (the owner's yes to Q903): a new file, behind deleteOldNobodysCounters (off). Off, sweepOldNobodysCounters returns before it reads anything (tests/platform/nobodysCounterSweep.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index 3aea1bc91..89af540f2 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -4,6 +4,8 @@
+ {"key":"8c78b4feebdeceac","at":"+275","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"aa875d1fbad3c438","at":"+139","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"bfdfb4b52a112cd5","at":"+15","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
++{"key":"c196e5a3e08b0395","at":"+156,17","box":"b","what":"The clean-up of old counters that are nobody's: the job deleteOldNobodysCounters, behind deleteOldNobodysCounters (off). Off, the job reads nothing and deletes nothing, and its run says off (tests/platform/nobodysCounterSweep.test.mjs; tests/integration/districtJobs/nobodysCounterSweep.test.mjs)"},
+ {"key":"c9b561f3f488343a","at":"+153","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+-{"key":"fbd0dd543e0c37de","at":"+283,2","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"}
++{"key":"fbd0dd543e0c37de","at":"+283,2","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
++{"key":"fc721d8e4aa4d48c","at":"+15","box":"b","what":"The clean-up of old counters: runIsOff is imported for the new job to say its switch is off; no other job changes"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/nobodysRecords.mjs.json b/docs/plans/switch-ledger/functions/shared/nobodysRecords.mjs.json
+new file mode 100644
+index 000000000..33d6cf49c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/nobodysRecords.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"108043a8ebc654d8","at":"+1,64 (added)","box":"c","what":"The one list of the kinds that may carry no district, and how a record named for a person is told, moved here from the operator's tools so the server's clean-up reads the same ones; the tools import them and decide exactly as before (tests/platform/districtExportBesideAWrongGuess.test.mjs, tests/platform/districtReadiness.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/old-counters-that-are-nobodys.md b/docs/plans/switch-ledger/notes/old-counters-that-are-nobodys.md
+new file mode 100644
+index 000000000..9c709115d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/old-counters-that-are-nobodys.md
+@@ -0,0 +1,13 @@
++# Old counters that are nobody's, deleted after 30 days
++
++Box **b**: behind `NOBODYS_COUNTER_SWITCHES.deleteOldNobodysCounters` (`functions/lib/nobodysCounterSweep.js`), which is off. The owner's yes to build it: Q903, 31 December 2026. Its merge and its switch are each his to give.
++
++**With the switch off, nothing changes:** the new job `deleteOldNobodysCounters` runs nightly, reads nothing, deletes nothing, and its run says "off".
++
++**With it on:** once a night the job deletes a counter of wrong sign-in guesses (`authThrottle`) that carries no district, holds nothing under it, is named for no person of any district, and was last written more than 30 days ago, by its own field and by the database's own time. Nothing else is deleted. A counter that names a district, or is named for a student or an account, stays whatever its age.
++
++**A new function.** The count of deployed functions goes up by one, and a release sends it.
++
++Box **c**: `functions/shared/nobodysRecords.mjs`. The one list of the kinds that may carry no district, and the way a record named for a person is told, moved there from the operator's tools so that the job and the tools read the same ones. The tools decide exactly as before.
++
++Held by `tests/platform/nobodysCounterSweep.test.mjs`, `tests/integration/districtJobs/nobodysCounterSweep.test.mjs` and `tests/platform/districtExportBesideAWrongGuess.test.mjs`.
+diff --git a/functions/lib/nobodysCounterSweep.js b/functions/lib/nobodysCounterSweep.js
+new file mode 100644
+index 000000000..9283dadd3
+--- /dev/null
++++ b/functions/lib/nobodysCounterSweep.js
+@@ -0,0 +1,171 @@
++"use strict";
++
++/**
++ * OLD COUNTERS THAT ARE NOBODY'S, DELETED AFTER 30 DAYS (the owner's yes to Q903, 2026-12-31).
++ * Behind deleteOldNobodysCounters, shipped OFF: off, the job reads nothing and deletes nothing.
++ *
++ * A wrong sign-in guess made before anything says a district is counted in a record with no district
++ * (functions/lib/auth.js recordFailedAttempt; the kinds are EXPECTED_WITHOUT_DISTRICT in
++ * functions/shared/nobodysRecords.mjs). No district's export takes such a record and no district's deletion
++ * removes it, so without this nothing ever would. On, one pass a night deletes a record only when ALL of
++ * these hold:
++ *   - its collection is on that one list, and this file says which field holds when it was last written;
++ *   - it carries no district (none, null or an empty text);
++ *   - it holds nothing under it;
++ *   - it is not named for a person: what follows the first underscore of its name is no student's ID
++ *     (the name of a grades, studentAliases or studentCredentials record) and no account's id (the uid in a
++ *     teacherDirectory or studentDirectory record), of ANY district or of none, compared as the sign-in
++ *     compares names. Such a record may be about that person: it is left, whatever its age;
++ *   - it was last written more than 30 days ago, by its own field AND by the database's own time of its
++ *     last write.
++ * A record written again between the read and the delete is left (the delete carries the time read).
++ * If the people cannot be read, nothing is deleted and the run fails.
++ *
++ * Bounded per night; a backlog finishes on later nights, and a run that stops at a bound with more left says
++ * so in its counts and in a logged warning. What a run did is its counts (countRun): numbers only, never a
++ * record's name.
++ */
++
++const NOBODYS_COUNTER_SWITCHES = Object.freeze({ deleteOldNobodysCounters: false });
++const KEEP_DAYS = 30;
++const KEEP_MS = KEEP_DAYS * 24 * 60 * 60 * 1000;
++/** The field, a number of milliseconds, that says when a record of each listed kind was last written. */
++const LAST_WRITTEN_FIELD = Object.freeze({ authThrottle: "updatedAt" });
++const MAX_DELETED_PER_RUN = 2000;
++/** Records that carry no district, each of which may cost a read of what it holds. */
++const MAX_JUDGED_PER_RUN = 10000;
++/** Every old record read, one that carries a district included: the bound on a night's reading. */
++const MAX_READ_PER_RUN = 100000;
++const PAGE = 300;
++
++let switchesForTest = null;
++const sweepIsOn = () => (switchesForTest ?? NOBODYS_COUNTER_SWITCHES).deleteOldNobodysCounters === true;
++
++/** TESTS ONLY: run as if these switches were set, until the returned function is called. */
++function standInNobodysCounterSwitchesForTest(switches) {
++  switchesForTest = switches ? { ...NOBODYS_COUNTER_SWITCHES, ...switches } : null;
++  return () => { switchesForTest = null; };
++}
++
++// The time now. A test cannot make a record old (the database dates a write itself), so it moves this clock.
++let clockForTest = null;
++const timeNow = () => (clockForTest ?? Date.now)();
++/** TESTS ONLY: the sweep's clock is `clock()` until the returned function is called. */
++function standInNobodysCounterClockForTest(clock) {
++  clockForTest = clock;
++  return () => { clockForTest = null; };
++}
++
++/** Every person any record names: read whole, ids and `uid` only. A read that fails throws. */
++async function everyPersonNamed(db, shared) {
++  const own = new Set();
++  for (const collectionPath of shared.PEOPLE_NAMED_BY_RECORD_ID) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collection(collectionPath).select().get();
++    snapshot.docs.forEach((doc) => shared.personNamesOf({ collectionPath, id: doc.id, data: {} }).forEach((name) => own.add(name)));
++  }
++  for (const collectionPath of shared.PEOPLE_NAMED_BY_UID) {
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await db.collection(collectionPath).select("uid").get();
++    snapshot.docs.forEach((doc) => shared.personNamesOf({ collectionPath, id: doc.id, data: doc.data() }).forEach((name) => own.add(name)));
++  }
++  return own;
++}
++
++const emptyCounts = () => ({
++  deleted: 0, keptNamingADistrict: 0, keptNamedForAPerson: 0, keptHoldingRecords: 0, keptWrittenSince: 0, kindsWithNoDate: 0, stoppedAtALimit: 0,
++});
++
++/**
++ * One pass. Returns its counts. `nowMs`, `maxDeleted`, `maxJudged`, `maxRead` and `page` are for tests.
++ * Off: returns null, having read nothing.
++ *
++ * Each old record is asked the cheap question first. One that carries a district is passed over at once (no
++ * further read; by far the common kind, since a guess counted while a district is known carries it) and does
++ * not count toward `maxJudged`, so a pile of them in front never keeps the run from the records behind. Only a
++ * record that carries none and is old by the database's own time is asked what it holds, and only the first
++ * such record that holds nothing makes the run read the people. A run that stops at a limit with more left
++ * says so (`stoppedAtALimit`), and the job logs a warning: it never stops short in silence.
++ */
++async function sweepOldNobodysCounters({
++  db, nowMs = timeNow(), maxDeleted = MAX_DELETED_PER_RUN, maxJudged = MAX_JUDGED_PER_RUN, maxRead = MAX_READ_PER_RUN, page = PAGE,
++} = {}) {
++  if (!sweepIsOn()) return null;
++  if (!Number.isFinite(nowMs)) throw new Error("sweepOldNobodysCounters needs the time now.");
++  const shared = await import("../shared/nobodysRecords.mjs");
++  const cutoff = nowMs - KEEP_MS;
++  const counts = emptyCounts();
++  let people = null;
++  let read = 0;
++  let judged = 0;
++  const atALimit = () => counts.deleted >= maxDeleted || judged >= maxJudged || read >= maxRead;
++  for (const collectionPath of Object.keys(shared.EXPECTED_WITHOUT_DISTRICT)) {
++    const field = LAST_WRITTEN_FIELD[collectionPath];
++    if (!field) {
++      // A kind on the list that this file has no date for is never touched: a count says so.
++      counts.kindsWithNoDate += 1;
++      continue;
++    }
++    let after = null;
++    let more = true;
++    while (more && !atALimit()) {
++      let query = db.collection(collectionPath).where(field, "<", cutoff).orderBy(field).limit(page);
++      if (after) query = query.startAfter(after);
++      // eslint-disable-next-line no-await-in-loop
++      const snapshot = await query.get();
++      more = snapshot.size === page;
++      let reached = 0;
++      for (const doc of snapshot.docs) {
++        if (atALimit()) break;
++        reached += 1;
++        read += 1;
++        after = doc;
++        const data = doc.data() || {};
++        // The cheap question first: a record that carries a district is not this job's, whatever else is true of it.
++        if (!shared.isNobodysByDesign(collectionPath, data, [])) {
++          counts.keptNamingADistrict += 1;
++          continue;
++        }
++        judged += 1;
++        if (!(doc.updateTime && doc.updateTime.toMillis() < cutoff)) {
++          counts.keptWrittenSince += 1;
++          continue;
++        }
++        // eslint-disable-next-line no-await-in-loop
++        if (!shared.isNobodysByDesign(collectionPath, data, await doc.ref.listCollections())) {
++          counts.keptHoldingRecords += 1;
++          continue;
++        }
++        // Read at the first record left to judge, so before the first delete of a run: a read that fails stops the run here.
++        // eslint-disable-next-line no-await-in-loop
++        if (!people) people = await everyPersonNamed(db, shared);
++        if (shared.namedForOneOf(doc.id, people)) {
++          counts.keptNamedForAPerson += 1;
++          continue;
++        }
++        try {
++          // eslint-disable-next-line no-await-in-loop
++          await doc.ref.delete({ lastUpdateTime: doc.updateTime });
++          counts.deleted += 1;
++        } catch (error) {
++          // Written again since it was read (a new wrong guess), or gone (a sign-in cleared it): left. Anything else is the run's failure.
++          if (error?.code !== 9 && error?.code !== "failed-precondition") throw error;
++          counts.keptWrittenSince += 1;
++        }
++      }
++      if (reached < snapshot.size) more = true;
++    }
++    if (more && atALimit()) counts.stoppedAtALimit = 1;
++  }
++  return counts;
++}
++
++module.exports = {
++  KEEP_DAYS,
++  LAST_WRITTEN_FIELD,
++  NOBODYS_COUNTER_SWITCHES,
++  standInNobodysCounterClockForTest,
++  standInNobodysCounterSwitchesForTest,
++  sweepIsOn,
++  sweepOldNobodysCounters,
++};
+diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
+index 2fbb21b2e..e8d085b6f 100644
+--- a/functions/platformFunctions.js
++++ b/functions/platformFunctions.js
+@@ -13,7 +13,7 @@ const { onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/
+ const { onSchedule } = require("firebase-functions/v2/scheduler");
+ const logger = require("firebase-functions/logger");
+ const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+-const { countRun } = require("./lib/scheduledRunRecord");
++const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
+ const { jobWalkDistrict } = require("./lib/jobWalkScope");
+ const liveSpotlight = require("./lib/liveSpotlight");
+ const studentSessionSummary = require("./lib/studentSessionSummary");
+@@ -155,6 +155,23 @@ exports.prunePlatformHealth = onSchedule({
+   countRun(() => ({ daily: removed.daily, reporters: removed.reporters }));
+   console.log("Platform health retention sweep", removed);
+ }));
++// Retention: a counter of wrong sign-in guesses that belongs to no district (lib/nobodysCounterSweep.js says
++// exactly which) is deleted 30 days after it was last written. No district's export takes such a record and no
++// district's deletion removes it. Behind deleteOldNobodysCounters, shipped OFF: off, nothing is read. Its
++// records are no district's: it runs once, as the current district, however many districts there are.
++exports.deleteOldNobodysCounters = onSchedule({
++  schedule: "53 3 * * *",
++  timeZone: "America/Chicago",
++  timeoutSeconds: 300,
++  invoker: "private",
++}, withEachDistrict("deleteOldNobodysCounters", platformPassOnly, async () => {
++  const counts = await require("./lib/nobodysCounterSweep").sweepOldNobodysCounters({ db: getFirestore() });
++  if (!counts) return runIsOff();
++  countRun(() => counts);
++  logger.info("Old counters that are nobody's: retention sweep", counts);
++  if (counts.stoppedAtALimit) logger.warn("Old counters that are nobody's: the run stopped at a limit with more left.", counts);
++  return undefined;
++}));
+ const PRESENCE_STALE_AFTER_MS = 3 * 60 * 1000;
+ 
+ async function archiveStudentPresenceSnapshot({
+diff --git a/functions/shared/nobodysRecords.mjs b/functions/shared/nobodysRecords.mjs
+new file mode 100644
+index 000000000..142f77e4c
+--- /dev/null
++++ b/functions/shared/nobodysRecords.mjs
+@@ -0,0 +1,64 @@
++/**
++ * RECORDS THAT ARE NOBODY'S BY DESIGN: the one list of the collections whose records may carry no district on
++ * purpose, and how such a record is told from one that may be about a district's own person.
++ *
++ * Read by the operator's tools (scripts/lib/districtCompleteness.mjs for readiness and the backfill,
++ * scripts/lib/districtExport.mjs for the export and so both deletions) and by the server's clean-up of old
++ * counters (functions/lib/nobodysCounterSweep.js). One list, one way of naming a person: a second copy of
++ * either would let a tool and the job disagree about what belongs to nobody.
++ */
++import { DISTRICT_FIELD } from './districtScope.mjs';
++import { namesNoDistrict } from './districtTenancy.mjs';
++
++/**
++ * The collections whose records may carry no district by design, each with why (the lead's ruling on R5-PRE,
++ * 2026-12-20). They are counted, and reported apart (expectedWithoutDistrict), but never make a report
++ * incomplete. Every other collection stays strict.
++ *   authThrottle: once claimRequired is on, a wrong guess at a student ID on no roster is counted in a throttle
++ *                 record with no district (the typed ID and a counter only): nothing says which district a
++ *                 mistyped ID belongs to. So is a wrong guess by a first sign-in still awaiting its district
++ *                 (the record is then named for the signed-in account).
++ */
++export const EXPECTED_WITHOUT_DISTRICT = Object.freeze({
++  authThrottle: 'a wrong guess made before anything says a district (a student ID on no roster, or a sign-in still awaiting its district) is counted with none: nothing says which district it belongs to',
++});
++
++/**
++ * Whether a record is nobody's by design: a document of a top-level collection that EXPECTED_WITHOUT_DISTRICT
++ * names, that carries no district (none, null or an empty text, as the count of that list has it) and holds
++ * nothing under it (`subcollections` is the list of what it holds). A record of such a collection that names a
++ * district, or whose district is something else than a district's name, or that holds records under it, is
++ * judged as every record is; so is every other collection.
++ */
++export const isNobodysByDesign = (collectionPath, data, subcollections) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collectionPath)
++  && namesNoDistrict(data?.[DISTRICT_FIELD]) && subcollections.length === 0;
++
++/** A name as the sign-in compares it: without the spaces around it, whatever the letters' case. */
++export const personName = (value) => String(value).trim().toLowerCase();
++
++/**
++ * Whether a record that is nobody's by design is named for one of the PEOPLE in `own` (a Set of personName()s).
++ * Such a record is named for what was typed or for the account that typed it, after a word and an underscore
++ * (`student_<ID>`, `googleLink_<uid>`): if what follows the first underscore is one of the people, it may be
++ * about that person.
++ */
++export const namedForOneOf = (id, own) => {
++  const whole = personName(id);
++  const cut = whole.indexOf('_');
++  return cut >= 0 && own.has(whole.slice(cut + 1));
++};
++
++/**
++ * Where people are named: a student by the name of their `grades` record, of an alias or of their credentials
++ * (each is named by a student ID), and an account by the `uid` a directory record holds. People's records
++ * only: a class, a class code or an assignment is no person, and a counter named for one (a class code typed
++ * where the ID goes) is about nobody; no sign-in would ever clear it.
++ */
++export const PEOPLE_NAMED_BY_RECORD_ID = Object.freeze(['grades', 'studentAliases', 'studentCredentials']);
++export const PEOPLE_NAMED_BY_UID = Object.freeze(['teacherDirectory', 'studentDirectory']);
++const isText = (value) => typeof value === 'string' && value !== '';
++/** The people one top-level record says. */
++export const personNamesOf = ({ collectionPath, id, data }) => [
++  ...(PEOPLE_NAMED_BY_RECORD_ID.includes(collectionPath) ? [personName(id)] : []),
++  ...(PEOPLE_NAMED_BY_UID.includes(collectionPath) && isText(data?.uid) ? [personName(data.uid)] : []),
++];
+diff --git a/scripts/lib/districtCompleteness.mjs b/scripts/lib/districtCompleteness.mjs
+index 0572b0463..9eaa6aa35 100644
+--- a/scripts/lib/districtCompleteness.mjs
++++ b/scripts/lib/districtCompleteness.mjs
+@@ -28,6 +28,7 @@
+ 
+ import { createHash } from 'node:crypto';
+ 
++import { EXPECTED_WITHOUT_DISTRICT } from '../../functions/shared/nobodysRecords.mjs';
+ import { backfillPlan, countCollection, districtStatusById } from './districtBackfill.mjs';
+ 
+ export const COMPLETENESS_REPORT_KIND = 'mathmaster-district-completeness-report';
+@@ -45,18 +46,8 @@ export const completenessFingerprint = (report) => {
+   return createHash('sha256').update(canonical(rest)).digest('hex');
+ };
+ 
+-/**
+- * The collections whose records may carry no district by design, each with why (the lead's ruling on R5-PRE,
+- * 2026-12-20). They are counted, and reported apart (expectedWithoutDistrict), but never make a report
+- * incomplete. Every other collection stays strict.
+- *   authThrottle: once claimRequired is on, a wrong guess at a student ID on no roster is counted in a throttle
+- *                 record with no district (the typed ID and a counter only): nothing says which district a
+- *                 mistyped ID belongs to. So is a wrong guess by a first sign-in still awaiting its district
+- *                 (the record is then named for the signed-in account).
+- */
+-export const EXPECTED_WITHOUT_DISTRICT = Object.freeze({
+-  authThrottle: 'a wrong guess made before anything says a district (a student ID on no roster, or a sign-in still awaiting its district) is counted with none: nothing says which district it belongs to',
+-});
++/** The collections whose records may carry no district by design, each with why: the one list, which the server's clean-up of old counters reads too (functions/shared/nobodysRecords.mjs). */
++export { EXPECTED_WITHOUT_DISTRICT };
+ const expectedWithoutDistrict = (collection) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collection);
+ 
+ /** READS ONLY: every planned collection, counted. */
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 49d12fb05..ae30c8eb0 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -33,6 +33,7 @@ export const STUDENT_DATA_KINDS = Object.freeze(['name', 'ids', 'work', 'grades'
+ export const RETENTION_NOTES = Object.freeze({
+   accessMoves: 'Deleted automatically once every record names the student\'s current teacher, usually within 15 minutes (finishAccessMoves).',
+   askTeacherQuestions: 'Old questions are deleted automatically by a scheduled job (expireAskTeacherQuestions).',
++  authThrottle: 'A counter is deleted when its person next signs in. One that carries a district is kept until the district\'s data is deleted at the end of its contract. One that carries no district (a wrong guess at an ID nobody has) belongs to no district: it is in no district\'s export and no district\'s deletion removes it. A scheduled job that deletes such a counter 30 days after it was last written is built and switched off (deleteOldNobodysCounters); until it is on, such a counter has no automatic expiry.',
+   districts: 'Kept after the district\'s data is deleted: it is the platform\'s record that the district existed and that its contract ended.',
+   'districts/settings': 'The policy settings are kept with the district\'s record; anything else here is deleted with the district\'s data.',
+   'districts/status': 'Deleted with the district\'s data (a purge keeps only the district\'s record and its policy settings).',
+diff --git a/scripts/lib/districtExport.mjs b/scripts/lib/districtExport.mjs
+index 1b409963e..522add423 100644
+--- a/scripts/lib/districtExport.mjs
++++ b/scripts/lib/districtExport.mjs
+@@ -65,7 +65,7 @@ import {
+   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
+ } from '../../tests/platform/tenancy/tenancyInventory.mjs';
+ import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
+-import { namesNoDistrict } from '../../functions/shared/districtTenancy.mjs';
++import { isNobodysByDesign, namedForOneOf, personNamesOf } from '../../functions/shared/nobodysRecords.mjs';
+ import { EXPECTED_WITHOUT_DISTRICT } from './districtCompleteness.mjs';
+ import { decideBackend } from './districtDataCli.mjs';
+ import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+@@ -132,43 +132,11 @@ const INCOMPLETE_ALWAYS = Object.freeze([
+ const SHARED_PATHS = new Set(Object.values(SHARED_SETTINGS_DOCS).map((place) => place.join('/')));
+ const isSharedForTheDemo = (district, documentPath) => district === DEMO_DISTRICT_ID && SHARED_PATHS.has(documentPath);
+ 
+-/**
+- * Whether a record is nobody's by design: a document of a top-level collection that EXPECTED_WITHOUT_DISTRICT names
+- * (the one list, which readiness and the backfill read too), that carries no district (none, null or an empty
+- * text, as the count of that list has it) and holds nothing under it. Asked only where the record would otherwise
+- * be "no district on record": it is then never taken, for any district, so never deleted, and the export is
+- * complete beside it UNLESS it is named for one of the district's own (namesOneOfTheDistricts). A record of such
+- * a collection that names a district, or whose district is something else than a district's name, or that holds
+- * records under it, is judged as every record is; so is every other collection.
+- */
+-const isNobodysByDesign = (collectionPath, data, subcollections) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collectionPath)
+-  && namesNoDistrict(data?.[DISTRICT_FIELD]) && subcollections.length === 0;
+-
+-/**
+- * Whether a record that is nobody's by design is named for one of the district's own PEOPLE. Such a record is
+- * named for what was typed or for the account that typed it, after a word and an underscore (`student_<ID>`,
+- * `googleLink_<uid>`): if what follows the first underscore is one of the district's people, it may be about
+- * that person. `own` is the people, gathered as the walk takes the district's records (personNamesOf).
+- */
+-const namesOneOfTheDistricts = (id, own) => {
+-  const whole = personName(id);
+-  const cut = whole.indexOf('_');
+-  return cut >= 0 && own.has(whole.slice(cut + 1));
+-};
+-/** A name as the sign-in compares it: without the spaces around it, whatever the letters' case. */
+-const personName = (value) => String(value).trim().toLowerCase();
+-/**
+- * The people a taken top-level record says: a student by the name of their `grades` record, of an alias or of
+- * their credentials (each is named by a student ID), and an account by the `uid` a directory record holds.
+- * People's records only: a class, a class code or an assignment is no person, and a counter named for one (a
+- * class code typed where the ID goes) is about nobody; no sign-in would ever clear it.
+- */
+-const STUDENT_ID_NAMED = Object.freeze(['grades', 'studentAliases', 'studentCredentials']);
+-const UID_HOLDING = Object.freeze(['teacherDirectory', 'studentDirectory']);
+-const personNamesOf = ({ collectionPath, id, data }) => [
+-  ...(STUDENT_ID_NAMED.includes(collectionPath) ? [personName(id)] : []),
+-  ...(UID_HOLDING.includes(collectionPath) && isText(data?.uid) ? [personName(data.uid)] : []),
+-];
++// Which records are nobody's by design, and which of those are named for a person: functions/shared/nobodysRecords.mjs,
++// shared with the server's clean-up of old counters. Here a record judged nobody's is never taken, for any district,
++// so never deleted, and the export is complete beside it UNLESS it is named for one of the district's own people
++// (`own`, gathered as the walk takes the district's records).
++const namesOneOfTheDistricts = namedForOneOf;
+ 
+ /** A line for each collection with records left where they are because they are nobody's by design, from a manifest. */
+ export const expectedWithoutDistrictLines = (manifest) => (manifest?.skipped ?? [])
+diff --git a/scripts/lib/scheduledRunReport.mjs b/scripts/lib/scheduledRunReport.mjs
+index c65c3e596..4d2242912 100644
+--- a/scripts/lib/scheduledRunReport.mjs
++++ b/scripts/lib/scheduledRunReport.mjs
+@@ -27,6 +27,7 @@ const nightly = (schedule, timeoutSeconds) => job(schedule, 1, { timeZone: CHICA
+ export const SCHEDULED_JOBS = Object.freeze({
+   closeOverdueLiveChallengeRounds: job('every 1 minutes', 1440, { timeoutSeconds: 300 }),
+   deleteExpiredStudentSpotlightFrames: job('every 5 minutes', 288),
++  deleteOldNobodysCounters: nightly('53 3 * * *', 300),
+   drainClassroomPushQueue: job('every 1 minutes', 1440, { timeoutSeconds: 120 }),
+   expireAskTeacherQuestions: nightly('17 3 * * *', 300),
+   expireStaleStudentPresence: job('every 5 minutes', 288),
+@@ -44,8 +45,8 @@ export const SCHEDULED_JOBS = Object.freeze({
+   submitDisciplineFormsOnSchedule: job('every 10 minutes from 07:00 to 18:00', 67, { timeZone: CHICAGO, timeoutSeconds: 300 }),
+ });
+ 
+-/** The job that runs once for the platform, as the program's own district's pass only. */
+-export const PLATFORM_JOBS = Object.freeze(['prunePlatformHealth']);
++/** The jobs that run once for the platform, as the program's own district's pass only. */
++export const PLATFORM_JOBS = Object.freeze(['deleteOldNobodysCounters', 'prunePlatformHealth']);
+ 
+ const millis = (value) => (typeof value?.toMillis === 'function' ? value.toMillis() : Number(value));
+ 
+diff --git a/tests/integration/districtJobs/nobodysCounterSweep.test.mjs b/tests/integration/districtJobs/nobodysCounterSweep.test.mjs
+new file mode 100644
+index 000000000..89bc1cd91
+--- /dev/null
++++ b/tests/integration/districtJobs/nobodysCounterSweep.test.mjs
+@@ -0,0 +1,195 @@
++// OLD COUNTERS THAT ARE NOBODY'S, DELETED AFTER 30 DAYS, ON THE REAL DATABASE SOFTWARE
++// (functions/lib/nobodysCounterSweep.js, the job deleteOldNobodysCounters; the owner's yes to Q903).
++//
++// tests/platform/nobodysCounterSweep.test.mjs runs on a stand-in. This runs the deployed job by its real code
++// against the Firestore emulator, so that what the stand-in assumes (a `<` query on a number field passes over
++// a record with no number there; the database's own time of a record's last write; a delete that carries that
++// time; what a record holds under it) is held against the real thing. The student counters are written by the
++// server's own sign-in (studentSignIn, refusing a wrong guess), so they are what a wrong guess really leaves.
++//
++// DATES. The database dates a write itself and no test can set that, so a record written here is minutes old.
++// "More than 30 days ago" is therefore reached by moving the sweep's own clock 31 days ahead, never the record's.
++//
++//   npm run test:district-jobs:emulator
++
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
++import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
++const HOST = process.env.FIRESTORE_EMULATOR_HOST;
++assert.ok(HOST, 'This test runs only inside the Firestore emulator (npm run test:district-jobs:emulator).');
++assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
++
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const jobs = functionsRequire('./index.js');
++const records = functionsRequire('./lib/scheduledRunRecord.js');
++const sweep = functionsRequire('./lib/nobodysCounterSweep.js');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++
++const DAY = 24 * 60 * 60 * 1000;
++const JOB = 'deleteOldNobodysCounters';
++const SECOND_DISTRICT = 'rehearsal-b';
++const undo = [];
++
++const clear = async () => {
++  const response = await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
++  assert.equal(response.ok, true, 'the emulator cleared');
++};
++const seedTheDistrict = async () => {
++  const profile = buildDistrictProfile(CURRENT_DISTRICT_ID, { name: 'The district', shortName: 'District', state: 'TX' });
++  const { record, settings } = districtRecordFromProfile(profile, { status: 'active' });
++  await db.doc(`districts/${CURRENT_DISTRICT_ID}`).set(record);
++  await db.doc(`districts/${CURRENT_DISTRICT_ID}/settings/policy`).set(settings);
++  // A SECOND district, active: while only one is known, the server counts every guess as that one district's
++  // (it stamps the counter). A counter with no district is written only once nothing says which district.
++  const second = districtRecordFromProfile(buildDistrictProfile(SECOND_DISTRICT, { name: 'A second district', shortName: 'Second', state: 'TX' }), { status: 'active' });
++  await db.doc(`districts/${SECOND_DISTRICT}`).set(second.record);
++  await db.doc(`districts/${SECOND_DISTRICT}/settings/policy`).set(second.settings);
++};
++const throttle = async () => Object.fromEntries((await db.collection('authThrottle').get()).docs.map((doc) => [doc.id, doc.data()]));
++const everything = async () => {
++  const found = {};
++  for (const collection of await db.listCollections()) {
++    if (collection.id === records.SCHEDULED_RUNS_COLLECTION) continue;
++    // eslint-disable-next-line no-await-in-loop
++    for (const doc of (await collection.get()).docs) found[doc.ref.path] = doc.data();
++  }
++  return found;
++};
++/** The job, run as the scheduler runs it, with its clock `days` ahead of the real one. Returns its run record. */
++const runJob = async ({ daysAhead = 0 } = {}) => {
++  const restoreClock = sweep.standInNobodysCounterClockForTest(() => Date.now() + daysAhead * DAY);
++  try {
++    await jobs[JOB].run({ scheduleTime: new Date().toISOString() });
++  } finally {
++    restoreClock();
++  }
++  const found = (await db.collection(records.SCHEDULED_RUNS_COLLECTION).where('job', '==', JOB).get()).docs;
++  assert.equal(found.length, 1, 'one record for the run');
++  const record = found[0].data();
++  await found[0].ref.delete();
++  return record;
++};
++
++/** A wrong guess at a student ID, through the server's own sign-in: a first sign-in with a class code nobody has. It refuses, and counts the guess. */
++const wrongGuess = async (studentId) => {
++  await assert.rejects(jobs.studentSignIn.run({ data: { studentId, passcode: '7194', classCode: 'ZZZ999' }, rawRequest: { headers: {} } }), /That class code is not valid/);
++  assert.ok((await db.doc(`authThrottle/student_${studentId}`).get()).exists, `the guess at ${studentId} was counted`);
++};
++/** A counter as the server's Google link writes it for a signed-in account (functions/classroomFunctions.js). */
++const linkGuess = (uid) => db.doc(`authThrottle/googleLink_${uid}`).set({ failures: 1, windowStart: Date.now(), lockedUntil: 0, updatedAt: Date.now() });
++
++/** The world: counters the server itself wrote, people's records, and one counter of each kind that must stay. */
++const seedTheWorld = async () => {
++  // Written by the server's own code, with no district known: exactly what a wrong guess leaves.
++  for (const studentId of ['NOBODY1', 'ACD349', '900001', 'AB12']) {
++    // eslint-disable-next-line no-await-in-loop
++    await wrongGuess(studentId);
++  }
++  await linkGuess('uid-of-nobody');
++  await linkGuess('uid-teacher');
++  await db.doc('grades/900001').set({ firstName: 'Ada', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
++  await db.doc('grades/ab12 ').set({ firstName: 'Grace' });
++  await db.doc('teacherDirectory/t@example.invalid').set({ uid: 'UID-Teacher', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
++  await db.doc('classJoinCodes/ACD349').set({ classId: 'c1', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
++  await db.doc('authThrottle/student_INADISTRICT').set({ failures: 1, windowStart: 1, lockedUntil: 0, updatedAt: 1, [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
++  await db.doc('authThrottle/student_HOLDS').set({ failures: 1, windowStart: 1, lockedUntil: 0, updatedAt: 1 });
++  await db.doc('authThrottle/student_HOLDS/attempts/one').set({ at: 1 });
++  await db.doc('authThrottle/student_NODATE').set({ failures: 1 });
++  await db.doc('authThrottle/student_DATEASTEXT').set({ failures: 1, updatedAt: '2020-01-01' });
++  // Its own field says long ago; the database says it was written just now.
++  await db.doc('authThrottle/student_FIELDOLD').set({ failures: 1, windowStart: 1, lockedUntil: 0, updatedAt: Date.now() - 90 * DAY });
++};
++
++before(() => { undo.push(records.standInScheduledRunSwitchesForTest({ recordScheduledRuns: true })); });
++beforeEach(async () => {
++  await clear();
++  await seedTheDistrict();
++});
++after(async () => {
++  while (undo.length) undo.pop()();
++  await clear();
++});
++
++test('the server writes a wrong guess before any district is known with no district, and dates it in the field the job reads', async () => {
++  await wrongGuess('NOBODY1');
++  const written = (await throttle()).student_NOBODY1;
++  assert.equal(written[DISTRICT_FIELD], undefined);
++  assert.ok(Math.abs(written[sweep.LAST_WRITTEN_FIELD.authThrottle] - Date.now()) < 60_000);
++});
++
++test('as shipped (the switch off): the job reads and deletes nothing, 31 days on or not, and its run says off', async () => {
++  await seedTheWorld();
++  const before_ = await everything();
++  assert.equal(sweep.sweepIsOn(), false);
++  const record = await runJob({ daysAhead: 31 });
++  assert.deepEqual([record.outcome, record.counts], ['off', {}]);
++  assert.deepEqual(await everything(), before_);
++});
++
++test('on: today nothing is 30 days old, so nothing goes, even a counter whose own field says 90 days', async () => {
++  undo.push(sweep.standInNobodysCounterSwitchesForTest({ deleteOldNobodysCounters: true }));
++  await seedTheWorld();
++  const before_ = await everything();
++  const record = await runJob();
++  assert.equal(record.outcome, 'ok');
++  // By the database's own time every record here is minutes old: the two old by their own field that carry no district are left for that, before anything more is asked of them.
++  assert.deepEqual(record.counts, { deleted: 0, keptNamingADistrict: 1, keptNamedForAPerson: 0, keptHoldingRecords: 0, keptWrittenSince: 2, kindsWithNoDate: 0, stoppedAtALimit: 0 });
++  assert.deepEqual(await everything(), before_);
++  const after29 = await runJob({ daysAhead: 29 });
++  assert.equal(after29.counts.deleted, 0, '29 days on: still nothing');
++  assert.deepEqual(await everything(), before_);
++  undo.pop()();
++});
++
++test('on, 31 days on: the counters that are nobody\'s go; one that names a district, holds records, is named for a person or has no date stays, and nothing else in the database changes', async () => {
++  undo.push(sweep.standInNobodysCounterSwitchesForTest({ deleteOldNobodysCounters: true }));
++  await seedTheWorld();
++  const before_ = await everything();
++  const record = await runJob({ daysAhead: 31 });
++  assert.equal(record.outcome, 'ok');
++  assert.deepEqual(record.counts, { deleted: 4, keptNamingADistrict: 1, keptNamedForAPerson: 3, keptHoldingRecords: 1, keptWrittenSince: 0, kindsWithNoDate: 0, stoppedAtALimit: 0 });
++  const gone = ['authThrottle/student_NOBODY1', 'authThrottle/googleLink_uid-of-nobody', 'authThrottle/student_ACD349', 'authThrottle/student_FIELDOLD'];
++  const expected = Object.fromEntries(Object.entries(before_).filter(([key]) => !gone.includes(key)));
++  assert.deepEqual(await everything(), expected);
++  assert.deepEqual(Object.keys(await throttle()).sort(), [
++    'googleLink_uid-teacher', 'student_900001', 'student_AB12', 'student_DATEASTEXT', 'student_HOLDS', 'student_INADISTRICT', 'student_NODATE',
++  ]);
++  assert.ok(!JSON.stringify(record).includes('NOBODY1'), 'the run record names no record');
++  // A wrong guess afterwards: the server writes the counter again, and it is a new one.
++  await wrongGuess('NOBODY1');
++  const again = await runJob();
++  assert.equal(again.counts.deleted, 0, 'by the real clock it is minutes old');
++  assert.ok((await throttle()).student_NOBODY1);
++  undo.pop()();
++});
++
++test('on: a counter written again after the job read it is left (the delete carries the time read)', async () => {
++  undo.push(sweep.standInNobodysCounterSwitchesForTest({ deleteOldNobodysCounters: true }));
++  await wrongGuess('NOBODY1');
++  await wrongGuess('NOBODY2');
++  // As the job asks what the first holds, a new wrong guess lands on it.
++  const Reference = Object.getPrototypeOf(db.doc('any/one'));
++  const real = Reference.listCollections;
++  Reference.listCollections = async function listCollections() {
++    if (this.path === 'authThrottle/student_NOBODY1') await this.set({ failures: 2 }, { merge: true });
++    return real.call(this);
++  };
++  undo.push(() => { Reference.listCollections = real; });
++  const record = await runJob({ daysAhead: 31 });
++  undo.pop()();
++  assert.deepEqual([record.outcome, record.counts.deleted, record.counts.keptWrittenSince], ['ok', 1, 1]);
++  assert.deepEqual(Object.keys(await throttle()), ['student_NOBODY1']);
++  undo.pop()();
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 2701c8249..b8de73d79 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -33,10 +33,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
+ export const WRAPPED = Object.freeze([
+   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
+   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
+-  // functions/platformFunctions.js: four callables, the presence trigger, four scheduled jobs.
++  // functions/platformFunctions.js: four callables, the presence trigger, five scheduled jobs.
+   'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes', 'setStudentDataCaptureSwitch',
+   'archiveStudentPresenceSession',
+-  'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth', 'reduceStudentAnswerHistory',
++  'deleteExpiredStudentSpotlightFrames', 'deleteOldNobodysCounters', 'expireStaleStudentPresence', 'prunePlatformHealth', 'reduceStudentAnswerHistory',
+   // functions/entry.js: three callables and the answer-key shadow trigger.
+   'authorHonorsAssignmentWithGemini', 'configureLiveChallengeExperience', 'getLiveChallengeExperience',
+   'shadowAssignmentKeys',
+@@ -194,7 +194,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+   assert.deepEqual(byKind, {
+     callable: { functions: 256, wrapped: 256 },
+     event: { functions: 11, wrapped: 10 },
+-    schedule: { functions: 17, wrapped: 17 },
++    schedule: { functions: 18, wrapped: 18 },
+     https: { functions: 3, wrapped: 1 },
+   });
+   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
+diff --git a/tests/platform/nobodysCounterSweep.test.mjs b/tests/platform/nobodysCounterSweep.test.mjs
+new file mode 100644
+index 000000000..5a33ee540
+--- /dev/null
++++ b/tests/platform/nobodysCounterSweep.test.mjs
+@@ -0,0 +1,254 @@
++// OLD COUNTERS THAT ARE NOBODY'S, DELETED AFTER 30 DAYS (functions/lib/nobodysCounterSweep.js; the owner's yes
++// to Q903). On a small stand-in database, with made-up dates: what is deleted, and each thing that is never
++// deleted. The real database is tests/integration/districtJobs/nobodysCounterSweep.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { EXPECTED_WITHOUT_DISTRICT, PEOPLE_NAMED_BY_RECORD_ID, PEOPLE_NAMED_BY_UID } from '../../functions/shared/nobodysRecords.mjs';
++import { EXPECTED_WITHOUT_DISTRICT as THE_TOOLS_LIST } from '../../scripts/lib/districtCompleteness.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const requireFromFunctions = createRequire(path.join(repoRoot, 'functions/index.js'));
++const sweep = requireFromFunctions('./lib/nobodysCounterSweep.js');
++
++const DAY = 24 * 60 * 60 * 1000;
++const NOW = Date.parse('2027-03-01T09:00:00Z');
++const daysAgo = (days) => NOW - days * DAY;
++
++/**
++ * A stand-in database: { 'collection/id': { data, writtenAt, under } }. It answers exactly what the sweep
++ * asks (a `<` query on one number field in order, by page; ids, or ids and one field, of a whole collection;
++ * what a record holds; a delete that carries the time read) and keeps what it was asked.
++ */
++const standInDb = (records, { failRead = null, writeBetween = null, failDelete = null } = {}) => {
++  const store = new Map(Object.entries(records).map(([key, value]) => [key, { under: [], ...value }]));
++  const asked = [];
++  const deleted = [];
++  const docOf = (key) => {
++    const kept = store.get(key);
++    const updateTime = { toMillis: () => kept.writtenAt, at: kept.writtenAt };
++    return {
++      id: key.slice(key.indexOf('/') + 1),
++      data: () => ({ ...kept.data }),
++      updateTime,
++      ref: {
++        listCollections: async () => { asked.push(`${key} holds?`); return kept.under.map((id) => ({ id })); },
++        delete: async (precondition) => {
++          assert.ok(precondition?.lastUpdateTime, 'a delete carries the time the record was read at');
++          if (failDelete === key) throw Object.assign(new Error('unavailable'), { code: 14 });
++          if (writeBetween === key) store.get(key).writtenAt = NOW;
++          if (store.get(key).writtenAt !== precondition.lastUpdateTime.at) throw Object.assign(new Error('written since'), { code: 9 });
++          store.delete(key);
++          deleted.push(key);
++        },
++      },
++    };
++  };
++  const keysOf = (name) => [...store.keys()].filter((key) => key.startsWith(`${name}/`)).sort();
++  const collection = (name) => ({
++    select: (...fields) => ({
++      get: async () => {
++        asked.push(`${name} select(${fields.join(',')})`);
++        if (failRead === name) throw Object.assign(new Error('unavailable'), { code: 14 });
++        return { docs: keysOf(name).map((key) => ({ id: docOf(key).id, data: () => Object.fromEntries(fields.filter((field) => field in store.get(key).data).map((field) => [field, store.get(key).data[field]])) })) };
++      },
++    }),
++    where: (field, op, value) => {
++      assert.equal(op, '<');
++      const state = { limit: Infinity, after: null };
++      const query = {
++        orderBy: (by) => { assert.equal(by, field); return query; },
++        limit: (count) => { state.limit = count; return query; },
++        startAfter: (doc) => { state.after = doc; return query; },
++        get: async () => {
++          asked.push(`${name} where ${field} < ${value}`);
++          const matching = keysOf(name).filter((key) => typeof store.get(key).data[field] === 'number' && store.get(key).data[field] < value)
++            .sort((a, b) => store.get(a).data[field] - store.get(b).data[field] || (a < b ? -1 : 1));
++          const from = state.after ? matching.indexOf(`${name}/${state.after.id}`) + 1 : 0;
++          const docs = matching.slice(from, from + state.limit).map(docOf);
++          return { docs, size: docs.length, empty: docs.length === 0 };
++        },
++      };
++      return query;
++    },
++  });
++  return { collection, asked, deleted, left: () => [...store.keys()].sort() };
++};
++
++const counter = (days, more = {}) => ({ data: { failures: 3, windowStart: daysAgo(days), lockedUntil: 0, updatedAt: daysAgo(days), ...more }, writtenAt: daysAgo(days) });
++const on = () => sweep.standInNobodysCounterSwitchesForTest({ deleteOldNobodysCounters: true });
++
++test('one list: the job reads the list the operator\'s tools read, and has a date field for every kind on it', () => {
++  assert.equal(THE_TOOLS_LIST, EXPECTED_WITHOUT_DISTRICT, 'the same object, not a copy');
++  assert.deepEqual(Object.keys(sweep.LAST_WRITTEN_FIELD).sort(), Object.keys(EXPECTED_WITHOUT_DISTRICT).sort());
++  const code = fs.readFileSync(path.join(repoRoot, 'functions/lib/nobodysCounterSweep.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
++  for (const name of [...PEOPLE_NAMED_BY_RECORD_ID, ...PEOPLE_NAMED_BY_UID]) assert.ok(!code.includes(`"${name}"`) && !code.includes(`'${name}'`), `the job does not spell ${name} itself`);
++  assert.equal(sweep.KEEP_DAYS, 30);
++});
++
++test('the switch ships off, and off the job reads nothing and deletes nothing', async () => {
++  assert.deepEqual(sweep.NOBODYS_COUNTER_SWITCHES, { deleteOldNobodysCounters: false });
++  assert.equal(sweep.sweepIsOn(), false);
++  const untouchable = new Proxy({}, { get() { throw new Error('the database was touched with the switch off'); } });
++  assert.equal(await sweep.sweepOldNobodysCounters({ db: untouchable, nowMs: NOW }), null);
++});
++
++test('on: a counter with no district, holding nothing, named for nobody and last written more than 30 days ago is deleted; nothing else is', async (t) => {
++  t.after(on());
++  const db = standInDb({
++    'authThrottle/student_NOBODY1': counter(31),
++    'authThrottle/googleLink_uid-of-nobody': counter(45),
++    'authThrottle/student_ACD349': counter(40),
++    'authThrottle/bare-name': counter(60),
++    'authThrottle/student_NULLDISTRICT': counter(31, { district: null }),
++    'authThrottle/student_EMPTYDISTRICT': counter(31, { district: '' }),
++    // Not yet 30 days: 29 days, and 30 days to the minute short.
++    'authThrottle/student_RECENT': counter(29),
++    'authThrottle/student_ALMOST': { data: { failures: 1, updatedAt: daysAgo(30) + 60_000 }, writtenAt: daysAgo(30) + 60_000 },
++    // Names a district, whatever its age; or its district is something that is no district's name.
++    'authThrottle/student_INADISTRICT': counter(90, { district: 'north-test' }),
++    'authThrottle/student_BLANKDISTRICT': counter(90, { district: '  ' }),
++    'authThrottle/student_NUMBERDISTRICT': counter(90, { district: 7 }),
++    // Holds records under it.
++    'authThrottle/student_HOLDS': { ...counter(90), under: ['attempts'] },
++    // Named for a person, of any district or of none, in any case and with spaces around the stored name.
++    'authThrottle/student_900001': counter(90),
++    'authThrottle/student_AB12': counter(90),
++    'authThrottle/student_ALIAS7': counter(90),
++    'authThrottle/student_CRED9': counter(90),
++    'authThrottle/googleLink_uid-teacher': counter(90),
++    'authThrottle/googleLink_uid-student': counter(90),
++    // The name is cut at its FIRST underscore: an account id may hold one itself.
++    'authThrottle/googleLink_uid_with_marks': counter(90),
++    // Its own field says old, the database says it was written since.
++    'authThrottle/student_TOUCHED': { data: { failures: 1, updatedAt: daysAgo(90) }, writtenAt: daysAgo(2) },
++    // No number in the date field: never asked for.
++    'authThrottle/student_NODATE': { data: { failures: 1 }, writtenAt: daysAgo(90) },
++    'authThrottle/student_TEXTDATE': { data: { failures: 1, updatedAt: '2020-01-01' }, writtenAt: daysAgo(90) },
++    'grades/900001': { data: { district: 'north-test' }, writtenAt: daysAgo(100) },
++    'grades/ab12 ': { data: {}, writtenAt: daysAgo(100) },
++    'studentAliases/alias7': { data: { district: 'south-test' }, writtenAt: daysAgo(100) },
++    'studentCredentials/CRED9': { data: {}, writtenAt: daysAgo(100) },
++    'teacherDirectory/t@example.invalid': { data: { uid: 'uid-teacher', district: 'north-test' }, writtenAt: daysAgo(100) },
++    'studentDirectory/s1': { data: { uid: 'UID-Student' }, writtenAt: daysAgo(100) },
++    'studentDirectory/s2': { data: { uid: 'uid_with_marks' }, writtenAt: daysAgo(100) },
++    // An account whose id is only the END of a counter's name is not that counter's person.
++    'studentDirectory/s3': { data: { uid: 'nobody' }, writtenAt: daysAgo(100) },
++    'authThrottle/googleLink_uid-of_nobody': counter(45),
++    // A class code, a class: no person.
++    'classJoinCodes/ACD349': { data: { district: 'north-test' }, writtenAt: daysAgo(100) },
++    // Another collection's old record with no district: not on the list, never looked at.
++    'presence/old': { data: { updatedAt: daysAgo(400) }, writtenAt: daysAgo(400) },
++  });
++  const before = db.left();
++  const counts = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW });
++  assert.deepEqual(db.deleted.sort(), [
++    'authThrottle/bare-name', 'authThrottle/googleLink_uid-of-nobody', 'authThrottle/googleLink_uid-of_nobody', 'authThrottle/student_ACD349',
++    'authThrottle/student_EMPTYDISTRICT', 'authThrottle/student_NOBODY1', 'authThrottle/student_NULLDISTRICT',
++  ]);
++  assert.deepEqual(db.left(), before.filter((key) => !db.deleted.includes(key)), 'every other record is as it was');
++  assert.deepEqual(counts, { deleted: 7, keptNamingADistrict: 3, keptNamedForAPerson: 7, keptHoldingRecords: 1, keptWrittenSince: 1, kindsWithNoDate: 0, stoppedAtALimit: 0 });
++  // The cheap question first: a record that carries a district is never asked what it holds.
++  for (const name of ['INADISTRICT', 'BLANKDISTRICT', 'NUMBERDISTRICT', 'TOUCHED']) assert.ok(!db.asked.includes(`authThrottle/student_${name} holds?`), name);
++  assert.ok(db.asked.every((line) => !line.startsWith('presence') && !line.startsWith('classJoinCodes')), 'only the listed kind and the people are read');
++  // Again at once: nothing more goes.
++  const again = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW });
++  assert.equal(again.deleted, 0);
++});
++
++test('on, with nothing old: the people are not read at all', async (t) => {
++  t.after(on());
++  const db = standInDb({ 'authThrottle/student_RECENT': counter(3), 'grades/900001': { data: {}, writtenAt: daysAgo(100) } });
++  const counts = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW });
++  assert.equal(counts.deleted, 0);
++  assert.deepEqual(db.asked, [`authThrottle where updatedAt < ${daysAgo(30)}`]);
++});
++
++test('on: if the people cannot be read, the run fails and nothing is deleted', async (t) => {
++  t.after(on());
++  for (const failRead of [...PEOPLE_NAMED_BY_RECORD_ID, ...PEOPLE_NAMED_BY_UID]) {
++    const db = standInDb({ 'authThrottle/student_NOBODY1': counter(31) }, { failRead });
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(sweep.sweepOldNobodysCounters({ db, nowMs: NOW }), /unavailable/, failRead);
++    assert.deepEqual(db.deleted, [], failRead);
++  }
++});
++
++test('on: a counter written again between the read and the delete is left', async (t) => {
++  t.after(on());
++  const db = standInDb({ 'authThrottle/student_NOBODY1': counter(31), 'authThrottle/student_NOBODY2': counter(31) }, { writeBetween: 'authThrottle/student_NOBODY1' });
++  const counts = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW });
++  assert.deepEqual(db.deleted, ['authThrottle/student_NOBODY2']);
++  assert.deepEqual([counts.deleted, counts.keptWrittenSince], [1, 1]);
++});
++
++test('on: old counters that carry a district cost one read each and nothing more: nothing is asked of them, and the people are not read for them', async (t) => {
++  t.after(on());
++  const records = { 'grades/900001': { data: {}, writtenAt: daysAgo(100) } };
++  for (let index = 0; index < 5; index += 1) records[`authThrottle/student_D${index}`] = counter(200 + index, { district: 'north-test' });
++  // Old by its own field, written since by the database's time: judged, and still nothing more is read.
++  records['authThrottle/student_TOUCHED'] = { data: { failures: 1, updatedAt: daysAgo(90) }, writtenAt: daysAgo(2) };
++  const db = standInDb(records);
++  const counts = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW });
++  assert.deepEqual([counts.deleted, counts.keptNamingADistrict, counts.keptWrittenSince, counts.stoppedAtALimit], [0, 5, 1, 0]);
++  assert.deepEqual(db.asked, [`authThrottle where updatedAt < ${daysAgo(30)}`]);
++  // One that holds records: asked what it holds, and the people are still not read.
++  const holding = standInDb({ ...records, 'authThrottle/student_HOLDS': { ...counter(90), under: ['attempts'] } });
++  await sweep.sweepOldNobodysCounters({ db: holding, nowMs: NOW });
++  assert.ok(holding.asked.every((line) => !line.includes('select(')));
++});
++
++test('on: a pile of old counters that carry a district, in front, never keeps a run from the one behind them (audit four\'s case)', async (t) => {
++  t.after(on());
++  const records = {};
++  for (let index = 0; index < 6; index += 1) records[`authThrottle/student_D${index}`] = counter(200 + index, { district: 'north-test' });
++  records['authThrottle/student_NOBODY1'] = counter(100);
++  const db = standInDb(records);
++  const first = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW, page: 3, maxJudged: 6 });
++  assert.deepEqual([first.deleted, first.keptNamingADistrict, first.stoppedAtALimit], [1, 6, 0]);
++  const second = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW, page: 3, maxJudged: 6 });
++  assert.deepEqual([second.deleted, second.stoppedAtALimit], [0, 0]);
++});
++
++test('on: a run is bounded, a backlog finishes on later runs, and a run that stops at a limit with more left says so', async (t) => {
++  t.after(on());
++  const records = { 'grades/KEPT': { data: {}, writtenAt: daysAgo(100) } };
++  for (let index = 0; index < 5; index += 1) records[`authThrottle/student_D${index}`] = counter(200 + index, { district: 'north-test' });
++  records['authThrottle/student_KEPT'] = counter(199);
++  for (let index = 0; index < 7; index += 1) records[`authThrottle/student_N${index}`] = counter(100 + index);
++  const db = standInDb(records);
++  const first = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW, page: 3, maxDeleted: 4 });
++  assert.deepEqual([first.deleted, first.stoppedAtALimit], [4, 1]);
++  const second = await sweep.sweepOldNobodysCounters({ db, nowMs: NOW, page: 3, maxDeleted: 4 });
++  assert.deepEqual([second.deleted, second.stoppedAtALimit], [3, 0], 'the rest, and nothing left: no limit met');
++  assert.deepEqual(db.left().filter((key) => key.startsWith('authThrottle/student_N')), []);
++  assert.equal(db.left().filter((key) => key.startsWith('authThrottle/')).length, 6);
++  // Exactly as many to delete as the limit, and nothing behind them: the run does not say it stopped short.
++  const exact = standInDb({ 'authThrottle/student_N1': counter(100), 'authThrottle/student_N2': counter(101) });
++  assert.deepEqual(await sweep.sweepOldNobodysCounters({ db: exact, nowMs: NOW, page: 5, maxDeleted: 2 }).then((counts) => [counts.deleted, counts.stoppedAtALimit]), [2, 0]);
++  // More to delete than the limit, all within one page that is not full: the run still says it stopped.
++  const within = standInDb({ 'authThrottle/student_N1': counter(100), 'authThrottle/student_N2': counter(101), 'authThrottle/student_N3': counter(102) });
++  assert.deepEqual(await sweep.sweepOldNobodysCounters({ db: within, nowMs: NOW, page: 5, maxDeleted: 2 }).then((counts) => [counts.deleted, counts.stoppedAtALimit]), [2, 1]);
++  // The other two limits: records judged (kept ones that carry no district count), and records read at all.
++  const judged = await sweep.sweepOldNobodysCounters({ db: standInDb(records), nowMs: NOW, page: 3, maxJudged: 1 });
++  assert.deepEqual([judged.deleted, judged.keptNamedForAPerson, judged.stoppedAtALimit], [0, 1, 1]);
++  const readBound = await sweep.sweepOldNobodysCounters({ db: standInDb(records), nowMs: NOW, page: 3, maxRead: 5 });
++  assert.deepEqual([readBound.deleted, readBound.keptNamingADistrict, readBound.stoppedAtALimit], [0, 5, 1]);
++});
++
++test('on: a delete that fails for any other reason fails the run', async (t) => {
++  t.after(on());
++  const db = standInDb({ 'authThrottle/student_NOBODY1': counter(31) }, { failDelete: 'authThrottle/student_NOBODY1' });
++  await assert.rejects(sweep.sweepOldNobodysCounters({ db, nowMs: NOW }), (error) => error.code === 14);
++  assert.deepEqual(db.deleted, []);
++});
++
++test('on: without the time now, nothing is read', async (t) => {
++  t.after(on());
++  const untouchable = new Proxy({}, { get() { throw new Error('touched'); } });
++  await assert.rejects(sweep.sweepOldNobodysCounters({ db: untouchable, nowMs: Number.NaN }), /needs the time now/);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 74bc59b69..5d68752b5 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -294,6 +294,7 @@ export const PLATFORM_SETTINGS_DOCS = Object.freeze(['aiKillSwitch', 'serverGrad
+ export const TENANCY_FUNCTIONS = Object.freeze({
+   platform: Object.freeze({
+     getPathRuntimeStatus: 'Reports the state of the shared question bank.',
++    deleteOldNobodysCounters: 'Deletes old counters of wrong sign-in guesses that belong to no district.',
+     initializeStarterPathQuestionBank: 'Fills the shared question bank.',
+     managePlatformHealthReporting: 'Who may report platform health: a platform setting.',
+     platformBuildInfo: 'Which build is deployed.',

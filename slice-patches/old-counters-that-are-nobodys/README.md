@@ -4,20 +4,32 @@ The owner's yes to Q903, by the integrator's direction. **Server code: a new
 scheduled job, behind a switch that ships OFF.** It comes back to the owner
 for its merge and for its switch.
 
-**Patch (the second cut, the one to take):**
-`old-counters-that-are-nobodys-2.patch`, sha256
-`930a72101661bf4e16c0e4129b74093a687987238d8a745b53c53bb989230d04`,
-69,279 bytes. The first cut (`f5377dd80a37…`) is kept beside it and is
-**not** to be taken: audit four found a run could stop short without a word
-(below).
+**Patch (the third cut, the one to take):**
+`old-counters-that-are-nobodys-3.patch`, sha256
+`07d37f411e15cdffb5326aca599d0c36eb4df8b0368266292dd3c10bfc53e63d`,
+69,323 bytes. It is the second cut (`930a72101661…`, audit four: TAKE,
+nothing owed) cut again on today's main, with audit four's small notes
+taken: the warning no longer says "a later run carries on" (with 10,000
+kept counters in front it would not), and one test more (three to delete,
+a page of five, a limit of two: the run says it stopped). The first and
+second cuts are kept beside it and are **not** to be taken.
 
 **It stands on the export's mend**, fourth cut
 (`../export-complete-beside-a-wrong-guess/export-complete-beside-a-wrong-guess-4.patch`,
-`3563b7eaab0c…`), which is not on main yet. Apply that first.
+`3563b7eaab0c…`), which is not on main yet. Apply that first; it applies to
+this main untouched.
 
 | base | tree after |
 |---|---|
-| main `06614a7ee2e262f35416b854c05e9f2f1dfc14c1` + the export's mend (tree `bec6fcffafd0f531f5205eb3d72fa2e84dd5cc14`) | `7331a5590cd910023ce515b51d0ecb45ff06779f` |
+| main `39c9edb0c2582c0b894734e84a6e5f164bf5177e` + the export's mend (tree `7c44656eaaaddf73fe715777e71ff27c47e920be`) | `73e962aab13a8846d812d2c2d7ea89541cce0ac5` |
+
+The second cut's base was main `06614a7ee2e2` + the mend (tree
+`bec6fcffafd0…`), tree after `7331a5590cd9…`; the whole run below was on
+that tree.
+
+Not taken from audit four's notes, and on the safe side: if a limit falls
+exactly on the last record of a full page with nothing behind it, the run
+says it stopped short when it did not.
 
 ## A new function: the count moves, and a release sends it
 
@@ -184,7 +196,7 @@ naming a district, one holding records, one with no date, one with a date
 as text), and nothing else in the database changes; a counter written again
 after the job read it is left.
 
-## Run (on the second cut's tree)
+## Run (on the second cut's tree, main `06614a7ee2e2`)
 
 - `tests/platform/nobodysCounterSweep.test.mjs`: 11 of 11.
 - The whole platform suite, four shards: 25,087 tests, none failing, 2
@@ -196,6 +208,15 @@ after the job read it is left.
   box. `node scripts/generate-district-data-map.mjs --check`: up to date.
 - On the first cut the whole suite had one red, the pinned count of
   scheduled jobs (17, now 18); it is set to 18 in both cuts' patches.
+
+## Run on the third cut (main `39c9edb0c258`)
+
+- 748 district, job, ledger and demo people platform tests: 748 of 748,
+  with the new file 11 of 11. The break audit four found green (the line
+  that says a page was left part-way) is red now.
+- Lint exit 0, ledger clean, data map `--check` up to date.
+- The whole platform suite and the jobs and export emulator suites on this
+  tree: running as this is written; figures to follow here.
 
 ## Not run
 
