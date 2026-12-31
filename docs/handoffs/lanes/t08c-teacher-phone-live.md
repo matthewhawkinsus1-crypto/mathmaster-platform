@@ -164,3 +164,19 @@ Near tests here are the unit test files that name the page or its new test. Not 
 **Restore's whole suites on the new main, tree `40cf0cd4a26c`,** alone on the machine, ended 06:13 UTC, 31 December: `tests/platform` 25,071 tests, 25,069 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, `841f023182ea` is **READY on `06614a7ee2e2`, NOT APPLIED: it waits only for the owner's yes, CF2.** LC5 is running next, then Conduct on the fourth step's end.
 
 **LC5's whole suites, tree `d13fd5257e6d` (on `afc3f8d44`),** alone on the machine, ended 07:14 UTC, 31 December: `tests/platform` 25,709 tests, 25,707 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, `1f00bab474c1` is **READY on `afc3f8d44`, NOT APPLIED: it waits only for the owner's yes, LC5.** It also applies clean to main `06614a7ee2e2` (tree `e92125e248ea`); nothing was run there. Last in the queue: Conduct on the fourth step's end.
+
+## The switch ledger as ONE landing, 08:30 UTC, 31 December
+
+All files squashed to one commit on the base, then `node scripts/switch-ledger.mjs --base <base>`: exit 0 each time, every hunk boxed, none unexplained, none gone; `switchLedger.test.mjs` 14 of 14 each time. "All C" is C1, C3 to C7, C7B, C7C. Lane A's five are under them, because they are the ground these stand on.
+
+| In one landing | Base | End tree |
+| --- | --- | --- |
+| lane A's five, all C | `afc3f8d442e6` | `01b3812b344c` |
+| the same and C8 | `afc3f8d442e6` | `a76cd8d5423a` |
+| the same and LC5 | `afc3f8d442e6` | `bb78cd0812ae` |
+| LC5 alone | `afc3f8d442e6` | `d13fd5257e6d` |
+| Conduct and Restore | main `06614a7ee2e2` | `ef1afa64ed9e` |
+| lane A's five, all C, C8 | the fourth step's end `d2941fbe7e47` | `2ad10ce63f15` |
+| the same, LC5, Conduct, Restore | the fourth step's end `d2941fbe7e47` | `73c6b4d9a7a2` |
+
+No records-only file is needed. Not tried: together with lane B's files or lane A's later ones.
