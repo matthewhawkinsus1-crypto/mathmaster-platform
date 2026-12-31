@@ -1,5 +1,27 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 31 December, 14:53 UTC: 27, a switch of its own: TAKE
+
+`27-A-SWITCH-OF-ITS-OWN.patch`, sha256 `d020b0dc89d6`, at `ea7d2dbc20`. On 26, `773d6556d93e`, to `de14080e211a`; with the CI step `1ceccc9b0b9d`. Trees rebuilt here. **No change is owed.** 01 to 26 have not moved.
+
+**What it does.** The written examples hang on `WRITTEN_EXAMPLES`, off, and work only where `MOVING_EXPLANATIONS` is on too. So that one can be turned on for what main has, and these examples stay out.
+
+| Built site, against the base's | Files that differ |
+| --- | --- |
+| both off, as shipped | 0 of 746 |
+| `MOVING_EXPLANATIONS` on alone, both sides | 0 of 746 |
+| `WRITTEN_EXAMPLES` on alone | 0 of 746 |
+
+- **No line was left on the old switch.** The second row shows it, and I looked for each. Seven places in four files of the app ask the new one; no other file that main has was changed in the app, but for the build's own `vite.config.js`.
+- **The test's older lines** changed their switch's name and nothing else.
+- **On the sealed rig, with `MOVING_EXPLANATIONS` on alone:** the two older walks pass, and a question with a written example shows today's. With both on, the three walks pass.
+- **Tests:** 3,347 of 3,347, none skipped, in 287 files. Eight breaks, each red. Lint: no error.
+- **Ledger:** 0 in one step from the trial's base, the launch line's posted end and main. The records-only file still fits where 01 landed first.
+
+**To know when `MOVING_EXPLANATIONS` goes on alone:** the CI job's server has both switches on, so its two older walks do not try that one alone. I did, here, and they pass.
+
+**Owed before 26 and 27 are READY:** the whole suite with `tests/tools` on `1ceccc9b0b9d`, which the lane is running, and the integrator's word on `vite.config.js`.
+
 ## 31 December, 14:25 UTC: 26, what opens by itself on Classwork: TAKE
 
 `26-OPENS-ONLY-WHERE-TODAYS-DOES.patch`, sha256 `bf560f9d01cc`, at `d3b2f21000`. On 25, `0b36847ce1fd`, to `773d6556d93e`; with the CI step `6640cd1bc5eb`. Trees rebuilt here. **No change is owed.** 01 to 25 have not moved and stay READY to land switched off. **The switch waits for 26 too.**
