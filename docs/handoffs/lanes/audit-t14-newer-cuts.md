@@ -4,6 +4,8 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 
 ## 31 December, the last cut of 02 and 03
 
+**ON HOLD, 31 December, 05:15 UTC.** The lanes lead asked whether the two auditors' own readers knew some typed ways of writing a number. They did not, neither mine nor track 6's. Mine is mended and my sweep runs again on this tree. Until it ends, the verdicts below do not count.
+
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
 | 02, on 01c | `257b9ad3ea29` | `616e2661134e` | **TAKE, after the owner's yes** |

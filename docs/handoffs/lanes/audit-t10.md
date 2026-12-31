@@ -19,9 +19,11 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 
 **On the integrator's end `d2941fbe7e47`:** 2 and 3 have files of their own there, `1e74fdf1a135` and `e627f303a927`: **TAKE.** Against the files above only the ledger's records and line numbers differ. All ten (1 to 8, 10, 11) together give tree `1e40dec09b85`, which I rebuilt; ledger 0, lint 0, the patches' own tests and the ledger's 29 of 29.
 
+**With the question-screen lane's keypad cure (`af28d6324600`, judged by another auditor) on that end first:** patch 1 has a file of its own, `a5fa39d3c46d`: **TAKE.** Its lines of source and tests are patch 1's; only the ledger's record is joined. Trees `9e91f66743f4` with the cure and `de39f5620587` with this file, both equal to the lane's. The two changes touch different parts of one file. **The sum of the ten with the cure is not agreed:** I get `8cca95973208`, which is `1e40dec09b85` and the cure's three files and nothing else; the lane wrote `c0929894c43e` and has been asked. On mine: near tests 39 of 39, lint 0, ledger 0.
+
 **The long runs, by the lane:** whole unit suite on 1 to 7 (tree `d2905c6ec976`) 26,142 pass, 0 fail, 2 skipped, the base's own; `tests/tools` 2,174 of 2,174. The owner's yes to 5, 6, 10 and 11 is in the integrator's record, which the lanes lead has read; I have not. **4 is not answered.**
 
-**Not READY yet:** CI's browser jobs and the unit suite are running on the ten together. The ten change nothing on the server and no database rule, so I no longer ask for the emulator suites.
+**Not READY yet:** the lane reports 80 of 88 of CI's browser jobs done on the ten, 77 pass and 3 red, each of them red on the bare base too, by its word; the unit suite on the ten is still to come. The ten change nothing on the server and no database rule, so I no longer ask for the emulator suites.
 
 ## What was run
 
