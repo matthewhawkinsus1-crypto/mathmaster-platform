@@ -1,5 +1,33 @@
 # Audit of lane 13c: moving examples, Algebra 2 polynomials and radicals
 
+## The last cut, 31 December, 10:15 UTC: TAKE on all eight
+
+**Read:** `a83d99803`. **No change is owed.** It sits on track 13's 01 to 21 as at `75dd434000`, tree `fcb982075cc0`, which its own auditor has passed (TAKE). Every tree was rebuilt here from the files.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01, Factoring | `573a86825c62` | `2fbd1bcf2f00` | **TAKE** |
+| 02, Remainder and Factor | `2b09c26b833f` | `271f80d18670` | **TAKE** |
+| 03, Radical Expressions | `0f9a6921078c` | `c088731f0295` | **TAKE** |
+| 04, Rational Exponents | `b1f08c7594d6` | `cd0164c87fb1` | **TAKE** |
+| 05, Radical Equations | `9b83898c8a82` | `d46c61befaf7` | **TAKE** |
+| 06, Honors 1, nth Roots | `84e879bb0f60` | `2f8d0f0a5c48` | **TAKE** |
+| 07, Honors 2, Operations | `839f3a041e1b` | `ea84116ebe72` | **TAKE** |
+| 08, Honors 3, Rational Exponents | `6625aec3abde` | `3c3f89c41702` | **TAKE** |
+
+- **By hand:** every new or changed problem solved before I opened the lane's answer. All agree, so all 261 do. Every changed line, reason and Spanish sentence read. The 61 division tables are right, by a program of my own.
+- **What an example can give away:** 400 students with an assignment each, about 146,000 looks, by value, letters renamed, typed roots read. I looked at every example a student could be shown, not only the first. Nobody sees their own problem, or their own answer as the result of a step. What is left is a number met by chance inside a line.
+- **The older guard's misread spellings no longer matter here:** the base has the patches that mend them. My count reads them all the same.
+- **Switch off:** the base's site, byte for byte, 746 files. **Ledger:** 0. Lint: no error.
+- **Tests:** the 94 files that name these files or their neighbors, 1,242 of 1,242; the 258 that sweep the source folder, 2,539 of 2,539. None skipped. No test was changed.
+- **Breaks of mine on this tree:** 12 red, each for its own reason. A wrong number in a division table and a false line marked for the eye still come out green, as the writers' guide says; I checked both kinds as above.
+- **Sealed rig** (start "proved"), with the mathematics' own fonts: all 303 examples at 1366 by 768 and at 360 by 740, 606 of 606 watches passed. The problem and the answer page are whole, and no line leaves its frame.
+- **The whole suite, by the lane's word and not seen by me:** `tests/platform` 26,205 of 26,207, 0 failed, 2 skipped; `tests/tools` 2,174 of 2,174.
+
+**Not run:** Safari, Firefox, the emulator suites, CI's other browser jobs, a signed-in student in the whole app. **Still needed before a student sees any of it:** the owner's yes, and a Spanish-speaking teacher's read. The switch is off.
+
+# The cuts before, as read then
+
 ## The third cut: the examples are right, and nothing is asked for. TAKE waits for the final tree
 
 **Read:** 31 December 2026, at `c607feb09`, same base (`bbfc6333b9b3`). End tree `b45fa1bb5696`, rebuilt here from the eight files; every sha256 as the lane lists it. Lessons 4, 6, 7 and 8 hold the same examples as the second cut.
