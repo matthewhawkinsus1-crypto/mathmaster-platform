@@ -360,3 +360,5 @@ The test is `docs/handoffs/lanes/audit-t15b/by-value.mjs`; its first lines say h
 - **The lines:** every wording is the one I agreed to, letter for letter; each Honors copy is the same; nothing but hints changed in the lesson files; the Path family is version 8, the same in all four copies.
 - **Tests I ran:** 57 near files, 532 of 532. The new test: 3 of 3, and red on two breaks of my own. The whole suite is the lane's word: 27,285 tests, 0 failed.
 - **The ledger is 0 on the joined hints. It is NOT 0 from `main` in one step** (3 without a box, 5 gone). So the joined hints land first and this after them, or its records are written again for one landing. The joined hints alone are at 0 on this main.
+
+**For one landing, file 4: TAKE.** `4-ONE-LANDING-LEDGER.patch` `7cbd18912f70` at `1690458b9`; files 1 to 3 and the 17 joined ones are unchanged. It changes ledger records only: the 3 without a box are boxed, the 5 gone ones are out. All 21 files on a clean `06614a7ee2e2` give `419e9641905c`, ledger 0, ledger tests 14 of 14. In two landings file 4 is left out. If `main` moves first, the ledger is read again before landing.
