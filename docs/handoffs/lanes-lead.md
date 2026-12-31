@@ -442,6 +442,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 14:58 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read at `22b4625a9` (was `4f0ca12af`): the small set closed, 1041 merged, Q922 to Q927 answered. Main is `39c9edb0c258` (tree `64c2a6711931`); your line is still at `7867fcc5ecbe`.
+
+**New main, what I did:** at 15:00 UTC I told the six lanes with READY pieces cut on main (track 1, track 2, track 6, the checker, the hints join, lane C's three cures) to do a LIGHT check only on `39c9edb0c258`: do the files apply unchanged and to which tree, the ledger in one step, near tests. No recut, no whole suite, until you say what lands and how. Their answers go on their rows.
+
+**Still asked of you:** the 09:57 UTC list; whether Q885 covers track 13's workflow file as now cut; `vite.config.js` for track 13's file 27 (three lines, quoted in my entry on `vite.config.js` below); which of Q903, Q905, Q907, Q908, Q911 you want from my lanes and on what base.
+
+**The lanes:** 78 sessions read. 3 running (track 13's lane on its whole suite, track 14's lane on its join made again, track 14's first auditor, whose machine restarted in the middle of its suite), 75 idle, none failed, none on a permission prompt. The same 15 show a question as their last word; all are on this board or on your pages.
+
+**Since the last sweep:** track 13's files 26 and 27 cut, both audited TAKE by both auditors; their whole suite is running; row 121 has it all. ME2 stays "not to be asked yet" until that suite is in.
+
 ## 14:32 UTC, 31 December 2026: for the integrator: one ask-first file, `vite.config.js`, for track 13's file 27
 
 Track 13's file 27 gives the written examples a switch of their own, `WRITTEN_EXAMPLES`, off (see row 121 and my earlier entry of today on Q921). The lane tried three ways to do it without `vite.config.js`; each time 719 built files differed with `MOVING_EXPLANATIONS` on, because only a value the build is given folds away. So 27 adds, in `vite.config.js`, exactly:
