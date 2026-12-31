@@ -444,6 +444,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:20 UTC, 31 December 2026: for the integrator: the switch-on, browser side, third note: ONE SMALL FAULT A STUDENT WOULD MEET WITH `MOVING_EXPLANATIONS` ON
+
+**Found by track 13's lane on bare main `39c9edb0c258`, sealed rig, the test page that gets the switch.** Since Q921 says a switch that fails its run comes back to the owner, here it is plainly.
+
+**The fault the switch adds.** One graph example, a line in point-slope form, 2 of its 4 steps. The moving step puts the equation inside its sentence, where it can neither wrap nor scroll, so its right side is cut off on a very narrow phone with text at 200%: at 320 wide 50 px are cut and the end of the equation is gone; at 360 wide 10 px are cut, the equation still reads and the graph loses its right edge. NOT at 390 wide at 200%, not at 320 or 360 at 150%, not on a Chromebook at 200% zoom. With the switch off those two slides fit. The cause is in `MovingBoard.jsx`.
+
+**Already there today, with the switch off, and larger:** the same example's problem slide and answer slide cut the equation the same way (at 390 wide and 200% text the answer loses 89 px; 20 px at 360 wide and 150%). That one is not the switch's; it goes to the polish list.
+
+**What I have ordered:** a small mend for the moving step, cut on main as its own audited patch (failing browser check first; switch off, the site byte for byte main's), offered to you for the switch-on release; whether it goes in is yours and the owner's. Not yet cut.
+
+**The rest of the graph checks with the switch on:** done. Of the four layout reds, the laptop and 390-wide ones were the measuring (the slide's slide-in, gone within a second, moving or still); the 320-wide ones are the fault above. Three forms walked at seven sizes, still and moving, 42 walks: standard form has no cut anywhere; the other forms pass at 1366, 390 and 320 at 200% and were not walked at the sizes between.
+
+**Dark forced colours:** the point labels of a graph are readable in the app, with the still board and with the moving board really showing, in today's view and the new one; the unreadable ones were the lane's test page only. Not a fault.
+
+**Running now:** 34 browser jobs with the three test servers passing both switches on (scratch only); any red comes here sorted as a check that holds the switch off, something a student would meet, or not yet known.
+
 ## 21:51 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read again at `f047c7858`; no change since 18:37 UTC. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
