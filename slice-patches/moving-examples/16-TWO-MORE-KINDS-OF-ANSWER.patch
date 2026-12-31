@@ -1,0 +1,113 @@
+From 4e6f6101c5831258bc3528b0be82f46ddebf92f9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 04:14:07 +0000
+Subject: [PATCH] Moving examples: two more kinds of answer can be read
+
+A system of inequalities kept in standard form (A, B, C and a sign), and two
+inequalities on one card. Before, nothing could tell the answer of those
+questions, so no written example was ever shown beside them.
+
+A value put in with a decimal now comes out as a decimal: 16.5, not 33/2.
+
+Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../movingExamples/knownAnswers.js.json         |  2 +-
+ .../movingExamples/planForm.js.json             |  2 +-
+ .../movingExamples/knownAnswers.js              | 12 ++++++++++--
+ .../workedExample/movingExamples/planForm.js    |  2 +-
+ tests/platform/movingExamplesPlans.test.mjs     | 17 +++++++++++++++++
+ 5 files changed, 30 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+index 9c904adbaa..5041413180 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/knownAnswers.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6d1cb8d368582452","at":"+1,100 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"}
++{"key":"1d34a307cb5440a2","at":"+1,108 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { questionAnswerValues } from '../../hints/questionHints.js';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index 7db5c3662c..62aa2845d9 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"470424a3a2245227","at":"+1,416 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"00aca9300bcda738","at":"+1,416 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/knownAnswers.js b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+index 0ccc79bfc0..dc6a4949db 100644
+--- a/src/platform/supports/workedExample/movingExamples/knownAnswers.js
++++ b/src/platform/supports/workedExample/movingExamples/knownAnswers.js
+@@ -69,9 +69,17 @@ const systemAnswers = ({ equations }) => {
+ const boundaryAnswers = ({ expectedConstraints }) => (Array.isArray(expectedConstraints) ? expectedConstraints : []).filter(({ m, b }) => isNumber(m) && isNumber(b))
+   .flatMap(({ m, b, relation }) => { const side = m ? `${m === 1 ? '' : m === -1 ? '-' : m}x${b ? (b > 0 ? `+${b}` : b) : ''}` : String(b); return [`y=${side}`, ...(relation ? [`y${relation}${side}`] : [])]; });
+ 
++// The same in standard form, kept as A, B and C of Ax + By + C: 2x + 3y ≥ 20.
++const constraintAnswers = ({ expectedConstraints, modeling }) => [expectedConstraints, modeling?.expectedConstraints].flatMap((kept) => (Array.isArray(kept) ? kept : []))
++  .filter(({ A, B, C, relation }) => [A, B, C].every(isNumber) && (A || B) && relation)
++  .map(({ A, B, C, relation }) => {
++    const terms = [[A, 'x'], [B, 'y']].filter(([size]) => size).map(([size, letter]) => `${size < 0 ? '- ' : '+ '}${Math.abs(size) === 1 ? '' : Math.abs(size)}${letter}`).join(' ');
++    return `${terms.replace(/^\+ /, '').replace(/^- /, '-')} ${relation} ${number(C ? -C : 0)}`;
++  });
++
+ // Cards to sort: where a card goes is the answer, so an example keeps away from every card. Words on a card are no mathematics to keep away from.
+ const cardAnswers = ({ type, items, workflow }) => [
+-  ...(type === 'openSortBoard' && Array.isArray(items) ? items : []).map(({ label }) => label),
++  ...(type === 'openSortBoard' && Array.isArray(items) ? items : []).flatMap(({ label }) => String(label ?? '').split(' and ')),
+   ...(type === 'figureMatch' && Array.isArray(workflow) ? workflow : []).flatMap((part) => part.items || []).flatMap(({ math, text }) => String(math ?? text ?? '').split(' and ')),
+ ].map((label) => String(label ?? '')).filter((label) => /[\d=]/.test(label) && !/[A-Za-z]{3,}/.test(label.replace(/\\[A-Za-z]+/g, '')));
+ const lineAnswers = ({ orientation, value }) => (isNumber(value) && ['horizontal', 'vertical'].includes(orientation) ? [`${orientation === 'horizontal' ? 'y' : 'x'}=${value}`] : []);
+@@ -92,7 +100,7 @@ const reviewed = ({ solutionReview }) => {
+ /** The question's answers as text (none, where they are only places on the screen), or null where it has one and nothing here can tell it. */
+ export const knownAnswers = (question) => {
+   const told = [...questionAnswerValues(question), ...exampleOnlyAnswers(question)];
+-  const all = told.length ? told : [radicalAnswers, syntheticAnswers, systemAnswers, boundaryAnswers, cardAnswers, lineAnswers, chosenAnswers, reviewed].flatMap((read) => read(question || {}));
++  const all = told.length ? told : [radicalAnswers, syntheticAnswers, systemAnswers, boundaryAnswers, constraintAnswers, cardAnswers, lineAnswers, chosenAnswers, reviewed].flatMap((read) => read(question || {}));
+   const answers = [...new Set(all.map((value) => String(value).replace(/\$/g, '').trim()).filter(Boolean))];
+   // Figures sorted by kind, and nothing more in the review: the answer is known, and it is no mathematics an example could tell.
+   const onlyPlaces = question?.type === 'figureMatch' && String(question.solutionReview?.answerSummary || '').search(PLACES) >= 0;
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index 67798c02a6..87d79fa405 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -140,7 +140,7 @@ const checkLines = (start, values) => {
+   const numbers = Object.fromEntries(Object.entries(values).map(([name, latex]) => [name, valueOf(oneText(latex))]));
+   return list(start).map((relation) => {
+     const applied = putIn(relation, values);
+-    const after = applied.split(SIGN).map((piece, index) => (index % 2 ? piece : shown(valueOf(oneText(piece.trim()), numbers), /\d\.\d/.test(relation)))).join(' ');
++    const after = applied.split(SIGN).map((piece, index) => (index % 2 ? piece : shown(valueOf(oneText(piece.trim()), numbers), /\d\.\d/.test(applied)))).join(' ');
+     return { applied, after };
+   });
+ };
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index 2dad7c4e15..20cc020847 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -610,3 +610,20 @@ test('an index, a side that is only 0 and a figure\'s number are not an answer t
+   assert.deepEqual(knownAnswers(find('l2-pr-8')), ['f(x) + 8', '2f(x)', '(1/2)f(x)', 'f(x − 7)']);
+   assert.ok(knownAnswers(find('l3m-cw-4')).every((answer) => !/^\d+$/.test(answer)), 'cards by number');
+ });
++
++test('a system of inequalities in standard form, and one written on a card, are answers that can be read', () => {
++  const find = (id) => lessonFiles().flatMap((name) => lessonQuestions(name)).find((question) => question.questionId === id);
++  assert.deepEqual(knownAnswers(find('m3t2l5-cw-10')), ['x + y <= 45', '6.9x + 10.4y >= 400'], 'kept as A, B and C');
++  assert.deepEqual(knownAnswers(find('m3t2l5-cw-3')), ['200x + 100y <= 800', '75x + 50y >= 150'], 'kept with the model');
++  assert.deepEqual(knownAnswers({ type: 'systemsWorkspace', mode: 'inequalities', expectedConstraints: [{ A: -1, B: 3, C: 0, relation: '<' }, { A: 0, B: 1, C: 7, relation: '>=' }] }), ['-x + 3y < 0', 'y >= -7']);
++  const cards = knownAnswers(find('m3t2l5h-p-14'));
++  assert.equal(cards.length, 16, 'two on each of 8 cards');
++  assert.ok(cards.includes('y > 3x + 5') && cards.includes('y < 3x − 1'));
++  assert.ok(givesAway(find('m3t2l5h-p-14'), { prompt: 'Another problem.', steps: [{ show: 'So $y > 3x + 5$.', why: '' }], answer: '$z = 88$' }));
++});
++
++test('a value put in with a decimal comes out as a decimal', () => {
++  const checked = (put) => buildMovingExample({ ...good(), steps: [...good().steps, { check: { in: 'x + y < 40', put }, say: 's' }] }).steps.at(-1).board.after;
++  assert.equal(checked({ x: '10', y: '6.5' }), '16.5 < 40');
++  assert.equal(checked({ x: '10', y: '\\frac{13}{2}' }), '\\frac{33}{2} < 40', 'and with a fraction, as a fraction');
++});
+-- 
+2.43.0
+

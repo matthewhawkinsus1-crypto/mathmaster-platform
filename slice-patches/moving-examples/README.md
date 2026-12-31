@@ -2,7 +2,7 @@
 
 Base: `225bf1b91d` (the tip of `claude/lane-after-release-set`) with its trial, 02 to 60, applied by `git apply --index` in file-name order: tree `0dfd339e0660`, the trial folder still in it.
 
-**NOT READY.** 06 to 15 have no verdict yet, and the whole suite waits for it. **Lanes that build on these: the sums to stand on are 01 to 14 below, tree `09cb736920a2` after 14.** A word of the audit can still move them.
+**NOT READY.** 06 to 17 have no verdict yet, and the whole suite waits for it. **Lanes that build on these: the sums to stand on are 01 to 14 below, tree `09cb736920a2` after 14.** A word of the audit can still move them.
 
 **The red, and what changed (21:10 UTC).** Whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, 1 fail, 2 skipped; lint 0. The red was `workedExamplePlayedWhenWanted.test.mjs`: it reads the rebuild list in `QuestionEngine.jsx` as a plain list, and 02 had a second list inside it.
 
@@ -19,7 +19,7 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `d43525c2b66ff466c108a6a2c6564626889d3eb8bfeb756a70bfa88ffb5c7d05` | `f68825d3461e` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**The audit: TAKE on 01, 02, 04, 05 and the workflow file, on the sums here.** 03: TAKE WITH CHANGES, only for an opening page cut at 360 px, which 07 now cures, so 03's file is the same. 06 to 15 wait for its word.
+**The audit: TAKE on 01, 02, 04, 05 and the workflow file, on the sums here.** 03: TAKE WITH CHANGES, only for an opening page cut at 360 px, which 07 now cures, so 03's file is the same. 06 to 17 wait for its word.
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
@@ -35,7 +35,9 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `13-WHAT-IS-NO-ANSWER-TOLD.patch` | `37ab023d547cb4fd2c52cb5047b3eef326e3a69d65d57163d7431ede16daec71` | `8693be0a34ee` | **new, asked for by the writers.** A root's index, an exponent of -1 and a side that is only 0 are not taken for the answer. Nor is a figure's or a card's number. Two answers a review gives in brackets are now read |
 | `14-STACKED-LINES-READ-ALOUD.patch` | `8a43d113e50754c4c084139e868badaa102d59cf2f08e1d99a15402bdf9084ad` | `09cb736920a2` | **new.** Equations one under the other are read aloud one after another, not as "a 2 by 1 matrix", in English and Spanish. `speechText.js`, only with the switch on |
 | `15-ALGEBRA-1-M3-T2-L4.patch` | `9b0d32bad8628bfcb4e52e5f6da3f80709d359c4421f132afd52ee16c26ac563` | `25b10a8ba49f` | **a new lesson:** 31 examples for 46 of the 48 questions of Module 3, Topic 2, Lesson 4 and its Honors copy. Two Warm-Ups need a number line, which the board cannot draw. **Not watched in a browser yet** |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `6f9fabd2802c` on 15 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
+| `16-TWO-MORE-KINDS-OF-ANSWER.patch` | `9b7717a12bfd0a9f2c76a1f919ea143c03993fb7bcb7e185348533acebc52ae8` | `b00e2edc7792` | **new.** The guard reads a system of inequalities kept in standard form, and two inequalities on one card. A value put in with a decimal comes out as a decimal |
+| `17-ALGEBRA-1-M3-T2-L5.patch` | `e462ef3b205d5a1e0cf7c0d6868a7fc6a5b7d18a1f3804f5b308d14f9ce759d6` | `7291519bfc54` | **a new lesson:** 26 examples for all 43 questions of Module 3, Topic 2, Lesson 5 and its Honors copy. **Not watched in a browser yet** |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | to be stated on 17 | **for the integrator to place, not before 02; the owner said yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs` |
 
 **The limit of 11, accepted by the lanes lead on 31 December.** It checks the questions that are the same for every student, and the one on screen. It does not check the numbers a student was dealt in another question: those are known only to the workspace (`src/app/student/assignmentWorkspaceView.jsx`), which is not to be touched for this. The writers' checker refuses such near misses over 30 made-up students. Counted on this lesson, 200 assignments, 13,200 times an example is asked for:
 

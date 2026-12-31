@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 04:19 UTC: lesson 5 of Module 3, Topic 2 is written too
+
+- **16 `9b7717a12bfd`** (two more kinds of answer the guard can read) and **17 `e462ef3b205d`** (26 examples for all 43 questions of lesson 5), to `7291519bfc54`. The checker finds no fault in any of my three lessons, and the 54 tests of the plans and the player pass. NOT READY.
+- **Queued:** the walk of all three lessons in a browser, after the keypad's whole suite.
+
 ## 31 December, 03:55 UTC: track 13's 13, 14 and 15: the writers' three points, the reading aloud, and the next lesson
 
 - **13 `37ab023d547c`, 14 `8a43d113e507`, 15 `9b0d32bad862`,** on 12, to `25b10a8ba49f`. 01 to 12 did not move. What each is: `slice-patches/moving-examples/README.md`. NOT READY.

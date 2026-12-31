@@ -1,0 +1,502 @@
+From b69d378e1d8b3b6426b50b7f8db189acd75f29fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 04:15:07 +0000
+Subject: [PATCH] Moving examples: Algebra 1, Module 3, Topic 2, Lesson 5
+
+26 examples for all 43 questions of the lesson and its Honors copy: a point
+tried in two inequalities, a system written from a story, the overlap drawn,
+and corners that do or do not count.
+
+Data only. Off as shipped (MOVING_EXPLANATIONS).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../algebra1/module3-t2-l5.js.json            |   3 +
+ .../movingExamples/algebra1/module3-t2-l5.js  | 465 ++++++++++++++++++
+ 2 files changed, 468 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js.json
+new file mode 100644
+index 0000000000..cfa1b4bc5c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4e04bf69ba50bcb2","at":"+1,465 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js
+new file mode 100644
+index 0000000000..16d285553b
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t2-l5.js
+@@ -0,0 +1,465 @@
++// Algebra 1, Module 3, Topic 2, Lesson 5: systems of linear inequalities. `a` is the lesson, `h` its Honors copy.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const both = (id) => [`a:m3t2l5-${id}`, `h:m3t2l5h-${id}`];
++
++export default {
++  lessons: {
++    a: 'algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json',
++    h: 'algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json',
++  },
++  plans: [
++    /* ------------------------------------------------ a point in a system */
++    {
++      id: 'a-point-in-both',
++      covers: both('wu-2'),
++      problem: 'Check $(9, 20)$ and $(14, 40)$ in the system $y > 3x - 30$ and $y \\le -4x + 70$.',
++      es: { problem: 'Comprueba $(9, 20)$ y $(14, 40)$ en el sistema $y > 3x - 30$ y $y \\le -4x + 70$.', answer: '$(9, 20)$ es una solución. $(14, 40)$ no lo es.' },
++      start: ['y > 3x - 30', 'y \\le -4x + 70'],
++      steps: [
++        { check: { put: { x: '9', y: '20' } }, ...w('Test (9, 20) in both.', 'Both are true, so (9, 20) is a solution of the system.', 'Prueba (9, 20) en las dos.', 'Las dos son verdaderas, así que (9, 20) es solución del sistema.') },
++        { check: { in: 'y > 3x - 30', put: { x: '14', y: '40' } }, ...w('Test (14, 40) in the first.', 'This is true. The other still has to be tested.', 'Prueba (14, 40) en la primera.', 'Esto es verdadero. Falta probar la otra.') },
++        { check: { in: 'y \\le -4x + 70', put: { x: '14', y: '40' }, fails: true }, ...w('Test (14, 40) in the other.', 'This is false. A solution must make both true.', 'Prueba (14, 40) en la otra.', 'Esto es falso. Una solución debe hacer verdaderas las dos.') },
++      ],
++      answer: '(9, 20)',
++      answerSays: '$(9, 20)$ is a solution. $(14, 40)$ is not.',
++      proof: 'words',
++      because: '20 > -3 and 20 <= 34; 40 > 12, but 40 is not at most 14',
++    },
++    {
++      id: 'a-point-in-both-again',
++      covers: both('wu-2'),
++      problem: 'Check $(20, 75)$ and $(15, 25)$ in the system $y > -5x + 60$ and $y \\le 8x - 90$.',
++      es: { problem: 'Comprueba $(20, 75)$ y $(15, 25)$ en el sistema $y > -5x + 60$ y $y \\le 8x - 90$.', answer: '$(15, 25)$ es una solución. $(20, 75)$ no lo es.' },
++      start: ['y > -5x + 60', 'y \\le 8x - 90'],
++      steps: [
++        { check: { in: 'y > -5x + 60', put: { x: '20', y: '75' } }, ...w('Test (20, 75) in the first.', 'This is true. The other still has to be tested.', 'Prueba (20, 75) en la primera.', 'Esto es verdadero. Falta probar la otra.') },
++        { check: { in: 'y \\le 8x - 90', put: { x: '20', y: '75' }, fails: true }, ...w('Test (20, 75) in the other.', 'This is false. A solution must make both true.', 'Prueba (20, 75) en la otra.', 'Esto es falso. Una solución debe hacer verdaderas las dos.') },
++        { check: { put: { x: '15', y: '25' } }, ...w('Test (15, 25) in both.', 'Both are true, so (15, 25) is a solution of the system.', 'Prueba (15, 25) en las dos.', 'Las dos son verdaderas, así que (15, 25) es solución del sistema.') },
++      ],
++      answer: '(15, 25)',
++      answerSays: '$(15, 25)$ is a solution. $(20, 75)$ is not.',
++      proof: 'words',
++      because: '75 > -40, but 75 is not at most 70; 25 > -15 and 25 <= 30',
++    },
++    {
++      id: 'four-parts-of-the-plane',
++      covers: [...both('cw-6'), 'a:m3t2l5-p-5'],
++      problem: 'Test $(0, 0)$, $(0, 9)$, $(5, 0)$ and $(9, 0)$ in the system $x + y \\le 8$ and $x - y \\le 4$. Is $(6, 2)$, where the lines meet, a solution?',
++      es: { problem: 'Prueba $(0, 0)$, $(0, 9)$, $(5, 0)$ y $(9, 0)$ en el sistema $x + y \\le 8$ y $x - y \\le 4$. ¿Es $(6, 2)$, donde se cruzan las rectas, una solución?', answer: '$(0, 0)$ y $(6, 2)$ cumplen las dos. Los demás no.' },
++      start: ['x + y \\le 8', 'x - y \\le 4'],
++      steps: [
++        { plane: { points: [[0, 0], [0, 9], [5, 0], [9, 0]], on: ['y = 0', 'x = 0', 'y = 0', 'y = 0'], lines: ['x + y = 8', 'x - y = 4'] }, ...w('Draw both lines. They cut the plane in four parts, with a point in each.', 'Points in the same part always get the same result.', 'Dibuja las dos rectas. Cortan el plano en cuatro partes, con un punto en cada una.', 'Los puntos de una misma parte siempre dan el mismo resultado.') },
++        { check: { put: { x: '0', y: '0' } }, ...w('Test (0, 0) in both.', 'Both are true.', 'Prueba (0, 0) en las dos.', 'Las dos son verdaderas.') },
++        { check: { in: 'x + y \\le 8', put: { x: '0', y: '9' }, fails: true }, ...w('Test (0, 9) in the first.', 'False. In the other, 0 - 9 is -9, which is true.', 'Prueba (0, 9) en la primera.', 'Falso. En la otra, 0 - 9 es -9, que es verdadero.') },
++        { check: { in: 'x - y \\le 4', put: { x: '5', y: '0' }, fails: true }, ...w('Test (5, 0) in the other.', 'False. In the first, 5 + 0 is 5, which is true.', 'Prueba (5, 0) en la otra.', 'Falso. En la primera, 5 + 0 es 5, que es verdadero.') },
++        { check: { put: { x: '9', y: '0' }, fails: true }, ...w('Test (9, 0) in both.', 'Both are false.', 'Prueba (9, 0) en las dos.', 'Las dos son falsas.') },
++        { plane: { points: [[6, 2]], on: [['x + y = 8', 'x - y = 4']], shade: ['x + y \\le 8', 'x - y \\le 4'] }, ...w('Shade where both are true. Plot where the lines meet.', 'The overlap is the part that has (0, 0).', 'Sombrea donde las dos son verdaderas. Marca donde se cruzan las rectas.', 'La parte en común es la que tiene (0, 0).') },
++        { check: { put: { x: '6', y: '2' } }, ...w('Test (6, 2) in both, as any other point.', 'Both come out equal. Here both signs allow equal.', 'Prueba (6, 2) en las dos, como cualquier otro punto.', 'Las dos salen iguales. Aquí los dos signos permiten igual.') },
++      ],
++      answer: '(0, 0), (6, 2)',
++      answerSays: '$(0, 0)$ and $(6, 2)$ fit both. The others do not.',
++      proof: 'words',
++      because: 'the sums are 0, 9, 5, 9 and 8; the differences are 0, -9, 5, 9 and 4',
++    },
++    {
++      id: 'a-corner-that-counts',
++      covers: both('p-7'),
++      problem: 'For the system $y \\le -x + 7$ and $y \\ge 2x - 8$, Rosa says $(5, 2)$ is not a solution, because it is a corner. Is she right? Change the second sign so that the corner is left out.',
++      es: { problem: 'Para el sistema $y \\le -x + 7$ y $y \\ge 2x - 8$, Rosa dice que $(5, 2)$ no es solución, porque es una esquina. ¿Tiene razón? Cambia el segundo signo para que la esquina quede fuera.', answer: 'No tiene razón: $(5, 2)$ cumple las dos. Con $y > 2x - 8$ queda fuera.' },
++      start: ['y \\le -x + 7', 'y \\ge 2x - 8'],
++      steps: [
++        { plane: { points: [[5, 2]], on: [['y = -x + 7', 'y = 2x - 8']], lines: ['y = -x + 7', 'y = 2x - 8'], shade: ['y \\le -x + 7', 'y \\ge 2x - 8'] }, ...w('Draw both lines and shade the overlap. Both lines are solid.', '(5, 2) is where they cross.', 'Dibuja las dos rectas y sombrea la parte en común. Las dos son continuas.', '(5, 2) es donde se cruzan.') },
++        { check: { put: { x: '5', y: '2' } }, ...w('Test (5, 2) in both.', 'Both are true. A corner is tested like any other point.', 'Prueba (5, 2) en las dos.', 'Las dos son verdaderas. Una esquina se prueba como cualquier otro punto.') },
++        { line: { from: 'y \\ge 2x - 8', doing: 'y > 2x - 8', gives: 'y > 2x - 8' }, keeps: 'words', because: 'the same side, with the line left out', ...w('Keep the side, and take the line away.', 'Greater, with no equal part, leaves its line out.', 'Conserva el lado y quita la recta.', 'Mayor, sin la parte de igual, deja fuera su recta.') },
++        { check: { in: 'y > 2x - 8', put: { x: '5', y: '2' }, fails: true }, ...w('Test (5, 2) again.', 'Now it is false, so the corner is out.', 'Prueba (5, 2) otra vez.', 'Ahora es falso, así que la esquina queda fuera.') },
++      ],
++      answer: 'y > 2x - 8',
++      answerSays: 'She is not right: $(5, 2)$ fits both. With $y > 2x - 8$ it is left out.',
++      proof: 'words',
++      because: '-5 + 7 = 2 and 2(5) - 8 = 2, so both signs with equal keep the point, and a strict one does not',
++    },
++
++    /* ------------------------------------------------- writing a system */
++    {
++      id: 'seats-on-a-boat',
++      covers: [...both('wu-3'), ...both('p-4')],
++      problem: 'A boat holds at most 30 people. A front seat costs 14 dollars and a back seat costs 8. The trip must collect at least 320 dollars. Write the system for $x$ front and $y$ back seats. Then check 13 front and 16 back seats.',
++      es: { problem: 'Un barco lleva a lo más 30 personas. Un asiento de adelante cuesta 14 dólares y uno de atrás cuesta 8. El viaje debe reunir al menos 320 dólares. Escribe el sistema para $x$ asientos de adelante y $y$ de atrás. Luego comprueba 13 de adelante y 16 de atrás.', answer: '$x + y \\le 30$ y $14x + 8y \\ge 320$. El plan reúne 310 dólares, y no alcanza.' },
++      start: ['x + y \\le 30', '14x + 8y \\ge 320'],
++      steps: [
++        { line: { from: 'x + y', doing: 'x + y \\le 30', gives: 'x + y \\le 30' }, keeps: 'words', because: 'the people are x + y, and at most 30 is 30 or less', ...w('Count people first: front seats and back seats.', 'At most 30 means 30 or less.', 'Primero cuenta personas: asientos de adelante y de atrás.', 'A lo más 30 significa 30 o menos.') },
++        { line: { from: '14x + 8y', doing: '14x + 8y \\ge 320', gives: '14x + 8y \\ge 320' }, keeps: 'words', because: 'the money is 14 for each front seat and 8 for each back seat, and at least 320 is 320 or more', ...w('Now count money: 14 for each front seat, 8 for each back seat.', 'At least 320 means 320 or more.', 'Ahora cuenta dinero: 14 por cada asiento de adelante, 8 por cada uno de atrás.', 'Al menos 320 significa 320 o más.') },
++        { check: { in: 'x + y \\le 30', put: { x: '13', y: '16' } }, ...w('Check the people. Put in 13 and 16.', '29 people fit.', 'Comprueba las personas. Pon 13 y 16.', '29 personas caben.') },
++        { check: { in: '14x + 8y \\ge 320', put: { x: '13', y: '16' }, fails: true }, ...w('Check the money. Put in 13 and 16.', '182 and 128 make 310. That is less than 320.', 'Comprueba el dinero. Pon 13 y 16.', '182 y 128 dan 310. Eso es menos que 320.') },
++      ],
++      answer: 'x + y \\le 30',
++      answerSays: '$x + y \\le 30$ and $14x + 8y \\ge 320$. The plan collects 310 dollars, which is not enough.',
++      proof: 'words',
++      because: '13 + 16 = 29 and 14(13) + 8(16) = 310',
++    },
++    {
++      id: 'seats-at-a-show',
++      covers: [...both('wu-3'), ...both('p-4')],
++      problem: 'A hall holds at most 48 people. A chair costs 25 dollars and a bench seat costs 19. The show must collect at least 800 dollars. Write the system for $x$ chairs and $y$ bench seats. Then check 22 chairs and 17 bench seats.',
++      es: { problem: 'Una sala tiene lugar para a lo más 48 personas. Una silla cuesta 25 dólares y un lugar en banca cuesta 19. La función debe reunir al menos 800 dólares. Escribe el sistema para $x$ sillas y $y$ lugares en banca. Luego comprueba 22 sillas y 17 lugares en banca.', answer: '$x + y \\le 48$ y $25x + 19y \\ge 800$. El plan reúne 873 dólares, y cumple las dos.' },
++      start: ['x + y \\le 48', '25x + 19y \\ge 800'],
++      steps: [
++        { line: { from: 'x + y', doing: 'x + y \\le 48', gives: 'x + y \\le 48' }, keeps: 'words', because: 'the people are x + y, and at most 48 is 48 or less', ...w('Count people first: chairs and bench seats.', 'At most 48 means 48 or less.', 'Primero cuenta personas: sillas y lugares en banca.', 'A lo más 48 significa 48 o menos.') },
++        { line: { from: '25x + 19y', doing: '25x + 19y \\ge 800', gives: '25x + 19y \\ge 800' }, keeps: 'words', because: 'the money is 25 for each chair and 19 for each bench seat, and at least 800 is 800 or more', ...w('Now count money: 25 for each chair, 19 for each bench seat.', 'At least 800 means 800 or more.', 'Ahora cuenta dinero: 25 por cada silla, 19 por cada lugar en banca.', 'Al menos 800 significa 800 o más.') },
++        { check: { put: { x: '22', y: '17' } }, ...w('Check both. Put in 22 and 17.', '39 people fit, and 550 and 323 make 873 dollars.', 'Comprueba las dos. Pon 22 y 17.', '39 personas caben, y 550 y 323 dan 873 dólares.') },
++      ],
++      answer: 'x + y \\le 48',
++      answerSays: '$x + y \\le 48$ and $25x + 19y \\ge 800$. The plan collects 873 dollars, and it fits both.',
++      proof: 'words',
++      because: '22 + 17 = 39 and 25(22) + 19(17) = 873',
++    },
++    {
++      id: 'a-truck-with-a-limit-and-a-goal',
++      covers: both('cw-1'),
++      problem: 'A stove weighs 90 pounds and a chair weighs 60. A truck carries at most 720 pounds. Moving a stove pays 50 dollars and a chair pays 25, and the driver wants at least 200 dollars. Write the system for $x$ stoves and $y$ chairs.',
++      es: { problem: 'Una estufa pesa 90 libras y un sillón pesa 60. Un camión lleva a lo más 720 libras. Mover una estufa paga 50 dólares y un sillón paga 25, y el chofer quiere al menos 200 dólares. Escribe el sistema para $x$ estufas y $y$ sillones.', answer: '$90x + 60y \\le 720$ y $50x + 25y \\ge 200$.' },
++      start: ['90x + 60y \\le 720', '50x + 25y \\ge 200'],
++      steps: [
++        { line: { from: '90x + 60y', doing: '90x + 60y \\le 720', gives: '90x + 60y \\le 720' }, keeps: 'words', because: 'the weight is 90 for each stove and 60 for each chair, and at most 720 is 720 or less', ...w('Write the weight: 90 for each stove, 60 for each chair.', 'The truck sets a limit: 720 or less.', 'Escribe el peso: 90 por cada estufa, 60 por cada sillón.', 'El camión pone un límite: 720 o menos.') },
++        { line: { from: '50x + 25y', doing: '50x + 25y \\ge 200', gives: '50x + 25y \\ge 200' }, keeps: 'words', because: 'the pay is 50 for each stove and 25 for each chair, and at least 200 is 200 or more', ...w('Write the pay: 50 for each stove, 25 for each chair.', 'The driver sets a goal: 200 or more.', 'Escribe el pago: 50 por cada estufa, 25 por cada sillón.', 'El chofer pone una meta: 200 o más.') },
++        { check: { put: { x: '4', y: '5' } }, ...w('Try a load in both: 4 stoves and 5 chairs.', 'Each letter must mean the same thing in the two lines.', 'Prueba una carga en las dos: 4 estufas y 5 sillones.', 'Cada letra debe significar lo mismo en las dos líneas.') },
++      ],
++      answer: '90x + 60y \\le 720',
++      answerSays: '$90x + 60y \\le 720$ and $50x + 25y \\ge 200$.',
++      proof: 'words',
++      because: 'weight and pay are each written with their own sign; 4 stoves and 5 chairs weigh 660 and pay 325',
++    },
++    {
++      id: 'minutes-and-calories',
++      covers: both('cw-9'),
++      problem: 'Leo has at most 90 minutes. Walking burns 4.5 calories a minute and running burns 12.5. He wants to burn at least 700. Write the system for $x$ minutes walking and $y$ running. How many calories are 90 minutes of running?',
++      es: { problem: 'Leo tiene a lo más 90 minutos. Caminar quema 4.5 calorías por minuto y correr quema 12.5. Quiere quemar al menos 700. Escribe el sistema para $x$ minutos caminando y $y$ corriendo. ¿Cuántas calorías son 90 minutos de correr?', answer: '$x + y \\le 90$ y $4.5x + 12.5y \\ge 700$. Son 1125 calorías.' },
++      start: ['x + y \\le 90', '4.5x + 12.5y \\ge 700'],
++      steps: [
++        { line: { from: 'x + y', doing: 'x + y \\le 90', gives: 'x + y \\le 90' }, keeps: 'words', because: 'the minutes are x + y, and at most 90 is 90 or less', ...w('Add the minutes.', 'At most 90 means 90 or less.', 'Suma los minutos.', 'A lo más 90 significa 90 o menos.') },
++        { line: { from: '4.5x + 12.5y', doing: '4.5x + 12.5y \\ge 700', gives: '4.5x + 12.5y \\ge 700' }, keeps: 'words', because: 'calories a minute times minutes, for each', ...w('Add the calories: the rate times the minutes, for each.', 'At least 700 means 700 or more.', 'Suma las calorías: la razón por los minutos, para cada una.', 'Al menos 700 significa 700 o más.') },
++        { line: { from: '4.5x + 12.5y', doing: '4.5(0) + 12.5(90)', gives: '1125' }, keeps: 'value', with: { x: 0, y: 90 }, ...w('For running only, put in 0 for x and 90 for y.', 'No walking adds no calories.', 'Para solo correr, pon 0 en lugar de x y 90 en lugar de y.', 'No caminar no suma calorías.') },
++      ],
++      answer: 'x + y \\le 90',
++      answerSays: '$x + y \\le 90$ and $4.5x + 12.5y \\ge 700$. It is 1125 calories.',
++      proof: 'words',
++      because: '12.5 times 90 is 1125',
++    },
++
++    /* ------------------------------------------------- checking a choice */
++    {
++      id: 'two-loads-for-a-truck',
++      covers: both('cw-2'),
++      problem: 'A driver takes $x$ stoves and $y$ chairs: $90x + 60y \\le 720$ for the weight and $50x + 25y \\ge 200$ for the pay. Is $(4, 5)$ a solution? Is $(2, 3)$?',
++      es: { problem: 'Un chofer lleva $x$ estufas y $y$ sillones: $90x + 60y \\le 720$ para el peso y $50x + 25y \\ge 200$ para el pago. ¿Es $(4, 5)$ una solución? ¿Lo es $(2, 3)$?', answer: '$(4, 5)$ es una solución. $(2, 3)$ no paga lo suficiente.' },
++      start: ['90x + 60y \\le 720', '50x + 25y \\ge 200'],
++      steps: [
++        { check: { put: { x: '4', y: '5' } }, ...w('Test (4, 5) in both.', '660 pounds is safe, and 325 dollars meets the goal.', 'Prueba (4, 5) en las dos.', '660 libras es seguro, y 325 dólares cumplen la meta.') },
++        { check: { in: '90x + 60y \\le 720', put: { x: '2', y: '3' } }, ...w('Test (2, 3) in the weight.', '360 pounds is safe.', 'Prueba (2, 3) en el peso.', '360 libras es seguro.') },
++        { check: { in: '50x + 25y \\ge 200', put: { x: '2', y: '3' }, fails: true }, ...w('Test (2, 3) in the pay.', '175 dollars is under the goal. To miss either line is enough to be out.', 'Prueba (2, 3) en el pago.', '175 dólares no llegan a la meta. Fallar en cualquiera de las dos basta para quedar fuera.') },
++      ],
++      answer: '(4, 5)',
++      answerSays: '$(4, 5)$ is a solution. $(2, 3)$ does not pay enough.',
++      proof: 'words',
++      because: '(4, 5) weighs 660 and pays 325; (2, 3) weighs 360 and pays 175',
++    },
++    {
++      id: 'three-workouts-in-a-system',
++      covers: both('cw-11'),
++      problem: 'Leo walks $x$ minutes and runs $y$: $x + y \\le 90$ and $4.5x + 12.5y \\ge 700$. Which of $(30, 70)$, $(20, 50)$ and $(40, 36)$ satisfy both?',
++      es: { problem: 'Leo camina $x$ minutos y corre $y$: $x + y \\le 90$ y $4.5x + 12.5y \\ge 700$. ¿Cuáles de $(30, 70)$, $(20, 50)$ y $(40, 36)$ cumplen las dos?', answer: 'Solo $(20, 50)$.' },
++      start: ['x + y \\le 90', '4.5x + 12.5y \\ge 700'],
++      steps: [
++        { check: { in: 'x + y \\le 90', put: { x: '30', y: '70' }, fails: true }, ...w('Test (30, 70) in the minutes.', '100 minutes is too long. The 1010 calories cannot save it.', 'Prueba (30, 70) en los minutos.', '100 minutos es demasiado. Las 1010 calorías no lo salvan.') },
++        { check: { put: { x: '20', y: '50' } }, ...w('Test (20, 50) in both.', '70 minutes is short enough, and 90 and 625 make 715 calories.', 'Prueba (20, 50) en las dos.', '70 minutos caben, y 90 y 625 dan 715 calorías.') },
++        { check: { in: '4.5x + 12.5y \\ge 700', put: { x: '40', y: '36' }, fails: true }, ...w('Test (40, 36) in the calories.', '180 and 450 make 630, which is too few. Its 76 minutes were fine.', 'Prueba (40, 36) en las calorías.', '180 y 450 dan 630, que son muy pocas. Sus 76 minutos estaban bien.') },
++      ],
++      answer: '(20, 50)',
++      answerSays: 'Only $(20, 50)$.',
++      proof: 'words',
++      because: 'the minutes are 100, 70 and 76; the calories are 1010, 715 and 630',
++    },
++    {
++      id: 'hours-at-two-jobs',
++      covers: both('p-9'),
++      problem: 'Ava babysits $x$ hours for 14 dollars and walks dogs $y$ hours for 6: $x + y \\le 15$ and $14x + 6y \\ge 138$. Check $(9, 6)$ and $(5, 7)$. If she walks dogs 9 hours, how long can she babysit?',
++      es: { problem: 'Ava cuida niños $x$ horas por 14 dólares y pasea perros $y$ horas por 6: $x + y \\le 15$ y $14x + 6y \\ge 138$. Comprueba $(9, 6)$ y $(5, 7)$. Si pasea perros 9 horas, ¿cuánto puede cuidar niños?', answer: '$(9, 6)$ cumple las dos y $(5, 7)$ no. Con 9 horas de perros, debe cuidar niños 6 horas.' },
++      start: ['x + y \\le 15', '14x + 6y \\ge 138'],
++      steps: [
++        { check: { put: { x: '9', y: '6' } }, ...w('Test (9, 6) in both.', '126 and 36 make 162 dollars in 15 hours. Both are true.', 'Prueba (9, 6) en las dos.', '126 y 36 dan 162 dólares en 15 horas. Las dos son verdaderas.') },
++        { check: { in: '14x + 6y \\ge 138', put: { x: '5', y: '7' }, fails: true }, ...w('Test (5, 7) in the money.', '70 and 42 make 112 dollars. That is too little.', 'Prueba (5, 7) en el dinero.', '70 y 42 dan 112 dólares. Eso es muy poco.') },
++        { line: { from: 'x + 9 \\le 15', doing: 'x + 9 - 9 \\le 15 - 9', gives: 'x \\le 6' }, keeps: 'solutions', ...w('Put in 9 for $y$ in the hours. Subtract 9.', 'So she has 6 hours left at most.', 'Pon 9 en lugar de $y$ en las horas. Resta 9.', 'Así que le quedan a lo más 6 horas.') },
++        { line: { from: '14x + 54 \\ge 138', doing: '14x + 54 - 54 \\ge 138 - 54', gives: '14x \\ge 84' }, keeps: 'solutions', ...w('Put in 9 for $y$ in the money: 6 times 9 is 54. Subtract 54.', 'She still needs 84 dollars from babysitting.', 'Pon 9 en lugar de $y$ en el dinero: 6 por 9 es 54. Resta 54.', 'Todavía necesita 84 dólares de cuidar niños.') },
++        { line: { doing: '\\frac{14x}{14} \\ge \\frac{84}{14}', gives: 'x \\ge 6' }, keeps: 'solutions', ...w('Divide both sides by 14.', 'At most 6 and at least 6: only 6 hours fits both.', 'Divide los dos lados entre 14.', 'A lo más 6 y al menos 6: solo 6 horas cumplen las dos.') },
++      ],
++      answer: 'x = 6',
++      answerSays: '$(9, 6)$ fits both and $(5, 7)$ does not. With 9 hours of dogs, she must babysit 6 hours.',
++      proof: 'words',
++      because: '14(9) + 6(6) = 162; 14(5) + 6(7) = 112; with y = 9 the lines give x at most 6 and x at least 6',
++    },
++
++    /* ------------------------------------------------- drawing a system */
++    {
++      id: 'draw-both-limits-of-a-truck',
++      covers: both('cw-3'),
++      problem: 'Graph the system $90x + 60y \\le 720$ and $50x + 25y \\ge 200$, for $x$ stoves and $y$ chairs on a truck. Test $(4, 5)$.',
++      es: { problem: 'Haz la gráfica del sistema $90x + 60y \\le 720$ y $50x + 25y \\ge 200$, para $x$ estufas y $y$ sillones en un camión. Prueba $(4, 5)$.', answer: 'La parte entre las dos rectas continuas. $(4, 5)$ está en ella.' },
++      start: ['90x + 60y \\le 720', '50x + 25y \\ge 200'],
++      steps: [
++        { plane: { bounds: { xMin: -1, xMax: 13, yMin: -1, yMax: 13 }, points: [[8, 0], [0, 12]], on: ['90x + 60y = 720', '90x + 60y = 720'], lines: ['90x + 60y = 720'], shade: ['90x + 60y \\le 720'] }, ...w('Weight: 8 stoves alone, or 12 chairs alone. Draw the line. Shade below.', '(0, 0) weighs nothing, so its side is the safe side.', 'Peso: 8 estufas solas o 12 sillones solos. Dibuja la recta. Sombrea abajo.', '(0, 0) no pesa nada, así que su lado es el seguro.') },
++        { plane: { points: [[4, 0], [0, 8]], on: ['50x + 25y = 200', '50x + 25y = 200'], lines: ['50x + 25y = 200'] }, ...w('Pay: 4 stoves alone, or 8 chairs alone. Draw that line.', 'Both signs allow equal, so both lines are solid.', 'Pago: 4 estufas solas u 8 sillones solos. Dibuja esa recta.', 'Los dos signos permiten igual, así que las dos rectas son continuas.') },
++        { plane: { shade: ['90x + 60y \\le 720', '50x + 25y \\ge 200'] }, ...w('Shade only where both are true.', '(0, 0) pays nothing, so the pay is met on the other side of its line.', 'Sombrea solo donde las dos son verdaderas.', '(0, 0) no paga nada, así que el pago se cumple al otro lado de su recta.') },
++        { check: { put: { x: '4', y: '5' } }, ...w('Test (4, 5) in both.', 'Both are true, so the point must be in the overlap.', 'Prueba (4, 5) en las dos.', 'Las dos son verdaderas, así que el punto debe estar en la parte en común.') },
++        { plane: { points: [[4, 5]], on: ['x = 4'] }, ...w('Plot (4, 5). It is between the lines.', 'The picture and the test say the same.', 'Marca (4, 5). Está entre las rectas.', 'El dibujo y la prueba dicen lo mismo.') },
++      ],
++      answer: '(4, 5)',
++      answerSays: 'The part from one solid line to the other. $(4, 5)$ is in it.',
++      proof: 'words',
++      because: 'the intercepts are 8 and 12, and 4 and 8; (4, 5) weighs 660 and pays 325',
++    },
++    {
++      id: 'see-the-overlap-of-a-workout',
++      covers: both('cw-10'),
++      problem: 'Leo walks $x$ minutes and runs $y$: $x + y \\le 90$ and $4.5x + 12.5y \\ge 700$. Show the overlap. Is $(20, 50)$ in it? Find another point that is.',
++      es: { problem: 'Leo camina $x$ minutos y corre $y$: $x + y \\le 90$ y $4.5x + 12.5y \\ge 700$. Muestra la parte en común. ¿Está $(20, 50)$ en ella? Busca otro punto que esté.', answer: 'Sí. Otro punto es $(8, 60)$.' },
++      start: ['x + y \\le 90', '4.5x + 12.5y \\ge 700'],
++      steps: [
++        { plane: { bounds: { xMin: -10, xMax: 100, yMin: -10, yMax: 100 }, points: [[0, 90], [0, 56]], on: ['x + y = 90', '4.5x + 12.5y = 700'], lines: ['x + y = 90', '4.5x + 12.5y = 700'] }, ...w('Draw both lines. They meet the $y$-axis at 90 and at 56.', '90 minutes is the longest, and 56 minutes of running burns 700.', 'Dibuja las dos rectas. Cruzan el eje $y$ en 90 y en 56.', '90 minutos es lo más largo, y 56 minutos de correr queman 700.') },
++        { plane: { shade: ['x + y \\le 90', '4.5x + 12.5y \\ge 700'] }, ...w('Shade below the minutes line and above the calories line.', 'Short enough, and enough calories.', 'Sombrea debajo de la recta de minutos y arriba de la de calorías.', 'No muy largo, y con suficientes calorías.') },
++        { check: { put: { x: '20', y: '50' } }, ...w('Test (20, 50) in both.', '70 minutes and 715 calories: both are true.', 'Prueba (20, 50) en las dos.', '70 minutos y 715 calorías: las dos son verdaderas.') },
++        { plane: { points: [[20, 50], [8, 60]], on: ['x = 20', 'x = 8'] }, ...w('Plot (20, 50). Pick another point in the shading: (8, 60).', 'Any point in the overlap will do. Then test it too.', 'Marca (20, 50). Elige otro punto en el sombreado: (8, 60).', 'Cualquier punto de la parte en común sirve. Luego pruébalo también.') },
++        { check: { put: { x: '8', y: '60' } }, ...w('Test (8, 60) in both.', '68 minutes, and 36 and 750 make 786 calories.', 'Prueba (8, 60) en las dos.', '68 minutos, y 36 y 750 dan 786 calorías.') },
++      ],
++      answer: '(8, 60)',
++      answerSays: 'Yes. Another point is $(8, 60)$.',
++      proof: 'words',
++      because: '(20, 50) gives 70 and 715; (8, 60) gives 68 and 786',
++    },
++    {
++      id: 'draw-the-hours-of-two-jobs',
++      covers: both('p-8'),
++      problem: 'Ben cuts grass for 12 dollars an hour and paints for 9. He works at most 15 hours and wants at least 144 dollars. Write the system for $x$ hours of grass and $y$ of paint, and graph it. Test $(10, 4)$.',
++      es: { problem: 'Ben corta pasto por 12 dólares la hora y pinta por 9. Trabaja a lo más 15 horas y quiere al menos 144 dólares. Escribe el sistema para $x$ horas de pasto y $y$ de pintura, y haz su gráfica. Prueba $(10, 4)$.', answer: '$x + y \\le 15$ y $12x + 9y \\ge 144$. $(10, 4)$ es una solución.' },
++      start: ['x + y \\le 15', '12x + 9y \\ge 144'],
++      steps: [
++        { line: { from: ['x + y', '12x + 9y'], doing: ['x + y \\le 15', '12x + 9y \\ge 144'], gives: ['x + y \\le 15', '12x + 9y \\ge 144'] }, keeps: 'words', because: 'hours: at most 15; dollars: 12 for each hour of grass and 9 for each of paint, at least 144', ...w('Write the hours, then the dollars.', 'At most is $\\le$, and at least is $\\ge$.', 'Escribe las horas y luego los dólares.', 'A lo más es $\\le$, y al menos es $\\ge$.') },
++        { plane: { bounds: { xMin: -2, xMax: 18, yMin: -2, yMax: 18 }, points: [[15, 0], [0, 15]], on: ['x + y = 15', 'x + y = 15'], lines: ['x + y = 15'], shade: ['x + y \\le 15'] }, ...w('Draw the hours line through 15 on each axis. Shade below.', 'Fewer hours are allowed.', 'Dibuja la recta de horas por 15 en cada eje. Sombrea abajo.', 'Se permiten menos horas.') },
++        { plane: { points: [[12, 0], [0, 16]], on: ['12x + 9y = 144', '12x + 9y = 144'], lines: ['12x + 9y = 144'], shade: ['x + y \\le 15', '12x + 9y \\ge 144'] }, ...w('Draw the dollars line through 12 and 16. Shade only the overlap.', 'More dollars is above this line, and the hours still hold.', 'Dibuja la recta de dólares por 12 y 16. Sombrea solo la parte en común.', 'Más dólares queda arriba de esta recta, y las horas siguen valiendo.') },
++        { check: { put: { x: '10', y: '4' } }, ...w('Test (10, 4) in both.', '14 hours, and 120 and 36 make 156 dollars.', 'Prueba (10, 4) en las dos.', '14 horas, y 120 y 36 dan 156 dólares.') },
++      ],
++      answer: 'x + y \\le 15',
++      answerSays: '$x + y \\le 15$ and $12x + 9y \\ge 144$. $(10, 4)$ is a solution.',
++      proof: 'words',
++      because: '10 + 4 = 14 and 12(10) + 9(4) = 156',
++    },
++    {
++      id: 'where-the-lines-cross-in-a-mix',
++      covers: both('cw-4'),
++      problem: 'Eva mixes $x$ kilos of sand and $y$ of soil: $x + y < 40$ for the weight and $2x + 5y \\le 110$ for the cost. The lines cross at $(30, 10)$. Is it a solution? Could she make that mix?',
++      es: { problem: 'Eva mezcla $x$ kilos de arena y $y$ de tierra: $x + y < 40$ para el peso y $2x + 5y \\le 110$ para el costo. Las rectas se cruzan en $(30, 10)$. ¿Es una solución? ¿Podría hacer esa mezcla?', answer: 'Podría hacerla, pero pesa 40 kilos, y debe pesar menos. No es una solución.' },
++      start: ['x + y < 40', '2x + 5y \\le 110'],
++      steps: [
++        { check: { in: '2x + 5y \\le 110', put: { x: '30', y: '10' } }, ...w('Test (30, 10) in the cost.', '60 and 50 make 110. The sign allows equal, so this is true.', 'Prueba (30, 10) en el costo.', '60 y 50 dan 110. El signo permite igual, así que es verdadero.') },
++        { check: { in: 'x + y < 40', put: { x: '30', y: '10' }, fails: true }, ...w('Test (30, 10) in the weight.', '40 is not less than 40, so this is false.', 'Prueba (30, 10) en el peso.', '40 no es menor que 40, así que es falso.') },
++        { plane: { bounds: { xMin: -5, xMax: 60, yMin: -5, yMax: 60 }, points: [[30, 10]], on: [['x + y = 40', '2x + 5y = 110']], lines: [{ is: 'x + y = 40', dashed: true }, '2x + 5y = 110'], shade: ['x + y < 40', '2x + 5y \\le 110'] }, ...w('Draw both lines, the weight line dashed. Shade the overlap.', 'The overlap is a whole region: it has no end of points.', 'Dibuja las dos rectas, la del peso punteada. Sombrea la parte en común.', 'La parte en común es toda una región: tiene puntos sin fin.') },
++        { check: { put: { x: '10', y: '6.5' } }, ...w('Ask what the numbers mean. Test 10 kilos of sand and 6.5 of soil.', 'Kilos can be decimals, but never less than 0.', 'Pregunta qué significan los números. Prueba 10 kilos de arena y 6.5 de tierra.', 'Los kilos pueden ser decimales, pero nunca menos de 0.') },
++      ],
++      answer: '40',
++      answerSays: 'She could make it, but it weighs 40 kilos, and it must weigh less. It is not a solution.',
++      proof: 'words',
++      because: '30 + 10 = 40 is not less than 40; 2(30) + 5(10) = 110',
++    },
++
++    /* ------------------------------------------------- reading a region */
++    {
++      id: 'which-side-of-two-crossed-lines',
++      covers: [...both('cw-12'), ...both('cw-13')],
++      problem: 'Two dashed lines cross at $(0, -2)$: $y = \\frac{3}{4}x - 2$ and $y = -\\frac{3}{4}x - 2$. Where is the region $y > \\frac{3}{4}x - 2$ and $y < -\\frac{3}{4}x - 2$? Test $(-8, -3)$.',
++      es: { problem: 'Dos rectas punteadas se cruzan en $(0, -2)$: $y = \\frac{3}{4}x - 2$ y $y = -\\frac{3}{4}x - 2$. ¿Dónde está la región $y > \\frac{3}{4}x - 2$ y $y < -\\frac{3}{4}x - 2$? Prueba $(-8, -3)$.', answer: 'A la izquierda de $(0, -2)$. $(-8, -3)$ está en ella.' },
++      start: ['y > \\frac{3}{4}x - 2', 'y < -\\frac{3}{4}x - 2'],
++      steps: [
++        { plane: { points: [[0, -2], [-8, -3]], on: ['y = \\frac{3}{4}x - 2', 'x = -8'], lines: [{ is: 'y = \\frac{3}{4}x - 2', dashed: true }, { is: 'y = -\\frac{3}{4}x - 2', dashed: true }] }, ...w('Draw both lines and plot (-8, -3).', 'The same lines can belong to four systems. The signs tell which.', 'Dibuja las dos rectas y marca (-8, -3).', 'Las mismas rectas pueden ser de cuatro sistemas. Los signos dicen cuál.') },
++        { line: { from: ['\\frac{3}{4}x - 2', '-\\frac{3}{4}x - 2'], doing: ['\\frac{3}{4}(-8) - 2', '-\\frac{3}{4}(-8) - 2'], gives: ['-8', '4'] }, keeps: 'value', with: { x: -8 }, ...w('Find the height of each line at $x = -8$.', 'Now the point can be compared with both.', 'Halla la altura de cada recta en $x = -8$.', 'Ahora el punto se puede comparar con las dos.') },
++        { check: { put: { x: '-8', y: '-3' } }, ...w('Test (-8, -3) in both.', '-3 is above -8, and it is below 4. Both are true.', 'Prueba (-8, -3) en las dos.', '-3 está arriba de -8 y debajo de 4. Las dos son verdaderas.') },
++        { plane: { shade: ['y > \\frac{3}{4}x - 2', 'y < -\\frac{3}{4}x - 2'] }, ...w('Shade the part that has the point.', 'It is on the left, above the rising line and below the falling line.', 'Sombrea la parte que tiene el punto.', 'Está a la izquierda, arriba de la recta que sube y debajo de la que baja.') },
++      ],
++      answer: '(-8, -3)',
++      answerSays: 'To the left of $(0, -2)$. $(-8, -3)$ is in it.',
++      proof: 'words',
++      because: 'at x = -8 the lines are at -8 and 4, and -3 is between them',
++    },
++    {
++      id: 'rewrite-then-compare',
++      covers: both('cw-15'),
++      problem: 'Rewrite $y - 5x < 6$ and $5x - 4 < y$ with $y$ alone. Where are the points that fit both?',
++      es: { problem: 'Escribe $y - 5x < 6$ y $5x - 4 < y$ con $y$ sola. ¿Dónde están los puntos que cumplen las dos?', answer: 'En la franja que va de $y = 5x - 4$ a $y = 5x + 6$.' },
++      start: ['y - 5x < 6', '5x - 4 < y'],
++      steps: [
++        { line: { from: 'y - 5x < 6', doing: 'y - 5x + 5x < 6 + 5x', gives: 'y < 5x + 6' }, keeps: 'solutions', ...w('Add $5x$ to both sides of the first.', 'Now it says: below the line $y = 5x + 6$.', 'Suma $5x$ a los dos lados de la primera.', 'Ahora dice: debajo de la recta $y = 5x + 6$.') },
++        { line: { from: '5x - 4 < y', doing: 'y > 5x - 4', gives: 'y > 5x - 4' }, keeps: 'solutions', ...w('Turn the other around, with $y$ first.', 'The sign turns too. It says: above the line $y = 5x - 4$.', 'Voltea la otra, con $y$ primero.', 'El signo también se voltea. Dice: arriba de la recta $y = 5x - 4$.') },
++        { plane: { points: [[0, 6], [0, -4]], on: ['y = 5x + 6', 'y = 5x - 4'], lines: [{ is: 'y = 5x + 6', dashed: true }, { is: 'y = 5x - 4', dashed: true }] }, ...w('Draw both lines. They have the same slope, so they never meet.', 'What matters now is which is higher: 6 is above -4.', 'Dibuja las dos rectas. Tienen la misma pendiente, así que nunca se cruzan.', 'Ahora importa cuál está más alta: 6 está arriba de -4.') },
++        { plane: { shade: ['y < 5x + 6', 'y > 5x - 4'] }, ...w('Shade below the higher line and above the lower line.', 'The two sides face each other, so they overlap.', 'Sombrea debajo de la recta alta y arriba de la baja.', 'Los dos lados se miran, así que tienen una parte en común.') },
++        { check: { put: { x: '0', y: '0' } }, ...w('Test (0, 0) in both, as they were given.', 'Both are true, and the point is in the shading.', 'Prueba (0, 0) en las dos, como estaban escritas.', 'Las dos son verdaderas, y el punto está en el sombreado.') },
++      ],
++      answer: 'y < 5x + 6',
++      answerSays: 'In the strip from $y = 5x - 4$ to $y = 5x + 6$.',
++      proof: 'words',
++      because: 'below the higher of two parallel lines and above the lower',
++    },
++    {
++      id: 'sides-that-never-meet',
++      covers: ['h:m3t2l5h-p-14'],
++      problem: 'Do any points fit both $3x - y > 6$ and $y > 3x + 1$?',
++      es: { problem: '¿Hay puntos que cumplan $3x - y > 6$ y $y > 3x + 1$?', answer: 'No. $y < 3x - 6$ está debajo de una recta y $y > 3x + 1$ arriba de otra más alta.' },
++      start: ['3x - y > 6', 'y > 3x + 1'],
++      steps: [
++        { line: { from: '3x - y > 6', doing: '3x - y - 3x > 6 - 3x', gives: '-y > 6 - 3x' }, keeps: 'solutions', ...w('Subtract $3x$ from both sides of the first.', 'This leaves the $y$-term alone.', 'Resta $3x$ de los dos lados de la primera.', 'Esto deja solo el término con $y$.') },
++        { line: { doing: '\\frac{-y}{-1} < \\frac{6 - 3x}{-1}', gives: 'y < 3x - 6' }, keeps: 'solutions', ...w('Divide both sides by -1. The sign turns around.', 'Dividing by a negative number always turns it.', 'Divide los dos lados entre -1. El signo se voltea.', 'Dividir entre un número negativo siempre lo voltea.') },
++        { plane: { points: [[0, -6], [0, 1]], on: ['y = 3x - 6', 'y = 3x + 1'], lines: [{ is: 'y = 3x - 6', dashed: true }, { is: 'y = 3x + 1', dashed: true }], arrows: [[[0, -6], [0, -9]], [[0, 1], [0, 4]]] }, because: 'the arrows show which side of each line is wanted', ...w('Draw both lines. The arrows show the side that each asks for.', 'Below the lower line, and above the higher line.', 'Dibuja las dos rectas. Las flechas muestran el lado que pide cada una.', 'Debajo de la recta baja y arriba de la recta alta.') },
++        { check: { put: { x: '0', y: '0' }, fails: true }, ...w('Test (0, 0), from the middle.', 'Both are false there. The sides point away from each other.', 'Prueba (0, 0), del centro.', 'Las dos son falsas ahí. Los lados se alejan uno del otro.') },
++      ],
++      answer: 'y < 3x - 6',
++      answerSays: 'No. $y < 3x - 6$ is below a line, and $y > 3x + 1$ is above a higher line.',
++      proof: 'words',
++      because: 'the lines have the same slope, and the sides wanted are below the lower and above the higher',
++    },
++    {
++      id: 'a-system-from-its-graph',
++      covers: both('p-10'),
++      problem: 'A graph has two solid lines. The first goes through $(0, -4)$ and $(2, 2)$, the other through $(0, 8)$ and $(4, 4)$. The part below both is shaded. Write the system. Is the corner $(3, 5)$ a solution?',
++      es: { problem: 'Una gráfica tiene dos rectas continuas. La primera pasa por $(0, -4)$ y $(2, 2)$, la otra por $(0, 8)$ y $(4, 4)$. La parte debajo de las dos está sombreada. Escribe el sistema. ¿Es la esquina $(3, 5)$ una solución?', answer: '$y \\le 3x - 4$ y $y \\le -x + 8$. La esquina $(3, 5)$ es una solución.' },
++      start: ['y \\le 3x - 4', 'y \\le -x + 8'],
++      steps: [
++        { plane: { points: [[0, -4], [2, 2]], on: ['y = 3x - 4', 'y = 3x - 4'], lines: ['y = 3x - 4'], arrows: [[[0, -4], [2, -4]], [[2, -4], [2, 2]]] }, ...w('First line: it starts at -4, and goes right 2 and up 6.', '6 over 2 is a slope of 3.', 'Primera recta: empieza en -4, va 2 a la derecha y sube 6.', '6 sobre 2 es una pendiente de 3.') },
++        { plane: { points: [[0, 8], [4, 4]], on: ['y = -x + 8', 'y = -x + 8'], lines: ['y = -x + 8'], arrows: [[[0, 8], [0, 4]], [[0, 4], [4, 4]]] }, ...w('Other line: it starts at 8, and goes down 4 and right 4.', '-4 over 4 is a slope of -1.', 'Otra recta: empieza en 8, baja 4 y va 4 a la derecha.', '-4 sobre 4 es una pendiente de -1.') },
++        { plane: { shade: ['y \\le 3x - 4', 'y \\le -x + 8'], points: [[3, 5]], on: [['y = 3x - 4', 'y = -x + 8']] }, ...w('Shade as in the graph, below both. Plot the corner.', 'Below means $y$ is less. Solid means equal counts.', 'Sombrea como en la gráfica, debajo de las dos. Marca la esquina.', 'Debajo significa que $y$ es menor. Continua significa que igual cuenta.') },
++        { line: { from: ['y = 3x - 4', 'y = -x + 8'], doing: ['y \\le 3x - 4', 'y \\le -x + 8'], gives: ['y \\le 3x - 4', 'y \\le -x + 8'] }, keeps: 'words', because: 'below each line, with the line', ...w('Write each line with its sign.', 'The line comes first, and the sign says the side.', 'Escribe cada recta con su signo.', 'Primero va la recta, y el signo dice el lado.') },
++        { check: { put: { x: '3', y: '5' } }, ...w('Test the corner (3, 5) in both.', 'Both come out equal, and here equal counts in both.', 'Prueba la esquina (3, 5) en las dos.', 'Las dos salen iguales, y aquí igual cuenta en las dos.') },
++      ],
++      answer: 'y \\le 3x - 4',
++      answerSays: '$y \\le 3x - 4$ and $y \\le -x + 8$. The corner $(3, 5)$ is a solution.',
++      proof: 'words',
++      because: '3(3) - 4 = 5 and -3 + 8 = 5, and both lines are included',
++    },
++
++    /* --------------------------------------------------------------- Honors */
++    {
++      id: 'a-strip-that-opens-and-closes',
++      covers: ['h:m3t2l5h-p-11'],
++      problem: 'For which values of $k$ does the system $y \\ge 4x + 7$ and $y \\le 4x + k$ have solutions? What happens when $k = 7$?',
++      es: { problem: '¿Para qué valores de $k$ tiene soluciones el sistema $y \\ge 4x + 7$ y $y \\le 4x + k$? ¿Qué pasa cuando $k = 7$?', answer: '$k \\ge 7$. Con $k = 7$ quedan solo los puntos de una recta.' },
++      start: ['y \\ge 4x + 7', 'y \\le 4x + k'],
++      steps: [
++        { plane: { bounds: { xMin: -12, xMax: 12, yMin: -12, yMax: 12 }, points: [[0, 7]], on: ['y = 4x + 7'], lines: ['y = 4x + 7'], shade: ['y \\ge 4x + 7'] }, ...w('Draw the line that has no k. Shade above it.', 'This one never moves.', 'Dibuja la recta que no tiene k. Sombrea arriba.', 'Esta nunca se mueve.') },
++        { plane: { points: [[0, 11]], on: ['y = 4x + 11'], lines: ['y = 4x + 11'], shade: ['y \\ge 4x + 7', 'y \\le 4x + 11'] }, ...w('Try a k: 11. Draw $y = 4x + 11$ and shade the strip.', 'k is where this line meets the $y$-axis. A higher k opens the strip.', 'Prueba un k: 11. Dibuja $y = 4x + 11$ y sombrea la franja.', 'k es donde esta recta cruza el eje $y$. Un k más alto abre la franja.') },
++        { line: { from: '4x + 7 \\le 4x + k', doing: '4x + 7 - 4x \\le 4x + k - 4x', gives: '7 \\le k' }, keeps: 'solutions', ...w('The top line must not be under the bottom line. Subtract $4x$.', 'There must be room for $y$ from the bottom to the top.', 'La recta de arriba no puede estar debajo de la de abajo. Resta $4x$.', 'Debe haber lugar para $y$ de abajo hasta arriba.') },
++        { line: { doing: 'k \\ge 7', gives: 'k \\ge 7' }, keeps: 'solutions', ...w('Say it with k first.', '7 is at most k means k is at least 7.', 'Dilo con k primero.', '7 es a lo más k significa que k es al menos 7.') },
++        { line: { from: '4x + 7 \\le y \\le 4x + 7', doing: 'y = 4x + 7', gives: 'y = 4x + 7' }, keeps: 'solutions', ...w('Put in 7 for k. Now $y$ is held from both sides.', 'The strip is closed, and the line is what stays.', 'Pon 7 en lugar de k. Ahora $y$ queda sujeta por los dos lados.', 'La franja se cierra, y lo que queda es la recta.') },
++      ],
++      answer: 'k \\ge 7',
++      answerSays: '$k \\ge 7$. With $k = 7$ what is left is the points on a line.',
++      proof: 'words',
++      because: 'the band from 4x + 7 up to 4x + k is not empty exactly when k is at least 7',
++    },
++    {
++      id: 'a-triangle-and-its-corners',
++      covers: ['h:m3t2l5h-p-13'],
++      problem: 'The region $x \\ge 0$, $y \\ge 0$ and $3x + y \\le 12$ is a triangle. Find its area and the greatest $x + y$ in it. Is $(2, 5)$ in it?',
++      es: { problem: 'La región $x \\ge 0$, $y \\ge 0$ y $3x + y \\le 12$ es un triángulo. Halla su área y el mayor $x + y$ en él. ¿Está $(2, 5)$ en él?', answer: 'El área es 24. El mayor $x + y$ es 12. $(2, 5)$ sí está en él.' },
++      start: '3x + y \\le 12',
++      steps: [
++        { plane: { bounds: { xMin: -2, xMax: 14, yMin: -2, yMax: 14 }, points: [[0, 0], [4, 0], [0, 12]], on: ['x = 0', '3x + y = 12', '3x + y = 12'], lines: ['3x + y = 12'], shade: ['x \\ge 0', 'y \\ge 0', '3x + y \\le 12'] }, ...w('Draw the line through 4 and 12. Shade down to the axes.', 'The axes are the other two sides.', 'Dibuja la recta por 4 y 12. Sombrea hasta los ejes.', 'Los ejes son los otros dos lados.') },
++        { line: { from: '\\frac{1}{2} \\cdot 4 \\cdot 12', doing: '\\frac{48}{2}', gives: '24' }, keeps: 'value', ...w('Area: half of the base times the height.', 'The base is 4 and the height is 12, along the axes.', 'Área: la mitad de la base por la altura.', 'La base es 4 y la altura es 12, sobre los ejes.') },
++        { line: { from: ['0 + 0', '4 + 0', '0 + 12'], doing: ['0 + 0', '4 + 0', '0 + 12'], gives: ['0', '4', '12'] }, keeps: 'value', ...w('Find $x + y$ at each corner.', 'As you slide $x + y$ up, the last point it leaves is a corner.', 'Halla $x + y$ en cada esquina.', 'Al deslizar $x + y$ hacia arriba, el último punto que deja es una esquina.') },
++        { check: { in: '3x + y \\le 12', put: { x: '2', y: '5' } }, ...w('Test (2, 5).', '11 is not more than 12, and neither number is negative.', 'Prueba (2, 5).', '11 no es más que 12, y ningún número es negativo.') },
++      ],
++      answer: '24',
++      answerSays: 'The area is 24. The greatest $x + y$ is 12. $(2, 5)$ is in it.',
++      proof: 'words',
++      because: 'half of 4 times 12 is 24; x + y at the corners is 0, 4 and 12; 3(2) + 5 = 11',
++    },
++    {
++      id: 'corners-to-the-nearest-hundredth',
++      covers: ['h:m3t2l5h-p-15'],
++      problem: 'Leo walks $x$ minutes and runs $y$: $x + y \\le 60$ and $7x + 15y \\ge 610$, with $x \\ge 0$ and $y \\ge 0$. Where do the lines meet? With no walking, what is the least whole number of minutes of running?',
++      es: { problem: 'Leo camina $x$ minutos y corre $y$: $x + y \\le 60$ y $7x + 15y \\ge 610$, con $x \\ge 0$ y $y \\ge 0$. ¿Dónde se cruzan las rectas? Sin caminar, ¿cuál es el menor número entero de minutos de correr?', answer: 'Se cruzan en $(36.25, 23.75)$. Sin caminar, 41 minutos.' },
++      start: ['x + y = 60', '7x + 15y = 610'],
++      steps: [
++        { line: { from: '7x + 15y = 610', doing: '7x + 15(60 - x) = 610', gives: '900 - 8x = 610' }, keeps: 'words', because: 'on the first line y is 60 - x; 15(60) = 900 and 7x - 15x = -8x', ...w('On the first line $y$ is $60 - x$. Put that in the other.', '15 times 60 is 900, and $7x$ less $15x$ is $-8x$.', 'En la primera recta $y$ es $60 - x$. Pon eso en la otra.', '15 por 60 es 900, y $7x$ menos $15x$ es $-8x$.') },
++        { line: { doing: '900 - 610 = 8x', gives: '290 = 8x' }, keeps: 'solutions', ...w('Get the $x$-term alone.', 'Add $8x$ and subtract 610 on both sides.', 'Deja solo el término con $x$.', 'Suma $8x$ y resta 610 en los dos lados.') },
++        { line: { doing: '\\frac{290}{8} = \\frac{8x}{8}', gives: '36.25 = x' }, keeps: 'solutions', ...w('Divide both sides by 8.', 'This comes out even at two decimals.', 'Divide los dos lados entre 8.', 'Esto sale exacto con dos decimales.') },
++        { check: { in: ['x + y = 60', '7x + 15y = 610'], put: { x: '36.25', y: '23.75' } }, ...w('$y$ is 60 less 36.25. Test the corner in both.', 'A corner is on both lines.', '$y$ es 60 menos 36.25. Prueba la esquina en las dos.', 'Una esquina está en las dos rectas.') },
++        { line: { from: '15y \\ge 610', doing: 'y \\ge \\frac{610}{15}', gives: 'y \\ge 40.67' }, keeps: 'words', because: '610/15 is 40.666..., 40.67 to the nearest hundredth', ...w('With no walking, x is 0. Divide 610 by 15.', 'To the nearest hundredth, that is 40.67.', 'Sin caminar, x es 0. Divide 610 entre 15.', 'A la centésima más cercana, eso es 40.67.') },
++        { check: { in: '15y \\ge 610', put: { y: '41' } }, ...w('40 minutes is too few, so go up to 41.', '15 times 40 is 600. Round up when you need at least.', '40 minutos es muy poco, así que sube a 41.', '15 por 40 es 600. Redondea hacia arriba cuando necesitas al menos.') },
++      ],
++      answer: '(36.25, 23.75)',
++      answerSays: 'They meet at $(36.25, 23.75)$. With no walking, 41 minutes.',
++      proof: 'words',
++      because: '36.25 + 23.75 = 60 and 7(36.25) + 15(23.75) = 610; 15(40) = 600 and 15(41) = 615',
++    },
++    {
++      id: 'the-greatest-k-for-a-point',
++      covers: ['h:m3t2l5h-p-16'],
++      problem: 'The point $(-4, 30)$ satisfies both $y \\ge 6x + k$ and $y \\le 40$. What is the greatest integer $k$?',
++      es: { problem: 'El punto $(-4, 30)$ cumple $y \\ge 6x + k$ y $y \\le 40$. ¿Cuál es el mayor entero $k$?' },
++      start: '30 \\ge -24 + k',
++      steps: [
++        { check: { in: 'y \\le 40', put: { y: '30' } }, ...w('Test the line with no k first.', 'It is true whatever k is, so k depends on the other.', 'Prueba primero la que no tiene k.', 'Es verdadera sin importar k, así que k depende de la otra.') },
++        { line: { from: 'y \\ge 6x + k', doing: '30 \\ge 6(-4) + k', gives: '30 \\ge -24 + k' }, keeps: 'words', because: 'x is -4 and y is 30 at the point', ...w('Put in the point: -4 for x, 30 for y.', 'Now k is the only letter left.', 'Pon el punto: -4 en lugar de x, 30 en lugar de y.', 'Ahora k es la única letra que queda.') },
++        { line: { doing: '30 + 24 \\ge -24 + k + 24', gives: '54 \\ge k' }, keeps: 'solutions', ...w('Add 24 to both sides.', 'k can be 54 or less.', 'Suma 24 a los dos lados.', 'k puede ser 54 o menos.') },
++        { check: { in: 'y \\ge 6x + 54', put: { x: '-4', y: '30' } }, ...w('Test the greatest, 54.', 'Equal, and the sign allows equal. A larger k would fail.', 'Prueba el mayor, 54.', 'Iguales, y el signo permite igual. Un k más grande fallaría.') },
++      ],
++      answer: 'k = 54',
++      proof: 'words',
++      because: '6(-4) + k is at most 30 exactly when k is at most 54',
++    },
++    {
++      id: 'the-greatest-k-for-a-point-again',
++      covers: ['h:m3t2l5h-p-16'],
++      problem: 'The point $(7, 80)$ satisfies both $y \\ge -20x + k$ and $y \\le 85$. What is the greatest integer $k$?',
++      es: { problem: 'El punto $(7, 80)$ cumple $y \\ge -20x + k$ y $y \\le 85$. ¿Cuál es el mayor entero $k$?' },
++      start: '80 \\ge -140 + k',
++      steps: [
++        { check: { in: 'y \\le 85', put: { y: '80' } }, ...w('Test the line with no k first.', 'It is true whatever k is, so k depends on the other.', 'Prueba primero la que no tiene k.', 'Es verdadera sin importar k, así que k depende de la otra.') },
++        { line: { from: 'y \\ge -20x + k', doing: '80 \\ge -20(7) + k', gives: '80 \\ge -140 + k' }, keeps: 'words', because: 'x is 7 and y is 80 at the point', ...w('Put in the point: 7 for x, 80 for y.', 'Now k is the only letter left.', 'Pon el punto: 7 en lugar de x, 80 en lugar de y.', 'Ahora k es la única letra que queda.') },
++        { line: { doing: '80 + 140 \\ge -140 + k + 140', gives: '220 \\ge k' }, keeps: 'solutions', ...w('Add 140 to both sides.', 'k can be 220 or less.', 'Suma 140 a los dos lados.', 'k puede ser 220 o menos.') },
++        { check: { in: 'y \\ge -20x + 220', put: { x: '7', y: '80' } }, ...w('Test the greatest, 220.', 'Equal, and the sign allows equal. A larger k would fail.', 'Prueba el mayor, 220.', 'Iguales, y el signo permite igual. Un k más grande fallaría.') },
++      ],
++      answer: 'k = 220',
++      proof: 'words',
++      because: '-20(7) + k is at most 80 exactly when k is at most 220',
++    },
++    {
++      id: 'count-the-integers-that-fit',
++      covers: ['h:m3t2l5h-p-17'],
++      problem: 'For $x = 6$, how many integers $y$ satisfy both $y \\ge 3x - 40$ and $y \\le -15$?',
++      es: { problem: 'Para $x = 6$, ¿cuántos enteros $y$ cumplen $y \\ge 3x - 40$ y $y \\le -15$?', answer: '8 enteros, de $-22$ a $-15$.' },
++      start: 'y \\ge 3(6) - 40',
++      steps: [
++        { line: { from: 'y \\ge 3x - 40', doing: 'y \\ge 3(6) - 40', gives: 'y \\ge -22' }, keeps: 'words', because: 'x is 6, and 18 - 40 = -22', ...w('Put in 6 for x.', '18 less 40 is -22, so $y$ starts at -22.', 'Pon 6 en lugar de x.', '18 menos 40 es -22, así que $y$ empieza en -22.') },
++        { line: { from: '-22 \\le y \\le -15', doing: '-22, -21, -20, -19, -18, -17, -16, -15', gives: '8' }, keeps: 'words', because: 'the integers from -22 to -15, both included, are 8', ...w('List them from $-22$ to $-15$. Count both ends.', 'Both signs allow equal, so the ends are in.', 'Escríbelos de $-22$ a $-15$. Cuenta los dos extremos.', 'Los dos signos permiten igual, así que los extremos cuentan.') },
++      ],
++      answer: '8',
++      answerSays: '8 integers, from $-22$ to $-15$.',
++      proof: 'words',
++      because: '-22, -21, -20, -19, -18, -17, -16, -15',
++    },
++    {
++      id: 'count-many-integers-that-fit',
++      covers: ['h:m3t2l5h-p-17'],
++      problem: 'For $x = 10$, how many integers $y$ satisfy both $y \\ge 4x + 5$ and $y \\le 71$?',
++      es: { problem: 'Para $x = 10$, ¿cuántos enteros $y$ cumplen $y \\ge 4x + 5$ y $y \\le 71$?', answer: '27 enteros, de 45 a 71.' },
++      start: 'y \\ge 4(10) + 5',
++      steps: [
++        { line: { from: 'y \\ge 4x + 5', doing: 'y \\ge 4(10) + 5', gives: 'y \\ge 45' }, keeps: 'words', because: 'x is 10, and 40 + 5 = 45', ...w('Put in 10 for x.', '40 and 5 is 45, so $y$ starts at 45.', 'Pon 10 en lugar de x.', '40 y 5 son 45, así que $y$ empieza en 45.') },
++        { line: { from: '45 \\le y \\le 71', doing: '71 - 45 = 26', gives: '26' }, keeps: 'words', because: '71 - 45 = 26 steps', ...w('Subtract: from 45 to 71 there are 26 steps.', 'Steps are the spaces from each integer to the next.', 'Resta: de 45 a 71 hay 26 pasos.', 'Los pasos son los espacios de cada entero al siguiente.') },
++        { line: { from: '26', doing: '26 + 1', gives: '27' }, keeps: 'words', because: 'there is one more integer than steps', ...w('Add 1, for the integer you start on.', 'Three fence posts have only two spaces.', 'Suma 1, por el entero donde empiezas.', 'Tres postes tienen solo dos espacios.') },
++      ],
++      answer: '27',
++      answerSays: '27 integers, from 45 to 71.',
++      proof: 'words',
++      because: '71 - 45 + 1 = 27',
++    },
++  ],
++};
+-- 
+2.43.0
+
