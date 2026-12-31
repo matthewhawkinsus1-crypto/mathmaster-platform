@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-31, 08:39 UTC: track 3 as ONE landing: from main it passes; on the posted end it needs a records file, now cut
+
+**The lead, 08:33 UTC, what binds:** "switch ledger 0 after each patch" does not show that one landing passes. Run both ways, (a) one commit of the end on the commit of `d2941fbe7e47`, (b) the same tree as one commit on main `23f5bdcca`; for whichever fails cut a records-only file named for the ONE way it is for, and send it to the auditor. The integrator's line now carries the second step (34 to 53k, tip `4d25218b4813`); `d2941fbe7e47` is still its posted end.
+
+| One commit of | (a) on the commit of `d2941fbe7e47` | (b) on main `23f5bdcca`, the end in the same landing |
+| --- | --- | --- |
+| `48cb80b8d047`, the step without the tests-only file | **FAILS**: 8 hunks with no record, 11 records gone | passes |
+| `aba2c5f81edc`, THE END | **FAILS**, the same | passes |
+| `fbd4a48088fa`, with T2 | **FAILS**, the same | passes |
+| the tests-only file alone, on the step before it | passes | not asked |
+| T2 alone, on THE END | passes | not asked |
+
+**Cut for way (a):** `slice-patches/track-3-one-landing/RECORDS-ONLY-FOR-LANDING-ON-D2941FBE.patch`, sha256 `08f79dc49efa`, on `aba2c5f81edc`, tree `33cb8bf4282a`; way (a) passes with it, way (b) fails with it. Twelve record files, no other line; none of the base's own records is lost or reworded. With audit one.
+
 ## 2026-12-31, 01:17 UTC: audit one says TAKE on the new check; nothing here is unaudited or running
 
 **Audit one, 01:17 UTC, in full:** "AUDIT ONE: T2-TEAMS-CLASS-JUST-UNLINKED-CHECK.patch, sha256 4a960d7435a3, at 7ebdb36269, on aba2c5f81edc: TAKE. Tree fbd4a48088fa built by me, ledger 0 from 23f5bdcca. Tests only, one new check, no existing check edited. It closes both gaps I named. Sealed: 'unlinkedNow' 4 of 4 and 'unlinked' 4 of 4 (laptop and phone, light and dark). Four breaks of mine, all red: the class's own button dead, that button without its name, the linked class named on the one card too, a linked class sent to Sync for its section. I ran these two journeys only, not the rest of the job."

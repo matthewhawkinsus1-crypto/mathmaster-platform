@@ -1,0 +1,212 @@
+From d4846a9e0cb8562bde655f45fb9173ea5df14704 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:38:27 +0000
+Subject: [PATCH] Ledger only: track 3's fifth step as ONE commit on the posted
+ end d2941fbe7e47
+
+For that one way of landing. A landing straight from main, with the end in the
+same commit, passes without this file and fails with it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../plans/switch-ledger/functions/authoringFunctions.js.json | 3 ++-
+ .../functions/lib/assignmentContentVersion.js.json           | 5 +++--
+ .../functions/shared/submissionIngestion.mjs.json            | 3 ++-
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json  | 3 ++-
+ .../switch-ledger/src/components/staar/StaarShell.css.json   | 1 +
+ .../src/components/student/SectionRecoveryPanel.jsx.json     | 2 +-
+ .../src/components/teacher/ParentContactCenter.jsx.json      | 3 ++-
+ .../src/components/teacher/StudentResponseInspector.jsx.json | 5 +++--
+ .../src/components/teacher/TeamsSyncClassCard.jsx.json       | 3 ++-
+ .../src/platform/recovery/studentRecoveryDiscovery.js.json   | 2 +-
+ .../src/platform/recovery/studentRecoveryModel.js.json       | 2 +-
+ docs/plans/switch-ledger/src/tools/toolSchemas.js.json       | 5 +++--
+ 12 files changed, 23 insertions(+), 14 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 192253b25f..9571a098f8 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -3,9 +3,11 @@
+ {"key":"0824247d52d5274a","at":"+1366","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"0d75f0df287e5e42","at":"+329","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"131f9de85b273713","at":"+1675","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
++{"key":"1572f06485c9e4a1","at":"+895,5","box":"a","what":"A live content upgrade and Repair from Library refuse the same: a question MathMaster cannot mark put into a DOL, a Quiz or a Test, or one it marks there turned into one it cannot. One already there that could not be marked may still be changed. The teacher sees Pre-Flight's words, and nothing is written. Owner: Yes to Q721."},
+ {"key":"200dd53035929c34","at":"+1934,2","box":"a","what":"R1: with stamping on, a labelled and an unlabelled lesson are both the current district's; another district's source is refused as before (notes/r1-stamping.md)"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"36490e6528598b7b","at":"+900,2","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"368da2e505ba92d4","at":"+17","box":"b","what":"In the last minutes before a closing, no paused Test goes on and no time is added that runs into it: holdWhileClosed (off: returns at once)"},
+ {"key":"3cfa3f31da9786c5","at":"+577,3","box":"d","what":"The loader of a lesson's saved records can also carry the derived Classwork summary, for the repair that drops it; other callers unchanged (notes/question-repair-on-the-server.md)"},
+ {"key":"4253b432ccfb1443","at":"+425","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
+@@ -22,7 +24,6 @@
+ {"key":"797e09c708558784","at":"+311,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"7ba653e15135ad85","at":"+556","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"7d01f8b55a31be13","at":"+895,7","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so And: A live content upgrade and Repair from Library refuse the same: a question MathMaster cannot mark put into a DOL, a Quiz or a Test, or one it marks there turned into one it cannot. One already there that could not be marked may still be changed. The teacher sees Pre-Flight's words, and nothing is written. Owner: Yes to Q721."},
+ {"key":"7ddb6c1cfa7160e6","at":"+1919,2","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"7fad229525506d75","at":"+1935","box":"d","what":"An empty district on a lesson is no district (the integrator's ruling of 2026-12-27): as one with no field; every other lesson as before"},
+ {"key":"801ffde2e4837e55","at":"+594","box":"d","what":"The loader of a lesson's saved records passes the further fields on; other callers unchanged (notes/question-repair-on-the-server.md)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
+index 65f3b4cace..fd173a1e8a 100644
+--- a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
++++ b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
+@@ -1,5 +1,6 @@
+ [
+-{"key":"01293446da14a853","at":"+79,29","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so And: A live content upgrade and Repair from Library refuse the same: a question MathMaster cannot mark put into a DOL, a Quiz or a Test, or one it marks there turned into one it cannot. One already there that could not be marked may still be changed. The teacher sees Pre-Flight's words, and nothing is written. Owner: Yes to Q721."},
+ {"key":"0375afb3398b7e48","at":"+41,2","box":"d","what":"A released copy of a lesson does not carry the lesson's record of repairs (notes/question-repair-on-the-server.md)"},
+-{"key":"64ceebc34754c301","at":"+155,22","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"}
++{"key":"64ceebc34754c301","at":"+155,22","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
++{"key":"85a5f781df3e9eb1","at":"+79,29","box":"a","what":"A live content upgrade and Repair from Library refuse the same: a question MathMaster cannot mark put into a DOL, a Quiz or a Test, or one it marks there turned into one it cannot. One already there that could not be marked may still be changed. The teacher sees Pre-Flight's words, and nothing is written. Owner: Yes to Q721."},
++{"key":"b5d190483340ab9c","at":"+107","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 029de6e779..52b8a3cdd5 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -10,6 +10,7 @@
+ {"key":"24bdd6017c3b9abf","at":"+920,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"2ad31b2a9552eac5","at":"+689,13","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
++{"key":"2b5d48ee936fd44e","at":"+98","box":"b","what":"While the switch is off the server holds a submitted Gate Rider item for the teacher (gate-rider-off) instead of taking the browser's verdict. No item of today's is one, and a browser build folds the line away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"2c8c74103441769c","at":"+678,10","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+@@ -22,9 +23,9 @@
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9f4fc76fcb7897df","at":"+687","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+-{"key":"a3accdb1bfc9e7a8","at":"+97,2","box":"b","what":"While the switch is off the server holds a submitted Gate Rider item for the teacher (gate-rider-off) instead of taking the browser's verdict. No item of today's is one, and a browser build folds the line away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"afdff803da5e6996","at":"+483","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
++{"key":"b1385cb466510deb","at":"+90","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"bf9dd9e0b134a01c","at":"+566,5","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 0a710a0686..212e694de8 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"2955e6cf3981e233","at":"+83,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"2dfa630f5caa4eae","at":"+481","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"2f1406250b832b06","at":"+671","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md)"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"5dd78e92b9834e04","at":"+172","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+@@ -30,8 +31,8 @@
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"c338c8254500a58c","at":"+500","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+-{"key":"caacdfd14be3ead3","at":"+671","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md) And: Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"eaf45d4405d90d86","at":"+646","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"faa13ce0e9cdc055","at":"+55","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"fd0648f71145abac","at":"+376","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index a3fe46737f..6dd39aaf09 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
++{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
+ {"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
+ {"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
+index 7e9f43c202..3bc35a17c9 100644
+--- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4d344d281cd8e63f","at":"+81","box":"a","what":"A Recovery's words spell \"practice\" the American way (group 14, S6; notes/student-screens-practice-in-recovery.md)"}
++{"key":"4d344d281cd8e63f","at":"+81","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index ba0033c2a6..196da15a65 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -1,7 +1,8 @@
+ [
+-{"key":"0090506ea7ee188b","at":"+161","box":"a","what":"Parent Contacts says what a teacher needs to know, words for the owner's yes (notes/parent-contacts-words.md) And: NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"254810a022b79ed9","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
++{"key":"2cd97545a918f92c","at":"+161","box":"a","what":"Parent Contacts says what a teacher needs to know, words for the owner's yes (notes/parent-contacts-words.md)"},
++{"key":"5ef165c098eaef23","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+index 1ae8d1fdfa..a01386f3ba 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"0229ec483a3e9a6e","at":"+48,2","box":"a","what":"New words over the response comparison, for the owner's yes (notes/inspector-says-what-it-compares.md) And: Two changes on one line: the late points beside a score are behind LATE_POINTS, which is off (notes/teacher-settings-step-4.md); the lesson's id is not beside its title, the owner's yes, Q270 (notes/inspector-right-answer.md)"},
++{"key":"0c2e119fc30d7147","at":"+49","box":"a","what":"New words over the response comparison, for the owner's yes (notes/inspector-says-what-it-compares.md)"},
+ {"key":"15e7224c74ef702b","at":"+6","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"},
+ {"key":"1a0bcc6dfca3dce1","at":"+46","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"445e5de967970fb3","at":"+45","box":"a","what":"The inspector names a teacher's result only when there is one, for the owner's yes (notes/inspector-says-who-graded.md)"},
+@@ -7,5 +7,6 @@
+ {"key":"6f4f04cb8314d8b1","at":"+32,2","box":"a","what":"Inspect Response does not ask why a right answer was wrong, and the lesson's id is not beside its title, for the owner's yes, given as Q270 (notes/inspector-right-answer.md)"},
+ {"key":"aee7b6dfa7a12fdf","at":"+53,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+ {"key":"dc4d24c84df9bca5","at":"+53","box":"a","what":"Inspect Response does not ask why a right answer was wrong, and the lesson's id is not beside its title, for the owner's yes, given as Q270 (notes/inspector-right-answer.md)"},
+-{"key":"df2fa0ead85ed4ab","at":"+20","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"}
++{"key":"df2fa0ead85ed4ab","at":"+20","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"},
++{"key":"e953c388660504e6","at":"+48","box":"a","what":"Two changes on one line: the late points beside a score are behind LATE_POINTS, which is off (notes/teacher-settings-step-4.md); the lesson's id is not beside its title, the owner's yes, Q270 (notes/inspector-right-answer.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+index 9f23a7b7f9..1023d25cda 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+@@ -1,8 +1,9 @@
+ [
+ {"key":"07406503d44dd137","at":"+83,5","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Tells the panel whether its class is linked, and draws nothing while the one card speaks for it; never on Sync or in the classic view"},
++{"key":"33763e485cb01825","at":"+321,2","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Tells the panel whether its class is linked, and draws nothing while the one card speaks for it; never on Sync or in the classic view"},
+ {"key":"43b97d354691bb8a","at":"+390","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+-{"key":"58c8a82b1e801ee0","at":"+321,4","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md) And: NEEDS THE OWNER'S YES (Q739). Tells the panel whether its class is linked, and draws nothing while the one card speaks for it; never on Sync or in the classic view"},
+ {"key":"6ab0802c88c0f7b1","at":"+442,7","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"8830e3f41a858f72","at":"+323,2","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"},
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
+index 854b8d6747..03cedd8497 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"47ee21558d312094","at":"+108","box":"a","what":"A Recovery's words spell \"practice\" the American way (group 14, S6; notes/student-screens-practice-in-recovery.md)"}
++{"key":"47ee21558d312094","at":"+108","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+index 806beb2704..5272b825d9 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"13404c8e660f8a71","at":"+339,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+-{"key":"25d04ffe7d5fb824","at":"+134","box":"a","what":"A Recovery's words spell \"practice\" the American way (group 14, S6; notes/student-screens-practice-in-recovery.md)"},
++{"key":"25d04ffe7d5fb824","at":"+134","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"7222ff1250ac0763","at":"+339","box":"a","what":"Q196: the result says saved answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"a0d299db9c1a5294","at":"+324,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+ {"key":"b8a7cdda9e8d76ca","at":"+194,23","box":"a","what":"Q196: the closing line and the time-up words, the last sentence as cut 1D has it (\"A question you leave blank earns no credit.\"); Q196 covers showing the closing time, not these words; the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs)"},
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+index 95ee9d9ca1..4c2ae4428e 100644
+--- a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -5,8 +5,9 @@
+ {"key":"4a82a3b557603724","at":"+208,5","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
++{"key":"8023f4dde48a3874","at":"+26,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"95dba94c7f145d76","at":"+187,4","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"e55be19240910434","at":"+24,4","box":"d","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
++{"key":"d11c8eeb5238fb1b","at":"+24,2","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the author is told, always on (the lead's order: (a)'s warning on for authors): import, Pre-Flight and the Path bank refuse a tool question that would open on the tool's own example, naming the field; a field nothing reads is a warning. No committed lesson is refused by it. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
