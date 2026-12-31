@@ -116,5 +116,9 @@ none failed, 2 skipped.
 ## The join of the three hint lanes, 30 December 2026
 
 `slice-patches/hints-join/`: all the hint patches of Algebra I, Algebra II and the SAT, the three small mends beside them, then TOOL-HINT and
-RESULT-IN-VIEW with their switches off, on `main` at `666581f983f9`. End tree `3690d7cc368d`, release `course-path-v2-7060b26d689853a2`,
-ledger 0. Not applied. The checks on the end tree are running; the README there says which.
+RESULT-IN-VIEW with their switches off, on `main` at `06614a7ee2e2`. End tree `ee900e707cdf`, release `course-path-v2-7060b26d689853a2`,
+ledger 0. **READY on 31 December, not applied.** The whole suite, the certification, the browser jobs and the emulator suites named in the
+README there are green; the README also says what was not run. When `main` moves, the files are applied and checked again.
+
+`slice-patches/lesson-hint-wording/`: the hints' wording, after the join. End tree `a0f8c947de44`, release `course-path-v2-bd339dc1554ce860`.
+Audited, owner-gated, not applied.

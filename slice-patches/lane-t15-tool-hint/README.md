@@ -69,8 +69,7 @@ bar. Mended by `slice-patches/lane-t15-result-in-view/`, behind its own switch. 
   jobs of `student-runtime-browser-gates` and `student-teacher-journeys` ran and pass. A time limit then stopped the run. The rest run on
   the joined tree, `slice-patches/hints-join/`.
 - **Second audit: TAKE** on this cut, once the owner says yes and the suite and browser jobs are green.
-- **Not run:** the other browser jobs CI would choose, and the emulator suites on this patch. Off, the site is the base's byte
-  for byte, and no server file changes.
+- **Browser jobs and emulator suites:** run on the joined tree and green; the list, and what was not run, is in `slice-patches/hints-join/README.md`.
 
 `walk/` holds the browser check: `publish.mjs`, `find.mjs`, then `tool.mjs`, each through the rig's `in.sh`, with `RIG_TREE` a
 checkout that has the hint patches and this one, the switch set to true, and `HINTS` the path of

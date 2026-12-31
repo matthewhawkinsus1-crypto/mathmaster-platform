@@ -62,6 +62,6 @@ sign-in, Chromium, headless:
 - **Second audit: TAKE** on both cuts, once the owner says yes and the browser jobs are green. It pushed the page 400 px sideways and saw it
   put back, and it saw the same fault, mended, on the interval number line. A tool that shows its result inside itself is not covered: only
   the regression calculator does, and no question in the bank uses it.
-- **Not run yet:** CI's browser jobs and the emulator suites on this patch. Safari and Firefox.
+- **Browser jobs and emulator suites:** run on the joined tree and green; the list, and what was not run, is in `slice-patches/hints-join/README.md`.
 
 `walk/` holds the browser check: `publish.mjs`, `find.mjs`, `result.mjs`, each through the rig's `in.sh`.
