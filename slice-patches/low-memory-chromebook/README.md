@@ -96,7 +96,7 @@ The line moved after these were cut. Its tip is `293a25167` (tree `fed0db34ca8d`
 | Old base, the five (`a1a788f586fc`) | 829, 0 more | 0 / -110 / -99 | -97 | +68 |
 | The tip, the six (`e42ced6aff76`) | 743, 0 more | 0 / -54 / -2 | -76 | +100 |
 
-Near each other, not the same. The tip joins small files into shared ones. A shared file that changes gives its parts new short names, so there 134 files differ by name or content; 125 of them only in those machine-made names of one to three letters. On the old base 8 files differ, all in content.
+Near each other, not the same. The tip joins small files into shared ones. A shared file that changes gives its parts new short names, so there 134 files differ: 127 only in those machine-made names of one to three letters, 7 in content. On the old base 8 files differ, all in content.
 
 ## Suites and browser jobs, tree `a1a788f586fc`
 
