@@ -18,7 +18,7 @@ import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '.
 import { MAINTENANCE_FLAG_PATH, PHASE, maintenanceStateOf } from '../../../functions/shared/maintenance.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
-import { teachingSettings } from './fakeTeachingSettings.js';
+import { proposeTeachingSettings, teachingSettings } from './fakeTeachingSettings.js';
 import { districtSetupCallables, emptyDistrict, newDistrictStaff } from './fakeDistrictSetup.js';
 import {
   DisciplineInputError,
@@ -1766,6 +1766,8 @@ const handlers = {
   },
   // How new lessons start (behind TEACHING_SETTINGS): the server's own code (fakeTeachingSettings.js).
   teachingSettings,
+  // Tell MathMaster what to change (behind TEACHING_SETTINGS_AI): no AI is asked, the journey gives the answer.
+  proposeTeachingSettings,
   // A device's crash counts (reportClientCrashes, functions/lib/platformHealth.js
   // `report`). The server reads its mode from platformFlags/crashReporting,
   // which the harness's school does not have, so reporting is off, and a probe,

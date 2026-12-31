@@ -353,7 +353,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     postTeamsReportCards preflightTestCycleAssignment preflightTestCycleCandidate prepareTeamsNotices
     previewAssignmentContentUpgrade previewGraphFeatureRush previewInequalityRush previewLineGraph
     previewRecoveryContentUpgrade previewSystemsRush previewTeacherQuestionRepair
-    previewTestCycleSecureItems proctorExamAction promoteQuestionToPathBank publishAssignmentToClassroom
+    previewTestCycleSecureItems proctorExamAction promoteQuestionToPathBank proposeTeachingSettings publishAssignmentToClassroom
     publishAssignmentToClassrooms publishClassroomMaterial publishLiveChallengeStandings
     publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades purgeExpiredLessonImports
     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages

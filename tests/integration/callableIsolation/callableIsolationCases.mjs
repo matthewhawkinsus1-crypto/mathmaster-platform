@@ -231,6 +231,7 @@ export const CALLABLES = Object.freeze({
   getStudentRewards: { module: 'rewardsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.class }) }) },
   // A teacher's starting values for a new lesson: behind TEACHING_SETTINGS, off as shipped; the runner turns it on, so the class check is what is measured.
   teachingSettings: { module: 'teachingSettingsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ action: 'save', level: 'class', classId: A.class, values: { dueDays: 3 }, baseRevision: 0 }) }) },
+  proposeTeachingSettings: { module: 'teachingSettingsFunctions.js', ...noRecordId('Takes only the teacher\'s words. The classes and choices it reads are the caller\'s own, found from the token\'s email; it takes no record\'s id, and it saves nothing. Behind TEACHING_SETTINGS_AI, off as shipped.') },
   setLatePassClassPolicy: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, enabled: true, openAtOnce: 1, perWeek: 4 }) }) },
   saveClassRewardCatalog: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, items: [REWARD_ITEM], baseRevision: null }) }) },
   awardClassPoints: { module: 'rewardsFunctions.js', ...drive({

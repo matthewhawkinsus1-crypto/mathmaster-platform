@@ -86,3 +86,17 @@ export const ownClassChoicesOn = () => (globalThis.__OWN_CLASS_CHOICES__ ?? OWN_
  */
 export const CLASS_RULES = false;
 export const classRulesOn = () => (globalThis.__CLASS_RULES__ ?? CLASS_RULES) === true && lessonRulesOn();
+
+/*
+ * TEACHING_SETTINGS_AI (step 6; the owner's Q588 and Q589, and "the internal AI
+ * can edit for the teacher", 30 December 2026) lets a teacher say what to
+ * change in their own words. The built-in AI proposes; nothing is saved until
+ * the teacher presses the button (teachingSettingsProposal.mjs). It needs
+ * TEACHING_SETTINGS too. OFF as shipped: the callable `proposeTeachingSettings`
+ * refuses before it reads or sends anything, and the page does not draw the box.
+ *
+ * It also takes the two locks on Anthropic (lib/aiProvider.js): with either
+ * closed, a teacher is told so and nothing is sent.
+ */
+export const TEACHING_SETTINGS_AI = false;
+export const teachingSettingsAiOn = () => (globalThis.__TEACHING_SETTINGS_AI__ ?? TEACHING_SETTINGS_AI) === true && teachingSettingsOn();

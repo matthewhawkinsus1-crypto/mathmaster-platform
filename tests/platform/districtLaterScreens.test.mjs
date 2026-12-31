@@ -62,7 +62,7 @@ test('AI assistance is a switch that needs no outside system of the district\'s,
   assert.equal(districtFeatureOn('aiAssist', buildDistrictProfile('new-district', {})), false, 'a new district has it only when its profile says so');
   // A district with nothing else at all can have it.
   assert.equal(districtFeatureOn('aiAssist', buildDistrictProfile('ai-only', { features: { aiAssist: true } })), true);
-  assert.deepEqual([...DISTRICT_FEATURE_FUNCTIONS.aiAssist].sort(), ['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']);
+  assert.deepEqual([...DISTRICT_FEATURE_FUNCTIONS.aiAssist].sort(), ['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'proposeTeachingSettings', 'repairAssignmentQuestionWithAI']);
 });
 
 // Each control that sends a request to MathMaster's AI: the file, the gate it

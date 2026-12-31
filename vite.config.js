@@ -29,6 +29,7 @@ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLE
 import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+import { TEACHING_SETTINGS_AI } from './functions/shared/teachingSettingsSwitch.mjs'
 import { CLASS_RULES, LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES, OWN_CLASS_CHOICES } from './functions/shared/teachingSettingsSwitch.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
@@ -114,6 +115,8 @@ export default defineConfig(() => {
       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
       // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+      // The built-in AI's proposals for them (the same module), OFF as shipped: folded out.
+      'globalThis.__TEACHING_SETTINGS_AI__': JSON.stringify(TEACHING_SETTINGS_AI),
       // The rules on a lesson, and points off for late days (the same module), both OFF as shipped: folded out.
       'globalThis.__LESSON_RULES__': JSON.stringify(LESSON_RULES),
       'globalThis.__LATE_POINTS__': JSON.stringify(LATE_POINTS),

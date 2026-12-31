@@ -9374,6 +9374,7 @@
     "previewLineGraph": "Generates sample rounds from a preset; reads and writes no record.",
     "previewSystemsRush": "Generates sample rounds from a preset; reads and writes no record.",
     "promoteQuestionToPathBank": "Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).",
+    "proposeTeachingSettings": "Takes only the teacher's words. The classes and choices it reads are the caller's own, found from the token's email; it takes no record's id, and it saves nothing. Behind TEACHING_SETTINGS_AI, off as shipped.",
     "rebuildPathCoverage": "Rebuilds the platform's bank coverage (the root administrator); takes course names only.",
     "redeemClassReward": "Names only an item of the caller's own class's catalog (the class comes from the caller's own record); takes no other record's id.",
     "refreshBuiltInCoursePathBank": "Refreshes the platform's course banks (the root administrator); takes nothing.",

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Dialog from '../../../ui/Dialog.jsx';
 import { refusedInWords } from '../../../app/teacher/refusedInWords.js';
 import {
@@ -21,6 +21,8 @@ import './startingValues.css';
  * chose is saved; every box says where its value comes from. Nothing here
  * reaches a lesson that is already made.
  */
+// Step 6: folded out of the build while TEACHING_SETTINGS_AI is off.
+const ProposeSettings = globalThis.__TEACHING_SETTINGS_AI__ ? lazy(() => import('./ProposeSettings.jsx')) : null;
 const ALL = '';
 const none = { values: {}, revision: 0 };
 
@@ -107,7 +109,7 @@ function Changes({ target, classIds, assignments, revision, disabled, onUndone }
           return (
             <li key={change.changeId}>
               <span style={{ flex: '1 1 260px', minWidth: 0 }}>
-                <strong>{whenWords(change.at)} · {change.byYou ? 'You' : 'The teacher before you'}{change.undoes ? ' · Undo' : ''}</strong>
+                <strong>{whenWords(change.at)} · {change.byYou ? 'You' : 'The teacher before you'}{change.how === 'withAi' ? ', with MathMaster’s AI' : ''}{change.undoes ? ' · Undo' : ''}</strong>
                 <span className="tw-small" style={{ display: 'block' }}>{what}</span>
               </span>
               {change.undoneBy
@@ -199,6 +201,7 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
           )}
           {settings && (
             <>
+              {globalThis.__TEACHING_SETTINGS_AI__ && <Suspense fallback={null}><ProposeSettings settings={settings} classes={choices} editing={editing || busy} onChanged={changed} /></Suspense>}
               <label htmlFor={`${titleId}-for`} style={{ fontWeight: 800 }}>These are for</label>
               <select
                 id={`${titleId}-for`} className="nls-input" data-autofocus="" style={{ maxWidth: 360, display: 'block', marginTop: 4 }} value={classId} disabled={busy || editing}

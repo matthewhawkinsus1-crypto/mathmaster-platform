@@ -148,6 +148,10 @@ const withOwnSwitchesAndItsOwnOn = (name, run) => (ownSwitchOn(name)
   ? run()
   : withSwitches({ ...currentDistrictFeatures(), [featureOfFunction(name)]: true }, run));
 
+// proposeTeachingSettings has a second switch, the platform's, off as shipped (TEACHING_SETTINGS_AI): on in this file, so
+// the district's is what is measured. The callable asks the district's first (teachingSettingsAi.test.mjs).
+for (const name of ['__TEACHING_SETTINGS__', '__TEACHING_SETTINGS_AI__']) globalThis[name] = true;
+
 test('the switch: on passes, off refuses with failed-precondition, and an unknown switch is a programming error', async () => {
   DISTRICT_FEATURE_IDS.forEach((feature) => {
     assert.equal(districtFeatureEnabled(feature), currentDistrictFeatures()[feature] === true, feature);

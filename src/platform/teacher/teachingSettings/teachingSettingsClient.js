@@ -19,6 +19,10 @@ export const className = (entry) => (entry ? entry.name || entry.period || 'This
 export const openTeachingSettings = (classes) => call({ action: 'open', classIds: currentClasses(classes).map((entry) => entry.classId) });
 export const listTeachingSettingsChanges = ({ level, classId = null }) => call({ action: 'changes', level, classId });
 export const saveTeachingSettings = ({ level, classId = null, values, baseRevision }) => call({ action: 'save', level, classId, values, baseRevision });
+/** Step 6, behind TEACHING_SETTINGS_AI: a teacher's words become a list of changes, and nothing is saved ... */
+export const proposeTeachingSettings = async (words) => (await httpsCallable(functions, 'proposeTeachingSettings', { timeout: 95_000 })({ words })).data || {};
+/** ... until the teacher presses the button: every class named changes, or none does. */
+export const saveProposedTeachingSettings = ({ targets, teacherRevision, values }) => call({ action: 'saveProposed', targets, teacherRevision, values });
 export const undoTeachingSettings = ({ level, classId = null, changeId }) => call({ action: 'undo', level, classId, changeId });
 
 /**

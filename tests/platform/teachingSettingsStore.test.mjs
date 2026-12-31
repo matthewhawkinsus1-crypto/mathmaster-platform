@@ -196,7 +196,7 @@ test('switched off, the callable refuses before it touches a record', async (t) 
   // The wrapper asks which districts' records are active (claimRequired on): answered "none", with no database.
   t.after(noDistrictRecords());
   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
-  assert.deepEqual(Object.keys(backend), ['teachingSettings', 'writeLessonRules', 'returnLatePointsForPlan']);
+  assert.deepEqual(Object.keys(backend), ['teachingSettings', 'proposeTeachingSettings', 'writeLessonRules', 'returnLatePointsForPlan']);
   // Every sign-in carries its district (release R2), so the wrapper reads no record either.
   const district = resolveDistrictProfile().id;
   const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true, district } };

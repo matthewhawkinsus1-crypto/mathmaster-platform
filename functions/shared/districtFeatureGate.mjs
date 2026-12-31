@@ -75,7 +75,7 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
     'storeLessonNotesPdf', 'updateAssignmentClassroomPublications',
   ]),
   // Each sends a teacher's request to an outside AI service.
-  aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
+  aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'proposeTeachingSettings', 'repairAssignmentQuestionWithAI']),
   // Reads a released secure Test's sessions and counts them; no AI, no write.
   recommendations: Object.freeze(['getTestItemAnalysis']),
   // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the functions that start and draft an

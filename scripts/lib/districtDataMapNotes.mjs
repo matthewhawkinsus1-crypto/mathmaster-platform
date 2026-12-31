@@ -89,7 +89,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   assignmentAiUsage: {
-    holds: 'A per-teacher counter of AI authoring calls made today, used to rate-limit the feature.',
+    holds: 'A per-teacher counter of AI authoring calls made today, and of requests to the AI about settings, used to rate-limit them.',
     keyedBy: 'teacher Firebase uid',
     studentData: [],
     other: 'teacher uid',

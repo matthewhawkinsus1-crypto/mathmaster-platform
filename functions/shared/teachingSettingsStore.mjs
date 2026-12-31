@@ -19,6 +19,7 @@
 import {
   TEACHING_SETTINGS_LIST, classLeftWithoutSections, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingsProblem,
 } from './teachingSettings.mjs';
+import { aiMayPropose } from './teachingSettingsProposal.mjs';
 import { districtStamper } from './districtTenancy.mjs';
 import { requestDistrict, storedDistrictOf } from './districtTenancy.mjs';
 
@@ -144,7 +145,7 @@ const refusal = async (db, transaction, { at, email, classSnapshot, own, before,
 };
 
 /** Write the new values and their line in the record. `null` takes a choice away. */
-const write = (transaction, { at, email, stored: held, changes, nowMs, undoes = null }) => {
+const write = (transaction, { at, email, stored: held, changes, nowMs, undoes = null, how = 'byHand' }) => {
   const record = held.exists ? held.data() || {} : {};
   const values = cleanValues(record);
   changes.forEach(({ id, to }) => { if (to === null) delete values[id]; else values[id] = to; });
@@ -161,9 +162,38 @@ const write = (transaction, { at, email, stored: held, changes, nowMs, undoes = 
   }, { stored: held }));
   const lineRef = at.ref.collection(TEACHING_SETTINGS_CHANGES).doc(changeId(revision));
   transaction.set(lineRef, stamp(lineRef, {
-    schemaVersion: 1, level: at.level, classId: at.classId, revision, at: when, byEmail: email, how: 'byHand', changes, undoes, undoneBy: null,
+    schemaVersion: 1, level: at.level, classId: at.classId, revision, at: when, byEmail: email, how, changes, undoes, undoneBy: null,
   }));
   return { values, revision, changeId: lineRef.id };
+};
+
+/** What a save may name: settings of the list, each with a value it allows, or null for the level above. */
+const checkValues = (values) => {
+  if (!isObject(values) || !Object.keys(values).length) fail('invalid-argument', 'Nothing was changed.');
+  for (const [id, value] of Object.entries(values)) {
+    const entry = teachingSetting(id);
+    if (!entry) fail('invalid-argument', 'That is not a setting.');
+    if (value !== null && !teachingSettingAllows(id, value)) fail('invalid-argument', `${entry.name}: choose ${teachingSettingAllowedWords(id)}.`);
+  }
+};
+const checkRevision = (baseRevision) => {
+  if (!Number.isInteger(baseRevision) || baseRevision < 0) fail('invalid-argument', 'Open the page again, then save.');
+};
+
+const CHANGED_SINCE = 'These settings were changed somewhere else after you opened them. Nothing was saved. Here they are now.';
+/** What a save would change in one record, or a refusal: someone saved in between, or the values do not go together. */
+const judged = async (db, transaction, { at, email, classSnapshot, own, stored, values, baseRevision }) => {
+  const before = shown(stored);
+  if (before.revision !== baseRevision) fail('aborted', CHANGED_SINCE);
+  const changes = TEACHING_SETTINGS_LIST.filter(({ id }) => Object.hasOwn(values, id))
+    .map(({ id }) => ({ id, from: before.values[id] ?? null, to: values[id] }))
+    .filter(({ from, to }) => from !== to);
+  if (!changes.length) return { before, changes };
+  const next = { ...before.values };
+  changes.forEach(({ id, to }) => { if (to === null) delete next[id]; else next[id] = to; });
+  const problem = await refusal(db, transaction, { at, email, classSnapshot, own, before: before.values, next });
+  if (problem) fail('failed-precondition', problem);
+  return { before, changes };
 };
 
 /**
@@ -173,13 +203,8 @@ const write = (transaction, { at, email, stored: held, changes, nowMs, undoes = 
 export async function saveTeachingSettings(db, { level, classId, values, baseRevision, teacher = {}, nowMs = Date.now() } = {}) {
   const email = callerEmail(teacher);
   const at = target(db, { level, classId, email });
-  if (!isObject(values) || !Object.keys(values).length) fail('invalid-argument', 'Nothing was changed.');
-  if (!Number.isInteger(baseRevision) || baseRevision < 0) fail('invalid-argument', 'Open the page again, then save.');
-  for (const [id, value] of Object.entries(values)) {
-    const entry = teachingSetting(id);
-    if (!entry) fail('invalid-argument', 'That is not a setting.');
-    if (value !== null && !teachingSettingAllows(id, value)) fail('invalid-argument', `${entry.name}: choose ${teachingSettingAllowedWords(id)}.`);
-  }
+  checkValues(values);
+  checkRevision(baseRevision);
   return db.runTransaction(async (transaction) => {
     // Whose class it is first: a caller who is refused has had nothing else read.
     const classSnapshot = at.classRef && await transaction.get(at.classRef);
@@ -188,17 +213,48 @@ export async function saveTeachingSettings(db, { level, classId, values, baseRev
       transaction.get(at.ref),
       at.level === 'class' ? transaction.get(db.collection(TEACHER_TEACHING_SETTINGS).doc(email)) : null,
     ]);
-    const before = shown(stored);
-    if (before.revision !== baseRevision) fail('aborted', 'These settings were changed somewhere else after you opened them. Nothing was saved. Here they are now.');
-    const changes = TEACHING_SETTINGS_LIST.filter(({ id }) => Object.hasOwn(values, id))
-      .map(({ id }) => ({ id, from: before.values[id] ?? null, to: values[id] }))
-      .filter(({ from, to }) => from !== to);
+    const { before, changes } = await judged(db, transaction, { at, email, classSnapshot, own, stored, values, baseRevision });
     if (!changes.length) return { outcome: 'unchanged', ...before };
-    const next = { ...before.values };
-    changes.forEach(({ id, to }) => { if (to === null) delete next[id]; else next[id] = to; });
-    const problem = await refusal(db, transaction, { at, email, classSnapshot, own, before: before.values, next });
-    if (problem) fail('failed-precondition', problem);
     return { outcome: 'saved', ...write(transaction, { at, email, stored, changes, nowMs }) };
+  });
+}
+
+/**
+ * Save what the built-in AI proposed and the teacher then chose to make (step
+ * 6). `targets` is [{ classId, baseRevision }]: classes, or one with no class
+ * for "all my classes". The same check as a save by hand, class by class, in
+ * one transaction: every class changes, or none does. A setting about a
+ * student's plan is refused, whoever asks. Each class has its own line in the
+ * record, marked `withAi`, and is undone like any other.
+ */
+export async function saveProposedTeachingSettings(db, { targets, values, teacherRevision, teacher = {}, nowMs = Date.now() } = {}) {
+  const email = callerEmail(teacher);
+  checkValues(values);
+  checkRevision(teacherRevision);
+  if (Object.keys(values).some((id) => !aiMayPropose(teachingSetting(id)))) fail('invalid-argument', 'That setting can only be changed by hand.');
+  const asked = Array.isArray(targets) ? targets : [];
+  if (!asked.length || asked.length > TEACHING_SETTINGS_CLASS_LIMIT || !asked.every(isObject)) fail('invalid-argument', 'Choose one class, or all your classes.');
+  const places = asked.map(({ classId, baseRevision }) => {
+    checkRevision(baseRevision);
+    return { baseRevision, at: target(db, { level: classId === null ? 'teacher' : 'class', classId, email }) };
+  });
+  // One class twice, or "all my classes" beside a class: two answers for one lesson.
+  if (new Set(places.map(({ at }) => at.classId)).size !== places.length || (places.length > 1 && places.some(({ at }) => !at.classId))) fail('invalid-argument', 'Choose one class, or all your classes.');
+  return db.runTransaction(async (transaction) => {
+    const classes = await Promise.all(places.map(({ at }) => at.classRef && transaction.get(at.classRef)));
+    places.forEach(({ at }, index) => checkClass(at, classes[index], email));
+    const own = await transaction.get(db.collection(TEACHER_TEACHING_SETTINGS).doc(email));
+    // A class's "Now" also comes from the teacher's choice for all classes: that must be the one they saw.
+    if (shown(own).revision !== teacherRevision) fail('aborted', CHANGED_SINCE);
+    const records = await Promise.all(places.map(({ at }) => (at.classRef ? transaction.get(at.ref) : own)));
+    const ready = [];
+    for (const [index, { at, baseRevision }] of places.entries()) {
+      // eslint-disable-next-line no-await-in-loop
+      ready.push({ at, stored: records[index], ...await judged(db, transaction, { at, email, classSnapshot: classes[index], own, stored: records[index], values, baseRevision }) });
+    }
+    const changing = ready.filter(({ changes }) => changes.length);
+    if (!changing.length) return { outcome: 'unchanged', saved: [] };
+    return { outcome: 'saved', saved: changing.map(({ at, stored, changes }) => ({ classId: at.classId, ...write(transaction, { at, email, stored, changes, nowMs, how: 'withAi' }) })) };
   });
 }
 

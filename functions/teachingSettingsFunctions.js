@@ -12,6 +12,9 @@
  *   changes   the record of changes, for one class or for all their classes
  *   save      new values; undo   one change's old values put back
  *
+ *   saveProposed   what the built-in AI proposed, once the teacher presses the
+ *             button (step 6; its own switch, TEACHING_SETTINGS_AI)
+ *
  * Switched off (shared/teachingSettingsSwitch.mjs), it refuses before it reads
  * a teacher's settings or a class.
  */
@@ -22,7 +25,9 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { sharedSettingsBound } = require("./lib/sharedSettings");
-const { callerEmail, requireTeacher } = require("./functionsCommon");
+const { callerEmail, requireDistrictFeature, requireTeacher } = require("./functionsCommon");
+const { districtStampFor } = require("./lib/districtStamp");
+const { ANTHROPIC_SECRETS } = require("./lib/config");
 
 /** One class's pacing, weekly Path goal or skill choices, by its teacher (shared/classChoicesStore.mjs; its own switch, OWN_CLASS_CHOICES). */
 async function saveClassChoice(request) {
@@ -42,8 +47,9 @@ async function saveClassChoice(request) {
 exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (request) => {
   await requireTeacher(request);
   if (request.data?.action === "classChoice") return saveClassChoice(request);
-  const { teachingSettingsOn } = await import("./shared/teachingSettingsSwitch.mjs");
+  const { teachingSettingsAiOn, teachingSettingsOn } = await import("./shared/teachingSettingsSwitch.mjs");
   if (!teachingSettingsOn()) throw new HttpsError("failed-precondition", "Starting values for lessons are not on yet.");
+  if (request.data?.action === "saveProposed" && !teachingSettingsAiOn()) throw new HttpsError("failed-precondition", "This is not on yet.");
   const store = await import("./shared/teachingSettingsStore.mjs");
   const data = request.data || {};
   const given = {
@@ -53,6 +59,8 @@ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (
     values: data.values,
     baseRevision: data.baseRevision,
     changeId: data.changeId,
+    targets: data.targets,
+    teacherRevision: data.teacherRevision,
     teacher: { email: callerEmail(request) },
   };
   const actions = {
@@ -60,12 +68,41 @@ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (
     changes: store.listTeachingSettingsChanges,
     save: store.saveTeachingSettings,
     undo: store.undoTeachingSettings,
+    saveProposed: store.saveProposedTeachingSettings,
   };
   if (!Object.hasOwn(actions, data.action)) throw new HttpsError("invalid-argument", "Say what to do.");
   try {
     return await actions[data.action](getFirestore(), given);
   } catch (error) {
     if (error?.name === "TeachingSettingsError") throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+}));
+
+/**
+ * WHAT A TEACHER ASKED FOR, AS A LIST OF CHANGES (step 6; lib/teachingSettingsProposalRun.js).
+ * It answers and saves nothing. Switched off, it refuses before it reads or sends anything.
+ */
+exports.proposeTeachingSettings = onCall({ secrets: ANTHROPIC_SECRETS, timeoutSeconds: 90, memory: "512MiB" }, withCallerDistrict("proposeTeachingSettings", async (request) => {
+  const uid = await requireTeacher(request);
+  // A district without AI help is told so first, whatever this switch says.
+  await requireDistrictFeature("aiAssist", request.auth);
+  const { teachingSettingsAiOn } = await import("./shared/teachingSettingsSwitch.mjs");
+  if (!teachingSettingsAiOn()) throw new HttpsError("failed-precondition", "This is not on yet.");
+  const { requestDistrict } = await import("./shared/districtTenancy.mjs");
+  const { proposeTeachingSettings } = require("./lib/teachingSettingsProposalRun");
+  const stamp = await districtStampFor(request.auth);
+  try {
+    return await proposeTeachingSettings({
+      db: getFirestore(),
+      stamp,
+      district: requestDistrict(request.auth),
+      uid: String(uid),
+      email: callerEmail(request),
+      words: request.data?.words,
+    });
+  } catch (error) {
+    if (["AiSpendError", "TeachingSettingsError"].includes(error?.name)) throw new HttpsError(error.code, error.message);
     throw error;
   }
 }));

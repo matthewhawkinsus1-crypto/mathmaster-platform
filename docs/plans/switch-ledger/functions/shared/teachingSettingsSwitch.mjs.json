@@ -1,5 +1,5 @@
 [
-{"key":"1fe2ffbe6c07874f","at":"+32,57","box":"b","what":"The switches of the settings' steps, each off as shipped: LATE_POINTS (notes/teacher-settings-step-4.md), LATE_PASS_CHOICES (notes/teacher-settings-step-5.md), OWN_CLASS_CHOICES (notes/own-class-choices.md) and CLASS_RULES (notes/class-rules.md)"},
+{"key":"73fea34b30c0c9d0","at":"+32,71","box":"b","what":"The switches of the settings' steps, each off as shipped: LATE_POINTS (notes/teacher-settings-step-4.md), LATE_PASS_CHOICES (notes/teacher-settings-step-5.md), OWN_CLASS_CHOICES (notes/own-class-choices.md), CLASS_RULES (notes/class-rules.md) and TEACHING_SETTINGS_AI (notes/teacher-settings-step-6.md)"},
 {"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
 {"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
 ]

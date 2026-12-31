@@ -1,10 +1,14 @@
 [
 {"key":"014e6e45d7356f2f","at":"+20","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 {"key":"0c976f045e924be8","at":"+4,3","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
-{"key":"22a4c5258329984e","at":"+26,15","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
 {"key":"3c0262cd2d2ca51e","at":"+82","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 {"key":"49e4f0ebd1d81b1d","at":"+90,23","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
-{"key":"baed26859837ec90","at":"+23","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
-{"key":"cc7130c9d0b3f83c","at":"+43","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+{"key":"4a42ada4844982af","at":"+60,2","box":"b","what":"The built-in AI proposes a teacher's settings, behind TEACHING_SETTINGS_AI, which is off; notes/teacher-settings-step-6.md"},
+{"key":"5d55ee5321fe1c45","at":"+15,3","box":"b","what":"The built-in AI proposes a teacher's settings, behind TEACHING_SETTINGS_AI, which is off; notes/teacher-settings-step-6.md"},
+{"key":"9d2216df13d8b143","at":"+50","box":"b","what":"The built-in AI proposes a teacher's settings, behind TEACHING_SETTINGS_AI, which is off; notes/teacher-settings-step-6.md"},
+{"key":"a0b789dc9ede2004","at":"+80,26","box":"b","what":"The built-in AI proposes a teacher's settings, behind TEACHING_SETTINGS_AI, which is off; notes/teacher-settings-step-6.md"},
+{"key":"aa06495450123b6b","at":"+26,18","box":"b","what":"One class's choices saved through the server, behind OWN_CLASS_CHOICES (notes/own-class-choices.md), and the built-in AI's proposals, behind TEACHING_SETTINGS_AI (notes/teacher-settings-step-6.md); both off"},
+{"key":"af3b7a700c9ad49b","at":"+47,2","box":"b","what":"One class's choices saved through the server, behind OWN_CLASS_CHOICES (notes/own-class-choices.md), and the built-in AI's proposals, behind TEACHING_SETTINGS_AI (notes/teacher-settings-step-6.md); both off"},
+{"key":"f1b35617a3521c38","at":"+69","box":"b","what":"The built-in AI proposes a teacher's settings, behind TEACHING_SETTINGS_AI, which is off; notes/teacher-settings-step-6.md"},
 {"key":"fee13cdefc986b88","at":"+1,50 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 ]
