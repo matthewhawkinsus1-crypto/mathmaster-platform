@@ -2,16 +2,16 @@
 
 **Branch:** `claude/lane-t01-second-district`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December 2026. **Reports to:** the lanes lead.
 
-## Now (31 December 2026, 00:04 UTC)
+## Now (31 December 2026, 02:07 UTC)
 
 | Piece | State |
 | --- | --- |
 | The walk and its list | Done, the whole first day included. `slice-patches/second-district-from-nothing/LIST.md`, 22 places. The teacher's screens at a phone's size walked too: nothing runs off the side |
 | **02 and 03, a pair on the bare base** (`e0e6a530627c` to `2f9f1541bc78`) | Audit: TAKE, both, switched off, and the pair's trees confirmed. **READY.** The whole unit suite on the pair's end tree: `tests/platform` 25,569, 25,567 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165. Ledger 0, lint 0 |
 | 01 | **HELD: needs the integrator's go-ahead by file (lane-rules line 100).** It changes three district tools under `scripts/`; this lane cut it without asking, and has said so. Audit: TAKE WITH CHANGES (one test, two comments), not made while it is held |
-| 04, the usual view only, on the trial up to 33b | Audit: **TAKE** for the usual view, its whole unit suite inside the auditor's run on 01 to 04 together. Keep its switch off until the server's gates are in |
-| 05, the new view's card (item 16), on the trial up to 33b | **Needs the integrator's word on `NewTeacherHome.jsx`; not to be applied before it.** Cut: sha256 `e5c37e2039e8`, tree `c9ea0f0767e2`. Red first, 5 breaks red, ledger 0; switch-off build the same, first load 0 / 0 / 0; right on the rig. Audit: TAKE, switched off; the whole unit suite on 04, 05 and 06 together (tree `1f9523bdba33`): `tests/platform` 25,707, 25,705 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165. **Nothing owed but that word** |
-| 06, no first-day step for an administrator with no class (item 20), on the trial up to 33b | **Needs the integrator's word on `TeacherWorkspace.jsx:560`; not to be applied before it, and with 05 or after it.** Cut: sha256 `609f3a672eb0`, tree `3e9074241c25`. Red first, 5 breaks red, ledger 0; switch-off build the same, first load 0 / 0 / 0. Audit: TAKE, switched off, the rig included; the whole unit suite on 04, 05 and 06 together (tree `1f9523bdba33`): `tests/platform` 25,707, 25,705 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165. **Nothing owed but that word** |
+| **04, then 04b, on the line's posted end** (`d2941fbe7e47` to `1708f613660d`) | Audit: **TAKE** for the usual view, switched off. **READY.** Runs below. Keep its switch off until the server's gates are in |
+| **05, then 05b (item 16), after 04b** (`1708f613660d` to `d2ab67577e74`) | Audit: **TAKE**, switched off. The integrator's go on `NewTeacherHome.jsx`: given 31 December, switched off. **READY.** Runs below |
+| 06, then 06b (item 20), after 05b (`d2ab67577e74` to `a990b1c1b33a`) | Audit: **TAKE**, switched off, the rig included. **Needs the integrator's word on `TeacherWorkspace.jsx:560`; not to be applied before it.** Nothing owed but that word |
 | GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK (item 18), on the bare base | **Cut again** after the audit (TAKE WITH CHANGES: the colours did not follow): sha256 `9cb2722ba1b4`, tree `9eaa8bb79d67`; withdrawn: `06d8686b6a75`. Red first, 12 breaks red, 11 near files pass, ledger 0; switch-off build the same, first load 0 / 0 / 0. Audit: TAKE, switched off, the rig included. **READY.** The whole unit suite on its end tree: `tests/platform` 25,570, 25,568 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165 |
 
 One matter with the lead, detail with the owner.
@@ -40,7 +40,26 @@ Full sums: `slice-patches/second-district-from-nothing/SHA256SUMS`.
 
 - **Switch off:** 744 built files, the same. First load 133,820 / 628,908 / 758,421 before and after. **Switch on,** sealed rig: both sentences right, and today's administrator reads theirs as before.
 - 36 near test files passed; `switchLedger` 14 of 14; ledger 0 from 33b; lint clean on its files. **Breaks:** 6, all red.
-- **Not run:** the whole unit suite, the browser jobs.
+- Its whole unit suite and its browser jobs: with 05 and 06, below.
+
+## Run, 04 to 06b on the line's posted end
+
+All on the end tree `a990b1c1b33a` unless said; 04 to 05b alone was not run by itself, 06 being one line that acts only with two switches on.
+
+- **CI's browser jobs, sealed rig: 17 run, 17 passed.**
+- `accessibility-certification`: `browser-accessibility-keyboard-and-names`, `browser-accessibility-new-teacher-view`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`.
+- `full-platform-suite`: `real-rules-browser`.
+- `student-teacher-journeys`: `app-urls`, `district-id`, `polish-screens`, `polish-screens-2`, `teacher`, `teacher-case-review`, `teacher-drafts`, `teacher-new-view`.
+- **Switch off:** 746 built files, 0 differ. First load 133,820 / 629,041 / 758,593 before and after.
+- 153 near test files, 1,649 tests, 0 failed. Lint 0. Ledger 0 after each step.
+- **The whole unit suite was run over the trial's 33b, not on this tree** (tree `1f9523bdba33`, the same three patches): `tests/platform` 25,707, 25,705 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165.
+- **57 browser jobs the planner names, not run.** Why: it names nearly all of them for one file, `src/SignInAccess.jsx`, and with the switches as shipped the built site is the same byte for byte. **It is not because none opens a teacher's screen: some do** (among them `private-controls`, `question-editor`, `honors-ccmr`, the two `pass3-student-journeys`, `browser-readability`). The 57:
+- `accessibility-certification`: `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-ratchet`, `browser-focus-not-obscured`, `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`.
+- `interactive-capability-certification`: `certify/capabilities`.
+- `student-pass3-emulator-journeys`: `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-live-challenge-shell`, `pass3-systems-rush-screens`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`.
+- `student-runtime-browser-gates`: `pass3-secure-screens`, `pass3-student-screens`, `pass3-student-screens-2`, `radical-step-algebra/misses`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-workshop`, `response-formats`, `student-runtime`, `student-runtime-2`, `student-runtime-3`, `student-runtime-4`.
+- `student-teacher-journeys`: `accommodation-review`, `every-question-renders`, `honors-ccmr`, `pass3-student-journeys`, `pass3-student-journeys-2`, `private-controls`, `question-editor`, `radical-server-grading`, `restored-draft-focus`, `step-algebra-operand`, `student`, `student-grade-journeys`, `student-replays`, `student-representations`, `student-teaching`, `submit-and-finish`, `teams-family-emails`.
+- `theme-certification`: `browser-readability`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`, `forced-colours/desktop`, `forced-colours/phone`.
 
 ## Known from this track
 
