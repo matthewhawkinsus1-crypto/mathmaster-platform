@@ -4,7 +4,7 @@ Branch `claude/lane-t08b-teacher-phone-assigning`. **Base: `eb49e40c0b33` (tree 
 
 Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question editor, 6 Weekly Path, 7 Pacing. One patch a page.
 
-**READY, 06 to 13 and 14, 31 December 2026.** 14 has its own section. Of 06 to 13: the audit's TAKE on every one, the whole suite green on both ends. The counts are under "The audit". Where a section below says NOT READY, it was so when written.
+**READY, 06 to 15, 31 December 2026. 09 never without 15.** 14 and 15 have their own sections. Of 06 to 13: the audit's TAKE on every one, the whole suite green on both ends. The counts are under "The audit". Where a section below says NOT READY, it was so when written.
 
 ## Pieces 1 to 3: cut, the whole suite green, NOT READY (audit owed)
 
@@ -123,9 +123,9 @@ The trees between were not run whole.
 
 `node_modules` was never a link where a browser was used: a fresh `npm ci`, and hard-link copies of it. "outside of Vite" counts 0 in every log kept, and 0 in a new run. All 20 font faces load from this server. The seven checks were run again that way, 251 parts, no finding, and **not one of them asked for a mathematics font: none of their screens draws mathematics.** So no width here was measured in a stand-in font, and **the review and the editor on a phone, with a lesson whose questions show mathematics, have not been measured at all.** Seen since: file 15, below.
 
-## 15, mathematics on a phone: SECOND CUT, NOT READY (the audit reads one line; the whole suite is running)
+## 15, mathematics on a phone: TAKE; the whole suite green; READY
 
-`15-MATHEMATICS-ON-A-PHONE.patch`, sha256 `9f306264d17f`. After 14. (First cut `141d179822af`, withdrawn: the audit's one change, in the check only.) By the lanes lead: 09 is never taken without 15 once 15 has its TAKE.
+`15-MATHEMATICS-ON-A-PHONE.patch`, sha256 `9f306264d17f`. After 14. (First cut `141d179822af`, withdrawn: the audit's one change, in the check only.) By the lanes lead: 09 is never taken without 15. **The audit's TAKE is in** on this cut, 31 December. **The whole suite on `b909f1103776`:** `tests/platform` 25,729 tests, 25,727 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165.
 
 | On | Before | After |
 | --- | --- | --- |
