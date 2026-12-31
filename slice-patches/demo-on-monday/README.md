@@ -2,7 +2,9 @@
 
 **31 December 2026. A trial. NOT APPLIED anywhere, not audited in this form. The runs on 1 and 2 are finished; the whole suite with 3 and 4 is running.** One patch for each pull request. Each merge and each turning on is the owner's.
 
-Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012. The candidate is changing again (its page lists what joins), so these will be tried again on the next tree, and cut again if needed.
+Cut on the candidate for 4 January, tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-patches/monday-candidate/README.md` on `claude/lane-support-records`). They apply unchanged on `306c72450330` too, which is that tree plus its own mend 0012.
+
+**On the candidate's second pass, tree `67103424fd19` (31 December): the same five patches, the same sums, no clash.** No file of theirs is one the second pass changed, and the switch ledger is clean after each. Trees after 1 to 5: `64ce6e1fd9d6`, `34d10c29d3b1`, `1e2d621f261e`, `735cfcffd0e4`, `171a3831ed34`. The build, the rehearsal, the walk and the whole suite with 1 and 2 are queued there, not finished.
 
 | Order | Patch | sha256 | Tree after |
 |---|---|---|---|
@@ -42,5 +44,5 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 ## Not run
 
 - The whole suite on the trees after 3 and after 5, and on `306c72450330` with only 1 and 2.
-- Anything on the candidate's next tree.
+- On the second pass: anything with 3, 4 or 5 on, but for the ledger and the build after 4.
 - Safari, Firefox, a real phone, a real sign-in with Google, anything on a real project.
