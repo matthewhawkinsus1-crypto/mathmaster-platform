@@ -71,10 +71,27 @@ The shared rig `8590bdb9345e`, "proved" before any page. The built demo school (
 
 `6-CALENDAR-DAY-ON-A-US-CLOCK-TEST-ONLY.patch`: one new test file, no app code. The auditor found that keeping the calendar's day by the laptop's own midnight would pass on a machine set to UTC, as CI is. This test sets two US clocks, so it goes red there too. Green on patch 2, on the base alone (tree `3ac1a7687de1`) and after the five (`4f482cc32a7d`); lint and ledger exit 0. 2 breaks by hand, both red on a UTC machine. The whole suite and the browser jobs below are on the five without it. The auditor says TAKE; the five do not need it.
 
+## Which files to apply now
+
+The line moved after these were cut. Its tip is `293a25167` (tree `fed0db34ca8d`), with the trial's first step on it.
+
+| Step | On the tip | Tree after | Over the trial's 34 to 61, all 72 on the tip (`aa6bf0cc8267`) | Tree after |
+| --- | --- | --- | --- | --- |
+| 1 | `1-SCRATCHPAD...` | `690c6e28c31c` | the same file | `a5392f6acd63` |
+| 2 | `2-SCHOOL-CALENDAR...` | `2337f48b62c0` | the same file | `72e04b18180c` |
+| 3 | `3-OPENING-A-SCREEN...` | `bd6a6ae1f4af` | the same file | `8fa928054e58` |
+| 4 | **`4-ON-THE-TIP-293a25167`** | `6596066f596b` | `4-OVER-THE-TRIAL` | `76063941c1e7` |
+| 5 | **`5-OVER-THE-TRIAL`** | `f0ae4ab15a99` | `5-OVER-THE-TRIAL` | `8a9c619d7526` |
+| 6 | `6-CALENDAR-DAY...` | `e42ced6aff76` | the same file | `35e04280973e` |
+
+- `4-ON-THE-TIP-293a25167` is new. Its app and test lines are file 4's, line for line; only the place of its rows in the shared ledger record differs. Not read by the auditor yet.
+- Ledger: exit 0 on the tip after each step, and over the trial from the trial's own base, `23f5bdcca`. (From the tip, the trial by itself is not clean, with or without these.)
+- The tests named here pass on both, 44 of 44; lint exit 0 on both. The whole unit suite is running on the tip with the six. The browser jobs below were run on the first base, not on this tip.
+
 ## Suites and browser jobs, tree `a1a788f586fc`
 
 - Whole unit suite, finished: `tests/platform` exit 0, 25,593 tests, 25,591 passed, 0 failed, 2 skipped; `tests/tools` exit 0, 2,165 passed. The 2 skipped are the repository's own: they run only beside the database emulator (`{ skip: !process.env.FIRESTORE_EMULATOR_HOST }`).
-- CI's planner names 84 browser jobs for these files, because `src/App.jsx` is one of them. 60 were chosen with the lead and are **running, not finished**: 45 passed, 0 red, 15 to go. (The run was stopped by a two-hour limit and carries on; the job it cut is run again from its start.)
+- CI's planner names 84 browser jobs for these files, because `src/App.jsx` is one of them. 60 were chosen with the lead: **all 60 passed, 0 red, none run twice to get there.** (A two-hour limit cut the run five times; the job it cut was run again from its start.)
 - Emulator suites not run: no file here is server code.
 
 **The other 24 are NOT RUN:**
