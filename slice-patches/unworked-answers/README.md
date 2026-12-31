@@ -27,7 +27,8 @@ order.
 
 **The owner has said yes** to each rule: 00 (Q848), 01 (Q846), 02 (Q847), 03 (Q853, ten boxes), 04 (Q854), 05 (Q850), 06
 (Q851), 07 (Q852, and the integrator rules that it needs no switch). 08 is asked for (AC23). Two figures he was given have changed: 02 was asked as 70 boxes and is 43 (47 with 04);
-00 was asked as 23 bytes on the first load and is 1 on the teacher's Home.
+00 was asked as 23 bytes on the first load and is 1 on the teacher's Home. **He has not yet been told the first load of the whole set:** from `main` to the end of 08, +1 at sign-in,
++6 on the student's Home and +4 on the teacher's. `fractions-as-typed` 01 and 02 alone add 16 to each Home.
 
 **What each still waits for:** an audit's TAKE on these cuts, the runs named at the end, and his yes to the merge and the release by number. 02b: his yes to the
 two sentences. 03, 08 and part of 05: a publish of the question bank. 04, 06 and part of 05: a re-import of the lessons.
@@ -96,6 +97,6 @@ Taken on the cuts before the last, on `main` `666581f983f9`. 02 has since been p
 
 - **On the end, `af92767198d4`:** the closest tests, 633, 0 fail; ledger 0; the answer-acceptance check passes.
 - **Three tests of `main` pin the wording of a line this stack adds to.** Two are carried in 02b, as strict as before; for the third 02b now leaves the line as it was.
-- **Audits, on the cuts before:** 00, 01 with 01b, 07: TAKE; 02 and 02b: TAKE with one change each, now made; 03 to 06 and 08: TAKE. The changed sums go back to be confirmed.
+- **Audits, on these cuts:** audit two, 00, 01, 01b, 02, 02b and 07: TAKE once the whole suite and the browser jobs are green on this end. Audit one, 03 to 06 and 08: TAKE.
 - **Not run yet on this end:** the whole unit suite, the tools tests, lint, the counts, the emulator suites, the browser jobs, a paste in a real browser. Earlier ends: 2 failures in
   25,101 on `0db2d72b518f`, both cured; 0 in 26,206 on `fb449f09cc2e`.

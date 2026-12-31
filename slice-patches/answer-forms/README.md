@@ -20,8 +20,8 @@ one line added; no code or test line differs. The verdicts and the site build be
 
 ## The newest cuts, on `main`: a Test takes a set or a point only as it is asked for
 
-31 December 2026. On `main` `666581f983f9` with `slice-patches/fractions-as-typed/` and `slice-patches/unworked-answers/` (tree `af92767198d4`), in order. **Not applied anywhere.** Audit: 02, 03 and 04
-confirmed; 01, on its cut before, TAKE with one change, now made. The rows further down are older cuts.
+31 December 2026. On `main` `666581f983f9` with `slice-patches/fractions-as-typed/` and `slice-patches/unworked-answers/` (tree `af92767198d4`), in order. **Not applied anywhere.** Audits: all four
+confirmed on these cuts, once the whole suite and the browser jobs are green. The rows further down are older cuts.
 
 | # | sha256 | Tree after |
 | --- | --- | --- |
