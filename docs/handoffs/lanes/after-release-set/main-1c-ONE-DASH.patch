@@ -1,0 +1,26 @@
+diff --git a/tests/browser/guardedBrowser.mjs b/tests/browser/guardedBrowser.mjs
+index 5e0c4934f..d7a02d603 100644
+--- a/tests/browser/guardedBrowser.mjs
++++ b/tests/browser/guardedBrowser.mjs
+@@ -117,7 +117,7 @@ export const chromium = {
+   launch: async ({ ignoreDefaultArgs: _ignoreDefaultArgs, ...options } = {}) => guard(await (await playwright()).chromium.launch({
+     ...options,
+     args: [
+-      ...(options.args || []).filter((arg) => !/^--(?:no-)?proxy-/.test(arg)),
++      ...(options.args || []).filter((arg) => !/^--?(?:no-)?proxy-/.test(arg)),
+       // A call between two pages (WebRTC) goes past a proxy unless told not to.
+       '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+     ],
+diff --git a/tests/platform/browserScriptsStayOnThisMachine.test.mjs b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
+index a50ffe744..bfa3f2f93 100644
+--- a/tests/platform/browserScriptsStayOnThisMachine.test.mjs
++++ b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
+@@ -103,7 +103,7 @@ const run = (body) => {
+     writeFileSync(path.join(dir, 'fake.mjs'), FAKE);
+     writeFileSync(path.join(dir, 'run.mjs'), `
+       const { chromium } = await import(${JSON.stringify(pathToFileURL(GUARD).href)});
+-      const browser = await chromium.launch({ ignoreDefaultArgs: true, args: ['--kept', '--no-proxy-server', '--proxy-server=http://127.0.0.1:1', '--proxy-bypass-list=*', '--proxy-pac-url=x'] });
++      const browser = await chromium.launch({ ignoreDefaultArgs: true, args: ['--kept', '--no-proxy-server', '--proxy-server=http://127.0.0.1:1', '--proxy-bypass-list=*', '--proxy-pac-url=x', '-proxy-server=http://127.0.0.1:1'] });
+       const page = await (await browser.newContext()).newPage();
+       await page.goto('http://127.0.0.1:5199/ok');
+       ${body}`);

@@ -141,6 +141,8 @@ The four first named are the only ones that ask MathMaster's project or Google f
 - **Left, and said in the file:** a SharedWorker's requests and WebTransport are blocked but not named. Nothing uses either.
 - **Checks:** the guard's 9 tests; each way tried in the real browser; `familyPinContainment`, `recoveryDiscovery`, `warmupChallengeRender` and `teamsEmailPage` pass on it.
 
+**Audit seven on `main-1b`: TAKE.** One spelling was left: Chromium also reads `-proxy-server=` with one dash. `main-1c-ONE-DASH.patch`, sha256 `3cf734d3f86b8bf6fe762b5d96943ddba7592050b7ea1be65493c4db78d2b0da`, straight after `main-1b`, tree `27247dff8d4e`: the change as audit seven worded it, and its case in the test, which fails without it. No script writes it.
+
 **For placing:** a browser script added the old way turns the static test red when it joins; it needs the one import line. Audit seven found open pull requests 989, 973, 947 (two scripts), 934 and 872, and this set's `4` (`toolNumberBoxFractions`), which version 14 for the list covers.
 
 ## For main: on a slow phone the box being typed into stays above the keypad
@@ -157,7 +159,7 @@ The four first named are the only ones that ask MathMaster's project or Google f
 
 `main-2b-STEADY-CHECK.patch`, sha256 `63ea9f39b731ca46b886f46e81b47c52415eb3272a72ed87f1d4c1e7e2891855`, straight after `main-2`; tree after it `568e69d9ca01`. One test file, asked for by audit ten: `keypad-slow` depends on timing and can pass without the mend. It now also puts the box under the keys at full speed, says the step's room again, and wants the box back up. On main's code that part failed at both sizes in 3 runs of 3, one of them a run the timed part missed; with the mend 3 of 3 pass.
 
-`main-1`, `main-1b`, `main-2`, `main-2b` and `main-3-after-2` go on `06614a7ee2e2` in that order; tree after all five `9548bf51f9f6`.
+`main-1`, `main-1b`, `main-1c`, `main-2`, `main-2b` and `main-3-after-2` go on `06614a7ee2e2` in that order; tree after all six `4c896d4710bc` (`9548bf51f9f6` without `main-1c`).
 
 ## For main: a tablet turned on its side and back keeps the keypad on its fraction boxes
 
