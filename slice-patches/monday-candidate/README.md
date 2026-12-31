@@ -65,6 +65,12 @@ Apply each with `git apply -3 --index`, in this order.
 |---|---|---|
 | `export-complete-beside-a-wrong-guess-4.patch` | `3563b7eaab0c5015fd76864999abdcd87078fd337e852c0b81108977e05783f8` | `5f558bb62348` |
 
+## Found so far, for the second pass
+
+- **The switch-on set needs one more patch here:** `switch-on-set/after-the-keypad-set/0012-The-web-links-check-opens-the-browser-that-stays-on-.patch`, sha256 `d3759dae1f78809b6ffb286debb17c3ca4638f4827c3610afac5240e7c6bbe17`. Put last, it gives tree `306c72450330`. The demo lane found it: 2 tests of `browserScriptsStayOnThisMachine.test.mjs` fail without it.
+- **One keypad mend is coming** (`main-1d`): the accommodation review check goes red with `main-1`. The journeys in it pass.
+- **`main-4`** joins after `main-3-after-2` (Q931).
+
 ## Checks
 
 - First load, compressed, against main (sign-in / student Home / teacher Home): +340 / -28,635 / -27,793 bytes.

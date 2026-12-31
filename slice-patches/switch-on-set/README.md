@@ -65,7 +65,35 @@ To turn any of them back: the one word to `false`, and the same release again.
 
 ## Checks on the whole set
 
-Still running when this page was pushed: the full platform suite, bytes, rules, tools, lint and the emulator suites. This page will say what they found. Not ready for audit until it does.
+On the tree with all eleven, `caa8338bd4b3`, after a clean install, 31 December:
+
+| Check | Result |
+|---|---|
+| Platform tests, all | 25,086 passed, 2 skipped, 0 failed |
+| Tool tests | 2,165 passed |
+| Database rules | 590 passed |
+| Emulator tests in one run (`tests/integration/*.test.mjs`) | 870 passed |
+| Account separation (callable isolation, callable boundaries) | 5 and 168 passed |
+| Lint, switch ledger, data map | clean |
+| The other emulator suites, as CI runs them | **still running** |
+
+**Not ready for audit until the last row is in.**
+
+First load, compressed, sign-in / student Home / teacher Home, each patch on top of the ones before it:
+
+| Patch | Bytes |
+|---|---|
+| 0001, 0002, 0003, 0005, 0010, 0011 | 0 / 0 / 0 |
+| 0004 | -1 / -1 / 0 |
+| 0006 | +17 / +953 / +1,457 |
+| 0007 | 0 / 0 / +1 |
+| 0008 | +152 / +319 / +529 |
+| 0009 | +17 / +1,726 / +1,741 |
+| **All** | **+185 / +2,997 / +3,728** |
+
+## With the keypad set
+
+Once the keypad set is on main, add `after-the-keypad-set/0012` last. That set asks every browser check to use one guarded browser, and `lessonLinksJourneys.mjs` (0010) is newer than it. Without 0012, 2 of the 9 tests in `browserScriptsStayOnThisMachine.test.mjs` fail. With it, 9 of 9 pass, and the check itself passes on a laptop and a phone. It changes nothing in the app.
 
 ## Pictures
 
