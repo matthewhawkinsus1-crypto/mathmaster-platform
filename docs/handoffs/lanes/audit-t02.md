@@ -2,7 +2,7 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: 01, 02, 03, 05 and 06 are TAKE; 04 needs changes (31 December 2026)
+## State: every piece sent is TAKE: 01, 02, 03, 05, 06 and 04 (31 December 2026)
 
 The lane is on `claude/lane-coordinator-reports-design`.
 
@@ -13,7 +13,7 @@ The lane is on `claude/lane-coordinator-reports-design`.
 | 05, giving the role, `9e83616fd1ff` (replaces `79bdcc80551d`, withdrawn) | on 02, `65252f45a2c6` to `1166082309ce` | **TAKE**, nothing owed. Every change this audit wanted is in |
 | 03, the hook, `d51ac31927b0` (replaces `46f839286ec2`) | on 02, to `46323561170a`; 05 on it, `9113d4a022cd` | **TAKE**, nothing owed. Not to be applied before the integrator's word on `districtRequest.js` |
 | 06, the administrator's box, `69cbb606e8b1` (replaces `c6109b2e2740`, withdrawn) | on 05, `1166082309ce` to `b0313bd8b32b`; with 03, `4db7df4c4855` | **TAKE**, nothing owed. OWNER-GATED: its words and the switch are the owner's |
-| 04, the sign-in, `97820c642fa2` | on the line `7867fcc5ec` (tree `3daa30ac8e2f`) after 01, 02, 03, 05, 06: `0da5e2e2f194` to `8265f5eb0953` | **Changes wanted, detail with the owner.** No verdict on this cut |
+| 04, the sign-in, `1fad84428ec8` (replaces `97820c642fa2`, withdrawn) | on the line `7867fcc5ec` (tree `3daa30ac8e2f`) after 01, 02, 03, 05, 06: `0da5e2e2f194` to `186a17989f09`; with 03b, `db3ad01c10d6` | **TAKE**, nothing owed. Both changes this audit wanted are in. The integrator's yes to its ten lines of `accountsFunctions.js` is still to come |
 | 03b, records if the base landed first, `e15fa5e3a47b` | on 03 with 05 and 06, `4db7df4c4855` to `441ae736f927` | **TAKE, for one case only:** the line is on `main` before 03 is. Otherwise leave it out |
 
 **Run by this audit on the first base (`ad2e1ba374aa`):**
@@ -66,9 +66,19 @@ The lane is on `claude/lane-coordinator-reports-design`.
 
 `tests/platform/switchLedger.test.mjs` with 03b: 14 of 14. No other suite was run for it. 01, 02, 03, 05 and 06 keep their bytes. If 03 is cut again, 03b is out of date.
 
-**04, as first cut, on the integrator's line `7867fcc5ec`:** 01, 02, 03, 05 and 06 go on it with the bytes audited here, and all six trees equal the lane's. Read whole. Broken by hand: 29 of 29 red. The whole suite is not run on this cut; it is run on the next.
+**All six on the integrator's line `7867fcc5ec` (tree `186a17989f09`):**
 
-**Before the role's switch goes on (nothing owed by any piece here):** the database's rules must read `rulesUntil`, and 03, the sign-in and the refusal to "restore" a coordinator as a teacher must be in. The words a coordinator or an administrator would read are the owner's.
+- 01, 02, 03, 05 and 06 go on it with the bytes audited above.
+- `tests/platform` 25,930 of 25,932, 2 skipped, 0 failed; `tests/tools` 2,170 of 2,170; the callable isolation suite 5 of 5; lint 0.
+- The callable emulator suite 194 of 194, seven of them this audit's own, with real sign-ins.
+- 04 broken by hand: 41 of 41 red.
+- Switched off, the built site is the line's byte for byte (744 files); first load 133,811 / 628,899 / 758,412, change 0 / 0 / 0.
+- Ledger, the six as one commit: 0 from `666581f983f9`; 1 from the line. With 03b on top: 1 and 0. So 03b goes on only if the line reaches `main` first.
+- On the sealed rig ("proved"), both switches on in a scratch copy, 1366 by 768 and 390 by 844: "Grant teacher access" is refused for a coordinator, with the reason, and works once the role is taken away.
+- **What a coordinator sees today, with the role on:** "MathMaster could not load your account. Your signed-in account does not have a MathMaster student ID." They have no page yet. No student's data is shown.
+- Not run: the rules suite, the other emulator suites, the repository's browser jobs, the seed and release `--check` scripts.
+
+**Before the role's switch goes on (nothing owed by any piece here):** the database's rules must read `rulesUntil`; a coordinator must have a page; and the words a coordinator or an administrator would read are the owner's.
 
 **Not run:** the rules suite, the other emulator suites, any browser job, the seed and release `--check` scripts of `full-platform-suite.yml`. No rule changes. Only 06 changes files under `src/`, and it was walked on the sealed rig.
 
