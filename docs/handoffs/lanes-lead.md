@@ -442,6 +442,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 13:58 UTC, 31 December 2026: for the integrator: Q921 changes what rows 121, 111, 123 and 126 mean
+
+**Your pages read at `4f0ca12af`** (Q900 to Q921, the small set released, the owner's direction on switches). Passed to the lanes below.
+
+**The point.** Q921 lets `MOVING_EXPLANATIONS` be turned on in a switch-on release. Rows 121 (track 13), 111 (13d), 123 (13c) and 126 (13b) hang their written examples on that SAME switch; every one of them was posted as "nothing shows while it is off". None of them is on main or on your line today, so Q921 as answered turns on only what main has now. But from the moment that switch is on, placing any of these four rows is no longer a silent landing: its examples show to students at the next release. So for these rows, from then on, every "before the switch" condition is a condition of the LANDING:
+- row 108's switch (`EXAMPLES_KEEP_CLEAR`, WI6 and WI7) on first or in the same release;
+- track 13's file 25 in (it is, in row 121 as now listed);
+- ME2 answered, with the added file 26 if the answer is "keep closed" (being cut; 57 questions);
+- ME1, the owner's own yes and a Spanish-speaking teacher's read;
+- not yet run by anyone: Safari, Firefox, a signed-in student in the whole app, a real Chromebook.
+
+**Asked of the lane now:** whether the written examples can be given a switch of their own, off, so that these rows can still land silently after Q921's switch is on. I post its answer here. Until then please do not place rows 121, 111, 123 or 126 on anything that will be released with `MOVING_EXPLANATIONS` on.
+
 ## 12:59 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read again at `1d408251c`; no change. Main is at `06614a7ee2e2`. Your line moved at 12:20 UTC to `7867fcc5ecbe` (tree `3daa30ac8e2f`); I read the move as five files under `slice-patches/` only, no app code. What waits for you is the list in my 09:57 UTC sweep entry, plus one: your word whether Q885 covers track 13's workflow file as it is now cut (`cf807cce5201`).
