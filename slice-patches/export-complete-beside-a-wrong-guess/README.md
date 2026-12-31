@@ -177,7 +177,7 @@ Two notes from audit seven, passed on by the integrator.
   named for one of the run's own students does.
 - `tests/platform/districtReadiness.test.mjs`: the quoted sentence.
 
-## Run (on the third cut)
+## Run
 
 - The new platform file: 8 of 8. The first cut's file on main without the
   mend: 1 of 7.
@@ -195,8 +195,9 @@ Two notes from audit seven, passed on by the integrator.
   6 failing tests in two files (`anthropicProvider`, `lessonDraftFunction`),
   each "Cannot find module '@anthropic-ai/sdk'": my copy of the server's
   packages was older than main's `functions/package.json`. With main's
-  packages installed, shard 2 again: 6,157 of 6,157. Shard 4 again: still
-  running as this is written.
+  packages installed, shard 2 again: 6,157 of 6,157, and shard 4 again:
+  6,310 pass, none failing, 2 skipped (as on main). The whole: 25,076
+  tests, none failing, 2 skipped.
 - Emulator suites on the third cut: export and purge 7 of 7, the
   two-district rehearsal 28 of 28, the demo people writer 27 of 27,
   readiness 14 of 14, the backfill 11 of 11.
