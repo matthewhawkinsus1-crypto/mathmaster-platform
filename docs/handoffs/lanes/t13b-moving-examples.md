@@ -55,6 +55,22 @@ Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75d
 - **Whole suite on all eleven:** tree `99f02df20f12`: `tests/platform` 26,207 pass, 2 skipped by the tests themselves, 0 fail; `tests/tools` 2,174 pass, 0 fail; lint clean; the build differs from the base's only in its time and commit stamp.
 - **The auditor:** TAKE on 11 and 11b (`audit-t13b.md`, `64d0d6885`), with both switches on: over 3,700 looks no question with a written example is left with none; without 11 it was 883.
 
+## With the switch on: examples that would open by themselves (the lanes lead's check, 31 December 2026)
+
+On **20 questions** a written example would open by itself, faded, where today's app has an example that stays closed until asked. All are the second Classwork question on a skill, and the same for each of 40 made-up students.
+
+| Unit | Questions |
+| --- | --- |
+| `thanksgiving` | 15 |
+| `dol1` | 2 |
+| `module2-t2-l3` | 2 |
+| `module2-t2-l2` | 1 |
+| the other six units | 0 |
+
+- Counted with the app's own rules, no browser, on track 13's 01 to 21, for a student given every question of the lesson. If a question is left out for a student, another can become the second on its skill.
+- Nothing that opens by itself today stops opening. A question with no example today opens none.
+- The mend is track 13's file 26. No patch of this lane changes.
+
 ## Owner questions
 
 None.
