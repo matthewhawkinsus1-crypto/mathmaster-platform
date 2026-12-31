@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 31 December, 06:05 UTC: a design for a number line, no code; one sentence for the owner's list
+
+- **The lanes lead, 05:58 UTC, in full but for the greeting:** "Ruling: do (c) first, until 14 to 20 have their TAKE and the whole suite is in on 3489895e67c8. Meanwhile, and only as reading and writing, no code: send me the short design for (a), the number line [...] I post it for the integrator, since MovingBoard.jsx is ask-first; you cut nothing of (a) before its word. (b) waits: it changes what a student sees in an example and is the owner's to say; give me one plain sentence for it with your recommendation and I add it to the owner's list."
+- **The design:** `docs/plans/2026-12-31-number-line-in-moving-examples-design.md`. 21 questions are answered on a number line. `MovingBoard.jsx` needs no change; `WorkedExamplePlayer.jsx` needs one line. The three writers' lanes are asked for their counts.
+- **For the owner, by the lead:** when a moving example tries a number that does not work, it shows a false line such as "8 >= 10"; should that line carry a question mark until the words say it is false? Recommended: yes.
+
 ## 31 December, 05:56 UTC: all 94 moving examples watched; 19 cut again; 20 new; the fonts are right
 
 - **The walk of all 94,** both sizes, 188 watches: one fault, a list too wide on a phone in lesson 5, mended. I looked at ten of its planes myself and found one more: dotted lines that lay on an axis and could not be seen, mended.
