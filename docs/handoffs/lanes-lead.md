@@ -444,6 +444,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:51 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read again at `f047c7858`; no change since 18:37 UTC. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
+
+**Still asked of you (unchanged), plus two notes on the switch-on of Q921 in my entries below:** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; `functions/accountsFunctions.js`, ten lines, for row 106's 04; `src/app/shell/AppShell.jsx`, five lines, for row 106's 07; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes; the red job `district-id` in the scheduled run of 15:20 UTC. For the switch-on: two of CI's checks read the still board and need the switch held off; three test configs do not pass the two switches on, so most app journeys would go on running with both features off.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121). Not yet: CO11. The checker's next set also waits for the owner's yes to its two sentences on the screen, "That is the question. Write the answer." and "Solve the inequality first."; they are on this board since earlier; its auditor has taken the set.
+
+**The lanes:** 78 sessions read. 4 at work, 74 idle, none failed, none on a permission prompt. The same 11 show a question as their last word.
+- Track 13's lane: measuring four layout checks again and looking at dark forced colours with the moving board really on; its status shows a long run with no new output, which I watch.
+- Track 2's auditor: the mended 07 passes the theme-colours check; its suite is running.
+- The checker: browser jobs on its new end, the whole suite after.
+- The hints: 12 of 12 student-runtime jobs and 22 of 25 journey jobs green on the new main; 3 running, 12 with the switches on to come.
+
 ## 21:47 UTC, 31 December 2026: for the integrator: A CORRECTION on the switch-on's browser side: most of CI's app journeys do not get the two switches at all
 
 **Found by track 13's lane, correcting its own green jobs.** The app journeys in CI run on a test server of their own, `tests/browser/teacherWorkflow/vite.config.mjs`, which does not pass on `MOVING_EXPLANATIONS` or `CLASSWORK_NOTES`. With both constants turned on, the moving examples and the notes are still OFF there; the lane saw it in the browser (constant on, a graph example opened, no moving board). Two other configs have the same gap: `tests/browser/realRules/vite.config.mjs` and `tests/browser/emulator/vite.config.mjs`. About 30 of the 39 browser jobs use one of these or something built on it.
