@@ -20,6 +20,17 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). **01 is 
 
 **06 needs the integrator's word on the first-day patches' line, `src/app/teacher/TeacherWorkspace.jsx:560`. NOT TO BE APPLIED before it.** `06-ON-THE-TRIAL-NO-FIRST-DAY-STEP-FOR-AN-ADMINISTRATOR-WITH-NO-CLASS`: list, item 20. Base the trial's 33b (`613edd3ebc52`), tree in the status file. One line; it acts only with `TEACHER_FIRST_DAY` and `DISTRICT_SETUP_SCREENS` both on, and both are off. **Those two should not both be turned on before it lands.** **It goes with 05 or after it:** alone, it leaves the new view's old card. Only its test file changed after the switch-off build was compared.
 
+**04, 05 and 06 on the line's posted end** (tree `d2941fbe7e47`, after 61): the same three files, unchanged. Each lands beside one of the line's own hunks, so counted from main one switch-ledger record per patch is joined by `04b`, `05b`, `06b`: records only, no code. Apply each right after its number; 04 with 04b can go without the rest. The ledger from main `23f5bdcca`, and from `666581f98`, is 0 after each pair.
+
+| Step | sha256 | Tree after |
+| --- | --- | --- |
+| 04 | `aa7ceb8b8a88` | `06ddf5654ed3` |
+| 04b | `63479540918d` | `1708f613660d` |
+| 05 | `e5c37e2039e8` | `948fb99b8df7` |
+| 05b | `8459572dba63` | `d2ab67577e74` |
+| 06 | `609f3a672eb0` | `e292592b0cd8` |
+| 06b | `06b9a038a4dd` | `a990b1c1b33a` |
+
 **`GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK`, by itself on the bare base:** tree `e0e6a530627c` to `9eaa8bb79d67`. The count and its words, the green of a grade in the gradebook's table, and the low mark of the new view's class grid. Behind `SCREENS_FOLLOW_DISTRICT`, off. No grade changes. Switch off: 830 built files, the same; first load unchanged. It applies after 02 and 03; at the trial's 33b its code applies and one ledger record (`gradebookTabView.jsx.json`) needs joining. Audit: TAKE, switched off, the rig included. **READY.** The whole unit suite on its end tree: `tests/platform` 25,570, 25,568 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165.
 
 **Withdrawn:** the pass mark as `06d8686b6a75` (it moved the count and not the colours). 01 as `c1fd017dc014`. It said a district is live "once written"; the server keeps its list for a minute, so it can be a minute later. 02 and 03 are the same files as before; only their trees moved.
