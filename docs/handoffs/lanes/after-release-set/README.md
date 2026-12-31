@@ -176,6 +176,16 @@ If `main-2` goes in first, take `main-3-after-2-TURNED-TABLET-KEEPS-THE-KEYPAD.p
 - **The full run,** on `main-2`, `main-2b` and the first `main-3-after-2`, after a clean `npm ci` in the root, `functions` and `functions-path-admin`: platform 25,071 tests, 25,068 passed, 2 skipped, 1 failed, the one above. Tools 2,165, all passed. The 6 package failures are gone. After the recut (tree `4fe2ef6721c4`) the 602 tests in files that read the ledger or this code pass.
 - **First load** with all three: 137,745 / 667,380 / 788,057, the same as main.
 
+## For main: the opener check puts the keypad away first (before or with `main-3`)
+
+`main-2c-OPENER-CHECK-PUTS-THE-KEYS-AWAY.patch`, sha256 `ed808d32f6222c34bed1f00e38f3355dcc696fb6d6ef559e3e309aef058540df`. One browser check, nothing a student meets. Tree after it: on main `06614a7ee2e2` alone `6fef060c5a8d`; after `main-1`, `1b`, `1c` `b49ed139c888`; after `main-2`, `2b` `152d21720e05`; after `main-2`, `2b`, `main-3-after-2` `050baa0f8cd7`.
+
+- **Without it `main-3` turns `workViewOpenerCover` red** (scene `room`, seven phone sizes, "no action bar to read"). That check runs in CI. The full platform run does not see it; I found it on the list's browser scripts, 31 December.
+- **It is the check, not the product.** A staged question opens with its first box focused. On a phone that opens MathMaster's keypad, which hides the action bar until Done. A built copy of main does this today, with or without `main-3`, and the old check is red on both built copies.
+- **Why CI was green:** the dev server runs each effect twice, and that set off the very fault `main-3` mends: the box lost its keypad as the page came up. So the check read a bar that no student has on arrival.
+- **The mend:** if the keypad is up, press its Done, wait for it to go, then read the same things at the same sizes. If Done does not put it away, that is a failure.
+- **Checks:** 9 of 9 sizes pass on four: main with `main-2` and `2b`, and the same with `main-3`, each on the dev server and built. The 34 platform tests that read this check pass.
+
 ## Which of my own runs reached the live database
 
 Before the guard, some of my browser runs asked the live database for one setting. All of it was signed out, all of it was that one read, and nothing was written. The path is `settings/serverGrading` only. The rules refuse it to someone who is not signed in.

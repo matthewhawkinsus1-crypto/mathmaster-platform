@@ -1,0 +1,38 @@
+From 9e94a4629ece0e3479965c2380d63aa37154b080 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:08:04 +0000
+Subject: [PATCH] Tests: the room check puts the keypad away before it reads
+ the action bar
+
+A staged question opens with its first box focused, and on a phone that box
+opens MathMaster's keypad, which hides the action bar until Done. The check
+read the bar only because the dev server's doubled effects had taken the box's
+keypad away; a built copy never showed it. It now presses Done as a student does.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjfb5bafZk5QBtFT3z
+---
+ tests/browser/workViewOpenerCover.mjs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
+index 8b453aeaa..bc58bd259 100644
+--- a/tests/browser/workViewOpenerCover.mjs
++++ b/tests/browser/workViewOpenerCover.mjs
+@@ -720,6 +720,14 @@ const runRoom = async (browser, origins, size) => {
+       await page.waitForFunction((shows) => Boolean(document.querySelector('.mathmaster-question-stage .math-tool-workspace')?.querySelector(shows)), scene.shows, { timeout: 60_000 })
+         .catch(() => problems.push(`${scene.kind}: ${scene.question} does not show its ${scene.kind} work (${scene.shows})`));
+       await settled(page, 900);
++      // A staged question opens with its first box focused, and a box that takes MathMaster's keypad opens it: the
++      // action bar is away until Done. The room is read without the keys, so they are put away as a student does.
++      const keypad = page.locator('.mathmaster-mobile-numeric-keypad');
++      if (await keypad.count()) {
++        await keypad.locator('.mathmaster-keypad-done').evaluate((button) => button.click());
++        await keypad.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => problems.push(`${scene.kind}: Done did not put the keypad away`));
++        await settled(page, 500);
++      }
+       const reading = {};
+       for (const state of ['focus view', 'progress shown']) {
+         const folded = state === 'focus view';
+-- 
+2.43.0
+
