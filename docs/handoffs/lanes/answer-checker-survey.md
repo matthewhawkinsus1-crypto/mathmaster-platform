@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 03:01 UTC. Track 16: `fractions-as-typed` 01 has every run asked of it** (`0e2dc06006da`, tree `80a2922d6945`): whole suite, tools, two emulator suites, two browser jobs, an audit's TAKE, and seen on a built page. Its row goes to the lead.
+  - The whole suite on 02 is run again from the start: the first run was spoilt by this lane's own leftover servers and cut off.
 - **2026-12-31 02:07 UTC. Track 16: the first fix that goes ahead is green on the whole suite** (`80a2922d6945`: 25,067 tests, 25,065 pass, 0 fail, 2 skipped; tools 2,165, 0 fail). Browser jobs still owed.
   - **Audit one:** TAKE on the math box fix as well; its three extra cases are in (tree `bb47a016c9ef`). So every file of this lane's set has a TAKE.
   - **Running:** the whole suite on the second fix, then the third.

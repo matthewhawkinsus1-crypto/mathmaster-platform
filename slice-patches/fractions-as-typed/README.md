@@ -1,12 +1,12 @@
 # Fractions as students type them (track 16): two fixes that go ahead of the rest, and a third
 
-The integrator brought 01 and 02 forward; 03 is what 02 needs to help every student. **Not applied anywhere. NOT READY:** see "Runs". No switch, no question changes, nothing to publish.
+The integrator brought 01 and 02 forward; 03 is what 02 needs to help every student. **Not applied anywhere. 01 has every run asked of it; 02 and 03 do not yet:** see "Runs". No switch, no question changes, nothing to publish.
 
 **Base:** `main` `666581f983f9`, tree `0d5191cb13bc`. `git apply --index`, in order.
 
 | File | sha256 | Tree after | Waits for |
 | --- | --- | --- | --- |
-| `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | the runs. Audit one: TAKE |
+| `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | the merge and the release, each the owner's yes by number. Audit one: TAKE |
 | `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes, the runs. Audit one: TAKE for the code |
 | `03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS` | `4b4b0fbfecd013f23edd7d13075d04d2f438fbdba07486881ce21a78ff24bc48` | `bb47a016c9ef` | the owner's yes, the runs. Audit one: TAKE on `d542b28950ba`; since then three more cases in the browser test, no code |
 
@@ -69,5 +69,12 @@ did not reach roots and square brackets.)
 | First load, sign-in / student Home / teacher Home, change in gzip bytes from `main` | +1 / +1 / 0 | 0 / +16 / +16 |
 | Whole unit suite | 25,067 tests, 25,065 pass, 0 fail, 2 skipped | running |
 | Tools tests | 2,165, 0 fail | running |
+| `test:challenge-finish`, `test:callable-boundaries:emulator` | 869 of 869, 166 of 166 | not run |
+| Browser jobs `student-runtime`, `student-runtime-4` | both green | not run |
 
-**Not run:** the browser jobs, the emulator suites, the entries typed in a real browser by this lane (audit one typed them).
+**01's `student-runtime`:** first 13 of 15 commands, `graphPointCheck` timed out and `phoneToolPanelReach` crashed the page while this lane's own leftover servers filled the machine; both green when run again.
+
+**01 seen on a page built for production** from the app's own My Math Path screen, with two real Grade 6 questions issued by the server's code: on `main` a right mixed number is held back and cannot be
+checked; with 01 it is sent, and the server's grader marks it right. It is not the whole signed-in app. No browser job of CI opens a box with the fraction setting.
+
+**Not run on 01:** the other 43 of the 45 browser jobs CI plans for it, and the other emulator suites.
