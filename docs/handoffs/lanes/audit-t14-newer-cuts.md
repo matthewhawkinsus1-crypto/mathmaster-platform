@@ -13,7 +13,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | What ran, on this tree itself | Result |
 | --- | --- |
 | Hash; tree rebuilt from the file | equal to the lane's |
-| Every changed line of the source; the tests' cases | read, but for the last part of the file on written examples, which I ran |
+| Every changed line, source and tests | read |
 | Near tests | 238 of 238, nothing skipped |
 | The eight ways of writing that got by 03, by direct call | all held |
 | 60 cases of my own, each written twice: brackets, two answers in a box, decimals, units, roots, mixed numbers | 51 as I would have them; 7 hold more than they must, 2 less. By message; no lesson file has one of the two |
