@@ -133,7 +133,16 @@ The trees between were not run whole.
 
 What fails is one record, `phoneLayouts.js`: lane A makes that file and these files add lines to it, so what the change is depends on where it is counted from. "Ledger 0 after each", said above, was counted from the line each time, never from a base with lane A's in it.
 
-`16-RECORDS-ONLY-WHEN-LANE-A-LANDED-BEFORE.patch`, sha256 `ffb5d0651c3b`, goes last. **With A's and these together it must be left out: the ledger fails with it.** Lane C's files change the same record; a landing with them needs its own look. Its audit is owed.
+`16-RECORDS-ONLY-WHEN-LANE-A-LANDED-BEFORE.patch`, sha256 `ffb5d0651c3b`, goes last. **With A's and these together it must be left out: the ledger fails with it.** **The audit's TAKE is in, for that one case,** tried by it on `eb49e40c0b33` and `50432559f`.
+
+**Which record of `phoneLayouts.js` for which landing** (the audit's table; `docs/handoffs/lanes/audit-t10.md`):
+
+| What lands in one merge | What to put in |
+| --- | --- |
+| lanes A, B and C | lane A's record file `03318f24002a`, in `slice-patches/t08-teacher-phone/records-for-one-landing/` on `claude/lane-t08-teacher-phone`. **NOT 16** |
+| lanes A and B | nothing. **NOT 16** |
+| these twelve, with lane A's five already in | `16` |
+| anything else with lane C in it, or in before | neither: make the record with the ledger's `--write-pending --prune`, once the join is committed (a rule, not run) |
 
 ## The mathematics fonts (the integrator's note, 31 December, 04:55 UTC)
 
