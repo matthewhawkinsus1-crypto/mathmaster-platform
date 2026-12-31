@@ -192,6 +192,8 @@ Two patches, in this order. Nothing in either is met by a student.
 - **What it now asserts,** at the seven upright phone sizes, before anything is pressed: after the example is skipped, if the keypad is up, Done and the box being typed into are whole and in reach; after Done the keypad is gone and Submit is back; opened with no example, no keypad and Submit in reach. All the old readings follow, unchanged.
 - **One entry is named on every run, not passed over:** 320x568 at normal text (below). The run fails once it no longer happens, so the entry cannot go stale.
 - **A built copy as well, and why not StrictMode off:** a build is what a student is given. Turning the double run off in the harness would change every other journey that uses it. `main-2d` has CI build the harness with its own production config and run `--check=room` on it: here 5 seconds to build and about 75 to run. Not timed on CI.
+- **Audit ten: TAKE on `main-2c` and `main-2d`.** `main-3` is clear to go in with `main-2c` before it.
+- **Every phone check I found that opens a student's work, 66 scripts, with `main-2`, `2b`, `main-3`:** all pass. Two needed a second run, both my own servers' doing: `assignmentChromeJourneys` had no server on its port, and `studentShellLargeText` had the seven secure exam scenes on a server without the exam's stand-in. On the server its header names, those scenes pass on main and with `main-3`; every other scene had passed.
 - **Checks:** 9 of 9 sizes pass on four: main and main with `main-2`, `2b`, `main-3`, each on the dev server and built. The platform tests that read this check or the workflows pass, 299 of 299.
 
 ### What a student sees on arrival, on live's code today
