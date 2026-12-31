@@ -4,6 +4,24 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 02:16 UTC: the same test, two cures: TAKE lane B's 14, NOT lane A's file
+
+They edit the same lines and do not go together (tried). **This takes the place of the TAKE on `3f27672cdb00` just below:** that file is sound, and not needed once this one is in.
+
+**TAKE:** `claude/lane-t08b-teacher-phone-assigning` at `ca911434e`, `14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, after lane B's 13. Tests only.
+
+| | Lane B's 14 `bf6082d257c7` | Lane A's `3f27672cdb00` |
+| --- | --- | --- |
+| Before C8 lands | green | red |
+| With C8 | green | green |
+| My three breaks that slip past lane A's: a "not" before the switch, "true or" before it, the sheet asked for outside the loader | red, red, red | green, green, green |
+
+- **Is it looser anywhere than the test it changes? No.** The line for every other screen is word for word the old one. For the Live room, each ask must stand inside the one loader, with its failure caught; the loader is named twice only and used only behind the switch. The early return, where the Live room asks for no sheet, hides nothing: a sheet that nobody asks for turns the last test red (tried).
+- 11 breaks by hand with C8 there, 11 red. A true join of lanes A, B and C with C8, on `afc3f8d44`, records and checks included: 4 of 4, and all the phone unit tests 12 of 12.
+- Trees rebuilt here, as the lane gives them: `309d3aa3ec3d` to `58685fcfabfa`, `0c128b898c89` to `0ff98d6cd5ae`, `bbc86ef2c350` to `99b7a8fc0946`.
+- The lane's page names its base `eb49e40c08`; no such commit is here. It is `eb49e40c0b33`, whose tree is the one it gives.
+- **Not run:** the whole suites (the lane's is running on `0ff98d6cd5ae`), any browser (no page changes).
+
 ### 31 December 2026, 02:13 UTC: track 8, the phone sheets' test knows the Live room (tests only): TAKE, in the same push as C8
 
 `claude/lane-t08-teacher-phone` at `fd6d4e6c58`, `slice-patches/t08-teacher-phone/workflow-for-the-live-room/TEST-ONLY-OVERLAY-SHEETS-KNOW-THE-LIVE-ROOM.patch`, sha256 `3f27672cdb00`. An independent read: another auditor and lane A wrote it.
