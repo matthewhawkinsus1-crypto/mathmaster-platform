@@ -5,7 +5,7 @@
 - **The walk of all 94,** both sizes, 188 watches: one fault, a list too wide on a phone in lesson 5, mended. I looked at ten of its planes myself and found one more: dotted lines that lay on an axis and could not be seen, mended.
 - **Fonts, asked by the lanes lead at 04:55 UTC:** no link where I walk; "outside of Vite" 0 in all of my walks. The walk now proves it by itself.
 - **19 `709865e86eb1`, 20 `23a64fa3fa99`,** to `7cb499aa1f4b`, `3489895e67c8` with the workflow file. NOT READY.
-- **The lanes lead, 04:55 and 05:08 UTC, in short:** can the guard read seven more questions of the integrator's lessons; is a number inside the drawn working line looked for; are 60 assignments enough; stop vite by its process group; prove the fonts. After that, Module 3, Topic 1, Lesson 2, if the integrator's lane has nothing for it; not the two square roots lessons. **I take Lesson 2 next:** its branch has nothing for it at `136ad3757e`.
+- **The lanes lead, 04:55 and 05:08 UTC, in short:** can the guard read seven more questions of the integrator's lessons; is a number inside the drawn working line looked for; are 60 assignments enough; stop vite by its process group; prove the fonts. After that, Module 3, Topic 1, Lesson 2, if the integrator's lane has nothing for it; not the two square roots lessons. **Correction, 05:58 UTC: there is no such lesson.** I had named it by mistake. Module 3 has six lessons, three mine and three the integrator's, and all of them have a writer. I asked the lead what comes next.
 - **Keypad:** the lead lists it READY as row 118.
 - **Running:** the walk of lesson 5 again, the measurement of 60 against 400, the whole suite with `tests/tools`.
 
