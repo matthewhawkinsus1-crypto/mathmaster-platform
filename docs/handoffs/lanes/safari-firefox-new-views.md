@@ -2,7 +2,14 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
-**The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
+**Where it stands: the audit says TAKE on all ten at `1e40dec09b85` and on the nine without patch 4 at `eb744f5cef9d`. The owner said yes to 5, 6, 10 and 11; patch 4 is not answered. Not READY: the rest of CI's browser jobs and the whole unit suite are owed.**
+
+## 2026-12-31, 03:45 UTC: CI's 88 browser jobs on `1e40dec09b85`, so far
+
+- **The Firefox half's 44 (Chromium, two at a time): 42 pass, 2 red:** `theme-certification/forced-colours/phone` and `forced-colours-lab/phone`, first failing line `FAIL math-fixed-colour    light  found nothing`, in `forcedColorsSelfTest.mjs`; the same again one at a time. That is the row in `KNOWN-LOCAL-RESULTS.md`, seen on an older main; the Firefox half is asked to run both on the bare base `d2941fbe7e47`. Until then it is "matches the known row", not "red on the base too".
+- **Mine (one at a time): 27 of 44 done, 27 pass.** `pass3-graph-feature-rush` passed (401 s, one run).
+- **Refused calls from test pages:** `toolFocusAndUndo.html` and `keyboardSweep.html` with `?tool=representationMatch`, and `workViewCertification.html`. Whether the base makes the last one is asked too.
+- **Emulator suites NOT run,** by the lead's ruling (below).
 
 ## 2026-12-30, 23:00 UTC: what is still owed before READY
 
