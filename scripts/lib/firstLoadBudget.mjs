@@ -9,7 +9,9 @@
  *
  *   signIn        index.html's entry: what the sign-in screen needs.
  *   studentHome   signIn plus the app a signed-in student loads to see Home.
- *   teacherHome   studentHome plus what a signed-in teacher's Home asks for
+ *                 With NEW_STUDENT_VIEW on, also what the new view fetches after
+ *                 App and before its Home draws (NEW_STUDENT_HOME_KEYS).
+ *   teacherHome   the student's app plus what a signed-in teacher's Home asks for
  *                 before it draws (TEACHER_HOME_KEYS, each with its static
  *                 imports): the teacher kit and the workspace, which App
  *                 fetches at a teacher's sign-in (app/teacher/teacherKitLoader
@@ -46,6 +48,14 @@ export const TEACHER_HOME_KEYS = Object.freeze([
   'src/components/teacher/ClassContextBar.jsx',
 ]);
 
+// With NEW_STUDENT_VIEW on, the chunks a student in the new view asks for before Home draws, beyond App: the frame
+// (StudentFrameSlot's lazy) and the new Home (lazyScreens.js). They are dynamic imports, but Home waits for both: a
+// production build in a browser requests exactly these and what they import. With the switch off the build has neither.
+export const NEW_STUDENT_HOME_KEYS = Object.freeze([
+  'src/app/student/next/StudentFrameChrome.js',
+  'src/components/student/next/StudentNextHome.jsx',
+]);
+
 const entryKeyOf = (manifest) => {
   const entries = Object.entries(manifest).filter(([, chunk]) => chunk.isEntry);
   const html = entries.find(([key]) => key === 'index.html');
@@ -74,8 +84,10 @@ export const staticClosure = (manifest, startKeys = []) => {
  * (src/app/shell/AppShell.jsx lazy-loads src/App.jsx), and `teacherHomeKeys`
  * those a teacher's Home asks for beyond it. A build without one of them
  * throws: that Home cannot be measured, so the budget cannot pass.
+ * `newStudentView`: the build's switch. A build holding any of the new view's
+ * keys is measured as on whatever it says (--dist may be another build's).
  */
-export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS } = {}) => {
+export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS, newStudentView = false, newStudentHomeKeys = NEW_STUDENT_HOME_KEYS } = {}) => {
   const entry = entryKeyOf(manifest);
   const signIn = staticClosure(manifest, [entry]);
   // The student's app must be a chunk of its own. If its key disappears (a
@@ -90,14 +102,20 @@ export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacher
   if (missing.length) {
     throw new Error(`The build has no chunk for ${missing.join(', ')}: update TEACHER_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules a signed-in teacher's Home asks for.`);
   }
+  const newView = newStudentView || newStudentHomeKeys.some((key) => manifest[key]);
+  const missingNew = newView ? newStudentHomeKeys.filter((key) => !manifest[key]) : [];
+  if (missingNew.length) {
+    throw new Error(`The build has no chunk for ${missingNew.join(', ')}: update NEW_STUDENT_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules the new student view asks for before Home draws.`);
+  }
   const app = !manifest[studentAppKey].isEntry
     ? staticClosure(manifest, [studentAppKey])
     : new Set();
-  const studentHome = new Set([...signIn, ...app]);
+  const studentApp = new Set([...signIn, ...app]);
+  const studentHome = new Set([...studentApp, ...(newView ? staticClosure(manifest, newStudentHomeKeys) : [])]);
   return {
     signIn: [...signIn].sort(),
     studentHome: [...studentHome].sort(),
-    teacherHome: [...new Set([...studentHome, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
+    teacherHome: [...new Set([...studentApp, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
   };
 };
 

@@ -285,8 +285,54 @@ const hideEverywhere = async () => {
   await context.close();
 };
 
+// With the switch on, a page fetches the Home it draws and not the other, and asks for it before the student's record is read.
+const oneHome = async () => {
+  for (const [what, view, drawn, mine, other] of [
+    ['opted in', '&studentView=new', '[data-student-next="home"]', 'StudentNextHome.jsx', 'StudentDashboardView.jsx'],
+    ['not opted in', '', '#root nav', 'StudentDashboardView.jsx', 'StudentNextHome.jsx'],
+  ]) {
+    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+    const page = await context.newPage();
+    const asked = [];
+    page.on('request', (request) => asked.push(request.url()));
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${view}`, { waitUntil: 'load', timeout: 180000 });
+    await page.waitForSelector(drawn, { timeout: 90000 });
+    await page.waitForFunction(() => !document.querySelector('[data-student-screen-opening]') && /Systems of Equations/.test(document.body.innerText), null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    const times = (name) => asked.filter((url) => url.includes(`/src/components/student/${name.startsWith('StudentNext') ? 'next/' : ''}${name}`)).length;
+    check(`one Home is fetched, ${what}`, times(mine) === 1 && times(other) === 0, `${times(mine)} and ${times(other)}`);
+    await context.close();
+  }
+};
+
+// Home is drawn with its frame in the first draw: nothing says "Opening…" on the way. And a frame whose file cannot be
+// fetched leaves today's Home, whole.
+const firstDraw = async () => {
+  const watch = () => { window.__said = []; const see = () => { const text = document.body?.innerText || ''; if (/Opening…|Opening Home/.test(text)) window.__said.push(text.slice(0, 80)); requestAnimationFrame(see); }; requestAnimationFrame(see); };
+  const start = async (prepare) => {
+    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+    const page = await context.newPage();
+    await page.addInitScript(watch);
+    await prepare?.(page);
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&studentView=new`, { waitUntil: 'load', timeout: 180000 });
+    return { context, page };
+  };
+  const good = await start();
+  await good.page.waitForSelector('[data-student-next="home"]', { timeout: 90000 });
+  const said = await good.page.evaluate(() => window.__said);
+  check('Home and its frame are drawn together, with no "Opening…" first', said.length === 0, JSON.stringify(said.slice(0, 2)));
+  await good.context.close();
+  const bad = await start((page) => page.route(/StudentFrameChrome/, (route) => route.abort()));
+  await bad.page.getByRole('heading', { name: /^Welcome,/ }).waitFor({ timeout: 90000 });
+  check('a frame that cannot be fetched leaves today\'s Home and its way around', await bad.page.locator('[data-student-next]').count() === 0 && await bad.page.getByRole('button', { name: 'Continue' }).count() === 1 && await bad.page.getByRole('button', { name: 'Tests & Exams' }).count() + await bad.page.getByRole('link', { name: 'Tests & Exams' }).count() === 1);
+  if (SHOTS) await bad.page.screenshot({ path: `${SHOTS}/home-no-frame.png` });
+  await bad.context.close();
+};
+
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['hide', hideEverywhere], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;

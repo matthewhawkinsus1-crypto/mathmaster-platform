@@ -152,6 +152,7 @@ test('each place is today\'s own screen, and with the switch off it is today\'s 
   assert.deepEqual(called, [
     ['path', 'lazy', "() => import('../components/student/MyMathPathApp.jsx')"],
     ['tests', 'lazy', "() => import('../components/assessment/StudentSecureExamDashboard.jsx')"],
+    ['liveChallenge', 'lazy', "() => import('../components/liveChallenge/LiveChallengeStudent.jsx')"],
     ['testCycle', 'lazy', "() => import('../components/student/TestCycleCard.jsx')"],
     ['recovery', 'lazy', "() => import('../components/student/SectionRecoveryRunner.jsx')"],
     ['rewards', 'studentScreen', "() => import('../components/student/rewards/StudentRewardsCenter.jsx')"],
@@ -192,6 +193,7 @@ const MARKED = {
   'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
   'src/components/assessment/SecureExamReview.jsx': ['placeGrade', 'placeGradeAway', 'placeGradeAway', 'placeExit', 'placeGrade', 'placeGradeAway', 'placeExit'],
   'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
+  'src/components/liveChallenge/LiveChallengeStudent.jsx': ['placeExit'],
 };
 const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
 test('today\'s screens are marked in folds only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`, or `{switch ? globalThis.mathmasterPlace?.placeGrade(today) ?? today : today}`', () => {

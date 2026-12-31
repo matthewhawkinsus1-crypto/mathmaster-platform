@@ -16,6 +16,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { baselineFrom, compareToBaseline, criticalPaths, measurePaths } from './lib/firstLoadBudget.mjs';
+import { NEW_STUDENT_VIEW } from '../src/platform/student/newStudentViewSwitch.js';
 
 const root = process.cwd();
 const distIndex = process.argv.indexOf('--dist');
@@ -44,7 +45,7 @@ const sizeOf = (file) => {
 };
 let paths;
 try {
-  paths = criticalPaths(manifest);
+  paths = criticalPaths(manifest, { newStudentView: NEW_STUDENT_VIEW });
 } catch (error) {
   console.error(error.message);
   process.exit(1);
