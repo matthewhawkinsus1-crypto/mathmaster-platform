@@ -1,12 +1,12 @@
 diff --git a/package.json b/package.json
-index 54f6fd0644..b114f7ad75 100644
+index 54f6fd0644..011bfe3e09 100644
 --- a/package.json
 +++ b/package.json
 @@ -89,6 +89,7 @@
      "test:district-switches-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/districtSwitchesJourney.mjs\"",
      "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentLessonJourney.mjs\"",
      "test:new-class-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/newClassJourney.mjs\"",
-+    "test:demo-district-browser:emulator": "REAL_RULES_BROWSER_SWITCHES=BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/demoDistrictJourney.mjs\"",
++    "test:demo-district-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"REAL_RULES_BROWSER_SWITCHES=BROWSER_CARRIES_DISTRICT,QUERIES_ASK_BY_DISTRICT,SCREENS_FOLLOW_DISTRICT node tests/browser/realRules/demoDistrictJourney.mjs\"",
      "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
      "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
      "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
@@ -34,10 +34,10 @@ index 235848e5a6..ff3844d04c 100644
    listLessonsOfClass: (classId) => answer(
 diff --git a/tests/browser/realRules/demoDistrictJourney.mjs b/tests/browser/realRules/demoDistrictJourney.mjs
 new file mode 100644
-index 0000000000..92efb874f1
+index 0000000000..ec0cbe56d8
 --- /dev/null
 +++ b/tests/browser/realRules/demoDistrictJourney.mjs
-@@ -0,0 +1,389 @@
+@@ -0,0 +1,423 @@
 +// THE DEMO DISTRICT IN A REAL BROWSER, UNDER THE TWO-DISTRICT RULES, WITH THE DEMO'S OWN SCREENS ON.
 +//
 +//   npm run test:demo-district-browser:emulator
@@ -49,11 +49,12 @@ index 0000000000..92efb874f1
 +//   - the demo's teacher opens the teacher's screens: their class and lesson, and no name of district one on any of them;
 +//   - district one's teacher opens the same screens: no name of the demo on any of them.
 +// It prints what each screen shows and which refusals the app logs. DEMO_DISTRICT_SHOTS=<dir> saves pictures.
++// DEMO_DISTRICT_VIEWPORT=390x844 walks at another size (under 700 wide: as a phone, with touch) and lists what is cut off sideways.
 +// Exit code 1 on any finding. What it does not try: sign-in with Google (the teacher is handed a token), a phone.
 +import assert from 'node:assert/strict';
 +import { mkdirSync, readFileSync } from 'node:fs';
 +import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
-+import { newSchoolPage, openRealRulesSchool, probe, repo, signInStudent } from './realRulesSchool.mjs';
++import { newSchoolPage as openPage, openRealRulesSchool, probe, repo, signInStudent } from './realRulesSchool.mjs';
 +
 +const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 +const { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } = await import('../../../functions/shared/districtProfileData.mjs');
@@ -80,7 +81,37 @@ index 0000000000..92efb874f1
 +
 +const school = await openRealRulesSchool({ pinStudents: [KID, '910002'] });
 +const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
-+const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
++const [WIDE, HIGH] = (process.env.DEMO_DISTRICT_VIEWPORT || '1280x800').split('x').map(Number);
++assert.ok(WIDE >= 320 && HIGH >= 480, 'DEMO_DISTRICT_VIEWPORT is written as 390x844');
++const newSchoolPage = (within) => openPage(within, { viewport: { width: WIDE, height: HIGH }, ...(WIDE < 700 ? { isMobile: true, hasTouch: true } : {}) });
++/**
++ * What a reader cannot reach sideways. The app's page cuts what is too wide (overflow-x: clip on the page itself), so a
++ * page that does not scroll proves nothing: this lists what lies past the right edge with no box around it that scrolls,
++ * and every box that cuts its own contents without the three dots. The outermost of each, by its words.
++ */
++const offThePage = (page) => page.evaluate(() => {
++  const edge = window.visualViewport ? Math.min(document.documentElement.clientWidth, Math.round(window.visualViewport.width)) : document.documentElement.clientWidth;
++  const within = (item, test) => { for (let up = item.parentElement; up && up !== document.documentElement; up = up.parentElement) if (test(getComputedStyle(up))) return true; return false; };
++  const scrolls = (style) => /auto|scroll/.test(style.overflowX);
++  const seen = (item, box, style) => box.width > 2 && box.height > 2 && style.visibility !== 'hidden' && style.opacity !== '0' && !/inset\(50%\)/.test(style.clipPath);
++  const all = [...document.body.querySelectorAll('*')].filter((item) => !item.closest('svg, .katex, .sr-only'));
++  const past = all.filter((item) => {
++    const [box, style] = [item.getBoundingClientRect(), getComputedStyle(item)];
++    return seen(item, box, style) && box.right > edge + 1 && box.left < edge && !within(item, scrolls);
++  });
++  const cut = all.filter((item) => {
++    const [box, style] = [item.getBoundingClientRect(), getComputedStyle(item)];
++    return seen(item, box, style) && /hidden|clip/.test(style.overflowX) && style.textOverflow !== 'ellipsis' && item.scrollWidth > item.clientWidth + 2 && item.clientWidth > 40 && box.left < edge && !within(item, scrolls);
++  });
++  const say = (kind, list, over) => list.filter((item) => !list.includes(item.parentElement)).slice(0, 4).map((item) => `${kind} ${item.tagName.toLowerCase()}${typeof item.className === 'string' && item.className ? `.${item.className.split(' ')[0]}` : ''} +${Math.round(over(item))} "${(item.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50)}"`);
++  return [...say('past the edge:', past, (item) => item.getBoundingClientRect().right - edge), ...say('cut by its box:', cut, (item) => item.scrollWidth - item.clientWidth)];
++});
++const wide = [];
++const shot = async (page, name) => {
++  const off = await offThePage(page);
++  if (off.length) wide.push(`${name}: ${off.join(' | ')}`);
++  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
++};
 +
 +try {
 +  const fixture = await school.seed();
@@ -396,6 +427,8 @@ index 0000000000..92efb874f1
 +    check(newPlaces.length > 4, `the ${who} teacher's new view has its places`, newPlaces.map(([, label]) => label).join(' | '));
 +    for (const [place, label] of newPlaces) {
 +      await page.locator(`.tn-rail > .tn-rail__item[data-place="${place}"]`).evaluate((item) => item.click());
++      // The place has changed once the rail marks it; until then the tabs are the place's before it.
++      await page.locator(`.tn-rail > .tn-rail__item[data-place="${place}"][aria-current="page"]`).waitFor({ state: 'attached', timeout: 60_000 });
 +      await page.waitForTimeout(400);
 +      const tabs = await page.locator('.tn-tab').allInnerTexts();
 +      for (const tab of tabs.length ? tabs : [null]) {
@@ -425,6 +458,7 @@ index 0000000000..92efb874f1
 +  await browser.close();
 +  await school.close();
 +}
++console.log(`\nAt ${WIDE} by ${HIGH}, out of a reader's reach sideways: ${wide.length ? `\n${wide.map((line) => `  ${line}`).join('\n')}` : 'nothing'}`);
 +console.log(failures.length ? `\n${failures.length} finding(s)` : '\nThe two districts\' people see their own in the browser, and nothing of the other\'s.');
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/browser/realRules/vite.config.mjs b/tests/browser/realRules/vite.config.mjs
@@ -474,3 +508,16 @@ index a882bb6004..70921d0dc7 100644
      ...Object.fromEntries(Object.entries(SWITCHES).map(([name, constant]) => [`globalThis.${constant}`, JSON.stringify(asked.includes(name))])),
    },
    server: {
+diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
+index 183cdb1c64..50bafa7807 100644
+--- a/tests/tools/runCiPlanLocally.test.mjs
++++ b/tests/tools/runCiPlanLocally.test.mjs
+@@ -516,7 +516,7 @@ test('which steps the guard would refuse here: the real npm scripts, read throug
+   const host = 'tests/integration/callableBoundaries/callableHost.mjs';
+   assert.match(readFileSync(path.join(root, 'tests/browser/realRules/realRulesSchool.mjs'), 'utf8'), /await import\('\.\.\/\.\.\/integration\/callableBoundaries\/callableHost\.mjs'\)/);
+   const journeys = Object.keys(scripts).filter((name) => scripts[name].includes('tests/browser/realRules/'));
+-  assert.equal(journeys.length, 6);
++  assert.equal(journeys.length, 7);
+   for (const name of journeys) assert.equal(refused(`npm run ${name}`), host, name);
+   // Suites node --test runs as *.test.mjs (the guard's test mode), browser drivers, scripts that guard themselves.
+   for (const command of ['npm run test:callable-isolation:emulator', 'npm run test:district-jobs:emulator', 'npm run test:challenge-finish',

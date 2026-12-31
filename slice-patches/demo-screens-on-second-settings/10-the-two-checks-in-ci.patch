@@ -1,0 +1,78 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 3f1b1a7f57..84f4fe2179 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -259,7 +259,8 @@ jobs:
+         timeout-minutes: 15
+         run: npm run test:callable-isolation:emulator
+ 
+-  # About 7 minutes: the student purge 4.0, the rehearsal 1.1, the district jobs 1.2, two more 0.7 (main's run of 2026-12-19).
++  # About 7 minutes: the student purge 4.0, the rehearsal 1.1, the district jobs 1.2, two more 0.7 (main's run of 2026-12-19);
++  # and the demo district's rehearsal, 2.8 off CI (2026-12-31).
+   firestore-certifications-districts:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-districts,') }}
+     name: Firestore rules and emulator certifications (3/4, the student purge and two districts)
+@@ -289,6 +290,15 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:two-district-rehearsal:emulator
+ 
++      # The demo district from its profile file to the same day's way back: its
++      # record, people, sign-in, lesson, game and reports, nothing crossing, and
++      # the first district byte for byte as it was, a wrong guess at a student
++      # ID beside it (tests/integration/demoDistrictRehearsal).
++      - name: Rehearse the demo district, whole, and take it away again
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:demo-district-rehearsal:emulator
++
+       # The fourteen scheduled jobs with two districts, measured: once per
+       # active district, what each pass reads and writes of the other
+       # (counted by the district guard), and a failure in one district not
+@@ -478,17 +488,18 @@ jobs:
+         run: npm run test:callable-boundaries:emulator
+ 
+   # The real app in a real browser, a real sign-in, the real callables and the
+-  # repository's firestore.rules, together: what no fake school can show. Six
++  # repository's firestore.rules, together: what no fake school can show. Seven
+   # journeys (tests/browser/realRules), each starting its own emulators, one
+-  # after another because they share ports. About 10 minutes with setup.
++  # after another because they share ports. About 10 minutes with setup, and 8 more for
++  # the demo district's walk (off CI, 2026-12-31).
+   # It is in this suite because the rules, the functions and the app can each
+   # break it, and no one browser area holds all three.
+   real-rules-browser:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
+     name: The app in a browser with the real rules and callables
+     runs-on: ubuntu-24.04
+-    # The six steps' own limits add up to 52: the job outlasts them all, so a slow run never loses its last step.
+-    timeout-minutes: 60
++    # The seven steps' own limits add up to 72: the job outlasts them all, so a slow run never loses its last step.
++    timeout-minutes: 80
+     env:
+       PLAYWRIGHT_MODULE: playwright
+     steps:
+@@ -526,6 +537,11 @@ jobs:
+         timeout-minutes: 8
+         run: npm run test:late-sign-in-answer-browser:emulator
+ 
++      - name: The demo district's teacher and student see their own tools and nothing of the first district
++        if: ${{ !cancelled() }}
++        timeout-minutes: 20
++        run: npm run test:demo-district-browser:emulator
++
+   # The standalone tool tests, the release and content audits, the builds and
+   # lint.
+   audits-and-builds:
+diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
+index e666a9bf1d..9426d7f8b3 100644
+--- a/tests/platform/ciFirestoreSplit.test.mjs
++++ b/tests/platform/ciFirestoreSplit.test.mjs
+@@ -70,6 +70,8 @@ const ADDED_SINCE = [
+   ['test:storage-rules:emulator', 10],
+   // The read-only count of stored empty attempts (scripts/count-blank-attempts.mjs).
+   ['test:blank-attempts-count:emulator', 10],
++  // The demo district from its profile file to its way back (tests/integration/demoDistrictRehearsal).
++  ['test:demo-district-rehearsal:emulator', 10],
+ ];
+ const PINNED = [...BEFORE, ...ADDED_SINCE];
+ 

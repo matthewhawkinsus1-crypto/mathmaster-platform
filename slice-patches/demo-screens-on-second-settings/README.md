@@ -1,6 +1,6 @@
 # The demo's own screens, cut again on the second settings release
 
-**31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch, ready and held (08). NOT APPLIED anywhere.** Emulators and made-up people only.
+**31 December 2026. Six patches, behind one switch that is off, and a seventh that is tests only. Then the switch (08) and the two checks in CI (10), both ready and held. NOT APPLIED anywhere.** Emulators and made-up people only.
 
 With the switch off, the built site is the same as its base, file for file (830 files). With it on, a demo teacher and a demo student see no tool the demo does not have. The current district's people see what they saw.
 
@@ -17,17 +17,28 @@ With the switch off, the built site is the same as its base, file for file (830 
 | 5 | `05-a-limit-on-the-students-wait.patch` | `9ca3a263da23e295462df3930010fb0d358117e802e3a45bc28560cb333404bd` | `dd781dbce9ea` |
 | 6 | `06-the-second-student-keeps-the-page.patch` | `2196b4c5ee6815e6d2b09390a5e7a7b3ad1f4a214fbb40a2fe7e571f95d7aa77` | `db55d10eeaa33b080e758a59008a90ad4b281774` |
 | tests | `slice-patches/demo-rehearsal-on-main/01-the-rehearsal-on-main.patch` | `961284656d286d91c945446acf5c40a24239eb37d8b3d4587bf76825b874388c` | `0fc21e5a85cf` |
-| tests | `07-the-browser-walk.patch` | `ec918b88880b8586162228ebb37ce5885359d4a27d24837b95b4025a68f5db3b` | `bb152b6fdfb060506d38c794ff41a3ba43f9ccd0` |
+| tests | `07-the-browser-walk.patch` | `08f2c1abd2a175efa73bcdc86212c994d38a249143416b780e86e1d7c3bbeb12` | `633df342c11da89451ea3a1d16b8ec3e8fb6aee5` |
 
 Take 01 to 06 together: the switch ledger is clean after 06, not after each one. The old patch 07 (a mistyped ID) is dropped, because the export's mend does its work.
 
-| **the switch** | `08-turn-the-screens-on.patch` | `9e098ac10dbd52955baaf982a0bd916fc6e8b5fb974838dfc1fa93c6eb0ff486` | on the tree after 06: `4e349d3b3a50`; on the tree after 07: `a024177ce1e4` |
-| tests | `09-the-walk-at-other-sizes.patch`, after 07 and 08 | `789e5488abe65a711044870f09479ef6897c13cb20177f16675d24a02b103b2b` | `666cfceb7f6c659f442a5ecfbe89d892c85a0d42` |
+### After those
+
+| What | Patch | sha256 | Tree after |
+|---|---|---|---|
+| **the switch**, held | `08-turn-the-screens-on.patch` | `9e098ac10dbd52955baaf982a0bd916fc6e8b5fb974838dfc1fa93c6eb0ff486` | on the tree after 06: `4e349d3b3a50`; after 07 and 10: `bf5d380e291a` |
+| **the two checks in CI**, held | `10-the-two-checks-in-ci.patch`, after 07 | `2a2d420893ff6d9a6968061a21381193fd56d14b1ff028600b28e5a845b980b7` | `0ac3811740425b952974640f39b94068855813a5` |
+
+**The rehearsal, 07 and 10 land together or not at all.** Two of main's tests require that every rehearsal and every browser walk is run by CI. With the rehearsal or 07 and no 10, both tests fail, and they are right to. 10 changes the workflow, so it waits for the owner's yes, asked by number.
+
+10 adds a step for the rehearsal (limit 10 minutes) and one for the walk (limit 20 minutes), and raises that job's limit from 60 to 80 minutes.
+
+There is no 09 any more: the walk at other sizes is now inside 07.
 
 ## What changed in the cutting
 
 - **The code of the six did not change.** The clashes were in `vite.config.js` (two lists that both grew: both kept), in one table of switches, and in ledger records.
 - **`07-the-browser-walk.patch` is new here.** The walk was never on main. It teaches main's harness the third switch and a sign-in by token, and adds the command `test:demo-district-browser:emulator`. The walk now runs with every other district switch as shipped.
+- **07 was cut a second time.** It now walks at any size (`DEMO_DISTRICT_VIEWPORT=390x844`), and it waits for a place to open before it reads that place's tabs. On a busy machine it had once read the tabs of the place before. One count in `tests/tools/runCiPlanLocally.test.mjs` goes from 6 walks to 7.
 
 ## The switch
 
@@ -42,11 +53,11 @@ For the current district no screen, word or server answer changes. Its people do
 | 390 by 844, as a phone with touch | 54, 0 findings | nothing | nothing |
 | 1366 by 768 | 54, 0 findings | nothing | nothing |
 
-The first way of looking for cut-off content was blind: the app's page itself cuts what is too wide, so it never scrolls sideways. The way in patch 09 finds what lies past the edge and boxes that cut their own contents, and was tried on planted faults of both kinds. Wide tables on a phone scroll inside their own box and are not counted. Pictures of every demo screen on the phone were also looked at.
+The first way of looking for cut-off content was blind: the app's page itself cuts what is too wide, so it never scrolls sideways. The way in 07 now finds what lies past the edge and boxes that cut their own contents, and was tried on planted faults of both kinds. Wide tables on a phone scroll inside their own box and are not counted. Pictures of every demo screen on the phone were also looked at.
 
 ## Found on the way, not mended
 
-**The Pacing screen tells a demo teacher "2026-27 district calendar is active".** The calendar is the current district's, built in for everybody (`functions/shared/schoolYearCalendar.mjs`). It names no district. But it times the demo's lessons, and the demo's own saved pacing reads "saved, but not in use". This is main's behaviour for any second district, not something these patches do.
+**Mended since in [demo-calendar](../demo-calendar/README.md), behind its own switch.** The Pacing screen tells a demo teacher "2026-27 district calendar is active". The calendar is the current district's, built in for everybody (`functions/shared/schoolYearCalendar.mjs`). It names no district. But it times the demo's lessons, and the demo's own saved pacing reads "saved, but not in use". This is main's behaviour for any second district, not something these patches do.
 
 ## The runs
 
