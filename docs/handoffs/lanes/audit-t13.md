@@ -1,5 +1,34 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## 13 to 15, and a second lesson, 31 December: 13 TAKE; 14 and 15 with small changes
+
+**Read:** 31 December 2026, at `9444913b08`. They go on 12, `17d7849718ee`. Trees rebuilt here. **01 to 12 have not moved: their TAKE stands, below.**
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 13, what is no answer told | `37ab023d547c` | `8693be0a34ee` | **TAKE** |
+| 14, stacked lines read aloud | `8a43d113e507` | `09cb736920a2` | **TAKE WITH CHANGES** (one) |
+| 15, Algebra 1, Module 3, Topic 2, Lesson 4 | `9b0d32bad862` | `25b10a8ba49f` | **TAKE WITH CHANGES** (three) |
+
+**The mathematics of the new lesson is right.** I solved its 31 problems by hand before I opened the steps. All 31 answers agree, but for one problem that can be read two ways, and every step is true.
+
+**14, one change.** With the switch off the built site is not the base's: 12 bytes stay in one file, and most file names move with them. Nothing a student sees or hears changes. With the choice put inside the one line that uses it, the site is the base's again, byte for byte: I built it so.
+
+**15, three changes.**
+
+1. `the-wrong-kind-of-line` shows the case of the question it stands beside: the same kind of error, the other way round. It needs another error.
+2. `which-side-of-the-line`: say that the line and the half-plane are taken together, in both languages.
+3. `two-points-and-a-rule`, step 3: on the graph, one point covers the other's label, and "(8, 8)" cannot be read. Its points must stand farther apart.
+
+**Better, and not a condition:** a false line stands in the result box as if it were found ("8 ≥ 10"); the words under it say that it is false. In Spanish, "x e y".
+
+- **Tests:** 2,832 of 2,832, none skipped, in the 238 files that name a changed file or test what is read aloud. Five breaks, each red. Lint: no error. Ledger 0, in one step from `9c9f13f819e7`.
+- **120 assignments, seven made-up students across them, 5,520 looks at the new lesson:** nobody was shown the answer of the question on screen. In four looks the answer was a number that the example's own problem gives; that tells nothing.
+- **Sealed rig:** the opening page of all 31 fits at 360 px; 58 watches to the end, laptop and phone. Two examples were not watched, since this made-up student is rightly given another: `put-both-numbers-in` and `put-both-larger-numbers-in`.
+- **Owed before READY:** the changes, then the whole suite and `tests/tools` on the end.
+
+# The cut of 03:23, as read before
+
 ## The cut of 03:23 UTC, 31 December: TAKE on all
 
 **Read:** 31 December 2026, at `4377bfb270`. Base `0dfd339e0660`. Every tree rebuilt here with `git apply --index`.
