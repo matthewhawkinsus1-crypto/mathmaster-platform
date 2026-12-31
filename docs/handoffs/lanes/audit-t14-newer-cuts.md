@@ -2,6 +2,29 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
+## 31 December, 04, on top of 03
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 04 | `1394eabd466a` | `6e2c1057efa8` | **TAKE.** Same switch, off. To be in before the switch goes on |
+
+01 to 03 are unchanged. 04 closes the written limit named below, and the five gaps in tests. **Still owed:** the lane's whole suite and `tests/tools` on this tree, and track 6's auditor.
+
+| What ran, on this tree itself | Result |
+| --- | --- |
+| Hash; tree rebuilt from the file | equal to the lane's |
+| Every changed line of the source; the tests' cases | read, but for the last part of the file on written examples, which I ran |
+| Near tests | 238 of 238, nothing skipped |
+| The eight ways of writing that got by 03, by direct call | all held |
+| 60 cases of my own, each written twice: brackets, two answers in a box, decimals, units, roots, mixed numbers | 51 as I would have them; 7 hold more than they must, 2 less. By message; no lesson file has one of the two |
+| My sweep, examples and practice problems, 40 made-up students of new ids in all 55 lesson files; 32,413 and 78,306 | **no case** |
+| What it costs in that sweep | 469 examples show none (1.4 in 100), 44 practice problems: no more than 03 took |
+| 24,024 odd questions; 36,900 pairs of equations by value | nothing thrown; never two different ones as one |
+| Breaks by my own hand, after a clean pass | 22: 21 caught |
+| Built site, switches off; lint; ledger from `9c9f13f819e7` in one step | 745 files, byte for byte the base's; 0 errors; 0 |
+
+**Not run by me:** the long suites, the rig on this tree, 04 together with track 13's files.
+
 ## 31 December, the last cut of 02 and 03
 
 **Held from 05:15 to the end of a second sweep, and the TAKE stands.** The lanes lead asked whether the two auditors' own readers knew some typed ways of writing a number. Mine knew none of them. It is mended, tried with nine made-up cases that must match and five that must not, and the whole sweep below was run again on this tree with the same students: **no case, and not one number of the counts changed.** A search for those answers alone, with no question asked for, found none either; the same search on today's examples, switch off, finds one case, which 02 holds. The code itself does not know those ways of writing yet: a written limit, to be closed before the switch goes on. Track 6's auditor ran both of theirs again, mended the same way: the same lists line for line, and **their yes stands too.**
