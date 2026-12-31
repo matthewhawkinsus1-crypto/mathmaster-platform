@@ -7,8 +7,8 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 | `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `6eb687277e71e4a10761d5f766c7ce2e1fe106424bcdfb02feefd52cfea9a0d5` | `49ded93b210f` | `6e849c67fbe9` |
 | `01b-LINES-GIVEN-IN-WORDS.patch` | `53155c73c516cb041f7d5c18dbf7d092d84287280d65cb32186aab05405ef402` | `6e849c67fbe9` | `135d7059f56c` |
 | `01c-PROMPTS-INSIDE-A-QUESTION.patch` | `bde20251f905b61f367ca563ae1d20e34dc962c9363902efc54a754c571832b4` | `135d7059f56c` | `52720b9c1d95` |
-| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `1e1ec9b9de8fd1a53ecfc02a4887eb6a82d42eee6319629cec21565e156efb86` | `52720b9c1d95` | `2d87e4b5602f` |
-| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `b5ab88c67f0649136a693a555222869fca287cc875673b23676e674c8200a272` | `2d87e4b5602f` | `e21ca72d8a7e` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `257b9ad3ea29db3e3841e18cfffc2d6e1e52b8e11d0f8d18ce6b9ddb7313f233` | `52720b9c1d95` | `616e2661134e` |
+| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `3dc48b8b9093d85c7a3e0075e4a40dfd6f8c7bb1918d6de874997bf25042cc32` | `616e2661134e` | `6a026d90d06a` |
 
 **01**, switch `NOTES_FIXED_EXAMPLE`. What it is, the counts, the line the integrator would add, and the proposal to choose once and save: `docs/plans/2026-12-30-same-numbers-for-watch-it.md`, in the patch.
 
@@ -26,4 +26,4 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 
 **The switch ledger's records are right for 02 and 03 taken together**, in one step from the line or from 01. Counted from 02 alone, 03's records need writing again.
 
-No server function, rule, index or stored record. **Withdrawn:** 01 as `e75443871e21` and `75c3fcdc6c22`, 02 as `896e1bfd6e5f` (their switches had no row in the switch table); 02 as `ce95df562566`, `bbe121256747`, `adb7a51f54cf`, `da8b71079e47`, `aabdaa16e564`, `bb83316bfe91` and `f90fbfb44e18`, 03 as `22069e2e46ad`, `d3620071b322`, `2bb2555ee06a`, `16ce62bae610`, `db21bd52fdd8`, `c35029dee346` and `39ebe78f5f65` (the auditors asked for changes).
+No server function, rule, index or stored record. **Withdrawn:** 01 as `e75443871e21` and `75c3fcdc6c22`, 02 as `896e1bfd6e5f` (their switches had no row in the switch table); 02 as `ce95df562566`, `bbe121256747`, `adb7a51f54cf`, `da8b71079e47`, `aabdaa16e564`, `bb83316bfe91`, `f90fbfb44e18` and `1e1ec9b9de8f`, 03 as `22069e2e46ad`, `d3620071b322`, `2bb2555ee06a`, `16ce62bae610`, `db21bd52fdd8`, `c35029dee346`, `39ebe78f5f65` and `b5ab88c67f06` (the auditors asked for changes).
