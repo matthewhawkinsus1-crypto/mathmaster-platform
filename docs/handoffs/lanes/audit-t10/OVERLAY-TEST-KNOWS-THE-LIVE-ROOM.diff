@@ -1,0 +1,21 @@
+diff --git a/tests/platform/teacherPhoneOverlaySheets.test.mjs b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+index bc19089e2..1f66f0b02 100644
+--- a/tests/platform/teacherPhoneOverlaySheets.test.mjs
++++ b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+@@ -22,8 +22,15 @@ test('the editor asks for its own sheet', () => {
+   assert.deepEqual(ask('AssignmentQuestionEditor.jsx'), ['questionEditorPhone.css']);
+ });
+ 
++const LIVE_ROOM = 'components/teacher/next/NewTeacherHome.jsx';
+ test('every such line is behind the switch, fetched when the screen opens, and a failed fetch is not an error', () => {
+-  for (const { name, line } of askers) assert.match(line, /^if \(globalThis\.__TEACHER_PHONE_LAYOUT__\) import\('[^']+'\)\.catch\(\(\) => \{\}\);$/, `${name}: ${line}`);
++  for (const { name, line } of askers.filter((entry) => entry.name !== LIVE_ROOM)) assert.match(line, /^if \(globalThis\.__TEACHER_PHONE_LAYOUT__\) import\('[^']+'\)\.catch\(\(\) => \{\}\);$/, `${name}: ${line}`);
++  // The Live room waits for its sheet, so it asks inside a loader; the loader is named twice, where it is made and behind the switch.
++  const room = files.find(({ name }) => name === LIVE_ROOM).text;
++  for (const { line } of askers.filter((entry) => entry.name === LIVE_ROOM)) assert.match(line, /^Promise\.all\(\[import\(.*\.catch\(\(\) => \{\}\),$/, line);
++  assert.equal(room.match(/\broomInItsLayout\b/g).length, 2);
++  assert.match(room, /^const roomInItsLayout = \(\) => /m);
++  assert.match(room, /globalThis\.__TEACHER_PHONE_LAYOUT__ \? roomInItsLayout : classicHome\b/);
+ });
+ 
+ test('every sheet is asked for by somebody', () => {

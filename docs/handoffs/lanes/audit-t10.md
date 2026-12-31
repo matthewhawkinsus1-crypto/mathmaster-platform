@@ -2,6 +2,17 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 02:10 UTC: track 8, the Live room's CI step `19a3cf57b2e1`: TAKE. And a clash between lane B and lane C's C8
+
+`WORKFLOW-TEACHER-PHONE-LIVE-ROOM-CHECK.patch`, on `claude/lane-t08-teacher-phone` at `1a0792ff5`. After lanes A, B, C, the clock cure, WORKFLOW-07 and C8, in the same push as C8.
+
+- Rebuilt on my join `87983b1a4dd3`: with C8 `720f564d6b45` `82fd249f19c1`, with this file `1e7ec192373e`; ledger 0.
+- The test is red with C8 alone and green with this file. **Five breaks, five red:** no step, the step twice, stopping after an earlier failure, the plain harness, a failure let through.
+- The Live room's check passes here, 68 of 68, sealed rig, and also with the phone one minute later than the laptop: the clock does not touch it. The whole job was not run again by me; the lane ran it, 6 of 6.
+
+**THE CLASH, not this file's fault: with lane B beneath, C8 turns one unit test red.** `tests/platform/teacherPhoneOverlaySheets.test.mjs` (lane B's piece 10), "every such line is behind the switch": it knows one way of writing that line, and `NewTeacherHome.jsx` asks for its sheet inside a loader. **The app is right:** the loader is behind the switch, a failed fetch is caught, and C8's own test builds the page and finds none of it with the switch off. Neither lane could see it alone. 606 of 607 CI, workflow and phone unit tests; this is the one.
+**A cure, tests only, tried:** `audit-t10/OVERLAY-TEST-KNOWS-THE-LIVE-ROOM.diff`, sha256 `dcbc66fed4b8`, applies after C8. Green with it; still red when the switch's guard is taken off the Live room or the editor, when the failure is not caught, and when the sheet is imported at the top. It is an offer: whoever cuts it, another than me should read it. **C8 must not land after lane B without it, or one like it.**
+
 ## 2026-12-31, 02:03 UTC: track 8, lane B: nothing owed to this audit. TAKE, all ten files
 
 06 to 12, 12b, 12c and 13, in that order; at `0a9e5e4bf` still the very files read here.
