@@ -1188,6 +1188,21 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 - **On the owner's yes for the mend (the lead, 03:14 UTC):** none is on record. The lead has recommended to the integrator that it is taken with the piece it mends, under that piece's own yes by number, named in the question. The integrator and the owner decide. On the lead's board: the mend is row 117, row 30's result is on row 112; WORKFLOW-06 may be asked after the mend or with it.
 - **Row 30's ten on track 3's newest end `aba2c5f81edc`: END `c255582ebd75`,** unchanged files, audit TAKE there.
 
+## The ledger in one step, both ways (31 December, 08:43 UTC)
+
+Each tree as ONE commit on its base. (a) `--base` the commit of the end under it; (b) `--base 23f5bdcca`, the end in the same landing.
+
+| Tree | (a) from the end | (b) from main |
+| --- | --- | --- |
+| the ten, `c255582ebd75` | red from `aba2c5f81edc`, 1 no box, 1 gone | 0 |
+| the ten without file 29, `114ac5bc9675` | **0** | red, 1 and 2 |
+| the mend alone, on `d2941fbe7e47`, `aba2c5f81edc`, `c255582ebd75` | red each, 6 and 1 | 0 each |
+| the mend and its records-only file, on the same three | **0 each** | red |
+| everything, `b01c69d72b7c` | red from `aba2c5f81edc`, 7 and 2 | 0 |
+| everything for the way (a), `780dfb5019fa` | **0** | red, 2 and 9 |
+
+So every piece passes each way with the right files. File 29 is for (b) only; `MEND-RECORDS-ONLY-FOR-A-LANDING-OF-ITS-OWN` is for (a) only.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
