@@ -142,3 +142,5 @@ The classic view has no class bar on Discipline Tracker, so it cannot happen the
 - **Its limit:** a page kept open more than about twenty-five minutes would pass the half minute. The longest check here takes under five.
 - **Withdrawn:** the first cut, `4b80bf07282d`, which read every time as one. No check may ask less.
 - Near unit tests 215 of 215, lint 0, ledger 0. No whole suite on this tree: it differs from C7B's by this one browser helper, which those suites do not run.
+
+**The audits on C7C `77fc1316f832`:** 03:51 UTC, student polish: TAKE; waits of 65 and 310 real seconds all green, all eight checks pass with C8. 03:37 UTC, lane B's auditor, second read: sound; with all of track 8 in one tree (`dda85bb4b57f`) the four CI jobs pass. **C7C is READY** (tests only; no whole suite on its own tree, as above). A later piece, agreed: the check on pages keeping their own layout may drop its own mask of times.
