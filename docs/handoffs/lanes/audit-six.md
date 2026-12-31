@@ -21,6 +21,16 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## A long save problem on a phone, 12b (polish fixes lane, 31 December)
+
+`on-main/12b`, `513d91dcd3bd`, tree `4460d7409f0b`, after 12 and before 13, at `d51ca140d`. The trees are then `a41d00ea7ab7` after 13 and `d324dfcf7023` after 14; those two files are unchanged. **TAKE. One line to add in a live round, which does not hold the release.**
+
+- **I had missed this fault.** At 200% text on a small phone, a save problem filled the screen in the new view and no button on Home could be pressed. So my words on Q926 in the sections below were too early. 12b mends it. **My final word on Q926 waits** until the lane has read the last of its student journeys.
+- **The mend holds.** With the save problem showing, at ten sizes and text scales on Home, and at 200% on a 320 by 568 phone on Assignments, an assignment, Grades, My Path, Rewards and Tests, no button in view is covered. The phone turned on its side and back, and the text made larger and smaller mid-page, both come out right. A question answered at 200% on two small phones is marked right, in both views.
+- **To add: a full-screen live round starts behind the bar.** The unpinned bar keeps its layer, 800, over the round's 700. At 320 by 568 about 40 pixels of the round show, and at 390 by 844 about half; its Exit is covered. The page can still be scrolled to clear it, but the round is timed. It needs 200% text, a phone, a save problem and a Rush game together. Before 12b the small phone could not join at all; the larger one had half the round and its Exit in sight. Hiding the bar during such a round while it is unpinned gave the whole round and its Exit, in one line of `studentNext.css`.
+- With the bar pinned again by hand, 3 of the 12 checks of the new scene turn red. Frame 142 of 142; 171 of 171 tests in the files that reach it. Ledger clean after 12b, 13 and 14.
+- Not run: the tree with the keypad set, the whole suites, a real phone.
+
 ## The guard moved from 14 to 13 (polish fixes lane, 31 December)
 
 `on-main/13`, `f47a9b23b152`, tree `c01c547cc21c`, and `on-main/14`, `ca68eb932885`, tree `7670a7b5ef14`, at `fce5556fd`. They replace the 13 and 14 below. **TAKE, both.** After 14 the app and the tests are the same, line for line, as in the cut I took; only a note and two ledger words differ. So the browser runs below still hold, and I did not repeat them. With 13 alone the link can no longer open the new view in a browser that cannot draw it. Ledger clean from main after each. 378 of 378 tests after 13, 379 of 379 after 14; without the guard its test is red in 13 too. Not run: the tree with the keypad set, and the whole suites.
