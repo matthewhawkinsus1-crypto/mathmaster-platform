@@ -34,8 +34,8 @@ Take 01 to 06 together: the switch ledger is clean after 06, not after each one.
 
 | What was run | Result |
 |---|---|
-| The whole platform suite, on the tree after 06 | Running when this page was pushed; the figure follows |
-| The tools' tests, same tree | The same |
+| The whole platform suite, on the tree after 06 | 25,107 tests: 25,105 pass, 0 fail, 2 skipped |
+| The tools' tests, same tree | 2,165 of 2,165 |
 | **The demo's browser walk**, switch on, two-district rules | 54 checks, 0 findings: the student's screens, every place of the teacher's classic and new views, a Practice Pass, a bell changed and saved |
 | The rehearsal, on the tree after 07 | 13 of 13 |
 | The two districts' walk that main already has | Passes with the changed harness |
