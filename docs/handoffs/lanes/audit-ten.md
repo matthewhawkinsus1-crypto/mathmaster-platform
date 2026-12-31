@@ -1570,6 +1570,16 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
 
+## For main: one CI job looks for no emulator, main-1d (31 December): TAKE
+
+`main-1d-ONE-CI-JOB-LOOKS-FOR-NO-EMULATOR.patch`, `59412dcd64a3`, after 1, 1b and 1c on `39c9edb0c258`: tree `6eb0595d49b2`. One browser script changes, by three lines; no app code, workflow or test name. With 1 to 1c alone CI's `accommodation-review` job is red, so 1 to 1c should not go to main without it.
+
+- **The job, by its own command:** without it, exit 1 twice of 2, each time after two tries to reach Google; with it, exit 0 twice of 2 and no try. Both journeys, 1366 and 390 wide, still run and pass, and so do the job's two emulator tests.
+- **What it stands in for:** only the page's emulator connection, which that job does not run. The records still come from the script's own bridge, and nothing the script checks is changed or loosened.
+- **The whole set again:** 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3, 4, 5, 6 apply in that order and end at `d8c454e61115`. That is the end I audited before plus this patch and nothing else, so the earlier verdicts stand.
+- **Numbers:** at 1d and at the end of the set, ledger 0, lint 0, near tests 369 and 387 pass.
+- Not run by me: the full suite, and the other CI jobs.
+
 ## For main: the example closes on the heading, and the task gives its space (31 December): TAKE, both
 
 `main-5-EXAMPLE-CLOSES-ON-THE-HEADING.patch` (`58c6b0df342a`), then `main-6-TASK-GIVES-ITS-SPACE.patch` (`9a1aebf5e880`), on main `39c9edb0c258` after the set to `main-4`: trees `6aea94e12d16` and `144e43b89bcf`. Both match. No switch. They carry the owner's decisions Q905 and Q911, which reached me through the lane; each still needs the owner's own yes to merge.
