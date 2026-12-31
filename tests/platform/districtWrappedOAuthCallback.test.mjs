@@ -53,9 +53,9 @@ const STAND_INS = {
 };
 const load = (wrapped) => httpFunction(loadFunctionsModule('classroomFunctions.js', { wrapped, standIns: STAND_INS }), NAME);
 // A wrapped copy for each run of a case (wrappedFunctionsProof.mjs modulesOf): as before, with the R2 switches as
-// shipped, with claimRequired on, over stamped records with the walks not scoped and scoped, and with the districts
-// from the program's list and from the records.
-const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), listed: load(true), fromRecords: load(true), unwrapped: load(false) } };
+// shipped, with claimRequired on, over stamped records with the walks not scoped and scoped, with the districts
+// from the program's list and from the records, and with the district's own settings read.
+const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), listed: load(true), fromRecords: load(true), ownSettings: load(true), unwrapped: load(false) } };
 
 /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
 const state = ({ expiresAt = NOW + 5 * 60_000, district } = {}) => ({

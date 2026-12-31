@@ -32,7 +32,14 @@ import { buildUnifiedMasteryProfiles } from '../../src/platform/mastery/unifiedM
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
 const require = createRequire(import.meta.url);
+
+// R5 (claimRequired on as shipped): these cases call the server's own code outside any request, where it has no
+// district to read settings for once the read switch is on (the second settings release). Every deployed function
+// runs in a request (districtRequestCoverage.test.mjs). Their subject is not the claim: it is stood in as off, by name.
+test.after(standInClaimNotRequired());
 const { loadWeeklyFreezeInputs } = require('../../functions/lib/weeklyPathFreezeInputs.js');
 const { weeklyPathCourseWork } = require('../../functions/lib/weeklyPathClassroom.js');
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -142,6 +149,8 @@ test('the class count matches the count the teacher\'s settings give on every sc
 const fakeDb = (documents) => ({
   collection: (name) => ({
     doc: (id) => ({
+      // A district's own copy of a settings document is two levels down.
+      collection: (sub) => fakeDb(Object.fromEntries(Object.entries(documents).filter(([key]) => key.startsWith(`${name}/${id}/`)).map(([key, data]) => [key.slice(`${name}/${id}/`.length), data]))).collection(sub),
       get: async () => {
         const data = documents[`${name}/${id}`];
         return { exists: data !== undefined, data: () => data };

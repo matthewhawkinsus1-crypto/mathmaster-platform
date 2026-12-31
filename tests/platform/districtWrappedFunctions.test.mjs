@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings, OWN_SETTINGS_RUNS } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
 import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
 // What a caller is told when the wrapper cannot read their own record (functions/lib/districtRequest.js, audit four).
@@ -305,4 +305,11 @@ test('as shipped (R2 on), one district: every case above answers the same for ev
     // The refusal is logged by the wrapper, outside any request: the handler never runs.
     districts: [null],
   });
+});
+
+test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {
+  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
+  assert.ok(OWN_SETTINGS_RUNS.same > 0);
+  assert.ok(OWN_SETTINGS_RUNS.withCopies > 0, 'some of them over a database with copies in it');
+  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), []);
 });
