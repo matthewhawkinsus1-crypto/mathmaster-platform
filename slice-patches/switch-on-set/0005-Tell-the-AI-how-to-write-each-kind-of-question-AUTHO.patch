@@ -1,0 +1,198 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:32:26 +0000
+Subject: [PATCH 5/9] Tell the AI how to write each kind of question
+ (AUTHORING_CARDS)
+
+"Copy" on Create and Assign gives a longer text to paste into an outside AI,
+and the built-in AI reads the same text. For each kind of question the text
+now says what the student does and what the author must give, with one
+example. A lesson for Grades 6 to 8 or Algebra I is no longer offered
+questions from a later course.
+
+Asked of the owner; the number is not yet given.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ ...2-11-what-changes-with-every-switch-off.md |  2 +-
+ .../switch-ledger/notes/authoring-cards.md    |  6 +++--
+ .../platform/contract/authoringCards.js.json  |  3 ++-
+ src/platform/contract/authoringCards.js       |  4 +--
+ tests/platform/authoringCards.test.mjs        | 15 ++++++++---
+ tests/platform/authoringSheetAlarms.test.mjs  | 26 +++++++++++++------
+ .../platform/fixtures/authoringSheetGaps.mjs  |  4 +--
+ 7 files changed, 40 insertions(+), 20 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 46b84b4a0c..8c0f09cd54 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -167,7 +167,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
+-| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
++| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | on (asked, the owner's number not yet given) | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("the switch is on: the instructions a teacher copies, and the built-in AI reads, have the cards", "with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
+index 6913ce5d7e..2819038a43 100644
+--- a/docs/plans/switch-ledger/notes/authoring-cards.md
++++ b/docs/plans/switch-ledger/notes/authoring-cards.md
+@@ -6,7 +6,9 @@
+ 
+ **What a teacher sees.** With the switch off, nothing. With it on, "Copy" gives a longer text to paste into the outside AI, and the built-in AI reads the same text.
+ 
+-**The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`, off. Off, the instructions are today's, letter for letter. Turning it on is a separate yes from the owner.
++**The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`. It came off. Off, the instructions are as they were, letter for letter.
++
++**The switch on, as a patch of its own (box a; asked, the owner's number not yet given).** It needs a website release and no server or rule change. To turn it back: the constant to false, and a website release. With it on, every action the AI is told of is explained, and the seven that were never named are named (`authoringSheetAlarms.test.mjs`).
+ 
+ **The faults the cards showed are mended.** Making these cards showed three faults in how the import reads a question. All three are mended on `main` (#946 and #954): `solveLiteral` marked every answer wrong; `analyzeData` marked "linear" wrong on real data, because the import dropped the author's choice; and a line written as a(x − h) + k lost its h.
+ 
+@@ -14,7 +16,7 @@
+ 
+ **Exact answers.** Four tools used to mark a fraction or a root wrong: `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge`. Audit ten found it, and #954 mended it. Their cards now say that such an answer is fine, and a test marks the answer each card names.
+ 
+-**Small values.** `exponentialLogBridge` takes a decimal within 0.01 of the key, however small the key is, so for 5⁻³ = 0.008 it marks "0" right. Audit ten found it. The card asks for a value of 1/10 or more. The integrator's condition: `AUTHORING_CARDS` stays off until the marking itself is mended on `main`.
++**Small values.** `exponentialLogBridge` takes a decimal within 0.01 of the key, however small the key is, so for 5⁻³ = 0.008 it marks "0" right. Audit ten found it. The card asks for a value of 1/10 or more. The integrator's condition was that `AUTHORING_CARDS` stay off until the marking itself was mended on `main`. It is: "0" for 5⁻³ is marked wrong, and 0.008 and 1/125 right (`functions/shared/serverGrading/tools/exponentialLogBridge.mjs`).
+ 
+ **The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
+ 
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
+index b827f96645..14e0da4128 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"36f6eb5752f46deb","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"}
++{"key":"36f6eb5752f46deb","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"},
++{"key":"9f93a15c5d00a3a8","at":"+25,2","box":"a","what":"AUTHORING_CARDS on (asked, the owner's number not yet given): the text a teacher copies for an outside AI, and the built-in AI reads, says how to write each kind of question (authoringCards.test.mjs, authoringSheetAlarms.test.mjs)"}
+ ]
+diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
+index f8d3462691..2711bd294d 100644
+--- a/src/platform/contract/authoringCards.js
++++ b/src/platform/contract/authoringCards.js
+@@ -22,8 +22,8 @@
+ const HIGH_SCHOOL = Object.freeze(['algebra1', 'algebra2']);
+ const ALGEBRA_2 = Object.freeze(['algebra2']);
+ 
+-/** The switch. Off: the AI gets the instructions it gets today, letter for letter. */
+-export const AUTHORING_CARDS = false;
++/** The switch, on as shipped. Off: the AI gets the instructions without the cards, as they were, letter for letter. */
++export const AUTHORING_CARDS = true;
+ 
+ export const ACTION_CARDS = Object.freeze([
+   /* ------------------------------------------------------------ graphs */
+diff --git a/tests/platform/authoringCards.test.mjs b/tests/platform/authoringCards.test.mjs
+index 4bd2848dbb..4aa770fc14 100644
+--- a/tests/platform/authoringCards.test.mjs
++++ b/tests/platform/authoringCards.test.mjs
+@@ -202,15 +202,22 @@ test('the example a reader sees is the one that was marked, with the action it n
+   assert.ok(shown.some(({ studentActions }) => studentActions[0] === 'readGraph' && studentActions[1] === 'stateDomain'));
+ });
+ 
++test('the switch is on: the instructions a teacher copies, and the built-in AI reads, have the cards', () => {
++  assert.equal(AUTHORING_CARDS, true);
++  for (const courseId of [null, ...COURSES]) {
++    const on = buildAuthoringContract({ courseId, generatedAt: DAY });
++    assert.equal(on, sheet(courseId, true));
++    assert.equal(on.split(`## ${ACTION_CARDS_SECTION}\n`).length, 2, 'one section of cards');
++  }
++  assert.ok(authoringContractSections().includes(ACTION_CARDS_SECTION));
++});
++
+ test('with the switch off, the instructions have no cards', () => {
+-  assert.equal(AUTHORING_CARDS, false);
+   for (const courseId of [null, ...COURSES]) {
+-    const off = buildAuthoringContract({ courseId, generatedAt: DAY });
+-    assert.equal(off, sheet(courseId, false));
++    const off = sheet(courseId, false);
+     assert.doesNotMatch(off, new RegExp(ACTION_CARDS_SECTION));
+     assert.ok(off.includes(`## Common studentActions\n${AUTHORING_INTENT_V5_ACTIONS.join(', ')}\n\n## Supports`), 'the list is the compiler\'s own, whole');
+   }
+-  assert.ok(!authoringContractSections().includes(ACTION_CARDS_SECTION));
+ });
+ 
+ test('with the switch on, only the cards and the list of names are different', () => {
+diff --git a/tests/platform/authoringSheetAlarms.test.mjs b/tests/platform/authoringSheetAlarms.test.mjs
+index 2e7cdd1419..42e62483f2 100644
+--- a/tests/platform/authoringSheetAlarms.test.mjs
++++ b/tests/platform/authoringSheetAlarms.test.mjs
+@@ -23,6 +23,11 @@ import {
+ const COURSES = ['algebra1', 'algebra2', 'grade6', 'grade7', 'grade8'];
+ const SHEETS = Object.fromEntries(COURSES.map((courseId) => [courseId, buildAuthoringContract({ courseId })]));
+ const SHEET = Object.values(SHEETS).join('\n');
++/** The instructions as they are without the cards (AUTHORING_CARDS off). */
++const SHEET_WITHOUT_CARDS = COURSES.map((courseId) => buildAuthoringContract({ courseId, cards: false })).join('\n');
++/** Each course's own list of actions: the line under its heading. */
++const listsIn = (sheet) => sheet.split('\n## Common studentActions\n').slice(1).map((rest) => rest.split('\n')[0]);
++const namesIn = (sheet) => sorted(listsIn(sheet).flatMap((list) => list.split(', ')));
+ 
+ const CONTRACT_DIR = 'src/platform/contract/';
+ const code = (file) => executableSource(readFileSync(file, 'utf8'));
+@@ -32,7 +37,7 @@ const filesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e
+ });
+ const COMPILER = `${code(`${CONTRACT_DIR}authoringIntentV5Core.js`)}\n${code(`${CONTRACT_DIR}authoringIntentV5.js`)}`;
+ /** The product's code without its comments, and without the sentences being checked. */
+-const PRODUCT = ['src', 'functions/shared'].flatMap(filesUnder).filter((file) => !file.endsWith('contract/authoringContract.js')).map(code).join('\n');
++const PRODUCT = ['src', 'functions/shared'].flatMap(filesUnder).filter((file) => !/contract\/authoring(?:Contract|Cards)\.js$/.test(file)).map(code).join('\n');
+ const PRODUCT_WORDS = new Set(PRODUCT.match(/[A-Za-z_$][\w$]*/g));
+ 
+ const quoted = (text) => [...text.matchAll(/'([A-Za-z]\w*)'/g)].map((match) => match[1]);
+@@ -68,17 +73,22 @@ test('stale: every thing the instructions call by a capitalised name is called t
+ test('missing: every action the compiler takes is in the list the AI is given, and every action in the list is one it takes', () => {
+   const taken = quoted(between(COMPILER, 'const ACTION_ALIASES = Object.freeze({', '});').replace(/^\s*'?\w+'?:/gm, ''));
+   assert.ok(taken.includes('solveEquation') && taken.length > 90, 'the compiler\'s names are found');
+-  assertGaps(taken.filter((action) => !AUTHORING_INTENT_V5_ACTIONS.includes(action)), allOf(ACTIONS_NOT_LISTED), 'The compiler takes an action the AI is never told of');
++  assertGaps(taken.filter((action) => !namesIn(SHEET).includes(action)), Object.keys(ACTIONS_NOT_LISTED.NOT_FOR_AI), 'The compiler takes an action the AI is never told of');
++  assertGaps(taken.filter((action) => !AUTHORING_INTENT_V5_ACTIONS.includes(action)), allOf(ACTIONS_NOT_LISTED), 'Without the cards, the compiler takes an action the AI is never told of');
+   const compiler = COMPILER.replace(between(COMPILER, 'export const AUTHORING_INTENT_V5_ACTIONS', ']);'), '');
+-  assert.deepEqual(AUTHORING_INTENT_V5_ACTIONS.filter((action) => !named(action, compiler)), [], 'listed, and the compiler does not know it');
++  assert.deepEqual(sorted([...AUTHORING_INTENT_V5_ACTIONS, ...namesIn(SHEET)]).filter((action) => !named(action, compiler)), [], 'listed, and the compiler does not know it');
+ });
+ 
+ test('missing: every action the AI may name is shown with its fields or an example, not only listed', () => {
+-  const lines = SHEET.split('\n');
+-  const isTheList = (line) => AUTHORING_INTENT_V5_ACTIONS.filter((action) => named(action, line)).length > 50;
+-  assert.equal(lines.filter(isTheList).length, COURSES.length, 'one list in each course\'s instructions');
+-  const rest = lines.filter((line) => !isTheList(line)).join('\n');
+-  assertGaps(AUTHORING_INTENT_V5_ACTIONS.filter((action) => !named(action, rest)), ACTIONS_ONLY_LISTED, 'The AI is told an action\'s name and nothing else, so it guesses the fields');
++  const onlyListed = (sheet) => {
++    const lists = listsIn(sheet);
++    assert.equal(lists.length, COURSES.length, 'one list in each course\'s instructions');
++    assert.ok(lists.every((list) => list.split(', ').length > 30), 'and it is the list');
++    const rest = sheet.split('\n').filter((line) => !lists.includes(line)).join('\n');
++    return sorted([...AUTHORING_INTENT_V5_ACTIONS, ...namesIn(sheet)]).filter((action) => !named(action, rest));
++  };
++  assert.deepEqual(onlyListed(SHEET), [], 'with the cards, as shipped, every action is explained');
++  assertGaps(onlyListed(SHEET_WITHOUT_CARDS), ACTIONS_ONLY_LISTED, 'The AI is told an action\'s name and nothing else, so it guesses the fields');
+ });
+ 
+ test('missing: every question field the compiler carries to a student is named', () => {
+diff --git a/tests/platform/fixtures/authoringSheetGaps.mjs b/tests/platform/fixtures/authoringSheetGaps.mjs
+index d5b3ff803d..25415e9988 100644
+--- a/tests/platform/fixtures/authoringSheetGaps.mjs
++++ b/tests/platform/fixtures/authoringSheetGaps.mjs
+@@ -10,7 +10,7 @@
+  *   NOT_FOR_AI   left out on purpose, with the reason.
+  */
+ 
+-/** Names the compiler takes that the sheet's list of actions leaves out. */
++/** Names the compiler takes that the sheet's list of actions leaves out. TO_SAY is without the cards (AUTHORING_CARDS off): the cards say them all. */
+ export const ACTIONS_NOT_LISTED = Object.freeze({
+   TO_SAY: ['findAsymptote', 'findAxisOfSymmetry', 'findZeros', 'matchFigures', 'readTable', 'stateDomain', 'stateRange'],
+   NOT_FOR_AI: {
+@@ -19,7 +19,7 @@ export const ACTIONS_NOT_LISTED = Object.freeze({
+   },
+ });
+ 
+-/** Actions the sheet names in its list and nowhere else: no field, no example. */
++/** Actions the sheet names in its list and nowhere else, without the cards: no field, no example. With the cards there is none. */
+ export const ACTIONS_ONLY_LISTED = Object.freeze([
+   'addSubtractPolynomials', 'analyzeComplex', 'analyzeConstant', 'analyzeData', 'analyzeDecreasing', 'analyzeDomain',
+   'analyzeIncreasing', 'analyzeNegative', 'analyzeParabolaGeometry', 'analyzePositive', 'analyzeRange', 'analyzeSequence',
+-- 
+2.43.0
+

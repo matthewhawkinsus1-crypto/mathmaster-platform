@@ -1,0 +1,253 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:32:37 +0000
+Subject: [PATCH 6/9] A teacher chooses how new lessons start
+ (TEACHING_SETTINGS)
+
+Class Settings has a page, "How new lessons start". For all their classes, or
+for one, a teacher chooses the due date, the last late day, the sections and
+questions, tips, and the Warm-Up and exit ticket minutes a new lesson begins
+with. Every one can still be changed on the lesson. A teacher who chooses
+nothing gets today's values, and no lesson already made changes.
+
+The functions are released before the website.
+
+Asked of the owner; the number is not yet given.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ docs/commercial/data-map.md                          |  2 +-
+ .../2026-12-11-what-changes-with-every-switch-off.md |  2 +-
+ .../functions/shared/teachingSettingsSwitch.mjs.json |  5 ++++-
+ .../switch-ledger/notes/teacher-settings-step-1.md   |  2 +-
+ functions/shared/teachingSettingsSwitch.mjs          |  9 +++++----
+ scripts/lib/districtDataMapNotes.mjs                 |  2 +-
+ .../teacherWorkflow/startingValues.vite.config.mjs   |  2 +-
+ .../callableIsolation/callableIsolationCases.mjs     |  2 +-
+ .../callableIsolation/callableIsolationRunner.mjs    |  4 ++--
+ tests/platform/teachingSettings.test.mjs             | 12 +++++++-----
+ tests/platform/teachingSettingsStore.test.mjs        | 10 ++++++++++
+ tests/platform/tenancy/tenancyInventory.mjs          |  2 +-
+ vite.config.js                                       |  2 +-
+ 13 files changed, 36 insertions(+), 20 deletions(-)
+
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index bf7b6f5994..a3a8916722 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -52,7 +52,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `classPointTransactions` | One line of a student's Class Points ledger: points awarded, spent or reversed, with the reason and who issued it. Record id: random id. | ID, grades | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classRewardCatalogs` | The list of rewards (label, description, point cost) a teacher offers in one class. Record id: class id. | none | teacher email of last editor | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classRewardRequests` | One student's request to buy a class reward with points, and whether the teacher approved or declined it. Record id: derived request id. | name, ID, grades | student display label; teacher emails; teacher decline reason | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `classTeachingSettings` | How one class's new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped). Record id: class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `classTeachingSettings` | How one class's new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (on as shipped). Record id: class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classTeachingSettings/changes` | One change to those choices: when, who, the old and new values, and whether it was undone. Record id: revision number, under the class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classes` | One class: its name, period, course and the teacher of record. Record id: random id for new classes; period-1..period-8 for migrated ones. | none | teacher email (teacherOfRecord) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classes/classPointAnnouncements` | A class-wide announcement that a student earned points, showing only a "First L." label, the amount and the reason. Record id: random id. | name, grades | shortened student name only, no student id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 8c0f09cd54..58dbd4c7cb 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+-| `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
++| `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | on (asked, the owner's number not yet given) | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships on, and every value starts at today's), `teachingSettingsStore.test.mjs` (on, the callable goes on to the records; off, it refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+index 4e8d87ea9b..17aa49dd2f 100644
+--- a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+@@ -1,5 +1,8 @@
+ [
+ {"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+ {"key":"8623d7a20edda8d7","at":"+20,12","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+-{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
++{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"8cc9c9b74da469ca","at":"+17","box":"a","what":"TEACHING_SETTINGS on (asked, the owner's number not yet given): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
++{"key":"9eae85088ae9d811","at":"+6,3","box":"a","what":"TEACHING_SETTINGS on (asked, the owner's number not yet given): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
++{"key":"a9c5d43185f43ee1","at":"+19","box":"a","what":"TEACHING_SETTINGS on (asked, the owner's number not yet given): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/teacher-settings-step-1.md b/docs/plans/switch-ledger/notes/teacher-settings-step-1.md
+index 180e0a14f2..b38d4e7860 100644
+--- a/docs/plans/switch-ledger/notes/teacher-settings-step-1.md
++++ b/docs/plans/switch-ledger/notes/teacher-settings-step-1.md
+@@ -1,6 +1,6 @@
+ # Teacher settings, step 1: how a new lesson starts
+ 
+-Box **b**: behind `TEACHING_SETTINGS` (`functions/shared/teachingSettingsSwitch.mjs`), which is off. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` (its branch). Turning it on is its own question.
++Box **b**: behind `TEACHING_SETTINGS` (`functions/shared/teachingSettingsSwitch.mjs`), which came off. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` (its branch). **The switch on is a patch of its own** (box a; asked, the owner's number not yet given): the functions are released first, then the website. To turn it back: the constant to false, and both releases again; what teachers chose stays stored and unread.
+ 
+ **With the switch off, nothing changes:** the built files are the same, byte for byte, and the one new callable refuses before it reads a setting or a class.
+ 
+diff --git a/functions/shared/teachingSettingsSwitch.mjs b/functions/shared/teachingSettingsSwitch.mjs
+index 6c564d95c9..ae742219df 100644
+--- a/functions/shared/teachingSettingsSwitch.mjs
++++ b/functions/shared/teachingSettingsSwitch.mjs
+@@ -3,8 +3,9 @@
+  * step 1; the owner's yes to build it: Q562, 25 December 2026).
+  *
+  * TEACHING_SETTINGS lets a teacher choose how a new lesson starts: due date,
+- * last late day, sections, questions, Warm-Up and exit ticket minutes. OFF as
+- * shipped, and turning it on is the owner's decision.
++ * last late day, sections, questions, Warm-Up and exit ticket minutes. ON as
++ * shipped. The functions are released before the site: a page that opens before
++ * them says the choices could not load, and new lessons start as usual.
+  *
+  *   The server asks teachingSettingsOn(): off, the callable `teachingSettings`
+  *   refuses before it reads anything.
+@@ -13,9 +14,9 @@
+  *   globalThis.__TEACHING_SETTINGS__ from it. Off, every branch folds away and
+  *   the built files are byte for byte what they were before it existed.
+  *
+- * tests/platform/teachingSettings.test.mjs holds it false.
++ * tests/platform/teachingSettings.test.mjs holds it true.
+  */
+-export const TEACHING_SETTINGS = false;
++export const TEACHING_SETTINGS = true;
+ export const teachingSettingsOn = () => (globalThis.__TEACHING_SETTINGS__ ?? TEACHING_SETTINGS) === true;
+ 
+ /*
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index eb5084de79..8993fc57d9 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -489,7 +489,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   classTeachingSettings: {
+-    holds: 'How one class\'s new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped).',
++    holds: 'How one class\'s new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (on as shipped).',
+     keyedBy: 'class id',
+     studentData: [],
+     other: 'teacher email',
+diff --git a/tests/browser/teacherWorkflow/startingValues.vite.config.mjs b/tests/browser/teacherWorkflow/startingValues.vite.config.mjs
+index ff9abee816..32744678c9 100644
+--- a/tests/browser/teacherWorkflow/startingValues.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/startingValues.vite.config.mjs
+@@ -2,7 +2,7 @@
+  * The teacher-workflow harness (vite.config.mjs) with a teacher's starting
+  * values for new lessons switched ON, for startingValuesJourneys.mjs. Test
+  * only: the app's own vite.config.js defines the switch from
+- * functions/shared/teachingSettingsSwitch.mjs, which stays false
++ * functions/shared/teachingSettingsSwitch.mjs, which ships true
+  * (tests/platform/teachingSettings.test.mjs).
+  *
+  *   npx vite --config tests/browser/teacherWorkflow/startingValues.vite.config.mjs --host 127.0.0.1 --port 5294 --strictPort
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index f665af6a39..2acdb5c209 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -228,7 +228,7 @@ export const CALLABLES = Object.freeze({
+   // ---- rewardsFunctions.js: Class Points, reward grants, Practice and Late Passes, class rewards ----
+   getLatePassClassSummary: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+   getStudentRewards: { module: 'rewardsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.class }) }) },
+-  // A teacher's starting values for a new lesson: behind TEACHING_SETTINGS, off as shipped; the runner turns it on, so the class check is what is measured.
++  // A teacher's starting values for a new lesson: behind TEACHING_SETTINGS, on as shipped; the runner holds it on, so the class check is what is measured.
+   teachingSettings: { module: 'teachingSettingsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ action: 'save', level: 'class', classId: A.class, values: { dueDays: 3 }, baseRevision: 0 }) }) },
+   setLatePassClassPolicy: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, enabled: true, openAtOnce: 1, perWeek: 4 }) }) },
+   saveClassRewardCatalog: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, items: [REWARD_ITEM], baseRevision: null }) }) },
+diff --git a/tests/integration/callableIsolation/callableIsolationRunner.mjs b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+index d71b895b4d..36bea3eecf 100644
+--- a/tests/integration/callableIsolation/callableIsolationRunner.mjs
++++ b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+@@ -33,8 +33,8 @@ import {
+ // address no call reaches) and the key launch links are sealed with (a made-up test key).
+ process.env.FUNCTIONS_BASE_URL ||= 'http://127.0.0.1:5999/demo-callable-isolation/us-central1';
+ process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
+-// A teacher's starting values are switched off as shipped, and off, the callable refuses before it looks at the
+-// class. Here it is on: whose class it is, is what this measures.
++// A teacher's starting values have a switch, on as shipped. Off, the callable refuses before it looks at the
++// class. Here it is held on: whose class it is, is what this measures.
+ globalThis.__TEACHING_SETTINGS__ = true;
+ const host = await import('../callableBoundaries/callableHost.mjs');
+ installTouchCounter(host.repo);
+diff --git a/tests/platform/teachingSettings.test.mjs b/tests/platform/teachingSettings.test.mjs
+index 4442892971..3f58db73a3 100644
+--- a/tests/platform/teachingSettings.test.mjs
++++ b/tests/platform/teachingSettings.test.mjs
+@@ -1,5 +1,5 @@
+ // A TEACHER'S STARTING VALUES FOR A NEW LESSON
+-// (docs/plans/teacher-settings-design.md, step 1): off as shipped, every
++// (docs/plans/teacher-settings-design.md, step 1): on as shipped, every
+ // default is today's, and the list holds nothing part 2 forbids.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -18,9 +18,11 @@ import { startingCreatorSections, startingDateInputs } from '../../src/platform/
+ const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+ const NOW = new Date(2026, 9, 7, 10, 15).getTime();
+ 
+-test('it ships off, for the server and for the build', () => {
+-  assert.equal(TEACHING_SETTINGS, false, "turning it on is the owner's decision");
+-  assert.equal(teachingSettingsOn(), false);
++test('it ships on, for the server and for the build', () => {
++  assert.equal(TEACHING_SETTINGS, true);
++  assert.equal(teachingSettingsOn(), true);
++  globalThis.__TEACHING_SETTINGS__ = false;
++  try { assert.equal(teachingSettingsOn(), false, 'one word turns it off'); } finally { delete globalThis.__TEACHING_SETTINGS__; }
+   const config = read('vite.config.js');
+   assert.match(config, /^import \{ TEACHING_SETTINGS \} from '\.\/functions\/shared\/teachingSettingsSwitch\.mjs'$/m);
+   assert.match(config, /^\s*'globalThis\.__TEACHING_SETTINGS__': JSON\.stringify\(TEACHING_SETTINGS\),$/m);
+@@ -55,7 +57,7 @@ test('every default is the value the code uses today', () => {
+   assert.deepEqual([warmup.minutesBeforeStart, warmup.closeMinutesAfterStart], [TODAY.warmupOpensBefore, TODAY.warmupClosesAfter]);
+   const exitTicket = resolveDolWindow({ assignment: {}, window });
+   assert.deepEqual([exitTicket.durationMinutes, exitTicket.closeMinutesBeforeEnd], [TODAY.exitTicketMinutes, TODAY.exitTicketClosesBefore]);
+-  // ... and as a new lesson is saved with the switch off.
++  // ... and as a new lesson is saved with the switch off, which is what an unchanged box saves with it on.
+   assert.match(read('src/app/teacher/workspaceAssignmentActions.js'), new RegExp(`closeMinutesAfterStart: ${TODAY.warmupClosesAfter},\\n`));
+ });
+ 
+diff --git a/tests/platform/teachingSettingsStore.test.mjs b/tests/platform/teachingSettingsStore.test.mjs
+index 0efdff9b09..8d19f5c4e9 100644
+--- a/tests/platform/teachingSettingsStore.test.mjs
++++ b/tests/platform/teachingSettingsStore.test.mjs
+@@ -192,7 +192,17 @@ test('a class that changed hands: the new teacher sees the changes, not whose th
+   await assert.rejects(save(db, { dueDays: 2 }, { baseRevision: 1 }), refused('permission-denied', /Only this class's teacher/));
+ });
+ 
++test('as shipped, on, the callable goes on to the records', async (t) => {
++  t.after(noDistrictRecords());
++  const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
++  const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true, district: resolveDistrictProfile().id } };
++  // No database is set up here, so asking for one is the refusal that says the switch let it through.
++  await assert.rejects(backend.teachingSettings.run({ auth, data: { action: 'open' } }), (error) => !/not on yet/.test(error.message));
++});
++
+ test('switched off, the callable refuses before it touches a record', async (t) => {
++  globalThis.__TEACHING_SETTINGS__ = false;
++  t.after(() => { delete globalThis.__TEACHING_SETTINGS__; });
+   // The wrapper asks which districts' records are active (claimRequired on): answered "none", with no database.
+   t.after(noDistrictRecords());
+   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 74bc59b695..43847331cb 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -202,7 +202,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+   teacherIntegrations: 'district',
+   teacherPreferences: 'district',
+   // How a teacher's new lessons start, for one class and for all of their classes, each with its record of changes
+-  // (the callable teachingSettings, behind TEACHING_SETTINGS, off).
++  // (the callable teachingSettings, behind TEACHING_SETTINGS, on).
+   classTeachingSettings: 'district',
+   'classTeachingSettings/changes': 'district',
+   teacherTeachingSettings: 'district',
+diff --git a/vite.config.js b/vite.config.js
+index da5f58a5e8..901220fdbf 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -84,7 +84,7 @@ export default defineConfig(() => {
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+       // Worked examples whose steps move (the same module), OFF as shipped: folded out.
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+-      // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
++      // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), ON; off, folded out.
+       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+-- 
+2.43.0
+

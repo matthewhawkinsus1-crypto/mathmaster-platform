@@ -1,0 +1,147 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:32:54 +0000
+Subject: [PATCH] A page about your school, for the main administrator
+ (YOUR_SCHOOL)
+
+Administration has a first tab, "Your school", that only the main
+administrator sees: the time zone, the marking period, today's bells, how many
+classes, teachers and students there are, and what is still missing, each with
+a button that opens the screen where it is set. It names no person and changes
+nothing. Administration still opens on Classes & rosters.
+
+Asked of the owner; the number is not yet given.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ ...-12-11-what-changes-with-every-switch-off.md |  2 +-
+ docs/plans/switch-ledger/notes/your-school.md   |  2 +-
+ .../src/platform/admin/yourSchoolSwitch.js.json |  5 ++++-
+ src/platform/admin/yourSchoolSwitch.js          |  8 ++++----
+ .../teacherWorkflow/yourSchool.vite.config.mjs  |  2 +-
+ tests/platform/yourSchool.test.mjs              | 17 ++++++++++++++---
+ vite.config.js                                  |  2 +-
+ 7 files changed, 26 insertions(+), 12 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index b3638c30cb..0a414569ea 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -156,7 +156,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+-| `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
++| `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | on (asked, the owner's number not yet given) | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships on: the first tab, at its own address"; "with it off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+diff --git a/docs/plans/switch-ledger/notes/your-school.md b/docs/plans/switch-ledger/notes/your-school.md
+index d917c9a652..cac607df2d 100644
+--- a/docs/plans/switch-ledger/notes/your-school.md
++++ b/docs/plans/switch-ledger/notes/your-school.md
+@@ -1,6 +1,6 @@
+ # Administration's "Your school" page, first slice
+ 
+-Box **b**: behind `YOUR_SCHOOL`, which is off. The owner's yes to build it: Q343, 23 December 2026. The yes to merge it, switch off: Q406, 24 December 2026. Turning it on is its own question.
++Box **b**: behind `YOUR_SCHOOL`, which came off. The owner's yes to build it: Q343, 23 December 2026. The yes to merge it, switch off: Q406, 24 December 2026. **The switch on is a patch of its own** (box a; asked, the owner's number not yet given): a website release. To turn it back: the constant to false, and a website release.
+ 
+ **With the switch off, nothing changes:** the built files are the same, byte for byte.
+ 
+diff --git a/docs/plans/switch-ledger/src/platform/admin/yourSchoolSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/yourSchoolSwitch.js.json
+index bd8fdbc618..e46a572e6d 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/yourSchoolSwitch.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/yourSchoolSwitch.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"8eb0d266af9f4181","at":"+1,16 (added)","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++{"key":"72c7106afe7ec9bf","at":"+16","box":"a","what":"YOUR_SCHOOL on (asked, the owner's number not yet given): the main administrator's first tab in Administration, facts and counts only (yourSchool.test.mjs)"},
++{"key":"8eb0d266af9f4181","at":"+1,16 (added)","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
++{"key":"b7236acf17d04c7f","at":"+13,2","box":"a","what":"YOUR_SCHOOL on (asked, the owner's number not yet given): the main administrator's first tab in Administration, facts and counts only (yourSchool.test.mjs)"},
++{"key":"d3543c3be327831b","at":"+6","box":"a","what":"YOUR_SCHOOL on (asked, the owner's number not yet given): the main administrator's first tab in Administration, facts and counts only (yourSchool.test.mjs)"}
+ ]
+diff --git a/src/platform/admin/yourSchoolSwitch.js b/src/platform/admin/yourSchoolSwitch.js
+index 536534e36b..b19fc76821 100644
+--- a/src/platform/admin/yourSchoolSwitch.js
++++ b/src/platform/admin/yourSchoolSwitch.js
+@@ -3,14 +3,14 @@
+  * (docs/plans/2026-12-23-school-page-design.md; the owner's yes to build the
+  * first slice behind it: Q343, 23 December 2026).
+  *
+- * OFF as shipped. The build turns it into the constant
++ * ON as shipped. The build turns it into the constant
+  * globalThis.__YOUR_SCHOOL__ (vite.config.js), which the address table
+  * (src/app/routes/appUrl.js), the workspace and Administration's screen ask:
+  * set to false, the built files are byte for byte what they were before the
+  * page existed. In node, where nothing defines it, it reads undefined: off.
+  *
+  * On, Administration has a first tab, "Your school", for the root
+- * administrator and no one else. Turning it on is the owner's decision.
+- * tests/platform/yourSchool.test.mjs holds it false.
++ * administrator and no one else.
++ * tests/platform/yourSchool.test.mjs holds it true.
+  */
+-export const YOUR_SCHOOL = false;
++export const YOUR_SCHOOL = true;
+diff --git a/tests/browser/teacherWorkflow/yourSchool.vite.config.mjs b/tests/browser/teacherWorkflow/yourSchool.vite.config.mjs
+index 3c2247f10b..4b9525afe7 100644
+--- a/tests/browser/teacherWorkflow/yourSchool.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/yourSchool.vite.config.mjs
+@@ -2,7 +2,7 @@
+  * The teacher-workflow harness (vite.config.mjs) with Administration's "Your
+  * school" switched ON, for its browser check (yourSchoolJourneys.mjs). Test
+  * only: the app's own vite.config.js defines the switch from
+- * src/platform/admin/yourSchoolSwitch.js, which stays false
++ * src/platform/admin/yourSchoolSwitch.js, which ships true
+  * (tests/platform/yourSchool.test.mjs).
+  *
+  *   npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --host 127.0.0.1 --port 5293 --strictPort
+diff --git a/tests/platform/yourSchool.test.mjs b/tests/platform/yourSchool.test.mjs
+index 94f07b8fd0..6ff1cf968d 100644
+--- a/tests/platform/yourSchool.test.mjs
++++ b/tests/platform/yourSchool.test.mjs
+@@ -1,5 +1,5 @@
+ // "Your school" in Administration (docs/plans/2026-12-23-school-page-design.md, the first slice):
+-// off as shipped, facts and counts only, and "nobody has recorded it" told from "there are none".
++// on as shipped, facts and counts only, and "nobody has recorded it" told from "there are none".
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -27,8 +27,19 @@ const access = {
+   teachers: [{ email: 'rowan.teacher@example.test', active: true }, { email: 'gone.teacher@example.test', active: false }],
+ };
+ 
+-test('it ships off: no tab, no address, and the build folds it out', () => {
+-  assert.equal(YOUR_SCHOOL, false, "turning it on is the owner's decision");
++test('it ships on: the first tab, at its own address', async () => {
++  assert.equal(YOUR_SCHOOL, true);
++  // The address table reads the build's constant as it loads: loaded again with what the build defines.
++  globalThis.__YOUR_SCHOOL__ = YOUR_SCHOOL;
++  try {
++    const built = await import('../../src/app/routes/appUrl.js?asBuilt');
++    assert.deepEqual([...built.TEACHER_ADMIN_TABS], ['school', 'classes', 'accounts', 'ai', 'coverage', 'reset']);
++    assert.equal(built.parseAppPath('/teacher/admin/school')?.route?.adminTab, 'school');
++    assert.equal(built.teacherPathFor({ surface: 'administration', adminTab: 'school' }), '/teacher/admin/school');
++  } finally { delete globalThis.__YOUR_SCHOOL__; }
++});
++
++test('with it off: no tab, no address, and the build folds it out', () => {
+   assert.deepEqual([...TEACHER_ADMIN_TABS], ['classes', 'accounts', 'ai', 'coverage', 'reset']);
+   assert.notEqual(parseAppPath('/teacher/admin/school')?.route?.adminTab, 'school');
+   const config = read('vite.config.js');
+diff --git a/vite.config.js b/vite.config.js
+index da5f58a5e8..55dce70b8d 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -73,7 +73,7 @@ export default defineConfig(() => {
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+-      // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
++      // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), ON; off, folded out.
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+-- 
+2.43.0
+

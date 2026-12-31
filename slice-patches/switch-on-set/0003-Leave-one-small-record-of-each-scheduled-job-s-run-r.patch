@@ -1,0 +1,321 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:30:50 +0000
+Subject: [PATCH 3/9] Leave one small record of each scheduled job's run
+ (recordScheduledRuns)
+
+Nobody in a school sees a change. Each scheduled job now leaves a record of
+when it ran, how it ended and how many things it did, with no name of a person
+in it. A person who looks after MathMaster can then see that last night's jobs
+all ran.
+
+The rule that deletes each record after 14 days (firestore.indexes.json) is
+deployed apart from the code, first.
+
+Asked of the owner; the number is not yet given.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ docs/commercial/data-map.md                   |  2 +-
+ ...2-11-what-changes-with-every-switch-off.md |  2 +-
+ .../functions/lib/scheduledRunRecord.js.json  |  4 ++-
+ .../notes/scheduled-run-record.md             |  8 ++++-
+ functions/lib/scheduledRunRecord.js           |  4 +--
+ scripts/lib/districtDataMapNotes.mjs          |  2 +-
+ .../districtJobs/districtJobs.test.mjs        | 30 +++++++++++++++++-
+ .../classroomCheckpointScans.test.mjs         |  4 +++
+ .../classroomGradePushCapacity.test.mjs       |  4 +++
+ tests/platform/helpers/runsNotRecorded.mjs    | 31 +++++++++++++++++++
+ .../helpers/wrappedFunctionsHarness.mjs       |  4 +++
+ tests/platform/scheduledRunRecord.test.mjs    | 12 +++++--
+ 12 files changed, 97 insertions(+), 10 deletions(-)
+ create mode 100644 tests/platform/helpers/runsNotRecorded.mjs
+
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 3919eb1cf8..bf7b6f5994 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -136,7 +136,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `pathSubmissions` | A marker that one My Math Path answer submission was processed, with its stored grading result and, once the question closes, a recap holding the question, the student’s answer and the correct answer. Record id: hash of session id + submission id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `presence` | The live heartbeat of one student who is working now: name, class, current question, counts right and focus losses. Record id: student id. | name, ID, work, grades | help-request time; deleted when the student leaves | Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence). |
+ | `rewardGrants` | One item reward a student holds (a Practice Pass, Late Pass or badge) and its available/redeemed/expired/revoked history. Record id: grant id. | ID | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `scheduledJobRuns` | One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (off as shipped). Record id: random id. | none | none | Kept 14 days (expireAt), then deleted by a time-to-live policy. The policy is deployed apart from the code (firestore.indexes.json); until it is, records are kept. |
++| `scheduledJobRuns` | One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (on as shipped). Record id: random id. | none | none | Kept 14 days (expireAt), then deleted by a time-to-live policy. The policy is deployed apart from the code (firestore.indexes.json); until it is, records are kept. |
+ | `schools` | The district's schools: each one's name, short name, the state's campus number and the grades it serves. No people. Record id: platform-made id (sch- and 12 letters and digits); the state's campus number is a field, never the key. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `secureTestManifests` (to confirm) | The private blueprint of one secure test (question families and issuance settings). Only read by current server code. Record id: manifest id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `settings` | A school-wide settings document: bell schedule, grading periods, course profiles, folders, pacing, weekly goals, grading switch. Record id: fixed names (classSchedule, gradingPeriods, courseProfiles, assignmentFolders, classPacing, weeklyPathGoals, skillOverrides, serverGrading). | none | a teacher’s short note on a skill override (free text a teacher could put a name in) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 7f48d0a2d6..642d1c1141 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -200,7 +200,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
+-| `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
++| `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (asked, the owner's number not yet given) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
+index 15bf8c7b85..4277188967 100644
+--- a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
++++ b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
++{"key":"86ca5bc3b1529597","at":"+6","box":"a","what":"recordScheduledRuns on (asked, the owner's number not yet given): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"},
++{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."},
++{"key":"d7fbb1f423dfe4f8","at":"+29","box":"a","what":"recordScheduledRuns on (asked, the owner's number not yet given): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/scheduled-run-record.md b/docs/plans/switch-ledger/notes/scheduled-run-record.md
+index d16f7f308a..6d9f3f0313 100644
+--- a/docs/plans/switch-ledger/notes/scheduled-run-record.md
++++ b/docs/plans/switch-ledger/notes/scheduled-run-record.md
+@@ -1,4 +1,4 @@
+-# Scheduled run record (`recordScheduledRuns`, off)
++# Scheduled run record (`recordScheduledRuns`; it came off)
+ 
+ One record per scheduled job run (`functions/lib/scheduledRunRecord.js`,
+ design `docs/plans/2026-12-22-scheduled-run-record-design.md`).
+@@ -13,3 +13,9 @@ design `docs/plans/2026-12-22-scheduled-run-record-design.md`).
+   and `runLiveChallengeFinalizationEffects` now have their results kept in a
+   name so they can be counted; nothing else reads it.
+ - **(c)** The imports.
++
++## The switch on, as a patch of its own
++
++**(a)**; asked, the owner's number not yet given. Nobody in a school sees a change. Each scheduled job leaves one small record a run: its name, when it ran, how it ended and its counts; no person. About 6,250 records a day for one district (12,500 writes). `node scripts/scheduled-runs-report.mjs` reads them.
++
++It needs a server release. The rule that deletes a record after 14 days is in `firestore.indexes.json` and is deployed apart from the code, first: without it the records are kept. To turn it back: the constant to false, and a server release.
+diff --git a/functions/lib/scheduledRunRecord.js b/functions/lib/scheduledRunRecord.js
+index 5725acdb23..05042b0088 100644
+--- a/functions/lib/scheduledRunRecord.js
++++ b/functions/lib/scheduledRunRecord.js
+@@ -3,7 +3,7 @@
+ /**
+  * ONE SMALL RECORD PER SCHEDULED JOB RUN
+  * (docs/plans/2026-12-22-scheduled-run-record-design.md). Behind
+- * recordScheduledRuns, shipped OFF: off, a job's handler is called as before,
++ * recordScheduledRuns, shipped ON. Off, a job's handler is called as before,
+  * nothing is read or written, and countRun() does not even work its numbers
+  * out.
+  *
+@@ -26,7 +26,7 @@
+ const { AsyncLocalStorage } = require("node:async_hooks");
+ const logger = require("firebase-functions/logger");
+ 
+-const SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: false });
++const SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: true });
+ const SCHEDULED_RUNS_COLLECTION = "scheduledJobRuns";
+ const KEEP_DAYS = 14;
+ const WRITE_WAIT_MS = 2000;
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 9a0980d689..eb5084de79 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1193,7 +1193,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   scheduledJobRuns: {
+-    holds: 'One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (off as shipped).',
++    holds: 'One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (on as shipped).',
+     keyedBy: 'random id',
+     studentData: [],
+     other: '',
+diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
+index 8bb0c1e211..11a1dba204 100644
+--- a/tests/integration/districtJobs/districtJobs.test.mjs
++++ b/tests/integration/districtJobs/districtJobs.test.mjs
+@@ -122,6 +122,7 @@ const db = getFirestore(initializeApp({ projectId: PROJECT }, 'district-jobs-tes
+ 
+ // Each run reads the district records afresh (the reader keeps its answer a minute per server instance).
+ const districtRecords = functionsRequire('./lib/districtRecords.js');
++const scheduledRuns = functionsRequire('./lib/scheduledRunRecord.js');
+ 
+ const standIn = new Module(requestPath);
+ standIn.filename = requestPath;
+@@ -402,7 +403,7 @@ const AS_SHIPPED = null;
+ const SCOPED = { ...TWO_DISTRICTS, scopeJobWalks: true };
+ 
+ /** One run of a job on a fresh world: the passes it made, and what the run itself answered. */
+-const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare = null, oneDistrict = false } = {}) => {
++const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare = null, oneDistrict = false, recordRuns = false } = {}) => {
+   await clearEmulator();
+   const nowMs = Date.now();
+   await seedEmulator(db, await worldFor(nowMs, { oneDistrict }), { project: PROJECT });
+@@ -415,6 +416,9 @@ const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare =
+   const listing = [];
+   runQueries = listing;
+   const restore = standInDistrictTenancyForTest(switches);
++  // Every measurement here is what the job itself asks and changes, so its run record (on as shipped) is stood in as
++  // off by name; the last test turns it on by leaving it as shipped (`recordRuns`), and holds what it adds.
++  const restoreRuns = recordRuns ? () => {} : scheduledRuns.standInScheduledRunSwitchesForTest({ recordScheduledRuns: false });
+   // What the run logged as errors (the logger the request wrapper requires).
+   const logged = [];
+   const logger = functionsRequire('firebase-functions/logger');
+@@ -429,6 +433,7 @@ const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare =
+   } finally {
+     logger.error = loggerError;
+     restore();
++    restoreRuns();
+     runQueries = null;
+     failIn = null;
+   }
+@@ -1171,3 +1176,26 @@ test('as shipped (the second settings release), one active district, every recor
+     assert.deepEqual(shipped.network, fromTheShared.network, `${name}: the same calls outside the database`);
+   }
+ });
++
++/*
++ * AS SHIPPED, WITH THE RUN RECORD ON (recordScheduledRuns). Each job's one pass asks and changes what it does with
++ * the record off, and leaves one record of the run beside it: the job, the district and how it ended.
++ */
++test('as shipped, every job leaves one record of its run, and asks and changes nothing else that it does not with the record off', async () => {
++  assert.equal(scheduledRuns.SCHEDULED_RUN_SWITCHES.recordScheduledRuns, true);
++  const prepare = async () => { await copySettings(); await stampEveryRecord(); };
++  const isRunRecord = (write) => write.includes(`${scheduledRuns.SCHEDULED_RUNS_COLLECTION}/`);
++  for (const name of Object.keys(JOBS)) {
++    // eslint-disable-next-line no-await-in-loop
++    const recorded = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare, recordRuns: true });
++    // eslint-disable-next-line no-await-in-loop
++    const runs = (await db.collection(scheduledRuns.SCHEDULED_RUNS_COLLECTION).get()).docs.map((entry) => entry.data());
++    // eslint-disable-next-line no-await-in-loop
++    const without = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare });
++    assert.equal(recorded.outcome, 'done', `${name}: done`);
++    assert.deepEqual(runs.map((run) => [run.job, run.district, run[DISTRICT_FIELD], ['ok', 'off', 'partial'].includes(run.outcome), run.errorCode]), [[name, A, A, true, null]], `${name}: one record, whole`);
++    const own = onlyA(recorded);
++    assert.deepEqual({ ...own, writes: own.writes.filter((write) => !isRunRecord(write)) }, onlyA(without), `${name}: nothing else moves`);
++    assert.deepEqual(recorded.network, without.network, `${name}: the same calls outside the database`);
++  }
++});
+diff --git a/tests/platform/classroomCheckpointScans.test.mjs b/tests/platform/classroomCheckpointScans.test.mjs
+index a688e0caab..80a1bab606 100644
+--- a/tests/platform/classroomCheckpointScans.test.mjs
++++ b/tests/platform/classroomCheckpointScans.test.mjs
+@@ -31,6 +31,7 @@ import { standInOver } from './helpers/claimNotRequired.mjs';
+ import { standInJobWalksNotScoped } from './helpers/jobWalksNotScoped.mjs';
+ import { noDistrictRecords } from './helpers/knownDistricts.mjs';
+ import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++import { standInRunsNotRecorded } from './helpers/runsNotRecorded.mjs';
+ 
+ // R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+ // their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+@@ -46,6 +47,9 @@ test.after(standInJobWalksNotScoped());
+ // With claimRequired on (release R5) a scheduler's wrapper asks which districts' records are active: answered "none"
+ // (one district), so its own reads and clock reads are what these cases count.
+ test.after(noDistrictRecords());
++// recordScheduledRuns (on as shipped): these cases count what the job itself reads and writes, so the record of its
++// run is stood in as off, by name (tests/platform/helpers/runsNotRecorded.mjs says where it is measured on).
++test.after(standInRunsNotRecorded());
+ 
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const requireFromFunctions = createRequire(path.join(root, 'functions/index.js'));
+diff --git a/tests/platform/classroomGradePushCapacity.test.mjs b/tests/platform/classroomGradePushCapacity.test.mjs
+index bad546061a..8e8b111b15 100644
+--- a/tests/platform/classroomGradePushCapacity.test.mjs
++++ b/tests/platform/classroomGradePushCapacity.test.mjs
+@@ -27,6 +27,7 @@ import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mj
+ import { checkpointSchedulerFirestore } from './helpers/checkpointSchedulerFirestore.mjs';
+ import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
+ import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++import { standInRunsNotRecorded } from './helpers/runsNotRecorded.mjs';
+ 
+ // R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+ // their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+@@ -43,6 +44,9 @@ test.after(standInDistrictsFromTheList());
+ // the scope: scopeJobWalks is stood in as off, by name, and every assertion is as it was
+ // (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured).
+ test.after(standInJobWalksNotScopedAndClaimNotRequired());
++// recordScheduledRuns (on as shipped): these cases count what the job itself reads and writes, so the record of its
++// run is stood in as off, by name (tests/platform/helpers/runsNotRecorded.mjs says where it is measured on).
++test.after(standInRunsNotRecorded());
+ 
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const requireFromFunctions = createRequire(path.join(root, 'functions/classroomSectionEntry.js'));
+diff --git a/tests/platform/helpers/runsNotRecorded.mjs b/tests/platform/helpers/runsNotRecorded.mjs
+new file mode 100644
+index 0000000000..95c7508922
+--- /dev/null
++++ b/tests/platform/helpers/runsNotRecorded.mjs
+@@ -0,0 +1,31 @@
++// recordScheduledRuns IS ON (functions/lib/scheduledRunRecord.js).
++//
++// As shipped, each pass of a scheduled job leaves one small record of itself
++// (scheduledJobRuns): a write as it begins and one as it ends.
++//
++// Many proofs measure exactly what a job itself reads and writes, over a
++// database of their own. Such a proof measures the job, not the record of its
++// run. It stands recordScheduledRuns in as OFF, by name, through this helper,
++// and every assertion in it stays exactly as it was. That is also the proof
++// that the undo, a release with it off, behaves as before.
++//
++// What it does as shipped is measured where the record is the subject:
++//   tests/platform/scheduledRunRecord.test.mjs (the record, and that a failed
++//   or slow write changes nothing a job does), and
++//   tests/integration/districtJobs/districtJobs.test.mjs (the emulator: each
++//   of its fourteen jobs does with the record on what it does with it off, and
++//   leaves one record).
++
++import { createRequire } from 'node:module';
++
++const requireFromFunctions = createRequire(new URL('../../../functions/index.js', import.meta.url));
++
++/** recordScheduledRuns off, by name. */
++export const RUNS_NOT_RECORDED = Object.freeze({ recordScheduledRuns: false });
++
++/**
++ * Stand it in as off until the returned function is called. A file whose cases measure what a job itself does
++ * calls it once, before its first test:
++ *   test.after(standInRunsNotRecorded());
++ */
++export const standInRunsNotRecorded = (records = requireFromFunctions('./lib/scheduledRunRecord.js')) => records.standInScheduledRunSwitchesForTest(RUNS_NOT_RECORDED);
+diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+index 0ab2cac6d4..73238bfd35 100644
+--- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
++++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+@@ -27,6 +27,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ // No test reaches the outside world, in a run of this file alone as well as in the suite.
+ import '../../../scripts/lib/testNetworkGuard.mjs';
++import { standInRunsNotRecorded } from './runsNotRecorded.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const functionsRoot = path.join(repoRoot, 'functions');
+@@ -161,6 +162,9 @@ const loadedWith = new WeakMap();
+ // lines (if it ever wrote one) are seen and compared too.
+ for (const file of SHARED) delete Module._cache[file];
+ const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
++// Each side is compared on what the function itself does, so the record of a scheduled job's run (on as shipped, and
++// written only by the wrapper) is stood in as off, by name: helpers/runsNotRecorded.mjs says where it is measured on.
++standInRunsNotRecorded(requireWithStandIns(path.join(functionsRoot, 'lib/scheduledRunRecord.js'), { wrapped: true }));
+ // The same instance the wrapper above loaded: its reader of a named record's district.
+ const administratorDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/administratorDistrict.js'), { wrapped: true });
+ 
+diff --git a/tests/platform/scheduledRunRecord.test.mjs b/tests/platform/scheduledRunRecord.test.mjs
+index 1c82836fcc..ce869eea37 100644
+--- a/tests/platform/scheduledRunRecord.test.mjs
++++ b/tests/platform/scheduledRunRecord.test.mjs
+@@ -59,9 +59,17 @@ const on = () => records.standInScheduledRunSwitchesForTest({ recordScheduledRun
+ const reset = () => { written.length = 0; started.length = 0; warnings.length = 0; touched = 0; behaviour = 'keep'; };
+ const pass = (body) => records.recordedPass({ job: 'aJob', district: 'd1' }, body);
+ 
+-test('shipped off: the handler\'s own promise comes back, no count is worked out and nothing is touched', async () => {
++test('shipped on: with no stand-in, a run leaves its record', async () => {
+   reset();
+-  assert.equal(records.SCHEDULED_RUN_SWITCHES.recordScheduledRuns, false);
++  assert.deepEqual(records.SCHEDULED_RUN_SWITCHES, { recordScheduledRuns: true });
++  assert.equal(await pass(async () => { records.countRun(() => ({ examined: 1 })); return 'its answer'; }), 'its answer');
++  assert.deepEqual([started.length, written.length, warnings.length], [1, 1, 0]);
++  assert.deepEqual([written[0].record.outcome, written[0].record.counts], ['ok', { examined: 1 }]);
++});
++
++test('off: the handler\'s own promise comes back, no count is worked out and nothing is touched', async (t) => {
++  reset();
++  t.after(records.standInScheduledRunSwitchesForTest({ recordScheduledRuns: false }));
+   const answer = Promise.resolve('its answer');
+   let asked = 0;
+   assert.equal(pass(() => answer), answer, 'the very promise, not one of the recorder\'s');
+-- 
+2.43.0
+

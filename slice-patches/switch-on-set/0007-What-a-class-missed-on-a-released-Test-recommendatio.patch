@@ -1,0 +1,274 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:32:45 +0000
+Subject: [PATCH 7/9] What a class missed on a released Test (recommendations)
+
+A Test with a released result has a button, "Test item analysis", for the
+teacher of the classes that sat it: how many answered each question, how many
+were right, and the same by TEKS. A share is shown only from eight students.
+It names no student, shows no typed answer, and changes nothing.
+
+Asked of the owner; the number is not yet given.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../2026-12-11-what-changes-with-every-switch-off.md |  2 +-
+ .../functions/shared/districtFeatures.mjs.json       |  3 +++
+ .../functions/shared/districtProfileData.mjs.json    |  3 +++
+ docs/plans/switch-ledger/notes/classroom-faults.md   |  2 ++
+ .../platform/district/districtLaterScreens.js.json   |  3 +++
+ functions/shared/districtFeatures.mjs                |  4 ++--
+ functions/shared/districtProfileData.mjs             |  1 +
+ src/platform/district/districtLaterScreens.js        |  4 ++--
+ tests/platform/districtConnectors.test.mjs           |  4 ++--
+ tests/platform/districtFeatureGate.test.mjs          |  2 +-
+ tests/platform/districtLaterScreens.test.mjs         |  5 +++--
+ tests/platform/districtProfile.test.mjs              |  7 +++----
+ tests/platform/districtRecord.test.mjs               |  8 ++++----
+ .../districtWithoutTeamsWalkthrough.test.mjs         |  4 ++--
+ tests/platform/gradebookContract.test.mjs            |  4 ++--
+ tests/platform/testItemAnalysisCallable.test.mjs     | 12 +++++++++---
+ 16 files changed, 43 insertions(+), 25 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 58dbd4c7cb..4ca539221b 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -195,7 +195,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.disciplineTracker` | same | on | same | `districtFeatureGate.test.mjs`, `disciplineTracker.test.mjs` |
+ | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+-| `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
++| `DISTRICT_FEATURES.recommendations` | same (the current district's profile sets it) | on (asked, the owner's number not yet given) | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations on), a teacher of the Test's classes is answered"; "with recommendations off, every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned on); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
+ | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+new file mode 100644
+index 0000000000..81d807e000
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f7ce01e5d124e01e","at":"+42,2","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (asked, the owner's number not yet given): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+new file mode 100644
+index 0000000000..3827906043
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0520d057a9f230bc","at":"+160","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (asked, the owner's number not yet given): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/classroom-faults.md b/docs/plans/switch-ledger/notes/classroom-faults.md
+index 89063bce0b..2f7941df6d 100644
+--- a/docs/plans/switch-ledger/notes/classroom-faults.md
++++ b/docs/plans/switch-ledger/notes/classroom-faults.md
+@@ -73,6 +73,8 @@ Audit two's two tests, added in the re-cut on main 6371bbbf (after CF4 merged; t
+ 
+ ## ITA: secure Test item analysis, behind `recommendations` (off)
+ 
++**The switch on is a patch of its own** (box a; asked, the owner's number not yet given): on for the current district, in `functions/shared/districtProfileData.mjs` and the site's copy in `districtLaterScreens.js`. What follows is how it was built, off.
++
+ Seventeen hunks: thirteen box **b (behind a switch that is off, or loaded by nothing)** and four box **c (no behaviour change)**, in `functions/shared/districtFeatures.mjs`, `functions/shared/districtFeatureGate.mjs`, the new `functions/shared/testItemAnalysis.mjs`, `functions/testCycleFunctions.js`, `src/components/teacher/TestCycleControls.jsx`, the new `src/components/teacher/TestItemAnalysis.jsx` and `src/platform/district/districtLaterScreens.js`.
+ 
+ The approved page (`docs/plans/2026-12-17-recommendations-from-student-data.md`, on the spine): 8.1 item 7 and the section 10 first slice, "just the facts by item and by TEKS". The new switch `DISTRICT_FEATURES.recommendations` is set by no district profile, so it is off for every district.
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+new file mode 100644
+index 0000000000..a838586566
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d0603cf0418d775c","at":"+29,2","box":"a","what":"DISTRICT_FEATURES.recommendations on for the current district (asked, the owner's number not yet given): a released Test's counts by question and by TEKS, for the teacher of its classes (testItemAnalysisCallable.test.mjs, districtLaterScreens.test.mjs)"}
++]
+diff --git a/functions/shared/districtFeatures.mjs b/functions/shared/districtFeatures.mjs
+index e1769e5447..35c3764f28 100644
+--- a/functions/shared/districtFeatures.mjs
++++ b/functions/shared/districtFeatures.mjs
+@@ -39,8 +39,8 @@ export const DISTRICT_FEATURES = Object.freeze({
+   aiAssist: Object.freeze({ requires: null, label: 'AI-assisted lesson authoring and repair' }),
+   // Recommendations from student data (docs/plans/2026-12-17-recommendations-
+   // from-student-data.md, on the spine). Its first slice: the item analysis of
+-  // a released secure Test, facts only. Off for every district, the current
+-  // one too, until the owner turns it on, and only once stamping is on.
++  // a released secure Test, facts only. On for the current district; off for
++  // any other until its own record turns it on.
+   recommendations: Object.freeze({ requires: null, label: 'Recommendations from student data: secure Test item analysis' }),
+   // A student picks one skill to work on, a plan, and a weekly look-back; the
+   // teacher sees the class's goals (docs/plans/2026-12-20-student-goal-setting-
+diff --git a/functions/shared/districtProfileData.mjs b/functions/shared/districtProfileData.mjs
+index 7a99435999..05978a51d1 100644
+--- a/functions/shared/districtProfileData.mjs
++++ b/functions/shared/districtProfileData.mjs
+@@ -157,6 +157,7 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
+       disciplineTracker: true,
+       lmsSync: true,
+       aiAssist: true,
++      recommendations: true,
+     },
+   },
+ });
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index dfb33fe129..f7c32196ac 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -26,8 +26,8 @@
+ /** The current district's switches that only later-loaded screens ask about. */
+ export const LATER_DISTRICT_SWITCHES = Object.freeze({
+   aiAssist: true,
+-  // Off, for every district (the recommendations design, 8.3).
+-  recommendations: false,
++  // On (the recommendations design, 8.3).
++  recommendations: true,
+   // Off, for every district (the goal-setting design; the owner's Q48).
+   studentGoals: false,
+ });
+diff --git a/tests/platform/districtConnectors.test.mjs b/tests/platform/districtConnectors.test.mjs
+index a5f83d82f5..1eaf20b8d2 100644
+--- a/tests/platform/districtConnectors.test.mjs
++++ b/tests/platform/districtConnectors.test.mjs
+@@ -163,8 +163,8 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s
+   assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
+   for (const feature of DISTRICT_FEATURE_IDS) {
+     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
+-    // recommendations and studentGoals are off for every district until the owner turns them on (districtProfile.test.mjs pins it).
+-    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals'].includes(feature), `${feature} stays for the current district`);
++    // studentGoals is off for every district until the owner turns it on (districtProfile.test.mjs pins it).
++    assert.equal(registry.featureAvailable(feature, teams), feature !== 'studentGoals', `${feature} stays for the current district`);
+   }
+   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
+ });
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index 6817598903..7ae55c8748 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -139,7 +139,7 @@ const withSwitches = async (features, run) => {
+   }
+ };
+ const allOnExcept = (feature) => ({ ...Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, true])), [feature]: false });
+-// A switch the district's own profile leaves off (recommendations, until the
++// A switch the district's own profile leaves off (studentGoals, until the
+ // owner turns it on): with the district's own switches its callables are
+ // refused before the database; the checks that a callable gets past its switch
+ // run with the district's own switches and that one turned on.
+diff --git a/tests/platform/districtLaterScreens.test.mjs b/tests/platform/districtLaterScreens.test.mjs
+index 59da07aae8..1d4e2319ff 100644
+--- a/tests/platform/districtLaterScreens.test.mjs
++++ b/tests/platform/districtLaterScreens.test.mjs
+@@ -29,7 +29,7 @@ test('a later-loaded screen follows its switch, for the current district it is t
+   for (const [screen, feature] of Object.entries(LATER_DISTRICT_SCREENS)) {
+     assert.ok(DISTRICT_FEATURES[feature], `${screen} names a real switch`);
+     // Every screen the current district has today stays; a switch still off
+-    // for it (recommendations, until the owner turns it on) keeps its screen away.
++    // for it (studentGoals, until the owner turns it on) keeps its screen away.
+     const today = current.features[feature] === true;
+     assert.equal(laterScreenOn(screen), today, today ? `${screen} exists for the current district: nothing it sees changes` : `${screen} is not offered while ${feature} is off`);
+     assert.equal(laterScreenOn(screen, current), today);
+@@ -38,7 +38,8 @@ test('a later-loaded screen follows its switch, for the current district it is t
+     assert.equal(laterScreenOn(screen, only), true, `${screen} needs ${feature} and nothing else`);
+   }
+   assert.equal(laterScreenOn('teacher.authoring.aiBuild'), true, 'the AI screens the current district has stay');
+-  assert.equal(laterScreenOn('teacher.testItemAnalysis'), false, 'the item analysis is off for the current district too');
++  assert.equal(laterScreenOn('teacher.testItemAnalysis'), true, 'the item analysis is on for the current district');
++  assert.equal(laterScreenOn('teacher.testItemAnalysis', plain), false, 'and for no other until its record turns it on');
+   // Student goals (the owner's Q48): built switched off, so neither the student's card nor the teacher's view is
+   // offered, fetched or asked of the server for any district until he turns it on.
+   assert.equal(laterScreenOn('student.goals'), false, 'the goal card is off for the current district too');
+diff --git a/tests/platform/districtProfile.test.mjs b/tests/platform/districtProfile.test.mjs
+index 40931348e5..9c1ed81114 100644
+--- a/tests/platform/districtProfile.test.mjs
++++ b/tests/platform/districtProfile.test.mjs
+@@ -230,10 +230,9 @@ test('every checked-in district profile is valid, and stores only overrides', ()
+ 
+ /* ----------------------------------------------- the current district today */
+ 
+-// Off for the current district too, until the owner turns it on (the
+-// recommendations design, 8.3: and only once stamping is on).
+-// Student goals likewise (the goal-setting design; the owner's Q48: built switched off).
+-const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals']);
++// Off for the current district too, until the owner turns it on: student goals
++// (the goal-setting design; the owner's Q48: built switched off).
++const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['studentGoals']);
+ 
+ test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+   const profile = resolveDistrictProfile();
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index 6427882d75..6ab1b0eeb2 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -151,11 +151,11 @@ test('a feature a record does not store reads as off, and the record stays valid
+     assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
+   }
+   // The case the audit measured: a record written before the newest feature that is on existed (here aiAssist,
+-  // on for today's district: left out of the record, it reads as off). The two newest, recommendations and
+-  // studentGoals (added after it, the goal-setting build), are off for every district, so the loop above already
+-  // drops them.
++  // on for today's district: left out of the record, it reads as off), and recommendations likewise. The newest,
++  // studentGoals (added after them, the goal-setting build), is off for every district, so the loop above already
++  // drops it.
+   assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-3), ['aiAssist', 'recommendations', 'studentGoals']);
+-  assert.equal(districtRecordFromProfile(current).record.features.recommendations, false);
++  assert.equal(districtRecordFromProfile(current).record.features.recommendations, true);
+   assert.equal(districtRecordFromProfile(current).record.features.studentGoals, false);
+   const beforeNewest = copy(districtRecordFromProfile(current));
+   assert.equal(beforeNewest.record.features.aiAssist, true);
+diff --git a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+index 4287908609..dbaa72f172 100644
+--- a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
++++ b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+@@ -196,6 +196,6 @@ test('the current district is not this district: it keeps every place and every
+   const current = resolveDistrictProfile();
+   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
+   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
+-  // Every switch, but recommendations and studentGoals: off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals'].includes(feature), feature);
++  // Every switch, but studentGoals: off for every district until the owner turns it on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], feature !== 'studentGoals', feature);
+ });
+diff --git a/tests/platform/gradebookContract.test.mjs b/tests/platform/gradebookContract.test.mjs
+index aa1db4cd72..04149e94d6 100644
+--- a/tests/platform/gradebookContract.test.mjs
++++ b/tests/platform/gradebookContract.test.mjs
+@@ -153,8 +153,8 @@ test('nothing changes for the current district: its gradebook can do all it coul
+   assert.equal(teams.id, 'frontline-teams');
+   assert.deepEqual(teams.capabilities, { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' });
+   assert.deepEqual([...teams.supports].sort(), ['attendanceMirror', 'failureNotices', 'gradebookSync', 'studentGradebookView']);
+-  // recommendations and studentGoals are new and off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals'].includes(feature), `${feature} is still there`);
++  // studentGoals is new and off for every district until the owner turns it on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), feature !== 'studentGoals', `${feature} is still there`);
+   assert.deepEqual(districtConnectors.districtProblems(resolveDistrictProfile()), []);
+   assert.equal(teams.operations.gradeFile(ROWS).text, teamsImportCsv(ROWS));
+   assert.equal(teams.operations.gradeFile(ROWS).text, '1500123,92\r\n1500456,100\r\n', 'two columns, no header row');
+diff --git a/tests/platform/testItemAnalysisCallable.test.mjs b/tests/platform/testItemAnalysisCallable.test.mjs
+index e8ac49e8d4..25c60c7d6a 100644
+--- a/tests/platform/testItemAnalysisCallable.test.mjs
++++ b/tests/platform/testItemAnalysisCallable.test.mjs
+@@ -160,10 +160,16 @@ test.after(standInClaimNotRequired());
+ 
+ test.beforeEach(seed);
+ 
+-test('as shipped (recommendations off), every caller is refused before the database is read', async () => {
+-  assert.notEqual(currentDistrictFeatures().recommendations, true);
++test('as shipped (recommendations on), a teacher of the Test\'s classes is answered', async () => {
++  assert.equal(currentDistrictFeatures().recommendations, true);
++  const shipped = await analysis(teacher(RUIZ), {}, { switches: null });
++  assert.equal(shipped.error, null);
++  assert.deepEqual(shipped.result, (await analysis(teacher(RUIZ))).result, 'the answer the tests below read');
++});
++
++test('with recommendations off, every caller is refused before the database is read', async () => {
+   for (const auth of [teacher(RUIZ), teacher(VO)]) {
+-    const off = await analysis(auth, {}, { switches: null });
++    const off = await analysis(auth, {}, { switches: { ...currentDistrictFeatures(), recommendations: false } });
+     assert.equal(off.error?.code, 'failed-precondition');
+     assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE);
+     assert.deepEqual(off.reads, []);
+-- 
+2.43.0
+

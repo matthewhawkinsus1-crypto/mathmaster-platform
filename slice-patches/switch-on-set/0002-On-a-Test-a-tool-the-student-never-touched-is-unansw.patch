@@ -1,0 +1,182 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:30:38 +0000
+Subject: [PATCH 2/9] On a Test, a tool the student never touched is unanswered
+ (useToolRule)
+
+Until now, some tools on a Test counted as "answered" although the student had
+done nothing in them. Now the student sees "no answer yet", the count of
+answered questions leaves them out, and the teacher sees "left blank". No score
+changes, and nothing already stored changes. A question left blank adds nothing
+to the student's skills, as any blank question today.
+
+Asked of the owner; the number is not yet given.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../2026-12-11-what-changes-with-every-switch-off.md   |  2 +-
+ .../switch-ledger/functions/lib/secureItems.js.json    |  1 +
+ .../functions/lib/testBlankAnswer.js.json              |  5 ++++-
+ docs/plans/switch-ledger/notes/blank-submit.md         |  2 ++
+ functions/lib/secureItems.js                           |  2 +-
+ functions/lib/testBlankAnswer.js                       |  8 ++++----
+ tests/integration/secureTestBlankAnswer.test.mjs       | 10 +++++-----
+ tests/platform/secureTestBlankAnswer.test.mjs          |  9 +++++----
+ 8 files changed, 23 insertions(+), 16 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index cab79328ab..7f48d0a2d6 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -151,7 +151,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
+ | `DISTRICT_TENANCY.scopeJobWalks` | same | on (R6: cut on the owner's "Start lanes on the rules promotion and last three switches", 2026-12-20; cutting is not a yes to merge or release) | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is the unscoped one); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection | It changes which records a scheduled job finds, not a screen: with one district and every walked record stamped (readiness line 9 READY before the release), each job finds the same records it found before. A walked record with no district is found by no job (no finalize, archive or expiry for it), which is why line 9 must read READY first and line 11 must show no record overdue. Off, the undo (a release with it off), stays proven: `districtJobWalksSwitch.test.mjs` ("with the switch off"), `jobWalkScope.test.mjs` ("off") |
+ | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
+-| `TEST_BLANK_ANSWER_SWITCHES.useToolRule` | `functions/lib/testBlankAnswer.js` | off | on a secure Test or Retest, read a tool the student never touched as unanswered, by the tool's own rule, where today a value the tool opened with counts as an answer: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and that item writes no mastery evidence at release; no score, and nothing already stored, changes | `secureTestBlankAnswer.test.mjs` ("off as shipped", every tool's score the same off and on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the callables) |
++| `TEST_BLANK_ANSWER_SWITCHES.useToolRule` | `functions/lib/testBlankAnswer.js` | on (asked, the owner's number not yet given) | on a secure Test or Retest, read a tool the student never touched as unanswered, by the tool's own rule, where before a value the tool opened with counted as an answer: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and that item writes no mastery evidence at release; no score, and nothing already stored, changes | `secureTestBlankAnswer.test.mjs` ("on as shipped", every tool's score the same off and on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the callables) |
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+diff --git a/docs/plans/switch-ledger/functions/lib/secureItems.js.json b/docs/plans/switch-ledger/functions/lib/secureItems.js.json
+index 47731af52b..d08228223c 100644
+--- a/docs/plans/switch-ledger/functions/lib/secureItems.js.json
++++ b/docs/plans/switch-ledger/functions/lib/secureItems.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"475c7eaec2d3651b","at":"+370,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the owner's yes (Q522): Corrections refuses an empty answer; and TEST-BLANK-IS-UNANSWERED (Q529) on the lines beside it, box b, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped"},
+ {"key":"9065c41886899515","at":"+47,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the owner's yes (Q522): Corrections refuses an empty answer; and TEST-BLANK-IS-UNANSWERED (Q529) on the lines beside it, box b, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped"},
++{"key":"96541372be461c42","at":"+359","box":"a","what":"TEST_BLANK_ANSWER_SWITCHES.useToolRule on (asked, the owner's number not yet given): on a Test, a tool the student never touched is unanswered, for the student's count, the teacher's 'left blank' and the skills record; no score changes (secureTestBlankAnswer.test.mjs, both)"},
+ {"key":"ef00d95cda996853","at":"+349,20","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the owner's yes (Q522): Corrections refuses an empty answer; and TEST-BLANK-IS-UNANSWERED (Q529) on the lines beside it, box b, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/testBlankAnswer.js.json b/docs/plans/switch-ledger/functions/lib/testBlankAnswer.js.json
+index 64d20e6d45..d27849c063 100644
+--- a/docs/plans/switch-ledger/functions/lib/testBlankAnswer.js.json
++++ b/docs/plans/switch-ledger/functions/lib/testBlankAnswer.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"63ec50314a8b04ad","at":"+1,35 (added)","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; the switch itself, new file"}
++{"key":"63ec50314a8b04ad","at":"+1,35 (added)","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; the switch itself, new file"},
++{"key":"cf907d1ab8658a00","at":"+15","box":"a","what":"TEST_BLANK_ANSWER_SWITCHES.useToolRule on (asked, the owner's number not yet given): on a Test, a tool the student never touched is unanswered, for the student's count, the teacher's 'left blank' and the skills record; no score changes (secureTestBlankAnswer.test.mjs, both)"},
++{"key":"da06445569848387","at":"+19","box":"a","what":"TEST_BLANK_ANSWER_SWITCHES.useToolRule on (asked, the owner's number not yet given): on a Test, a tool the student never touched is unanswered, for the student's count, the teacher's 'left blank' and the skills record; no score changes (secureTestBlankAnswer.test.mjs, both)"},
++{"key":"df088300696ff1a9","at":"+5,2","box":"a","what":"TEST_BLANK_ANSWER_SWITCHES.useToolRule on (asked, the owner's number not yet given): on a Test, a tool the student never touched is unanswered, for the student's count, the teacher's 'left blank' and the skills record; no score changes (secureTestBlankAnswer.test.mjs, both)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/blank-submit.md b/docs/plans/switch-ledger/notes/blank-submit.md
+index 39997ae2b0..1ab2f1465d 100644
+--- a/docs/plans/switch-ledger/notes/blank-submit.md
++++ b/docs/plans/switch-ledger/notes/blank-submit.md
+@@ -33,6 +33,8 @@ has it. `tests/tools/planeSpaceBlank.test.mjs` asks the rule and the bound grade
+ 
+ Every hunk of TEST-BLANK-IS-UNANSWERED is box **b**: behind `TEST_BLANK_ANSWER_SWITCHES.useToolRule` (`functions/lib/testBlankAnswer.js`), off as shipped. Off, `savedWorkIsAnswer` returns true before it reads anything, so the three places that ask it get exactly today's `payloadHasWork`. On, an untouched tool on a Test or Retest is unanswered: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and the item writes no mastery evidence when the Test is released, as any unanswered item does today. **Going forward only:** no stored evidence, label or count is rewritten or removed. No score moves: work worth any credit is an answer whatever the rule says.
+ 
++**The switch on, as a patch of its own (box a; asked, the owner's number not yet given).** `useToolRule` goes to true. It needs a server release and no website or rule change. A Test already submitted keeps what it has; a Test open on the day is read by the new rule from its next save, and when it is handed in. To turn it back: the constant to false, and a server release.
++
+ Tests: `tests/platform/secureTestBlankAnswer.test.mjs` (every tool a Test can carry, off against on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the real callables: score, grade and Corrections the same; label, count and evidence differ).
+ 
+ # Tool feedback says what is true (same lane)
+diff --git a/functions/lib/secureItems.js b/functions/lib/secureItems.js
+index 4b300bee77..d6ed4064d4 100644
+--- a/functions/lib/secureItems.js
++++ b/functions/lib/secureItems.js
+@@ -356,7 +356,7 @@ async function issuedItemBlankMessage(storedItem, responsePayload = {}, graded =
+ /**
+  * Whether work saved on a Test item (payloadHasWork) is the student's: false
+  * for a tool left as it opened, once Tests use the tools' own rule
+- * (testBlankAnswer.js, off as shipped). Work worth any credit is an answer,
++ * (testBlankAnswer.js, on as shipped). Work worth any credit is an answer,
+  * so no score can move.
+  */
+ async function savedWorkIsAnswer(storedItem, responsePayload, { grade = gradeIssuedItem } = {}) {
+diff --git a/functions/lib/testBlankAnswer.js b/functions/lib/testBlankAnswer.js
+index a7edc29aec..70bc4449f3 100644
+--- a/functions/lib/testBlankAnswer.js
++++ b/functions/lib/testBlankAnswer.js
+@@ -2,8 +2,8 @@
+ 
+ /**
+  * THE SWITCH FOR READING AN UNTOUCHED TOOL ON A SECURE TEST AS UNANSWERED.
+- * OFF AS SHIPPED: any number or yes/no value in a tool's saved work counts as
+- * an answer, so a data modeling lab nobody touched is "answered and wrong".
++ * ON AS SHIPPED. Off, any number or yes/no value in a tool's saved work counts
++ * as an answer, so a data modeling lab nobody touched is "answered and wrong".
+  * On, the tool's own rule (shared/serverGrading/blankWork.mjs), the one its
+  * Submit button follows, says whether the student entered anything.
+  *
+@@ -12,11 +12,11 @@
+  * an unanswered item writes no mastery evidence when the Test is released, as
+  * any unanswered item today. Going forward only: nothing stored is rewritten.
+  *
+- * Turning it on is a change here, reviewed and deployed with a release, as
++ * Turning it off is a change here, reviewed and deployed with a release, as
+  * PATH_ACTIVE_TIME_SWITCHES (functions/lib/pathActiveTime.js) is.
+  */
+ const TEST_BLANK_ANSWER_SWITCHES = Object.freeze({
+-  useToolRule: false,
++  useToolRule: true,
+ });
+ 
+ let switches = TEST_BLANK_ANSWER_SWITCHES;
+diff --git a/tests/integration/secureTestBlankAnswer.test.mjs b/tests/integration/secureTestBlankAnswer.test.mjs
+index dde7bd3a95..fb9a1aa5a1 100644
+--- a/tests/integration/secureTestBlankAnswer.test.mjs
++++ b/tests/integration/secureTestBlankAnswer.test.mjs
+@@ -4,7 +4,7 @@
+  * HOW TO RUN:  npm run test:challenge-finish   (every tests/integration suite)
+  *
+  * Two students sit the same Test and leave every tool but one as it opened:
+- * one with functions/lib/testBlankAnswer.js off (as shipped), one with it on.
++ * one with functions/lib/testBlankAnswer.js off, one with it on (as shipped).
+  * The recorded score, the review's marks and the Corrections plan are the
+  * same. The answered count, the "unanswered" label and the mastery evidence
+  * written at release are what differ.
+@@ -91,10 +91,10 @@ const sit = async (studentId) => {
+ 
+ test('off and on: the same score, marks and Corrections; the label, the count and the evidence differ', async () => {
+   await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
+-  const off = await sit(OFF);
+-  const putBack = standInTestBlankAnswerSwitchesForTest({ useToolRule: true });
+-  let on;
+-  try { on = await sit(ON); } finally { putBack(); }
++  const putBack = standInTestBlankAnswerSwitchesForTest({ useToolRule: false });
++  let off;
++  try { off = await sit(OFF); } finally { putBack(); }
++  const on = await sit(ON);
+ 
+   assert.equal(off.record.test.rawScore, Math.round(100 / TOOLS.length));
+   assert.equal(on.record.test.rawScore, off.record.test.rawScore, 'the recorded score');
+diff --git a/tests/platform/secureTestBlankAnswer.test.mjs b/tests/platform/secureTestBlankAnswer.test.mjs
+index 2a5d7df96a..a7198b8ec2 100644
+--- a/tests/platform/secureTestBlankAnswer.test.mjs
++++ b/tests/platform/secureTestBlankAnswer.test.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * AN UNTOUCHED TOOL ON A SECURE TEST IS "UNANSWERED", AND NO SCORE MOVES.
+  *
+- * functions/lib/testBlankAnswer.js: off as shipped. Every tool a secure Test
++ * functions/lib/testBlankAnswer.js: on as shipped. Every tool a secure Test
+  * can carry is opened for real, left alone, and finalized the way a Test is,
+  * with the switch off and on. Between the two only the `unanswered` label, the
+  * answered count and the tool work kept with the response may differ.
+@@ -15,7 +15,7 @@ import { BLANK_OPENING_SCENES } from './fixtures/blankOpeningScenes.mjs';
+ import { openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
+ 
+ const require = createRequire(import.meta.url);
+-const { TEST_BLANK_ANSWER_SWITCHES, standInTestBlankAnswerSwitchesForTest } = require('../../functions/lib/testBlankAnswer.js');
++const { TEST_BLANK_ANSWER_SWITCHES, standInTestBlankAnswerSwitchesForTest, testsUseToolBlankRule } = require('../../functions/lib/testBlankAnswer.js');
+ const secureItems = require('../../functions/lib/secureItems.js');
+ const secureExamItems = require('../../functions/lib/secureExamItems.js');
+ const secureExam = require('../../functions/lib/secureExam.js');
+@@ -53,8 +53,9 @@ const finalize = async (question, work, useToolRule) => {
+ };
+ const gradingOf = ({ grading }) => ({ score: grading.score, isCorrect: grading.isCorrect });
+ 
+-test('off as shipped', () => {
+-  assert.deepEqual(TEST_BLANK_ANSWER_SWITCHES, { useToolRule: false });
++test('on as shipped', () => {
++  assert.deepEqual(TEST_BLANK_ANSWER_SWITCHES, { useToolRule: true });
++  assert.equal(testsUseToolBlankRule(), true);
+ });
+ 
+ test('GENERATED: every tool a Test can carry, left untouched: the score is the same off and on, and only the label and the count differ', async () => {
+-- 
+2.43.0
+
