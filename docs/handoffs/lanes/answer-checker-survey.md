@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 08:25 UTC. Track 16: `fractions-as-typed` 02 and 03 have every run asked of them, on `main` `06614a7ee2e2`; each waits for the owner's yes (AC24, AC25).**
+  - Whole suite: 02 25,074 tests, 0 fail; 03 25,076 tests, 0 fail; 2 skipped in each; tools 2,165, 0 fail. 02's two emulator suites, with the right package: 870 and 168, 0 fail.
+  - The ten browser jobs on `126d43480b32` (01, 02 and 03 together): all green, in CI's fonts; the 172 math box cases are among them. The other 65 that CI plans were not run.
 - **2026-12-31 04:58 UTC. Track 16: two runs are to be repeated, both because of this lane's own set-up.**
   - The 172 cases of 03 in the real math box ran through a linked package folder, so the page was drawn in stand-in fonts. The cases read what is typed, not widths; they run again on a copy, and do not count until then.
   - The two emulator suites of 02 on the new `main` passed (870 and 168, 0 fail) with an older version of one server package. They run again with the right one.

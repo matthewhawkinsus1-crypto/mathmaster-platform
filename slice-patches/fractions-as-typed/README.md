@@ -1,6 +1,6 @@
 # Fractions as students type them (track 16): two fixes that go ahead of the rest, and a third
 
-The integrator brought 01 and 02 forward; 03 is what 02 needs to help every student. **Not applied anywhere. 01 has every run asked of it; 02 and 03 do not yet:** see "Runs". No switch, no question changes, nothing to publish.
+The integrator brought 01 and 02 forward; 03 is what 02 needs to help every student. **Not applied anywhere. Each of the three has every run asked of it:** see "Runs". 02 and 03 wait for the owner's yes. No switch, no question changes, nothing to publish.
 
 **Base:** `main` `666581f983f9`, tree `0d5191cb13bc`. `git apply --index`, in order.
 
@@ -10,8 +10,8 @@ between the two touches no file of these. Closest tests on the last: 1,037, 0 fa
 | File | sha256 | Tree after | Waits for |
 | --- | --- | --- | --- |
 | `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | the merge and the release, each the owner's yes by number. Audit one: TAKE |
-| `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes, the runs. Audit one: TAKE for the code |
-| `03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS` | `4b4b0fbfecd013f23edd7d13075d04d2f438fbdba07486881ce21a78ff24bc48` | `bb47a016c9ef` | the owner's yes, the runs. Audit one: TAKE on `d542b28950ba`; since then three more cases in the browser test, no code |
+| `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes to the change; then the merge and the release. Audit one: TAKE for the code |
+| `03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS` | `4b4b0fbfecd013f23edd7d13075d04d2f438fbdba07486881ce21a78ff24bc48` | `bb47a016c9ef` | the owner's yes to the change; then the merge and the release. Audit one: TAKE on `d542b28950ba`; since then three more cases in the browser test, no code |
 
 01 is the same file as `02c` in `slice-patches/unworked-answers/`. 02 replaces that folder's `09` (`bc6b31807409`, withdrawn): the same readings, cut to stand on 01 alone,
 with less code.
@@ -53,28 +53,37 @@ square brackets, in a point, and in a root typed as `sqrt(` or `cbrt(`, where th
 did not reach roots and square brackets.)
 
 - **Failing first:** typed into the real math editor behind the shared rig's seal, bracketed mixed numbers were broken on the tree of 02. With 03 all are right, and every other case of
-  `tests/browser/mathEntryContract.mjs` holds as before: 172 cases, 0 fail (through a linked package folder, so in stand-in fonts; to be run again on a copy). Three of them go red when the step that takes the digits back in is switched off.
+  `tests/browser/mathEntryContract.mjs` holds as before: 172 cases, 0 fail (run again on 31 December in the right fonts). Three of them go red when the step that takes the digits back in is switched off.
 - **Closest tests:** 50 files that read the box or its helper, and the ledger's test, 512, 0 fail. **Broken on purpose:** 11 of 11. **Ledger** 0. **Lint** 0.
 - **First load:** +15 on the student's and the teacher's Home from `main`, with 01 and 02 in; 03 by itself adds nothing.
 - **It reaches** every math box, but only when those keys are typed. The questions whose answer can be such a number are those in 02's table. **It touches** `src/MathInput.jsx` and
   `src/platform/math/typedFractionEntry.js`. **Left as on `main`:** a mixed number in a bracketed
-  exponent, two spaces instead of one, a click or an arrow key between the space and the slash, the on-screen keypad's own slash key. **Not run:** the whole suite, the other browser jobs.
+  exponent, two spaces instead of one, a click or an arrow key between the space and the slash, the on-screen keypad's own slash key.
 
-## Runs of 01 and 02
+## Runs
 
-| | 01 | 02 |
-| --- | --- | --- |
-| Closest tests | 409, 0 fail | 508, 0 fail, before the code was slimmed; its own two test files again after |
-| Ledger from main (`--base 23f5bdcca`) | 0 | 0 |
-| Lint | 0 | 0 |
-| Failing test first | not run apart | 2 of its first 4 tests red without the change |
-| Broken on purpose | seen, in the runs of the larger stack | 8 of 8 |
-| First load, sign-in / student Home / teacher Home, change in gzip bytes from `main` | +1 / +1 / 0 | 0 / +16 / +16 |
-| Whole unit suite, on `666581f983f9` | 25,067 tests, 25,065 pass, 0 fail, 2 skipped | 25,072 tests, 25,070 pass, 0 fail, 2 skipped |
-| Tools tests, on `666581f983f9` | 2,165, 0 fail | 2,165, 0 fail |
-| Whole unit suite, on `06614a7ee2e2` | not run again | running |
-| `test:challenge-finish`, `test:callable-boundaries:emulator` | 869 of 869, 166 of 166 | not run |
-| Browser jobs `student-runtime`, `student-runtime-4` | both green | not run |
+03's closest tests, broken-on-purpose runs and first load are in its own section.
+
+| | 01 | 02 | 03 |
+| --- | --- | --- | --- |
+| Closest tests | 409, 0 fail | 508, 0 fail, before the code was slimmed; its own two test files again after | above |
+| Ledger from main (`--base 23f5bdcca`) | 0 | 0 | 0 |
+| Lint | 0 | 0 | 0 |
+| Failing test first | not run apart | 2 of its first 4 tests red without the change | above |
+| Broken on purpose | seen, in the runs of the larger stack | 8 of 8 | above |
+| First load, sign-in / student Home / teacher Home, change in gzip bytes from `main` | +1 / +1 / 0 | 0 / +16 / +16 | above |
+| Whole unit suite, on `666581f983f9` | 25,067 tests, 25,065 pass, 0 fail, 2 skipped | 25,072 tests, 25,070 pass, 0 fail, 2 skipped | not run |
+| Tools tests, on `666581f983f9` | 2,165, 0 fail | 2,165, 0 fail | not run |
+| Whole unit suite, on `06614a7ee2e2` | not run again | 25,074 tests, 25,072 pass, 0 fail, 2 skipped | 25,076 tests, 25,074 pass, 0 fail, 2 skipped |
+| Tools tests, on `06614a7ee2e2` | not run again | 2,165, 0 fail | 2,165, 0 fail |
+| `test:challenge-finish`, `test:callable-boundaries:emulator` | 869 of 869, 166 of 166 | 870 of 870, 168 of 168, on `06614a7ee2e2` | not run: 03 changes nothing on the server |
+| Browser jobs `student-runtime`, `student-runtime-4` | both green | not run alone | both green, with 01 and 02 in |
+| Eight more browser jobs, below | not run | not run alone | all green, with 01 and 02 in |
+
+**The eight more,** on tree `126d43480b32`, one at a time behind the shared rig's seal, in CI's fonts: `pass3-student-screens`, `pass3-student-screens-2`, `pass3-secure-screens`, `submit-and-finish`,
+`restored-draft-focus`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `radical-step-algebra/solves`. No math font was refused in any log.
+
+**Not run on 02 and 03:** the other 65 of the 75 browser jobs CI plans for the three together (03 touches the math box, which most screens use), and the other emulator suites.
 
 **01's `student-runtime`:** first 13 of 15 commands, `graphPointCheck` timed out and `phoneToolPanelReach` crashed the page while this lane's own leftover servers filled the machine; both green when run again.
 
