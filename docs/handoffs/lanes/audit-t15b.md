@@ -297,6 +297,25 @@ The lane is cutting both again. Its own scan, by value and not by text, found tw
 
 The new test compares values, not text, reads the middle line and the drawn lines, and looks at every choice of the exit ticket: 360 made-up students over 120 assignments on all ten lessons, 72,000 looks. It finds the leaks that were already known, and **two in batch 1 that my first tests missed: two examples share a rule with that lesson's exit ticket, for every student.** The lane found one of the two itself. **So "all 34 examples are now right" for batch 1 holds for the mathematics only, and that cut must not be taken.** The packet of batch 4 and the other lessons have nothing of the kind.
 
+## All four batches, the cuts at `e5d046a0d`: EVERY CHANGE IS MADE, the whole suite is owed (31 December 2026, 00:30 UTC)
+
+| File | sha256 | Tree on track 13's 01 |
+| --- | --- | --- |
+| `01-INVERSES-OPERATIONS-RELATIONS.patch` | `86abeb32e726` | `3f35a2030bf2` |
+| `02-MATRICES-AND-TRANSFORMATIONS.patch` | `59eae53c76a3` | `6597e21ae569` |
+| `03-ABSOLUTE-VALUE-AND-REVIEW.patch` | `904c4d15d0d3` | `621b97292c6b` |
+| `04-THANKSGIVING-PACKET.patch` | `9461bc9c4c7a` | `b4795df276dd` |
+
+All sums and trees are the same as the lane's. 199 examples for 200 questions of ten lessons. **I ask for no further change.** The word TAKE waits for one thing: the lane's whole suite on `b4795df276dd`.
+
+- **What changed since my last reading:** I compared every example with the cut I had read. Twenty differ or are new and one is out, exactly the lane's list. All twenty solved by hand first, then every step and both languages read: right.
+- **By value, with the mended test** (below): nothing is given away. What is left is the plain V, single pieces of systems, and one short left side: chance or common ground.
+- **Switch off:** byte for byte the build without them (746 files). **Ledger:** 0 from both bases. Plan and ledger tests: 32 of 32.
+- **On track 13's newest stack** (01 to 10, tree `bbfc6333b9b3`): all four apply, end tree `ff2246fb6be9`, and its stricter checker says 0 faults in all ten lessons.
+- **Played there:** the twenty changed ones, laptop and phone, 40 of 40, on the sealed rig ("proved"). Every problem line now fits on a phone. The other 179 were played on the earlier player only.
+
+**Not run by me:** the whole suite, Safari and Firefox. No Spanish-speaking teacher has read the Spanish.
+
 ## Track 13's own Algebra I lesson, by value: NOTHING GIVEN AWAY (31 December 2026)
 
 Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my own rebuild: tree `24137b721f5d` after 05 and `bbfc6333b9b3` after 10, both as the lane says. 360 made-up students over 120 assignments, 23,760 looks on each tree.
@@ -305,6 +324,8 @@ Asked for by the lanes lead. `slice-patches/moving-examples/` at `dd9d9f109`, my
 - What is left is one side of an equation that has the same value as one side of the student's own, at most 12 times in 360. That is chance and tells a student nothing.
 - An equation of an example planted in the lesson was found by the same test.
 - This is a test of what is given away, by one program. It is not a verdict on 05 to 10, which is with that lane's auditor.
+
+**The test was mended after this, and the lesson run again: the same result.** Lane 13d found two gaps in it: it left out very short rules, and it did not read an exit ticket written in plain words. The version at `a69fe48d9` has both gaps; use the newest.
 
 The test is `docs/handoffs/lanes/audit-t15b/by-value.mjs`; its first lines say how to run it and how to read it.
 
