@@ -2,6 +2,8 @@
 
 **26 December 2026, brought up to date 27 December.** For the owner, the integrator and the owner's terminal agent. Everything here ran on the emulators with made-up names, on `main` at `7205e19b49f0` (release R1 merged). Nothing touched the live site or its data. "District one" is the first, real district; here it was a made-up stand-in.
 
+**31 December: run again on today's main (`06614a7ee2e2`) with the export's mend, 13 of 13, with a wrong guess at a student ID planted.** What main still lacks is in `slice-patches/demo-rehearsal-on-main/README.md`.
+
 ## The answer
 
 **The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 3 to 11, release R2 (which now holds patch 2), and the rules lane's rules and screens.** The owner answered every question on 27 December.
