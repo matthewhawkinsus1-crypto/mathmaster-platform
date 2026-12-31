@@ -21,8 +21,8 @@
 | 02 | `59eae53c76a3` | `6597e21ae569` | 35 | 42 | **TAKE, switch off** (`d279eb72e`) |
 | 03 | `904c4d15d0d3` | `621b97292c6b` | 59 | 49 | **TAKE, switch off** (`d279eb72e`) |
 | 04 | `9461bc9c4c7a` | `b4795df276dd` | 71 | 68 | **TAKE, switch off** (`d279eb72e`) |
-| 05 | `4c07ef047022` | `c0077e796f91` | 193 in all | 190 in all | Right, no change asked. TAKE waits for the suite's counts and for 06. |
-| 06 | `4d1e01ed88f1` | `e5cd2e05c288` | ledger records only | | Sent |
+| 05 | `4c07ef047022` | `c0077e796f91` | 193 in all | 190 in all | **TAKE, switch off** (`89818ec6b`) |
+| 06 | `4d1e01ed88f1` | `e5cd2e05c288` | ledger records only | | **TAKE, for one landing only** |
 
 Every cut before these is withdrawn. 01 to 04 start from the tree `6dfb800e415c`. **05 goes on top of the four and needs the first lane's 01 to 21** (`75dd434000`, tree `fcb982075cc0`). It makes the examples keep the checker's newer rules. **Do not place the four on the newer checker without it.**
 
@@ -32,7 +32,8 @@ Every cut before these is withdrawn. 01 to 04 start from the tree `6dfb800e415c`
 
 - The checker: 0 faults in all ten files, and with the first lane's 22 and `--times=400` too. Most askings with no safe example: 4 of 400 and 3 of 400, two questions of the DOL2 review; every other question 0. (The limit is 1 in 100.)
 - Ledger 0. With the switch off the built site is the base's, byte for byte (746 files). First load 0 / 0 / 0.
-- Being run: the whole suite and `tests/tools`, and the play of the two files changed last.
+- Whole suite on `c0077e796f91`: 26,209 tests, 26,207 passed, 0 failed, 2 skipped by themselves. `tests/tools`: 2,174 of 2,174.
+- Played on the sealed rig at both sizes, with the mathematics' own fonts, on the first lane's 17 or later. **Not run:** Safari, Firefox.
 
 **01 to 04, what ran, on their own tree:**
 
