@@ -1185,6 +1185,7 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 
 - **WORKFLOW-06, `slice-patches/student-screens/workflow-OWNER-GATED-question-job/`:** `pass3-student-screens` becomes two jobs, about 16 to 20 and 18 minutes here for 36. Two files, audit TAKE on both, both jobs green. Not applied; the owner's yes by number.
 - **The closed screen (switched off) could come a minute late: mended,** `slice-patches/student-screens/finding-closed-screen-a-minute-late/`, `7eb60732cdd7`, audit TAKE. The lead gave this lane the one file for it. It goes before the split or with it. Whole suite with everything on, tree `b01c69d72b7c`: 28,695 run, 0 fail, 2 skipped.
+- **On the owner's yes for the mend (the lead, 03:14 UTC):** none is on record. The lead has recommended to the integrator that it is taken with the piece it mends, under that piece's own yes by number, named in the question. The integrator and the owner decide. On the lead's board: the mend is row 117, row 30's result is on row 112; WORKFLOW-06 may be asked after the mend or with it.
 - **Row 30's ten on track 3's newest end `aba2c5f81edc`: END `c255582ebd75`,** unchanged files, audit TAKE there.
 
 ## Polish notes
