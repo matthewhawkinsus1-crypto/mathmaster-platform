@@ -24,7 +24,7 @@ import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/studen
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { StudentLogOut } from './StudentFrameParts.jsx';
 import { useStudentFrameAccount } from './studentFrameAccount.js';
-import { calculatorPlace, setCalculatorRoom } from './questionCalculatorPlace.js';
+import { calculatorPlace, placeOpenCalculator, setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 import '../../../components/student/next/studentQuestion.css';
@@ -263,6 +263,7 @@ export default function StudentQuestionFrame({ host, touched }) {
     document.querySelectorAll('.mathmaster-question-stage, .mathmaster-assignment-unified-nav').forEach((part) => observer.observe(part));
     window.addEventListener('resize', tell);
     window.addEventListener('scroll', follow, { passive: true });
+    placeOpenCalculator();
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', tell);

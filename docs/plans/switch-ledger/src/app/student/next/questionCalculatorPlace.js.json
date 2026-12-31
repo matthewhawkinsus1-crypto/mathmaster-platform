@@ -1,4 +1,5 @@
 [
 {"key":"62e3d2a13ddcc9e5","at":"+7","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."},
+{"key":"65adb69c31a08715","at":"+43,8","box":"b","what":"05-M: a graphing calculator opened before the question frame's file came goes beside the work when the frame arrives, not over Submit and the tools; one the student has moved stays. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
 {"key":"7947eb13bb1952e9","at":"+1,42 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 ]

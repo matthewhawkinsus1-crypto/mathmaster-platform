@@ -40,3 +40,11 @@ export const calculatorPlace = {
 
 /** The frame says where the question is, or null when it has no columns. */
 export const setCalculatorRoom = (room) => { box = room ? calculatorBox(room) : null; return box; };
+
+/**
+ * For a graphing calculator opened before the frame's file came, over Submit and the tools: it asks for its place only
+ * when it is drawn, and it is drawn again when the window's size changes. One the student has moved stays.
+ */
+export const placeOpenCalculator = () => {
+  if (document.querySelector('[data-graphing-calculator="floating"]')) window.dispatchEvent(new Event('resize'));
+};

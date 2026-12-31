@@ -454,6 +454,27 @@ const frame = () => [
       await close();
     }));
   }],
+  ['frame: a calculator opened before the frame comes', async () => {
+    // It goes beside the work with the frame, not over Submit and the tools; one the student has moved stays theirs.
+    await Promise.all([false, true].map(async (moved) => {
+      const place = (page) => page.evaluate(() => { const { left, top, right } = document.querySelector('[data-graphing-calculator]').getBoundingClientRect(); return { left, top, right }; });
+      let before = null;
+      const { page, errors, close } = await openQuestion('classwork/1', { whileLate: async (target) => {
+        await target.waitForTimeout(1500);
+        await press(target, /[Gg]raphing calculator/);
+        await target.locator('[data-graphing-calculator="floating"]').waitFor({ timeout: 15_000 });
+        await target.waitForTimeout(1200);
+        if (moved) { await press(target, '[data-graphing-move]', 'ArrowUp'); await keys(target, 'ArrowUp'); await target.waitForTimeout(300); }
+        before = await place(target);
+      } });
+      const after = await place(page);
+      const [work, tools] = await page.evaluate(() => ['.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => document.querySelector(part).getBoundingClientRect().left));
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `calculator-first-${moved ? 'moved' : 'as-opened'}.png`) });
+      if (moved) check(Math.abs(after.top - before.top) <= 1 && errors.length === 0, 'frame: a calculator the student has moved stays where it is when the frame comes', JSON.stringify([before, after, errors]));
+      else check(before.right > tools && after.right <= work && errors.length === 0, 'frame: a calculator opened before the frame comes goes beside the work with it', JSON.stringify([before, after, work, tools, errors]));
+      await close();
+    }));
+  }],
   ['frame: full screen is remembered', async () => {
     // One saved choice for the whole view (studentFullScreen.js): closing a question ends full screen and keeps it.
     const { page, errors, close } = await openQuestion('classwork/1');
