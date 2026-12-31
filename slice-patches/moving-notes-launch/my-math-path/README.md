@@ -5,7 +5,7 @@
 | Patch | sha256 | Tree after it | What it is |
 | --- | --- | --- | --- |
 | `01-MOVING-EXAMPLES.patch` | `f005e70d7b064afed179eb61d127e9840ee1c3ae6181fef516aedef56465fd62` | `c57d868157b4` | 37 examples for ten standards: data, tests, a browser check. New files only |
-| `02-CARD-UNDER-THE-HINT.patch` | `5167f3550a1a6b54994182954e527ddcf72b0d3e7b7585a45068fe0e63dba0b1` | `297c1f8557c4` | the card, behind `PATH_MOVING_EXAMPLES`, off |
+| `02-CARD-UNDER-THE-HINT.patch` | `6f7780f9e71d2172a756cd3f50779b51b557c4c6fe84d13c3385a229a6e25f00` | `749f5d0d1e8f` | the card, behind `PATH_MOVING_EXAMPLES`, off |
 
 The first cut, `b4115241947f` (ten examples), is withdrawn.
 
@@ -13,14 +13,16 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 
 **The audit of the first ten:** all ten answers right; three changes owed, all wording. All three are made, and four phrases of the Spanish.
 
-**This cut, 31 December, is new and not audited.** It takes the place of `3cf46d77a8b7` and `a35065cfb5c9`, now withdrawn. Two things changed:
+**Audit of 31 December:** 01, take. 02, take with changes, on `5167f3550a1a`: a test was owed for the lookup's refusal of the student's own problem. Writing it showed a gap: the same problem in other words was not refused. The bank asks no such question today. It is refused now, and the test holds it for all 37. So 02 is cut again and **this 02 waits for its audit**. Over 171,122 questions the bank draws, no student loses the example.
+
+**This cut** takes the place of `3cf46d77a8b7` and `a35065cfb5c9`, now withdrawn. Two things changed:
 
 1. **The card would have gone dark on track 13's new end.** Its patch 06 shows no written example where it cannot tell a question's answer. A My Math Path page is never sent the answer, so there the lookup found nothing for anyone. A test of ours would have gone red at the join. Now the lookup only makes sure an example is not the student's own problem. That an example gives no answer away is held by the test over the question bank, which has the answers.
 2. **That test is stricter.** Every number a student is asked for is looked for in all an example draws and says, the 1 of "put 1 in for x" and powers aside. Five examples changed: new numbers in three, a shorter problem in two of the five, one reworded step.
 
 **Fonts:** the screens told of below were first measured in a stand-in font, since the site's mathematics fonts had not loaded. All 436 were played again with the right fonts. Two were too wide on a phone, both opening pages of a polynomial example, and are mended.
 
-**Ran on this cut:** the changed examples on a laptop and a phone, and the 62 card checks, all green. The example test with 30,000 draws of each family, green on this base and on track 13's newest end (01 to 12, tree `17d7849718ee`). Two breaks made on purpose each go red. 224 near tests. Ledger clean. Switched off, the built site differs from the base by one unused `null` in a file loaded later; first load within its baseline. **The whole run on this cut is going on now.**
+**Ran on this cut:** the changed examples on a laptop and a phone, and the 62 card checks, all green. The example test with 30,000 draws of each family, green on this base and on track 13's newest end (01 to 12, tree `17d7849718ee`). Two breaks made on purpose each go red. 225 near tests. Ledger clean. Switched off, the built site differs from the base by one unused `null` in a file loaded later; first load within its baseline. **The whole run is going now,** on the tree with 02 as `5167f3550a1a`; since then only the lookup and its test changed.
 
 **Checked, on the cuts before**
 - Track 13's checker: no fault in the mathematics, the words or the Spanish's numbers. A second test works out most of the lines that checker leaves to a person.
@@ -43,4 +45,6 @@ The first cut, `b4115241947f` (ten examples), is withdrawn.
 
 **Audit of the cut before this one:** both, take, nothing owed. It read the six mended steps and looked at all seven changed screens. Its condition was a clean whole run. What ran is said above: the one red is mended and green on its own; the whole run was not repeated on the new cut.
 
-**Not done:** an audit of this cut. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
+**Before the switch goes on:** the bank test reads the seed file. A question changed live in the bank, and not in the seed, would not be seen. The auditor asks that the test can also read the live bank's report at each bank release.
+
+**Not done:** the audit of this 02. A Spanish-speaking teacher has not read the Spanish, which is held back. Not tried by hand: a question with several boxes in a signed-in session, and a student with Translate.
