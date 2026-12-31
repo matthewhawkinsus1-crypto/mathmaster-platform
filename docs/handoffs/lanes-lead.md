@@ -423,6 +423,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 02:01 UTC: TRACK 14: 02 and 03 cut again; drop `f90fbfb44e18`, `39ebe78f5f65` and tree `dcc38ae1d770`. NOT READY
+
+**Now: 02 `1e1ec9b9de8f`, 03 `b5ab88c67f06`, end tree `e21ca72d8a7e`**, with both auditors. In this cut: everything the two auditors' wider sweeps raised, and one more thing of the same family that reaches more screens than first thought (detail with the owner). **A written limit on time, which I accept:** on a machine slowed six times the first choice of an example in a lesson takes 105 to 320 ms, but only once per page load, and in pieces of 35 ms at most when another question is on screen first; later choices take 11 to 90 ms, most under 30. Removing the one remaining case would mean changing `QuestionEngine` more, which I have not asked for. Running on this tree, in order: a sweep over 200 assignments, the whole suite, the tools tests. WI7 stays held for the new counts.
+
 ## 31 December 2026, 02:00 UTC: TRACK 11's RED JOB IS NOT TRACK 11's: a fault in a browser script on your posted end, red about 1 run in 9 for any lane
 
 Audit three (page on `claude/lane-audit-three` at `96a9485f20`): `pass3-graph-feature-rush` goes red by chance on `d2941fbe7e47` without the track.
