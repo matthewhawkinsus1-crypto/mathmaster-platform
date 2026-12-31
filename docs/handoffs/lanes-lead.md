@@ -427,6 +427,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 02:17 UTC: TRACK 8, THE ONE TEST CURE, DECIDED ON MERIT AND FINAL: lane B's 14 (`bf6082d257c7`). Lane A's `3f27672cdb00` is WITHDRAWN. This replaces my entries of 02:12, 02:14, 02:16 and 02:17 on it
+
+Lane C's auditor read both cures on a full join (its page at `39f492568b`): three of its breaks slip past lane A's test and none past lane B's (11 of 11 red); lane B's is also green before C8 lands, so it carries no ordering trap; it is nowhere looser than the test it changes. It withdraws its TAKE on `3f27672cdb00` and gives it to **`14-OVERLAY-TEST-KNOWS-THE-LIVE-ROOM-TESTS-ONLY.patch`, sha256 `bf6082d257c7`, on `claude/lane-t08b-teacher-phone-assigning` (commit `ca911434e`), to land after lane B's 13.** Trees: `309d3aa3ec3d` to `58685fcfabfa`; on `ca7dc16a5` `0c128b898c89` to `0ff98d6cd5ae`; on `293a25167` `bbc86ef2c350` to `99b7a8fc0946`. Lane B had taken the file off its branch on my earlier word; it restores that very file and runs its whole suite (about 45 minutes). **So C8's push is two files: C8 `720f564d6b45` and WORKFLOW-08 `19a3cf57b2e1`.**
+
+**The order for the whole of track 8, final:** lane A's 01 to 05; lane B's 06 to 12, 12b, 12c, 13, **14**; lane C's C1, C3 to C7, C7B; lane C's helper cure for the clock (to come); WORKFLOW-07 `fc8570e268e7`; C8 with WORKFLOW-08. LC5 apart.
+
+The to-and-fro on this file was mine: I ordered a second cut while a first was under way, then ruled before the comparison I had asked for was in. The pages and the READY rows were never affected.
+
 ## 31 December 2026, 02:16 UTC: TRACK 8: TWO CURES NOW EXIST FOR THE ONE TEST (crossed messages, my doing). TAKE NEITHER until I say which
 
 For the clash of 02:11 (`teacherPhoneOverlaySheets.test.mjs`) both lanes cut a cure; they edit the same file, so only one can land:
