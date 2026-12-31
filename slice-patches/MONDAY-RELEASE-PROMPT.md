@@ -38,12 +38,12 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>` · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
+| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, with `main-1d` before 1, 1b and 1c, `main-2d` after 2c, and `main-5` and `main-6` after `main-4` `<ONLY_IF_YES_TO_Q935_AND_Q936>` · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
 | How many merges that is | `<MERGE_COUNT>` |
 | Program files changed | `<FILES_LINE>` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | `<FUNCTION_COUNT>` functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q931 (keypad), Q923 to Q926, Q929, Q934 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set), Q933 (index file), Q902 (export). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), `<Q935_AND_Q936_IF_YES>`, Q923 to Q926, Q929, Q934 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set), Q933 (index file), Q902 (export). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
 
 **The switches, before and after.** Step 1 prints every one of them.
 
@@ -65,11 +65,11 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 
 | | Live now | After | Change |
 |---|---|---|---|
-| Sign-in | 137,747 | 138,101 | +354 |
-| A student's Home | 667,357 | 669,182 | +1,825 |
-| A teacher's Home | 788,000 | 760,214 | −27,786 |
+| Sign-in | 137,746 | 138,086 | +340 |
+| A student's Home | 667,382 | 669,223 | +1,841 |
+| A teacher's Home | 788,058 | 760,306 | −27,752 |
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 31 December: all the sets joined on the live commit, one test-only patch of the keypad set missing. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 31 December: all the sets joined on the live commit (tree `692658305780`), without the keypad set's `main-1d`, `main-5` and `main-6`. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school.
 
@@ -329,7 +329,7 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T6 | `AUTHORING_CARDS` | In the assignment maker I press `Copy Complete AI Build Request` and paste it into an empty text window. I send it to nobody | It holds the heading `How to write each action`. If something else comes out, it is this computer's clipboard: once more |
 | T7 | `YOUR_SCHOOL` | As the main administrator I open Administration | `Your school` is the first tab. Administration still opens on `Classes & rosters`. The tab opens and shows my school |
 | T8 | `useToolRule` | Student one takes the short Test (below): answers the equation, and on the scatterplot question **only looks, and touches nothing**. Then I go to the last page before turning in | The scatterplot question stands under `No answer yet`. Then the student turns it in |
-| T9 | `recommendations` | I release the Test's result. **An ordinary teacher, not the main administrator,** opens a released Test of their own class and presses `Test item analysis` | A table: Question, Answered, Correct, Share correct. With fewer than 8 students: `Too few to read (fewer than 8)`. **The main administrator does not have this button; that is right.** If no ordinary teacher has a released Test yet, write `T9 NOT LOOKED AT` and go on |
+| T9 | `recommendations` | I release the Test's result. **If the teacher of `R2 check` is an ordinary teacher's account,** that teacher opens the short Test and presses `Test item analysis`. **If it is the main administrator's account, this row cannot be done** | A table: Question, Answered, Correct, Share correct. With fewer than 8 students: `Too few to read (fewer than 8)`. With the main administrator's account there is no such button, and that is right: write `T9 NOT LOOKED AT: the class's teacher is the main administrator` in the report, and go on |
 | T10 | `RECORD_RIGHT_BY_DOK` | Nothing: there is nothing to see | Step 1 printed `true`, and step 5 showed that commit live |
 | T11 | `recordScheduledRuns` | Nothing here: step 8 reads it | |
 | T12 | `NEW_STUDENT_VIEW` | Step 6 | |
@@ -393,7 +393,7 @@ If a job of the night is `MISSING` or `FAILED`, or the entry of `scheduledJobRun
 
 ## The way back
 
-Always on a new yes from me and through the integrator. **From 5 to 8 January a way back is a switch change too: the owner decides it, for that one fault.** Before that, for one student, there is the link: `SITE/?classic=1` on their device. It needs no release.
+Always on a new yes from me and through the integrator. **From 5 to 8 January a way back is a switch change too: the owner decides it, for that one fault** (asked as Q937: `<ANSWER_TO_Q937>`). Before that, for one student, there is the link: `SITE/?classic=1` on their device. It needs no release.
 
 **The whole release:** a release of `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions together, through the integrator. No work and no grade is lost. What teachers chose in "How new lessons start", the notes on a lesson and the jobs' records stay stored and are not read. **Never the new website with the old functions.**
 
@@ -434,7 +434,7 @@ Report, then STOP:
 Commit, tree, pull requests:              Switches as printed, all four lists:
 The 14-day rule before / after:           Index file sent, or skipped and why:
 My yeses, word for word, and their times: Release: start, end UTC, last line:
-Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T14:
+Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T14, and T9 seen or not:
 The hour's log: refused / 403 / errors:   Scheduled jobs: with runs / FAILED:
 When may the next start, 1 to 6:          Report files' names:
 ```
