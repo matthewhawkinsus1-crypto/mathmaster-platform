@@ -23,7 +23,13 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 
 **The long runs, by the lane:** whole unit suite on 1 to 7 (tree `d2905c6ec976`) 26,142 pass, 0 fail, 2 skipped, the base's own; `tests/tools` 2,174 of 2,174. The owner's yes to 5, 6, 10 and 11 is in the integrator's record, which the lanes lead has read; I have not. **4 is not answered.**
 
-**Not READY yet:** the lane reports 80 of 88 of CI's browser jobs done on the ten, 77 pass and 3 red, each of them red on the bare base too, by its word; the unit suite on the ten is still to come. The ten change nothing on the server and no database rule, so I no longer ask for the emulator suites.
+**READY, from my side: the nine without 4.** 4 joins them when the owner has said yes. Nothing more is owed to me.
+
+- **The long runs on the ten, `1e40dec09b85`, by the lane:** the whole unit suite 26,192 tests, 26,190 pass, 0 fail, 2 skipped; `tests/tools` 2,175 of 2,175; CI's 88 browser jobs in Chromium, 83 pass and 5 red.
+- **The five reds are not the patches', by the lane's word.** Four are the forced-colours self-test; the lane's Firefox half ran the four on the bare base and they fail there on the same line. The fifth is `resizeLoopJourneys.mjs`: red on the bare base in two other lanes' runs, and green on the ten with the keypad cure. I ran none of the five.
+- **The nine without 4:** tree `eb744f5cef9d`, rebuilt by me; it differs from the ten in patch 4's four files and nothing else, so the long runs hold for it. Ledger 0. With the keypad cure first: `30cda97030c6`, rebuilt by me; near tests 46 of 46.
+- **The ten change nothing on the server and no database rule,** so I do not ask for the emulator suites.
+- **Nobody has seen 2, 3 or 6 in a real Safari.** 9 is not in this batch: it waits for the demo's tree.
 
 ## What was run
 
