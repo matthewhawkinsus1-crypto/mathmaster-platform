@@ -33,7 +33,7 @@
 
 - All eight rebuilt from the files with `git apply --index`: the same trees. Ledger 0 after each, from `fcb982075cc0`.
 - The checker: 0 faults in all eight.
-- **The check at 400 made-up students,** with track 13's 22 to 24 applied in scratch (`--times=400`): 0 faults in all eight. Of 400 askings, `sr-p-1` found no safe example once and `sr-p-3` four times, and a student then sees today's example. Every other question: none.
+- **The check at 400 made-up students,** with track 13's 22 to 24 applied in scratch (`--times=400`): 0 faults in all eight. Of 400 askings, one question found no safe example once and one four times, inside the lanes lead's limit of 1 in 100; a student then sees today's example. Every other question: none.
 - Every step drawn at a phone's width on the sealed rig ("proved"), with the real fonts: no line wider than the frame drawn round it by more than a pixel.
 - **Running now, not counted yet:** the whole suite, lint, the switch-off build, and the walk with movement at both sizes.
 - **Not run:** Safari, Firefox, the other browser jobs, the emulator suites, the launch line's posted end. No Spanish-speaking teacher has read the Spanish.
