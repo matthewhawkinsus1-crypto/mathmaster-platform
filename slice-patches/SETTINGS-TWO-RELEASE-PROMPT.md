@@ -24,14 +24,14 @@ It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELE
 |---|---|
 | Live before it | `<SMALL_COMMIT>`, website and functions |
 | The commit to release | `<SETTINGS2_COMMIT>` |
-| Its tree | starts `9d4e4da99d34` |
+| Its tree | starts `64c2a6711931` |
 | Pull requests | `<SETTINGS2_PULL_REQUESTS>` |
 | Program files changed | four: `functions/shared/districtTenancy.mjs` (the switch `readDistrictSettings`), `src/platform/district/ownSettingsSwitch.js` (`readOwn`), and notes in `functions/lib/sharedSettings.js` and `functions/shared/sharedSettingsDocs.mjs` |
 | Functions, rules, index | 287 functions, every definition the same; no rule and no index changes |
 | What is sent | `functions,path-admin,hosting`. `path-admin` carries its own copy of `functions/shared/`. No `indexes` and no `rules`: nothing in them changes. About two and a half hours: the functions first, the website last |
 | The owner's yes | `<NUMBER>`. **It turns a switch:** `readDistrictSettings` from `false` to `true` on the server, and with it `OWN_SETTINGS` from `saveBoth` to `readOwn` in the website |
 
-Measured on 28 December on the rules lane's commit `9c9f13f819e7`, which stands on the small set. Audit four: take. Cut again on 30 December on R8 and the small set: every change of the program and of the tests is the audited one, line for line; new is only the records of `docs/plans/switch-ledger/`, which no audit has read yet. The lane's full test run, one line of a test file earlier: 27,223 tests, none failed; one of its 42 emulator jobs did not pass there and passes on this commit.
+Measured on 28 December on the rules lane's commit `9c9f13f819e7`, which stands on the small set. Audit four: take. Cut again on 30 December on R8 and the small set: every change of the program and of the tests is the audited one, line for line; new is only the records of `docs/plans/switch-ledger/`, and audit four took those too on 31 December. The lane's full test run, one line of a test file earlier: 27,223 tests, none failed; one of its 42 emulator jobs did not pass there and passes on this commit.
 
 Tried on an earlier commit with the same program files and tools (only tests differ), on the test emulators with made-up settings: every copy, compare and readiness command below; the functions' definitions are the small set's. **Not tried:** the release tool, the walk by a person, and anything against the real project.
 
@@ -111,7 +111,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `9d4e4da99d34`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. `Provenance OK`, exit 0. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `64c2a6711931`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. `Provenance OK`, exit 0. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Before the copy (reads only)
 
