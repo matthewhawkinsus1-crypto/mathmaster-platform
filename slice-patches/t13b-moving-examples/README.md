@@ -1,6 +1,6 @@
 # Moving examples, lane 13b: the rest of Algebra 1
 
-**31 December 2026, 11:38 UTC. READY: 01 to 10.** The auditor says TAKE on each with nothing owed, and the whole unit suite is green on them together. Patch 11, the square roots stand-ins, is NOT READY: its whole suite is running and its audit is owed.
+**31 December 2026, 11:57 UTC. READY: 01 to 11, with 11b for one case.** The auditor says TAKE on each with nothing owed, and the whole unit suite is green on them together.
 
 Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75dd434000`, on `225bf1b91d` with its trial 02 to 60 (tree `0dfd339e0660`). Nothing here is applied to any line. Patches 01 to 10 each go on that tree by themselves, in any order, by `git apply --index` or `git am`. Each holds one plan file and its ledger record: plan data only, no code. The switch, `MOVING_EXPLANATIONS`, is off, so a student sees none of it.
 
@@ -50,7 +50,8 @@ Base: track 13's `01` to `21`, tree `fcb982075cc0`, taken by its auditor at `75d
 - **03 already on the line before 11:** put `11b-RECORDS-ONLY-WHEN-03-IS-ALREADY-ON.patch` (sha256 `41ead32cd9d3093ed390de7d867212d994445802a4b7a6cab940afa83d533454`, tree `5924ff4b9992` on 03 and 11) in the same landing as 11. It changes one ledger record and nothing else. Never otherwise.
 - **Ran:** checker 0 faults; 0 of 400 for every varying question; near tests 106 of 106; track 14's matcher at its 05 (`08a9b67c7257`): none of the twelve is a student's own question, over every version it can list.
 - **Browser:** the sealed rig, "proved": 24 of 24 watched to the end, laptop and phone. A lesson shows its own card first, so for this watch only, the scratch copy held no cards and no other plans, and the twelve were not marked as stand-ins. The way a stand-in is chosen when a card is held back was not watched.
-- **Whole suite on all eleven:** running.
+- **Whole suite on all eleven:** tree `99f02df20f12`: `tests/platform` 26,207 pass, 2 skipped by the tests themselves, 0 fail; `tests/tools` 2,174 pass, 0 fail; lint clean; the build differs from the base's only in its time and commit stamp.
+- **The auditor:** TAKE on 11 and 11b (`audit-t13b.md`, `64d0d6885`), with both switches on: over 3,700 looks no question with a written example is left with none; without 11 it was 883.
 
 **Auditor:** `node scripts/check-moving-examples.mjs <unit> --problems` prints only the problems, to solve first; `--working` prints every step.
 
