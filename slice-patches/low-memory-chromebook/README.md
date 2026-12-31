@@ -74,7 +74,7 @@ The shared rig `8590bdb9345e`, "proved" before any page. The built demo school (
 ## Suites and browser jobs, tree `a1a788f586fc`
 
 - Whole unit suite, finished: `tests/platform` exit 0, 25,593 tests, 25,591 passed, 0 failed, 2 skipped; `tests/tools` exit 0, 2,165 passed. The 2 skipped are the repository's own: they run only beside the database emulator (`{ skip: !process.env.FIRESTORE_EMULATOR_HOST }`).
-- CI's planner names 84 browser jobs for these files, because `src/App.jsx` is one of them. 60 were chosen with the lead and are **running, not finished**: 35 passed, 0 red, 25 to go. (The run was stopped by a two-hour limit and carries on; the job it cut is run again from its start.)
+- CI's planner names 84 browser jobs for these files, because `src/App.jsx` is one of them. 60 were chosen with the lead and are **running, not finished**: 45 passed, 0 red, 15 to go. (The run was stopped by a two-hour limit and carries on; the job it cut is run again from its start.)
 - Emulator suites not run: no file here is server code.
 
 **The other 24 are NOT RUN:**
