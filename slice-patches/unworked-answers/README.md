@@ -79,7 +79,7 @@ Taken on these cuts, on `main` `666581f983f9`.
 | Questions the rule reads something in | 654 of 1,836 | | |
 
 - **Broken on purpose,** on these cuts: 01, 39 of 40 seen, and 02, 26 of 27. The one in 02 changes no verdict we could find; the one in 01 is a clause that needs a test, owed at the next cut.
-  05 and 06 are being repeated; on the cut before, 23 of 23. 02b, 02c and 07, on the cut before: 23 of 23. 09, 7 of 7.
+  05 and 06, 28 of 29; the one not seen takes away a step that does nothing and will go at the next cut. 02b, 02c and 07, on the cut before: 23 of 23. 09, 7 of 7.
 - **Ledger** from main (`--base 23f5bdcca`): 0 on every tree. **Lint** 0 on a tree that holds all eleven. **The answer-acceptance check** (`npm run audit:answer-acceptance`): passes on the tree after 06.
 - **First load** (sign-in / student Home / teacher Home, gzip bytes, change from `main`): 00, -1 / 0 / +1; after 01b and after 02, 0 / 0 / 0; after 02b,
   -1 / -10 / -9.
