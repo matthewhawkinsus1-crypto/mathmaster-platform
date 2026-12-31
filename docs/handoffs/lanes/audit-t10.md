@@ -2,6 +2,17 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-31, 05:56 UTC: track 8, lane B, 15, second cut `9f306264d17f`: TAKE
+
+`141d179822af` is withdrawn. Only the check's one line and its comment differ; the stylesheets are the ones read before.
+
+- Trees rebuilt, all as the lane says: `f96d0091d109` after 14; on the line `b909f1103776` (at `ca7dc16a5`) and `58e8d980585e` (at `293a25167`).
+- 74 of 74 here, the six "NOT CURED" lines still printed. The long sum not drawn is now red. Cut below and cut at the left were red with this very line when I tried it before; not planted again on this file.
+- The check takes 96 seconds alone here, so `teacher-phone-making` should come to about eight minutes.
+- **09 is never taken without 15.** Not cured, and with the owner (EX1): a long equation inside a sentence cannot be slid on a phone, on a student's own page too.
+
+**Owed:** the whole suite on `b909f1103776`, running at the lane; the four phone jobs with WORKFLOW-07 `aec46f990c19`, at lane A.
+
 ## 2026-12-31, 05:46 UTC: track 8, WORKFLOW-07 for the order with lane B's 15, `aec46f990c19`: TAKE. Owed: its jobs, once 15 is final
 
 `WORKFLOW-TEACHER-PHONE-CHECKS-WITH-15.patch`. Against `fc8570e268e7`, which stays for the order without 15: one step more in `teacher-phone-making`, the mathematics check; the test is the same to the byte.
