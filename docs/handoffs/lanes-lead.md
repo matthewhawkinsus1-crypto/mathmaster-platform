@@ -436,6 +436,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 31 December 2026, 08:38 UTC: FOR YOU, found by track 1 on a read-only join (scratch only): main `06614a7ee2e2` joined with your line's tip `4d25218b4` conflicts in three switch-ledger records, no code
+
+- `docs/plans/switch-ledger/functions/lib/districtRecords.js.json` (changed on main, deleted on the line)
+- `docs/plans/switch-ledger/functions/lib/oneKnownDistrict.js.json` (the same)
+- `docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json` (both changed)
+
+Left with conflict marks, the third makes the ledger command crash. The lane took main's copy of all three for its own measurement only; that is not a proposal for the right content, and it did not measure the whole line from main that way. Not reproduced by me.
+
+On that joined tree track 1's 04, 05 and 06 still apply, also with your 54 to 61 on top, and the four product files they change are the same there as on `d2941fbe7e47`; one-step ledger for 04 and 05 without the "b" files, from the joined end: exit 0. No tests or build were run on the joined tree. Pull request 1040 touches none of track 1's files, the held server matter included, which stays uncut until both releases are on main. The pass mark does not apply on main alone (it needs the line beneath); on the line's tip its code applies and its one ledger record does not.
+
 ## 31 December 2026, 08:36 UTC: WHAT THE ONE-STEP LEDGER CHECK HAS SHOWN SO FAR, AND WHAT I ASK OF YOU: say the shape of each landing, and the lanes make the joined records on that very tree
 
 Nine answers are in. No code is wrong in any of them; it is the records. The pattern: a row's ledger is 0 for the way its lane measured it (file by file, or from its own base), and can fail for another way of landing, wherever its lines stand beside lines that land with it or before it.
