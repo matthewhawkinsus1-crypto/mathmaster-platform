@@ -69,7 +69,7 @@ One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, th
   seconds at most. With no answer the sign-in goes on and the calendar is "not known yet": what is worked out from it is shown and not saved as
   final (an attendance extension, an exported grade, the principal's report, "everybody has finished", whether a student was late). When it comes,
   the open page follows it.
-- **C4. With the auditor, not READY; needed before the switch goes on.** While the calendar is not known, a lesson stays open to a student with extra days, for a month
+- **C4. The auditor says TAKE; needed before the switch goes on.** While the calendar is not known, a lesson stays open to a student with extra days, for a month
   at most, and is not called late: the server judges the answer. It also takes out of the first load what checks an extension's button and what draws the app
   again. Switch on, over the line: C3 alone +279 / +1,005 / +1,402, with C4 +215 / +1,011 / +1,228; every district pays it, for there is one built site.
   Another 8.1 KB is fetched while the sign-in screen stands. Off: 0 / 0 / 0. No new words.
