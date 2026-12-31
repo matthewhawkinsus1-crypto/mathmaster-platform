@@ -1,0 +1,250 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index b091a9df65..689ddbe68c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -218,7 +218,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
+ | `COORDINATOR_SWITCHES.giveRole` | `functions/shared/coordinatorRole.mjs` (the coordinator's role, design `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign-in-design`, the owner's Q689) | off | let a district's instructional coordinator be given a role of their own: a sign-in that is no teacher's, carries `rulesUntil: 0` so the database's rules never let it in, and may ask only the functions on its own list. Not to go on while `signedIn()` in `firestore.rules` does not read `rulesUntil` | `coordinatorRole.test.mjs` ("off as shipped", "the switch cannot go on while the database's rules") |
+-| `COORDINATOR_SCREENS` | `src/platform/admin/coordinatorSwitch.js` (the administrator's box "Coordinators", the owner's Q689) | off | draw, under the teachers in Administration's Sign-in Access and for today's administrator only, a box that says who is a coordinator, gives the role and takes it away. To go on after `COORDINATOR_SWITCHES.giveRole`, and once a coordinator has a page to see | `coordinatorsBox.test.mjs` ("off as shipped") |
++| `COORDINATOR_SCREENS` | `src/platform/admin/coordinatorSwitch.js` (the coordinator's role in the browser, the owner's Q689) | off | draw, under the teachers in Administration's Sign-in Access and for today's administrator only, a box that says who is a coordinator, gives the role and takes it away; and show a coordinator who signs in a page that says theirs is not ready yet, with Log Out, in place of the app (`src/app/shell/AppShell.jsx`). To go on after `COORDINATOR_SWITCHES.giveRole`; the box says what a coordinator sees, which is true only once their page is built | `coordinatorsBox.test.mjs` and `coordinatorScreen.test.mjs` ("off as shipped") |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/notes/coordinator-not-ready.md b/docs/plans/switch-ledger/notes/coordinator-not-ready.md
+new file mode 100644
+index 0000000000..2e9b0d45cf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/coordinator-not-ready.md
+@@ -0,0 +1,10 @@
++# What a coordinator sees until their page is built, off
++
++**Box b.** A coordinator who signs in reads "You are signed in as a coordinator. Your page is not ready yet." and has a Log Out button. Behind `COORDINATOR_SCREENS`, the role's switch in the browser (off; `src/platform/admin/coordinatorSwitch.js`). **The words wait for the owner (CO11).**
++
++- `src/app/shell/AppShell.jsx`, five lines: App is not drawn for a coordinator, so nothing of a class, a student or a teacher is asked for. The page is given Log Out and nothing else, and imports only the page's title.
++- As shipped: the built site is byte for byte what it was.
++- On: 66 bytes more, compressed, on each of the three first loads. The page itself is loaded only for a coordinator.
++- The administrator's box says what a coordinator sees. That is true only once their page is built: this page does not change it.
++- Not done: at their next sign-in on the same computer the Student side is chosen first. The sign-in screen remembers only a teacher or a student.
++- Held by `tests/platform/coordinatorScreen.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+index 94d3e78d8f..64ee7a341d 100644
+--- a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+@@ -3,5 +3,7 @@
+ {"key":"1b415c3b5c66d4f7","at":"+41,13","box":"d","what":"Each person signed in on a page has an App of their own, and the messages of the one before are cleared (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"5db33d1efe74da7c","at":"+23,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"6316a8ca05c5c075","at":"+9,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++{"key":"667e4a6376a12ab5","at":"+94,3","box":"b","what":"What a coordinator sees until their page is built. Behind COORDINATOR_SCREENS, off: folded out of the build (notes/coordinator-not-ready.md)."},
++{"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"db405a1fbc20d0c4","at":"+32,2","box":"b","what":"What a coordinator sees until their page is built. Behind COORDINATOR_SCREENS, off: folded out of the build (notes/coordinator-not-ready.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/coordinator/CoordinatorNotReady.jsx.json b/docs/plans/switch-ledger/src/components/coordinator/CoordinatorNotReady.jsx.json
+new file mode 100644
+index 0000000000..b29e459f23
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/coordinator/CoordinatorNotReady.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ba42e6bf31e9a949","at":"+1,20 (added)","box":"b","what":"What a coordinator sees until their page is built. Behind COORDINATOR_SCREENS, off: folded out of the build (notes/coordinator-not-ready.md)."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/coordinatorSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/coordinatorSwitch.js.json
+index a342b63fc9..a1fbc752cc 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/coordinatorSwitch.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/coordinatorSwitch.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"62125eea84ecd9c4","at":"+1,11 (added)","box":"b","what":"Behind COORDINATOR_SCREENS and COORDINATOR_SWITCHES.giveRole, both off (notes/coordinator-box.md)."}
++{"key":"1236206ea029c297","at":"+1,13 (added)","box":"b","what":"What a coordinator sees until their page is built. Behind COORDINATOR_SCREENS, off: folded out of the build (notes/coordinator-not-ready.md)."}
+ ]
+diff --git a/src/app/shell/AppShell.jsx b/src/app/shell/AppShell.jsx
+index 926e3548c7..31872da5c7 100644
+--- a/src/app/shell/AppShell.jsx
++++ b/src/app/shell/AppShell.jsx
+@@ -29,6 +29,8 @@ import { useClassroomLaunchPreview } from './useClassroomLaunchPreview.js';
+ 
+ export const loadApp = () => import('../../App.jsx');
+ const App = lazy(loadApp);
++// A coordinator's page until theirs is built (platform/admin/coordinatorSwitch.js). Off: folded away.
++const CoordinatorNotReady = globalThis.__COORDINATOR_SCREENS__ ? lazy(() => import('../../components/coordinator/CoordinatorNotReady.jsx')) : null;
+ 
+ const accountPresent = (status) => status === 'ready';
+ 
+@@ -89,6 +91,9 @@ export default function AppShell() {
+       onSignOut={() => auth.signOut()}
+     />
+   );
++  if (globalThis.__COORDINATOR_SCREENS__ && accountPresent(auth.status) && auth.session.role === 'coordinator') {
++    return <Suspense fallback={gate}><CoordinatorNotReady onSignOut={() => auth.signOut()} /></Suspense>;
++  }
+   if (!appWanted) return gate;
+   return (
+     <Suspense fallback={<SessionGate authStatus="loading" hydrationError={null} hydrating launchAssignment={null} onSignOut={() => auth.signOut()} />}>
+diff --git a/src/components/coordinator/CoordinatorNotReady.jsx b/src/components/coordinator/CoordinatorNotReady.jsx
+new file mode 100644
+index 0000000000..b357bd57af
+--- /dev/null
++++ b/src/components/coordinator/CoordinatorNotReady.jsx
+@@ -0,0 +1,20 @@
++/*
++ * WHAT A COORDINATOR SEES UNTIL THEIR PAGE IS BUILT (the owner's Q689): that they are signed in as one, that the page is
++ * not ready, and Log Out. It asks the server nothing and is given nothing about anybody. App is never drawn for them.
++ *
++ * Only while COORDINATOR_SCREENS is on (src/platform/admin/coordinatorSwitch.js); off, no built file holds it.
++ */
++import { useDocumentTitle } from '../common/pageChrome.jsx';
++
++export default function CoordinatorNotReady({ onSignOut }) {
++  useDocumentTitle('Coordinator – MathMaster');
++  return (
++    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--mm-surface-sunken)', boxSizing: 'border-box' }}>
++      <section style={{ width: 'min(560px, 100%)', padding: 24, borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', textAlign: 'center', boxSizing: 'border-box' }}>
++        <h1 style={{ margin: '0 0 12px', fontSize: 'calc(24 * var(--mm-px))', lineHeight: 1.25, letterSpacing: 'normal' }}>You are signed in as a coordinator</h1>
++        <p style={{ margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.55 }}>Your page is not ready yet.</p>
++        <button type="button" onClick={onSignOut} style={{ minHeight: 44, marginTop: 20, padding: '10px 18px', border: 0, borderRadius: 8, background: '#174ea6', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>Log Out</button>
++      </section>
++    </main>
++  );
++}
+diff --git a/src/platform/admin/coordinatorSwitch.js b/src/platform/admin/coordinatorSwitch.js
+index 7138fea000..ae9d5258b1 100644
+--- a/src/platform/admin/coordinatorSwitch.js
++++ b/src/platform/admin/coordinatorSwitch.js
+@@ -1,11 +1,13 @@
+ /*
+- * THE SWITCH FOR THE ADMINISTRATOR'S BOX "COORDINATORS" (Sign-in Access, in Administration), where the coordinator's
+- * role is given and taken (the owner's Q689).
++ * THE SWITCH FOR THE COORDINATOR'S ROLE IN THE BROWSER (the owner's Q689): the administrator's box "Coordinators"
++ * (Sign-in Access, in Administration), where the role is given and taken, and what a coordinator sees when they sign in,
++ * a page that says theirs is not ready yet (src/components/coordinator/CoordinatorNotReady.jsx).
+  *
+  * Off as shipped. The build turns it into the constant globalThis.__COORDINATOR_SCREENS__ (vite.config.js), which
+- * Sign-in Access asks: false, there is no such box, the server is asked nothing more, and the built files are byte for
+- * byte what they were. In node, where nothing defines it, it reads undefined: off. On, today's administrator sees it and no one else. It goes on only after the server's own switch,
+- * COORDINATOR_SWITCHES.giveRole, and once a coordinator has a page to see.
++ * Sign-in Access and the app's shell ask: false, there is neither, the server is asked nothing more, and the built files
++ * are byte for byte what they were. In node, where nothing defines it, it reads undefined: off. On, today's administrator
++ * sees the box and no one else. It goes on only after the server's own switch, COORDINATOR_SWITCHES.giveRole. The box
++ * says what a coordinator sees, which is true only once their page is built.
+  * Its row: "The switches" in docs/plans/2026-12-11-what-changes-with-every-switch-off.md.
+  */
+ export const COORDINATOR_SCREENS = false;
+diff --git a/tests/platform/coordinatorScreen.test.mjs b/tests/platform/coordinatorScreen.test.mjs
+new file mode 100644
+index 0000000000..b9d57dd216
+--- /dev/null
++++ b/tests/platform/coordinatorScreen.test.mjs
+@@ -0,0 +1,112 @@
++// WHAT A COORDINATOR SEES UNTIL THEIR PAGE IS BUILT (src/components/coordinator/CoordinatorNotReady.jsx, chosen by
++// src/app/shell/AppShell.jsx; COORDINATOR_SCREENS, off as shipped).
++//
++// The shell and the screen themselves run here, with stand-ins for sign-in and App. Two loads of them: as shipped, and
++// with the constant the build makes of the switch stood in as on. Made-up people only.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++
++import { COORDINATOR_SCREENS } from '../../src/platform/admin/coordinatorSwitch.js';
++import { appGraph, firstLoadGraph, repo, signInGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const SCREEN = 'src/components/coordinator/CoordinatorNotReady.jsx';
++const STAND_INS = {
++  '/src/auth/AuthProvider.jsx': 'export const page = { auth: null }; export const useAuth = () => page.auth;',
++  '/src/App.jsx': 'export default function App() { return null; }',
++  '/src/app/shell/SessionGate.jsx': 'export default function SessionGate() { return null; }',
++  '/src/ui/Toast.jsx': 'const clearMessages = () => {}; export const useToast = () => ({ clearMessages });',
++  '/src/components/common/pageChrome.jsx': 'export const titles = []; export const pageTitleFor = () => null; export const useDocumentTitle = (title) => { if (title) titles.push(title); };',
++  '/src/app/shell/useClassroomLaunchPreview.js': 'export const useClassroomLaunchPreview = () => null;',
++};
++const standIns = { name: 'stand-ins', enforce: 'pre', load: (id) => STAND_INS[Object.keys(STAND_INS).find((file) => id.split('?')[0].endsWith(file))] };
++const switchedOn = { name: 'coordinator-screens-on', enforce: 'pre', transform: (code, id) => (id.endsWith('/AppShell.jsx') ? code.replaceAll('globalThis.__COORDINATOR_SCREENS__', 'true') : null) };
++
++let shipped;
++let on;
++before(async () => {
++  globalThis.window = { setTimeout: () => 0, clearTimeout: () => {} };
++  shipped = await startRerenderingLoader({ plugins: [standIns] });
++  on = await startRerenderingLoader({ plugins: [standIns, switchedOn] });
++});
++after(async () => { delete globalThis.window; await shipped?.close(); await on?.close(); });
++
++/** One page: `show(status, session)` is what sign-in says now. Answers which of the two is drawn: 'app', 'coordinator', or neither. */
++const openPage = async (loader) => {
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const { page } = await loader.ssrLoadModule('/src/auth/AuthProvider.jsx');
++  const { default: AppShell } = await loader.ssrLoadModule('/src/app/shell/AppShell.jsx');
++  const { default: App } = await loader.ssrLoadModule('/src/App.jsx');
++  const { default: Screen } = await loader.ssrLoadModule(`/${SCREEN}`);
++  const signedOut = [];
++  const signOut = (...given) => { signedOut.push(given); };
++  page.auth = { status: 'loading', session: null, signOut };
++  const view = mount(AppShell, {});
++  // Each lazy part, as the shell names it, with what it loads.
++  const loads = async (wanted) => {
++    const parts = [];
++    findElement(view.output, (node) => { if (typeof node.type === 'function') parts.push(node); return false; });
++    for (const part of parts) if ((await Promise.resolve(part.type(part.props)).catch(() => null))?.default === wanted) return part; // eslint-disable-line no-await-in-loop
++    return null;
++  };
++  const show = async (status, session = null) => {
++    page.auth = { status, session, signOut };
++    view.update({});
++    const [app, screen] = [await loads(App), await loads(Screen)];
++    assert.ok(!(app && screen), 'never both');
++    return { drawn: app ? 'app' : screen ? 'coordinator' : null, app, screen };
++  };
++  return { show, signedOut };
++};
++const person = (role, uid = `made-up-${role}`) => ({ uid, role, email: `${uid}@example.test`, studentId: role === 'student' ? 's-1' : null });
++
++test('off as shipped: nobody is shown it', async () => {
++  assert.equal(COORDINATOR_SCREENS, false);
++  const { show } = await openPage(shipped);
++  assert.equal((await show('ready', person('coordinator'))).drawn, 'app');
++});
++
++test('on: a coordinator is shown it and App is not drawn; everybody else has App as before', async () => {
++  const { show } = await openPage(on);
++  assert.equal((await show('ready', person('coordinator'))).drawn, 'coordinator');
++  for (const role of ['teacher', 'student', undefined]) assert.equal((await show('ready', person(role))).drawn, 'app', String(role)); // eslint-disable-line no-await-in-loop
++});
++
++test('on: it is there only while the coordinator is signed in, and the next person has an App of their own', async () => {
++  const { show } = await openPage(on);
++  const first = await show('ready', person('student', 'one'));
++  assert.equal((await show('ready', person('coordinator'))).drawn, 'coordinator', 'the App of the one before is not drawn');
++  for (const status of ['loading', 'signedOut', 'linking']) assert.notEqual((await show(status)).drawn, 'coordinator', status); // eslint-disable-line no-await-in-loop
++  const next = await show('ready', person('student', 'two'));
++  assert.equal(next.drawn, 'app');
++  assert.notEqual(next.app.key, first.app.key);
++});
++
++test('it is given Log Out and nothing else, says what is so, and Log Out signs out', async () => {
++  const { show, signedOut } = await openPage(on);
++  const { screen } = await show('ready', person('coordinator'));
++  assert.deepEqual(Object.keys(screen.props), ['onSignOut']);
++  const { mount } = await on.ssrLoadModule(RERENDERING_SHIM);
++  const { default: Screen } = await on.ssrLoadModule(`/${SCREEN}`);
++  const { titles } = await on.ssrLoadModule('/src/components/common/pageChrome.jsx');
++  titles.length = 0;
++  const view = mount(Screen, screen.props);
++  const text = (type) => findElement(view.output, (node) => node.type === type)?.props.children;
++  assert.deepEqual([text('h1'), text('p'), text('button')], ['You are signed in as a coordinator', 'Your page is not ready yet.', 'Log Out']);
++  assert.deepEqual(titles, ['Coordinator – MathMaster']);
++  assert.deepEqual(signedOut, []);
++  findElement(view.output, (node) => node.type === 'button').props.onClick({ type: 'click' });
++  assert.deepEqual(signedOut, [[]]);
++});
++
++test('it can ask for nothing: it imports the page\'s title and no more; and it is in no first load', () => {
++  const source = readFileSync(path.join(repo, SCREEN), 'utf8');
++  assert.deepEqual([...source.matchAll(/\bfrom '([^']+)'|\bimport\(/g)].map((match) => match[1]), ['../common/pageChrome.jsx']);
++  assert.doesNotMatch(source, /\bfetch\(|firebase|useAuth|localStorage|sessionStorage/);
++  for (const [name, graph] of Object.entries({ signIn: signInGraph(), student: firstLoadGraph(), teacher: teacherFirstLoadGraph(), app: appGraph() })) {
++    assert.ok(graph.size > 20, name);
++    assert.equal(graph.has(path.join(repo, SCREEN)), false, name);
++  }
++});

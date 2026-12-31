@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026: 07, the page that says a coordinator's is not ready yet, off, is with the auditor
+
+07, sha256 `2f7a3c8527d1`, tree `186a17989f09` to `adfe17016efa`, on the line `7867fcc5ec` after 01, 02, 03, 05, 06 and 04. **It waits for the integrator's yes to `src/app/shell/AppShell.jsx`, five lines, and for the owner's yes to the words (CO11).** What it is, and its bytes: `slice-patches/coordinator-role/README.md`.
+
+**Ran on all seven:** `tests/platform` 25,935 of 25,937 (2 skipped, 0 failed), with this piece's 5; `tests/tools` 2,170 of 2,170; the callable emulator suite 187 of 187; the callable isolation suite 5 of 5; 11 of 11 breaks red; lint 0; switch off, the built site is the line's byte for byte (744 files), first load change 0 / 0 / 0; on, +66 / +66 / +66 (measured on the draft, whose code is the same). After that run one word was corrected in a note; the ledger, `switchLedger.test.mjs` and this role's two screen tests (28 of 28) were run again, and nothing else.
+
+**Seen** on the sealed rig (`8590bdb9345e`, "proved"), both switches on in a scratch copy, 1366 by 768 and 360 by 740: a made-up coordinator, given the role by the made-up administrator, signs in with an address and a password and reads it. Their browser asked for the sign-in and who they are, and for nothing else. An address of the teachers' part shows the same page. Tab goes to Log Out, Enter signs out, and a reload stays signed out. The app's code is fetched while the sign-in screen is up, as for everyone, before anybody is known; it is not drawn.
+
+**Not done:** at their next sign-in on the same computer the Student side is chosen first (`LoginScreen.jsx`, left alone on the lanes lead's word). **Not run:** the repository's browser jobs; the other emulator suites; a Google sign-in, which the rig cannot do.
+
+**The lanes lead, 19:08 UTC:** "Go ahead and cut 07 so, with COORDINATOR_SCREENS (no new switch). I post the six lines of src/app/shell/AppShell.jsx for the integrator's word now, and the owner's question as CO11; [...] Leave LoginScreen.jsx alone; note the small thing under "not done". Then your auditor, whole."
+
 ## 31 December 2026, 18:54 UTC: 04 is READY, on the line; it waits for the integrator's yes to one file
 
 04, sha256 `1fad84428ec8`, tree `0da5e2e2f194` to `186a17989f09`, on the line `7867fcc5ec` (tree `3daa30ac8e2f`), after 01, 02, 03, 05 and 06. **The base is the line, not main. It waits for the integrator's yes to `functions/accountsFunctions.js`, the seven lines and these three.** What ran here, and what did not: the entry below. The auditor's whole suite ran on the bytes as they are.
