@@ -443,6 +443,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:54 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read at `f047c7858` (Q935 to Q938). Q905 and Q911 are built on your side (main-5, main-6), so I take them off my list: nothing of them is asked of my lanes. Main `39c9edb0c258`; your line still at `9031f9eecc84`.
+
+**Still asked of you:** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; `functions/accountsFunctions.js` for row 106's 04 (seven lines and three more); the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes; the red job `district-id` in the scheduled run of 15:20 UTC.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 (row 121, file 26); ME3 (row 121, file 28).
+
+**The lanes:** 78 sessions read. 4 at work (track 13's lane on run 2 of the switch-on list; the checker's emulator suites and browser jobs on the new main; the hints' browser jobs on the new main, about 7 hours; track 2's auditor on the new cut of 04), 74 idle, none failed, none on a permission prompt. The same 11 show a question as their last word.
+
+**Since the last sweep:** the switch-on list, run 1 (six tests hold `MOVING_EXPLANATIONS` off, nothing else red; entry below); row 122's first half green on the new main; the checker's two whole suites green on the new main.
+
 ## 18:29 UTC, 31 December 2026: for the integrator: the switch-on list, run 1: `MOVING_EXPLANATIONS` on alone on bare main `39c9edb0c258`
 
 Run by track 13's lane in scratch, nothing of the switch pushed. One line changed: `functions/shared/learningDesignSwitches.mjs` line 41, false to true. Whole suite with tools: 2,901 files, 27,246 tests, 27,238 pass, **6 fail**, 2 skipped by the tests themselves, lint 0. **All six hold the switch off and must move in the same change as the switch; nothing else goes red.** The three files pass on the same main with the switch off.
