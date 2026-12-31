@@ -118,4 +118,6 @@ The classic view has no class bar on Discipline Tracker, so it cannot happen the
 
 **Whole suites, one after another, alone on the machine:** Conduct on main (running), C8, LC5, Conduct on the fourth step's end, Restore on main.
 
-**The audit on Conduct, 01:11 UTC:** `75bf83ade041` TAKE once the owner says yes. Owed: the whole suites, the owner's yes. Known and left: the page's own class buttons do not move the class at the top. Restore's patch is not read yet.
+**The audit on Conduct, 01:11 UTC:** `75bf83ade041` TAKE once the owner says yes. Owed: the whole suites, the owner's yes. Known and left: the page's own class buttons do not move the class at the top.
+
+**The audit on Restore, 01:18 UTC:** `841f023182ea` TAKE once the owner says yes. The auditor ran its browser check on the fourth step's end over Conduct's cure (`33a572a25a31`): 6 of 6, and Conduct's 10 of 10. Owed: the whole suites, the owner's yes.
