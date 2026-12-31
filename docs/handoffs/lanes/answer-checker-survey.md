@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 04:58 UTC. Track 16: two runs are to be repeated, both because of this lane's own set-up.**
+  - The 172 cases of 03 in the real math box ran through a linked package folder, so the page was drawn in stand-in fonts. The cases read what is typed, not widths; they run again on a copy, and do not count until then.
+  - The two emulator suites of 02 on the new `main` passed (870 and 168, 0 fail) with an older version of one server package. They run again with the right one.
+  - The whole suite of 02 on the new `main` is still running; 03's follows, then the ten browser jobs. Nothing new is cut on `main` until the integrator posts it.
 - **2026-12-31 03:59 UTC. Track 16: `main` is now `06614a7ee2e2`; every file of the lane applies there unchanged.** The second early fix was green on the whole suite over the main before (25,072 tests, 0 fail); it runs again on the new one, then the third, then the browser jobs.
 - **2026-12-31 03:01 UTC. Track 16: `fractions-as-typed` 01 has every run asked of it** (`0e2dc06006da`, tree `80a2922d6945`): whole suite, tools, two emulator suites, two browser jobs, an audit's TAKE, and seen on a built page. Its row goes to the lead.
   - The whole suite on 02 is run again from the start: the first run was spoilt by this lane's own leftover servers and cut off.

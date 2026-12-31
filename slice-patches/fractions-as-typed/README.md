@@ -53,7 +53,7 @@ square brackets, in a point, and in a root typed as `sqrt(` or `cbrt(`, where th
 did not reach roots and square brackets.)
 
 - **Failing first:** typed into the real math editor behind the shared rig's seal, bracketed mixed numbers were broken on the tree of 02. With 03 all are right, and every other case of
-  `tests/browser/mathEntryContract.mjs` holds as before: 172 cases, 0 fail. Three of them go red when the step that takes the digits back in is switched off.
+  `tests/browser/mathEntryContract.mjs` holds as before: 172 cases, 0 fail (through a linked package folder, so in stand-in fonts; to be run again on a copy). Three of them go red when the step that takes the digits back in is switched off.
 - **Closest tests:** 50 files that read the box or its helper, and the ledger's test, 512, 0 fail. **Broken on purpose:** 11 of 11. **Ledger** 0. **Lint** 0.
 - **First load:** +15 on the student's and the teacher's Home from `main`, with 01 and 02 in; 03 by itself adds nothing.
 - **It reaches** every math box, but only when those keys are typed. The questions whose answer can be such a number are those in 02's table. **It touches** `src/MathInput.jsx` and
