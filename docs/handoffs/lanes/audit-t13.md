@@ -9,7 +9,7 @@
 - **Tests:** 695 of 695, none skipped, in the 56 files that name a changed file or read the workflows. Six breaks, each red. Lint: no error. Ledger 0 in one step.
 - **The CI job `student-replays`, its own commands taken from the workflow, on the sealed rig:** all eight steps pass. The new server starts in 2 seconds, the written walk takes about two minutes, and the job has 20.
 
-**Owed before 28 is READY:** the whole suite with `tests/tools` on `9bd212e2330d`, which the lane is running, and the owner's yes.
+**28 is READY, but for the owner's yes** (17:45 UTC). The whole suite with `tests/tools`, by the lane, on `9bd212e2330d` itself, nothing uncommitted: 28,385 tests in 3,006 files, 28,383 pass, 0 fail, 2 skipped; lint 0. It ran in twelve parts, each file once. I checked the count: 28,384 on 27, and the one new test of 28. None skipped, none removed.
 
 ## 31 December, 15:40 UTC: 01 to 27 are READY, but for the integrator's word on two files
 
