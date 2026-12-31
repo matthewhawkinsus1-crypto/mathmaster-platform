@@ -64,9 +64,7 @@ Expect: `<PILOT2_COMMIT>`, then `MAIN GATE: passed`. Go on only then.
 
 ## 1. Look (reads only)
 
-**First, one Test Cycle on the program as it is now.** In `R2 check` the teacher gives a Test Cycle with a short Test, opens the sessions, waives Review for made-up student one, who takes the Test. The teacher releases the result and I write the score down. Row 2 of the walk looks at it again. If one is there already, finished, I use that.
-
-Ask me to confirm, and wait: that is done; the page of the first pilot release says yes to all its points; no class is running and no student is taking a Test; nobody merges to `main`.
+Ask me to confirm, and wait: the page of the first pilot release says yes to all its points; no class is running and no student is taking a Test; nobody merges to `main`.
 
 ```
 mkdir -m 700 ~/mathmaster-pilot2
@@ -129,6 +127,44 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 | **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
+
+### One Test Cycle on the program as it is now
+
+Row 2 of the walk (step 5) looks at it again after the release. The Test comes from a file, because the assignment maker has no editor for it. First you write two files, alike but for the title:
+
+```
+. ~/mathmaster-r8/names.sh && cat > "$NOTES/short-test-before.json" <<'SHORT'
+{
+  "schemaVersion": 5,
+  "assignment": { "title": "R2 check, short Test before", "courseId": "algebra1", "gradingPurpose": "test" },
+  "assessmentPolicy": { "mode": "testCycle", "passingScore": 70 },
+  "testBlueprint": {
+    "blueprintId": "r2-check-short-test", "version": 1, "title": "R2 check, short Test", "courseId": "algebra1",
+    "targets": [
+      { "targetId": "two-step", "label": "Solve a two-step equation", "alignmentKey": "texas:A.5A", "dok": 1, "difficultyBand": 3, "representation": "symbolic", "questionCount": 1, "weight": 1, "anchor": true, "familyIds": ["mm_A_5A_v2_two-step"] },
+      { "targetId": "context", "label": "Solve an equation from a story", "alignmentKey": "texas:A.5A", "dok": 2, "difficultyBand": 3, "representation": "context", "questionCount": 1, "weight": 1, "anchor": false, "familyIds": ["mm_A_5A_v2_context-equation"] }
+    ]
+  },
+  "sections": [
+    { "role": "review", "title": "Review", "questions": [
+      { "prompt": "Solve step by step.", "studentActions": ["solveStepByStep"], "equationLatex": "5x = 35" }
+    ] }
+  ]
+}
+SHORT
+. ~/mathmaster-r8/names.sh && sed 's/short Test before/short Test after/' "$NOTES/short-test-before.json" > "$NOTES/short-test-after.json"
+. ~/mathmaster-r8/names.sh && for f in before after; do node scripts/check-teacher-import.mjs "$NOTES/short-test-$f.json"; echo "exit $?"; done
+```
+
+Expect twice `preflight: valid`, `0 error(s)`, `3 warning(s)` and `exit 0`. The warnings are right: Corrections come from the student's own mistakes, and the one Review question names no DOK and no standard.
+
+Then, on the site:
+
+1. The teacher uses **Upload Assignment File** and chooses `short-test-before.json`. **Not `Paste AI Assignment`:** this computer shares its clipboard. The Test has two questions, drawn from the published My Math Path questions, and one Review question. Assign it to `R2 check` only. Set no Test day: then it is open at any time.
+2. The teacher opens its results, presses **Open secure Test sessions for this class**, and then **Waive Review** for made-up student one.
+3. Student one takes the Test and turns it in. The teacher presses **Release 1 Test result**. I write the score down.
+
+**STOP on anything refused or missing**, and tell the integrator the words. **Not the two Tests that come with the program:** they are on hold until their questions have new numbers.
 
 ## 3. The plan, and my yes (reads only)
 
@@ -195,8 +231,8 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 | | What I do | What I should see |
 |---|---|---|
 | 1 | I sign out and in with Google as the main administrator; a teacher signs in with Google; made-up student one by PIN; made-up student two with Google | Home, four times |
-| 2 | The teacher opens the Test Cycle made before this release (before step 1) | The score as it was. **No box "Pilot check"** |
-| 3 | The teacher gives `R2 check` a new Test Cycle with a short Test, open now. **No box "Pilot check"** there either | Both students' cards say "Test", never "Start check" |
+| 2 | The teacher opens the Test Cycle made before this release (the end of step 2) | The score as it was. **No box "Pilot check"** |
+| 3 | The teacher uploads `short-test-after.json` the same way and assigns it to `R2 check` only. **No box "Pilot check"** there either | Both students' cards say "Test", never "Start check" |
 | 4 | The teacher presses **Open secure Test sessions for this class**. For student one, **Waive Review** | Student one can start the Test. Student two still has Review first |
 | 5 | Student one takes the Test and turns it in | No score yet |
 | 6 | The teacher presses **Release 1 Test result** | Student one sees the score, their own answers and which were right. The correct answers and worked solutions stay closed, because student two has not turned theirs in. **That is right** |
