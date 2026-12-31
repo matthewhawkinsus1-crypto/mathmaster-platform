@@ -4,7 +4,7 @@ Built to section 8 of `docs/plans/integrity-signals-think-tank.md` (branch `clau
 
 **Everything is behind switches that are off. With them off, nothing a current user sees changes.** Turning a switch on is its own question.
 
-The four patches apply together, in order, on main `666581f983f9`. Applied, the tree is `8d8a05369393c6fa7deec7909af79af5fb20a8dc`. The tests pass only with all four applied. (This branch itself still stands on `23f5bdcca7c9`; it holds only this folder.)
+The five patches apply together, in order, on main `666581f983f9`. After the first four the tree is `8d8a05369393c6fa7deec7909af79af5fb20a8dc`, as audit ten took it; after all five it is `3f4595905d74f4b0818ce315d8ec7c924e9d6f37`. Patches 1 to 4 are unchanged; patch 5 is the only new one. (This branch itself still stands on `23f5bdcca7c9`; it holds only this folder.)
 
 | File | sha256 |
 |---|---|
@@ -12,6 +12,7 @@ The four patches apply together, in order, on main `666581f983f9`. Applied, the 
 | `patch-2-screens-behind-the-build-switch.patch` | `9b01af1a1619f6cb7430c3fd3b89b881e551509fad4079f2f4c686a8136183ab` |
 | `patch-3-browser-journey.patch` | `52b98ebd8e83b5c3730fe96927d3bd4486fce61532ff340b22d0a9d00fb6c149` |
 | `patch-4-switch-ledger.patch` | `f20988c925696c0dc51ec77984bcb3a133d354b16581a4d21f0ffb41203e3ab8` |
+| `patch-5-the-students-way-out.patch` | `241ef6b45c104aa4eab74ef685afe47a2c6323f1a816d70178e9842c6e9c9614` |
 
 ## What it does, with every switch on
 
@@ -57,6 +58,18 @@ Two existing files gain code that only the re-check reaches:
 
 **Patch 4, the switch ledger.** Both switches' rows, the lane's note, the regenerated data map, and a box for each of the 25 hunks: 23 in box b, 2 in box c, none unexplained.
 
+**Patch 5, the student's way out** (the owner's yes, Q895). A button under the question: "I don't know how to do this".
+
+- Pressing it is the student's answer, kept as its own value (`dontKnow: true`, no typed words, no response). A student who types those words has typed an answer; only the button's value counts.
+- It ends the student's prompt, and the prompt does not come back on reload.
+- The teacher's card says: "The student pressed "I don't know how to do this". It is not counted as a match or a mismatch. What you saw on the paper is the result."
+- It is never checked: for the teacher and in the result record it reads as neither match nor mismatch.
+- It goes through the same door as a typed answer: the student's own open question, once. "I did not watch" keeps nothing of it.
+- It adds nothing to the first load, with the build switch off or on: the button is in the question's own file, fetched only when a re-check is on the screen. The table below is unchanged by it.
+- On a phone-size screen the button is below the question and is reached by scrolling.
+
+Three deliberate breaks of it were each caught on the emulator: the button kept as typed words; counted as a mismatch; any value but `true` accepted.
+
 ## Where it is kept
 
 - **The two records:** two new kinds in `studentSupportEvents`, `watchedRecheckAsked` and `watchedRecheckResult`. A student cannot read this collection.
@@ -80,23 +93,25 @@ Measured with `slice-patches/first-load-bytes/measure.mjs` (from `claude/lane-af
 | patched, build switch on, as written | 434425 | 2034532 | 2395737 |
 | main, as downloaded (gzip) | 137745 | 667380 | 788057 |
 | patched, switches off, as downloaded | 137745 | 667381 | 788058 |
-| patched, build switch on, as downloaded | 137746 | 667491 | 788167 |
+| patched, build switch on, as downloaded | 137745 | 667489 | 788166 |
 
 - **Switches off:** every one of the 231 first-load files is the same as on main, byte for byte as written, once the random letters in chunk names are set aside. No file grows by a byte.
 - **The +1 as downloaded with the switches off** is in the student app chunk, whose text is the same. It comes from the stand-in name the tool gives another chunk, not from anything added.
-- **Build switch on:** +367 bytes as written on Student Home and on Teacher Home, none on sign-in. As downloaded the tool reads +1 / +111 / +110, of which 1 is the same stand-in effect. That is for the owner's yes by number when the switch is turned on.
+- **Build switch on:** +367 bytes as written on Student Home and on Teacher Home, none on sign-in. As downloaded the tool reads +0 / +109 / +109 with all five patches (it read +1 / +111 / +110 on the same text one build earlier: the stand-in names move it by a byte or two). That is for the owner's yes by number when the switch is turned on.
 
 ## Tests
 
+All results are with all five patches applied.
+
 | Check | Result |
 |---|---|
-| `tests/platform/watchedRecheck.test.mjs` | 20 of 20 |
-| `tests/integration/watchedRecheck.test.mjs` (emulator, the real callables) | 14 of 14 |
-| `npm run test:challenge-finish` (every emulator integration test) | 883 of 883 |
+| `tests/platform/watchedRecheck.test.mjs` | 21 of 21 |
+| `tests/integration/watchedRecheck.test.mjs` (emulator, the real callables) | 15 of 15 |
+| `npm run test:challenge-finish` (every emulator integration test) | 884 of 884 |
 | `npm run test:rules` | 590 of 590 |
 | `npm run test:callable-isolation:emulator` | 5 of 5 |
-| Browser journey, 1366x768 and 390x844 | 68 of 68 checks |
-| `npm run test:platform` | 25085 of 25087 pass, 2 skipped (as on main), 0 fail |
+| Browser journey, 1366x768 and 390x844 | 84 of 84 checks |
+| `npm run test:platform` | 25086 of 25088 pass, 2 skipped (as on main), 0 fail |
 | `npm run lint`, `npm run build`, `npm run build:firebase`, `npm run check:first-load`, `npm run ledger:switches` | pass |
 
 Deliberate breaks, each caught by a test: the build switch on; the district check removed from one function; the student's words changed; a class's setting on by default; "I did not watch" keeping the answer; the settings store not carrying the choices over; the taken-down line never shown; and the eleven in the next section.
@@ -123,7 +138,7 @@ Eleven deliberate breaks of these fixes were each caught: the answer accepted fo
 
 **One limit.** The test for Start beside a result runs twelve rounds and passes. It was not shown to fail on the old code, where the fault was about 1 in 20, so it is weaker proof than the others; the transaction is also pinned by a unit test of the source.
 
-**Not done.** The audit's polish note stands: the student's prompt has no way out if the student cannot answer. Section 8 does not say what that should be, so it is a question for the owner.
+**The audit's polish note** (no way out for a student who cannot answer) went to the owner, who said yes to Q895. It is patch 5.
 
 ## Lists this adds to
 

@@ -1,0 +1,478 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/watchedRecheck.mjs.json b/docs/plans/switch-ledger/functions/shared/watchedRecheck.mjs.json
+index dfe1264eb..51236cedf 100644
+--- a/docs/plans/switch-ledger/functions/shared/watchedRecheck.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/watchedRecheck.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"129c7b70632f5707","at":"+1,263 (added)","box":"b","what":"The watched re-check's rules and words. Imported by its functions (behind the district switch watchedRecheck, off for every district), its screens (behind the build switch WATCHED_RECHECK_SCREENS, off) and the teaching settings store's carry-over (behind TEACHING_SETTINGS, off). notes/watched-recheck.md"}
++{"key":"8a37928504b71c41","at":"+1,276 (added)","box":"b","what":"The watched re-check's rules and words. Imported by its functions (behind the district switch watchedRecheck, off for every district), its screens (behind the build switch WATCHED_RECHECK_SCREENS, off) and the teaching settings store's carry-over (behind TEACHING_SETTINGS, off). notes/watched-recheck.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/watchedRecheckFunctions.js.json b/docs/plans/switch-ledger/functions/watchedRecheckFunctions.js.json
+index a78822825..623cdf6a9 100644
+--- a/docs/plans/switch-ledger/functions/watchedRecheckFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/watchedRecheckFunctions.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"8e46628cedc1f266","at":"+1,516 (added)","box":"b","what":"The five watched re-check callables: each asks the district switch watchedRecheck, off for every district, before it reads or writes, and refuses. notes/watched-recheck.md"}
++{"key":"3760d0c02a8840ee","at":"+1,520 (added)","box":"b","what":"The five watched re-check callables: each asks the district switch watchedRecheck, off for every district, before it reads or writes, and refuses. notes/watched-recheck.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/watched-recheck.md b/docs/plans/switch-ledger/notes/watched-recheck.md
+index 1594c9472..da17f91ab 100644
+--- a/docs/plans/switch-ledger/notes/watched-recheck.md
++++ b/docs/plans/switch-ledger/notes/watched-recheck.md
+@@ -21,6 +21,8 @@ Two existing files gain code that only the re-check reaches. `functions/shared/c
+ 
+ **Turning the build switch on adds to the first load.** The figures are in `slice-patches/watched-recheck/README.md`. That needs the owner's yes by number.
+ 
++**The student has a way out** (the owner's yes, Q895): a button under the question, "I don't know how to do this". It is kept as the student's answer as its own value, ends the student's prompt, is shown plainly on the teacher's card, and is neither a match nor a mismatch.
++
+ **A re-check taken off the screen is never silent.** Setting or clearing a My Math Path recommendation rewrites the student's document and takes the question off. The teacher's page says so and asks for Start again.
+ 
+ **The two hunks in box c** are React import lines that gain `Suspense` and `lazy`.
+diff --git a/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json b/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json
+index 8dd37e30b..fa83245e7 100644
+--- a/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/WatchedRecheckPrompt.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"cc50e2900ccbad50","at":"+1,76 (added)","box":"b","what":"The student's Quick check prompt. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
++{"key":"4873c7a4e5278c1f","at":"+1,78 (added)","box":"b","what":"The student's Quick check prompt. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json b/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
+index c0bbb1d43..808bcc9ea 100644
+--- a/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/WatchedRecheckQuestion.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"05bd3d9bda601c0b","at":"+1,66 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
++{"key":"65f005157c9b49de","at":"+1,97 (added)","box":"b","what":"The student's re-check question. Imported only by WatchedRecheckPrompt.jsx, itself only behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json b/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
+index 5bc18829a..5ddfdf960 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/watchedRecheck/WatchedRecheck.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"3b3ccb1816f9d5af","at":"+1,264 (added)","box":"b","what":"The teacher's watched re-check button and dialog. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
++{"key":"0161e348e972a425","at":"+1,269 (added)","box":"b","what":"The teacher's watched re-check button and dialog. Imported only behind the build switch WATCHED_RECHECK_SCREENS, off: off, it is in no file of the build. notes/watched-recheck.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json b/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json
+index a7713fc35..26d1423db 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/watchedRecheck/watchedRecheckClient.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1a56f4bf7b3099f8","at":"+1,62 (added)","box":"b","what":"The browser's calls for the watched re-check. Imported only by the two screens, which are behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
++{"key":"29f7c79d3e208914","at":"+1,64 (added)","box":"b","what":"The browser's calls for the watched re-check. Imported only by the two screens, which are behind the build switch WATCHED_RECHECK_SCREENS, off. notes/watched-recheck.md"}
+ ]
+diff --git a/functions/shared/watchedRecheck.mjs b/functions/shared/watchedRecheck.mjs
+index 77cf5b05d..e7c2acd95 100644
+--- a/functions/shared/watchedRecheck.mjs
++++ b/functions/shared/watchedRecheck.mjs
+@@ -195,6 +195,19 @@ export const watchedRecheckState = ({ asked = null, result = null, dealt = null,
+   return { state: 'ready', result: null };
+ };
+ 
++/**
++ * The student's way out (the owner's yes, Q895): a button under the question.
++ * Pressing it is the student's answer, kept as its own value and never as
++ * typed words; it ends the student's prompt; and it is neither a match nor a
++ * mismatch.
++ */
++export const WATCHED_RECHECK_DONT_KNOW = 'I don\'t know how to do this';
++export const WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER = `The student pressed "${WATCHED_RECHECK_DONT_KNOW}".`;
++/** The answer kept for that button. */
++export const watchedRecheckDontKnowAnswer = (atIso) => ({ dontKnow: true, text: null, response: null, at: clean(atIso) || null });
++/** Whether a kept answer is that button. Only the value `true` is. */
++export const watchedRecheckAnsweredDontKnow = (answer = null) => Boolean(answer && typeof answer === 'object' && answer.dontKnow === true);
++
+ /** What a teacher reads when a started re-check is found off the student's screen with no result. */
+ export const WATCHED_RECHECK_TAKEN_DOWN = 'This re-check is no longer on the student\'s screen. A change to the student\'s My Math Path recommendation takes it down. Press Start again when you are watching.';
+ 
+diff --git a/functions/watchedRecheckFunctions.js b/functions/watchedRecheckFunctions.js
+index 9b6e6c0f6..12d6315ad 100644
+--- a/functions/watchedRecheckFunctions.js
++++ b/functions/watchedRecheckFunctions.js
+@@ -135,7 +135,9 @@ async function studentNow(db, { studentId, teacherEmail, nowMs }) {
+  */
+ async function answerForTeacher(held) {
+   if (!held?.answered || !held.answer) return null;
+-  const { instance, grading } = await shared();
++  const { rules, instance, grading } = await shared();
++  // "I don't know how to do this": its own value, and neither a match nor a mismatch.
++  if (rules.watchedRecheckAnsweredDontKnow(held.answer)) return { text: null, dontKnow: true, matches: null, at: held.answer.at || null };
+   let matches = null;
+   try {
+     const response = JSON.parse(held.answer.response);
+@@ -496,9 +498,11 @@ exports.answerWatchedRecheck = onCall(withCallerDistrict("answerWatchedRecheck",
+   await requireDistrictFeature("watchedRecheck", request.auth);
+   const { rules } = await shared();
+   const recheckId = validId(request.data?.recheckId);
+-  const response = request.data?.response && typeof request.data.response === "object" ? request.data.response : null;
+-  if (!recheckId || !response) throw new HttpsError("invalid-argument", "Enter your answer first.");
+-  if (JSON.stringify(response).length > RESPONSE_BYTES_LIMIT) throw new HttpsError("invalid-argument", "That answer is too long to save.");
++  // The student's way out: the button, sent as its own value. Nothing typed goes with it.
++  const dontKnow = request.data?.dontKnow === true;
++  const response = !dontKnow && request.data?.response && typeof request.data.response === "object" ? request.data.response : null;
++  if (!recheckId || (!response && !dontKnow)) throw new HttpsError("invalid-argument", "Enter your answer first.");
++  if (response && JSON.stringify(response).length > RESPONSE_BYTES_LIMIT) throw new HttpsError("invalid-argument", "That answer is too long to save.");
+   const db = getFirestore();
+   const ref = db.collection(STUDENT_SCREEN).doc(studentId);
+   const nowMs = Date.now();
+@@ -511,7 +515,7 @@ exports.answerWatchedRecheck = onCall(withCallerDistrict("answerWatchedRecheck",
+     // Whether it matches is worked out for the teacher alone (answerForTeacher).
+     transaction.update(ref, {
+       "watchedRecheck.answered": true,
+-      "watchedRecheck.answer": {
++      "watchedRecheck.answer": dontKnow ? rules.watchedRecheckDontKnowAnswer(new Date(nowMs).toISOString()) : {
+         text: text(request.data?.answerText).slice(0, ANSWER_TEXT_LIMIT) || null,
+         response: JSON.stringify(response),
+         at: new Date(nowMs).toISOString(),
+diff --git a/src/components/student/WatchedRecheckPrompt.jsx b/src/components/student/WatchedRecheckPrompt.jsx
+index ac64ad944..921b69479 100644
+--- a/src/components/student/WatchedRecheckPrompt.jsx
++++ b/src/components/student/WatchedRecheckPrompt.jsx
+@@ -20,7 +20,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
+ import { db } from '../../firebase.js';
+ import Dialog from '../../ui/Dialog.jsx';
+ import {
+-  WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE, dealtWatchedRecheck,
++  WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE, dealtWatchedRecheck, watchedRecheckAnsweredDontKnow,
+ } from '../../../functions/shared/watchedRecheck.mjs';
+ 
+ const WatchedRecheckQuestion = lazy(() => import('./WatchedRecheckQuestion.jsx'));
+@@ -54,6 +54,8 @@ export default function WatchedRecheckPrompt({ studentId, studentProfile = null
+   }, [studentId]);
+ 
+   if (!dealt || !dealt.question || !dealt.pin || dealt.recheckId === doneId) return null;
++  // "I don't know how to do this" ends the prompt: the student goes back to their work.
++  if (watchedRecheckAnsweredDontKnow(dealt.answer)) return null;
+   const answered = dealt.answered === true;
+   return (
+     <div role="presentation" style={overlayStyle} data-watched-recheck-prompt>
+diff --git a/src/components/student/WatchedRecheckQuestion.jsx b/src/components/student/WatchedRecheckQuestion.jsx
+index 719b90fd8..c31be4429 100644
+--- a/src/components/student/WatchedRecheckQuestion.jsx
++++ b/src/components/student/WatchedRecheckQuestion.jsx
+@@ -12,9 +12,11 @@ import QuestionEngine from '../../QuestionEngine.jsx';
+ import { buildQuestionDraftKey } from '../../questionDraftStorage.js';
+ import { normalizeCheckpointResponse } from '../../platform/performance/responseCheckpoint.js';
+ import { normalizeDeliveryPin } from '../../../functions/shared/questionGenerationIdentity.mjs';
+-import { answerWatchedRecheck } from '../../platform/teacher/watchedRecheck/watchedRecheckClient.js';
++import { WATCHED_RECHECK_DONT_KNOW } from '../../../functions/shared/watchedRecheck.mjs';
++import { answerWatchedRecheck, answerWatchedRecheckDontKnow } from '../../platform/teacher/watchedRecheck/watchedRecheckClient.js';
+ 
+ const UNAVAILABLE = 'This question could not be shown. Tell your teacher. They can ask it aloud.';
++const DONT_KNOW_NOT_SAVED = 'That was not saved. Check the connection and press the button again.';
+ const NOT_SAVED = 'Your answer was not saved. Check the connection and press Submit again.';
+ 
+ /** The typed answer as a line a teacher can read beside the paper. */
+@@ -31,6 +33,32 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+   const familyContext = useMemo(() => ({ assignmentId, storageIndex: 0, variant: pin?.variant ?? 0, pin, requirePin: true }), [assignmentId, pin]);
+   const rendered = useRef(null);
+   const [unavailable, setUnavailable] = useState(!pin);
++  const [wayOut, setWayOut] = useState('idle');
++
++  // The way out: saved as the student's answer, and the prompt closes when the record says so.
++  const dontKnow = useCallback(async () => {
++    setWayOut('saving');
++    try {
++      await answerWatchedRecheckDontKnow({ recheckId: dealt.recheckId });
++      setWayOut('saved');
++    } catch {
++      setWayOut('failed');
++    }
++  }, [dealt.recheckId]);
++  const wayOutButton = (
++    <div style={{ marginTop: 16 }}>
++      <button
++        type="button"
++        data-watched-recheck-dont-know
++        disabled={wayOut === 'saving' || wayOut === 'saved'}
++        onClick={dontKnow}
++        style={{ padding: '10px 16px', borderRadius: 9, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 700, cursor: 'pointer' }}
++      >
++        {WATCHED_RECHECK_DONT_KNOW}
++      </button>
++      {wayOut === 'failed' && <p role="alert" style={{ margin: '8px 0 0' }}>{DONT_KNOW_NOT_SAVED}</p>}
++    </div>
++  );
+ 
+   const handleGrade = useCallback(async (unusedVerdict, unusedDetails, parts, unusedSupport, responseKey, attemptMetadata = {}) => {
+     if (!rendered.current) return { blocked: true, message: 'This question is still loading. Try Submit again in a moment.' };
+@@ -43,8 +71,9 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+     }
+   }, [dealt.recheckId]);
+ 
+-  if (unavailable) return <p role="alert" data-watched-recheck-unavailable>{UNAVAILABLE}</p>;
++  if (unavailable) return <><p role="alert" data-watched-recheck-unavailable>{UNAVAILABLE}</p>{wayOutButton}</>;
+   return (
++    <>
+     <QuestionEngine
+       key={pin.fingerprint}
+       question={dealt.question}
+@@ -62,5 +91,7 @@ export default function WatchedRecheckQuestion({ studentId, dealt, studentProfil
+       assignmentId={assignmentId}
+       showStandardBadge={false}
+     />
++    {wayOutButton}
++    </>
+   );
+ }
+diff --git a/src/components/teacher/watchedRecheck/WatchedRecheck.jsx b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
+index f2a8dd338..1d1874d55 100644
+--- a/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
++++ b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
+@@ -22,7 +22,7 @@ import Dialog from '../../../ui/Dialog.jsx';
+ import { formatStudentName } from '../../../platform/studentName.js';
+ import {
+   WATCHED_RECHECK_MISS_CAUTION, WATCHED_RECHECK_NO_QUESTION, WATCHED_RECHECK_NOTE_LIMIT, WATCHED_RECHECK_RESULT,
+-  WATCHED_RECHECK_RESULT_LABEL, WATCHED_RECHECK_TAKEN_DOWN, WATCHED_RECHECK_WORK_KINDS, watchedRecheckTakenDown,
++  WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER, WATCHED_RECHECK_RESULT_LABEL, WATCHED_RECHECK_TAKEN_DOWN, WATCHED_RECHECK_WORK_KINDS, watchedRecheckTakenDown,
+ } from '../../../../functions/shared/watchedRecheck.mjs';
+ import {
+   askWatchedRecheck, openWatchedRecheck, recordWatchedRecheckResult, saveWatchedRecheckSetting, startWatchedRecheck,
+@@ -110,7 +110,12 @@ function Recheck({ entry, studentName, busy, onStart, onRecord }) {
+         </div>
+       )}
+       {started && <div className="tw-small" role="status">The question is on the student's screen now. There is no timer.</div>}
+-      {started && entry.answer && (
++      {started && entry.answer?.dontKnow === true && (
++        <div className="tw-small" data-watched-recheck-answer="dontKnow">
++          <strong>{WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER}</strong> It is not counted as a match or a mismatch. What you saw on the paper is the result.
++        </div>
++      )}
++      {started && entry.answer && entry.answer.dontKnow !== true && (
+         <div className="tw-small" data-watched-recheck-answer>
+           The student typed: <strong>{entry.answer.text || 'an answer'}</strong>
+           {entry.answer.matches === true && ' (matches the answer)'}
+diff --git a/src/platform/teacher/watchedRecheck/watchedRecheckClient.js b/src/platform/teacher/watchedRecheck/watchedRecheckClient.js
+index d144c34b5..9068daf1d 100644
+--- a/src/platform/teacher/watchedRecheck/watchedRecheckClient.js
++++ b/src/platform/teacher/watchedRecheck/watchedRecheckClient.js
+@@ -20,6 +20,8 @@ export const askWatchedRecheck = ({ studentId, assignmentId, standard }) => call
+ export const startWatchedRecheck = ({ recheckId }) => call('startWatchedRecheck', { recheckId });
+ export const recordWatchedRecheckResult = ({ recheckId, result, note = '' }) => call('recordWatchedRecheckResult', { recheckId, result, note });
+ export const answerWatchedRecheck = ({ recheckId, response, answerText = '' }) => call('answerWatchedRecheck', { recheckId, response, answerText });
++/** The student's way out: "I don't know how to do this", sent as its own value. */
++export const answerWatchedRecheckDontKnow = ({ recheckId }) => call('answerWatchedRecheck', { recheckId, dontKnow: true });
+ 
+ /** What the server said, as a sentence a person can read. Never a code. */
+ export const watchedRecheckProblem = (error) => {
+diff --git a/tests/browser/teacherWorkflow/fakeWatchedRecheck.js b/tests/browser/teacherWorkflow/fakeWatchedRecheck.js
+index 346342d57..775d4781c 100644
+--- a/tests/browser/teacherWorkflow/fakeWatchedRecheck.js
++++ b/tests/browser/teacherWorkflow/fakeWatchedRecheck.js
+@@ -28,6 +28,8 @@ import {
+   watchedRecheckSummary,
+   watchedRecheckValuesToStore,
+   watchedRecheckWorkIsTest,
++  watchedRecheckAnsweredDontKnow,
++  watchedRecheckDontKnowAnswer,
+ } from '../../../functions/shared/watchedRecheck.mjs';
+ import { pickWatchedRecheckQuestion, watchedRecheckStandards } from '../../../functions/shared/watchedRecheckQuestion.mjs';
+ import { effectiveAttendanceForStudentDay } from '../../../functions/shared/attendanceDay.mjs';
+@@ -73,6 +75,7 @@ const studentNow = (studentId, nowMs) => {
+ // What the student typed, as the teacher reads it: whether it matches is worked out here and never stored.
+ const answerForTeacher = (held) => {
+   if (!held?.answered || !held.answer) return null;
++  if (watchedRecheckAnsweredDontKnow(held.answer)) return { text: null, dontKnow: true, matches: null, at: held.answer.at || null };
+   let matches = null;
+   try {
+     const drawn = reproduceFamilyQuestionFromPin({ question: held.question, pin: held.pin });
+@@ -243,8 +246,9 @@ export const watchedRecheckHandlers = {
+   // The student's call: the harness's signed-in student is the one in the address.
+   answerWatchedRecheck: (data = {}, studentId) => {
+     const recheckId = text(data.recheckId);
+-    const response = data.response && typeof data.response === 'object' ? data.response : null;
+-    if (!recheckId || !response) throw rejection('invalid-argument', 'Enter your answer first.');
++    const dontKnow = data.dontKnow === true;
++    const response = !dontKnow && data.response && typeof data.response === 'object' ? data.response : null;
++    if (!recheckId || (!response && !dontKnow)) throw rejection('invalid-argument', 'Enter your answer first.');
+     const path = `studentPathInterventions/${studentId}`;
+     const nowMs = Date.now();
+     const dealt = dealtWatchedRecheck(harnessStore.get(path) || null, nowMs);
+@@ -252,7 +256,7 @@ export const watchedRecheckHandlers = {
+     if (dealt.answered) return { recheckId, saved: true };
+     harnessStore.update(path, {
+       'watchedRecheck.answered': true,
+-      'watchedRecheck.answer': { text: text(data.answerText).slice(0, 300) || null, response: JSON.stringify(response), at: new Date(nowMs).toISOString() },
++      'watchedRecheck.answer': dontKnow ? watchedRecheckDontKnowAnswer(new Date(nowMs).toISOString()) : { text: text(data.answerText).slice(0, 300) || null, response: JSON.stringify(response), at: new Date(nowMs).toISOString() },
+     });
+     return { recheckId, saved: true };
+   },
+diff --git a/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
+index 92b014429..73232d9a1 100644
+--- a/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
++++ b/tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs
+@@ -25,6 +25,8 @@
+ //   T3  "Start — I am watching": only now is it on the student's screen
+ //   T3b a My Math Path recommendation set meanwhile takes the question off the
+ //       screen: the teacher's page says so, and Start puts it back
++//   S3  the student's way out, "I don't know how to do this": it ends the prompt
++//       and is kept as its own value; T7 the teacher's card says it plainly
+ //   S1  the student reads the owner's exact words over their work, with no
+ //       timer, answers once, and is told only that the teacher has the answer
+ //   T4  the teacher sees what the student typed, writes a note and records
+@@ -39,7 +41,7 @@ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { newSchoolContext } from './schoolClock.mjs';
+ import {
+-  WATCHED_RECHECK_EVENT_KIND, WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE, WATCHED_RECHECK_TAKEN_DOWN,
++  WATCHED_RECHECK_DONT_KNOW, WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER, WATCHED_RECHECK_EVENT_KIND, WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE, WATCHED_RECHECK_TAKEN_DOWN,
+ } from '../../../functions/shared/watchedRecheck.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -249,6 +251,51 @@ for (const viewport of VIEWPORTS) {
+   check(everything === await page.evaluate(() => window.__mmHarnessStore.paths('').filter((at) => /^(integrity|familyMessages|parentContacts|gradeHolds)/.test(at)).length), `T5 ${tag} no hold, review or family record was made`);
+   const unimplemented = await page.evaluate(() => (window.__mmHarness.unimplementedCalls || []).filter((name) => /watchedRecheck/i.test(name)));
+   check(unimplemented.length === 0, `T5 ${tag} every re-check call was answered by the harness`, unimplemented.join(', '));
++
++  /* --------- T6 / S3 / T7: the student's way out, "I don't know how to do this" */
++  await askAgain.waitFor({ timeout: 10000 }).catch(() => {});
++  await askAgain.locator('select').first().selectOption({ label: LESSON });
++  await askAgain.locator('select').nth(1).selectOption('A.3A');
++  await askAgain.getByRole('button', { name: 'Ask a watched re-check' }).click();
++  const third = dialog.locator('[data-watched-recheck-card="ready"]');
++  await third.waitFor({ timeout: 10000 }).catch(() => {});
++  await third.getByRole('button', { name: 'Start — I am watching' }).click();
++  await dialog.locator('[data-watched-recheck-card="started"]').waitFor({ timeout: 10000 }).catch(() => {});
++  await page.close();
++
++  page = await open(`as=student&studentId=${STUDENT}&questions=family`);
++  const prompt3 = page.locator('[data-watched-recheck-prompt]');
++  await prompt3.waitFor({ timeout: 120000 }).catch(() => {});
++  const wayOut = prompt3.locator('[data-watched-recheck-dont-know]');
++  await wayOut.waitFor({ timeout: 60000 }).catch(() => {});
++  check((await wayOut.count()) === 1 && (await wayOut.innerText().catch(() => '')) === WATCHED_RECHECK_DONT_KNOW, `S3 ${tag} the student has a way out, in plain words`, await prompt3.innerText().catch(() => 'no prompt'));
++  await shot(page, 's3-way-out');
++  await wayOut.click();
++  await page.waitForFunction(() => !document.querySelector('[data-watched-recheck-prompt]'), null, { timeout: 15000 }).catch(() => {});
++  check((await prompt3.count()) === 0, `S3 ${tag} pressing it ends the prompt`);
++  const wayOutKept = (await stored(page, 'screen', STUDENT))?.watchedRecheck;
++  check(wayOutKept?.answered === true && wayOutKept.answer?.dontKnow === true && wayOutKept.answer.text === null && wayOutKept.answer.response === null && !('matches' in wayOutKept.answer), `S3 ${tag} it is kept as its own value, not as typed words`, JSON.stringify(wayOutKept?.answer));
++  await page.reload();
++  await page.locator('[data-primary-action="true"]:visible').first().waitFor({ timeout: 120000 }).catch(() => {});
++  await page.waitForTimeout(1500);
++  check((await page.locator('[data-watched-recheck-prompt]').count()) === 0, `S3 ${tag} and the prompt does not come back`);
++  await page.close();
++
++  page = await teacherPage();
++  dialog = await openDialog(page);
++  const card3 = dialog.locator('[data-watched-recheck-card="started"]');
++  await card3.waitFor({ timeout: 10000 }).catch(() => {});
++  const told = card3.locator('[data-watched-recheck-answer="dontKnow"]');
++  const toldWords = await told.innerText().catch(() => '');
++  check((await told.count()) === 1 && toldWords.includes(WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER) && /not counted as a match or a mismatch/.test(toldWords), `T7 ${tag} the teacher's card says it plainly`, await dialog.innerText());
++  check(!/\(matches the answer\)|\(does not match the answer\)|The student typed/.test(await card3.innerText()), `T7 ${tag} with no match and no mismatch beside it`, await card3.innerText());
++  await shot(page, 't7-dont-know');
++  await card3.getByRole('button', { name: 'Could not show it' }).click();
++  await dialog.locator('[data-watched-recheck-card="recorded"]').first().waitFor({ timeout: 10000 }).catch(() => {});
++  events = await recheckEvents(page);
++  const third3 = events.filter((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT).find((event) => event.evidence?.answer?.dontKnow === true);
++  check(events.length === 6 && third3?.evidence?.result === 'couldNotShow' && third3.evidence.answer.matches === null && third3.evidence.answer.text === null, `T7 ${tag} the result record holds it, neither match nor mismatch`, JSON.stringify(third3?.evidence));
++  check((await stored(page, 'grade', STUDENT)) === gradeBefore, `T7 ${tag} the grade record is still what it was`);
+   await page.close();
+ 
+   /* --------------------------------------------- S2: nothing more to see */
+diff --git a/tests/integration/watchedRecheck.test.mjs b/tests/integration/watchedRecheck.test.mjs
+index 8d8cf8719..086cf7a94 100644
+--- a/tests/integration/watchedRecheck.test.mjs
++++ b/tests/integration/watchedRecheck.test.mjs
+@@ -447,3 +447,40 @@ test('a re-check is never asked on a Test lesson', async () => {
+   }
+   assert.deepEqual(await eventsOf(studentId), []);
+ });
++
++test('"I don\'t know how to do this" (Q895): kept as its own value, shown to the teacher, never a match or a mismatch, and no grade touched', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const gradeBefore = await gradeOf(studentId);
++  const asked = await askOne(studentId);
++  // Not before Start, and not for another re-check.
++  await assert.rejects(call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, dontKnow: true })), refusedFor('not-open'));
++  await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  await assert.rejects(call('answerWatchedRecheck', student(studentId, { recheckId: `${asked.recheckId}x`, dontKnow: true })), refusedFor('not-open'));
++  // Only the value true is the button; anything else is not an answer.
++  await assert.rejects(call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, dontKnow: 'true' })), (error) => error.code === 'invalid-argument');
++  // Words typed alongside are not kept: the button is the whole answer.
++  assert.deepEqual(await call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, dontKnow: true, response: response('7'), answerText: '7' })), { recheckId: asked.recheckId, saved: true });
++  const { watchedRecheck: held } = await screenOf(studentId);
++  assert.equal(held.answered, true);
++  assert.deepEqual({ ...held.answer, at: typeof held.answer.at }, { dontKnow: true, text: null, response: null, at: 'string' });
++  // Once: a typed answer afterwards changes nothing.
++  await call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, response: response('9'), answerText: '9' }));
++  assert.deepEqual((await screenOf(studentId)).watchedRecheck.answer, held.answer);
++
++  const open = await call('watchedRecheckSetting', teacher({ action: 'open', classId: CLASS, studentId }));
++  assert.deepEqual([open.today[0].state, open.today[0].answer.dontKnow, open.today[0].answer.matches, open.today[0].answer.text], ['started', true, null, null]);
++  await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'couldNotShow' }));
++  const result = (await eventsOf(studentId)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
++  assert.deepEqual({ ...result.evidence.answer, at: typeof result.evidence.answer.at }, { text: null, dontKnow: true, matches: null, at: 'string' });
++  assert.equal(await screenOf(studentId), null);
++  assert.equal(await gradeOf(studentId), gradeBefore);
++
++  // "I did not watch" keeps nothing, this included.
++  const other = await seedStudent();
++  const second = await askOne(other);
++  await call('startWatchedRecheck', teacher({ recheckId: second.recheckId }));
++  await call('answerWatchedRecheck', student(other, { recheckId: second.recheckId, dontKnow: true }));
++  await call('recordWatchedRecheckResult', teacher({ recheckId: second.recheckId, result: 'didNotWatch' }));
++  assert.equal((await eventsOf(other)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT).evidence.answer, null);
++});
+diff --git a/tests/platform/watchedRecheck.test.mjs b/tests/platform/watchedRecheck.test.mjs
+index 0e66e88d6..5c52fe3a7 100644
+--- a/tests/platform/watchedRecheck.test.mjs
++++ b/tests/platform/watchedRecheck.test.mjs
+@@ -16,6 +16,7 @@ import {
+   watchedRecheckNote, watchedRecheckRefusal, watchedRecheckSettingToStore, watchedRecheckState, watchedRecheckSummary,
+   WATCHED_RECHECK_SETTING_IDS, WATCHED_RECHECK_TAKEN_DOWN, watchedRecheckKept, watchedRecheckSettingFromRecord,
+   watchedRecheckTakenDown, watchedRecheckValuesToStore,
++  WATCHED_RECHECK_DONT_KNOW, WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER, watchedRecheckAnsweredDontKnow, watchedRecheckDontKnowAnswer,
+   WATCHED_RECHECK_WORK_IS_TEST, heldWatchedRecheck, watchedRecheckId, watchedRecheckNoteFor, watchedRecheckWorkIsTest,
+ } from '../../functions/shared/watchedRecheck.mjs';
+ import { pickWatchedRecheckQuestion, watchedRecheckStandards } from '../../functions/shared/watchedRecheckQuestion.mjs';
+@@ -246,7 +247,7 @@ test('it writes only its two records, the class setting and what is on the stude
+   assert.doesNotMatch(backend, /teamsSync|parentContact|familyMessage|familyOutreach|gradeOverride|teacherGradeOverrides|classroomGradeSync|sendMail|outbox/i);
+   // The checker is called, never changed, and its verdict is stored only as a fact beside the teacher's result.
+   assert.match(region(backend, 'async function answerForTeacher(', '\n}\n'), /grading\.gradeFamilyInstanceResponse\(/);
+-  assert.match(bodyOf('answerWatchedRecheck'), /"watchedRecheck\.answer": \{/);
++  assert.match(bodyOf('answerWatchedRecheck'), /"watchedRecheck\.answer": /);
+ });
+ 
+ test('"I did not watch" keeps nothing about the student, and a result is recorded once', () => {
+@@ -385,3 +386,34 @@ test('what an audit found: the student is never told whether it matched, a Test
+     assert.match(executableSource(read('src/platform/teacher/watchedRecheck/watchedRecheckClient.js')), /\.filter\(\(assignment\) => !watchedRecheckWorkIsTest\(assignment\)\)/);
+   }
+ });
++
++test('the student\'s way out (Q895): "I don\'t know how to do this" is its own value, ends the prompt, and is neither a match nor a mismatch', () => {
++  assert.equal(WATCHED_RECHECK_DONT_KNOW, 'I don\'t know how to do this');
++  assert.equal(WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER, 'The student pressed "I don\'t know how to do this".');
++  // Its own value: no typed words and no response go with it.
++  assert.deepEqual(watchedRecheckDontKnowAnswer('2026-10-06T15:00:00.000Z'), { dontKnow: true, text: null, response: null, at: '2026-10-06T15:00:00.000Z' });
++  assert.equal(watchedRecheckAnsweredDontKnow(watchedRecheckDontKnowAnswer('t')), true);
++  // A student who types those words has typed an answer; only the value counts.
++  for (const typed of [null, undefined, 'x', {}, { text: WATCHED_RECHECK_DONT_KNOW }, { dontKnow: 'true' }, { dontKnow: 1 }]) assert.equal(watchedRecheckAnsweredDontKnow(typed), false, JSON.stringify(typed));
++
++  const server = executableSource(read('functions/watchedRecheckFunctions.js'));
++  const answer = region(server, 'exports.answerWatchedRecheck = ', '\n}));');
++  assert.match(answer, /const dontKnow = request\.data\?\.dontKnow === true;/);
++  assert.match(answer, /"watchedRecheck\.answer": dontKnow \? rules\.watchedRecheckDontKnowAnswer\(/);
++  // Same door as a typed answer: the student's own open question, once.
++  assert.ok(answer.indexOf('if (!dealt || dealt.recheckId !== recheckId) throw') < answer.indexOf('"watchedRecheck.answer"'));
++  assert.ok(answer.indexOf('if (dealt.answered) return;') < answer.indexOf('"watchedRecheck.answer"'));
++  // For the teacher it is never checked: no match and no mismatch.
++  assert.match(region(server, 'async function answerForTeacher(', '\n}\n'), /if \(rules\.watchedRecheckAnsweredDontKnow\(held\.answer\)\) return \{ text: null, dontKnow: true, matches: null, at: held\.answer\.at \|\| null \};/);
++
++  // The student's screen: the button is under the question, and the prompt is gone once the record says so.
++  const question = executableSource(read('src/components/student/WatchedRecheckQuestion.jsx'));
++  assert.match(question, /data-watched-recheck-dont-know[\s\S]*?\{WATCHED_RECHECK_DONT_KNOW\}/);
++  assert.match(question, /answerWatchedRecheckDontKnow\(\{ recheckId: dealt\.recheckId \}\)/);
++  assert.match(executableSource(read('src/platform/teacher/watchedRecheck/watchedRecheckClient.js')), /answerWatchedRecheckDontKnow = \(\{ recheckId \}\) => call\('answerWatchedRecheck', \{ recheckId, dontKnow: true \}\);/);
++  assert.match(executableSource(read('src/components/student/WatchedRecheckPrompt.jsx')), /if \(watchedRecheckAnsweredDontKnow\(dealt\.answer\)\) return null;/);
++  // The teacher's card says it plainly, and never beside "matches" or "does not match".
++  const card = executableSource(read('src/components/teacher/watchedRecheck/WatchedRecheck.jsx'));
++  assert.match(card, /entry\.answer\?\.dontKnow === true && \(\s*<div className="tw-small" data-watched-recheck-answer="dontKnow">\s*<strong>\{WATCHED_RECHECK_DONT_KNOW_FOR_TEACHER\}<\/strong> It is not counted as a match or a mismatch\./);
++  assert.match(card, /\{started && entry\.answer && entry\.answer\.dontKnow !== true && \(/);
++});
