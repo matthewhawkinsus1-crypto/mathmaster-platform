@@ -160,3 +160,5 @@ Near tests here are the unit test files that name the page or its new test. Not 
 **C8's whole suites, tree `5bed55130ab3`,** alone on the machine, ended 04:17 UTC, 31 December: `tests/platform` 25,717 tests, 25,715 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, C8 `720f564d6b45` is **READY, switched off, once the integrator says yes to its lines in `src/TeacherHome.jsx`.** Lane A cuts its CI step.
 
 **Conduct's whole suites on the new main, tree `857300c13f35`,** alone on the machine, ended 05:15 UTC, 31 December: `tests/platform` 25,072 tests, 25,070 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. **READY on `06614a7ee2e2`, NOT APPLIED: it waits only for the owner's yes, CF1.** Restore on the new main is running next.
+
+**Restore's whole suites on the new main, tree `40cf0cd4a26c`,** alone on the machine, ended 06:13 UTC, 31 December: `tests/platform` 25,071 tests, 25,069 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, `841f023182ea` is **READY on `06614a7ee2e2`, NOT APPLIED: it waits only for the owner's yes, CF2.** LC5 is running next, then Conduct on the fourth step's end.
