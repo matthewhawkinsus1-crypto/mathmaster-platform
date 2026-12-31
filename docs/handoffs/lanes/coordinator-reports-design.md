@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026, 08:40 UTC: the switch ledger, measured as one landing
+
+**The lanes lead, 08:28 UTC:**
+
+> An auditor found twice tonight that "switch ledger 0 after each patch" does NOT show that ONE landing passes. You wrote "ledger 0 in one step from 23f5bdcca" for 01+02+05+06: confirm that this was all four in ONE merge from the base (not file by file), and run the same with 03 under 05 (to 4db7df4c4855). Tell me the command and results; if one fails, cut a records-only file for a one-landing way and send it to your auditor. Nothing else is owed from you.
+
+The earlier 0 was of the end tree against `main`, with the files in several commits. Measured now as one commit: 01, 02, 05 and 06 are 0 from `main` and 0 from the integrator's posted end. With 03 as well it is 0 from `main` and 1 from the posted end; for that case only there is `03b`, records only, sha256 `e15fa5e3a47b`, tree `441ae736f927`, with which it is 0. Command and table: `slice-patches/coordinator-role/README.md`. Also run on that tree: `tests/platform/switchLedger.test.mjs`, 14 of 14. Nothing else was run for `03b`, which changes no code.
+
 ## 31 December 2026, 02:59 UTC: 06 is READY
 
 06, sha256 `69cbb606e8b1`, tree `1166082309ce` to `b0313bd8b32b`, on 01, 02 and 05. What ran here, and what did not: the entry below. One new server function, `listCoordinators`, which only reads.

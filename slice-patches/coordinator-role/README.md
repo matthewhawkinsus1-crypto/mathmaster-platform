@@ -14,6 +14,18 @@ Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248
 
 05 goes on with or without 03 (with 03 under it, the tree after is `9113d4a022cd`). 03's ledger record is joined for one step from `main`: `--base 23f5bdcca` is 0; from its own parent alone it is not. 04, the sign-in, is not here: it waits for the integrator on `functions/accountsFunctions.js` and is not cut on this base yet.
 
+## One landing, measured as ONE commit on tree `d2941fbe7e47`
+
+`git apply --index` of the files in the order named, one commit, then `node scripts/switch-ledger.mjs --base <base>`:
+
+| Files in the one commit | Tree | `--base 23f5bdcca`: the line and these land on `main` together | `--base` the commit of tree `d2941fbe7e47`: the line landed first |
+|---|---|---|---|
+| 01 02 05 06 | `b0313bd8b32b` | 0 | 0 |
+| 01 02 03 05 06 | `4db7df4c4855` | 0 | **1** |
+| 01 02 03 05 06 and `03b` | `441ae736f927` | **1** | 0 |
+
+`03b-RECORDS-IF-THE-BASE-LANDED-FIRST` (`e15fa5e3a47b`) changes one ledger record file and nothing else. Put it on **only** if the line is on `main` before 03 is. 03 is held and is to be cut again, so both ways may be out of date by then.
+
 One new server function, `setCoordinator` (05), refused while the switch is off. It writes `teacherDirectory`, `adminAuditLog` and the person's sign-in accounts. No trigger, no rule, no file under `src/`.
 
 **What 05 moves in lists and counts every lane shares (joins):**
