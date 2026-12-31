@@ -76,7 +76,7 @@ On that last tree: the planted fault in the rule red, ledger 0, lint 0. Full run
 
 On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangent's reader in place of the secant's, stays green because it changes nothing: the rule asks only whether an answer can be read, and the two readers differ only in the units they count in. Ledger 0, lint 0. Full run: 25,940 tests, 25,937 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 602 of 602.
 
-**With 60 to 64 too** (curved pieces), after those: the six in [`with-curved-pieces/`](with-curved-pieces/), not 60 to 65.
+**With 60 to 66 too** (curved pieces), after those: the eight in [`with-curved-pieces/`](with-curved-pieces/), not 60 to 67.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -86,6 +86,8 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 | 4 | A curve's missing point is named, and the switch ledger | `f007dd666bd22849623cd2e2901979eb7451c06c` | `09af78c7305b0103664909feaa0be351d1129253` | `5821c146c927ddeecbe5fa6a7303aaeb133dd95eec4003fa06ceb5797125cdaf` |
 | 5 | 64, on this tree; its code is the same | `26aadf7b7f8a6e2443a7ccfb760a2c8b5fb70b0b` | `7686bb57e7582891fe3b83034f1b0e15284b3dcd` | `341c7da3ed8549ee55fbf01e3d9d35fc1a9e1442331aad0609d254f07240486f` |
 | 6 | The switch ledger | `4967cd1d46f553d3d1bdb69af2ee0170a7b52cd5` | `f96aaa6646ff9111980113a1919b315709603e9d` | `44c5e7d019aa36b94003aa84ede1181b753b2a255ecdb985c6852a59ad8c70aa` |
+| 7 | 66, on this tree; its code is the same | `5a8079e8a3da873f34101196208daa214da3734a` | `a68d25fb6538118bfc52c4a1d42f5f0996f9c54b` | `303ca770baf67108fc7811a1e45fd7f73019c5bd18293d6891ce8d6b659d2a74` |
+| 8 | The switch ledger | `5957dd6d44406b186b9b01db3ea73365225b6ad3` | `1a1301254fb938375b554757390a9a10a34295ce` | `bf093f23c73e5999f7ab21706077c0b14c3fb6c21d003258d1b7d8aa772085a1` |
 
 On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
@@ -112,7 +114,7 @@ On the tree of 4: planted faults in the rule 2 of 2 red, ledger 0, lint 0; full 
 
 On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; 25,915 platform tests, 25,912 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; `unfinishedAnswer.mjs --new-courses` 430 ok; the switches-off build is the base's, file by file.
 
-Checks of the six in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
+Checks of the eight in `with-read-a-wave/`: `unfinishedNewCourses.test.mjs` 8 of 8; planted faults in the new rule 5 of 5 red; switch ledger exit 0 for 3 and over everything with 4; browser `unfinishedAnswer.mjs --new-courses`, all 215 checks pass, reading a wave among them. The full suite was not run on this tree.
 
 The Unit Circle has no rule: a turned side is there or it is not, and how many marks a question wants is part of its answer. A proof's "lines it uses" are never called missing, because a given uses none.
 

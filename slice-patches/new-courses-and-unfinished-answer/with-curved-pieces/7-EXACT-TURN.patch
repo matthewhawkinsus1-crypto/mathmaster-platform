@@ -1,0 +1,79 @@
+From 5a8079e8a3da873f34101196208daa214da3734a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 21:41:58 +0000
+Subject: [PATCH] Reading a curve with thirds, fifths or ninths: its turn is
+ worked out exactly
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../toolMath/pieceGraph/pieceReading.mjs.json |  3 +-
+ .../toolMath/pieceGraph/pieceReading.mjs      |  3 +-
+ tests/platform/pieceCurves.test.mjs           | 28 +++++++++++++++++++
+ 3 files changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+index 6da0545a52cba260c21afd9bb517e676c46591ca..34424b1b467ba3fb5ef278bbaf11d130798035c7 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceReading.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"70bef2dfc5381e01","at":"+1,264 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
++{"key":"70bef2dfc5381e01","at":"+1,264 (added)","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"8941af6a5d308a5f","at":"+69,2","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/functions/shared/toolMath/pieceGraph/pieceReading.mjs b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+index 2b7eeb5d50c9dc96682bfcb550d8a6764a3737d7..0f7e1987f34f10ccfb1d9702d9f651efc32d6f44 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceReading.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceReading.mjs
+@@ -66,7 +66,8 @@ const ends = ({ lo, hi }) => [lo ?? -Infinity, hi ?? Infinity];
+ /** The spans, with every curve in two where it turns, so that each goes one way. The turn is a whole step (readPieces). */
+ const oneWay = (key) => key.flatMap((span) => {
+   if (!span.bend) return [span];
+-  const turn = -worth(span.slope) / (2 * worth(span.bend)) + 0;
++  // One division of whole numbers, so that thirds and fifths still come to the whole step.
++  const turn = (-span.slope.top * span.bend.under) / (2 * span.slope.under * span.bend.top) + 0;
+   const up = Math.sign(span.bend.top);
+   const [from, to] = ends(span);
+   if (to <= turn) return [{ ...span, goes: -up }];
+diff --git a/tests/platform/pieceCurves.test.mjs b/tests/platform/pieceCurves.test.mjs
+index 68deab0e67cc6303bd22d209bd0a1bce98754749..27e2d5a3c853a942b5a27476c05de9e329c0fbf2 100644
+--- a/tests/platform/pieceCurves.test.mjs
++++ b/tests/platform/pieceCurves.test.mjs
+@@ -65,6 +65,34 @@ test('GENERATED: what is read off a curve and a line is what their rules give cl
+   assert.ok(seen.graphs > 700 && seen.turns > 300 && seen.zeros > 300 && seen.folds > 5 && seen.none > 50, JSON.stringify(seen));
+ });
+ 
++test('a curve with thirds, fifths or ninths in its rule turns at the whole step, and right answers about it are marked right', () => {
++  const minus = (value) => String(value).replace('-', '−');
++  let seen = 0;
++  // The reach is where the curve comes to a crossing of the grid again.
++  for (const [top, under, reach] of [[1, 3, 3], [2, 3, 3], [4, 3, 3], [1, 5, 5], [2, 5, 5], [1, 9, 3], [2, 9, 3], [4, 9, 3], [5, 9, 3]]) for (const up of [1, -1]) for (let h = -5; h <= 5; h += 1) for (const k of [-5, -1, 0, 2, 5]) {
++    const [a, from, to, end] = [up * top, h - reach, h + reach, k + (up * top * reach * reach) / under];
++    const question = { type: 'pieceGraph', toolId: 'pieceGraph', mode: 'describePieces', prompt: 'Read it.', pieces: [{ square: `${a}/${under}`, slope: `${-2 * a * h}/${under}`, intercept: `${a * h * h + k * under}/${under}`, from, to }], grid: { xFrom: from - 2, yFrom: Math.min(k, end) }, asks: ['range', 'increasing', 'decreasing', 'maximum', 'minimum', 'relativeMaximum', 'relativeMinimum'] };
++    const where = JSON.stringify(question.pieces);
++    assert.deepEqual(pieceQuestionProblems(question), [], where);
++    const [left, right, low, high] = [`(${from}, ${h})`, `(${h}, ${to})`, Math.min(k, end), Math.max(k, end)];
++    const turn = { [up > 0 ? 'relativeMinimum' : 'relativeMaximum']: minus(k), [up > 0 ? 'relativeMaximum' : 'relativeMinimum']: 'none' };
++    const answers = { range: `[${low}, ${high}]`, increasing: up > 0 ? right : left, decreasing: up > 0 ? left : right, maximum: String(high), minimum: String(low), ...turn };
++    const marked = pieceGraphGrader().grade(question, { answers });
++    assert.equal(marked.score, 1, `${where} ${JSON.stringify(marked.parts?.filter(({ isCorrect }) => !isCorrect))}`);
++    seen += 1;
++  }
++  assert.equal(seen, 990);
++});
++
++test('a curve to read turns where two lines of the grid meet, or the question is refused', () => {
++  const problems = (piece) => pieceQuestionProblems({ type: 'pieceGraph', mode: 'describePieces', prompt: 'Read it.', pieces: [piece], asks: ['increasing'] }).join();
++  const why = problems({ square: 1, slope: 1, intercept: 0, from: -3, to: 2 });
++  assert.match(why, /turn/, 'between two lines across, and up');
++  assert.equal(problems({ square: '1/2', intercept: '1/2', from: -3, to: 3 }), why, 'at (0, 1/2)');
++  assert.equal(problems({ square: 4, slope: 4, intercept: -2, from: -2, to: 1 }), why, 'at (−1/2, −3)');
++  assert.equal(problems({ square: '1/2', intercept: '1/2', from: 1, to: 3 }), '', 'a turn it never comes to');
++});
++
+ test('a zero that no line of the grid meets stops the question, and a curve that never meets the axis has none', () => {
+   const problems = (piece, asks) => pieceQuestionProblems({ type: 'pieceGraph', mode: 'describePieces', prompt: 'Read it.', pieces: [piece], asks }).join(' ');
+   assert.match(problems({ square: 1, intercept: -2, from: -2, to: 2 }, ['zeros']), /falls between two lines of the grid/);
+-- 
+2.43.0
+
