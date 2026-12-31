@@ -28,3 +28,5 @@ Two boxes are Gate Rider's own, `b` (`submissionIngestion.mjs`, `toolSchemas.js`
 **Ran:** the ledger as in both tables; `switchLedger.test.mjs` and the other ledger test, green. No product line and no test changes, so nothing else was run.
 
 **If the base moves to the line with main `666581f983f9`:** the rehearsed end `59d3ef35798a` as one commit passes from that main and FAILS from the rehearsed base `f9a45395a971`. A file for it is cut when a base is posted.
+
+**Audit one, 31 December 2026, 08:46 UTC: TAKE,** for landing on `d2941fbe7e47` and nowhere else. If the base moves, this file does not go with it.

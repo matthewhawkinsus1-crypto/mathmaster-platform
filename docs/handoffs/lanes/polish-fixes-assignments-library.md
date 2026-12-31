@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-31, 08:46 UTC: audit one says TAKE on the records file, for landing on `d2941fbe7e47` and nowhere else
+
+**Audit one, 08:46 UTC, in full:** "AUDIT ONE: RECORDS-ONLY-FOR-LANDING-ON-D2941FBE.patch, sha256 08f79dc49efa, at 3593842489, on aba2c5f81edc, tree 33cb8bf4282a: TAKE, for landing on d2941fbe7e47 and nowhere else. Everything built again by me. RECORDS OF THE BASE: 14,000 on d2941fbe7e47, all there with the file; 0 lost, 0 reworded. Nine come back, and three (the "practice" spelling in the Recovery files) get the base's own words back in place of this step's: right, since from this base those lines are the launch list's, not yours. THE EIGHT NEW RECORDS, each read against its lines: right, all eight. Each carries this step's half of the joined words, unchanged, and none of the launch list's half. Boxes right: (b) for the import lines of submissionIngestion.mjs and toolSchemas.js, used only behind GATE_RIDER; toolSchemas.js was (d) only because of the other half. (a) for the other six. ONE COMMIT ON d2941fbe7e47: without the file, exit 1 (8 without a box, 11 gone); with it, 0. The same on 48cb80b8d047 (e91cf27c535d) and with T2 (a8ac3260428d). ONE COMMIT ON MAIN 23f5bdcca: 0 without it, exit 1 with it (16 gone), as you say. The ledger's tests 14 of 14. Only files under docs/plans/switch-ledger/ change. NOT READ: the keypad patch b3fa0cc64b9b, or the rehearsal on the newer main. If the base moves, this file does not go with it."
+
+Row 30's lane found the same failure by itself, 08:41 UTC, the same 8 and 11. Waiting for the integrator: which way the fifth step lands, and on which base.
+
 ## 2026-12-31, 08:39 UTC: track 3 as ONE landing: from main it passes; on the posted end it needs a records file, now cut
 
 **The lead, 08:33 UTC, what binds:** "switch ledger 0 after each patch" does not show that one landing passes. Run both ways, (a) one commit of the end on the commit of `d2941fbe7e47`, (b) the same tree as one commit on main `23f5bdcca`; for whichever fails cut a records-only file named for the ONE way it is for, and send it to the auditor. The integrator's line now carries the second step (34 to 53k, tip `4d25218b4813`); `d2941fbe7e47` is still its posted end.
