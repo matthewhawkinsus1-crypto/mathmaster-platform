@@ -474,6 +474,11 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q935 to Q937 answered: yes (31 December 2026, 18:21 UTC).** The owner's words: "Yes to Q935 to Q937". Q938 (the whole Monday release's first-load bytes) was asked with them and is not answered.
+- **Q935:** the mend built under Q905 (main-5) may be merged after main-4, only with GitHub's checks green: on a phone, closing the example leaves the cursor on the step's heading. By the platform's own rule an upright tablet and a narrow Chromebook window count as a phone. No switch.
+- **Q936:** the mend built under Q911 (main-6) may be merged after it, on the same conditions: on the smallest phones the task folds while the keypad is up. No switch.
+- **Q937:** if a switch turned on by Monday's release proves faulty between 5 and 8 January, that one switch may be turned off by a release during those days, on his own yes for that one fault. Nothing else changes in the rule of no switch changes on those days.
+
 **Q932 to Q934 answered: yes (31 December 2026, 17:49 UTC).** The owner's words: "Yes to Q932 to Q934".
 - **Q932:** the switch-on set's measured first-load bytes for the whole set: +185 sign-in, +2,997 student Home, +3,728 teacher Home.
 - **Q933:** the Firestore indexes file may be deployed in Monday's release, for the rule that deletes each record of a scheduled job's run after 14 days (Q914). It is a named step of the release page with his typed yes there.
