@@ -91,12 +91,14 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 
 On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
-**With 68 too** (one function from two), after those: the two in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 or 69.
+**With 68 and 70 too** (one function from two), after those: the four in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 to 71.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
 | 1 | 68, on this tree; its code is the same, with switch-ledger files joined | `555357eaf3c0cd8ecee893a6035829bcdc87aef2` | `17f7b30e46c0b0f7bc67cb51fdd1c89efb6c76ef` | `a51670a26ac87f225f2b4561b2cb77907b15ba759a55d23bd20dbe87dc39c57a` |
 | 2 | The switch ledger | `76eb4d98453684314b9f8335f818b24a975594ca` | `51f70d9108f93730a0580498ae3dc3952a3c90b2` | `e48ee5a70ee1110ba7ab4f8bcdb238b12eed5f329b0e0df8352f609a5763b3cd` |
+| 3 | 70, on this tree; its code is the same | `72b9c3fed319621a552b83e0417b703d5b18245b` | `4fff56972e36aab3eb3ce2e88493a0112eb33bdc` | `3da3e9a08ff6c4316f361ae0b322772e069628b3a9736d0bb2fa63bb0a9e4392` |
+| 4 | The switch ledger | `9f0fe8cf6d72f30a58746a9b38ef90dfcf51700f` | `e664fd7bbb4edf6c698cab6aaca961ac7d2929c4` | `df2f3ab187152dc23a123d9983acd7ba21ca229c234a181dbcfcbf515e627a7b` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

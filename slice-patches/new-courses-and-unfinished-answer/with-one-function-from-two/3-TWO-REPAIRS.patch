@@ -1,0 +1,299 @@
+From 72b9c3fed319621a552b83e0417b703d5b18245b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 22:56:50 +0000
+Subject: [PATCH] Exact answers: two repairs after the audit
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/compositeAnswer.mjs.json |  3 +++
+ .../shared/exactMath/exactAlgebra.mjs.json    |  5 ++++-
+ .../shared/exactMath/exactAnswer.mjs.json     | 11 +++++++++-
+ .../shared/exactMath/exactValue.mjs.json      |  5 ++++-
+ .../shared/exactMath/compositeAnswer.mjs      |  7 ++++---
+ functions/shared/exactMath/exactAlgebra.mjs   | 21 +++++++++++++++++++
+ functions/shared/exactMath/exactAnswer.mjs    | 18 ++++++++--------
+ functions/shared/exactMath/exactValue.mjs     |  6 +++---
+ tests/platform/compositeAnswer.test.mjs       | 13 +++++++++++-
+ tests/platform/exactAnswer.test.mjs           |  3 ++-
+ 10 files changed, 72 insertions(+), 20 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+index f35ed2f7bd2ee4a5776005e9b1a1f2444206d29a..66a9f0ae2b49b0f174f12f5b1a3cde54f157920e 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"08db351cdb6d37f8","at":"+60","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"0f585c39ae164551","at":"+63,2","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"9e42ccc3a24fa093","at":"+74","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+ {"key":"f9ceabf986b7a792","at":"+1,74 (added)","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+index bce64d97fddc355b900c9cba2b9fdcac259ac446..20d124e9d1b9525936e74c08ee706e4921337865 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"b642035701213803","at":"+1,253 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"2c27ed2ef5876b04","at":"+134","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"b1046407a649767d","at":"+73,19","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"b642035701213803","at":"+1,253 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
++{"key":"e74333bbaaae9020","at":"+183","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index 7bae7029c27c59c29148b68b594e914f78f16223..6fca0d52a18ff1ff841cecef282eda1cf814f86e 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,3 +1,12 @@
+ [
+-{"key":"c1ecd0744eabb939","at":"+1,213 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"2770b0e30f7959c1","at":"+125","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"28e50f23995bbc14","at":"+30","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"3175ba7efe59ce93","at":"+154","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"3779c26b4f8490ce","at":"+190","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"751b2aa22f883c98","at":"+151","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"751b2aa22f883c98#2","at":"+181","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"751b2aa22f883c98#3","at":"+199","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"751b2aa22f883c98#4","at":"+212","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"c1ecd0744eabb939","at":"+1,213 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
++{"key":"d37b2892ae0efe94","at":"+202","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index af567e63d125dfc4ed7fc3c947c711dd7a7722c9..082b00042f8d97b4e069ccb62af137ad618e6408 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"5336f727f27d3a79","at":"+1,472 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"0c173fb415eb721a","at":"+472","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"4c2f6f9c7e5c92fb","at":"+16","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
++{"key":"5336f727f27d3a79","at":"+1,472 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
++{"key":"7f257cc048b99a92","at":"+454","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"}
+ ]
+diff --git a/functions/shared/exactMath/compositeAnswer.mjs b/functions/shared/exactMath/compositeAnswer.mjs
+index 2618d4d7afeb91c969d4e6c7e438dbb3945f68db..ac591a8954d7a46bb46ac1562813aaf98bbf990d 100644
+--- a/functions/shared/exactMath/compositeAnswer.mjs
++++ b/functions/shared/exactMath/compositeAnswer.mjs
+@@ -57,10 +57,11 @@ const together = (functions) => functions.reduceRight((inside, { letter, body })
+ 
+ // Near zero, where a sum under a root changes sign, and far from it; whole numbers too, where a bottom is most often zero.
+ const PLACES = /* @__PURE__ */ Object.freeze([
+-  ...Array.from({ length: 241 }, (_, index) => (index - 120) / 8), ...Array.from({ length: 60 }, (_, index) => (index - 30) * 7 + 0.37),
++  ...Array.from({ length: 241 }, (_, index) => (index - 120) / 8), ...[3, 5, 6, 7].flatMap((by) => Array.from({ length: 8 * by + 1 }, (_, index) => (index - 4 * by) / by)), ...Array.from({ length: 60 }, (_, index) => (index - 30) * 7 + 0.37),
+ ]);
+ /** Does one side have a value at some x where the other has none? */
+-const oneSided = (trees, angles) => PLACES.some((x) => {
++const oneSided = (trees, { angles, positive }) => PLACES.some((x) => {
++  if (positive && x <= 0) return false;
+   const [a, b] = trees.map((tree) => nearValue(tree, { x }, angles));
+   return a !== null && b !== null && Number.isNaN(a) !== Number.isNaN(b);
+ });
+@@ -70,5 +71,5 @@ export const sameComposite = (typed, key, options) => {
+   if (typed.length !== key.length || key.some(({ name }) => !typed.some((one) => one.name === name))) notRead(`needs the functions ${key.map(({ name }) => name).join(' and ')}`);
+   const trees = [together(key.map(({ name }) => typed.find((one) => one.name === name))), together(key)];
+   const same = sameTree(...trees, options);
+-  return same === false ? false : oneSided(trees, options.angles) ? false : same;
++  return same === false ? false : oneSided(trees, options) ? false : same;
+ };
+diff --git a/functions/shared/exactMath/exactAlgebra.mjs b/functions/shared/exactMath/exactAlgebra.mjs
+index d705ea4638b8daba35e1ddd5e6ae0f1a4fe2fd02..6220a55314ffc5f7ed897b9a41d571d151b3196c 100644
+--- a/functions/shared/exactMath/exactAlgebra.mjs
++++ b/functions/shared/exactMath/exactAlgebra.mjs
+@@ -70,6 +70,25 @@ export const primesOf = (value) => {
+   return found;
+ };
+ 
++/* ---------------------------------- work --------------------------------- */
++
++/*
++ * One verdict may take so many steps and no more, whatever is typed: the server
++ * marks it, and the student's own screen reads it after every key. A step is one
++ * atom of one term. The outermost `bounded` call starts the count; the ones inside
++ * it share it, so a caller that tries again after "is too long" gets no more.
++ */
++const MAX_STEPS = 400000;
++let steps = 0;
++let running = false;
++const spend = (count) => { steps += count; if (steps > MAX_STEPS) notRead('is too long'); };
++export const bounded = (work) => (...given) => {
++  if (running) return work(...given);
++  running = true;
++  steps = 0;
++  try { return work(...given); } finally { running = false; }
++};
++
+ /* ---------------------------------- sums --------------------------------- */
+ 
+ export const keyOf = (mono) => Object.keys(mono).sort().map((atom) => `${atom}^${rText(mono[atom])}`).join('*');
+@@ -112,6 +131,7 @@ const written = (atom, whole) => {
+ 
+ /** Add coef·mono to `sum`, after whole primes leave the roots and cos² leaves altogether. */
+ const settle = (sum, coef, mono) => {
++  spend(1 + Object.keys(mono).length);
+   let c = coef;
+   const out = {};
+   let square = null;
+@@ -160,6 +180,7 @@ const times = (a, b) => {
+ };
+ const plus = (a, b, sign = 1) => {
+   const out = new Map(a);
++  spend(a.size + b.size);
+   for (const { coef, mono } of b.values()) put(out, sign === 1 ? coef : rNeg(coef), mono);
+   return out;
+ };
+diff --git a/functions/shared/exactMath/exactAnswer.mjs b/functions/shared/exactMath/exactAnswer.mjs
+index 537cd6b842f388de7afb1f76ee4e70abaf07d907..f272a4a1b78c465c38aeb5f463158e3c0571b29a 100644
+--- a/functions/shared/exactMath/exactAnswer.mjs
++++ b/functions/shared/exactMath/exactAnswer.mjs
+@@ -27,7 +27,7 @@
+  *   unread  it could be read two ways, or cannot be settled. The student is told
+  *           why. It is never called wrong.
+  */
+-import { asSum, rAdd, rDiv, rEq, rMod, rMul, rNeg, rText, rat, ZERO, NotRead, notRead } from './exactAlgebra.mjs';
++import { bounded, asSum, rAdd, rDiv, rEq, rMod, rMul, rNeg, rText, rat, ZERO, NotRead, notRead } from './exactAlgebra.mjs';
+ import { nodesOf, readExpression } from './readExact.mjs';
+ import { sameTree, settingFor, valueOf } from './exactValue.mjs';
+ import { hasAlone, readFunctions, sameComposite } from './compositeAnswer.mjs';
+@@ -122,7 +122,7 @@ const sameSolutions = (left, right) => {
+ /* -------------------------------- the verdict ------------------------------- */
+ 
+ /** What is wrong with a box's `exactAnswer` setting and keys, in the author's terms. */
+-export const exactAnswerProblems = (spec, keys = []) => {
++export const exactAnswerProblems = /* @__PURE__ */ bounded((spec, keys = []) => {
+   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return ['needs "exactAnswer", such as { "angles": "radians", "ask": "value" }'];
+   const problems = [];
+   if (!['radians', 'degrees'].includes(spec.angles)) problems.push('needs "angles": "radians" or "degrees"');
+@@ -148,10 +148,10 @@ export const exactAnswerProblems = (spec, keys = []) => {
+     }
+   });
+   return problems;
+-};
++});
+ 
+ /** { status: 'right' | 'form' | 'wrong' | 'unread', why } for one typed answer. */
+-export const judgeExactAnswer = (typed, keys, spec) => {
++export const judgeExactAnswer = /* @__PURE__ */ bounded((typed, keys, spec) => {
+   const against = Array.isArray(keys) ? keys : [keys];
+   if (exactAnswerProblems(spec, against).length) return { status: 'unread', why: 'cannot be checked, because the question is not set up right' };
+   try {
+@@ -178,7 +178,7 @@ export const judgeExactAnswer = (typed, keys, spec) => {
+     if (!(error instanceof NotRead)) throw error;
+     return { status: 'unread', why: error.message };
+   }
+-};
++});
+ 
+ const ASKS = /* @__PURE__ */ Object.freeze({
+   value: 'Work it out: write a number with no function left in it.',
+@@ -187,7 +187,7 @@ const ASKS = /* @__PURE__ */ Object.freeze({
+   sum: 'Write it with a ∑.',
+ });
+ /** What an entry still has to be to be in the form asked for, when the entry alone shows it: a sentence for the student, or ''. */
+-export const exactFormRequest = (typed, spec) => {
++export const exactFormRequest = /* @__PURE__ */ bounded((typed, spec) => {
+   if (spec?.ask === 'solutions') return '';
+   if (spec?.ask === 'composite') return hasAlone(readFunctions(typed), spec) ? 'None of the functions may be x alone.' : '';
+   const tree = readExpression(typed);
+@@ -196,10 +196,10 @@ export const exactFormRequest = (typed, spec) => {
+   if (spec.functions && functionsIn(tree).some(({ name }) => !spec.functions.includes(name))) return `Use no function but ${spec.functions.join(', ')}.`;
+   if (spec.inside && !actsOnlyOn(functionsIn(tree), spec.inside, spec.angles)) return `Every function should act on ${spec.inside} alone.`;
+   return ASKS[spec.ask];
+-};
++});
+ 
+ /** Why an answer cannot be read yet, before any key is asked: a sentence for the student, or ''. */
+-export const unreadExactAnswer = (typed, spec) => {
++export const unreadExactAnswer = /* @__PURE__ */ bounded((typed, spec) => {
+   try {
+     if (spec?.ask === 'solutions') readSolutions(typed, spec);
+     else if (spec?.ask === 'composite') { const read = readFunctions(typed); sameComposite(read, read, spec); }
+@@ -209,5 +209,5 @@ export const unreadExactAnswer = (typed, spec) => {
+     if (!(error instanceof NotRead)) throw error;
+     return `Your answer ${error.message}.`;
+   }
+-};
++});
+ 
+diff --git a/functions/shared/exactMath/exactValue.mjs b/functions/shared/exactMath/exactValue.mjs
+index c838a7daa22589854c60c371b3cfb3763d6bdd11..c9bb44c62f6f8c68fa9d7302cf90e392f1eb08dd 100644
+--- a/functions/shared/exactMath/exactValue.mjs
++++ b/functions/shared/exactMath/exactValue.mjs
+@@ -13,7 +13,7 @@
+  */
+ import { farApart } from './nearValue.mjs';
+ import {
+-  ONE, ZERO, add, asLinear, asRational, asSum, atomValue, constant, divide, equal, hasAtom, isZero, keyOf, multiply, negative, noValue, notRead, NoValue, primesOf, rAdd, rDiv, rEq, rMod, rMul, rNeg, rSub, rText, rat, rootName, rootOf, subtract, wholeOf, wholePower,
++  ONE, ZERO, add, asLinear, bounded, asRational, asSum, atomValue, constant, divide, equal, hasAtom, isZero, keyOf, multiply, negative, noValue, notRead, NoValue, primesOf, rAdd, rDiv, rEq, rMod, rMul, rNeg, rSub, rText, rat, rootName, rootOf, subtract, wholeOf, wholePower,
+ } from './exactAlgebra.mjs';
+ import { nodesOf } from './readExact.mjs';
+ 
+@@ -451,7 +451,7 @@ const MAX_SIGNED = 4;
+  * no value there, so x√x is still √(x³)), unless `positive` says the question
+  * takes its letters as positive.
+  */
+-export const sameTree = (left, right, options = {}) => {
++export const sameTree = /* @__PURE__ */ bounded((left, right, options = {}) => {
+   const trees = [left, right];
+   const tops = trees.flatMap((tree) => nodesOf(tree).filter((node) => node.t === 'sum').flatMap((node) => nodesOf(node.to).filter((inside) => inside.t === 'letter').map((inside) => inside.name)));
+   if (tops.length) {
+@@ -469,4 +469,4 @@ export const sameTree = (left, right, options = {}) => {
+     } catch (error) { if (!(error instanceof NoValue)) throw error; }
+   }
+   return same;
+-};
++});
+diff --git a/tests/platform/compositeAnswer.test.mjs b/tests/platform/compositeAnswer.test.mjs
+index ca3cfeb5e71de63c8e54ab4a8c04d6235e6798a1..083913093a67b3398966318816f0801f33b8d9ec 100644
+--- a/tests/platform/compositeAnswer.test.mjs
++++ b/tests/platform/compositeAnswer.test.mjs
+@@ -35,7 +35,7 @@ const ANSWERS = [
+   ['f(x)=x^2+1, g(x)=√x', ROOT, 'wrong'], ['f(x)=√x, g(x)=x^2-1', ROOT, 'wrong'], ['f(x)=x+1, g(x)=x^2', ROOT, 'wrong'], ['f(x)=3, g(x)=x', ROOT, 'wrong'],
+   ['f(x)=√(x^2+1), g(x)=x', ROOT, 'form'], ['f(x)=x, g(x)=√(x^2+1)', ROOT, 'form'], ['f(x)=√(x^2+1), g(x)=2x/2', ROOT, 'form'],
+   // Equal wherever both have a value, but not the same function: one has no value below 1.
+-  ['f(x)=x^4, g(x)=√(x-1)', LINE, 'wrong'], ['f(x)=x^2, g(x)=1-x', LINE, 'right'], ['f(x)=x^3/x, g(x)=x-1', LINE, 'wrong'],
++  ['f(x)=x^4, g(x)=√(x-1)', LINE, 'wrong'], ['f(x)=x^2, g(x)=1-x', LINE, 'right'], ['f(x)=x^3/x, g(x)=x-1', LINE, 'wrong'], ['f(x)=x^3/x, g(x)=3x-1', 'f(x)=x^2, g(x)=3x-1', 'wrong'], ['f(x)=x^3/x, g(x)=5x-7', 'f(x)=x^2, g(x)=5x-7', 'wrong'],
+   ['f(x)=x^(1/2)*x^(3/2), g(x)=x-1', LINE, 'wrong'], ['f(x)=ln(x), g(x)=e^(-x^2)', 'f(x)=-x, g(x)=x^2', 'right'], ['f(x)=x+1, g(x)=x^2', 'f(x)=√x, g(x)=x^4+2x^2+1', 'unread'],
+   ['f(x)=2ln(x), g(x)=x+3', 'f(x)=ln(x), g(x)=(x+3)^2', 'wrong'], ['f(x)=ln(x^2), g(x)=x+3', 'f(x)=ln(x), g(x)=(x+3)^2', 'right'],
+   // Numbers too large or too small to hold are no reason to refuse.
+@@ -46,6 +46,10 @@ const ANSWERS = [
+ test('any functions that make the given one are right; the order of a key is outermost first', () => {
+   ANSWERS.forEach(([typed, key, want]) => assert.equal(judgeExactAnswer(typed, [key], SPEC).status, want, `${typed}   |   ${key}`));
+   assert.equal(judgeExactAnswer('f(x)=x^3, g(x)=x+1', [ROOT, 'f(x)=x^3, g(x)=x+1'], SPEC).status, 'right', 'any key makes an answer right');
++  // With letters said to be positive, only x above zero is looked at.
++  const logs = ['f(x)=2x, g(x)=ln(x)', ['f(x)=ln(x), g(x)=x^2']];
++  assert.deepEqual([judgeExactAnswer(...logs, { ...SPEC, positive: true }).status, judgeExactAnswer(...logs, SPEC).status], ['right', 'wrong']);
++  assert.equal(judgeExactAnswer('f(x)=x^4, g(x)=√(x-1)', [LINE], { ...SPEC, positive: true }).status, 'wrong');
+   assert.equal(exactFormRequest('f(x)=√(x^2+1), g(x)=x', SPEC), 'None of the functions may be x alone.');
+ });
+ 
+@@ -63,6 +67,13 @@ test('no answer, however long, holds up the server', () => {
+   const start = performance.now();
+   assert.deepEqual(judgeExactAnswer(long, ['f(x)=50625x,g(x)=x/2,h(x)=2x,k(x)=x+1'], SPEC), { status: 'unread', why: 'is too long' });
+   assert.ok(performance.now() - start < 1000);
++  const sum = (count) => Array.from({ length: count }, (_, at) => `1/√(x+${at + 1})`).join('+');
++  for (const typed of [`f(x)=(${sum(8)})^3, g(x)=x^4+x^2+x`, `f(x)=(${sum(5)})^6, g(x)=x^3+x+1`]) {
++    const from = performance.now();
++    assert.deepEqual(judgeExactAnswer(typed, [ROOT], SPEC), { status: 'unread', why: 'is too long' });
++    assert.ok(performance.now() - from < 1000, typed);
++  }
++  assert.equal(judgeExactAnswer(ROOT, [ROOT], SPEC).status, 'right', 'and the next answer has a full count');
+ });
+ 
+ test('a question that is not set up right is refused in the author\'s terms', () => {
+diff --git a/tests/platform/exactAnswer.test.mjs b/tests/platform/exactAnswer.test.mjs
+index 87c21cbe4b8e7a4d0fac936f6220a3cffdddeed3..a86ecd449d4908af42780c0c9c2de92da769a8b0 100644
+--- a/tests/platform/exactAnswer.test.mjs
++++ b/tests/platform/exactAnswer.test.mjs
+@@ -259,7 +259,8 @@ test('a question that is not set up right is refused in the author\'s terms', ()
+ });
+ 
+ test('no answer, however long or steep, holds up the server', () => {
+-  const heavy = ['(x^2+1)^{25/2}', '(x^2+1)^{41/2}', '(x^{12}+x+y+z+1)^{-23/2}+1', '√(x+1)^{12}√(x+2)^{12}√(x+3)^{12}√(x+4)^{12}', '(x+y+z+w+a+b)^24', 'sin(24x)cos(24y)sin(24x)cos(24y)', '((((x+1)^24+y)^24+z)^24)', 'ln(12345678901234567891)', '99999999999^24', '\\sum_{k=1}^{199}(k^2+1)^{9}/(k+7)^{5}', `${'('.repeat(140)}1${')'.repeat(140)}`, 'x'.repeat(400), '2^(2^(2^9))', '1/(1-1)', '(√x+√y+√z+√w)^24', '√(x^2)√(y^2)√(z^2)√(w^2)+√(x^4+1)'];
++  const roots = (count) => Array.from({ length: count }, (_, at) => `1/√(x+${at + 1})`).join('+');
++  const heavy = [`(${roots(8)})^3+(x^4+x)^3`, `(${roots(5)})^6`, `(${roots(12)})^2`, '(x^2+1)^{25/2}', '(x^2+1)^{41/2}', '(x^{12}+x+y+z+1)^{-23/2}+1', '√(x+1)^{12}√(x+2)^{12}√(x+3)^{12}√(x+4)^{12}', '(x+y+z+w+a+b)^24', 'sin(24x)cos(24y)sin(24x)cos(24y)', '((((x+1)^24+y)^24+z)^24)', 'ln(12345678901234567891)', '99999999999^24', '\\sum_{k=1}^{199}(k^2+1)^{9}/(k+7)^{5}', `${'('.repeat(140)}1${')'.repeat(140)}`, 'x'.repeat(400), '2^(2^(2^9))', '1/(1-1)', '(√x+√y+√z+√w)^24', '√(x^2)√(y^2)√(z^2)√(w^2)+√(x^4+1)'];
+   heavy.forEach((typed) => {
+     const start = performance.now();
+     judgeExactAnswer(typed, '1', { angles: 'radians', ask: 'anyForm' });
+-- 
+2.43.0
+

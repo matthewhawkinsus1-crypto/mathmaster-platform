@@ -1,9 +1,9 @@
-# Geometry and Precalculus: 69 patches, in order
+# Geometry and Precalculus: 71 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 69. Applied in order, they give the last tree below.
-- **68 and 69 are new, and with the audits** (item 33 below).
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 71. Applied in order, they give the last tree below.
+- **68 to 71 are new, and with the audits** (items 33 and 34 below). Take 68 only with 70 on top.
 - **60 to 67 are with the audits** (items 28 to 32 below). Take 61 only with 66 on top. Audit ten: TAKE, all eight, joined too, nothing owed. Audit eight is reading them.
 - **58 and 59** (item 27 below): both audits TAKE, joined too. Audit eight's two small mends hold nothing back, and are patch 62.
 - **56 and 57 are new** (item 26 below). Audits eight and ten: TAKE, nothing owed.
@@ -91,6 +91,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 67 | New courses: the switch ledger with the exact turn | `f3a188b38ecb38214ef866110975625d669d8420` | `1ccee671f3ebe19d5c8241218659ad80ce277efb` | `106f846f6a18489b8a0cb6db39217ab4498faca7d38d842f4cd61b7756a72717` |
 | 68 | Exact answers: roots of sums, cos(x²) and e^(x²), and one function written as two or three (P.2C) | `db73e1fa70eef9c40adffe7615dfb48cd661658d` | `814e3987b072a8432b271fd1a7e1a37a6be3c475` | `89191a7a159fa27a2c84ecd8997e6c987ea13322b28e8f16469a20c00d9c03e5` |
 | 69 | The switch ledger, counted over the whole set | `b2266230b9d46f9583fc7a4e294688c7103fabf7` | `854b5cd6938c183a8c3a27956d020c56bc918be3` | `26184bff475f51ea2ac163c0ff46cf38899a72f27e3ee36f3df470c1874ef3b2` |
+| 70 | Two repairs to 68, asked for by audit ten | `68058e4e60af463f2727ca118a67ba47c474b82a` | `f291ea8b2e082cbbb850e73bef5b1e4e94419336` | `c44d0076b3b80ed1d56b3d09f5e23059e7136295a261bf46aeb99c91b3a3ccd9` |
+| 71 | The switch ledger, counted over the whole set | `da61195c0bf01f5e05063a0f1a8ede8b9e12c303` | `659bb547a156e8bad32ec39dcd500b8774231cfd` | `0ad9e192a57c54cba30bc5f472229a2850f4664ca7784aa343b2025a9dfe43a8` |
 
 ## What is not as the audits read it
 
@@ -155,6 +157,9 @@ Everything not named here is the audited code, moved.
     - The checker now reads the root of a sum, and sin, cos and powers of e or a number with x², πx, √x or 1/x inside. The root of a sum is one new number in the algebra.
     - "Equal" is never said from decimals. A "no" that the algebra cannot prove, for a sum under a root, is now said when the two are far apart at three places or more. When they are close, the answer still goes to the teacher.
     - Still not read: a trig or log expression under a root, (x + 1)² inside a sine, | | around a sum, inverse trig.
+34. **Two repairs to 68** (70, and 71 its ledger), asked for by audit ten.
+    - One verdict takes only so many steps in all, and then says "is too long".
+    - Where a question says its letters are positive, only x above zero is looked at. Thirds, fifths, sixths and sevenths are looked at too, so a hole there is seen.
 
 ## Checks
 
@@ -189,7 +194,8 @@ Everything not named here is the audited code, moved.
 | Patch 68: tests | 3,000 random pairs with roots of sums, sin and cos of x² and πx, and e^(x²), against decimals worked out by separate code: every "equal" is equal, every "not equal" different; 27 pairs of functions worked by hand; six imported questions marked alike by the lesson, its screen and My Math Path |
 | Patch 68: browser | `compositeAnswer.mjs` (new: typed on a laptop, tapped on a phone's pad, held at the box) and `exactAnswers.mjs` pass |
 | Patches 68 and 69: switch ledger, lint, build | ledger exit 0 for 68 from the tree under it, and over the whole set with 69; lint 0; switches off, built, the same as the base, file by file |
-| Patches 68 and 69: full platform suite, tool tests, `polish-screens` | on the joined tree 51f70d9108f9: going |
+| Patches 70 and 71 | each repair's test goes red with the repair taken out, 4 of 4; the most any answer in the tests uses is a quarter of the steps allowed; ledger 0, lint 0; switches off, built, the same as the base, file by file |
+| Patches 68 to 71: full platform suite, tool tests, `polish-screens` | on the joined tree e664fd7bbb4e: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

@@ -1,0 +1,70 @@
+From 9f0fe8cf6d72f30a58746a9b38ef90dfcf51700f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 22:57:39 +0000
+Subject: [PATCH] Switch ledger: both sets with the two repairs
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/compositeAnswer.mjs.json         |  5 +----
+ .../functions/shared/exactMath/exactAlgebra.mjs.json  |  5 +----
+ .../functions/shared/exactMath/exactAnswer.mjs.json   | 11 +----------
+ .../functions/shared/exactMath/exactValue.mjs.json    |  5 +----
+ 4 files changed, 4 insertions(+), 22 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+index 66a9f0ae2b49b0f174f12f5b1a3cde54f157920e..fffc3c17b2a20e8852ee156a0e7e7cd234a93463 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"08db351cdb6d37f8","at":"+60","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"0f585c39ae164551","at":"+63,2","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"9e42ccc3a24fa093","at":"+74","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"f9ceabf986b7a792","at":"+1,74 (added)","box":"b","what":"New courses, switch off: an exact-answer box reads roots of sums and functions of x^2, and can ask for functions that make a given one"}
++{"key":"070cafd98afd9cdf","at":"+1,75 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+index 20d124e9d1b9525936e74c08ee706e4921337865..5e3007ae6d598eae0c91a114a35d1a26c71b8886 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"2c27ed2ef5876b04","at":"+134","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"b1046407a649767d","at":"+73,19","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"b642035701213803","at":"+1,253 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"e74333bbaaae9020","at":"+183","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"}
++{"key":"22c6420ab4cbcc54","at":"+1,274 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index 6fca0d52a18ff1ff841cecef282eda1cf814f86e..2af15e0e05ecab3968e984addfbecba7e26d6ead 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,12 +1,3 @@
+ [
+-{"key":"2770b0e30f7959c1","at":"+125","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"28e50f23995bbc14","at":"+30","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"3175ba7efe59ce93","at":"+154","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"3779c26b4f8490ce","at":"+190","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"751b2aa22f883c98","at":"+151","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"751b2aa22f883c98#2","at":"+181","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"751b2aa22f883c98#3","at":"+199","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"751b2aa22f883c98#4","at":"+212","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"c1ecd0744eabb939","at":"+1,213 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"d37b2892ae0efe94","at":"+202","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"}
++{"key":"8c0aa4d6774ad6d4","at":"+1,213 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index 082b00042f8d97b4e069ccb62af137ad618e6408..efdeede42c2c1fb65134b897fba438a49ad47fb3 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"0c173fb415eb721a","at":"+472","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"4c2f6f9c7e5c92fb","at":"+16","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"},
+-{"key":"5336f727f27d3a79","at":"+1,472 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"7f257cc048b99a92","at":"+454","box":"b","what":"New courses, switch off: an exact-answer box takes only so many steps, and reads letters said to be positive"}
++{"key":"5adf430dca27afaa","at":"+1,472 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
+ ]
+-- 
+2.43.0
+
