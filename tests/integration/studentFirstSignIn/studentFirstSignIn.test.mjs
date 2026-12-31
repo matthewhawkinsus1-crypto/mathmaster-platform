@@ -499,6 +499,36 @@ test('a student with a PIN connects Google with it, and needs no code', async ()
   assert.equal((await call('linkGoogleAccount', { studentId: NOVA, classCode: '', passcode: PIN }, nova.caller)).studentId, NOVA);
 });
 
+test('a student\'s first sign-in and who may set it up, with set-up codes on', async () => {
+  await withPin(PERRIN, PIN, classCode);
+  await codesOn();
+  const nova = await google(NOVA_MAIL);
+  const typing = (passcode) => answer(call('linkGoogleAccount', { studentId: PERRIN, classCode: '', ...(passcode ? { passcode } : {}) }, nova.caller));
+  const asked = await typing();
+  assert.deepEqual([asked.code, asked.reason], ['failed-precondition', 'needs-pin']);
+  const row = db.doc(`grades/${PERRIN}`);
+  const before = (await row.get()).data();
+  const link = db.doc('studentDirectory/perrin@school.example');
+  for (const [name, put, words] of [
+    ['linked to another Google account', () => link.set({ email: 'perrin@school.example', studentId: PERRIN }), /already linked to a different Google account/],
+    ['deactivated', () => row.update({ status: 'disabled' }), /deactivated/],
+    ['another Google account on the roster', () => row.update({ googleEmail: 'perrin@school.example' }), /belongs to a different Google account/],
+    ['in no class', () => row.update({ classId: '', classPeriod: 'Unassigned' }), /class/],
+  ]) {
+    await put();
+    assert.deepEqual(await typing(), asked, name);
+    const wrong = await typing('9999');
+    assert.deepEqual([wrong.code, wrong.reason], ['permission-denied', 'needs-pin'], name);
+    const right = await typing(PIN);
+    assert.match(right.message, words, name);
+    assert.equal(right.reason, undefined, name);
+    await row.set(before);
+    await link.delete();
+    for (const { ref } of (await db.collection('authThrottle').get()).docs) await ref.delete();
+  }
+  assert.equal((await typing(PIN)).ok.studentId, PERRIN);
+});
+
 test('a teacher makes codes only for a class they teach', async () => {
   await codesOn();
   const { classId: other } = await asRoot('saveClass', { name: 'Another Class', period: '4', course: 'algebra1', teacherOfRecord: ROOT_ADMIN_EMAIL });

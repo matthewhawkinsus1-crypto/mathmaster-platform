@@ -415,16 +415,55 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
     if (rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
   };
   if (!setupCodesOn) await refuseIfInNoClass();
+  const knownGoogleEmail = authLib.rosterGoogleEmail(rosterSnapshot.data());
+  const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
+  const pinKey = authLib.studentThrottleKey(key);
+  let credential;
+  const needsPin = (held) => knownGoogleEmail !== email && authLib.pinIsSet(held);
+  // A reset that no longer stands opens nothing, here as in studentSignIn.
+  // With set-up codes on it is the code that has a last day.
+  const resetTooOld = (held) => !setupCodesOn && knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
+  const askForPin = async () => {
+    credential = (await credentialRef.get()).data();
+    if (resetTooOld(credential)) throw await refuseAndCount("permission-denied", `${authLib.PIN_RESET_TOO_OLD}.`);
+    if (needsPin(credential)) {
+      const pinThrottle = await authLib.checkThrottle(db, pinKey);
+      if (pinThrottle.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(pinThrottle.retryAfterMs));
+      const typedPin = String(request.data?.passcode ?? "").trim();
+      if (!typedPin) {
+        // The page shows its PIN box on this reason; a page from before it had one says these words.
+        throw new HttpsError(
+          "failed-precondition",
+          "This student ID has a PIN. Type the PIN too. If there is no box for it, reload this page.",
+          { reason: "needs-pin" },
+        );
+      }
+      if (!authLib.verifyPasscode(typedPin, credential)) {
+        await authLib.recordFailedAttempt(db, throttleKey);
+        const result = await authLib.recordFailedAttempt(db, pinKey);
+        if (result.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(result.retryAfterMs));
+        throw new HttpsError(
+          "permission-denied",
+          `That student ID and PIN do not match. ${result.attemptsRemaining} attempt${result.attemptsRemaining === 1 ? "" : "s"} left before a short lockout. If you forgot your PIN, ask your teacher to reset it.`,
+          { reason: "needs-pin" },
+        );
+      }
+    }
+  };
   // A student who is set up already, and one whose Google address is on the roster, need no code.
   let codeUsed = null;
-  if (setupCodesOn && authLib.rosterGoogleEmail(rosterSnapshot.data()) !== email) {
+  if (setupCodesOn && knownGoogleEmail !== email) {
     const held = (await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).get()).data();
     if (!authLib.pinIsSet(held)) {
       if (!(await authLib.setupCodeOpens(held, await rosterTeacherOf(rosterSnapshot.data()), typedCode))) throw await refuseAndCount(notOnRosterCode, notOnRoster);
       codeUsed = held.setupCode.hash;
     }
   }
-  if (setupCodesOn) await refuseIfInNoClass();
+  // A student's first sign-in and who may set it up: with set-up codes on the PIN is asked for here.
+  if (setupCodesOn) {
+    await askForPin();
+    await refuseIfInNoClass();
+  }
   if (!setupCodesOn && !joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
   }
@@ -440,7 +479,6 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // to one student is not moved to another by itself: the teacher unlinks it
   // first. Either way a classmate holding the class code cannot take over a
   // student's record (security review 2026-11-28, A1).
-  const knownGoogleEmail = authLib.rosterGoogleEmail(record);
   if (knownGoogleEmail && knownGoogleEmail !== email) {
     throw await refuseAndCount("permission-denied", "That student ID belongs to a different Google account. Ask your teacher.");
   }
@@ -451,37 +489,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // The district its class gives, not the row's own (one a browser can write): studentRecordFromClass, refused
   // when the class has none or the row names another. Off: the record as read.
   const decided = await studentRecordFromClass(record);
-  const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
-  const pinKey = authLib.studentThrottleKey(key);
-  const credential = (await credentialRef.get()).data();
-  const needsPin = (held) => knownGoogleEmail !== email && authLib.pinIsSet(held);
-  // A reset that no longer stands opens nothing, here as in studentSignIn.
-  // With set-up codes on it is the code that has a last day.
-  const resetTooOld = (held) => !setupCodesOn && knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
-  if (resetTooOld(credential)) throw await refuseAndCount("permission-denied", `${authLib.PIN_RESET_TOO_OLD}.`);
-  if (needsPin(credential)) {
-    const pinThrottle = await authLib.checkThrottle(db, pinKey);
-    if (pinThrottle.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(pinThrottle.retryAfterMs));
-    const typedPin = String(request.data?.passcode ?? "").trim();
-    if (!typedPin) {
-      // The page shows its PIN box on this reason; a page from before it had one says these words.
-      throw new HttpsError(
-        "failed-precondition",
-        "This student ID has a PIN. Type the PIN too. If there is no box for it, reload this page.",
-        { reason: "needs-pin" },
-      );
-    }
-    if (!authLib.verifyPasscode(typedPin, credential)) {
-      await authLib.recordFailedAttempt(db, throttleKey);
-      const result = await authLib.recordFailedAttempt(db, pinKey);
-      if (result.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(result.retryAfterMs));
-      throw new HttpsError(
-        "permission-denied",
-        `That student ID and PIN do not match. ${result.attemptsRemaining} attempt${result.attemptsRemaining === 1 ? "" : "s"} left before a short lockout. If you forgot your PIN, ask your teacher to reset it.`,
-        { reason: "needs-pin" },
-      );
-    }
-  }
+  if (!setupCodesOn) await askForPin();
   await settleFirstSignInFromRecord(decided);
   const stamp = await districtStampFor(request.auth);
   const { rosterRowAcceptsEffects } = await studentDeletionMark();
