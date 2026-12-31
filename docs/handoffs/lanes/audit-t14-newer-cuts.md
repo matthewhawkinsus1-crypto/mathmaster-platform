@@ -22,7 +22,7 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 | The same on the first cut, 40 other students; 32,397 and 78,278 | no case |
 | What it costs in the sweep | 446 examples show none (1.4 in 100), 65 practice problems. In the files where a practice problem was lost, 04 with the same students loses the same |
 | The case the second cut is for, 6,000 made-up students in each of two lessons | 16 and 20 had it, about 3 in 1,000; held for all. (I first wrote 94: all my made-up students shared one assignment, which bunches what is dealt. Track 6's auditor saw it) |
-| **A limit of my sweeps on this page** | the 40 students of a sweep shared one assignment, so they were less varied than 40 students in 40 assignments. The sweep is running again on 04 with an assignment for each |
+| **A limit of my sweeps on this page** | the 40 students of a sweep shared one assignment, so they were less varied than 40 students in 40 assignments. **Run again on 04 (`6e2c1057efa8`, with 02 and 03 in it) with an assignment for each, all 55 files: no case, and the TAKE on 02, 03 and 04 stands.** 484 of 32,416 examples show none (1.5 in 100), 53 of 78,331 practice problems. The second reader's sweeps had an assignment for each from the start |
 | 58,620 pairs of lines and as many equations in one letter, by value | never two different ones as one |
 | 60 cases of my own, each written twice; 15 in words | 10 of the 120 and 6 of the 15 hold more than they must; none holds less. By message |
 | 24,024 odd questions | nothing thrown |
