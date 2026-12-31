@@ -8,6 +8,10 @@
 - **Give-aways** counted again over all eight, 400 students with an assignment each: no example is a student's own problem or ends on their own answer.
 - **I ask for no more changes.** What is left is the first lane's 06, the lane's whole suite on the last base, and my last runs there (near tests, the switched-off site, the changed examples on the sealed rig).
 
+### Three spellings the older guard misreads: these lessons do not depend on it
+
+31 December 2026, on the third cut (`c607feb09`), all eight lessons. A mixed number and a comma in the thousands are in none of the files. A typed fourth root is in some of the lessons' own answers, and the examples do use fourth roots. My own matcher did not read typed cube, fourth and sixth roots either, so **my earlier counts on this page did not cover those answers.** It reads them now, tried on six pairs. Counted again, 400 students with an assignment each: no example is a student's own problem or ends on their own answer, and none writes a typed root's answer on a line. I count once more on the last cut, because the lane has changed some problems since.
+
 ## The second cut: every change I asked for by message is made. No verdict on the sums yet
 
 **Read:** 31 December 2026, 01:07 UTC, at `b0348c118`, on the first lane's 01 to 10 as at `dd9d9f109` (tree `bbfc6333b9b3`, rebuilt here). End tree `df063f8acc49`, rebuilt here from the eight files.
