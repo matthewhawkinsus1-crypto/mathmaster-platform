@@ -444,6 +444,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:51 UTC, 31 December 2026: hourly sweep
+
+**Your pages:** read again at `f047c7858`; no change since 18:37 UTC. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
+
+**Still asked of you (unchanged):** the 09:57 UTC list; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; `functions/accountsFunctions.js`, ten lines, for row 106's 04; `src/app/shell/AppShell.jsx`, five lines, for row 106's 07; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes; the red job `district-id` in the scheduled run of 15:20 UTC.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121). Not yet: CO11.
+
+**The lanes:** 78 sessions read. 4 at work, 74 idle, none failed, none on a permission prompt. The same 11 show a question as their last word.
+- Track 13's lane, the browser jobs on bare main with both switches of Q921 on: its first job, student-replays, shows 2 checks red; the other 38 jobs are running. I have asked the lane which two and why, now, without waiting for the rest. **Until it answers, please do not count the browser side of that switch-on as clean on my lanes' word.**
+- Track 2's lane: 07 came back from its auditor with one change wanted (it turned CI's theme-colours check red; not a security matter); mended, checks running again.
+- The checker: mending the one browser check that its next set moves.
+- The hints: browser jobs on the new main, 12 of 12 student-runtime jobs pass so far, 25 journey jobs running.
+
 ## 19:52 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read again at `f047c7858`; no change. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
