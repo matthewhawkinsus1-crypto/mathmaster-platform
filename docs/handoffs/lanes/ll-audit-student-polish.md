@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 31 December 2026, 01:11 UTC: Conduct follows the class at the top, cut once more: TAKE stands, once the owner says yes
+
+`CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `75bf83ade041` (`3a0a7de1dc6c`). `ec6ba908c79c` in the entry below is void; what that entry says of it holds here, as the page's lines are the same.
+
+- **By program, one unit test is all that moved** (19 lines): the student search, the principal's details and the test students' IDs, half typed, stay when the class changes. Clearing any of the three turns it red, one by one.
+- Main `666581f983f9` gives `7099c63d9fae`, the fourth step's end `d2941fbe7e47` gives `2883ab2a7710`; ledger 0 and 18 of 18 on both.
+- **Not run again:** the browser check, as the page is the same. **Not run:** the whole suites; the lane's are running.
+
 ### 31 December 2026, 01:10 UTC: Conduct follows the class at the top (NO SWITCH): TAKE once the owner says yes
 
 `claude/lane-t08c-teacher-phone-live` at `e5ce884bb3`, `CONDUCT-CLASS-NOT-APPLIED.patch`, sha256 `ec6ba908c79c`. It cures the fault found in the entry on lane C below. Every teacher gets it on release.
