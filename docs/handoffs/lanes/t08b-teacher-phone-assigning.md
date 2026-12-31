@@ -67,20 +67,30 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **Not seen:** the editor on a lesson students have worked on, or with a replaced question; Weekly Path with a short week, a swap or a mastery band that is a button. No made-up lesson or student here has them.
 
-## The audit's verdict, and 12b, its findings cured: CUT, NOT READY (whole suite running; the audit of 12b owed)
+## The audit, and its findings cured: 12b has the TAKE; 12c is CUT, NOT READY (whole suite running, audit owed)
 
-`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `13e86e047`: **TAKE: 08, 11, 12. TAKE WITH CHANGES: 06, 07, 09, 10.** 13 waits for the integrator.
+`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`: **TAKE: 08, 11, 12, and 06, 07, 09 and 10 with 12b.** 13's guard holds; it waits for the integrator. **06, 07, 09 and 10 never without 12b and 12c.**
 
-`12b-AFTER-AUDIT.patch`, sha256 `a66ebf37b43f`, tree `059aea60e459` from `121f107639d8`; 13, the same file, now ends at `240c590841cd`. (`8548e401806f`, the first 12b, is withdrawn.) The cures are one file on top, so the seven files the audit has read stay as they are. **06, 07, 09 and 10 must not land without it.**
+| File | sha256 | Tree before | Tree after |
+| --- | --- | --- | --- |
+| `12b-AFTER-AUDIT.patch` | `8548e401806f` | `121f107639d8` | `57aec3faa31f` |
+| `12c-AFTER-AUDIT-2.patch` | `1c23fb7779f6` | `57aec3faa31f` | `aa69b624c2fe` |
+| `13-REVIEW-OVER-ANY-TAB.patch`, the same file | `48f99868b8cd` | `aa69b624c2fe` | `309d3aa3ec3d` |
 
-- **The notice,** in 06, 09 and 10: on a short phone at large text it ran off the top and could not be closed. It scrolls inside itself now. Held at 320 by 568, 200%.
-- **The keyboard under the notice,** in the same three: up at the foot, the notice hid some of what Tab came to. The page stops it above the notice now, and leaves room there.
-- **The keyboard under the bar,** in 07, with a lesson ticked: it stops above it now.
-- **The filter rules,** in 07, also reached TEAMS, Routes & make-ups after a visit to Assignments. They reach this page only now.
-- **Each red first, then green:** the checks have 51, 40, 46 and 24 parts. **Broken on purpose:** 8, 8 red. **Off:** the base's byte for byte. **Ledger** 0, **lint** exit 0. **Wider, and the usual view** (on the first 12b): 15 of 16 pictures the same; the Assign form at 601 is again off by 1 shade, in 16 pixels.
-- **Not cured:** at 568 by 320 and 200% text, 07's bar and the navigation take 213 of 320px. The auditor does not hold the piece for it.
+**A slip, put right:** 12b was withdrawn for a recut, `a66ebf37b43f`, while the audit was giving the first one its TAKE. The first one is back, as audited. The recut is withdrawn, and it had a fault of its own: at 320 by 568 and 200% text, with a notice up, it pushed Cancel and Next off the screen. The new check found that. It was in no other file.
 
-**On the integrator's end `d2941fbe7e47`:** all nine apply as they are; see the README.
+**12b cures:** the notice that ran off the top and could not be closed (06, 09, 10); the keyboard under the bar (07); the filter rules that reached TEAMS, Routes & make-ups (07).
+
+**12c cures:**
+
+- the keyboard no longer lands under a notice in 06, 09 and 10;
+- on a phone on its side, 568 by 320, it no longer lands under the tabs at the top in 07, at 100 and 150% text. At 200% there the bar and the navigation still take 213 of 320px;
+- `pointer-events: auto` on the notice is gone from all three: nothing needed it;
+- the checks now scroll a long notice by hand to its last words, and see that the foot stays free.
+
+**Checked:** the four checks have 52, 42, 47 and 25 parts, none red. **Broken on purpose:** 12b 5, 5 red; 12c 8, 8 red. **Off:** the base's byte for byte. **Ledger** 0, **lint** exit 0, phone unit tests and `switchLedger` 22 of 22. **Wider, and the usual view:** 15 of 16 pictures the same; the Assign form at 601 is off by 1 shade in 10 pixels.
+
+**On the line's tip `ca7dc16a5`:** all apply as they are after lane A's five, `652103b56023` after 12c, `0c128b898c89` after 13, ledger 0. The whole suite runs there next, after the one on `309d3aa3ec3d`.
 
 ## Owner questions
 
