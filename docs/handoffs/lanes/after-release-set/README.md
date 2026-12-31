@@ -131,6 +131,18 @@ The four first named are the only ones that ask MathMaster's project or Google f
 
 **Checks.** The 343 platform test files that read browser scripts: 3,426 passed, 0 failed (on `666581f983f9`). The guard's own 7 pass on `06614a7ee2e2`; the ledger exits 0. No full run.
 
+**Audit seven: TAKE, nothing blocks it.** It found ways round the guard and the static test that no script uses today. They are closed in a follow-up:
+
+`main-1b-CLOSE-THE-WAYS-ROUND.patch`, sha256 `b968bc9b7396323770b60e2447dded2f9c9cc8d66fdf214b66268f031e80f3d6`, straight after `main-1`; tree after it `f70651034d34`. Two files, tests only.
+
+- **The guard:** every argument about proxies is dropped, a context's own proxy too, and Playwright's own arguments cannot be left out. `browser.browserType()` leads back to the guarded launch. The script's own requests (`context.request`) are named.
+- **WebRTC, settled:** it does go past the proxy. With `main-1` alone 3 UDP packets reached a listener on this machine's outer address; with the follow-up, none. Nothing in `src`, `functions` or the scripts uses WebRTC.
+- **The static test** also refuses `browserType(`, `launchPersistentContext`, `launchServer`, `connectOverCDP`, `.launch(` on any other name, firefox, webkit, puppeteer, and the browser started as a program.
+- **Left, and said in the file:** a SharedWorker's requests and WebTransport are blocked but not named. Nothing uses either.
+- **Checks:** the guard's 9 tests; each way tried in the real browser; `familyPinContainment`, `recoveryDiscovery`, `warmupChallengeRender` and `teamsEmailPage` pass on it.
+
+**For placing:** a browser script added the old way turns the static test red when it joins; it needs the one import line. Audit seven found open pull requests 989, 973, 947 (two scripts), 934 and 872, and this set's `4` (`toolNumberBoxFractions`), which version 14 for the list covers.
+
 ## For main: on a slow phone the box being typed into stays above the keypad
 
 `main-2-SLOW-PHONE-BOX-ABOVE-THE-KEYPAD.patch`, sha256 `4acc6721b87d25dfba5ae9a0651ccbeca9a2046ade1e7134e89090acf8bdb115`. Cut on main `06614a7ee2e2`; tree after it `11a19fb50413`. It applies untouched to pull request 1041's merged tree `64c2a6711931`, giving `8073cc222722`. A fix, no switch. It does not need `main-1` and goes with it.

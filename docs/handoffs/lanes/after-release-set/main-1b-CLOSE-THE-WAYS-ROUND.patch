@@ -1,0 +1,159 @@
+diff --git a/tests/browser/guardedBrowser.mjs b/tests/browser/guardedBrowser.mjs
+index 382367e36..5e0c4934f 100644
+--- a/tests/browser/guardedBrowser.mjs
++++ b/tests/browser/guardedBrowser.mjs
+@@ -10,6 +10,9 @@
+  *   - a page that TRIES an outside address fails the run, even when every
+  *     check passed. The addresses are listed, without their query strings.
+  *
++ * Blocked but not named: a SharedWorker's requests and WebTransport, which
++ * Playwright does not report.
++ *
+  * No other script here loads Playwright itself
+  * (tests/platform/browserScriptsStayOnThisMachine.test.mjs).
+  */
+@@ -46,6 +49,12 @@ const watchPage = (page) => page.on('websocket', (socket) => note(socket.url()))
+ const watchContext = (context) => {
+   context.on('request', (request) => note(request.url()));
+   context.on('page', watchPage);
++  // The script's own requests (context.request, page.request) raise no event.
++  const { request } = context;
++  if (request) {
++    const fetch = request.fetch.bind(request);
++    request.fetch = (target, options) => { note(typeof target === 'string' ? target : target.url()); return fetch(target, options); };
++  }
+   return context;
+ };
+ 
+@@ -55,17 +64,22 @@ process.on('exit', () => {
+   if (!process.exitCode) process.exitCode = 1;
+ });
+ 
++// A context may bring its own proxy, and that would be a way out.
++const behindTheBlock = ({ proxy: _proxy, ...options } = {}) => options;
++
+ const guard = (browser) => {
+   const newContext = browser.newContext.bind(browser);
+-  browser.newContext = async (options) => watchContext(await newContext(options));
++  browser.newContext = async (options) => watchContext(await newContext(behindTheBlock(options)));
+   // browser.newPage() makes its own context without asking newContext above.
+   const newPage = browser.newPage.bind(browser);
+   browser.newPage = async (options) => {
+-    const page = await newPage(options);
++    const page = await newPage(behindTheBlock(options));
+     watchContext(page.context());
+     watchPage(page);
+     return page;
+   };
++  // The way from a browser back to Playwright's own launch() leads here again.
++  browser.browserType = () => chromium;
+   return browser;
+ };
+ 
+@@ -98,10 +112,15 @@ export const answerHere = (target, address, answer) => {
+ export const playwrightDevices = async () => (await playwright()).devices;
+ 
+ export const chromium = {
+-  launch: async (options = {}) => guard(await (await playwright()).chromium.launch({
++  // The proxy that is not there is the block, so nothing may turn it off:
++  // neither an argument about proxies, nor leaving out Playwright's own.
++  launch: async ({ ignoreDefaultArgs: _ignoreDefaultArgs, ...options } = {}) => guard(await (await playwright()).chromium.launch({
+     ...options,
+-    // The proxy that is not there is the block, so nothing may turn it off.
+-    args: (options.args || []).filter((arg) => arg !== '--no-proxy-server'),
++    args: [
++      ...(options.args || []).filter((arg) => !/^--(?:no-)?proxy-/.test(arg)),
++      // A call between two pages (WebRTC) goes past a proxy unless told not to.
++      '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
++    ],
+     proxy: { server: NO_PROXY_THERE, bypass: '127.0.0.1,localhost,[::1]' },
+   })),
+ };
+diff --git a/tests/platform/browserScriptsStayOnThisMachine.test.mjs b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
+index 99b637a89..a50ffe744 100644
+--- a/tests/platform/browserScriptsStayOnThisMachine.test.mjs
++++ b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
+@@ -26,6 +26,8 @@ const source = new Map(scripts.map((file) => [file, readFileSync(file, 'utf8')])
+ const code = (text) => text.replace(/^\s*\/\*[^]*?\*\//gm, '').replace(/^\s*\/\/.*$/gm, '');
+ const loadsPlaywright = (text) => /(?:\bimport\s*\(|\bfrom\s|\bimport\s|\brequire\s*\(|createRequire\([^)]*\)\s*\()[^;\n]*?(?:PLAYWRIGHT_MODULE|playwright(?:-core)?(?:['"]|\/)|@playwright\/)/i.test(code(text));
+ const launches = (text) => /\bchromium\s*\.\s*(?:launch|connect)/.test(code(text));
++// The other ways to a browser: another name or method, another library, or the program itself.
++const goesAround = (text) => /\bbrowserType\s*\(|\blaunchPersistentContext\b|\blaunchServer\b|\bconnectOverCDP\b|\bpuppeteer\b|\b(?!chromium\b)[\w$]+\s*(?:\?\.|\.)\s*launch\s*\(|(?<!-)\b(?:firefox|webkit)\b|(?:\b(?:spawn|spawnSync|execSync|execFile|execFileSync|fork)|(?<!\.)\bexec)\s*\([^;]*?(?:chrom|pw-browsers|google-chrome)/i.test(code(text));
+ const takesGuard = (text) => /^\s*const \{ chromium(?:, \w+)* \} = await import\('(?:\.\/|(?:\.\.\/)+)guardedBrowser\.mjs'\);$/m.test(text);
+ const namesWhere = (wrong) => scripts.filter((file) => wrong(source.get(file))).map((file) => path.relative(BROWSER, file));
+ 
+@@ -34,7 +36,22 @@ test('every script that launches a browser launches the guarded one', () => {
+   assert.deepEqual(namesWhere((text) => launches(text) && !takesGuard(text)), []);
+ });
+ 
+-test('no script loads Playwright for itself, under any name', () => {
++test('no script goes round the guard to a browser', () => {
++  assert.deepEqual(namesWhere(goesAround), []);
++  for (const way of [
++    'const other = await browser.browserType().launch();',
++    "const context = await chromium.launchPersistentContext('/tmp/profile');",
++    "const name = 'x'; const { firefox } = await import(name);",
++    'const other = await kinds.webkit.launch();',
++    'const other = await engine.launch({ headless: true });',
++    "import driver from 'puppeteer';",
++    "spawn('/opt/pw-browsers/chromium', ['--headless']);",
++    "execFileSync(process.env.CHROMIUM_PATH, ['--headless']);",
++  ]) assert.equal(goesAround(way), true, way);
++  assert.equal(goesAround("const browser = await chromium.launch(options);\nspawn('npx', ['vite']);\nconst chromiumPath = 1;"), false);
++});
++
++test('no script loads Playwright for itself, by its name or its path', () => {
+   assert.deepEqual(namesWhere(loadsPlaywright), []);
+   for (const way of [
+     "const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'x');",
+@@ -71,13 +88,14 @@ test('an outside address is any web address that is not this machine', () => {
+ // A stand-in for Playwright: a page that asks for the given addresses.
+ const FAKE = `
+ import { EventEmitter } from 'node:events';
+-const makeContext = () => { const context = new EventEmitter(); context.newPage = async () => makePage(context); return context; };
++const makeContext = () => { const context = new EventEmitter(); context.newPage = async () => makePage(context); context.request = { fetch: async () => {} }; return context; };
+ const makePage = (context) => { const page = new EventEmitter(); page.context = () => context;
+   page.goto = async (url) => context.emit('request', { url: () => url });
+   page.socket = (url) => page.emit('websocket', { url: () => url });
+   context.emit('page', page); return page; };
+-export const chromium = { launch: async (options) => { console.log('proxy ' + options.proxy.server + ' args ' + options.args);
+-  return { newContext: async () => makeContext(), newPage: async () => makePage(makeContext()) }; } };
++export const chromium = { launch: async (options) => { console.log('proxy ' + options.proxy.server + ' args ' + options.args + ' without ' + options.ignoreDefaultArgs);
++  const asked = (kind, options) => console.log(kind + ' proxy ' + options?.proxy?.server);
++  return { newContext: async (options) => { asked('context', options); return makeContext(); }, newPage: async (options) => { asked('page', options); return makePage(makeContext()); }, browserType: () => 'the real one' }; } };
+ `;
+ const run = (body) => {
+   const dir = mkdtempSync(path.join(tmpdir(), 'guarded-browser-'));
+@@ -85,7 +103,7 @@ const run = (body) => {
+     writeFileSync(path.join(dir, 'fake.mjs'), FAKE);
+     writeFileSync(path.join(dir, 'run.mjs'), `
+       const { chromium } = await import(${JSON.stringify(pathToFileURL(GUARD).href)});
+-      const browser = await chromium.launch({ args: ['--kept', '--no-proxy-server'] });
++      const browser = await chromium.launch({ ignoreDefaultArgs: true, args: ['--kept', '--no-proxy-server', '--proxy-server=http://127.0.0.1:1', '--proxy-bypass-list=*', '--proxy-pac-url=x'] });
+       const page = await (await browser.newContext()).newPage();
+       await page.goto('http://127.0.0.1:5199/ok');
+       ${body}`);
+@@ -96,7 +114,14 @@ const run = (body) => {
+ test('a run that stays on this machine passes, behind the proxy that is not there', () => {
+   const result = run('process.exit(0);');
+   assert.equal(result.status, 0, result.stderr);
+-  assert.match(result.stdout, /proxy http:\/\/127\.0\.0\.1:9 args --kept\n/, 'and --no-proxy-server is taken out');
++  assert.match(result.stdout, /proxy http:\/\/127\.0\.0\.1:9 args --kept,--force-webrtc-ip-handling-policy=disable_non_proxied_udp without undefined\n/, 'and every argument about proxies is taken out');
++});
++
++test('a context brings no proxy of its own, and a browser leads back to no other launch', () => {
++  const result = run("const way = { proxy: { server: 'http://127.0.0.1:1' } }; await browser.newContext(way); await browser.newPage(way); console.log('type ' + (browser.browserType() === chromium)); process.exit(0);");
++  assert.equal(result.status, 0, result.stderr);
++  assert.doesNotMatch(result.stdout, /(?:context|page) proxy http/);
++  assert.match(result.stdout, /page proxy undefined\ntype true/);
+ });
+ 
+ test('an attempt fails the run, whichever way the page was opened and however the script ends', () => {
+@@ -104,6 +129,7 @@ test('an attempt fails the run, whichever way the page was opened and however th
+     "await page.goto('https://outside.example/read?key=1'); process.exit(0);",
+     "await page.goto('https://outside.example/read?key=1');",
+     "page.socket('wss://outside.example/read');",
++    "await page.context().request.fetch('https://outside.example/read');",
+     "await (await browser.newPage()).goto('https://outside.example/read'); process.exit(0);",
+   ];
+   for (const way of ways) {
