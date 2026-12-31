@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026, 22:26 UTC: 07 is READY, on the line; it waits for the integrator's yes to five lines and for the owner's CO11
+
+07, sha256 `1df19215ced0`, tree `186a17989f09` to `b5f808c2b5dc`, on the line `7867fcc5ec` after 01, 02, 03, 05, 06 and 04. **The base is the line, not main. It waits for the integrator's yes to `src/app/shell/AppShell.jsx`, five lines, and for the owner's yes to the words (CO11). 66 bytes more on each of the three first loads only when the switch is on.** What ran here, and what did not: the entry below.
+
+**The auditor, 22:26 UTC:**
+
+> TAKE on 07 (1df19215ced0, tree b5f808c2b5dc on the line 7867fcc5ec), nothing owed. My suite on all seven: platform 25,935 of 25,937, 2 skipped, 0 failed; tools 2,170 of 2,170; six plain checks 0; 13 of 13 breaks red, repeated on this cut; off, the site is the line's byte for byte. The button reads 4.51 in light mode, 8.02 in dark: light only just passes, so do not lighten it. Page: docs/handoffs/lanes/audit-t02.md on claude/lane-audit-t02 at d72661d17.
+
 ## 31 December 2026: 07 is cut again with the theme's colours, with the auditor
 
 07, sha256 `1df19215ced0`, tree `186a17989f09` to `b5f808c2b5dc`, on the line `7867fcc5ec` after the other six. The first cut, `2f7a3c8527d1`, is withdrawn: the Log Out button had fixed colours, and `npm run audit:theme-colors`, one of CI's plain checks, was red with it. The button now uses `--mm-primary` with `--mm-on-primary`; nothing else in the code changed.
