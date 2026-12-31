@@ -576,10 +576,10 @@ index 6deeb8314c..9d9211d078 100644
      // writes the student's own values into its label. Its answer moves
 diff --git a/tests/platform/givenTypedBack.test.mjs b/tests/platform/givenTypedBack.test.mjs
 new file mode 100644
-index 0000000000..a4bee54f00
+index 0000000000..cea3930a77
 --- /dev/null
 +++ b/tests/platform/givenTypedBack.test.mjs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,138 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -631,6 +631,10 @@ index 0000000000..a4bee54f00
 +  for (const typed of ['(3x+4x-5)', '\\left(3x+4x-5\\right)', '((4x+3x-5))']) assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', typed), all(false), typed);
 +  assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', '(7x-5)'), all(true));
 +  assert.deepEqual(await everywhere('Factor $x^2+5x+6$.', '(x+2)(x+3)', '(x+3)(x+2)'), all(true));
++});
++
++test('what the question says its work comes to is no given', async () => {
++  assert.deepEqual(await everywhere('The sum simplifies to $10/12$. Enter it.', '5/6', '10/12'), all(true));
 +});
 +
 +test('any other entry is marked as before: an answer half worked is not the given', async () => {

@@ -93,12 +93,12 @@ index d1c73b3e5e..01f91a4aac 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
 new file mode 100644
-index 0000000000..1df7d7a269
+index 0000000000..6651a8e5cc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f2559734f48b057f","at":"+1,44 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
++{"key":"1201b98441b7631a","at":"+1,48 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json
 new file mode 100644
@@ -289,10 +289,10 @@ index e36ef09a22..ddcee94c84 100644
    'complex-standard-form': 'this box asks for one complex number in standard form, a + bi.',
 diff --git a/functions/shared/solvedInequality.mjs b/functions/shared/solvedInequality.mjs
 new file mode 100644
-index 0000000000..40b4496330
+index 0000000000..fbcfafdd76
 --- /dev/null
 +++ b/functions/shared/solvedInequality.mjs
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,48 @@
 +/*
 + * AN INEQUALITY IS SOLVED WHEN ITS LETTER STANDS ALONE.
 + *
@@ -317,7 +317,11 @@ index 0000000000..40b4496330
 +    .replace(/\\lt(?![A-Za-z])/g, '<').replace(/\\gt(?![A-Za-z])/g, '>')
 +    // A letter or a number the editor has put in upright type.
 +    .replace(/\\(?:mathrm|mathit|mathbf|text|operatorname)\{\s*([^{}\s]+)\s*\}/g, '$1')
-+    .replace(/\s+/g, '');
++    // What the editor leaves behind with nothing in it, and a mark at the end.
++    .replace(/\\(?:mathrm|mathit|mathbf|text|operatorname)\{\s*\}|_?\{\s*\}|[~&$]/g, '')
++    .replace(/\s+/g, '').replace(/[.,;]$/, '');
++  // A set, or an entry with words in it, is not one inequality: nothing is said of it here.
++  if (/^\\?\{.*[|:]/.test(text) || /\\text|[A-Za-z]{3,}/.test(text.replace(/\\(?!text)[A-Za-z]+|sqrt|abs/g, ''))) return null;
 +  const sides = withoutOuterBrackets(text).split(RELATION);
 +  return sides.length === 2 && sides.every(Boolean) ? sides.map((side) => side.replace(/^[({]+([A-Za-z])[)}]+$/, '$1')) : null;
 +};
@@ -455,17 +459,17 @@ index 39885b6a45..f09975471d 100644
    for (const [field, typed, rules, sentence] of cases) {
 diff --git a/tests/platform/solvedInequality.test.mjs b/tests/platform/solvedInequality.test.mjs
 new file mode 100644
-index 0000000000..bc99013448
+index 0000000000..2637a9019a
 --- /dev/null
 +++ b/tests/platform/solvedInequality.test.mjs
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,92 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
 +import { readFileSync } from 'node:fs';
 +import { gradeLiteralResponse, gradeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
 +import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
-+import { isSolvedInequality } from '../../functions/shared/solvedInequality.mjs';
++import { isSolvedInequality, isUnsolvedInequality } from '../../functions/shared/solvedInequality.mjs';
 +
 +const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
 +
@@ -495,6 +499,14 @@ index 0000000000..bc99013448
 +test('brackets around the whole entry change nothing; two pairs side by side are not one', async () => {
 +  for (const typed of ['(g<=10)', '\\left(g\\le10\\right)', '((g<=10))', '(g)<=(10)']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
 +  for (const typed of ['(5g<=50)', '(5g+25)<=(75)']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
++});
++test('what the editor leaves empty, and a mark at the end, change nothing', async () => {
++  for (const typed of ['g\\le10\\text{ }', 'g\\le10\\text{}', '\\text{ }g\\le10', 'g_{}\\le10', '10>=g.', '(g<=10).']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
++  for (const typed of ['5g\\le50\\text{ }', '5g<=50.', '(5g<=50).']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
++});
++test('a solved inequality written in a way no grader reads is not called unsolved', () => {
++  for (const typed of ['{g|g<=10}', '\\{g|g\\le10\\}', 'g<=10 or g=10', '10\\ge{}g', '\\text{all }g\\le10']) assert.equal(isUnsolvedInequality(typed), false, typed);
++  for (const typed of ['5g<=50', '5g\\le{}50', '\\sqrt{2}g<=10']) assert.equal(isUnsolvedInequality(typed), true, typed);
 +});
 +test('the letter alone is read in the editor\'s upright type and beside a root', () => {
 +  for (const typed of ['x>=sqrt(2)', 'x\\ge\\sqrt{2}', 'sqrt(2)<=x']) assert.equal(isSolvedInequality(typed), true, typed);

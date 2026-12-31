@@ -6,8 +6,8 @@ The integrator brought these forward. **Not applied anywhere. NOT READY:** see "
 
 | File | sha256 | Tree after | Waits for |
 | --- | --- | --- | --- |
-| `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | an audit, the runs |
-| `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes, an audit, the runs |
+| `01-A-FRACTION-AS-THE-EDITOR-WRITES-IT` | `0e2dc06006da245e9861f87dfa89eb9dc29aa7bbe8add9b03f080695fb03a1ff` | `80a2922d6945` | the runs. Audit one: TAKE |
+| `02-A-MIXED-NUMBER-IN-BRACKETS` | `1784638c8336f522a6f2e39e15f598f980428a9d7e65adc1800bcbedf02b6b50` | `de8da716f5e6` | the owner's yes, the runs. Audit one: TAKE for the code |
 
 01 is the same file as `02c` in `slice-patches/unworked-answers/`. 02 replaces that folder's `09` (`bc6b31807409`, withdrawn): the same readings, cut to stand on 01 alone,
 with less code.
@@ -27,10 +27,17 @@ brackets, a sign before them or in them. Where an improper fraction is asked for
 | --- | ---: |
 | entries | 1,990 |
 | from wrong to right | 956 |
-| from right to wrong | 0 |
+| from right to wrong, among these | 0 |
 | My Math Path questions, boxes reached | 58, 65 |
 | lesson questions, boxes reached | 67, 99 |
 | Test questions, boxes reached | 1, 3 |
+
+**Some other made-up entries do go from right to wrong:** ones that pass on `main` only because the brackets make the grader misread the number. Each is wrong without its
+brackets today. None is a right answer. How many is with the owner.
+
+**Who is not helped yet:** a student who types the mixed number inside brackets with the space bar. The answer box changes that entry before it is sent, with 02 or without. A mend
+of the box is to be proposed as a file of its own. 02 helps where the fraction key is used, and in a plain text box. A fraction box still holds back a mixed number whose minus
+sign stands before the brackets; no try is lost.
 
 On an earlier cut of the same readings, 960 bracketed entries were each marked exactly as the same number without its brackets.
 
@@ -46,4 +53,4 @@ On an earlier cut of the same readings, 960 bracketed entries were each marked e
 | First load, sign-in / student Home / teacher Home, change in gzip bytes from `main` | +1 / +1 / 0 | 0 / +16 / +16 |
 | Whole unit suite and tools tests | running | after 01's |
 
-**Not run:** the browser jobs, the emulator suites, an audit of these cuts, the entries typed in a real browser by this lane (audit one typed them for 01).
+**Not run:** the browser jobs, the emulator suites, the entries typed in a real browser by this lane (audit one typed them).

@@ -926,7 +926,7 @@ index 6ea9e58071..8a41f98399 100644
    let keysCompared = 0;
    let refusedBoth = 0;
 diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
-index 32ea18b8f9..5d5f966619 100644
+index a48424f292..4b05bf227f 100644
 --- a/tests/platform/answerFormRules.test.mjs
 +++ b/tests/platform/answerFormRules.test.mjs
 @@ -28,6 +28,7 @@ import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/
@@ -937,7 +937,7 @@ index 32ea18b8f9..5d5f966619 100644
  import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
  
  const require = createRequire(import.meta.url);
-@@ -385,24 +386,53 @@ test('every key of every box that asks for a form is written in it: the lessons'
+@@ -386,24 +387,53 @@ test('every key of every box that asks for a form is written in it: the lessons'
    assert.ok(keys.some(({ field, key }) => field.answerForm === 'fraction' && /^-?\d+\/\d+$/.test(key)), 'a fraction key is drawn');
  });
  

@@ -20,23 +20,24 @@ one line added; no code or test line differs. The verdicts and the site build be
 
 ## The newest cuts, on `main`: a Test takes a set or a point only as it is asked for
 
-30 December 2026, On `main` `4c57c407a3e5` with `slice-patches/unworked-answers/` 00 to 07 (tree `f44bf12bba2a`), in order. **Not applied anywhere,
-and not audited.** The rows further down are the cuts the audits have read.
+31 December 2026. On `main` `666581f983f9` with `slice-patches/fractions-as-typed/` and `slice-patches/unworked-answers/` (tree `af92767198d4`), in order. **Not applied anywhere.** Audit: 02, 03 and 04
+confirmed; 01, on its cut before, TAKE with one change, now made. The rows further down are older cuts.
 
-| # | sha256 | Tree after | On `main` `666581f983f9` |
-| --- | --- | --- | --- |
-| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `a914b295378c6e1118e1ffe73791728ec07cf223ca6fd3070056c458063f80ae` | `d20587d2f83f` | `3c389550691e` |
-| `02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `5e2d9710a9e3ca285d14f3456c306c591d57ea3e3765dbcefeaa017184ffee9b` | `a99e206aea99` | `40096ed3ccab` |
-| `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `6ffc0ad4b498ee51ff70a672ae942ab1150a0ed8b16cca53ab0153b09d782255` | `26a8c5a6f7c4` | `5fc53826b4b0` |
-| `04-BOARD-AND-MATRIX-LAB-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `3e361b9c0c8ad4596c0773a127c76f0379acbfa35a8e288718293173304a6636` | `ef6a6b3b46da` | `b6cb94b6ff66` |
+| # | sha256 | Tree after |
+| --- | --- | --- |
+| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `3d14e9572cb6cc86d47f039abaa16d0fbff60058a864dfd1e82b396462c453af` | `b0e4a896359b` |
+| `02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `5e2d9710a9e3ca285d14f3456c306c591d57ea3e3765dbcefeaa017184ffee9b` | `d79ddf1749c5` |
+| `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `6ffc0ad4b498ee51ff70a672ae942ab1150a0ed8b16cca53ab0153b09d782255` | `5b3dfd71b773` |
+| `04-BOARD-AND-MATRIX-LAB-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `3e361b9c0c8ad4596c0773a127c76f0379acbfa35a8e288718293173304a6636` | `cffb525cc490` |
 
 **What is new is in 01 only.** With the switch on, a set without its braces or a point without its brackets is right in lessons, on My Math Path and in Live
 Challenge. **On a Test and in its Corrections it stays wrong,** and earns no part credit, as today: there the form is part of what is tested. The lane and the
 lead recommend this; the owner is asked (AC13). 02 to 04 are the same code carried over; of them only the switch's table row changed by hand.
 
 - **Failing first and broken on purpose:** four breaks of the new rule, four seen. **Tests:** the eight answer-forms files and the ledger's test, 97, 0 fail.
-- **Ledger** 0 on each tree. **Lint** 0 on the last. **Not run yet on these cuts:** the comparison of every answer with the switch off and on, the built site,
-  the whole suite, emulator suites, browser jobs, an audit.
+- **Off, the built site is the one without these files, in every file and byte.** 01's cut before added 22 bytes to two files; audit two found it.
+- **Ledger** 0 on each tree. **Not run yet on these cuts:** the comparison of every answer with the switch off and on, lint, the whole suite, emulator suites,
+  browser jobs.
 
 ## 01
 

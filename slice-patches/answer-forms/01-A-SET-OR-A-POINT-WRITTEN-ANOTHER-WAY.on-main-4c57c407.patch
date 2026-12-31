@@ -11,7 +11,7 @@ index e1c04a6744..3435264e38 100644
  ## Outside functions/ and src/
  
 diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
-index ec7e3da226..d867b84410 100644
+index ec7e3da226..3aa621a4fe 100644
 --- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 @@ -10,6 +10,9 @@
@@ -20,7 +20,7 @@ index ec7e3da226..d867b84410 100644
  {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
 +{"key":"51acf24ff0c7932e","at":"+945,6","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
 +{"key":"58652bc14af2f0ae","at":"+101,8","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
-+{"key":"5997c46d92071387","at":"+1046,2","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"5b1ea09e26ba1c3b","at":"+1045,7","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
  {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"6a46e475a4334ab9","at":"+374,12","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
  {"key":"6eee151bc2249795","at":"+648","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
@@ -44,14 +44,14 @@ index 47731af52b..e0e86ca058 100644
  {"key":"ef00d95cda996853","at":"+349,20","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the owner's yes (Q522): Corrections refuses an empty answer; and TEST-BLANK-IS-UNANSWERED (Q529) on the lines beside it, box b, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-index 075701043a..031fd40082 100644
+index 2a287b224e..e2291d686c 100644
 --- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-@@ -21,6 +21,7 @@
+@@ -22,6 +22,7 @@
  {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
  {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
-+{"key":"bfb53bdb397b8cc8","at":"+2582,99","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"bfb53bdb397b8cc8","at":"+2584,99","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
  {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
  {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
@@ -78,15 +78,14 @@ index f56a1f0949..dae852ad61 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json b/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
 new file mode 100644
-index 0000000000..99e7d2665c
+index 0000000000..85f0d51af8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +[
-+{"key":"3e76cb4a820e4f18","at":"+7","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"0987396193fce198","at":"+15,4","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
 +{"key":"50a65855503a876a","at":"+1","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
-+{"key":"57fa2ec09ae028d5","at":"+3","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
-+{"key":"e4d38a83d8a0dbda","at":"+15,4","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."}
++{"key":"57fa2ec09ae028d5","at":"+3","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/otherWrittenFormsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/otherWrittenFormsSwitch.mjs.json
 new file mode 100644
@@ -129,7 +128,7 @@ index 2adcc83209..c090f73c0f 100644
  {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
  {"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
 diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
-index 3d3b290249..89c375d1cc 100644
+index 3d3b290249..530330117b 100644
 --- a/functions/lib/mathPath.js
 +++ b/functions/lib/mathPath.js
 @@ -98,6 +98,14 @@ async function answerEquivalence() {
@@ -177,17 +176,24 @@ index 3d3b290249..89c375d1cc 100644
    if (!fields.length) return { isCorrect: false, score: 0, fieldResults: [] };
    // SP-3: each follow-through field's keys for this student, from the values
    // they gave the fields it builds on. Empty with no followThrough, so the
-@@ -1026,8 +1043,8 @@ async function gradeResponse(grading, responsePayload = {}) {
+@@ -1025,10 +1042,13 @@ async function gradeResponse(grading, responsePayload = {}) {
+     let credit = isCorrect ? 1 : 0;
      if (field.equivalence === 'numericSet' && field.partialCredit === 'matchedElements') {
        const { numericSetCredit } = await import('../shared/numericSetCredit.mjs');
-       credit = Math.max(
+-      credit = Math.max(
 -        numericSetCredit(responses[field.id], field.expected, field.numericTolerance),
 -        ...(keyed ? [keyed.expected, ...keyed.accepted] : []).map((set) => numericSetCredit(responses[field.id], set, field.numericTolerance)),
-+        numericSetCredit(responses[field.id], field.expected, field.numericTolerance, { formAsAsked }),
-+        ...(keyed ? [keyed.expected, ...keyed.accepted] : []).map((set) => numericSetCredit(responses[field.id], set, field.numericTolerance, { formAsAsked })),
-       );
+-      );
++      // On a Test a set without its braces earns nothing, as today (formAsAsked).
++      const { parseFiniteSetNotation } = await answerEquivalence();
++      const { withoutTrailingFullStop } = await import('../shared/typedEntryGuard.mjs');
++      const earned = (set) => (formAsAsked && !parseFiniteSetNotation(withoutTrailingFullStop(responses[field.id], [set]))
++        ? 0
++        : numericSetCredit(responses[field.id], set, field.numericTolerance));
++      credit = Math.max(...[field.expected, ...(keyed ? [keyed.expected, ...keyed.accepted] : [])].map(earned));
      }
      return { id: field.id, isCorrect, credit, weight: Number(field.weight) > 0 ? Number(field.weight) : 1 };
+   }));
 diff --git a/functions/lib/secureItems.js b/functions/lib/secureItems.js
 index 4b300bee77..eb38f80f88 100644
 --- a/functions/lib/secureItems.js
@@ -203,10 +209,10 @@ index 4b300bee77..eb38f80f88 100644
      isCorrect: result?.isCorrect === true,
      score: Number(result?.score) || 0,
 diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
-index b2ac92d7bf..ce305336e3 100644
+index 26d3fa60f7..f83f5e2b63 100644
 --- a/functions/shared/answerEquivalence.mjs
 +++ b/functions/shared/answerEquivalence.mjs
-@@ -2579,3 +2579,102 @@ export const sameDigitalSatStudentProducedResponse = (student, key) => {
+@@ -2581,3 +2581,102 @@ export const sameDigitalSatStudentProducedResponse = (student, key) => {
    // Zero is never the truncation of a nonzero answer the SAT would accept.
    return typedMagnitude > 0 && [truncated, rounded].some((candidate) => Math.abs(candidate - typedMagnitude) < 1e-12);
  };
@@ -344,10 +350,10 @@ index f39d99ef1d..29ec6a9451 100644
    // 'simplifiedPolynomial') takes only an answer with nothing left to do:
    // 7k^2-3k+4-2k^2+9k-10 has 5k^2+6k-6's value, and is still not simplified.
 diff --git a/functions/shared/numericSetCredit.mjs b/functions/shared/numericSetCredit.mjs
-index f9f65f45b9..da9cccd67c 100644
+index f9f65f45b9..143fc9b176 100644
 --- a/functions/shared/numericSetCredit.mjs
 +++ b/functions/shared/numericSetCredit.mjs
-@@ -1,9 +1,10 @@
+@@ -1,5 +1,6 @@
 -import { parseFiniteSetNotation, sameValue } from './answerEquivalence.mjs';
 +import { otherWrittenForm, parseFiniteSetNotation, sameValue } from './answerEquivalence.mjs';
  import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
@@ -355,18 +361,13 @@ index f9f65f45b9..da9cccd67c 100644
  
  // Opt-in partial credit: unique correct elements / max(expected, submitted).
  // Extra guesses reduce credit; duplicate roster entries do not change a set.
--export const numericSetCredit = (typed, expected, tolerance = 1e-6) => {
-+export const numericSetCredit = (typed, expected, tolerance = 1e-6, { formAsAsked = false } = {}) => {
-   // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
-   const actual = withoutTrailingFullStop(typed, [expected]);
-   // An entry that is not graded earns no part of the credit either, and is
 @@ -11,7 +12,10 @@ export const numericSetCredit = (typed, expected, tolerance = 1e-6) => {
    // character entry took 15 s), and `{1, 2, 3}` with 240 spaces after it was
    // marked wrong with full credit (typedEntryGuard.mjs; #557, #558).
    if (refusesTypedEntry(actual, expected)) return 0;
 -  const submitted = parseFiniteSetNotation(actual);
-+  // A set written without its braces earns as the same set in them, except on a Test (formAsAsked).
-+  const submitted = parseFiniteSetNotation(!formAsAsked && (globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS)
++  // A set written without its braces earns as the same set in them.
++  const submitted = parseFiniteSetNotation((globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS)
 +    ? otherWrittenForm(actual, [expected]) ?? actual
 +    : actual);
    const key = parseFiniteSetNotation(expected);

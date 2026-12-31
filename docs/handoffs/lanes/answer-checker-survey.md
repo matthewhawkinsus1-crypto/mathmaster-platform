@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-31 01:23 UTC. Track 16: the whole stack is cut again over the two fixes that go ahead, with both audits' changes in.** New end `af92767198d4`, answer forms `cffb525cc490`.
+  - **Audit one:** TAKE on both fixes that go ahead; the words for the owner on the second are corrected. **Audit two:** TAKE on 00, 01, 07; one change each in 02, 02b and answer forms 01, all made.
+  - **Running:** the whole suite on the first fix, then the second. The stack's own suite comes after. Nothing is READY.
 - **2026-12-31 00:57 UTC. Track 16: two small fixes go ahead of the rest, by the integrator's ruling.** `slice-patches/fractions-as-typed/`: a fraction as the math editor writes it (tree `80a2922d6945`), and a mixed number in brackets (tree `de8da716f5e6`, waits for the owner). The whole suite runs on each in turn; the run on the larger stack was stopped for them.
 - **2026-12-31 00:41 UTC. Track 16: 09 is new, a fault of `main` mended apart: a right mixed number in brackets was marked wrong.** It waits for the owner's yes. 02c stands alone on `main` `666581f983f9` (tree `80a2922d6945`).
   - **The counts for 01 and 02 on the newest cuts did not move.** **Running:** the whole suite on `db35410ca8f9`.
