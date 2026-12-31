@@ -124,6 +124,21 @@ The classic view has no class bar on Discipline Tracker, so it cannot happen the
 
 **Conduct's whole suites on main's tree, `7099c63d9fae`,** alone on the machine, ended 02:08 UTC, 31 December: `tests/platform` 25,070 tests, 25,068 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. With the audit's TAKE, `75bf83ade041` is **READY on main, NOT APPLIED: it waits only for the owner's yes, CF1.** On the fourth step's end its whole suites are still to run.
 
-## Three checks that go red by the clock: being cured, tests only
+## Three checks that went red by the clock: C7C, tests only
 
-Found by the audit of lane A's WORKFLOW file. Class page, Files, and Setup and Families compare the phone's words with the laptop's; the phone's page opens later, so a time on it can be a minute on. No page is wrong. The first cure, C7C `4b80bf07282d`, read every time of day as one. **Withdrawn by the lanes lead, 02:28 UTC: no check may ask less.** The next cut gives both pages the same clock and compares the words exactly.
+`C7C-ONE-CLOCK-TESTS-ONLY.patch`, sha256 `77fc1316f832`, after C7B: tree `01b3812b344c`. Found by the audit of lane A's WORKFLOW file. Class page, Files, and Setup and Families compare the phone's words with the laptop's; the phone's page opens later, so a time on it could be a minute on. No page was wrong. It also explains the red above that was "not explained for certain" (Failure notices at 360).
+
+**The cure, agreed by the lanes lead:** every page of a run opens at the same instant, 11:00:00, and the date it reads stays inside that minute: its own pace for fifteen seconds, a hundredth of it after. The words are compared exactly as before; nothing is masked. Only my own helper changes, not the clock other drivers share.
+
+| Sealed rig | A real minute passes before the phone's page, without the cure | The same, with it | With it, the phone's clock one minute wrong |
+| --- | --- | --- | --- |
+| Class page | 21 of 23 | 23 of 23 | red (21) |
+| Files | 37 of 39 | 39 of 39 | red (37) |
+| Setup and Families | 83 of 85 | 85 of 85 | red (83) |
+
+- **As committed:** Class page 23, Files 39, Setup and Families 85, Attendance and Conduct 54, Live Challenge 59, TEAMS 37, pages keeping their own layout 33; the Live room 68 with C8 on top. All pass.
+- **Timers keep their own pace:** 43 seconds after opening, a wait of 3,000 ms took 3,001, a 100 ms interval ran 30 times and 181 frames were drawn, while the date moved 30 ms.
+- **Tried and not taken:** a date that stands still (Files loses "Changed since export", since later work reads as done at the same moment); forty seconds instead of fifteen (Home's "50 min left" is rounded, so it turns at the half minute).
+- **Its limit:** a page kept open more than about twenty-five minutes would pass the half minute. The longest check here takes under five.
+- **Withdrawn:** the first cut, `4b80bf07282d`, which read every time as one. No check may ask less.
+- Near unit tests 215 of 215, lint 0, ledger 0. No whole suite on this tree: it differs from C7B's by this one browser helper, which those suites do not run.
