@@ -2,6 +2,32 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 31 December 2026, 00:00 UTC: track 11, the set the owner said yes to: TAKE once the lane's browser jobs are green
+
+**Covers:** `slice-patches/track-11-first-load/`, `claude/track-lightweight` at `8f8ad91ab`, all as `SHA256SUMS` says, on the launch list's end `d2941fbe7e47`. Every tree rebuilt and the lane's; ledger 0 in one step from main `23f5bdcca`.
+
+| Patch | sha256 | Tree, alone | Owner, as the lanes lead's board records it |
+|---|---|---|---|
+| T11-5, answer-keeping comes with the question | `6b370af32a1f` | `87540d98d9c6` | yes, Q875 |
+| T11-1, math comes when a teacher asks | `5ce327a4f0e9` | `6ded6b9b6657` | yes, Q876 |
+| OFFLINE, a question says to check the connection | `958cd8c47ee6` | `0c592f71ec49` | yes, Q874 |
+| **The three together** | | **`475219002c55`** | |
+| WORKFLOW, not applied | `ac065f08c216` | `71aa2378e864` on the three | not answered; TAKE once yes; GitHub has not run it |
+
+**T11-2 is held (Q877) and withdrawn.** My words on it stand for nothing to land.
+
+**Against the files I passed on 30 December:** the owner's numbers in comments, notes and ledger words, 13 lines; and one line of a browser check, below. No line of the app and no word a person reads moved. No `Q____` is left.
+
+**One fault found in the combination, and cured.** OFFLINE rewrites the sentence that T11-5's own check looked for, so `answerKeptBeforeTyping.mjs`, scene "ahead", was red at both widths with the three together, and green with either alone. The app was right; the check was not. The line is now the one I tried: green on the three and on T11-5 alone.
+
+**The three without T11-2, driven on the sealed rig, on the built harness:** `mathComesWhenATeacherAsks` 14 of 14; `teacherCodeRecovery` 69 of 69, with C1 as it always was, since the authoring code is fetched at rest as today; `answerKeptBeforeTyping` 18 of 20, and with the line above its last scene too.
+
+**The bytes:** `measure.mjs` 133,820 / 629,041 / 758,593 to 133,305 / 604,534 / 735,600: **-515 / -24,507 / -22,993.** Really fetched, 30 seconds after Home: a teacher **225,091 fewer**; a student 2,187 more, which is T11-5's move, as before.
+
+**The whole suite, mine, on `915e9238c724`,** the same tree but for that one line of a browser script: `tests/platform` 26,197, 26,195 pass, 0 fail, 2 skipped for want of an emulator; `tests/tools` 2,175 of 2,175; lint 0. It ran with the server package `node-forge` at 1.4.4 where this base asks for 1.5.0. I then installed the server packages afresh and ran, on the final tree, every test file that loads server code: 414 files, 4,932 pass, 0 fail, the same 2 skipped.
+
+**Owed by the lane:** the 76 browser jobs, running on `915e9238c724`; they count for this tree. **Not run by me:** those, the suite on each patch alone, the emulator suites.
+
 ## 30 December 2026, 22:36 UTC: track 11 on the launch list's current end: CONFIRMED by diff; NOT READY until the browser jobs are green
 
 **Covers:** the same four files as at `60b0371e2` (T11-5 `1d78db5434d2`, T11-1 `1a5fbffa7888`, T11-2 `39b7329aeb85`, OFFLINE `cb60b82fa053`), on the line's `6899d1248aaf` (tree `58c81d738f9b`) with the list's 34 to 61 as at `0efb9ca4b`: base **`d2941fbe7e47`**. The three together **`7492fe6b739b`**, all four **`609372cb5520`**, each the lane's. Each alone goes on plain.
