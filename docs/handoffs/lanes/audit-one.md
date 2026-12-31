@@ -2,6 +2,16 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-31 08:45 UTC: track 3 as one landing, the records-only file, TAKE
+
+**TAKE, for landing on `d2941fbe7e47` only.** `claude/lane-polish-fixes-assignments-library` at `3593842489`, `slice-patches/track-3-one-landing/RECORDS-ONLY-FOR-LANDING-ON-D2941FBE.patch`, sha256 `08f79dc49efa`, on `aba2c5f81edc`, tree `33cb8bf4282a`. Twelve files, all under `docs/plans/switch-ledger/`.
+
+- **The records of the base:** all 14,000 are there, none lost, none reworded. The file brings back nine and gives three back the base's own words.
+- **The eight new records:** I read each against the lines it stands for. Each says what this step does there, in the words it had before the join, and nothing that belongs to the launch list. The boxes are right: six (a), and (b) for Gate Rider's two import lines.
+- **As one commit on the end `d2941fbe7e47`:** the ledger is red without the file (8 hunks with no box, 11 records gone) and 0 with it; so too on `48cb80b8d047` (`e91cf27c535d`) and with the second TEAMS check (`a8ac3260428d`).
+- **As one commit on main `23f5bdcca`:** 0 without the file and red with it (16 gone), as the lane says. It must not be used there.
+- The ledger's own tests: 14 of 14. Nothing else to run: no product line and no test changes.
+
 ## 2026-12-31 02:04 UTC: a mixed number typed inside brackets, TAKE
 
 **TAKE.** `claude/lane-answer-checker-survey` at `a44e531f1a13`, `slice-patches/fractions-as-typed/03-A-MIXED-NUMBER-TYPED-INSIDE-BRACKETS.patch`, sha256 `d542b28950ba`, on 01 and 02 over main `666581f983f9`, tree `d42dfa137164`, ledger 0 from `23f5bdcca`. The cut before (`c6cef8d67369`) was withdrawn while I was reading it.
