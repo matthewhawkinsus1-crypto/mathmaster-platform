@@ -1,6 +1,6 @@
-From 0045574135dd53b97279b0d6959b3dc1cc85cb98 Mon Sep 17 00:00:00 2001
+From f012855fce7e0a610521d245e1571bea1311799a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 01:03:46 +0000
+Date: Thu, 31 Dec 2026 08:30:31 +0000
 Subject: [PATCH] Moving examples: Algebra 2, radical expressions
 
 38 examples for 51 of the lesson's questions and its Honors copy's.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json
 new file mode 100644
-index 000000000..af90da1c8
+index 000000000..6b4ace63a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ffd0c8fdaad1cfb1","at":"+1,530 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"5c806aea277bf2f1","at":"+1,530 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js b/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js
 new file mode 100644
-index 000000000..8c7f3d4fd
+index 000000000..d51d3acc7
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/3-radical-expressions.js
 @@ -0,0 +1,530 @@
@@ -189,15 +189,15 @@ index 000000000..8c7f3d4fd
 +    {
 +      id: 'square-root-of-a-fraction',
 +      covers: ['a:rx-cw-4', 'a:rx-p-4'],
-+      problem: r`Simplify $\sqrt{\frac{n^{12}}{m^5}}$. Leave no radical in the denominator.`,
-+      es: { problem: r`Simplifica $\sqrt{\frac{n^{12}}{m^5}}$. No dejes ningún radical en el denominador.` },
-+      start: r`\sqrt{\frac{n^{12}}{m^5}}`,
++      problem: r`Simplify $\sqrt{\frac{n^{12}}{5m^5}}$. Leave no radical in the denominator.`,
++      es: { problem: r`Simplifica $\sqrt{\frac{n^{12}}{5m^5}}$. No dejes ningún radical en el denominador.` },
++      start: r`\sqrt{\frac{n^{12}}{5m^5}}`,
 +      steps: [
-+        v(r`\frac{\sqrt{n^{12}}}{\sqrt{m^4 \cdot m}}`, r`\frac{n^6}{m^2\sqrt{m}}`, 'Take the root of the top and of the bottom.', r`On the bottom, one $m$ stays inside.`, 'Saca la raíz de arriba y la de abajo.', r`Abajo, una $m$ se queda adentro.`),
-+        v(r`\frac{n^6 \cdot \sqrt{m}}{m^2\sqrt{m} \cdot \sqrt{m}}`, r`\frac{n^6\sqrt{m}}{m^2 \cdot m}`, r`Multiply the top and the bottom by $\sqrt{m}$.`, r`$\sqrt{m}$ times itself is $m$, so the radical below is gone.`, r`Multiplica arriba y abajo por $\sqrt{m}$.`, r`$\sqrt{m}$ por sí misma es $m$, así que ya no hay radical abajo.`),
-+        v(r`\frac{n^6\sqrt{m}}{m^{2 + 1}}`, r`\frac{n^6\sqrt{m}}{m^3}`, 'Tidy the denominator.', 'Same letter, so add the exponents.', 'Ordena el denominador.', 'Es la misma letra, así que suma los exponentes.'),
++        v(r`\frac{\sqrt{n^{12}}}{\sqrt{m^4 \cdot 5m}}`, r`\frac{n^6}{m^2\sqrt{5m}}`, 'Take the root of the top and of the bottom.', r`On the bottom, $5m$ stays inside.`, 'Saca la raíz de arriba y la de abajo.', r`Abajo, $5m$ se queda adentro.`),
++        v(r`\frac{n^6 \cdot \sqrt{5m}}{m^2\sqrt{5m} \cdot \sqrt{5m}}`, r`\frac{n^6\sqrt{5m}}{m^2 \cdot 5m}`, r`Multiply the top and the bottom by $\sqrt{5m}$.`, r`$\sqrt{5m}$ times itself is $5m$, so the radical below is gone.`, r`Multiplica arriba y abajo por $\sqrt{5m}$.`, r`$\sqrt{5m}$ por sí misma es $5m$, así que ya no hay radical abajo.`),
++        v(r`\frac{n^6\sqrt{5m}}{5m^{2 + 1}}`, r`\frac{n^6\sqrt{5m}}{5m^3}`, 'Tidy the denominator.', 'Same letter, so add the exponents.', 'Ordena el denominador.', 'Es la misma letra, así que suma los exponentes.'),
 +      ],
-+      answer: r`\frac{n^6\sqrt{m}}{m^3}`,
++      answer: r`\frac{n^6\sqrt{5m}}{5m^3}`,
 +    },
 +    {
 +      id: 'cube-root-of-a-fraction',
@@ -381,8 +381,8 @@ index 000000000..8c7f3d4fd
 +      es: { problem: r`Multiplica: $(10\sqrt{7} + 11)(10\sqrt{7} - 11)$` },
 +      start: r`(10\sqrt{7} + 11)(10\sqrt{7} - 11)`,
 +      steps: [
-+        v(r`(10\sqrt{7})^2 - 110\sqrt{7} + 110\sqrt{7} - 121`, r`(10\sqrt{7})^2 - 121`, 'Multiply each part by each part.', 'The two middle products are opposites, so they cancel.', 'Multiplica cada parte por cada parte.', 'Los dos productos del medio son opuestos, así que se cancelan.'),
-+        v(r`100 \cdot 7 - 121`, '579', 'Square the first part. Then subtract.', r`$10$ squared is $100$, and $\sqrt{7}$ squared is $7$.`, 'Eleva al cuadrado la primera parte. Luego resta.', r`$10$ al cuadrado es $100$, y $\sqrt{7}$ al cuadrado es $7$.`),
++        v(r`100 \cdot 7 - 110\sqrt{7} + 110\sqrt{7} - 121`, r`100 \cdot 7 - 121`, 'Multiply each part by each part.', r`$10\sqrt{7}$ squared is $100 \cdot 7$. The two middle products cancel.`, 'Multiplica cada parte por cada parte.', r`$10\sqrt{7}$ al cuadrado es $100 \cdot 7$. Los dos productos del medio se cancelan.`),
++        v('700 - 121', '579', 'Multiply. Then subtract.', 'The answer has no root in it.', 'Multiplica. Luego resta.', 'La respuesta no tiene ninguna raíz.'),
 +      ],
 +      answer: '579',
 +    },

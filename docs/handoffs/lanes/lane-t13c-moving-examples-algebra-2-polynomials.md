@@ -1,10 +1,11 @@
 # Lane 13c: moving examples, Algebra 2 polynomials and radicals
 
-**31 December, 01:12 UTC. All eight lessons cut. Audit of the examples: TAKE WITH CHANGES; every change is in, and waits for the second look. None READY.** The patches, sums, trees, what ran, what did not and what is left out: `slice-patches/moving-examples-13c/README.md`.
+**31 December, 08:35 UTC. All eight lessons cut on track 13's 01 to 21. None READY: this cut waits for its auditor's word.** The patches, sums, trees, what ran, what did not and what is left out: `slice-patches/moving-examples-13c/README.md`.
 
-- **Base:** `225bf1b91d` with its trial 02 to 60, then track 13's 01 to 10 as pushed at `dd9d9f109`: `bbfc6333b9b3`. End tree `b45fa1bb5696`.
-- **Count:** 386 questions, as the brief says; 366 have an example, 20 are left out. 297 examples. The Honors copies are mostly harder questions, so an example is shared by skill, not question by question.
-- **Waiting for:** the audit of the first lane's 06 to 10; then these are stated on it, and the whole suite and the walk run there. The auditor's second look at the changed examples.
+- **Base:** `225bf1b91d` with its trial 02 to 60, then track 13's 01 to 21 as pushed at `75dd434000`: `fcb982075cc0`. End tree `3c3f89c41702`.
+- **Count:** 386 questions, as the brief says; 366 have an example, 20 are left out. 303 examples. The Honors copies are mostly harder questions, so an example is shared by skill, not question by question.
+- **The check at 400 made-up students** (the lanes lead's new rule): 0 faults in all eight.
+- **Waiting for:** the auditor's look at the examples that differ since `c607feb09`.
 - **Owner questions:** none.
 - **The owner's answer ME1,** as the lanes lead passed it on: written examples wait for their audit, the owner's own yes and a Spanish-speaking teacher's read.
 
@@ -28,4 +29,4 @@ A plan file covers a lesson and its Honors copy. Exit tickets are not counted: n
 | honors-l1-nth-roots.js | algebra2-honors-radicals/L1_nth_Roots.json | 32 | 31 | 1 |
 | honors-l2-radical-operations.js | algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json | 30 | 29 | 1 |
 | honors-l3-rational-exponents.js | algebra2-honors-radicals/L3_Rational_Exponents.json | 28 | 26 | 2 |
-| **In all** | 14 lesson files, 8 plan files, 297 examples | **386** | **366** | **20** |
+| **In all** | 14 lesson files, 8 plan files, 303 examples | **386** | **366** | **20** |

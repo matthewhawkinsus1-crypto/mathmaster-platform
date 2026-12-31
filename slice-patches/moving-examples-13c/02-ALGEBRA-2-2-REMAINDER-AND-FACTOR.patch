@@ -1,33 +1,33 @@
-From 70eebae69587d4cdb4d249d76c0ef54270b23b03 Mon Sep 17 00:00:00 2001
+From da7eb861b73d3e9cd483582a602bc8cac0ec5ac3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 01:03:36 +0000
+Date: Thu, 31 Dec 2026 08:30:21 +0000
 Subject: [PATCH] Moving examples: Algebra 2, the Remainder and Factor Theorems
 
-50 examples for 55 of the lesson's questions and its Honors copy's.
+52 examples for 55 of the lesson's questions and its Honors copy's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/2-remainder-and-factor.js.json   |   3 +
- .../algebra2/2-remainder-and-factor.js        | 797 ++++++++++++++++++
- 2 files changed, 800 insertions(+)
+ .../algebra2/2-remainder-and-factor.js        | 833 ++++++++++++++++++
+ 2 files changed, 836 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 new file mode 100644
-index 000000000..0eb5cc88a
+index 000000000..f152c771a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"918e6ebe4a2b7478","at":"+1,797 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"e1b6015172cab4b8","at":"+1,833 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
 new file mode 100644
-index 000000000..0cb24d1bb
+index 000000000..957063cc2
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/2-remainder-and-factor.js
-@@ -0,0 +1,797 @@
+@@ -0,0 +1,833 @@
 +// Algebra 2: the Remainder and Factor Theorems. `a` is the lesson, `h` its Honors copy.
 +// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `s` the same solutions; `sf` the same solutions, from another line; `b` a line a person checks; `at` the value at these numbers.
 +const r = String.raw;
@@ -104,13 +104,14 @@ index 000000000..0cb24d1bb
 +      id: 'sum-of-cubes',
 +      covers: ['a:rf-wu-3'],
 +      problem: r`Factor completely: $1000x^3 + 343n^3$`,
-+      es: { problem: r`Factoriza por completo: $1000x^3 + 343n^3$` },
++      es: { problem: r`Factoriza por completo: $1000x^3 + 343n^3$`, answer: r`$(10x + 7n)$ $(100x^2 - 70xn + 49n^2)$` },
 +      start: '1000x^3 + 343n^3',
 +      steps: [
 +        v('(10x)^3 + 343n^3', '(10x)^3 + (7n)^3', 'Write each term as something cubed.', r`$10$ cubed is $1000$, and $7$ cubed is $343$.`, 'Escribe cada término como algo al cubo.', r`$10$ al cubo es $1000$, y $7$ al cubo es $343$.`),
-+        v(r`(10x + 7n)(10^2x^2 - 10(7)xn + 7^2n^2)`, '(10x + 7n)(100x^2 - 70xn + 49n^2)', 'Use the pattern for a sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Usa el patrón de la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
++        v(r`(10x + 7n)(10^2x^2 - 70xn + 7^2n^2)`, '(10x + 7n)(100x^2 - 70xn + 49n^2)', 'Use the pattern for a sum of cubes.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`, 'Usa el patrón de la suma de cubos.', r`$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$`),
 +      ],
 +      answer: '(10x + 7n)(100x^2 - 70xn + 49n^2)',
++      answerSays: r`$(10x + 7n)$ $(100x^2 - 70xn + 49n^2)$`,
 +    },
 +    {
 +      id: 'ac-method',
@@ -198,7 +199,7 @@ index 000000000..0cb24d1bb
 +        b('-5 times -1 is 5; 0 plus 5 is 5', r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 &  &  &  \\ & 2 & -1 &  &  &  \end{array}`, [r`-5 \cdot (-1) = 5`, r`0 + 5 = 5`], r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 &  &  \\ & 2 & -1 & 5 &  &  \end{array}`, r`Multiply $-1$ by $-5$. Add it to $0$.`, 'Do the same with the new number below.', r`Multiplica $-1$ por $-5$. Súmalo a $0$.`, 'Haz lo mismo con el nuevo número de abajo.'),
 +        b('-5 times 5 is -25; -8 plus -25 is -33', r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 &  &  \\ & 2 & -1 & 5 &  &  \end{array}`, [r`-5 \cdot 5 = -25`, r`-8 + (-25) = -33`], r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 & -25 &  \\ & 2 & -1 & 5 & -33 &  \end{array}`, r`Multiply $5$ by $-5$. Add it to $-8$.`, 'Keep going, one column at a time.', r`Multiplica $5$ por $-5$. Súmalo a $-8$.`, 'Sigue, una columna a la vez.'),
 +        b('-5 times -33 is 165; 13 plus 165 is 178', r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 & -25 &  \\ & 2 & -1 & 5 & -33 &  \end{array}`, [r`-5 \cdot (-33) = 165`, r`13 + 165 = 178`], r`\begin{array}{r|rrrrr} -5 & 2 & 9 & 0 & -8 & 13 \\ &  & -10 & 5 & -25 & 165 \\ & 2 & -1 & 5 & -33 & 178 \end{array}`, r`Multiply $-33$ by $-5$. Add it to $13$.`, 'The last number below is the remainder.', r`Multiplica $-33$ por $-5$. Súmalo a $13$.`, 'El último número de abajo es el residuo.'),
-+        f('2x^4 + 9x^3 - 8x + 13', r`(x + 5)(2x^3 - 1x^2 + 5x - 33) + 178`, '(x + 5)(2x^3 - x^2 + 5x - 33) + 178', r`Read the last row. The remainder is $P(-5)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(-5)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
++        f('2x^4 + 9x^3 - 8x + 13', r`2x^4 + 9x^3 - 8x - 165 + 178`, '(x + 5)(2x^3 - x^2 + 5x - 33) + 178', r`Read the last row. The remainder is $P(-5)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(-5)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
 +      ],
 +      proof: 'words',
 +      because: '(x + 5)(2x^3 - x^2 + 5x - 33) + 178 = 2x^4 + 9x^3 - 8x + 13, and P(-5) = 1250 - 1125 + 40 + 13 = 178',
@@ -217,12 +218,31 @@ index 000000000..0cb24d1bb
 +        b('10 times 1 is 10; 0 plus 10 is 10', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 &  &  &  \\ & 3 & 1 &  &  &  \end{array}`, [r`10 \cdot 1 = 10`, r`0 + 10 = 10`], r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 &  &  \\ & 3 & 1 & 10 &  &  \end{array}`, r`Multiply $1$ by $10$. Add it to $0$.`, 'Do the same with the new number below.', r`Multiplica $1$ por $10$. Súmalo a $0$.`, 'Haz lo mismo con el nuevo número de abajo.'),
 +        b('10 times 10 is 100; -93 plus 100 is 7', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 &  &  \\ & 3 & 1 & 10 &  &  \end{array}`, [r`10 \cdot 10 = 100`, r`-93 + 100 = 7`], r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 & 100 &  \\ & 3 & 1 & 10 & 7 &  \end{array}`, r`Multiply $10$ by $10$. Add it to $-93$.`, 'Keep going, one column at a time.', r`Multiplica $10$ por $10$. Súmalo a $-93$.`, 'Sigue, una columna a la vez.'),
 +        b('10 times 7 is 70; -85 plus 70 is -15', r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 & 100 &  \\ & 3 & 1 & 10 & 7 &  \end{array}`, [r`10 \cdot 7 = 70`, r`-85 + 70 = -15`], r`\begin{array}{r|rrrrr} 10 & 3 & -29 & 0 & -93 & -85 \\ &  & 30 & 10 & 100 & 70 \\ & 3 & 1 & 10 & 7 & -15 \end{array}`, r`Multiply $7$ by $10$. Add it to $-85$.`, 'The last number below is the remainder.', r`Multiplica $7$ por $10$. Súmalo a $-85$.`, 'El último número de abajo es el residuo.'),
-+        f('3x^4 - 29x^3 - 93x - 85', r`(x - 10)(3x^3 + 1x^2 + 10x + 7) - 15`, '(x - 10)(3x^3 + x^2 + 10x + 7) - 15', r`Read the last row. The remainder is $P(10)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(10)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
++        f('3x^4 - 29x^3 - 93x - 85', r`3x^4 - 29x^3 - 93x - 70 - 15`, '(x - 10)(3x^3 + x^2 + 10x + 7) - 15', r`Read the last row. The remainder is $P(10)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(10)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
 +      ],
 +      proof: 'words',
 +      because: '(x - 10)(3x^3 + x^2 + 10x + 7) - 15 = 3x^4 - 29x^3 - 93x - 85, and P(10) = 30000 - 29000 - 930 - 85 = -15',
 +      answer: 'P(10) = -15',
 +      answerSays: r`$P(10) = -15$. The quotient is $3x^3 + x^2 + 10x + 7$.`,
++    },
++    {
++      id: 'synthetic-missing-power-fourth',
++      covers: ['a:rf-p-1', 'h:rfh-p-1'],
++      problem: r`Divide $P(x) = 5x^4 - 22x^3 + 25x + 30$ by $x - 4$ with synthetic division. What is $P(4)$?`,
++      es: { problem: r`Divide $P(x) = 5x^4 - 22x^3 + 25x + 30$ entre $x - 4$ con división sintética. ¿Cuánto es $P(4)$?`, answer: r`$P(4) = 2$. El cociente es $5x^3 - 2x^2 - 8x - 7$.` },
++      start: '5x^4 - 22x^3 + 25x + 30',
++      steps: [
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', '5x^4 - 22x^3 + 25x + 30', r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \end{array}`, r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  &  &  &  &  \\ & 5 &  &  &  &  \end{array}`, r`Put $4$ in front of the coefficients. Bring down the first one.`, r`$x - 4$ is $0$ at $4$. A $0$ holds the place of the missing power.`, r`Pon $4$ delante de los coeficientes. Baja el primero.`, r`$x - 4$ es $0$ en $4$. Un $0$ guarda el lugar de la potencia que falta.`),
++        b('4 times 5 is 20; -22 plus 20 is -2', r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  &  &  &  &  \\ & 5 &  &  &  &  \end{array}`, [r`4 \cdot 5 = 20`, r`-22 + 20 = -2`], r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  & 20 &  &  &  \\ & 5 & -2 &  &  &  \end{array}`, r`Multiply $5$ by $4$. Add it to $-22$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $5$ por $4$. Súmalo a $-22$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('4 times -2 is -8; 0 plus -8 is -8', r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  & 20 &  &  &  \\ & 5 & -2 &  &  &  \end{array}`, [r`4 \cdot (-2) = -8`, r`0 + (-8) = -8`], r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  & 20 & -8 &  &  \\ & 5 & -2 & -8 &  &  \end{array}`, r`Multiply $-2$ by $4$. Add it to $0$.`, 'Do the same with the new number below.', r`Multiplica $-2$ por $4$. Súmalo a $0$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('4 times -8 is -32; 25 plus -32 is -7', r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  & 20 & -8 &  &  \\ & 5 & -2 & -8 &  &  \end{array}`, [r`4 \cdot (-8) = -32`, r`25 + (-32) = -7`], r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  & 20 & -8 & -32 &  \\ & 5 & -2 & -8 & -7 &  \end{array}`, r`Multiply $-8$ by $4$. Add it to $25$.`, 'Keep going, one column at a time.', r`Multiplica $-8$ por $4$. Súmalo a $25$.`, 'Sigue, una columna a la vez.'),
++        b('4 times -7 is -28; 30 plus -28 is 2', r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  & 20 & -8 & -32 &  \\ & 5 & -2 & -8 & -7 &  \end{array}`, [r`4 \cdot (-7) = -28`, r`30 + (-28) = 2`], r`\begin{array}{r|rrrrr} 4 & 5 & -22 & 0 & 25 & 30 \\ &  & 20 & -8 & -32 & -28 \\ & 5 & -2 & -8 & -7 & 2 \end{array}`, r`Multiply $-7$ by $4$. Add it to $30$.`, 'The last number below is the remainder.', r`Multiplica $-7$ por $4$. Súmalo a $30$.`, 'El último número de abajo es el residuo.'),
++        f('5x^4 - 22x^3 + 25x + 30', r`5x^4 - 22x^3 + 25x + 28 + 2`, '(x - 4)(5x^3 - 2x^2 - 8x - 7) + 2', r`Read the last row. The remainder is $P(4)$.`, r`The other numbers are the quotient. It starts with $x^3$.`, r`Lee la última fila. El residuo es $P(4)$.`, r`Los otros números son el cociente. Empieza con $x^3$.`),
++      ],
++      proof: 'words',
++      because: '(x - 4)(5x^3 - 2x^2 - 8x - 7) + 2 = 5x^4 - 22x^3 + 25x + 30, and P(4) = 1280 - 1408 + 100 + 30 = 2',
++      answer: 'P(4) = 2',
++      answerSays: r`$P(4) = 2$. The quotient is $5x^3 - 2x^2 - 8x - 7$.`,
 +    },
 +    {
 +      id: 'is-it-a-factor',
@@ -263,38 +283,38 @@ index 000000000..0cb24d1bb
 +    {
 +      id: 'is-a-sum-a-factor-again',
 +      covers: ['a:rf-p-3'],
-+      problem: r`Is $x + 7$ a factor of $x^3 + 9x^2 + 10x - 28$? Use synthetic division.`,
-+      es: { problem: r`¿Es $x + 7$ un factor de $x^3 + 9x^2 + 10x - 28$? Usa la división sintética.`, answer: r`El residuo es cero, así que aquí $x + 7$ es un factor.` },
-+      start: 'x^3 + 9x^2 + 10x - 28',
++      problem: r`Is $x + 10$ a factor of $6x^3 + 67x^2 + 62x - 80$? Use synthetic division.`,
++      es: { problem: r`¿Es $x + 10$ un factor de $6x^3 + 67x^2 + 62x - 80$? Usa la división sintética.`, answer: r`El residuo es cero, así que aquí $x + 10$ es un factor.` },
++      start: '6x^3 + 67x^2 + 62x - 80',
 +      steps: [
-+        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 + 9x^2 + 10x - 28', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \end{array}`, r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $-7$ in front of the coefficients. Bring down the first one.`, r`$x + 7$ is zero at $-7$, so $-7$ goes in front.`, r`Pon $-7$ delante de los coeficientes. Baja el primero.`, r`$x + 7$ es cero en $-7$, así que $-7$ va delante.`),
-+        b('-7 times 1 is -7; 9 plus -7 is 2', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`-7 \cdot 1 = -7`, r`9 + (-7) = 2`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 &  &  \\ & 1 & 2 &  &  \end{array}`, r`Multiply $1$ by $-7$. Add it to $9$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $-7$. Súmalo a $9$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
-+        b('-7 times 2 is -14; 10 plus -14 is -4', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 &  &  \\ & 1 & 2 &  &  \end{array}`, [r`-7 \cdot 2 = -14`, r`10 + (-14) = -4`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 & -14 &  \\ & 1 & 2 & -4 &  \end{array}`, r`Multiply $2$ by $-7$. Add it to $10$.`, 'Do the same with the new number below.', r`Multiplica $2$ por $-7$. Súmalo a $10$.`, 'Haz lo mismo con el nuevo número de abajo.'),
-+        b('-7 times -4 is 28; -28 plus 28 is 0', r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 & -14 &  \\ & 1 & 2 & -4 &  \end{array}`, [r`-7 \cdot (-4) = 28`, r`-28 + 28 = 0`], r`\begin{array}{r|rrrr} -7 & 1 & 9 & 10 & -28 \\ &  & -7 & -14 & 28 \\ & 1 & 2 & -4 & 0 \end{array}`, r`Multiply $-4$ by $-7$. Add it to $-28$.`, 'The last number below is the remainder.', r`Multiplica $-4$ por $-7$. Súmalo a $-28$.`, 'El último número de abajo es el residuo.'),
-+        f('x^3 + 9x^2 + 10x - 28', r`(x + 7)(1x^2 + 2x - 4) + 0`, '(x + 7)(x^2 + 2x - 4)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son el cociente.`),
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', '6x^3 + 67x^2 + 62x - 80', r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \end{array}`, r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \\ &  &  &  &  \\ & 6 &  &  &  \end{array}`, r`Put $-10$ in front of the coefficients. Bring down the first one.`, r`$x + 10$ is zero at $-10$, so $-10$ goes in front.`, r`Pon $-10$ delante de los coeficientes. Baja el primero.`, r`$x + 10$ es cero en $-10$, así que $-10$ va delante.`),
++        b('-10 times 6 is -60; 67 plus -60 is 7', r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \\ &  &  &  &  \\ & 6 &  &  &  \end{array}`, [r`-10 \cdot 6 = -60`, r`67 + (-60) = 7`], r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \\ &  & -60 &  &  \\ & 6 & 7 &  &  \end{array}`, r`Multiply $6$ by $-10$. Add it to $67$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $6$ por $-10$. Súmalo a $67$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('-10 times 7 is -70; 62 plus -70 is -8', r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \\ &  & -60 &  &  \\ & 6 & 7 &  &  \end{array}`, [r`-10 \cdot 7 = -70`, r`62 + (-70) = -8`], r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \\ &  & -60 & -70 &  \\ & 6 & 7 & -8 &  \end{array}`, r`Multiply $7$ by $-10$. Add it to $62$.`, 'Do the same with the new number below.', r`Multiplica $7$ por $-10$. Súmalo a $62$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('-10 times -8 is 80; -80 plus 80 is 0', r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \\ &  & -60 & -70 &  \\ & 6 & 7 & -8 &  \end{array}`, [r`-10 \cdot (-8) = 80`, r`-80 + 80 = 0`], r`\begin{array}{r|rrrr} -10 & 6 & 67 & 62 & -80 \\ &  & -60 & -70 & 80 \\ & 6 & 7 & -8 & 0 \end{array}`, r`Multiply $-8$ by $-10$. Add it to $-80$.`, 'The last number below is the remainder.', r`Multiplica $-8$ por $-10$. Súmalo a $-80$.`, 'El último número de abajo es el residuo.'),
++        f('6x^3 + 67x^2 + 62x - 80', r`(x + 10)(6x^2 + 7x - 8) + 0`, '(x + 10)(6x^2 + 7x - 8)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son el cociente.`),
 +      ],
 +      proof: 'words',
-+      because: '(x + 7)(x^2 + 2x - 4) = x^3 + 9x^2 + 10x - 28, so the remainder is 0',
-+      answer: 'x + 7 is a factor',
-+      answerSays: r`The remainder is zero, so here $x + 7$ is a factor.`,
++      because: '(x + 10)(6x^2 + 7x - 8) = 6x^3 + 67x^2 + 62x - 80, so the remainder is 0',
++      answer: 'x + 10 is a factor',
++      answerSays: r`The remainder is zero, so here $x + 10$ is a factor.`,
 +    },
 +    {
 +      id: 'is-a-difference-a-factor',
 +      covers: ['a:rf-p-3'],
-+      problem: r`Is $x - 11$ a factor of $x^3 - 4x^2 - 80x + 33$? Use synthetic division.`,
-+      es: { problem: r`¿Es $x - 11$ un factor de $x^3 - 4x^2 - 80x + 33$? Usa la división sintética.`, answer: r`El residuo es cero, así que aquí $x - 11$ es un factor.` },
-+      start: 'x^3 - 4x^2 - 80x + 33',
++      problem: r`Is $x - 10$ a factor of $6x^3 - 53x^2 - 61x - 79$? Use synthetic division.`,
++      es: { problem: r`¿Es $x - 10$ un factor de $6x^3 - 53x^2 - 61x - 79$? Usa la división sintética.`, answer: r`El residuo es $11$, no cero, así que aquí $x - 10$ no es un factor.` },
++      start: '6x^3 - 53x^2 - 61x - 79',
 +      steps: [
-+        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', 'x^3 - 4x^2 - 80x + 33', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \end{array}`, r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, r`Put $11$ in front of the coefficients. Bring down the first one.`, r`$x - 11$ is zero at $11$, so $11$ goes in front.`, r`Pon $11$ delante de los coeficientes. Baja el primero.`, r`$x - 11$ es cero en $11$, así que $11$ va delante.`),
-+        b('11 times 1 is 11; -4 plus 11 is 7', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  &  &  &  \\ & 1 &  &  &  \end{array}`, [r`11 \cdot 1 = 11`, r`-4 + 11 = 7`], r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 &  &  \\ & 1 & 7 &  &  \end{array}`, r`Multiply $1$ by $11$. Add it to $-4$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $1$ por $11$. Súmalo a $-4$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
-+        b('11 times 7 is 77; -80 plus 77 is -3', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 &  &  \\ & 1 & 7 &  &  \end{array}`, [r`11 \cdot 7 = 77`, r`-80 + 77 = -3`], r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 & 77 &  \\ & 1 & 7 & -3 &  \end{array}`, r`Multiply $7$ by $11$. Add it to $-80$.`, 'Do the same with the new number below.', r`Multiplica $7$ por $11$. Súmalo a $-80$.`, 'Haz lo mismo con el nuevo número de abajo.'),
-+        b('11 times -3 is -33; 33 plus -33 is 0', r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 & 77 &  \\ & 1 & 7 & -3 &  \end{array}`, [r`11 \cdot (-3) = -33`, r`33 + (-33) = 0`], r`\begin{array}{r|rrrr} 11 & 1 & -4 & -80 & 33 \\ &  & 11 & 77 & -33 \\ & 1 & 7 & -3 & 0 \end{array}`, r`Multiply $-3$ by $11$. Add it to $33$.`, 'The last number below is the remainder.', r`Multiplica $-3$ por $11$. Súmalo a $33$.`, 'El último número de abajo es el residuo.'),
-+        f('x^3 - 4x^2 - 80x + 33', r`(x - 11)(1x^2 + 7x - 3) + 0`, '(x - 11)(x^2 + 7x - 3)', 'Read the last row. A factor leaves a remainder of zero.', r`Here nothing is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí no sobra nada. Los otros números son el cociente.`),
++        b('the coefficients of the dividend in order, with 0 for a missing power, and the zero of the divisor in front', '6x^3 - 53x^2 - 61x - 79', r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \end{array}`, r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \\ &  &  &  &  \\ & 6 &  &  &  \end{array}`, r`Put $10$ in front of the coefficients. Bring down the first one.`, r`$x - 10$ is zero at $10$, so $10$ goes in front.`, r`Pon $10$ delante de los coeficientes. Baja el primero.`, r`$x - 10$ es cero en $10$, así que $10$ va delante.`),
++        b('10 times 6 is 60; -53 plus 60 is 7', r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \\ &  &  &  &  \\ & 6 &  &  &  \end{array}`, [r`10 \cdot 6 = 60`, r`-53 + 60 = 7`], r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \\ &  & 60 &  &  \\ & 6 & 7 &  &  \end{array}`, r`Multiply $6$ by $10$. Add it to $-53$.`, 'Each product goes one column to the right. Then add down.', r`Multiplica $6$ por $10$. Súmalo a $-53$.`, 'Cada producto va una columna a la derecha. Luego suma hacia abajo.'),
++        b('10 times 7 is 70; -61 plus 70 is 9', r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \\ &  & 60 &  &  \\ & 6 & 7 &  &  \end{array}`, [r`10 \cdot 7 = 70`, r`-61 + 70 = 9`], r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \\ &  & 60 & 70 &  \\ & 6 & 7 & 9 &  \end{array}`, r`Multiply $7$ by $10$. Add it to $-61$.`, 'Do the same with the new number below.', r`Multiplica $7$ por $10$. Súmalo a $-61$.`, 'Haz lo mismo con el nuevo número de abajo.'),
++        b('10 times 9 is 90; -79 plus 90 is 11', r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \\ &  & 60 & 70 &  \\ & 6 & 7 & 9 &  \end{array}`, [r`10 \cdot 9 = 90`, r`-79 + 90 = 11`], r`\begin{array}{r|rrrr} 10 & 6 & -53 & -61 & -79 \\ &  & 60 & 70 & 90 \\ & 6 & 7 & 9 & 11 \end{array}`, r`Multiply $9$ by $10$. Add it to $-79$.`, 'The last number below is the remainder.', r`Multiplica $9$ por $10$. Súmalo a $-79$.`, 'El último número de abajo es el residuo.'),
++        f('6x^3 - 53x^2 - 61x - 79', r`(x - 10)(6x^2 + 7x + 9) + 90 - 79`, '(x - 10)(6x^2 + 7x + 9) + 11', 'Read the last row. A factor leaves a remainder of zero.', r`Here $11$ is left over. The other numbers are the quotient.`, 'Lee la última fila. Un factor deja un residuo de cero.', r`Aquí sobra $11$. Los otros números son el cociente.`),
 +      ],
 +      proof: 'words',
-+      because: '(x - 11)(x^2 + 7x - 3) = x^3 - 4x^2 - 80x + 33, so the remainder is 0',
-+      answer: 'x - 11 is a factor',
-+      answerSays: r`The remainder is zero, so here $x - 11$ is a factor.`,
++      because: '(x - 10)(6x^2 + 7x + 9) + 11 = 6x^3 - 53x^2 - 61x - 79, so the remainder is 11, not 0',
++      answer: 'x - 10 is not a factor',
++      answerSays: r`The remainder is $11$, not zero, so here $x - 10$ is not a factor.`,
 +    },
 +    {
 +      id: 'is-it-a-factor-of-a-quartic',
@@ -418,7 +438,7 @@ index 000000000..0cb24d1bb
 +      id: 'possible-zeros',
 +      covers: ['a:rf-cw-7', 'a:rf-p-6'],
 +      problem: r`List all of the possible rational zeros of $f(x) = x^3 - 4x + 18$.`,
-+      es: { problem: r`Escribe todos los posibles ceros racionales de $f(x) = x^3 - 4x + 18$.`, answer: r`$\{\pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18\}$` },
++      es: { problem: r`Escribe todos los posibles ceros racionales de $f(x) = x^3 - 4x + 18$.`, answer: r`$\pm 1, \pm 2, \pm 3,$ $\pm 6, \pm 9, \pm 18$` },
 +      start: 'x^3 - 4x + 18',
 +      steps: [
 +        b('the factors of 18 are 1, 2, 3, 6, 9 and 18', 'x^3 - 4x + 18', r`18 = 1 \cdot 18 = 2 \cdot 9 = 3 \cdot 6`, r`p: \; \pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18`, r`List the factors $p$ of the last number, $18$.`, 'Work in pairs, so none is missed. Each can have either sign.', r`Escribe los factores $p$ del último número, $18$.`, 'Trabaja en pares para no olvidar ninguno. Cada uno puede tener los dos signos.'),
@@ -427,7 +447,7 @@ index 000000000..0cb24d1bb
 +      proof: 'words',
 +      because: 'p is a factor of 18 and q is 1, so the list is every factor of 18 with both signs',
 +      answer: 'p over q',
-+      answerSays: r`$\{\pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18\}$`,
++      answerSays: r`$\pm 1, \pm 2, \pm 3,$ $\pm 6, \pm 9, \pm 18$`,
 +    },
 +    {
 +      id: 'find-a-zero-then-factor',
@@ -446,7 +466,7 @@ index 000000000..0cb24d1bb
 +      id: 'factor-a-quartic',
 +      covers: ['a:rf-p-10'],
 +      problem: r`Factor $x^4 + 4x^3 - 57x^2 + 40x + 100$ completely.`,
-+      es: { problem: r`Factoriza $x^4 + 4x^3 - 57x^2 + 40x + 100$ por completo.` },
++      es: { problem: r`Factoriza $x^4 + 4x^3 - 57x^2 + 40x + 100$ por completo.`, answer: r`$(x + 10)(x + 1)(x - 5)$ $(x - 2)$` },
 +      start: 'x^4 + 4x^3 - 57x^2 + 40x + 100',
 +      steps: [
 +        b('1 - 4 - 57 - 40 + 100 is zero, so x + 1 is a factor', 'x^4 + 4x^3 - 57x^2 + 40x + 100', '1 - 4 - 57 - 40 + 100', r`x + 1 \text{ is a factor}`, r`Test factors of $100$. $-1$ makes it zero.`, r`A zero at $-1$ means $x + 1$ is a factor.`, r`Prueba factores de $100$. $-1$ da cero.`, r`Un cero en $-1$ significa que $x + 1$ es un factor.`),
@@ -455,6 +475,7 @@ index 000000000..0cb24d1bb
 +        f('x^4 + 4x^3 - 57x^2 + 40x + 100', r`(x + 1)(x^3 + 3x^2 - 60x + 100)`, '(x + 1)(x - 2)(x - 5)(x + 10)', 'Write all four factors together.', 'The highest power is 4, so there can be no more than four.', 'Escribe juntos los cuatro factores.', 'La potencia más alta es 4, así que no puede haber más de cuatro.'),
 +      ],
 +      answer: '(x + 1)(x - 2)(x - 5)(x + 10)',
++      answerSays: r`$(x + 10)(x + 1)(x - 5)$ $(x - 2)$`,
 +    },
 +    {
 +      id: 'missing-k-in-a-factor',
@@ -536,7 +557,7 @@ index 000000000..0cb24d1bb
 +      id: 'zero-that-is-not-in-the-table',
 +      covers: ['h:rfh-p-7'],
 +      problem: r`$P(x)$ is a quartic with leading coefficient 1 and its values at $-3$, $1$ and $2$ are all $0$. Also $P(0) = 24$. Find its fourth zero, $r$.`,
-+      es: { problem: r`$P(x)$ es de cuarto grado con coeficiente principal 1 y sus valores en $-3$, $1$ y $2$ son todos $0$. Además, $P(0) = 24$. Halla su cuarto cero, $r$.`, answer: r`$r = -4$, así que la regla es $(x + 3)(x - 1)(x - 2)(x + 4)$.` },
++      es: { problem: r`$P(x)$ es de cuarto grado con coeficiente principal 1 y sus valores en $-3$, $1$ y $2$ son todos $0$. Además, $P(0) = 24$. Halla su cuarto cero, $r$.`, answer: r`$r = -4$, así que la regla es $(x + 3)(x - 1)(x - 2)$ $(x + 4)$.` },
 +      start: '3(-1)(-2)(-r) = 24',
 +      steps: [
 +        b('three zeros give three factors, and the unknown zero r gives x - r', 'P(-3) = P(1) = P(2) = 0', r`x + 3, \; x - 1, \; x - 2, \; x - r`, '(x + 3)(x - 1)(x - 2)(x - r)', r`Write a factor for each zero. The unknown one is $x - r$.`, 'The highest power is 4, so there are four factors.', r`Escribe un factor para cada cero. El que no se conoce es $x - r$.`, 'La potencia más alta es 4, así que hay cuatro factores.'),
@@ -544,7 +565,7 @@ index 000000000..0cb24d1bb
 +        s(r`\frac{-6r}{-6} = \frac{24}{-6}`, 'r = -4', r`Divide both sides by $-6$.`, r`So the last factor is $x + 4$.`, r`Divide los dos lados entre $-6$.`, r`Así que el último factor es $x + 4$.`),
 +      ],
 +      answer: 'r = -4',
-+      answerSays: r`$r = -4$, so the rule is $(x + 3)(x - 1)(x - 2)(x + 4)$.`,
++      answerSays: r`$r = -4$, so the rule is $(x + 3)(x - 1)(x - 2)$ $(x + 4)$.`,
 +    },
 +    {
 +      id: 'rational-zeros-with-a-leading-number',
@@ -567,7 +588,7 @@ index 000000000..0cb24d1bb
 +      id: 'factor-a-quartic-with-a-leading-number',
 +      covers: ['h:rfh-p-5'],
 +      problem: r`Factor $2x^4 - 5x^3 - 11x^2 + 20x + 12$ completely. Then list its zeros.`,
-+      es: { problem: r`Factoriza $2x^4 - 5x^3 - 11x^2 + 20x + 12$ por completo. Luego escribe sus ceros.`, answer: r`$(x - 2)(x + 2)(2x + 1)(x - 3)$. Los ceros son $2$, $-2$, $-\frac{1}{2}$ y $3$.` },
++      es: { problem: r`Factoriza $2x^4 - 5x^3 - 11x^2 + 20x + 12$ por completo. Luego escribe sus ceros.`, answer: r`$(x - 2)(x + 2)(x - 3)$ $(2x + 1)$. Los ceros son $2$, $-2$, $-\frac{1}{2}$ y $3$.` },
 +      start: '2x^4 - 5x^3 - 11x^2 + 20x + 12',
 +      steps: [
 +        b('32 - 40 - 44 + 40 + 12 is zero, so x - 2 is a factor', '2x^4 - 5x^3 - 11x^2 + 20x + 12', '32 - 40 - 44 + 40 + 12', r`x - 2 \text{ is a factor}`, r`Test possible rational zeros. $2$ makes it zero.`, r`They are factors of $12$ over factors of $2$.`, r`Prueba los posibles ceros racionales. $2$ da cero.`, r`Son factores de $12$ sobre factores de $2$.`),
@@ -578,7 +599,7 @@ index 000000000..0cb24d1bb
 +      proof: 'words',
 +      because: '(x - 2)(x + 2)(2x + 1)(x - 3) = 2x^4 - 5x^3 - 11x^2 + 20x + 12',
 +      answer: '(x - 2)(x + 2)(2x + 1)(x - 3)',
-+      answerSays: r`$(x - 2)(x + 2)(2x + 1)(x - 3)$. The zeros are $2$, $-2$, $-\frac{1}{2}$ and $3$.`,
++      answerSays: r`$(x - 2)(x + 2)(x - 3)$ $(2x + 1)$. The zeros are $2$, $-2$, $-\frac{1}{2}$ and $3$.`,
 +    },
 +    {
 +      id: 'long-division-quadratic',
@@ -590,7 +611,7 @@ index 000000000..0cb24d1bb
 +        f('x^4 - x^3 - 29x^2', '(x^4 + 5x^3 - 7x^2) - 6x^3 - 22x^2', 'x^2(x^2 + 5x - 7) - 6x^3 - 22x^2', r`$x^4$ divided by $x^2$ is $x^2$. Multiply it by the divisor.`, r`Take that away, and $-6x^3 - 22x^2$ is left.`, r`$x^4$ entre $x^2$ es $x^2$. Multiplícalo por el divisor.`, r`Réstalo, y queda $-6x^3 - 22x^2$.`),
 +        f('-6x^3 - 22x^2 + 90x', '(-6x^3 - 30x^2 + 42x) + 8x^2 + 48x', '-6x(x^2 + 5x - 7) + 8x^2 + 48x', r`Bring down $90x$. $-6x^3$ divided by $x^2$ is $-6x$.`, r`Take the product away, and $8x^2 + 48x$ is left.`, r`Baja $90x$. $-6x^3$ entre $x^2$ es $-6x$.`, r`Resta el producto, y queda $8x^2 + 48x$.`),
 +        f('8x^2 + 48x - 51', '(8x^2 + 40x - 56) + 8x + 5', '8(x^2 + 5x - 7) + 8x + 5', r`Bring down $-51$. $8x^2$ divided by $x^2$ is $8$.`, r`$8x + 5$ has no $x^2$, so the division stops here.`, r`Baja $-51$. $8x^2$ entre $x^2$ es $8$.`, r`$8x + 5$ no tiene $x^2$, así que la división termina aquí.`),
-+        f('(x^2 + 5x - 7)(x^2 - 6x + 8) + 8x + 5', 'x^4 - x^3 - 29x^2 + 82x - 56 + 8x + 5', 'x^4 - x^3 - 29x^2 + 90x - 51', 'Put the quotient together. Multiply back to check.', 'The first polynomial returns.', 'Junta el cociente. Multiplica de regreso para comprobar.', 'Vuelve el primer polinomio.'),
++        f('(x^2 + 5x - 7)(x^2 - 6x + 8) + 8x + 5', 'x^4 - x^3 - 29x^2 + 90x - 56 + 5', 'x^4 - x^3 - 29x^2 + 90x - 51', 'Put the quotient together. Multiply back to check.', 'The first polynomial returns.', 'Junta el cociente. Multiplica de regreso para comprobar.', 'Vuelve el primer polinomio.'),
 +      ],
 +      proof: 'words',
 +      because: '(x^2 + 5x - 7)(x^2 - 6x + 8) + 8x + 5 = x^4 - x^3 - 29x^2 + 90x - 51',
@@ -685,7 +706,7 @@ index 000000000..0cb24d1bb
 +      start: '-125 + 25k - 30 - 8 = 137',
 +      steps: [
 +        b('the remainder on division by x + 5 is P(-5)', r`x = -5 \; \to \; 137`, '(-5)^3 + k(-5)^2 + 6(-5) - 8 = 137', '-163 + 25k = 137', r`The remainder is the value at $-5$. Put $-5$ in for $x$.`, r`$-125 - 30 - 8$ is $-163$, and $k$ is multiplied by $25$.`, r`El residuo es el valor en $-5$. Pon $-5$ en lugar de $x$.`, r`$-125 - 30 - 8$ es $-163$, y $k$ se multiplica por $25$.`),
-+        s('-163 + 25k + 163 = 137 + 163', '25k = 300', 'Add 163 to both sides.', r`Now the $k$-term is alone.`, 'Suma 163 a los dos lados.', r`Ahora el término con $k$ está solo.`),
++        s('25k = 137 + 163', '25k = 300', 'Add 163 to both sides.', r`Now the $k$-term is alone.`, 'Suma 163 a los dos lados.', r`Ahora el término con $k$ está solo.`),
 +        s(r`\frac{25k}{25} = \frac{300}{25}`, 'k = 12', 'Divide both sides by 25.', r`This undoes the $25$ that multiplies $k$.`, 'Divide los dos lados entre 25.', r`Esto deshace el $25$ que multiplica a $k$.`),
 +      ],
 +      answer: 'k = 12',
@@ -745,6 +766,21 @@ index 000000000..0cb24d1bb
 +      proof: 'words',
 +      because: '(x + 9)(x^2 + 4x + 13) = x^3 + 13x^2 + 49x + 117, so k = 117',
 +      answer: 'k = 117',
++    },
++    {
++      id: 'missing-k-from-a-quotient-fourth',
++      covers: ['h:rfh-p-12'],
++      problem: r`For $x \ne -9$, $\frac{x^5 + 9x^4 + 7x + k}{x + 9} = x^4 + 7$. What is the value of $k$?`,
++      es: { problem: r`Para $x \ne -9$, $\frac{x^5 + 9x^4 + 7x + k}{x + 9} = x^4 + 7$. ¿Cuál es el valor de $k$?` },
++      start: '(x + 9)(x^4 + 7)',
++      steps: [
++        b('multiplying both sides by x + 9', r`\frac{x^5 + 9x^4 + 7x + k}{x + 9} = x^4 + 7`, r`(x + 9) \cdot \frac{x^5 + 9x^4 + 7x + k}{x + 9}`, '(x + 9)(x^4 + 7)', r`Multiply both sides by $x + 9$.`, 'Divisor times quotient gives back what was divided.', r`Multiplica los dos lados por $x + 9$.`, 'Divisor por cociente devuelve lo que se dividió.'),
++        f('(x + 9)(x^4 + 7)', 'x^5 + 7x + 9x^4 + 63', 'x^5 + 9x^4 + 7x + 63', 'Multiply out and put the powers in order.', r`The plain number is $9$ times $7$.`, 'Multiplica y ordena las potencias.', r`El número solo es $9$ por $7$.`),
++        b('the two sides are equal for every x, so their constant terms are equal', ['x^5 + 9x^4 + 7x + k', 'x^5 + 9x^4 + 7x + 63'], r`k = 9 \cdot 7`, 'k = 63', 'Match the plain numbers.', 'Every other term already matches.', 'Iguala los números solos.', 'Todos los otros términos ya coinciden.'),
++      ],
++      proof: 'words',
++      because: '(x + 9)(x^4 + 7) = x^5 + 9x^4 + 7x + 63, so k = 63',
++      answer: 'k = 63',
 +    },
 +    {
 +      id: 'missing-k-from-a-quotient-again',

@@ -1,6 +1,6 @@
-From f2144eea2095d3f8e58284e923efac2a6a670288 Mon Sep 17 00:00:00 2001
+From 62d9083ccb8235ba4be35a921677e69b8f2c3a1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 01:04:29 +0000
+Date: Thu, 31 Dec 2026 08:31:11 +0000
 Subject: [PATCH] Moving examples: Algebra 2 Honors, operations with radicals
 
 30 examples for 29 of the lesson's questions.
@@ -15,16 +15,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json
 new file mode 100644
-index 000000000..341f021e6
+index 000000000..1deae4fed
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"621f105e78e0bddb","at":"+1,418 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"464c72876950f2c7","at":"+1,418 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js
 new file mode 100644
-index 000000000..6b46a0a70
+index 000000000..4fb695a4c
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l2-radical-operations.js
 @@ -0,0 +1,418 @@
@@ -96,7 +96,7 @@ index 000000000..6b46a0a70
 +      start: '(n + 13)(n - 13)',
 +      steps: [
 +        v('n^2 - 13n + 13n - 169', 'n^2 - 169', 'Multiply each part by each part.', r`$-13n$ and $13n$ are opposites.`, 'Multiplica cada parte por cada parte.', r`$-13n$ y $13n$ son opuestos.`),
-+        f(r`(\sqrt{181} + 13)(\sqrt{181} - 13)`, r`\sqrt{181}(\sqrt{181} - 13) + 13(\sqrt{181} - 13)`, r`(\sqrt{181})^2 - 169`, r`Put $\sqrt{181}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{181}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
++        f(r`(\sqrt{181} + 13)(\sqrt{181} - 13)`, r`(\sqrt{181})^2 - 13^2`, r`(\sqrt{181})^2 - 169`, r`Put $\sqrt{181}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{181}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
 +        v('181 - 169', '12', 'Subtract.', 'Compare the two answers: what is different about the second one?', 'Resta.', 'Compara las dos respuestas: ¿qué tiene de diferente la segunda?'),
 +      ],
 +      proof: 'words',
@@ -112,7 +112,7 @@ index 000000000..6b46a0a70
 +      start: '(n + 17)(n - 17)',
 +      steps: [
 +        v('n^2 - 17n + 17n - 289', 'n^2 - 289', 'Multiply each part by each part.', r`$-17n$ and $17n$ are opposites.`, 'Multiplica cada parte por cada parte.', r`$-17n$ y $17n$ son opuestos.`),
-+        f(r`(\sqrt{307} + 17)(\sqrt{307} - 17)`, r`\sqrt{307}(\sqrt{307} - 17) + 17(\sqrt{307} - 17)`, r`(\sqrt{307})^2 - 289`, r`Put $\sqrt{307}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{307}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
++        f(r`(\sqrt{307} + 17)(\sqrt{307} - 17)`, r`(\sqrt{307})^2 - 17^2`, r`(\sqrt{307})^2 - 289`, r`Put $\sqrt{307}$ where $n$ was.`, 'The pattern is the same: a square minus a square.', r`Pon $\sqrt{307}$ donde estaba $n$.`, 'El patrón es el mismo: un cuadrado menos un cuadrado.'),
 +        v('307 - 289', '18', 'Subtract.', 'Compare the two answers: what is different about the second one?', 'Resta.', 'Compara las dos respuestas: ¿qué tiene de diferente la segunda?'),
 +      ],
 +      proof: 'words',
@@ -160,15 +160,15 @@ index 000000000..6b46a0a70
 +    {
 +      id: 'square-root-of-a-fraction',
 +      covers: ['h:a2r2-cw-4', 'h:a2r2-cw-6'],
-+      problem: r`Simplify $\sqrt{\frac{n^{12}}{m^5}}$. Leave no radical in the denominator.`,
-+      es: { problem: r`Simplifica $\sqrt{\frac{n^{12}}{m^5}}$. No dejes ningún radical en el denominador.` },
-+      start: r`\sqrt{\frac{n^{12}}{m^5}}`,
++      problem: r`Simplify $\sqrt{\frac{n^{12}}{5m^5}}$. Leave no radical in the denominator.`,
++      es: { problem: r`Simplifica $\sqrt{\frac{n^{12}}{5m^5}}$. No dejes ningún radical en el denominador.` },
++      start: r`\sqrt{\frac{n^{12}}{5m^5}}`,
 +      steps: [
-+        v(r`\frac{\sqrt{n^{12}}}{\sqrt{m^4 \cdot m}}`, r`\frac{n^6}{m^2\sqrt{m}}`, 'Take the root of the top and of the bottom.', r`On the bottom, one $m$ stays inside.`, 'Saca la raíz de arriba y la de abajo.', r`Abajo, una $m$ se queda adentro.`),
-+        v(r`\frac{n^6 \cdot \sqrt{m}}{m^2\sqrt{m} \cdot \sqrt{m}}`, r`\frac{n^6\sqrt{m}}{m^2 \cdot m}`, r`Multiply the top and the bottom by $\sqrt{m}$.`, r`$\sqrt{m}$ times itself is $m$, so the radical below is gone.`, r`Multiplica arriba y abajo por $\sqrt{m}$.`, r`$\sqrt{m}$ por sí misma es $m$, así que ya no hay radical abajo.`),
-+        v(r`\frac{n^6\sqrt{m}}{m^{2 + 1}}`, r`\frac{n^6\sqrt{m}}{m^3}`, 'Tidy the denominator.', 'Same letter, so add the exponents.', 'Ordena el denominador.', 'Es la misma letra, así que suma los exponentes.'),
++        v(r`\frac{\sqrt{n^{12}}}{\sqrt{m^4 \cdot 5m}}`, r`\frac{n^6}{m^2\sqrt{5m}}`, 'Take the root of the top and of the bottom.', r`On the bottom, $5m$ stays inside.`, 'Saca la raíz de arriba y la de abajo.', r`Abajo, $5m$ se queda adentro.`),
++        v(r`\frac{n^6 \cdot \sqrt{5m}}{m^2\sqrt{5m} \cdot \sqrt{5m}}`, r`\frac{n^6\sqrt{5m}}{m^2 \cdot 5m}`, r`Multiply the top and the bottom by $\sqrt{5m}$.`, r`$\sqrt{5m}$ times itself is $5m$, so the radical below is gone.`, r`Multiplica arriba y abajo por $\sqrt{5m}$.`, r`$\sqrt{5m}$ por sí misma es $5m$, así que ya no hay radical abajo.`),
++        v(r`\frac{n^6\sqrt{5m}}{5m^{2 + 1}}`, r`\frac{n^6\sqrt{5m}}{5m^3}`, 'Tidy the denominator.', 'Same letter, so add the exponents.', 'Ordena el denominador.', 'Es la misma letra, así que suma los exponentes.'),
 +      ],
-+      answer: r`\frac{n^6\sqrt{m}}{m^3}`,
++      answer: r`\frac{n^6\sqrt{5m}}{5m^3}`,
 +    },
 +    {
 +      id: 'cube-root-of-a-fraction',
@@ -343,14 +343,14 @@ index 000000000..6b46a0a70
 +    {
 +      id: 'add-roots-with-a-letter',
 +      covers: ['h:a2r2-p-9', 'h:a2r2-p-13'],
-+      problem: r`Simplify $\sqrt{289n} + \sqrt{361n}$. Assume $n$ is positive.`,
-+      es: { problem: r`Simplifica $\sqrt{289n} + \sqrt{361n}$. Supón que $n$ es positivo.` },
-+      start: r`\sqrt{289n} + \sqrt{361n}`,
++      problem: r`Simplify $\sqrt{1600n} + \sqrt{900n}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $\sqrt{1600n} + \sqrt{900n}$. Supón que $n$ es positivo.` },
++      start: r`\sqrt{1600n} + \sqrt{900n}`,
 +      steps: [
-+        v(r`\sqrt{289} \cdot \sqrt{n} + \sqrt{361} \cdot \sqrt{n}`, r`17\sqrt{n} + 19\sqrt{n}`, 'Simplify each root by itself first.', 'A root splits over multiplication.', 'Simplifica primero cada raíz por separado.', 'Una raíz se separa en una multiplicación.'),
-+        v(r`(17 + 19)\sqrt{n}`, r`36\sqrt{n}`, 'Now they are alike. Write them as one term.', r`Test it at $n = 1$: $17 + 19$ is $36$.`, 'Ahora son semejantes. Escríbelas como un solo término.', r`Pruébalo en $n = 1$: $17 + 19$ es $36$.`),
++        v(r`\sqrt{1600} \cdot \sqrt{n} + \sqrt{900} \cdot \sqrt{n}`, r`40\sqrt{n} + 30\sqrt{n}`, 'Simplify each root by itself first.', 'A root splits over multiplication.', 'Simplifica primero cada raíz por separado.', 'Una raíz se separa en una multiplicación.'),
++        v(r`(40 + 30)\sqrt{n}`, r`70\sqrt{n}`, 'Now they are alike. Write them as one term.', r`Test it at $n = 1$: $40 + 30$ is $70$.`, 'Ahora son semejantes. Escríbelas como un solo término.', r`Pruébalo en $n = 1$: $40 + 30$ es $70$.`),
 +      ],
-+      answer: r`36\sqrt{n}`,
++      answer: r`70\sqrt{n}`,
 +    },
 +    {
 +      id: 'compare-without-a-calculator',

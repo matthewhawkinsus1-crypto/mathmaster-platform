@@ -1,26 +1,24 @@
 # Moving examples, lane 13c: Algebra 2 polynomials and radicals
 
-**All eight lessons are cut. Not READY.** The audit of the examples: TAKE WITH CHANGES (`audit-t13c.md` on `claude/lane-audit-t01`). It has since read the second cut, `b0348c118`, and found it good but for three lines too wide for a phone. Those are mended here, and the ten examples that differ wait for its look. The owner's answer ME1: written examples wait for their audit, his own yes and a Spanish-speaking teacher's read.
+**All eight lessons are cut, on track 13's 01 to 21. Not READY:** this last cut waits for its auditor's word. The auditor read the cut before it (`c607feb09`) and asked for no more changes; the examples that differ since are with it by message. The owner's answer ME1: written examples wait for their audit, his own yes and a Spanish-speaking teacher's read.
 
-**Base:** `225bf1b91d` with its trial 02 to 60 (`0dfd339e0660`), then 01 to 10 of `slice-patches/moving-examples/` as pushed at `dd9d9f109`: tree `bbfc6333b9b3`. **They need that 05 and 06:** the form reads `4x(x - 7)`, and a power is no longer taken for a number. `git apply --index`, in this order:
+**Base:** `225bf1b91d` with its trial 02 to 60 (`0dfd339e0660`), then 01 to 21 of `slice-patches/moving-examples/` as pushed at `75dd434000`: tree `fcb982075cc0`. `git apply --index`, in this order:
 
 | Patch | sha256 | Tree after | Examples | Questions |
 | --- | --- | --- | --- | --- |
-| `01-ALGEBRA-2-1-FACTORING` | `9bbf2223d490` | `724655ad6878` | 43 | 54 of 58 |
-| `02-ALGEBRA-2-2-REMAINDER-AND-FACTOR` | `e8b7f8af2cc7` | `0bc60694d88d` | 50 | 55 of 55 |
-| `03-ALGEBRA-2-3-RADICAL-EXPRESSIONS` | `cdc9b7abd0c3` | `1eb8d98b67af` | 38 | 51 of 54 |
-| `04-ALGEBRA-2-4-RATIONAL-EXPONENTS` | `5d5de02d069e` | `8be1d28f4d8a` | 40 | 47 of 50 |
-| `05-ALGEBRA-2-5-RADICAL-EQUATIONS` | `2be868fc35ed` | `896d32b64e8b` | 40 | 73 of 79 |
-| `06-ALGEBRA-2-HONORS-L1-NTH-ROOTS` | `4a9a31f7134a` | `f2d2ac24fcd5` | 30 | 31 of 32 |
-| `07-ALGEBRA-2-HONORS-L2-RADICAL-OPERATIONS` | `bdffb76d8657` | `1bd342b46cb4` | 30 | 29 of 30 |
-| `08-ALGEBRA-2-HONORS-L3-RATIONAL-EXPONENTS` | `bfdef8f6146d` | `b45fa1bb5696` | 26 | 26 of 28 |
+| `01-ALGEBRA-2-1-FACTORING` | `573a86825c62` | `2fbd1bcf2f00` | 43 | 54 of 58 |
+| `02-ALGEBRA-2-2-REMAINDER-AND-FACTOR` | `2b09c26b833f` | `271f80d18670` | 52 | 55 of 55 |
+| `03-ALGEBRA-2-3-RADICAL-EXPRESSIONS` | `0f9a6921078c` | `c088731f0295` | 38 | 51 of 54 |
+| `04-ALGEBRA-2-4-RATIONAL-EXPONENTS` | `b1f08c7594d6` | `cd0164c87fb1` | 41 | 47 of 50 |
+| `05-ALGEBRA-2-5-RADICAL-EQUATIONS` | `9b83898c8a82` | `d46c61befaf7` | 42 | 73 of 79 |
+| `06-ALGEBRA-2-HONORS-L1-NTH-ROOTS` | `84e879bb0f60` | `2f8d0f0a5c48` | 30 | 31 of 32 |
+| `07-ALGEBRA-2-HONORS-L2-RADICAL-OPERATIONS` | `839f3a041e1b` | `ea84116ebe72` | 30 | 29 of 30 |
+| `08-ALGEBRA-2-HONORS-L3-RATIONAL-EXPONENTS` | `6625aec3abde` | `3c3f89c41702` | 27 | 26 of 28 |
 
-**In all:** 297 examples for 366 of the 386 questions. Some lessons use the same example, so there are 255 different problems to solve. Whole sums: `SHA256SUMS`.
+**In all:** 303 examples for 366 of the 386 questions. Some lessons use the same example, so there are 261 different problems to solve. Whole sums: `SHA256SUMS`.
 
 - **Data only.** Each patch adds one plan file and its ledger record. No code, no test changed. Nothing a student can see: the switch, `MOVING_EXPLANATIONS`, is off.
 - **For the auditor, before the working:** `node scripts/check-moving-examples.mjs algebra2/1-factoring --problems`. Then `--working`. The other names are the file names.
-
-**The first lane's 06 to 10 wait for their audit.** If its word moves them, these eight are stated again. 
 
 ## Left out, 20
 
@@ -31,16 +29,12 @@
 | `srh-cw-3` (two lessons) | a curve: the picture is the question |
 | `srh-cw-8` (two lessons), `a2r3-wu-3`, `a2r3-p-8` (4) | no example found that teaches it and leaves the question whole |
 
-## Ran on the end tree `b45fa1bb5696`
+## Ran on the end tree `3c3f89c41702`
 
-- All eight rebuilt from the files with `git apply --index`: the same trees. Only `algebra2/` files change. Ledger 0 after each, from `bbfc6333b9b3`.
-- Lint: no error, and nothing said of these files.
-- The checker with all ten of the first lane's files: 0 faults in all eight.
-- **Switch off: the built site is the base's, byte for byte,** 746 files. The build's own time and commit stamps were held the same for both.
-- Every step drawn at a phone's width on the sealed rig (`946e22f43098`, "proved"): no line wider than the frame drawn round it by more than a pixel. The first measure looked at the outer picture alone; the audit found three lines out by 5 to 8 px, and they are shorter now.
-- Every example compared with every question of its lesson over 400 made-up students, each with an assignment of their own, exit tickets and warm-ups too, by a matcher of my own that reads roots, fractions and powers; and every question that asks for words read by eye beside its example. For a few questions a few made-up students find no example safe for them, and see today's instead, as the player is meant to do.
-- Every test file that names these files, their lessons or the ledger: 59 files, 826 of 826.
-- **The whole suite,** on the cut before (`df063f8acc49`; ten examples differ since): `tests/platform` 26,168 tests, 26,165 pass, 2 skipped, 1 fail; `tests/tools` 2,174 of 2,174. The one fail was `districtWrappedTestCycle`, stopped by my own machine for want of memory; alone it passes, 6 of 6. It runs once more on the last base.
-- **Held until the first lane's 06 is audited, as the lanes lead asks:** the walk with movement at both sizes, my own and the first lane's new one. On an earlier cut (`609cf45c89a0`, seven lessons) the walk passed: 252 examples played to the end on a laptop and on a phone.
+- All eight rebuilt from the files with `git apply --index`: the same trees. Ledger 0 after each, from `fcb982075cc0`.
+- The checker: 0 faults in all eight.
+- **The check at 400 made-up students,** with track 13's 22 to 24 applied in scratch (`--times=400`): 0 faults in all eight. Of 400 askings, `sr-p-1` found no safe example once and `sr-p-3` four times, and a student then sees today's example. Every other question: none.
+- Every step drawn at a phone's width on the sealed rig ("proved"), with the real fonts: no line wider than the frame drawn round it by more than a pixel.
+- **Running now, not counted yet:** the whole suite, lint, the switch-off build, and the walk with movement at both sizes.
 - **Not run:** Safari, Firefox, the other browser jobs, the emulator suites, the launch line's posted end. No Spanish-speaking teacher has read the Spanish.
-- **Withdrawn:** the sums pushed at `b932816ef`, `026d7d8bd`, `695435d97`, `95961547a` and `b0348c118`.
+- **Withdrawn:** the sums pushed at `b932816ef`, `026d7d8bd`, `695435d97`, `95961547a`, `b0348c118` and `c607feb09`.

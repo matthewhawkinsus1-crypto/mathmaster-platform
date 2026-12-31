@@ -1,33 +1,33 @@
-From e477fe18681c99b3fa1c4b447ac3a441ae1269af Mon Sep 17 00:00:00 2001
+From 3c1aa64ea41781cc2aad6eed933a762e481b00bc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 01:04:08 +0000
+Date: Thu, 31 Dec 2026 08:30:51 +0000
 Subject: [PATCH] Moving examples: Algebra 2, radical equations
 
-40 examples for 73 of the lesson's questions, its Honors copy's and the step-by-step copy's.
+42 examples for 73 of the lesson's questions, its Honors copy's and the step-by-step copy's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/5-radical-equations.js.json      |   3 +
- .../algebra2/5-radical-equations.js           | 588 ++++++++++++++++++
- 2 files changed, 591 insertions(+)
+ .../algebra2/5-radical-equations.js           | 617 ++++++++++++++++++
+ 2 files changed, 620 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
 new file mode 100644
-index 000000000..69b56e1e7
+index 000000000..6d0b79b2e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e86bfc9e671d5771","at":"+1,588 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"3d51ea6e29a27af7","at":"+1,617 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js b/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
 new file mode 100644
-index 000000000..f0e3b3ba5
+index 000000000..8fc8aa1ee
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/5-radical-equations.js
-@@ -0,0 +1,588 @@
+@@ -0,0 +1,617 @@
 +// Algebra 2: solving radical equations. `a` is the lesson, `h` its Honors copy, `s` the Honors copy solved step by step.
 +// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `s` the same solutions; `sf` the same solutions, from another line; `b` a line a person checks; `c` a check.
 +const r = String.raw;
@@ -270,6 +270,20 @@ index 000000000..f0e3b3ba5
 +      answer: 'x = 4800',
 +    },
 +    {
++      id: 'fourth-root-equation-again',
++      covers: ['h:srh-p-2', 's:srh-p-2'],
++      problem: r`Solve $2\sqrt[4]{x + 50} - 7 = 33$ and check.`,
++      es: { problem: r`Resuelve $2\sqrt[4]{x + 50} - 7 = 33$ y comprueba.` },
++      start: r`2\sqrt[4]{x + 50} - 7 = 33`,
++      steps: [
++        s(r`2\sqrt[4]{x + 50} = 40`, r`\sqrt[4]{x + 50} = 20`, 'Add 7. Then divide by 2.', 'Now the root is alone.', 'Suma 7. Luego divide entre 2.', 'Ahora la raíz está sola.'),
++        s(r`(\sqrt[4]{x + 50})^4 = 20^4`, 'x + 50 = 160000', 'Raise both sides to the fourth power.', 'Use the same number as the index of the root.', 'Eleva los dos lados a la cuarta potencia.', 'Usa el mismo número que el índice de la raíz.'),
++        s('x + 50 - 50 = 160000 - 50', 'x = 159950', 'Subtract 50 from both sides.', r`Now $x$ is alone.`, 'Resta 50 de los dos lados.', r`Ahora $x$ está sola.`),
++        c({ x: '159950' }, 'Check. Put 159950 in the first equation.', r`The fourth root of $160000$ is $20$, and $40 - 7$ is $33$.`, 'Comprueba. Pon 159950 en la primera ecuación.', r`La raíz cuarta de $160000$ es $20$, y $40 - 7$ es $33$.`),
++      ],
++      answer: 'x = 159950',
++    },
++    {
 +      id: 'fifth-root-equation',
 +      covers: ['h:srh-p-2', 's:srh-p-2', 'h:srh-p-12', 's:srh-p-12'],
 +      problem: r`Solve $6\sqrt[5]{x + 10} + 14 = -46$ and check.`,
@@ -286,48 +300,48 @@ index 000000000..f0e3b3ba5
 +    {
 +      id: 'check-both-candidates',
 +      covers: ['a:sr-cw-8', 'a:sr-p-6'],
-+      problem: r`Solve $\sqrt{7x + 121} = x + 13$. Check both candidates.`,
-+      es: { problem: r`Resuelve $\sqrt{7x + 121} = x + 13$. Comprueba los dos candidatos.` },
-+      start: r`\sqrt{7x + 121} = x + 13`,
++      problem: r`Solve $\sqrt{-10x - 100} = x + 30$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{-10x - 100} = x + 30$. Comprueba los dos candidatos.` },
++      start: r`\sqrt{-10x - 100} = x + 30`,
 +      steps: [
-+        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{7x + 121} = x + 13`, r`(\sqrt{7x + 121})^2 = (x + 13)^2`, '7x + 121 = x^2 + 26x + 169', 'Square both sides. Square the whole right side.', r`$(x + 13)^2$ has a middle term, $26x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(x + 13)^2$ tiene un término del medio, $26x$.`),
-+        s('0 = x^2 + 19x + 48', '0 = (x + 3)(x + 16)', 'Move everything to one side. Factor.', r`$3$ and $16$ multiply to $48$ and add to $19$.`, 'Pasa todo a un lado. Factoriza.', r`$3$ y $16$ tienen producto $48$ y suma $19$.`),
-+        t(r`\sqrt{7x + 121} = x + 13`, r`\sqrt{7(-3) + 121} \overset{?}{=} -3 + 13`, '10 = 10', r`Check $x = -3$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = -3$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
-+        t(r`\sqrt{7x + 121} = x + 13`, r`\sqrt{7(-16) + 121} \overset{?}{=} -16 + 13`, r`3 \ne -3`, r`Check $-16$ too.`, 'The sides differ. Squaring brought this one in, so leave it out.', r`Comprueba también $-16$.`, 'Los lados son distintos. Elevar al cuadrado trajo este valor, así que déjalo fuera.'),
++        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{-10x - 100} = x + 30`, r`(\sqrt{-10x - 100})^2 = (x + 30)^2`, '-10x - 100 = x^2 + 60x + 900', 'Square both sides. Square the whole right side.', r`$(x + 30)^2$ has a middle term, $60x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(x + 30)^2$ tiene un término del medio, $60x$.`),
++        s('0 = x^2 + 70x + 1000', '0 = (x + 20)(x + 50)', 'Move everything to one side. Factor.', r`$20$ and $50$ multiply to $1000$ and add to $70$.`, 'Pasa todo a un lado. Factoriza.', r`$20$ y $50$ tienen producto $1000$ y suma $70$.`),
++        t(r`\sqrt{-10x - 100} = x + 30`, r`\sqrt{-10(-20) - 100} \overset{?}{=} -20 + 30`, '10 = 10', r`Check $x = -20$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = -20$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{-10x - 100} = x + 30`, r`\sqrt{-10(-50) - 100} \overset{?}{=} -50 + 30`, r`20 \ne -20`, r`Check $-50$ too.`, 'The sides differ. Squaring brought this one in, so leave it out.', r`Comprueba también $-50$.`, 'Los lados son distintos. Elevar al cuadrado trajo este valor, así que déjalo fuera.'),
 +      ],
-+      answer: 'x = -3',
++      answer: 'x = -20',
 +    },
 +    {
 +      id: 'check-both-candidates-again',
 +      covers: ['a:sr-p-10'],
-+      problem: r`Solve $\sqrt{30x + 700} = x + 30$. Check both candidates.`,
-+      es: { problem: r`Resuelve $\sqrt{30x + 700} = x + 30$. Comprueba los dos candidatos.`, answer: r`$x = -10$ o $x = -20$: los dos funcionan` },
-+      start: r`\sqrt{30x + 700} = x + 30`,
++      problem: r`Solve $\sqrt{70x + 5800} = x + 100$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{70x + 5800} = x + 100$. Comprueba los dos candidatos.`, answer: r`$x = -60$ o $x = -70$: los dos funcionan` },
++      start: r`\sqrt{70x + 5800} = x + 100`,
 +      steps: [
-+        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{30x + 700} = x + 30`, r`(\sqrt{30x + 700})^2 = (x + 30)^2`, '30x + 700 = x^2 + 60x + 900', 'Square both sides. Square the whole right side.', r`$(x + 30)^2$ has a middle term, $60x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(x + 30)^2$ tiene un término del medio, $60x$.`),
-+        s('0 = x^2 + 30x + 200', '0 = (x + 10)(x + 20)', 'Move everything to one side. Factor.', r`$10$ and $20$ multiply to $200$ and add to $30$.`, 'Pasa todo a un lado. Factoriza.', r`$10$ y $20$ tienen producto $200$ y suma $30$.`),
-+        t(r`\sqrt{30x + 700} = x + 30`, r`\sqrt{30(-10) + 700} \overset{?}{=} -10 + 30`, '20 = 20', r`Check $-10$ in the first equation.`, 'The two sides match.', r`Comprueba $-10$ en la primera ecuación.`, 'Los dos lados coinciden.'),
-+        t(r`\sqrt{30x + 700} = x + 30`, r`\sqrt{30(-20) + 700} \overset{?}{=} -20 + 30`, '10 = 10', r`Check $-20$ too.`, 'It matches as well, so here both stay. You must check to know.', r`Comprueba también $-20$.`, 'También coincide, así que aquí se quedan los dos. Hay que comprobar para saberlo.'),
++        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{70x + 5800} = x + 100`, r`(\sqrt{70x + 5800})^2 = (x + 100)^2`, '70x + 5800 = x^2 + 200x + 10000', 'Square both sides. Square the whole right side.', r`$(x + 100)^2$ has a middle term, $200x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(x + 100)^2$ tiene un término del medio, $200x$.`),
++        s('0 = x^2 + 130x + 4200', '0 = (x + 60)(x + 70)', 'Move everything to one side. Factor.', r`$60$ and $70$ multiply to $4200$ and add to $130$.`, 'Pasa todo a un lado. Factoriza.', r`$60$ y $70$ tienen producto $4200$ y suma $130$.`),
++        t(r`\sqrt{70x + 5800} = x + 100`, r`\sqrt{70(-60) + 5800} \overset{?}{=} -60 + 100`, '40 = 40', r`Check $-60$ in the first equation.`, 'The two sides match.', r`Comprueba $-60$ en la primera ecuación.`, 'Los dos lados coinciden.'),
++        t(r`\sqrt{70x + 5800} = x + 100`, r`\sqrt{70(-70) + 5800} \overset{?}{=} -70 + 100`, '30 = 30', r`Check $-70$ too.`, 'It matches as well, so here both stay. You must check to know.', r`Comprueba también $-70$.`, 'También coincide, así que aquí se quedan los dos. Hay que comprobar para saberlo.'),
 +      ],
-+      answer: r`x = -10 \text{ or } x = -20`,
++      answer: r`x = -60 \text{ or } x = -70`,
 +      proof: 'words',
-+      because: 'at -10 both sides are 20, and at -20 both sides are 10; the quadratic has no other roots',
-+      answerSays: r`$x = -10$ or $x = -20$: both work`,
++      because: 'at -60 both sides are 40, and at -70 both sides are 30; the quadratic has no other roots',
++      answerSays: r`$x = -60$ or $x = -70$: both work`,
 +    },
 +    {
 +      id: 'isolate-then-check-both',
 +      covers: ['h:srh-cw-1', 'h:srh-p-3', 's:srh-cw-1', 's:srh-p-3'],
-+      problem: r`Solve $\sqrt{-2x + 41} + 13 = x$. Check both candidates.`,
-+      es: { problem: r`Resuelve $\sqrt{-2x + 41} + 13 = x$. Comprueba los dos candidatos.` },
-+      start: r`\sqrt{-2x + 41} + 13 = x`,
++      problem: r`Solve $\sqrt{-20x + 2000} + 60 = x$. Check both candidates.`,
++      es: { problem: r`Resuelve $\sqrt{-20x + 2000} + 60 = x$. Comprueba los dos candidatos.` },
++      start: r`\sqrt{-20x + 2000} + 60 = x`,
 +      steps: [
-+        s(r`\sqrt{-2x + 41} + 13 - 13 = x - 13`, r`\sqrt{-2x + 41} = x - 13`, 'Get the root alone. Subtract 13 from both sides.', 'If you square too early, a root is still there.', 'Deja sola la raíz. Resta 13 de los dos lados.', 'Si elevas al cuadrado demasiado pronto, todavía queda una raíz.'),
-+        b('squaring both sides; every solution of the line before is a solution of this one', r`\sqrt{-2x + 41} = x - 13`, r`(\sqrt{-2x + 41})^2 = (x - 13)^2`, '-2x + 41 = x^2 - 26x + 169', 'Square both sides.', r`$(x - 13)^2$ has a middle term, $-26x$.`, 'Eleva al cuadrado los dos lados.', r`$(x - 13)^2$ tiene un término del medio, $-26x$.`),
-+        s('0 = x^2 - 24x + 128', '0 = (x - 16)(x - 8)', 'Move everything to one side. Factor.', r`$-16$ and $-8$ multiply to $128$ and add to $-24$.`, 'Pasa todo a un lado. Factoriza.', r`$-16$ y $-8$ tienen producto $128$ y suma $-24$.`),
-+        t(r`\sqrt{-2x + 41} + 13 = x`, r`\sqrt{-2(16) + 41} + 13 \overset{?}{=} 16`, '16 = 16', r`Check $x = 16$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 16$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
-+        t(r`\sqrt{-2x + 41} + 13 = x`, r`\sqrt{-2(8) + 41} + 13 \overset{?}{=} 8`, r`18 \ne 8`, r`Check $8$ too.`, 'The sides differ, so leave it out.', r`Comprueba también $8$.`, 'Los lados son distintos, así que déjalo fuera.'),
++        s(r`\sqrt{-20x + 2000} + 60 - 60 = x - 60`, r`\sqrt{-20x + 2000} = x - 60`, 'Get the root alone. Subtract 60 from both sides.', 'If you square too early, a root is still there.', 'Deja sola la raíz. Resta 60 de los dos lados.', 'Si elevas al cuadrado demasiado pronto, todavía queda una raíz.'),
++        b('squaring both sides; every solution of the line before is a solution of this one', r`\sqrt{-20x + 2000} = x - 60`, r`(\sqrt{-20x + 2000})^2 = (x - 60)^2`, '-20x + 2000 = x^2 - 120x + 3600', 'Square both sides.', r`$(x - 60)^2$ has a middle term, $-120x$.`, 'Eleva al cuadrado los dos lados.', r`$(x - 60)^2$ tiene un término del medio, $-120x$.`),
++        s('0 = x^2 - 100x + 1600', '0 = (x - 80)(x - 20)', 'Move everything to one side. Factor.', r`$-80$ and $-20$ multiply to $1600$ and add to $-100$.`, 'Pasa todo a un lado. Factoriza.', r`$-80$ y $-20$ tienen producto $1600$ y suma $-100$.`),
++        t(r`\sqrt{-20x + 2000} + 60 = x`, r`\sqrt{-20(80) + 2000} + 60 \overset{?}{=} 80`, '80 = 80', r`Check $x = 80$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 80$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{-20x + 2000} + 60 = x`, r`\sqrt{-20(20) + 2000} + 60 \overset{?}{=} 20`, r`100 \ne 20`, r`Check $20$ too.`, 'The sides differ, so leave it out.', r`Comprueba también $20$.`, 'Los lados son distintos, así que déjalo fuera.'),
 +      ],
-+      answer: 'x = 16',
++      answer: 'x = 80',
 +    },
 +    {
 +      id: 'which-candidates-work',
@@ -345,17 +359,17 @@ index 000000000..f0e3b3ba5
 +    {
 +      id: 'numbers-on-both-sides',
 +      covers: ['h:srh-p-1', 's:srh-p-1'],
-+      problem: r`Solve $\sqrt{-2x + 43} - 6 = x - 20$. Check every candidate.`,
-+      es: { problem: r`Resuelve $\sqrt{-2x + 43} - 6 = x - 20$. Comprueba cada candidato.` },
-+      start: r`\sqrt{-2x + 43} - 6 = x - 20`,
++      problem: r`Solve $\sqrt{-10x + 1300} - 10 = x - 80$. Check every candidate.`,
++      es: { problem: r`Resuelve $\sqrt{-10x + 1300} - 10 = x - 80$. Comprueba cada candidato.` },
++      start: r`\sqrt{-10x + 1300} - 10 = x - 80`,
 +      steps: [
-+        s(r`\sqrt{-2x + 43} = x - 20 + 6`, r`\sqrt{-2x + 43} = x - 14`, 'Get the root alone. Add 6 to both sides.', r`$-20 + 6$ is $-14$.`, 'Deja sola la raíz. Suma 6 a los dos lados.', r`$-20 + 6$ es $-14$.`),
-+        b('squaring both sides; every solution of the line before is a solution of this one', r`\sqrt{-2x + 43} = x - 14`, r`(\sqrt{-2x + 43})^2 = (x - 14)^2`, '-2x + 43 = x^2 - 28x + 196', 'Square both sides.', r`$(x - 14)^2$ has a middle term, $-28x$.`, 'Eleva al cuadrado los dos lados.', r`$(x - 14)^2$ tiene un término del medio, $-28x$.`),
-+        s('0 = x^2 - 26x + 153', '0 = (x - 17)(x - 9)', 'Move everything to one side. Factor.', r`$-17$ and $-9$ multiply to $153$ and add to $-26$.`, 'Pasa todo a un lado. Factoriza.', r`$-17$ y $-9$ tienen producto $153$ y suma $-26$.`),
-+        t(r`\sqrt{-2x + 43} - 6 = x - 20`, r`\sqrt{-2(17) + 43} - 6 \overset{?}{=} 17 - 20`, '-3 = -3', r`Check $x = 17$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 17$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
-+        t(r`\sqrt{-2x + 43} - 6 = x - 20`, r`\sqrt{-2(9) + 43} - 6 \overset{?}{=} 9 - 20`, r`-1 \ne -11`, r`Check $9$ too.`, 'The sides differ, so leave it out.', r`Comprueba también $9$.`, 'Los lados son distintos, así que déjalo fuera.'),
++        s(r`\sqrt{-10x + 1300} = x - 80 + 10`, r`\sqrt{-10x + 1300} = x - 70`, 'Get the root alone. Add 10 to both sides.', r`$-80 + 10$ is $-70$.`, 'Deja sola la raíz. Suma 10 a los dos lados.', r`$-80 + 10$ es $-70$.`),
++        b('squaring both sides; every solution of the line before is a solution of this one', r`\sqrt{-10x + 1300} = x - 70`, r`(\sqrt{-10x + 1300})^2 = (x - 70)^2`, '-10x + 1300 = x^2 - 140x + 4900', 'Square both sides.', r`$(x - 70)^2$ has a middle term, $-140x$.`, 'Eleva al cuadrado los dos lados.', r`$(x - 70)^2$ tiene un término del medio, $-140x$.`),
++        s('0 = x^2 - 130x + 3600', '0 = (x - 90)(x - 40)', 'Move everything to one side. Factor.', r`$-90$ and $-40$ multiply to $3600$ and add to $-130$.`, 'Pasa todo a un lado. Factoriza.', r`$-90$ y $-40$ tienen producto $3600$ y suma $-130$.`),
++        t(r`\sqrt{-10x + 1300} - 10 = x - 80`, r`\sqrt{-10(90) + 1300} - 10 \overset{?}{=} 90 - 80`, '10 = 10', r`Check $x = 90$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 90$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
++        t(r`\sqrt{-10x + 1300} - 10 = x - 80`, r`\sqrt{-10(40) + 1300} - 10 \overset{?}{=} 40 - 80`, r`20 \ne -40`, r`Check $40$ too.`, 'The sides differ, so leave it out.', r`Comprueba también $40$.`, 'Los lados son distintos, así que déjalo fuera.'),
 +      ],
-+      answer: 'x = 17',
++      answer: 'x = 90',
 +    },
 +    {
 +      id: 'a-fraction-candidate',
@@ -365,7 +379,7 @@ index 000000000..f0e3b3ba5
 +      start: r`\sqrt{6x - 5} = 3x - 10`,
 +      steps: [
 +        b('squaring both sides; every solution of the first equation is a solution of this one', r`\sqrt{6x - 5} = 3x - 10`, r`(\sqrt{6x - 5})^2 = (3x - 10)^2`, '6x - 5 = 9x^2 - 60x + 100', 'Square both sides. Square the whole right side.', r`$(3x)^2$ is $9x^2$, and the middle term is $-60x$.`, 'Eleva al cuadrado los dos lados. Eleva todo el lado derecho.', r`$(3x)^2$ es $9x^2$, y el término del medio es $-60x$.`),
-+        s('0 = 9x^2 - 66x + 105', '0 = 3(3x - 7)(x - 5)', r`Move everything to one side. Take out $3$. Factor.`, r`$-15$ and $-7$ multiply to $3 \cdot 35$ and add to $-22$.`, r`Pasa todo a un lado. Saca $3$. Factoriza.`, r`$-15$ y $-7$ tienen producto $3 \cdot 35$ y suma $-22$.`),
++        s('0 = 3(3x^2 - 22x + 35)', '0 = 3(3x - 7)(x - 5)', r`Move everything to one side. Take out $3$. Factor.`, r`$-15$ and $-7$ multiply to $3 \cdot 35$ and add to $-22$.`, r`Pasa todo a un lado. Saca $3$. Factoriza.`, r`$-15$ y $-7$ tienen producto $3 \cdot 35$ y suma $-22$.`),
 +        t(r`\sqrt{6x - 5} = 3x - 10`, r`\sqrt{6(5) - 5} \overset{?}{=} 3(5) - 10`, '5 = 5', r`Check $x = 5$ in the first equation.`, 'The two sides match, so it is a solution.', r`Comprueba $x = 5$ en la primera ecuación.`, 'Los dos lados coinciden, así que es una solución.'),
 +        t(r`\sqrt{6x - 5} = 3x - 10`, r`\sqrt{6(\frac{7}{3}) - 5} \overset{?}{=} 3(\frac{7}{3}) - 10`, r`3 \ne -3`, r`Check $\frac{7}{3}$ too.`, 'A fraction is checked the same way. The sides differ.', r`Comprueba también $\frac{7}{3}$.`, 'Una fracción se comprueba igual. Los lados son distintos.'),
 +      ],
@@ -479,6 +493,21 @@ index 000000000..f0e3b3ba5
 +      answerSays: r`$x = 1708$ or $x = -1748$`,
 +    },
 +    {
++      id: 'power-with-an-even-top-and-a-group-third',
++      covers: ['h:srh-p-14', 's:srh-p-14'],
++      problem: r`Solve $(x + 30)^{\frac{2}{5}} = 16$.`,
++      es: { problem: r`Resuelve $(x + 30)^{\frac{2}{5}} = 16$.`, answer: r`$x = 994$ o $x = -1054$` },
++      start: r`(\sqrt[5]{x + 30})^2 = 16`,
++      steps: [
++        b('the power 2/5 is the fifth root, squared', r`(x + 30)^{\frac{2}{5}} = 16`, r`(\sqrt[5]{x + 30})^2 = 16`, [r`\sqrt[5]{x + 30} = 4`, r`\sqrt[5]{x + 30} = -4`], 'Write it as a fifth root, squared. Undo the square.', r`Both $4$ and $-4$ give $16$ when squared.`, 'Escríbelo como una raíz quinta al cuadrado. Deshaz el cuadrado.', r`Tanto $4$ como $-4$ dan $16$ al cuadrado.`),
++        s(['x + 30 = 1024', 'x + 30 = -1024'], ['x = 994', 'x = -1054'], r`Raise both sides to the fifth power. Then subtract $30$.`, r`$4$ to the fifth is $1024$, and $-4$ to the fifth is $-1024$.`, r`Eleva los dos lados a la quinta potencia. Luego resta $30$.`, r`$4$ a la quinta es $1024$, y $-4$ a la quinta es $-1024$.`),
++      ],
++      proof: 'words',
++      because: 'the numbers 4 and -4 both give the right power, their fifth powers are 1024 and -1024, and 30 then moves over',
++      answer: 'x = 994 or x = -1054',
++      answerSays: r`$x = 994$ or $x = -1054$`,
++    },
++    {
 +      id: 'power-of-four-thirds',
 +      covers: ['h:srh-p-5', 's:srh-p-5'],
 +      problem: r`Solve $5(x - 9)^{\frac{4}{3}} = 1280$.`,
@@ -530,7 +559,7 @@ index 000000000..f0e3b3ba5
 +      start: r`\sqrt{3x + 4} - \sqrt{x - 4} = 4`,
 +      steps: [
 +        s(r`\sqrt{3x + 4} = \sqrt{x - 4} + 4`, r`\sqrt{3x + 4} = 4 + \sqrt{x - 4}`, 'Put one root on each side.', r`Add $\sqrt{x - 4}$ to both sides.`, 'Pon una raíz en cada lado.', r`Suma $\sqrt{x - 4}$ a los dos lados.`),
-+        s(r`3x + 4 = 16 + 8\sqrt{x - 4} + x - 4`, r`2x - 8 = 8\sqrt{x - 4}`, 'Square both sides. Get the root that is left alone.', r`$4 \cdot \sqrt{x - 4}$ is there twice, so the middle term has an $8$.`, 'Eleva al cuadrado los dos lados. Deja sola la raíz que queda.', r`$4 \cdot \sqrt{x - 4}$ está dos veces, así que el término del medio tiene un $8$.`),
++        s(r`3x + 4 = 12 + x + 8\sqrt{x - 4}`, r`2x - 8 = 8\sqrt{x - 4}`, 'Square both sides. Get the root that is left alone.', r`$16 - 4$ is $12$. The $8$ is there because $4 \cdot \sqrt{x - 4}$ comes twice.`, 'Eleva al cuadrado los dos lados. Deja sola la raíz que queda.', r`$16 - 4$ es $12$. El $8$ está ahí porque $4 \cdot \sqrt{x - 4}$ sale dos veces.`),
 +        s(r`x - 4 = 4\sqrt{x - 4}`, '(x - 4)^2 = 16(x - 4)', 'Divide by 2. Square both sides again.', r`$4$ squared is $16$, and the root squared is $x - 4$.`, 'Divide entre 2. Eleva al cuadrado otra vez los dos lados.', r`$4$ al cuadrado es $16$, y la raíz al cuadrado es $x - 4$.`),
 +        s('(x - 4)(x - 4 - 16) = 0', '(x - 4)(x - 20) = 0', 'Move everything to one side and factor.', r`Both parts share $x - 4$, and $x - 4 - 16$ is $x - 20$.`, 'Pasa todo a un lado y factoriza.', r`Las dos partes comparten $x - 4$, y $x - 4 - 16$ es $x - 20$.`),
 +        t(r`\sqrt{3x + 4} - \sqrt{x - 4} = 4`, [r`\sqrt{16} - \sqrt{0} \overset{?}{=} 4`, r`\sqrt{64} - \sqrt{16} \overset{?}{=} 4`], ['4 = 4', '4 = 4'], r`Check $4$, then $20$, in the first equation.`, 'Here both work. Check every time, because squaring can add one.', r`Comprueba $4$ y luego $20$ en la primera ecuación.`, 'Aquí los dos funcionan. Comprueba siempre: elevar al cuadrado puede añadir uno.'),

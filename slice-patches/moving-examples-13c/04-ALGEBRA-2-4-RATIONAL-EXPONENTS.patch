@@ -1,33 +1,33 @@
-From 33b61a364e98d33245988d5550ee373a5f903a46 Mon Sep 17 00:00:00 2001
+From f32f1554ca5b29126c574ebcc54860fb2acb0950 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 31 Dec 2026 01:03:57 +0000
+Date: Thu, 31 Dec 2026 08:30:41 +0000
 Subject: [PATCH] Moving examples: Algebra 2, rational exponents
 
-40 examples for 47 of the lesson's questions and its Honors copy's.
+41 examples for 47 of the lesson's questions and its Honors copy's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
 ---
  .../algebra2/4-rational-exponents.js.json     |   3 +
- .../algebra2/4-rational-exponents.js          | 601 ++++++++++++++++++
- 2 files changed, 604 insertions(+)
+ .../algebra2/4-rational-exponents.js          | 613 ++++++++++++++++++
+ 2 files changed, 616 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js.json
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js.json
 new file mode 100644
-index 000000000..b5c67a75c
+index 000000000..59696cc68
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"791ed0815aea6ab1","at":"+1,601 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++{"key":"ae25f10a2a025f47","at":"+1,613 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js b/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js
 new file mode 100644
-index 000000000..ef600afbf
+index 000000000..d8ba28263
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2/4-rational-exponents.js
-@@ -0,0 +1,601 @@
+@@ -0,0 +1,613 @@
 +// Algebra 2: rational exponents. `a` is the lesson, `h` its Honors copy.
 +// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `b` a line a person checks; `at` the value at these numbers.
 +const r = String.raw;
@@ -91,6 +91,18 @@ index 000000000..ef600afbf
 +        v('361 - 13', '348', 'The two middle products cancel. Subtract what is left.', 'The answer has no root in it.', 'Los dos productos del medio se cancelan. Resta lo que queda.', 'La respuesta no tiene ninguna raíz.'),
 +      ],
 +      answer: '348',
++    },
++    {
++      id: 'conjugates-warm-up-again',
++      covers: ['a:re-wu-3'],
++      problem: r`Multiply: $(30 + \sqrt{26})(30 - \sqrt{26})$`,
++      es: { problem: r`Multiplica: $(30 + \sqrt{26})(30 - \sqrt{26})$` },
++      start: r`(30 + \sqrt{26})(30 - \sqrt{26})`,
++      steps: [
++        v(r`30(30 - \sqrt{26}) + \sqrt{26}(30 - \sqrt{26})`, r`900 - 30\sqrt{26} + 30\sqrt{26} - 26`, 'Multiply each part by each part.', 'Look at the two middle products: they are opposites.', 'Multiplica cada parte por cada parte.', 'Mira los dos productos del medio: son opuestos.'),
++        v('900 - 26', '874', 'The two middle products cancel. Subtract what is left.', 'The answer has no root in it.', 'Los dos productos del medio se cancelan. Resta lo que queda.', 'La respuesta no tiene ninguna raíz.'),
++      ],
++      answer: '874',
 +    },
 +    {
 +      id: 'exponent-properties',
@@ -401,8 +413,8 @@ index 000000000..ef600afbf
 +    {
 +      id: 'quotient-of-powers-of-groups',
 +      covers: ['h:reh-p-7'],
-+      problem: r`Simplify with positive exponents only: $\frac{(m^{\frac{1}{2}}n^{-\frac{3}{4}})^8}{(m^{-1}n^{\frac{1}{5}})^5}$`,
-+      es: { problem: r`Simplifica solo con exponentes positivos: $\frac{(m^{\frac{1}{2}}n^{-\frac{3}{4}})^8}{(m^{-1}n^{\frac{1}{5}})^5}$` },
++      problem: r`Divide $(m^{\frac{1}{2}}n^{-\frac{3}{4}})^8$ by $(m^{-1}n^{\frac{1}{5}})^5$. Use positive exponents only.`,
++      es: { problem: r`Divide $(m^{\frac{1}{2}}n^{-\frac{3}{4}})^8$ entre $(m^{-1}n^{\frac{1}{5}})^5$. Usa solo exponentes positivos.` },
 +      start: r`\frac{(m^{\frac{1}{2}}n^{-\frac{3}{4}})^8}{(m^{-1}n^{\frac{1}{5}})^5}`,
 +      steps: [
 +        v(r`\frac{m^{\frac{1}{2} \cdot 8}n^{-\frac{3}{4} \cdot 8}}{m^{-1 \cdot 5}n^{\frac{1}{5} \cdot 5}}`, r`\frac{m^4n^{-6}}{m^{-5}n}`, 'Multiply the exponents, on the top and on the bottom.', 'The outside power goes to every factor in its group.', 'Multiplica los exponentes, arriba y abajo.', 'La potencia de afuera va a cada factor de su grupo.'),
