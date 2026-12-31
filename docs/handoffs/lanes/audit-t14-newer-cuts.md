@@ -2,6 +2,29 @@
 
 By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page holds verdicts, sums, trees and what ran. Everything else went by message.
 
+## 31 December, the newest cut read: 02 and 03
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 02, on 01c | `1e1ec9b9de8f` | `2d87e4b5602f` | **TAKE WITH CHANGES** |
+| 03 | `b5ab88c67f06` | `e21ca72d8a7e` | **TAKE WITH CHANGES** |
+
+A cut before this one (02 `f90fbfb44e18`, 03 `39ebe78f5f65`, tree `dcc38ae1d770`) has no verdict: the lane asked for none, and my sweep and track 6's both found cases in it.
+
+**Changes asked for, all by message:** one fault, which one of the lane's own new tests shows by failing on this tree; one thing added to what a kept question is known by; one more case to close or to write down.
+
+| What ran | Result |
+| --- | --- |
+| Hashes; both trees rebuilt from the files | equal to the lane's |
+| Every line changed since `dcc38ae1d770` | read |
+| The two new test files, without their longest tests | **one test fails, every time.** The lane had run them on another tree by mistake, and says so |
+| My sweep, made wider: examples and practice problems, the question on screen counted, formulas compared by value, 40 made-up students of new ids in all 55 lesson files; 32,396 and 78,259 | the cases of the cuts before are closed; what is left went by message |
+| What it costs in that sweep | 411 examples (1.3 in 100) and 80 practice problems. In two lessons it is more than 1 example in 4 |
+| Breaks by my own hand | 32, all red; but 5 of them only by the test that was red already, so they prove nothing and are run again |
+| 24,024 odd questions and examples | nothing thrown |
+
+**Not run by me on this cut:** builds, ledger, lint, the rig, the long suites. They are for the next one.
+
 ## The cut of the night: 02 and 03 again
 
 | Patch | sha256 | Tree after | Verdict |
