@@ -561,6 +561,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewFrame.mjs
+      - name: The new student view's Home, Assignments list and assignment page (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewScreens.mjs
       - name: Closing MathMaster, the notice and the closed screen over open work (the build switch forced on for this test only)
         if: ${{ !cancelled() }}
         env:

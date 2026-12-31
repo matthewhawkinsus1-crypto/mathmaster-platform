@@ -56,6 +56,8 @@ const DRIVERS = [
     // College and Career's plan and search box (polish walk row 480), by hand only until then.
     'ccmrPlanHub',
   ]],
+  // The new student view's screens, on a server of its own. The check had stood only among the files that start jobs.
+  ['student-runtime-browser-gates.yml', 'pass3-student-screens', 'self', ['newStudentViewScreens']],
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation', 'secureSaveRetry']],
   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
   ['student-runtime-browser-gates.yml', 'student-runtime-2', 'plain', ['algebra1Module2Topic2']],
@@ -457,6 +459,10 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
     'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
     assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
   });
+  // The new student view's screens, and what they load.
+  ['newStudentViewScreens.mjs', 'accessibilityAudit.mjs', 'teacherWorkflow/recoveryFixture.js', 'teacherWorkflow/innerScreensFixture.js', 'teacherWorkflow/schoolClock.mjs', 'teacherWorkflow/newStudentView.vite.config.mjs'].forEach((file) => {
+    assert.ok(runsOnPullRequest(gates, `tests/browser/${file}`), `a change to ${file} runs the gates`);
+  });
   // toolChoiceGroups (W7-2) opens the keyboard sweep's page.
   assert.ok(runsOnPullRequest(gates, 'tests/browser/keyboardSweep.html'));
   // S14: the radical journeys' driver, page and student emulator, the scenarios
@@ -590,4 +596,17 @@ test('every-question-renders runs the self-test and the sample, and is its own s
   for (const file of ['tests/browser/everyQuestionRenders.mjs', 'tests/browser/everyQuestionRenders.html', 'tests/browser/everyQuestionRendersMain.jsx', 'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json']) {
     assert.ok(runsOnPullRequest('student-teacher-journeys.yml', file), file);
   }
+});
+
+// A step that may fail holds nothing. The new student view's screens check stood for months among the files
+// that start this workflow while no job ran it; so that a step is never there in name only either, no step
+// of the workflow may be let to fail, and the screens step runs whatever an earlier driver did.
+test('the student gates let no step fail quietly, and the new view\'s screens step is a plain driver step', () => {
+  const gates = read('student-runtime-browser-gates.yml');
+  assert.doesNotMatch(gates, /continue-on-error/);
+  const step = stepsOf(jobsOf(gates)['pass3-student-screens']).filter((text) => /run: node tests\/browser\/newStudentViewScreens\.mjs$/m.test(text));
+  assert.equal(step.length, 1, 'one step runs it');
+  assert.match(step[0], /^ +if: \$\{\{ !cancelled\(\) \}\}$/m);
+  assert.match(step[0], /^ +PLAYWRIGHT_MODULE: playwright$/m);
+  assert.doesNotMatch(step[0], /timeout-minutes|github\.event_name/);
 });

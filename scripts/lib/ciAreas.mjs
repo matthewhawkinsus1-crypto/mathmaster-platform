@@ -318,8 +318,11 @@ export const CI_AREAS = {
     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
     'tests/browser/teacherWorkflow/innerScreensFixture.js',
     // Its Assignments list and assignment page (slice 3), on the same harness.
-    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
+    // Its Home, Assignments list and assignment page (slices 3 and 4, pass3-student-screens), on the same harness.
     'tests/browser/newStudentViewScreens.mjs',
+    'tests/browser/accessibilityAudit.mjs',
+    'tests/browser/teacherWorkflow/recoveryFixture.js',
+    'tests/browser/teacherWorkflow/schoolClock.mjs',
     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
     'tests/browser/blankSubmit.mjs',
     // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
