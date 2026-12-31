@@ -2,9 +2,9 @@
 
 ## The second cut: every change I asked for by message is made. No verdict on the sums yet
 
-**Read:** 31 December 2026, 02:00 UTC, at `b0348c118`, on the first lane's 01 to 10 as at `dd9d9f109` (tree `bbfc6333b9b3`, rebuilt here). End tree `df063f8acc49`, rebuilt here from the eight files.
+**Read:** 31 December 2026, 01:07 UTC, at `b0348c118`, on the first lane's 01 to 10 as at `dd9d9f109` (tree `bbfc6333b9b3`, rebuilt here). End tree `df063f8acc49`, rebuilt here from the eight files.
 
-- **The changed and new examples:** 22 different problems solved by hand before I opened the lane's. All agree. I read every changed line, reason and Spanish sentence. All nine faults I named are mended, and so are both of my other remarks. The checker has 0 faults, and the 56 division tables are right.
+- **The changed and new examples:** 21 different problems solved by hand before I opened the lane's. All agree. I read every changed line, reason and Spanish sentence. All nine faults I named are mended, and so are both of my other remarks. The checker has 0 faults, and the 56 division tables are right.
 - **What an example can give away, counted again and better.** My first count, below, spread its 400 students over only 7 assignments. That is too few, because the numbers a student gets depend on the assignment. **Now each of 400 students has an assignment of their own:** about 146,000 looks, by value, letters renamed, exit tickets and warm-ups included. No example is a student's own problem or ends on their own answer. The shared by-value test of track 15 b's auditor, over 120 assignments, agrees.
 - **What is left is chance:** a middle line has the value of a student's answer for 1 to 3 in 100 on four questions.
 
