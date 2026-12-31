@@ -1,0 +1,224 @@
+diff --git a/tests/browser/realRules/districtSwitchesJourney.mjs b/tests/browser/realRules/districtSwitchesJourney.mjs
+index 9225968236b04204c1347b2b431aa5b6e4ae3260..bd65886d5425538f3fd563a8e76de8225c38b17f 100644
+--- a/tests/browser/realRules/districtSwitchesJourney.mjs
++++ b/tests/browser/realRules/districtSwitchesJourney.mjs
+@@ -34,7 +34,7 @@ import { mkdirSync } from 'node:fs';
+ import { isDeepStrictEqual } from 'node:util';
+ import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+ import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
+-import { newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
++import { STUDENT_HOME, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+ import { OWN_SETTINGS } from '../../../src/platform/district/ownSettingsSwitch.js';
+ import { DISTRICT_FIELD, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+@@ -142,7 +142,7 @@ const PEOPLE = {
+   },
+   asker: async (page, say) => {
+     await signInStudent(page, { studentId: ASKER });
+-    await page.locator('[data-primary-action="true"]:visible').first().click({ timeout: 60_000 });
++    await page.locator(STUDENT_HOME).getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click({ timeout: 60_000 });
+     const help = page.locator('[data-hint-control]:visible').first();
+     await help.waitFor({ timeout: 60_000 });
+     if ((await help.getAttribute('aria-expanded')) !== 'true') await help.click();
+diff --git a/tests/browser/realRules/lateSignInAnswer.mjs b/tests/browser/realRules/lateSignInAnswer.mjs
+index b98cca609291a37a237f98bc594325dca641059e..c5988d9a9064a37d0bd2249b3a6a3ce170afa191 100644
+--- a/tests/browser/realRules/lateSignInAnswer.mjs
++++ b/tests/browser/realRules/lateSignInAnswer.mjs
+@@ -10,7 +10,7 @@
+ //   3  nobody has signed in: the sign-in screen stays
+ //
+ // Exit code 1 on any finding.
+-import { PIN, newSchoolPage, openRealRulesSchool, probe } from './realRulesSchool.mjs';
++import { PIN, STUDENT_HOME, logOutHere, newSchoolPage, openRealRulesSchool, probe } from './realRulesSchool.mjs';
+ 
+ const { chromium } = await import('../guardedBrowser.mjs');
+ 
+@@ -59,7 +59,7 @@ try {
+ 
+       const other = await context.newPage();
+       await other.goto(`${school.origin}/`, { timeout: 180_000 });
+-      await other.getByRole('button', { name: /Log Out/i }).first().click({ timeout: 120_000 });
++      await logOutHere(other);
+       await other.locator('.mm-login__submit, .mm-login__google').first().waitFor({ timeout: 60_000 });
+       await other.close();
+       await page.bringToFront();
+@@ -70,7 +70,7 @@ try {
+         await page.getByPlaceholder('e.g. S1042').first().fill(STUDENT);
+         await page.getByLabel('PIN', { exact: true }).fill(PIN);
+         await page.locator('.mm-login__submit').first().click();
+-        await page.locator('section[aria-labelledby="what-now-heading"]').first().waitFor({ timeout: 120_000 });
++        await page.locator(STUDENT_HOME).first().waitFor({ timeout: 120_000 });
+       }
+       const before = await probe(page, 'signedInAs');
+       check(before !== teacherUid && Boolean(before) === studentComes, studentComes ? 'the student is in' : 'nobody is in');
+@@ -81,7 +81,7 @@ try {
+       await shot('after');
+       const after = await probe(page, 'signedInAs');
+       check(after === before, 'the sign-in is as it was', after === before ? '' : `now ${after === teacherUid ? 'the teacher' : after || 'nobody'}`);
+-      if (studentComes) check(await page.locator('section[aria-labelledby="what-now-heading"]').first().isVisible(), 'the student\'s Home is still there', (await words(page)).slice(0, 160));
++      if (studentComes) check(await page.locator(STUDENT_HOME).first().isVisible(), 'the student\'s Home is still there', (await words(page)).slice(0, 160));
+       else check(await page.getByPlaceholder('e.g. S1042').first().isVisible(), 'the sign-in screen is still there', (await words(page)).slice(0, 160));
+       check(page.realRules.pageErrors.length === 0, 'no error on the page', page.realRules.pageErrors.slice(0, 3).join(' | '));
+     } catch (error) {
+diff --git a/tests/browser/realRules/newClassJourney.mjs b/tests/browser/realRules/newClassJourney.mjs
+index 9e65fff834411f99a8b86a3c64fc30faa846777b..c5df35c80e2b6f4fa3e5149255606c9e432a35dd 100644
+--- a/tests/browser/realRules/newClassJourney.mjs
++++ b/tests/browser/realRules/newClassJourney.mjs
+@@ -25,7 +25,7 @@ import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+ import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
+ import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+-import { newSchoolPage, openRealRulesSchool, repo } from './realRulesSchool.mjs';
++import { newSchoolPage, openRealRulesSchool, repo, signedInHere } from './realRulesSchool.mjs';
+ 
+ const { chromium } = await import('../guardedBrowser.mjs');
+ const HERE = resolveDistrictProfile().id;
+@@ -47,7 +47,7 @@ const school = await openRealRulesSchool();
+ const launch = { args: ['--no-sandbox'] };
+ if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
+ const browser = await chromium.launch(launch);
+-const signedIn = (page) => page.getByRole('button', { name: /^Log Out$/i }).first().waitFor({ timeout: 120_000 });
++const signedIn = signedInHere;
+ const withPage = async (name, run) => {
+   const { context, page } = await newSchoolPage(browser);
+   try { return await run(page); } catch (error) {
+diff --git a/tests/browser/realRules/realRulesSchool.mjs b/tests/browser/realRules/realRulesSchool.mjs
+index 986e39561ac243e6bdcf13b6f205b5ea7cce3611..dc4a67c9f07d79a949b1cc30cd159b46fbc3e0d3 100644
+--- a/tests/browser/realRules/realRulesSchool.mjs
++++ b/tests/browser/realRules/realRulesSchool.mjs
+@@ -165,13 +165,27 @@ export async function newSchoolPage(browser, options = {}) {
+   return { context, page };
+ }
+ 
++/** Somebody is signed in: the classic views show Log Out, and the new student view its places. */
++export const signedInHere = (page) => page.getByText('Log Out')
++  .or(page.locator('[data-student-frame-places] .sv-place')).filter({ visible: true }).first().waitFor({ timeout: 120_000 });
++/** A student's Home, in either view. */
++export const STUDENT_HOME = 'section[aria-labelledby="what-now-heading"], [data-student-next="home"]';
++/** Logs out as the person does: the new student view keeps Log Out under the student's initials. */
++export async function logOutHere(page) {
++  const mine = page.locator('.sv-account__me:visible').first();
++  const out = page.getByRole('button', { name: /^Log Out$/i }).or(page.getByRole('menuitem', { name: /^Log Out$/i })).filter({ visible: true }).first();
++  await out.or(mine).first().waitFor({ timeout: 120_000 });
++  if (!(await out.count())) await mine.click();
++  await out.click({ timeout: 60_000 });
++}
++
+ /** The app's own sign-in screen: student ID and PIN, then the signed-in app. */
+ export async function signInStudent(page, { studentId, pin = PIN, origin = ORIGIN }) {
+   await page.goto(`${origin}/`, { timeout: 180_000 });
+   await page.getByPlaceholder('e.g. S1042').first().fill(studentId, { timeout: 180_000 });
+   await page.getByLabel('PIN', { exact: true }).fill(pin);
+   await page.locator('.mm-login__submit').first().click();
+-  await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
++  await signedInHere(page);
+ }
+ 
+ /** What the rules answer this browser (emulator/firebaseRealRules.js). */
+diff --git a/tests/browser/realRules/sharedDeviceSupportRecords.mjs b/tests/browser/realRules/sharedDeviceSupportRecords.mjs
+index 3be9d5616af7236d6e60ac2250e5fa84d50679b0..9073a745f40b79e3f8d4946933b7bbd7296bda8d 100644
+--- a/tests/browser/realRules/sharedDeviceSupportRecords.mjs
++++ b/tests/browser/realRules/sharedDeviceSupportRecords.mjs
+@@ -14,7 +14,7 @@
+ //   3  the first signs in once more and opens it again: nothing is recorded twice
+ //
+ // Exit code 1 on any finding.
+-import { PIN, newSchoolPage, openRealRulesSchool } from './realRulesSchool.mjs';
++import { PIN, STUDENT_HOME, logOutHere, newSchoolPage, openRealRulesSchool, signedInHere } from './realRulesSchool.mjs';
+ 
+ const { chromium } = await import('../guardedBrowser.mjs');
+ 
+@@ -61,16 +61,16 @@ try {
+       await page.getByPlaceholder('e.g. S1042').first().fill(studentId, { timeout: 180_000 });
+       await page.getByLabel('PIN', { exact: true }).fill(PIN);
+       await page.locator('.mm-login__submit').first().click();
+-      await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
++      await signedInHere(page);
+     };
+     const openLesson = async () => {
+-      const next = page.locator('section[aria-labelledby="what-now-heading"]').filter({ hasText: title });
++      const next = page.locator(STUDENT_HOME).filter({ hasText: title });
+       await next.getByRole('button', { name: /^(Continue|Resume|Start)/ }).first().click({ timeout: 60_000 });
+       await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 });
+     };
+     const signOut = async () => {
+       await page.goBack();
+-      await page.getByRole('button', { name: /^Log Out$/i }).first().click({ timeout: 60_000 });
++      await logOutHere(page);
+       await page.getByPlaceholder('e.g. S1042').first().waitFor({ timeout: 60_000 });
+     };
+     try {
+diff --git a/tests/browser/realRules/storedCopyJourney.mjs b/tests/browser/realRules/storedCopyJourney.mjs
+index d278fa5fb02155ed60d00ad6465ced99aa705edc..780b469ce9badf17104c54149624b3eaf5aaf58d 100644
+--- a/tests/browser/realRules/storedCopyJourney.mjs
++++ b/tests/browser/realRules/storedCopyJourney.mjs
+@@ -18,7 +18,7 @@
+ //
+ // Exit code 1 on any finding.
+ import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
+-import { PIN, newSchoolPage, openRealRulesSchool, signInStudent } from './realRulesSchool.mjs';
++import { PIN, logOutHere, newSchoolPage, openRealRulesSchool, signInStudent } from './realRulesSchool.mjs';
+ 
+ const { chromium } = await import('../guardedBrowser.mjs');
+ const PASSWORD = 'harness-only';
+@@ -194,7 +194,7 @@ try {
+     await signInStudent(page, { studentId: STUDENT, pin: PIN });
+     await until(() => kept(page), (paths) => paths?.length > 0);
+     const loads = loadsOf(page);
+-    await page.getByText('Log Out').first().click();
++    await logOutHere(page);
+     await atSignIn(page);
+     await page.waitForTimeout(2000);
+     check((await kept(page))?.length > 0 && loads.count === 0 && await mark(page) === null, 'nothing about a student\'s browser changes');
+diff --git a/tests/browser/realRules/studentLessonJourney.mjs b/tests/browser/realRules/studentLessonJourney.mjs
+index 7f258714b60f44fec3d825f9e23b6d684e340196..3b45832b97284aceab0025d20baf39cca3c65fbe 100644
+--- a/tests/browser/realRules/studentLessonJourney.mjs
++++ b/tests/browser/realRules/studentLessonJourney.mjs
+@@ -32,6 +32,7 @@
+ // Exit code 1 on any finding. REAL_RULES_SHOTS=<dir> saves a screenshot of each lesson.
+ import { mkdirSync } from 'node:fs';
+ import { newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
++import { NEW_STUDENT_VIEW } from '../../../src/platform/student/newStudentViewSwitch.js';
+ 
+ const { chromium } = await import('../guardedBrowser.mjs');
+ 
+@@ -81,6 +82,8 @@ try {
+       await signInStudent(page, { studentId: STUDENT });
+       check(await probe(page, 'signedInAs') === `student:${STUDENT}`, `${state.name}: the sign-in screen signed the student in`, String(await probe(page, 'signedInAs')));
+ 
++      check(Boolean(await page.locator('[data-student-frame-places]').count()) === NEW_STUDENT_VIEW, `${state.name}: they are on the ${NEW_STUDENT_VIEW ? 'new' : 'classic'} student view, the one a school gets`);
++
+       const title = fixture[`assignments/${OWN_LESSON}`].title;
+       await page.getByText(title).first().waitFor({ timeout: 60_000 }).then(
+         () => check(true, `${state.name}: the student's lesson is on their screen`),
+diff --git a/tests/browser/realRules/vite.config.mjs b/tests/browser/realRules/vite.config.mjs
+index a882bb6004bcbafac1e160f369d161c09ace845d..71d3ac1230ccd34a3be771efacaf2fddc483323b 100644
+--- a/tests/browser/realRules/vite.config.mjs
++++ b/tests/browser/realRules/vite.config.mjs
+@@ -19,6 +19,7 @@
+  * them, so the harness always runs the build a school gets.
+  * REAL_RULES_BROWSER_SWITCHES, when set, names the ones to read as on, comma
+  * separated, and every other as off (`none`: both off), for a comparison.
++ * The student view is the shipped one too (newStudentViewSwitch.js), as vite.config.js builds it.
+  */
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -29,6 +30,8 @@ import { skipOpenedExample } from '../teacherWorkflow/skipOpenedExample.mjs';
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
++import { NEW_STUDENT_VIEW } from '../../../src/platform/student/newStudentViewSwitch.js';
++import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../../..');
+@@ -55,7 +58,9 @@ export default defineConfig({
+     react(),
+     skipOpenedExample(),
+   ],
++  resolve: { alias: NEW_STUDENT_VIEW ? NEW_STUDENT_VIEW_ON_DEMAND : [] },
+   define: {
++    'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+     'globalThis.__REAL_RULES_HARNESS__': JSON.stringify({
+       project,
+       firestore: String(process.env.FIRESTORE_EMULATOR_HOST || ''),

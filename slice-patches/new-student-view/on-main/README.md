@@ -16,20 +16,51 @@ Cut on **main `39c9edb0c258`**, tree `64c2a6711931`, 31 December 2026. Plain `gi
 | `10-CALCULATOR-BEFORE-THE-FRAME.patch` | `e7831c6f0b5cc45713b4baa8ffd9727a24014f3a0e88c9d0cd164958178c27c2` | `56ba34c1785dd9df685278723eae5135e93f909d` |
 | `11-CI-PLACES-STEP-MOVES-AND-HIDE-CORNER.patch` | `2bbcefc2fb8284c944f98e53bf6c5c91318ad0f9d4e0b0f3c00d037c9c80e127` | `739c6910028dff3cd055960e7ddccf9c6f60e499` |
 | `12-RECORDS-FOR-ALL-ELEVEN.patch` | `b7d514f0e63a14257fca4de106f18eed6452e6fc407dc90792a788537c90e9b7` | `937f314405d7c153b5cf6f854171f98031cc1c3c` |
-| `12b-LONG-SAVE-LINE-SCROLLS-AWAY.patch` | `513d91dcd3bde7d31470b2d261eb7db99d96b9c0c99bd9d57f6c40f5851f517f` | `4460d7409f0b11acad12031abd9803c681caa0b7` |
-| `13-SWITCH-ON.patch` | `f47a9b23b152a80379aa4c29d424801d063390dfeb288fbf820708f18ed830c5` | `a41d00ea7ab7b82be61792fbcd83bf81449be17e` |
-| `14-FOR-EVERY-STUDENT.patch` | `ca68eb932885ced5a0910f6cf8e2e4d67804031600a303b48c8889334f2dd419` | `d324dfcf702347b749b17c82cb8b18fcf037bcf8` |
+| `12b-LONG-SAVE-LINE-SCROLLS-AWAY.patch` | `ac6d8a4045b12796131470f8793388f78c1e1401ecf30af9bd843e5a4cb901c3` | `17c249eea9e98f6c64d8193cf7175c344491c7de` |
+| `13-SWITCH-ON.patch` | `f47a9b23b152a80379aa4c29d424801d063390dfeb288fbf820708f18ed830c5` | `52a7416a7cd325e3c1f385a8973343591b59e0db` |
+| `14-FOR-EVERY-STUDENT.patch` | `ca68eb932885ced5a0910f6cf8e2e4d67804031600a303b48c8889334f2dd419` | `13e551be42904eed9db968ed70fb9f74cc12ec2e` |
+
+**15 to 19 go on the keypad set** (they change lines it changed), so that set goes first: `main-1`, `1b`, `1c`, `1d`, `2`, `2b`, `2c`, `2d`, `3-after-2`, `4` (Q931), `5` and `6` (Q935, Q936), tree `d8c454e61115`. 01 to 14 apply on it unchanged, tree `6e549aa8a27b`. Then:
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `15-JOURNEYS-ON-BOTH-VIEWS.patch` | `d30a0eac5138fd0c38429b8367a75edcec4ed3f98e131f043eea6310f4b95d76` | `2966d2281ae290e381314e30f781c532b6b2b086` |
+| `16-A-THIRD-JOB-FOR-THE-JOURNEYS.patch` | `46e37156b7f40fd17cc10d0223f2994565388d358f3afb9e7f6ee215fd55b2a7` | `c5c285eb93982664b2ebaf6bf5443e11eefece47` |
+| `17-CALCULATOR-ON-A-SHORT-CHROMEBOOK.patch` | `59690fd06c405f48b602730efdbc5e8ec3a1600b9ff5a458c639f07763d53467` | `d4cd0b986476166de69a648cf4362b5391fec5a4` |
+| `18-GRAPHING-CALCULATOR-KEYS-IN-SIGHT.patch` | `86d448896ee1256e270ad41ec69c5deca1a480d4fd3cb40325094acf30ef254f` | `39b9b8fccd506fa4bf55bf34e4f574d2f8325dbf` |
+| `19-REAL-RULES-SEE-THE-SHIPPED-VIEW.patch` | `5f7e229b3376f579962ab887ce2c73b98c6d546f5258c3d8506a75d4a2929b29` | `210f0f735fb7514b78e5b4cf8c9ff6cd6d13b4be` |
 
 - **01 to 10** are 34 to 44 of the launch list (audit six: TAKE). No line of the app's code was changed to fit main. Joined by hand: `student-runtime-browser-gates.yml` and `ciAreas.mjs`, without the lines of a patch that is not on main (`maintenanceNotice`). **11** is 53b. **12** is ledger records only.
-- **12b** (31 December, found by the journeys in the new view): on a phone the top bar is pinned, and a save problem is a line of its own in it. At 200% text on a 320 by 568 phone the line "Some work needs attention: … is not backed up …" made the bar 531 pixels tall, and no button on Home could be pressed. Today's view does not do this. Now a phone's top bar over half the window's height scrolls away with the page; at ordinary text it stays pinned. Pictures: `pictures/12b-before-320x568.png`, `pictures/12b-after-320x568.png`.
+- **12b** (31 December, found by the journeys in the new view): on a phone the top bar is pinned, and a save problem is a line of its own in it. At 200% text on a 320 by 568 phone the line "Some work needs attention: … is not backed up …" made the bar 531 pixels tall, and no button on Home could be pressed. Today's view does not do this. Now a phone's top bar over half the window's height scrolls away with the page; at ordinary text it stays pinned. Pictures: `pictures/12b-before-320x568.png`, `pictures/12b-after-320x568.png`. **Cut again the same day:** scrolled to the top, the bar still lay over an assignment's Continue and over the places, because a part of a grid keeps its layer when it is not pinned. It gives the layer up now. Pictures: `pictures/12b-assignment-before-320x568.png`, `pictures/12b-assignment-after-320x568.png`. The owner's yes: Q934.
 - **13** turns the switch on. By itself it reaches only a device opened with `?studentView=new`.
-- **14** makes the new view where every student starts. It goes last.
+- **14** makes the new view where every student starts.
 - **Switch ledger:** 0 from main after 12, after 13 and after 14.
 - **An old browser keeps today's view (in 13, asked by audit six).** The frame's laptop layout needs the CSS rule `:has()` (Chrome 105, Safari 15.4, Firefox 121 and later); without it the list of places would cover the answer box. The page asks the browser for that feature, not for its version. Such a student has today's view whatever the address or the device says, nothing is saved, and no line is shown.
 - **14, tests:** two browser checks opened today's view with a plain address, which is the new view after 14; they now ask with `?classic=1`.
-- **With the keypad set** (`main-1`, `1b`, `1c`, `2`, `2b`, `2c`, `2d`, `3-after-2` and `4`, Q931, of `claude/lane-tool-sample-never-graded`) under them, tree `9bcf456a8698`, all 14 apply unchanged: tree `c6a9d2c05100`, ledger 0. The final runs are on this tree.
 - **With the switch-on set** (`claude/lane-support-records`, 0001 to 0011) the join has no clash. The records lane ran it on the first cut of 14: ledger clean, 661 of 661 tests in the files either lane changed.
 - **No server file changes.** Website only.
+
+## After 14: what 15 to 19 are
+
+- **15, tests only.** The 17 student journeys GitHub runs know the new view's own buttons, and each runs twice: on the new view, then with `?classic=1`. No line of the app and no workflow line. The three other journeys of the 20 are a teacher's and run once.
+- **16, workflow: needs the owner's yes by number.** 15 would take the job `pass3-student-journeys` from 18 minutes to 30, and 30 is its limit. The repository's own rule is that such a job is divided and never given more time. So two of its journeys (the draft notice after a reload, the save line on a phone) move, unchanged, to a new job `pass3-student-journeys-3`. No check is taken away and no limit is raised. The files: `.github/workflows/student-teacher-journeys.yml` and the test that holds the division. **15 must not land without 16.**
+- **17** is 57z, the ordinary calculator on a short Chromebook, in both views (Q744, and Q768 for its one CI step of about a minute). Joined by hand: one line of `newStudentViewHarness.mjs`, and the ledger records, whose words now name the yes.
+- **18, visible: needs the owner's yes.** The graphing calculator in the new view, window 650 tall or less: its last row (pi, e, 0, the point, =, + and Enter) was out of sight until it was scrolled. Its rows now share the height there is, never under 33 pixels, and every key is in sight at 768, 650, 633, 600 and 560. It still opens beside the work and covers nothing; today's place, which was the other way to mend it, covers the question. Today's view is unchanged. The new check fails at 650, 633, 600 and 560 without the mend. Pictures: `pictures/18-before-1366x633.png`, `pictures/18-after-1366x633.png`.
+- **19, tests only.** The six checks with the real rules, real sign-in and real callables built the app without the student view's switch, so they saw today's view whatever a school gets. They now build the shipped view.
+
+| Job | Minutes now | After 15 and 16 | Limit |
+| --- | --- | --- | --- |
+| `pass3-student-journeys` | 18 | 18 | 30 |
+| `pass3-student-journeys-2` | 14 | 22 | 30 |
+| `pass3-student-journeys-3` (new) | none | 14 | 30 |
+| submit and finish | 2.4 | 4 | 20 |
+| restored draft focus | 10 | 19 | 40 |
+| `teacher` (one student journey in it) | 18 | 19 | 35 |
+| `app-urls` | 20 | 22 | 25 |
+| `student-grade-journeys` | 9 | 9.4 | 20 |
+| secure exam step | | 1 more | |
+
+The first column is main's nightly run of 31 December; the second adds each journey's own time once more.
 
 ## For every student (14): what happens
 
@@ -44,8 +75,10 @@ Cut on **main `39c9edb0c258`**, tree `64c2a6711931`, 31 December 2026. Plain `gi
 
 ## Checks
 
-Running. The results are written here when they are read.
+On the tree after 19. **With the real rules, sign-in and callables, in the new view, 31 December: all six journeys pass** (a student signs in, opens a lesson, answers, submits and leaves the teacher a question; two students on one Chromebook; a late sign-in answer; a class made today; what a browser keeps; two districts). No refusal the app logged. Everything ran with no way out to the internet.
+
+The whole suite, the 20 journeys by name in both views, the drivers and the bytes are running, and are written here when they are read.
 
 ## Teacher: the classic choice is saved (57x)
 
-`teacher-classic-choice/57x-CLASSIC-CHOICE-IS-SAVED.patch`, sha256 `d0cf356f1db7b0af75c79f509a5518f6c566dea7730d89c6d4b88a86b5bb2bcf`, on main alone: tree `609df160b25f`, ledger 0, 139 of 139 teacher view tests. The teacher view lane's `3c05e50c219d`: code and tests are the same lines; its note goes at the end of the file as main has it, and the record names the yes (Q770, Q927). Nobody sees a change. It stands apart from the student view and applies after it too.
+`teacher-classic-choice/57x-CLASSIC-CHOICE-IS-SAVED.patch`, sha256 `d0cf356f1db7b0af75c79f509a5518f6c566dea7730d89c6d4b88a86b5bb2bcf`, on main alone: tree `609df160b25f`, ledger 0, 139 of 139 teacher view tests. The teacher view lane's `3c05e50c219d`: code and tests are the same lines; its note goes at the end of the file as main has it, and the record names the yes (Q770, Q927). Nobody sees a change. It stands apart from the student view and applies after 19 too.

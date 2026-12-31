@@ -1,0 +1,101 @@
+diff --git a/docs/plans/switch-ledger/notes/graphing-calculator-on-a-short-chromebook.md b/docs/plans/switch-ledger/notes/graphing-calculator-on-a-short-chromebook.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e1b0e3740c3bff7872e30859e54ace945299f68
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/graphing-calculator-on-a-short-chromebook.md
+@@ -0,0 +1,7 @@
++# The graphing calculator's keys on a short school Chromebook
++
++Box **a**: a student sees it, in the new student view only. **It waits for the owner's yes.**
++
++In a window 650 tall or less, the graphing calculator beside a question had its last row of keys (pi, e, 0, the point, =, + and Enter) out of sight until its inside was scrolled. Its five rows now share the height it has, 44px each where they fit and never under 33, so every key is in sight at 768, 650, 633, 600 and 560. It still opens beside the work and covers nothing. Today's view is not changed.
++
++Held by `tests/browser/newStudentViewQuestion.mjs` ("the graphing calculator's keys").
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index 6504c525da8aa41827a0eff29e69a4c6e9727c1e..5f1ee0346a977d1a68aa72696de0616509c3c501 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"1851e68b257cec05","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"19825d6897f3c97c","at":"+259","box":"a","what":"Waits for the owner's yes. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
+ {"key":"33ce72907d81586d","at":"+326","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"397b5202e20bc293","at":"+243","box":"a","what":"Waits for the owner's yes. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
+ {"key":"87e9dfd9a51c7e7e","at":"+266","box":"b","what":"05-M: a graphing calculator opened before the question frame's file came goes beside the work when the frame arrives, not over Submit and the tools; one the student has moved stays. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
+ {"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"9654c27b83800a11","at":"+27","box":"b","what":"05-L and 05-M, one import line: where the calculator opens in the question frame, and the placing of one opened before the frame's file came. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index 8bd49d7303efa8473f423533b0d3e6f6fea27505..fd0ccfb5df672e0669ff5ca80607b3cfc8f5fced 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,10 +1,10 @@
+ [
+-{"key":"063ea129772aba60","at":"+132,9","box":"a","what":"Visible in the new student view. The owner's own yes: Q744."},
+ {"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"b6abc69cba87285a","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"b948c882a12e0914","at":"+132,12","box":"a","what":"The ordinary calculator's rows: the owner's own yes, Q744. The graphing calculator's: waits for the owner's yes. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
+ {"key":"bb0db827c9736c5d","at":"+192,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"d83fc710e79bc342","at":"+158","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"eab923852aece405","at":"+119,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index 9a8a3c1148405f00e20ba99d1d7e2f751f49e2f4..2d711f6a2607def98dd455eed7939765a5803132 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -240,7 +240,7 @@ export default function StudentQuestionFrame({ host, touched }) {
+   useLayoutEffect(() => {
+     if (layout !== QUESTION_LAYOUT.COLUMNS) return undefined;
+     const { style } = document.documentElement;
+-    const names = ['x', 'width', 'top'];
++    const names = ['x', 'width', 'height', 'top'];
+     // The keypad one follows the strip, which rises as the page scrolls: a short window needs all the room there is.
+     // A screen that hosts the frame with no such strip has the question's own top.
+     const questionNow = () => document.querySelector('.mathmaster-desktop-question-content') || document.querySelector('.mathmaster-question-stage');
+@@ -256,6 +256,7 @@ export default function StudentQuestionFrame({ host, touched }) {
+       const box = setCalculatorRoom({ left, top: top + window.scrollY, width, windowHeight: window.innerHeight });
+       style.setProperty('--sv-q-calculator-x', `${box.x}px`);
+       style.setProperty('--sv-q-calculator-width', `${box.width}px`);
++      style.setProperty('--sv-q-calculator-height', `${box.height}px`);
+       follow();
+     };
+     tell();
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 587c61dfa8981b9c9d4f3f759beee9f94a3fcb63..9c820f8fb4de613a9793bd2a950579973d3a8e73 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -138,6 +138,9 @@ html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathma
+   }
+   html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'] [data-calculator-expression] { padding-block: 4px !important; margin-bottom: 8px !important; }
+ }
++/* The graphing calculator's five rows of keys share its own height the same way, 44px each where they fit and never under
++   33: in a window 650 tall or less its last row, pi, e, 0, the point, = and +, was out of sight. */
++html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-key { min-height: clamp(33px, calc((var(--sv-q-calculator-height) - 252px) / 5), 44px); }
+ html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
+ html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
+ html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index d5b122c47aee381209c74e848a9671e9cd93de97..ab986a16d32ded130b0f6b85386bbf841437862a 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -419,6 +419,19 @@ const frame = () => [
+     check(errors.length === 0, `${label}, no page error`, errors.join('; '));
+     await close();
+   }])),
++  ...[768, 650, 633, 600, 560].map((height) => [`frame: the graphing calculator's keys at 1366 by ${height}`, async () => {
++    // A Chromebook's page is 560 to 681 tall under the browser's own bars. The resize corner lies on Enter's corner, as in today's view.
++    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1366, height } } });
++    await press(page, /alculator$/);
++    await page.locator('[data-graphing-keys-toggle]').click();
++    await page.waitForTimeout(700);
++    const keys = await page.locator('[data-graphing-calculator="docked"] .gc-key').evaluateAll((all) => all.map((key) => {
++      const { left, top, bottom, width, height: tall } = key.getBoundingClientRect();
++      return { name: key.getAttribute('aria-label') || key.innerText, tall, whole: [top + 2, bottom - 2].every((y) => key.contains(document.elementFromPoint(left + width / 3, y))) };
++    }));
++    check(keys.length === 35 && keys.every((key) => key.whole && key.tall >= 33), `frame: at 1366 by ${height} every key of the graphing calculator is in sight as its keys come up`, JSON.stringify([keys.length, keys.filter((key) => !key.whole || key.tall < 33)]));
++    await close();
++  }]),
+   ['frame: a screen with no strip of its own', async () => {
+     // Recovery and My Path show questions with no assignment navigator: the frame must hold there too.
+     const { page, errors, close } = await openQuestion('classwork/8', { prepare: (target) => target.addInitScript(() => {
