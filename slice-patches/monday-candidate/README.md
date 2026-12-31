@@ -94,7 +94,9 @@ On tree `5f558bb62348`, the patches as they were that afternoon. Platform 25,197
 | 2 tests of `browserScriptsStayOnThisMachine.test.mjs` | a new check opened a browser of its own | `0012` |
 | `accommodation-review` | `main-1` | `main-1d` |
 | `student-replays`, 2 checks | `0009` | `0011b` |
-| `step-algebra-operand`, once | not known; green 2 of 2 when run again | none; watched |
+| `step-algebra-operand`, once, and again on the second pass | not from any patch here, see below | none here |
 | `teacher-new-view`, once | this machine ran out of memory; green when run again | none needed |
 
 Bytes on the first pass: +340 / +1,741 / -27,793. An earlier version of this page said -28,635 for student Home. That was wrong: it was measured with main's list of what that screen loads, which does not know the new Home.
+
+**The lost press on "Divide"** (`stepAlgebraOperandDraftJourneys.mjs`, the phone at a quarter of its speed). A student closes the worked example and taps an operation at once. Shortly after the example closes, the row of operations moves down 44 pixels. A tap caught by that move does nothing, and the student has to tap again; nothing saved is lost. The move is the same on main as here (from 378 to 422 pixels down the screen). The lost press itself was seen here in 3 of about 30 slowed phone runs, and on main in none of about 25. So main can lose it too, by the same move, but that has not been seen. The check can go red in CI for this, on any branch.
