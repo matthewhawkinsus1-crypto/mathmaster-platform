@@ -11,11 +11,11 @@
 | 03 | `d51ac31927b0` | `1cbd0e89f028` |
 | 05 | `9e83616fd1ff` | `04e03d2fe0d4` |
 | 06 | `69cbb606e8b1` | `0da5e2e2f194` |
-| `04-THE-SIGN-IN` | first cut `97820c642fa2` **withdrawn: two changes wanted in 04, detail with the owner.** A new cut follows | |
+| `04-THE-SIGN-IN` | `1fad84428ec8` | `186a17989f09` |
 
-**04:** new file `functions/lib/coordinatorSignIn.js`, and seven lines in four places of `functions/accountsFunctions.js`. A coordinator who does not teach signs in as one, or is told why not; "Restore" and "Grant teacher access" do not make them a teacher; a teacher whose access is turned off loses the role with it. No new server function. `resolveSignedInRole` and `setTeacherAccess` change; with the switch off neither reads or writes anything more. Joins: `districtSignInClaims.test.mjs`, 12 to 14 and 3 to 4; one entry in `districtStamping.test.mjs`; three names in `helpers/serverCallableHarness.mjs`.
+**04 waits for the integrator's yes to `functions/accountsFunctions.js`: the seven lines and these three.** New file `functions/lib/coordinatorSignIn.js`. A coordinator who does not teach signs in as one, or is told why not; "Restore" and "Grant teacher access" do not make them a teacher; a teacher whose access is turned off loses the role with it, and the administrators' record says so. No new server function: `resolveSignedInRole` and `setTeacherAccess` change. With the switch off, and no record that holds the role, neither reads or writes anything more. The three: in `resolveSignedInRole`, `|| token.rulesUntil !== undefined` among the reasons a teacher's labels are written again; in `setTeacherAccess`, `...userRecord.customClaims` becomes `...withoutACoordinatorsLabels(userRecord.customClaims)`; and in its record, `...(active ? {} : await roleTakenDetail(existing.data())),`. Joins: `districtSignInClaims.test.mjs`, 12 to 15 and 3 to 5; one entry in `districtStamping.test.mjs`; five names in `helpers/serverCallableHarness.mjs`. The first cut, `97820c642fa2`, is withdrawn: two changes wanted, detail with the owner.
 
-**Ledger, all six as ONE commit:** 0 from the line's own merge base with main, `666581f983f9` (the line and these land together); 1 from the line, for 03's two records, and 0 with `03b` on top (tree `6739aff41f02`), which is for that case only. Without 03 and 04: 0 both ways.
+**Ledger, all six as ONE commit:** 0 from the line's own merge base with main, `666581f983f9` (the line and these land together); 1 from the line, for 03's two records, and 0 with `03b` on top (tree `db3ad01c10d6`), which is for that case only. Without 03 and 04: 0 both ways.
 
 ## The cut on the integrator's posted end: `on-d2941fbe7e47/`
 

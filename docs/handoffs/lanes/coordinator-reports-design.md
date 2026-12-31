@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 31 December 2026: 04 is cut again on the integrator's line, with the auditor
+
+04, sha256 `1fad84428ec8`, tree `0da5e2e2f194` to `186a17989f09`, after 01, 02, 03, 05 and 06, which have not moved a byte. **The base is the line `7867fcc5ec` (tree `3daa30ac8e2f`), not main. It waits for the integrator's yes to `functions/accountsFunctions.js`, the seven lines and three more** (named in `slice-patches/coordinator-role/README.md`; the lanes lead's go-ahead, 16:36 UTC). The first cut, `97820c642fa2`: two changes wanted in 04, detail with the owner. Both are made, each with a test that was red first.
+
+**Ran on the whole set:** `tests/platform` 25,930 of 25,932 (2 skipped, 0 failed), with this piece's 11; `tests/tools` 2,170 of 2,170; the callable emulator suite 187 of 187; the callable isolation suite 5 of 5; 49 of 49 breaks of 04 red; lint 0; the built site, switches off, is the line's byte for byte (744 files); first load change 0 / 0 / 0. After that run one variable was renamed in 04's own test file; that file, `switchLedger.test.mjs` (25 of 25 together) and lint were run again, and nothing else.
+
+**Ledger, all six as one commit:** 0 from `666581f983f9` (the line and these land together); 1 from the line, and 0 there with `03b` on top.
+
+**Seen again** on the sealed rig, both sizes: as below. **Not run:** the repository's browser jobs; the other emulator suites.
+
+`CR-1` and `CR-1-VITE`: audit three reads the moved hunks (the lanes lead, 16:36 UTC).
+
 ## 31 December 2026, 16:10 UTC: 04 is cut on the integrator's line; CR-1 and CR-1-VITE are cut again on main
 
 **04's first cut, `97820c642fa2`, is withdrawn (16:35 UTC): two changes wanted in 04, detail with the owner. They are made and being checked; what follows on 04 is of the first cut.**
