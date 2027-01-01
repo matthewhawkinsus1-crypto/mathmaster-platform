@@ -40,8 +40,8 @@ It comes after the second settings release, which was closed on 1 January 2027.
 |---|---|
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
-| Its tree | `<MONDAY_TREE>`; it has to start `d7572223fe2a`, the tree of the closed list. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | 1. the keypad set #1043 (14 patches: 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7) · 2. the new student view, with a teacher's Classic choice `<STUDENT_VIEW_PULL_REQUEST>` (22) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
+| Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
+| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and `<THE_MEND_OF_THE_BROWSER_GUARD>`, tests only) · 2. the new student view, with a teacher's Classic choice `<STUDENT_VIEW_PULL_REQUEST>` (22) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
 | How many merges that is | 6 |
 | Program files changed | `133 files changed, 3255 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | 287 functions, every definition the same; no rule, no index and no database rule changes |
@@ -81,7 +81,7 @@ Twelve switches go on. `SCREENS_FOLLOW_DISTRICT` is new and stays **false**.
 
 The owner's yes to these totals: **Q949** (it replaces Q946 and Q938). A different figure goes back to the owner before this page is used.
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` Measured on 1 January on the closed list, before the merges: all 57 patches joined on the live commit, tree `d7572223fe2a`. The merged commit has to have that same tree. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` Measured on 1 January on the closed list, before the merges: all 57 patches joined on the live commit, tree `d7572223fe2a`. One more patch, for tests only, comes into the first pull request after that, so the merged commit has another tree, and everything here is measured on it again. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school. In the lanes' runs a whole Live Challenge failed once: at its second lobby the teacher's console did not count a student within 15 seconds. It did not happen again in 10 more tries, and the cause is not known; these changes do not touch the console or its server code.
 
@@ -159,7 +159,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-monday/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `d7572223fe2a`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 **The switches:**
 
