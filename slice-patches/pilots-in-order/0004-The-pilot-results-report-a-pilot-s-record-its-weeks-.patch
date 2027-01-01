@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 20:50:55 +0000
-Subject: [PATCH 4/8] The pilot results report: a pilot's record, its weeks and
+Subject: [PATCH 4/9] The pilot results report: a pilot's record, its weeks and
  the report
 
 Three functions behind pilotReport, off for every district, with no screen and
@@ -142,7 +142,7 @@ index 882a6db0dc..e695a97e0d 100644
  | `districts/status` | A district's own copy of three platform status documents: whether its discipline form could be read, its family messaging mode, and its Teams notice switch (functions/shared/sharedSettingsDocs.mjs, DISTRICT_SETTINGS_PLACES). Written by the server only; no copy has been written yet. Record id: fixed names (disciplineForm, familyMessaging, teamsNotices). | ID | The family messaging copy, in test mode, lists the district student ids of the test students. | Deleted with the district's data (a purge keeps only the district's record and its policy settings). |
  | `examIntegrityEvents` | One integrity event during a secure exam (for example leaving the test window) for one student session. Record id: hash of exam session id + event id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index ed593b6c38..cb6da27900 100644
+index 49aeaa7811..2c4d5f73b3 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -197,6 +197,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -3335,7 +3335,7 @@ index db9014671f..43e648dee8 100644
    const db = new FakeDistrictDatabase(seed);
    const { manifest } = await run(db);
 diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
-index 341cc4f197..53debfdec5 100644
+index 6817598903..5a17f32218 100644
 --- a/tests/platform/districtFeatureGate.test.mjs
 +++ b/tests/platform/districtFeatureGate.test.mjs
 @@ -34,6 +34,7 @@ import {
@@ -3419,10 +3419,10 @@ index 1d60a743d9..9b1f0e09c0 100644
    assert.equal(plain.features.aiLessonImport, false);
    assert.equal(districtFeatureOn('aiLessonImport', plain), false);
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index 79749b01f8..ad480cf271 100644
+index 3f4ad4606f..2fe9b14d13 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
-@@ -678,6 +678,7 @@ const NOT_WIRED = Object.freeze({
+@@ -679,6 +679,7 @@ const NOT_WIRED = Object.freeze({
    'functions/lib/scheduledRunRecord.js': 'Its one create is `ref.create(record)`, the record stamped by stampDistrict with the district of the pass it records, which withEachDistrict names (no caller to ask). Proven by tests/platform/scheduledRunRecord.test.mjs.',
    'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
    'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',

@@ -4,7 +4,7 @@
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-The-pilot-report-is-on-for-today-s-district.patch` | `99a54e97913bf0813efb1094b482894c6ecdd25a` (`slice-patches/pilots-in-order`) | `754d05d269abfe84b8f6958e08021d9e3a16c092` | `7d6916823959309800f3f6992e51e118f17f8a63bdd52b1b383ec55a6e757b2e` |
+| `0001-The-pilot-report-is-on-for-today-s-district.patch` | `06f0ad0286621fd66510d0147692ce192e7b6c39` (`slice-patches/pilots-in-order`) | `2ef7e03425407896e524bae6bdd2894f008ec6a5` | `7d6916823959309800f3f6992e51e118f17f8a63bdd52b1b383ec55a6e757b2e` |
 
 **What changes in the program:** one line, `pilotReport: true`, in today's district's profile. Three comments that said "off for every district" are put right.
 
@@ -21,6 +21,8 @@
 **Will be cut again** once the pilot report is on main: its switch ledger entries are written against main.
 
 ## Checks
+
+**Run on the tree before this one (`754d05d269ab`), not yet on the new one,** to which the same patch applies unchanged.
 
 - The pilot report's functions and both commands against the emulator: 53 of 53. Every Test Cycle emulator test: 311 of 311 before this line.
 - 1,815 platform tests on features, district records and the switch ledger: none failed. Lint: no errors. The switch ledger: every hunk has a box, the line itself in box *a*.

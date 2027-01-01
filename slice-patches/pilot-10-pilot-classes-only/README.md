@@ -1,6 +1,6 @@
 # Pilots: only a pilot's classes can have a check
 
-The owner's yes to Q892, in the integrator's narrower reading. **Nothing here is merged, released or turned on before the owner's yes by number.** It is the last patch of release 2, before the turn-on (`pilot-9-turn-on`), though its folder number is higher.
+The owner's yes to Q892, in the integrator's narrower reading. **Nothing here is merged, released or turned on before the owner's yes by number.** It is the last patch of release 2, before the turn-on (`pilot-9-turn-on`), though its folder number is higher. **Place the copy in `slice-patches/pilots-in-order`, which was cut again on 31 December for main `39c9edb0c258`.** It changes the same lines; the trees and sum below are of the cut before it.
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|

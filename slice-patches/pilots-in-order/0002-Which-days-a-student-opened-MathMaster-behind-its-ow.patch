@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 21:51:58 +0000
-Subject: [PATCH 2/8] Which days a student opened MathMaster, behind its own
+Subject: [PATCH 2/9] Which days a student opened MathMaster, behind its own
  switch
 
 One record for a student on a school day: the day and the website's version,
@@ -890,10 +890,10 @@ index 5c9dddae12..088337fcd8 100644
    const db = endedSchool();
    const exportDir = await exportOf(db);
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index 62015bb4b0..79749b01f8 100644
+index 5e107b38dc..3f4ad4606f 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
-@@ -225,6 +225,7 @@ const WIRED = Object.freeze({
+@@ -226,6 +226,7 @@ const WIRED = Object.freeze({
    'functions/lib/outsideIdStore.js': ['outsideIds', 'adminAuditLog'],
    'functions/lib/schoolStore.js': ['schools', 'adminAuditLog'],
    'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],

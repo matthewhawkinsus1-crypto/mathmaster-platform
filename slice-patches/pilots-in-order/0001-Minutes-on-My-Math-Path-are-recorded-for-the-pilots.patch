@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 20:57:54 +0000
-Subject: [PATCH 1/8] Minutes on My Math Path are recorded, for the pilots
+Subject: [PATCH 1/9] Minutes on My Math Path are recorded, for the pilots
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
@@ -62,7 +62,7 @@ index 0221378f90..c86c49d2df 100644
  - *What a browser could forge, and the bound:* it can claim seconds the student was not working (a tab left open and nudged). It cannot claim more than the wall clock allows: each answer adds at most the time since the session's last counted answer (or its start), and never more than fifteen minutes. A repeated submission adds nothing, through the answer's own idempotency. Time between sessions belongs to no session.
  - *As a district record:* it lives on `pathSessions`, which is already stamped, in the tenancy inventory, exported and purged per district, and on the student-deletion list (`functions/lib/admin.js:9`, by `studentId`). So it is no new collection. The data map names the fields (`scripts/lib/districtDataMapNotes.mjs`, `docs/commercial/data-map.md`).
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index e1c04a6744..ed593b6c38 100644
+index d3c992e182..49aeaa7811 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -152,7 +152,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t

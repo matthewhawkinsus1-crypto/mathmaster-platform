@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 01:41:48 +0000
-Subject: [PATCH] Only a class in a started pilot can have a start check or an
- end check
+Subject: [PATCH 9/9] Only a class in a started pilot can have a start check or
+ an end check
 
 The owner's yes to Q892. The "Pilot check" box is shown only where every
 class that has the assessment is in a started pilot, and the server refuses
