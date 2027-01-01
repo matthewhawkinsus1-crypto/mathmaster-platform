@@ -12,6 +12,8 @@ First load against main, sign-in / student Home / teacher Home: +340 / +1,865 / 
 
 Running on it: every check CI has. The platform suite and some jobs began on `6c4f70ce365e`, the same tree with the older 15; seven files differ, all tests, so those results count, and what the seven touch is run on the new tree.
 
+Done (1 January, 01:00 UTC): the whole platform suite, 25,225 passed, 2 skipped, 0 failed, on `6c4f70ce365e`; the 108 platform test files that name the harness or the changed files again on `9ad985cba5cf`, 1,129 passed, 0 failed; tools 2,165; rules 590; lint clean. Browser jobs are still running.
+
 **Red on this machine and on main alike**, so not from these patches: the forced-colours self-test, and one scene of Graph Feature Rush that needs a prompt to wrap onto two lines at 360 pixels (the fonts here are not CI's).
 
 The trees below are the ones the runs below are made on.
