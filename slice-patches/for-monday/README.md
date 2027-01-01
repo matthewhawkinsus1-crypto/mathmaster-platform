@@ -1,12 +1,19 @@
-# Mends for Monday's release itself (tests only)
+# One mend for Monday's release itself (tests only)
 
-Found by the rehearsal of step 1 on the candidate. They are faults of the candidate alone too (tree 2203b6d26d23).
-None changes what a student or a teacher sees.
+Cut on the official list's joined tree `d2be595a9ad9`, and it fits with the demo's two (`7f01064137d2`) as well.
+It changes nothing a student or a teacher sees.
 
-| Patch | sha256 | Why |
-|---|---|---|
-| `MONDAY-TODAY-VIEW-IS-TODAYS.patch` | `e3a5306faefefaffb5674f2b5a4421121c62f79ddaf1eed29dc82a42668ce312` | Three test files open "today's view" by asking for nothing. With the new student view on for everyone, that opens the new view. `newStudentViewPlaces` goes red for it in `student-runtime-3` every time. `blankSubmit` stays green but checks the new view twice and today's never. Each now asks with `classic=1`. |
-| `../launch-trial-other-side/57z9c-LIST-14A-THE-ACCOMMODATION-PAGE-STAND-IN.patch` | see that folder's README | `accommodation-review` is red wherever the browser guard runs without it. It fits the candidate alone, and the job passes there with it. Audit ten: TAKE. |
+| Patch | sha256 |
+|---|---|
+| `BLANK-SUBMIT-CHECKS-TODAYS-VIEW.patch` | `ec7f89d1a98560d3b38305a6ac67ec05d20380b629455d5b53f1284c98fd2b80` |
 
-Checked on the candidate alone: `newStudentViewPlaces` fails before and passes after; `blankSubmit` passes, and its
-pages for today's view draw today's view. No audit has read the first patch yet.
+**Why.** `tests/browser/blankSubmit.mjs` opens "today's view" by asking for nothing. With the new student view on for
+everyone, that opens the new view. So the script stays green and never checks today's view: every one of its pages for
+today's view that was looked at drew the new one. The patch asks with `classic=1`, and adds a check that today's own bar
+is on the screen.
+
+**Checked on `d2be595a9ad9`.** With the patch: all pass, 16 of 16 on today's own bar. With the new check but without
+`classic=1`: 16 fail, so the check does its work. No audit has read it yet.
+
+An earlier page here named two more faults (`newStudentViewPlaces` and `accommodation-review`). They were in an older
+copy of the candidate. Both are already mended on the official list, and both pass on `d2be595a9ad9`.

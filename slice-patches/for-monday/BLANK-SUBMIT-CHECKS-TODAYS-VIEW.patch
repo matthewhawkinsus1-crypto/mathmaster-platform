@@ -1,0 +1,30 @@
+diff --git a/tests/browser/blankSubmit.mjs b/tests/browser/blankSubmit.mjs
+index bcc6ae2d1c..b2cd038081 100644
+--- a/tests/browser/blankSubmit.mjs
++++ b/tests/browser/blankSubmit.mjs
+@@ -19,7 +19,7 @@
+  *   node tests/browser/blankSubmit.mjs [--shots=<dir>] [--only=<view/tool>]
+  *
+  * It starts its own harness (teacherWorkflow/newStudentView.vite.config.mjs:
+- * the new view is opened only where the address asks for it) on port 5290 and
++ * each view is asked for by the address) on port 5290 and
+  * stops it at the end; BLANK_SUBMIT_HARNESS_ORIGIN names one already running.
+  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
+  */
+@@ -62,7 +62,7 @@ const browser = await chromium.launch(launchOptions);
+ const STUDENT = '910004';
+ const BLANK_LABEL = 'Submit — enter an answer first';
+ const VIEWS = {
+-  today: { as: 'student', studentId: STUDENT },
++  today: { as: 'student', studentId: STUDENT, classic: '1' },
+   new: { as: 'student', studentId: STUDENT, studentView: 'new' },
+   preview: { as: 'teacher' },
+ };
+@@ -129,6 +129,7 @@ const run = async (viewName, toolName) => {
+   await submit.waitFor({ timeout: 60000 });
+   await wait(1000);
+   if (viewName === 'new') check(`${label}: the new frame is on screen`, await page.locator('[data-student-frame-places]').count() > 0 || await page.locator('[class*="sv-"]').count() > 0);
++  if (viewName === 'today') check(`${label}: today's own bar is on screen, and no new frame`, await page.locator('.mm-identity-bar').locator('visible=true').count() === 1 && await page.locator('[data-student-frame-places], .sv-top').count() === 0);
+ 
+   const recorded = () => page.evaluate((id) => ({
+     grade: window.__mmHarnessStore.get(`grades/${id}`)?.gradesByAssignment?.['a-today'] || {},
