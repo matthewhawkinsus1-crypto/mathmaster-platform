@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 00:35 UTC: the mend for the cut-off equation is cut; the three test servers are proved
+
+- **Lead, 22:24 and 22:32 UTC:** "YES, CUT THE PATCH as you described (the three changes in MovingPlane, one browser check file, no workflow line), on main 39c9edb0c258, in its own folder, marked 'waits for the integrator's yes to MovingBoard.jsx'." Then both auditors. "Also one job per test config with the added lines and both switches OFF, to show they change nothing. Prove the emulator and realRules servers in a browser before counting their jobs."
+- **The patch:** `slice-patches/moving-step-wide-words/`, sha256 `37d4c865a46e`, on main `39c9edb0c258`, tree `b631f77f9a99`. Red on main (8 fail), green with it (68 ok), five mutations red, site with the switch off byte for byte main's (830 files), ledger in one step exit 0, near tests 532 of 532. It waits for the integrator's yes to `MovingBoard.jsx`, and for both auditors. The README says what was not run and which workflow line CI would need.
+- **All three test servers now show both features in a browser**, with the added lines and both switches on, at 1366 by 768: the moving board with Play, and the note cards. In `emulator` and `realRules` this was seen on the two test pages, not in the whole app.
+- **The added lines with both switches off, one job per config, all pass:** `honors-ccmr` (teacherWorkflow), `accommodation-review` (emulator), `real-rules-browser` (realRules).
+- **With the switches really on in its server:** `honors-ccmr` and `teacher-case-review` pass. The rest of the queue is running.
+
 ## 31 December, 22:45 UTC: the two switches seen on in the app journeys' server; the mend for the cut-off equation waits for a word
 
 - **Lead, 21:47 UTC:** "add those lines in scratch only to the three test configs ... run every affected job that way ... mark each job as 'with the switches really on in its server' and say that this goes beyond the two lines and seven test changes. Before the long queue, prove in one job that the moving board and the notes are really on in that server (seen in the browser)". The exact lines went to the lead by message.
