@@ -295,6 +295,39 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### One function written as two or three, and parametric equations (new courses lane, 68 to 74, at `9090f49ca8`): 68 to 72 TAKE, 73 TAKE WITH CHANGES
+
+Patches 1 to 67 are the files I took before. Every tree matches, `2fe2d89aee34` at the end of the set and `6727c6cbac8a` at the end of the join. 68 goes only with 70.
+
+**What a student sees today: nothing.** Both builds, switches off, are the same as the base in all 830 files.
+
+**73 marks right answers wrong, and needs a mend first.** For y = (x − 50)² + 3, with the key x = t + 50, y = t² + 3, the plainest right answer is x = t, y = (t − 50)² + 3. It is marked wrong. So are others on a parabola when the answer's t is some way from the key's. I tried ten kinds of curve at 25 shifts from 1 to 1,000. Up to 20 all are right. From 22, six kinds are sent to the teacher or marked wrong; four, a line and a cubic among them, stay right. The cause is in `reach()` of `parametricAnswer.mjs`: past 20 the places looked at are too far apart. I told the lane, with a way that puts all ten right here, one of its tests to settle with it, and a test to hold it.
+
+**68 to 72: one function written as two or three.** The screen is the exact-answer box with one new line above it. I made 9,000 typed answers against random keys and worked out each by separate code. Of the 6,771 that were marked, none was marked wrongly. The rest were not marked: the box cannot read them, or the random key was no fit question.
+
+**Exact answers in the questions there are now: no change.** 30,000 made at random had the same verdict on the old code and on 71.
+
+| Check | Result |
+|---|---|
+| Switch ledger | 0 for the whole set, the whole join, and for 68, 70, 72, 73 and the join's third and sixth from the tree under each |
+| Lint, on 74 and on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 74 | 513 files, 5,805 tests: 5,803 pass, 2 fail |
+| The same on the join | 517 files, 5,850 tests: 5,848 pass, the same 2 fail |
+| `compositeAnswer.mjs` | pass on 71 and on 74, here and on Chrome 140 |
+| `unfinishedAnswer.mjs --new-courses` on the join | 645 of 645 |
+| A long answer on a phone, 390 and 320 wide | the box moves along with the typing, and nothing goes sideways; f, g, h and t are on the pad; keys 44 pixels tall or more |
+| My Math Path, and the held sentences | each shows, and is announced |
+| Faults I planted | in 68 and 70, 17 of 19 red; in 73, 13 of 14 |
+| The workflow | the same three jobs, one more step |
+
+The faults not caught, none of them a reason to wait: sevenths left out of the places looked at; `isZero` not seeing a nothing hidden under a root; degrees looked at in steps made for radians.
+
+The two red tests are red on the base too.
+
+**A browser check that fails now and then, and did before these patches.** `exactAnswers.mjs` stopped once on 67 at "Element is not visible", at its tap on an empty place (line 107). It also failed once on 71, with a message I did not keep, and passed in the other four full runs there. It can turn the job red for no fault.
+
+**Not run:** the whole suite, the tool tests, `polish-screens` and the print check. None of these patches changes a printed page's code.
+
 ### Curved pieces in a piecewise graph (new courses lane, 60 to 67, at `2a2fcc3772`): TAKE, with 64 to 67 in it
 
 Patches 1 to 59 are the files I took before. Every tree matches, `1ccee671f3eb` at the end of the set and `1a1301254fb9` at the end of the join. **61 is not to go without 64 and 66.**
