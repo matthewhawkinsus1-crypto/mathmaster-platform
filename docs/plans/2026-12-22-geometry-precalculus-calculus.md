@@ -128,7 +128,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2N | analyze, solve | Suits | Typed answers, choices |  |
 | P.2O | develop, use | **In part** | Typed numbers. A sine model typed in a different right form is marked wrong | E, F |
 | P.2P | determine, relate | Suits | Typed exact values |  |
-| P.3A | graph | **Not at all** | Nothing draws a curve from x(t) and y(t) | G |
+| P.3A | graph | **Not at all** | Nothing today draws a curve from x(t) and y(t). Plotting it point by point is built, switched off | G |
 | P.3B | convert | **In part** | Typed rectangular equation today. Going the other way is built, not turned on: any equations that give the whole graph are right | E |
 | P.3C | model, solve | Suits | Two typed equations, typed numbers |  |
 | P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). The polar grid is built, switched off | G |
@@ -471,6 +471,16 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Hints for one arrow:* "A vector says how far across and how far up. ⟨3, −1⟩ goes 3 right and 1 down, from the tail of its arrow to the tip." "To add vectors, add across with across and up with up." "A number in front multiplies both parts. A negative number turns the arrow around."
   - *Hints for tip to tail:* "Look how far across and how far up each vector goes. Its arrow goes just as far, wherever you draw it." "To subtract a vector, turn its arrow around, then add." "The sum goes from the tail of the first arrow to the tip of the last one."
   - *On paper:* "Draw the arrow. Show which end is the tip." Or: "Draw and name an arrow for each term, tip to tail. Then draw and name the arrow they add up to."
+- **Built third: a point that moves (P.3A),** switched off. The student works out x and y for each value of t and plots that point. The points are joined in the order of t, and small arrows show which way the point moves. The whole path is drawn once every point is right.
+- **Two limits.** Each value of t must give whole numbers for x and y. The direction is shown to the student; it is not a question they answer.
+- **For you to decide when the switch is about to go on: may students see these words too?** I recommend yes.
+  - *Title:* "Parametric Graphs". Under it: "Each value of t gives one point (x, y)."
+  - *Task:* "Plot the point for each t."
+  - *How to:* "Work out x and y for a value of t. Choose that t, then press the grid at the point." "The points are joined in the order of t. The small arrows show which way the point moves." "From the keyboard: focus the grid. The arrow keys move the marker, and Space plots the point there."
+  - *Beside the grid:* "A point for each t"; a button for each, such as "t = −2"; "Plot the point", "Start again". Where a point is: "t = −2: (−4, 1)", "not plotted yet", "2 of 5 plotted", "Marker at (2, 1)".
+  - *After checking:* "Every point is in the right place." "Plot every point first." "4 of the 5 points are in the right place."
+  - *Hints:* "Put the value of t into both equations. One gives x, and the other gives y." "x says how far across from (0, 0), and y says how far up." "Two values of t can give the same point."
+  - *On paper:* "Find x and y for each t, plot the points, and join them in the order of t. Draw small arrows that show which way the point moves."
 
 #### As a Live Challenge round
 

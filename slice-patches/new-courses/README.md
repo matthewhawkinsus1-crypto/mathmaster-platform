@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 91 patches, in order
+# Geometry and Precalculus: 93 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 91. Applied in order, they give the last tree below.
-- **87 to 91 are new** (items 44 to 46 below): two small polar points, and vectors as arrows, a new tool. Audit ten: TAKE for 87, and TAKE WITH CHANGES for 88 and 89. The changes are 90. **Take 88 only together with 90.** Audit eight is still to say.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 93. Applied in order, they give the last tree below.
+- **92 and 93 are new, and with both audits** (item 47 below): parametric graphs, and the small list audit eight left on vectors.
+- **87 to 91** (items 44 to 46 below): two small polar points, and vectors as arrows, a new tool. Both audits: TAKE, and **88 only together with 90.**
 - **79 to 86** (items 39 to 43 below): polar points and graphs, a new tool, and two checks. Both audits: TAKE, and 81 only together with 82, 83 and 85.
 - **80** (item 40 below): tests only. Audit ten: TAKE.
 - **79** (item 39 below): tests only. Audit ten: TAKE. So 68 to 79 are all TAKE.
@@ -120,6 +121,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 89 | The switch ledger, counted over the whole set | `7253fd88c40606298890e4b4f64a491fb5fb11f7` | `1d9190a32ba5d22695b66117b65103a71f1193d1` | `77684d296f06bf0a031cb36129c9308bf4d0b901fb67d90e8e82d460f1f5c81f` |
 | 90 | Vectors: room for every order, and a start that counts only for the right arrow | `ea0c68bfbd924b102fa279bc0988ba34cd20a2b7` | `4561dd7fc148536628eb6588c17f6550c2c754dc` | `b8143ee1f2e854e36c2aa5ce6c8758c1f04a3a0681bfaea35a22188c8b495ac6` |
 | 91 | The switch ledger, counted over the whole set | `61c4a6e87e5b498e141c2bbd3b495ef971a5d798` | `a8647a85ece06d3a51a6aff049c1d13409b42c12` | `10a26d69176fb476259d83188de45c8f688e71ebb83acf8006bef42b462841bd` |
+| 92 | Precalculus: a point that moves, parametric graphs (P.3A); and the small vector list | `3cdf09e80dfce749d6062a3b1ca085e59aa94c91` | `e0a27bc6384e4e004aabdc8ddb59fc879bed9c2d` | `1162d1820b7992e667893bf39c4633ba1ffc149fc71fb6e591214eeceb636d77` |
+| 93 | The switch ledger, counted over the whole set | `ce963d59ffe83b720e83319a48f8b4446260c327` | `2f665122b909db705899928fcd4d097003fc0630` | `854ea93e0d9428d9b9e0bf63fa52539e140c5ae84b37f2ccd8810a7bdea16a50` |
 
 ## What is not as the audits read it
 
@@ -241,6 +244,16 @@ Everything not named here is the audited code, moved.
     - When one arrow must start at a named place, the start now counts only for the right arrow. Before, a wrong arrow from that place got half the credit.
     - Two tests: the sum has to end at the last tip, and a sum with no named start still has to fit its grid.
     - A name no longer sits by the tip of another arrow, where it read as that arrow's.
+47. **A point that moves** (92; the ledger is 93): parametric graphs, P.3A.
+    - It is a third kind of question on the `vectorGrid` square grid, mode `movingPoint`, not one more tool. The student works out x and y for each t and plots that point. A point put where another t's belongs is wrong.
+    - Points beside each other in t are joined, with a small arrow that shows which way the point moves. Once every point is right, the whole path is drawn.
+    - The teacher gives two equations and 3 to 9 values of t, such as -1, 1/2 or 3π/2. Each has to give whole numbers for x and y, and the whole path has to stay on the grid, or the question is refused and says why.
+    - The server sends the prompt and the values of t, never a point or the equations.
+    - On paper: a table of t, x and y and the grid. The key has the numbers, the points and the path.
+    - For the teacher's AI: `plotParametric`. Ten example questions in `docs/plans/new-courses/teacher-import/A_Point_That_Moves.json`.
+    - The direction is shown to the student, not asked for. Nothing marks it.
+    - From audit eight's list on vectors: a key's arrow no longer lies on a given one when there is room; the numbers on a grid of 11 or 12 stay apart (every fourth is written); a name is nearer to its own arrow (in 616 names over many sets of arrows, 142 were nearer to another before, and 50 now); and two checks it found missing.
+    - Still on that list: when vectors lie on one line, their sum covers its terms.
 
 ## Checks
 
@@ -302,7 +315,10 @@ Everything not named here is the audited code, moved.
 | Patches 87 to 89: switch ledger, lint, build | ledger exit 0 for 87 and 88 from the tree under each and over the whole set with 89; lint 0; switches off, built, the same as the base, file by file; with the courses on it builds |
 | Patches 87 to 89: full run | on the joined tree e2436e6abcf3: 26,005 tests, 26,002 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; 59 of 59 screens |
 | Patch 90 | 5 of 5 planted faults red; `vectorGrid.mjs` and the printed worksheet pass again; ledger exit 0 for 90 and, with 91, for the whole set; lint 0 |
-| Patches 90 and 91: full run, and the build with the switches off | on the joined tree d39c09dea3a7: going |
+| Patches 90 and 91: full run, and the build with the switches off | on the joined tree d39c09dea3a7: 26,007 tests, 26,004 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 774 checks; switches off, built, the same as the base |
+| Patch 92: tests and browser | ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path; 29 faults planted, 23 red at once, and the other 6 after cases were added. `movingPoint.mjs` (new) and `vectorGrid.mjs` pass at 1366, 390 and 320 wide, by press, by keyboard and by button, and with the question issued by the server. Printed worksheet: 99 questions, student 98 pages, answer key 96, teacher 96, nothing cut off |
+| Patches 92 and 93: switch ledger, lint, build | ledger exit 0 for 92 from the tree under it and over the whole set with 93; lint 0; switches off, built, the same as the base, file by file |
+| Patches 92 and 93: full run | on the joined tree 075dd35a5158: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

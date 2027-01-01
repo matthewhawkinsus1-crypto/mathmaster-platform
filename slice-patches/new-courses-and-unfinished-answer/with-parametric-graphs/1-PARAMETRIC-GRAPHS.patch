@@ -1,0 +1,2309 @@
+From c6c0f5a143bb12e70868aefe9b39cdfb9f7b5c59 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 12:43:07 +0000
+Subject: [PATCH] A point that moves: parametric graphs (P.3A), and the small
+ vector list
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |   3 +
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../teacher-import/A_Point_That_Moves.json    | 219 ++++++++++++++++++
+ .../new-courses/teacher-import/README.md      |   1 +
+ .../shared/pathQuestionQuality.mjs.json       |   1 +
+ .../shared/pathVectorGridGrading.mjs.json     |   6 +-
+ .../shared/secureToolCertification.mjs.json   |   1 +
+ .../declarations/vectorGrid.mjs.json          |   4 +-
+ .../serverGrading/tools/vectorGrid.mjs.json   |   1 +
+ .../toolMath/vectorGrid/movingPoint.mjs.json  |   3 +
+ .../vectorGrid/vectorGridMarks.mjs.json       |   6 +-
+ .../vectorGrid/vectorGridMath.mjs.json        |   8 +-
+ .../contract/newCourseIntents.js.json         |   3 +-
+ .../contract/vectorGridIntent.js.json         |   6 +-
+ .../assignmentWorksheetVisuals.js.json        |   2 +
+ .../resources/newCourseWorksheet.js.json      |   3 +
+ .../src/tools/toolCatalog.js.json             |   1 +
+ .../src/tools/toolStatePersistence.js.json    |   2 +
+ .../src/tools/vectorGrid/MovingPoint.jsx.json |   3 +
+ .../src/tools/vectorGrid/VectorGrid.jsx.json  |  16 +-
+ .../src/tools/vectorGrid/gridPieces.jsx.json  |   3 +
+ .../tools/vectorGrid/vectorDrawing.js.json    |   7 +-
+ functions/shared/pathQuestionQuality.mjs      |   2 +-
+ functions/shared/pathVectorGridGrading.mjs    |   8 +-
+ functions/shared/secureToolCertification.mjs  |   2 +-
+ .../serverGrading/declarations/vectorGrid.mjs |   5 +-
+ .../shared/serverGrading/tools/vectorGrid.mjs |   2 +-
+ .../toolMath/vectorGrid/movingPoint.mjs       |  94 ++++++++
+ .../toolMath/vectorGrid/vectorGridMarks.mjs   |  22 +-
+ .../toolMath/vectorGrid/vectorGridMath.mjs    |  12 +-
+ scripts/lib/ciAreas.mjs                       |   1 +
+ src/platform/contract/newCourseIntents.js     |   2 +-
+ src/platform/contract/vectorGridIntent.js     |  12 +-
+ .../resources/assignmentWorksheetVisuals.js   |   7 +-
+ src/platform/resources/newCourseWorksheet.js  |  14 ++
+ src/tools/toolCatalog.js                      |   2 +-
+ src/tools/toolStatePersistence.js             |   6 +-
+ src/tools/vectorGrid/MovingPoint.jsx          | 107 +++++++++
+ src/tools/vectorGrid/VectorGrid.jsx           |  61 +----
+ src/tools/vectorGrid/gridPieces.jsx           |  67 ++++++
+ src/tools/vectorGrid/vectorDrawing.js         |  26 ++-
+ tests/browser/movingPoint.mjs                 | 163 +++++++++++++
+ tests/browser/newCourseWorksheet.mjs          |  18 +-
+ tests/browser/newCourseWorksheetMain.jsx      |   9 +-
+ tests/browser/planeFiguresMain.jsx            |   6 +-
+ tests/browser/vectorGrid.mjs                  |   1 +
+ tests/browser/vectorGridItems.mjs             |  10 +
+ .../fixtures/capturedMovingPoint.json         | 106 +++++++++
+ tests/platform/fixtures/toolDraftScenes.mjs   |   4 +-
+ .../platform/forcedColorsStylesheet.test.mjs  |   3 +-
+ tests/platform/movingPoint.test.mjs           | 209 +++++++++++++++++
+ tests/platform/newCourseWorksheet.test.mjs    |  14 +-
+ tests/platform/newCoursesBrowserCi.test.mjs   |   1 +
+ tests/platform/pxFontSizeRatchet.test.mjs     |   3 +-
+ tests/platform/toolResponseContracts.test.mjs |  10 +-
+ tests/platform/vectorGrid.test.mjs            |  58 ++++-
+ tests/platform/vectorGridMath.test.mjs        |   2 +-
+ 57 files changed, 1254 insertions(+), 116 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/A_Point_That_Moves.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json
+ create mode 100644 functions/shared/toolMath/vectorGrid/movingPoint.mjs
+ create mode 100644 src/tools/vectorGrid/MovingPoint.jsx
+ create mode 100644 src/tools/vectorGrid/gridPieces.jsx
+ create mode 100644 tests/browser/movingPoint.mjs
+ create mode 100644 tests/platform/fixtures/capturedMovingPoint.json
+ create mode 100644 tests/platform/movingPoint.test.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index a9f5d97c403eaf8d10d4209f597180082664c3db..d26baad979c8a5b049db80b67134d155ca8aae00 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -74,6 +74,9 @@ jobs:
+       - name: Vectors as arrows
+         if: ${{ !cancelled() }}
+         run: node tests/browser/vectorGrid.mjs
++      - name: A point that moves
++        if: ${{ !cancelled() }}
++        run: node tests/browser/movingPoint.mjs
+       - name: Arcsine and arccosine graphs
+         if: ${{ !cancelled() }}
+         run: node tests/browser/inverseGraph.mjs
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 977bb21d6a380c85d92de207484818cf685e110e..fe39e008064f2873218cfc82e7b1afcff76ef5ea 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -188,7 +188,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
+ | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
+ | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
+-| `NEW_COURSES` | `functions/shared/newCoursesSwitch.mjs` (Geometry, Precalculus and Calculus, plan `docs/plans/2026-12-22-geometry-precalculus-calculus.md`; the build defines `globalThis.__NEW_COURSES__` from it, `vite.config.js`) | off | register the `planeFigures` tool (Shapes on the Plane: move a figure on the grid, find the figure before the moves, list the moves, write the rule), for Geometry and grade 8's 8.10C, the `unitCircle` tool (turn to an angle, mark every angle that fits), the `pieceGraph` tool (draw a step or piecewise graph, or read one that is drawn), the `waveGraph` tool (draw a sine or cosine graph, or read one that is drawn), the `polarGrid` tool (plot polar points, or a polar equation point by point, on a round grid) and the `vectorGrid` tool (draw a vector, a sum or a multiple as arrows), for Precalculus | `newCoursesSwitch.test.mjs` (the build's value is the constant; registered nowhere; a question in the tool cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/GEOMETRY-A-SHAPES-ON-THE-PLANE.md` on `claude/lane-new-courses-geometry-precalc-calculus`) |
++| `NEW_COURSES` | `functions/shared/newCoursesSwitch.mjs` (Geometry, Precalculus and Calculus, plan `docs/plans/2026-12-22-geometry-precalculus-calculus.md`; the build defines `globalThis.__NEW_COURSES__` from it, `vite.config.js`) | off | register the `planeFigures` tool (Shapes on the Plane: move a figure on the grid, find the figure before the moves, list the moves, write the rule), for Geometry and grade 8's 8.10C, the `unitCircle` tool (turn to an angle, mark every angle that fits), the `pieceGraph` tool (draw a step or piecewise graph, or read one that is drawn), the `waveGraph` tool (draw a sine or cosine graph, or read one that is drawn), the `polarGrid` tool (plot polar points, or a polar equation point by point, on a round grid) and the `vectorGrid` tool (draw a vector, a sum or a multiple as arrows, or plot a pair of parametric equations point by point), for Precalculus | `newCoursesSwitch.test.mjs` (the build's value is the constant; registered nowhere; a question in the tool cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/GEOMETRY-A-SHAPES-ON-THE-PLANE.md` on `claude/lane-new-courses-geometry-precalc-calculus`) |
+ | `SHAPES_TOOL` | `functions/shared/newCoursesSwitch.mjs` (one tool of the new courses on its own, for the courses taught now; the build defines `globalThis.__SHAPES_TOOL__` from it, `vite.config.js`) | off | register the `planeFigures` tool (Shapes on the Plane) with `NEW_COURSES` still off: no new course, no proof, no exact answer | `shapesToolSwitch.test.mjs` (the tool alone, and nothing else of the new courses) and `newCoursesSwitch.test.mjs` (both off); the build's every file is `main`'s (`slice-patches/GEOMETRY-A6-SHAPES-SWITCH.md` on `claude/lane-new-courses-geometry-precalc-calculus`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+diff --git a/docs/plans/new-courses/teacher-import/A_Point_That_Moves.json b/docs/plans/new-courses/teacher-import/A_Point_That_Moves.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5efc81606e54ee0208530688e6caa9f5e8007b12
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/A_Point_That_Moves.json
+@@ -0,0 +1,219 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — A point that moves",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Parametric graphs",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "mp-01",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = t + 1, y = 2t − 1 for t = −2, −1, 0, 1 and 2.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "parametric": "x = t + 1, y = 2t - 1",
++          "at": [
++            "-2",
++            "-1",
++            "0",
++            "1",
++            "2"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-02",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = t, y = t² − 4 for t = −3, −2, 0, 2 and 3.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "parametric": "x = t, y = t^2 - 4",
++          "at": [
++            "-3",
++            "-2",
++            "0",
++            "2",
++            "3"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-03",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = 5cos(t), y = 5sin(t) for t = 0, π/2, π, 3π/2 and 2π.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "parametric": "x = 5cos(t), y = 5sin(t)",
++          "at": [
++            "0",
++            "π/2",
++            "π",
++            "3π/2",
++            "2π"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-04",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = 3 − t, y = |t| for t = −3, −1, 0, 1 and 3.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "parametric": "x = 3 - t, y = |t|",
++          "at": [
++            "-3",
++            "-1",
++            "0",
++            "1",
++            "3"
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "mp-05",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = t² − 1, y = t for t = −2, −1, 0, 1 and 2.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "parametric": "x = t^2 - 1, y = t",
++          "at": [
++            "-2",
++            "-1",
++            "0",
++            "1",
++            "2"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-06",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = 2sin(t), y = 4cos(t) for t = 0, π/2, π, 3π/2 and 2π.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "parametric": "x = 2sin(t), y = 4cos(t)",
++          "at": [
++            "0",
++            "π/2",
++            "π",
++            "3π/2",
++            "2π"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-07",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "After t seconds, a toy car is at x = 2t − 4, y = 3, in feet. Graph its path for t = 0, 1, 2, 3 and 4.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "parametric": "x = 2t - 4, y = 3",
++          "at": [
++            "0",
++            "1",
++            "2",
++            "3",
++            "4"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-08",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "A ball is thrown. After t seconds it is at x = 3t, y = −t² + 4t, in meters. Graph its path for t = 0, 1, 2, 3 and 4.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "parametric": "x = 3t, y = -t^2 + 4t",
++          "at": [
++            "0",
++            "1",
++            "2",
++            "3",
++            "4"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-09",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = 4t, y = 2 − 6t for t = 0, 1/2 and 1.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "parametric": "x = 4t, y = 2 - 6t",
++          "at": [
++            "0",
++            "1/2",
++            "1"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "mp-10",
++          "studentActions": [
++            "plotParametric"
++          ],
++          "standard": "P.3A",
++          "prompt": "Graph x = √t, y = t − 5 for t = 0, 1, 4 and 9.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "parametric": "x = sqrt(t), y = t - 5",
++          "at": [
++            "0",
++            "1",
++            "4",
++            "9"
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index bb84ff2216a53b611387b293cdb792e89d61638b..35224a8aab6fbfbf5a95dc8c3d9cf6c6bd638195 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -17,6 +17,7 @@
+ - `Arctangent_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph an arctangent from its equation, or read its domain, range, asymptotes, zeros and more. Marked by `tests/platform/arctanGraph.test.mjs`.
+ - `Secant_and_Cosecant_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph a secant or a cosecant from its equation, or read its period, asymptotes, range, relative maximum and minimum, zeros and more. Marked by `tests/platform/secantGraph.test.mjs`.
+ - `Vectors_as_Arrows.json`: ten Precalculus questions, four for Classwork and six for Practice: draw a sum, a difference or a multiple of vectors, show a sum tip to tail, and draw the arrow for a trip. Marked by `tests/platform/vectorGrid.test.mjs`.
++- `A_Point_That_Moves.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a pair of parametric equations point by point: lines, parabolas, circles, a toy car and a thrown ball. Marked by `tests/platform/movingPoint.test.mjs`.
+ - `Polar_Points_and_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: plot points on a round grid, with negative and turned angles and a negative r, and graph a circle, a cardioid, a limaçon or a rose from its equation. Marked by `tests/platform/polarGrid.test.mjs`.
+ - `Reading_a_Wave.json`: eight Precalculus questions, two for Classwork and six for Practice: read the highest and lowest values, midline, amplitude, period, zeros, and where the wave goes up or down. Marked by `tests/platform/waveReading.test.mjs`.
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index 11170151d4c166b41ba14cd9534d3098e312f4c7..d705beb026bb2e6144e5a6d422d5e8a4d55cafab 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"01e36675d9ec7ad0","at":"+103","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"2a65380b26b966b0","at":"+95,10","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json
+index c14f0fe653f299d959b2f9a201e7e41ab3be5dd4..46f6d8eef96dd370d103fd4fb33e733953d52128 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"21e1e3c486574da2","at":"+1,30 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"211e0e9f0ad1dcb2","at":"+6","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"21e1e3c486574da2","at":"+1,30 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"8620fe474c11ed89","at":"+21","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"ce739c072f5623a0","at":"+23","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"da1daa2c9ebaf7cf","at":"+12","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+index cad1d204c25808e759b2bf9d7e8d64bd7f7095f9..edef96317ca081a3acbf7dedfe7651f5a8a5fd7c 100644
+--- a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"015e6b50aac6229f","at":"+385","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"d36fa4eef5283595","at":"+401,5","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"da7450b0b058592d","at":"+397","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"db2c64f88b8335d6","at":"+51","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json
+index 6f3763248fd35531bfb1a151290457c08ceff61a..e2223b55e6386a03fbf29a4577597dcafcd0a8ac 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"6c0271a8f8c62c11","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"21a444cad7665b75","at":"+17,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"6c0271a8f8c62c11","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"867038b8a4fdc708","at":"+22","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json
+index 74fe62e4f5891dd2576c199058f8ef4a82ace6dc..4ea7dd3269e9b43ce2b3552b9c6c490b75cb48a4 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"bbd0d7583c85701b","at":"+29","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"c4154745a2bdbf0a","at":"+1,31 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d1dbe91f146a93425f5a69d26bb5dfdfec5a537
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1d925b3e6c110fd0","at":"+1,94 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+index db261c560d639c3835fe0204196d623bd336b536..d0679d57b4b1a836d68935d2c8da377f4982bc81 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"b381b242d532e168","at":"+1,61 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"5b76468756ce7f99","at":"+65,8","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"619c18c11cf27627","at":"+52,5","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"b381b242d532e168","at":"+1,61 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"c5e2c181d9d8ef5e","at":"+31,3","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"f24167168c891888","at":"+13","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+index e3efc4cb35c965862963d3b060669db6d6dd112d..0c46a0b70e1f322ddb26d56a87e30027ca0ca2ad 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"691c41b94ac9142a","at":"+1,144 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"008968477bad6477","at":"+14,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"39f66edda995bd0a","at":"+19,3","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"5a40ca4572739297","at":"+145","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"62192de2841d22cf","at":"+136","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"691c41b94ac9142a","at":"+1,144 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"ad2e72bc2e929321","at":"+83","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"c3459bfc79f08e09","at":"+142","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 6cca45a04e9d1a673bb96732ff0521c7c9f6127b..465612cc93328849fb0cf7afa5aea364ece704ab 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"45554ae2ef6c3753","at":"+1,58 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"45554ae2ef6c3753","at":"+1,58 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"8aeb252caa6aa81a","at":"+51","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+index beb67387a9d39aed1bc6fbd5c984b2773f6f4498..b2a546beb7f00032accdb90e9115c51ae75a031c 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"3d403365511ebf13","at":"+1,26 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"2a89dbde41c3352b","at":"+3","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"3d403365511ebf13","at":"+1,26 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"a4c0a83b5eb3bce8","at":"+13","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"cd4104ac5597329c","at":"+26,6","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"e92d914caa637a82","at":"+6","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index ec59d36570b98d5d420f9502f902a05f91c1fefc..fc4f42ad81bb816a690dc55011bf93a23b028b39 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -19,6 +19,7 @@
+ {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"5045896474e9257c","at":"+748","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -48,6 +49,7 @@
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"c2794e193264e73e","at":"+764,5","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 800bdf01b8120722bb3ba04160d11fc3db21d349..07a4fb95f9e7774b7767b98f0165546bc10d541e 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"1e95ae802fcde739","at":"+187,12","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"a4b741d36495f0f8","at":"+16","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"be57de3d64785168","at":"+203","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"cce2ef90eba52415","at":"+1,267 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+index eeeebe5e018b3fda4f3820feea9fe7e9c5f0d826..cc91d2a02de74d85c9f23c0cc05e3028d30cec48 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"149638a483e603e9","at":"+6","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"7cfe5c4cf14507bf","at":"+47","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"94812fa6722dffbd","at":"+5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"aec3bca595449a17","at":"+44,4","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index adbfe88d55f06e0a43387a039eb4ef929b39fbd8..74829d7ff8d17f085aa6a143adcd48977796d27c 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"208bbfc40d2608b1","at":"+242,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"5b484413868ce0f8","at":"+245","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"6258be6c22ad20ac","at":"+216,31","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..73d6d2ab4e89ea9d498f8ec741be6c374d87a39d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7dc43dde7c6fdd45","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json
+index 27b3e8da1070984520949aae04ddc974c808f1a1..03ffdb5ebdbc21c2b9d3e6f69c6d07dc2c24ecd5 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json
+@@ -1,3 +1,17 @@
+ [
+-{"key":"80becec35442afe2","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"168e14afaefb6dee","at":"+14,3","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"1c7cac986f9ccb0e","at":"+61","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"23f7eeb67d64b013","at":"+113,0","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"27a240ff9d958957","at":"+124","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"4baa2966ee95ef73","at":"+30,0","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"5eadb62dfd3e4f80","at":"+95,0","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"6742c97af160512c","at":"+73,0","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"7ea4e14f862bd557","at":"+108","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"7ffa293bae0b4b58","at":"+59","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"80becec35442afe2","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"9ddf989597f77bb0","at":"+45,0","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"a70bdd118d609b18","at":"+84,0","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"c1e92bd308530414","at":"+133","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"d471db0a4f435a7d","at":"+149","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"e02bb940a68dd093","at":"+23","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..de655c760d289de22f8b176a6f847392b30a5c8a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fb6533d7a24550d2","at":"+1,67 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index f5a03967f429ac66a9d644a36aeabc181a9191a6..3685aa2292192b3fed0decf202096f54b84c1459 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"0ebae876667bef65","at":"+1,71 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"0ebae876667bef65","at":"+1,71 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"4fc6156bea8057a9","at":"+77","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"8317209bae5c2fda","at":"+31,14","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"86aab92b8a930b15","at":"+75","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"92f9bfb3f333f1c8","at":"+53","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"a6a02afb2a95954f","at":"+17,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/functions/shared/pathQuestionQuality.mjs b/functions/shared/pathQuestionQuality.mjs
+index 0253205ab207c8b4e238b1ee6010269726a67a46..8018b063aed1d74182913cef151ace906e59b8b6 100644
+--- a/functions/shared/pathQuestionQuality.mjs
++++ b/functions/shared/pathQuestionQuality.mjs
+@@ -100,7 +100,7 @@ const newCourseToolAnswer = (tool, question) => (tool === 'planeFigures' && list
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'pieceGraph' && Boolean(question.pieces))
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'waveGraph' && Boolean(question.wave || question.inverse || question.tangent || question.secant))
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'polarGrid' && Boolean(question.points || question.equation))
+-  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'vectorGrid' && Boolean(question.draw));
++  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'vectorGrid' && Boolean(question.draw || question.parametric));
+ 
+ const hasExpectedAnswer = (question = {}) => {
+   // Points placed on a number line: where each belongs is the key.
+diff --git a/functions/shared/pathVectorGridGrading.mjs b/functions/shared/pathVectorGridGrading.mjs
+index 8932c2fb992a5afb973c38ad743f245bbf565fd1..9a71820512cebd97688b8b39144884d91f509906 100644
+--- a/functions/shared/pathVectorGridGrading.mjs
++++ b/functions/shared/pathVectorGridGrading.mjs
+@@ -3,13 +3,13 @@
+  * (pathToolContracts.mjs), behind NEW_COURSES (newCoursesSwitch.mjs).
+  *
+  * The browser gets issuedVectorGrid's named fields. The server keeps the vectors and what
+- * to draw, and marks with the marks every other screen uses.
++ * to draw, or the equations, and marks with the marks every other screen uses.
+  */
+ import { issuedVectorGrid, readVectorGrid } from './toolMath/vectorGrid/vectorGridMath.mjs';
+ import { vectorGridParts } from './toolMath/vectorGrid/vectorGridMarks.mjs';
+ import { marksOf } from './toolMath/partMarks.mjs';
+ 
+-const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'vectors', 'draw', 'from', 'tails', 'show', 'reach']);
++const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'vectors', 'draw', 'from', 'tails', 'show', 'parametric', 'at', 'reach']);
+ 
+ export const vectorGridDefinitionIsGradable = (definition) => readVectorGrid(definition || {}).ok;
+ 
+@@ -18,9 +18,9 @@ export const vectorGridContract = /* @__PURE__ */ Object.freeze({
+   responseShape: 'vectorGrid',
+   sanitizePublicQuestion: issuedVectorGrid,
+   buildPrivateGradingDefinition: (question = {}) => Object.fromEntries(KEPT.filter((key) => question[key] != null).map((key) => [key, question[key]])),
+-  validateStudentResponse: (raw) => (Boolean(raw) && typeof raw === 'object' && Array.isArray(raw.arrows)
++  validateStudentResponse: (raw) => (Boolean(raw) && typeof raw === 'object' && (Array.isArray(raw.arrows) || Array.isArray(raw.points))
+     ? { valid: true, reason: null }
+-    : { valid: false, reason: 'A vector response needs the arrows the student drew.' }),
++    : { valid: false, reason: 'A response on the square grid needs the arrows the student drew, or the points.' }),
+   gradeStudentResponse: (definition, raw) => {
+     const read = readVectorGrid(definition);
+     if (!read.ok) return { isCorrect: false, score: 0, parts: [] };
+diff --git a/functions/shared/secureToolCertification.mjs b/functions/shared/secureToolCertification.mjs
+index e5d9289b7775caff9c0efc4d1ff53578ea4f3f1b..b601c3eb1d1717cadc28d60a66eee7bac8528f27 100644
+--- a/functions/shared/secureToolCertification.mjs
++++ b/functions/shared/secureToolCertification.mjs
+@@ -382,7 +382,7 @@ export const SECURE_TOOL_CERTIFICATIONS = Object.freeze({
+   }) } : null),
+   // Vectors as arrows: arrow keys and buttons, or a press on the square grid.
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { vectorGrid: Object.freeze({
+-    label: 'Vectors',
++    label: 'Vectors and Parametric Graphs',
+     category: 'coordinatePlane',
+     representation: 'graph',
+     responseShape: 'vectorGrid',
+diff --git a/functions/shared/serverGrading/declarations/vectorGrid.mjs b/functions/shared/serverGrading/declarations/vectorGrid.mjs
+index b38f0346ff66b8aab43a2e50757a7b235335f0e2..4ad1446c1226ecd1d23a078ca1595601735a9e5a 100644
+--- a/functions/shared/serverGrading/declarations/vectorGrid.mjs
++++ b/functions/shared/serverGrading/declarations/vectorGrid.mjs
+@@ -14,11 +14,12 @@ let built = null;
+ export const vectorGridDeclaration = () => {
+   if (!built) {
+     built = declareTool({
+-      // Work shape v1, both modes: { arrows: [[0, 0, 3, 1], null] }, one for each arrow asked,
++      // movingPoint's: { points: [[-3, 1], null] }, one for each t (movingPoint.mjs).
++      // Work shape v1, the other two: { arrows: [[0, 0, 3, 1], null] }, one for each arrow asked,
+       // tail then tip (toolMath/vectorGrid/vectorGridMarks.mjs); null until it has both ends.
+       contractVersion: 1,
+       defaultMode: 'drawVector',
+-      modes: { drawVector: SHARED, tipToTail: SHARED },
++      modes: { drawVector: SHARED, tipToTail: SHARED, movingPoint: SHARED },
+     });
+   }
+   return built;
+diff --git a/functions/shared/serverGrading/tools/vectorGrid.mjs b/functions/shared/serverGrading/tools/vectorGrid.mjs
+index 0b16eabc3ebb23f87712fe547db66bef796e4883..32a2b71c07e4daa7ced763058bad511def66d343 100644
+--- a/functions/shared/serverGrading/tools/vectorGrid.mjs
++++ b/functions/shared/serverGrading/tools/vectorGrid.mjs
+@@ -26,6 +26,6 @@ const marked = (question, work) => {
+  */
+ let bound = null;
+ export const vectorGridGrader = () => {
+-  if (!bound) bound = bindToolGrader(vectorGridDeclaration(), 'vectorGrid', { drawVector: marked, tipToTail: marked });
++  if (!bound) bound = bindToolGrader(vectorGridDeclaration(), 'vectorGrid', { drawVector: marked, tipToTail: marked, movingPoint: marked });
+   return bound;
+ };
+diff --git a/functions/shared/toolMath/vectorGrid/movingPoint.mjs b/functions/shared/toolMath/vectorGrid/movingPoint.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9116a3e03ba3f5ef41e7a24fa6f6e225388bff4e
+--- /dev/null
++++ b/functions/shared/toolMath/vectorGrid/movingPoint.mjs
+@@ -0,0 +1,94 @@
++/*
++ * A POINT THAT MOVES: PARAMETRIC EQUATIONS ON THE SQUARE GRID (registry tool `vectorGrid`,
++ * mode movingPoint: P.3A), behind NEW_COURSES (newCoursesSwitch.mjs).
++ *
++ *   { parametric: 'x = t - 2, y = t^2 - 3', at: ['-1', '0', '1', '2', '3'] }
++ *
++ * The student works out x and y for each t and plots that point. The points are joined in
++ * the order of t, which is the way the point moves.
++ *
++ * The work is { points: [[x, y], null, …] }, one for each t, in order; null is not plotted
++ * yet. A point put where another t's belongs is wrong: which t it is for is the question.
++ *
++ * Pure: run by the browser tool, the question checks and the server's grader.
++ */
++import { NotRead } from '../../exactMath/exactAlgebra.mjs';
++import { nearValue } from '../../exactMath/nearValue.mjs';
++import { readParametric } from '../../exactMath/parametricAnswer.mjs';
++
++const FEWEST_TIMES = 3;
++const MOST_TIMES = 9;
++/** Steps looked at between one t and the next, to draw the path and to see that it stays on the grid. */
++export const STEPS = 40;
++
++const TIME = /^(-)?(?:(\d{1,2}(?:\.\d{1,2})?)?(π)|(\d{1,2}(?:\.\d{1,2})?))(?:\/(\d{1,2}))?$/;
++/** A value of t, "-2", "1/2", "0.5" or "3π/2", as { says, is }, or null. */
++export const readTime = (value) => {
++  const text = (typeof value === 'number' ? String(value) : typeof value === 'string' ? value : '').replace(/[−–]/g, '-').replace(/\\?pi/g, 'π').replace(/\s+/g, '');
++  const found = TIME.exec(text);
++  if (!found) return null;
++  const [, minus, times, pi, plain, under] = found;
++  const size = (pi ? Number(times ?? 1) * Math.PI : Number(plain)) / Number(under ?? 1);
++  return Number.isFinite(size) ? { says: text.replace('-', '−'), is: (minus ? -size : size) + 0 } : null;
++};
++
++/** A place on this grid as the work holds it, or null. */
++export const pointIn = (value, reach) => (Array.isArray(value) && value.length === 2 && value.every((part) => Number.isInteger(part) && Math.abs(part) <= reach) ? value : null);
++export const pointWords = ([x, y]) => `(${x}, ${y})`.replace(/-/g, '−');
++
++/**
++ * The question as the tool, the checks and the grader read it, or the first thing wrong
++ * with it.
++ *
++ *   asked   one for each t, { t }: as it is written on its button
++ *   wanted  the point of each, in the same order
++ *   path    the way from the first point to the last, STEPS places from each to the next
++ *   reach   the grid goes from −reach to reach, both ways
++ *
++ * `issued` reads the question the server sends, which has the t's and never a point.
++ */
++export const readMovingPoint = (question, { issued, usual, least, most }) => {
++  const fail = (reason) => ({ ok: false, reason });
++  const reachAsked = question.reach;
++  if (reachAsked !== undefined && !(Number.isInteger(reachAsked) && reachAsked >= least && reachAsked <= most)) return fail(`needs \`reach\` as a whole number from ${least} to ${most}`);
++  if (issued && question.parametric === undefined) {
++    const { asked } = question;
++    return Array.isArray(asked) && asked.length > 0 && asked.every((one) => typeof one?.t === 'string') && reachAsked ? { ok: true, mode: 'movingPoint', asked, reach: reachAsked } : fail('did not arrive whole');
++  }
++  let curve;
++  try { curve = readParametric(question.parametric); } catch (error) {
++    if (!(error instanceof NotRead)) throw error;
++    return fail(`needs \`parametric\`, such as "x = t - 2, y = t^2 - 3". It ${error.message}`);
++  }
++  if (!Array.isArray(question.at)) return fail('needs `at` as a list of values of t, such as ["-1", "0", "1", "2"]');
++  const times = question.at.map(readTime);
++  const lost = times.findIndex((time) => !time);
++  if (lost >= 0) return fail(`has a value of t it cannot read in \`at\`: ${String(question.at[lost])}. Use one such as "-2", "1/2" or "3π/2"`);
++  if (times.length < FEWEST_TIMES || times.length > MOST_TIMES) return fail(`needs ${FEWEST_TIMES} to ${MOST_TIMES} values of t in \`at\``);
++  if (times.some(({ is }, index) => index && is <= times[index - 1].is)) return fail('needs the values of t in `at` in order, smallest first, each once: the points are joined in that order');
++  const point = (t) => [curve.x, curve.y].map((tree) => nearValue(tree, { x: t }, 'radians', true) ?? NaN);
++  const wanted = [];
++  for (const { says, is } of times) {
++    const found = point(is);
++    if (!found.every(Number.isFinite)) return fail(`has no point at t = ${says}`);
++    const place = found.map((part) => Math.round(part) + 0);
++    if (found.some((part, axis) => Math.abs(part - place[axis]) > 1e-9)) return fail(`asks for t = ${says}, where the point is not on a crossing of the grid: choose values of t that give whole numbers`);
++    wanted.push(place);
++  }
++  if (new Set(wanted.map(String)).size < FEWEST_TIMES) return fail('has fewer than 3 different points, which do not show the path: choose other values of t');
++  const path = times.slice(1).flatMap(({ is }, index) => Array.from({ length: STEPS }, (_, step) => point(times[index].is + ((is - times[index].is) * step) / STEPS))).concat([wanted.at(-1)]);
++  if (!path.flat().every(Number.isFinite)) return fail(`has a t between ${times[0].says} and ${times.at(-1).says} with no point, so its path has a gap`);
++  // The whole path is drawn once it is right, so it needs room for all of it, not only its points.
++  const needed = Math.ceil(Math.max(...path.flat().map(Math.abs)) - 1e-9);
++  if (needed > (reachAsked ?? most)) return fail(`needs a grid that reaches ${needed}, more than ${reachAsked ?? most}`);
++  return { ok: true, mode: 'movingPoint', asked: times.map(({ says }) => ({ t: says })), wanted, path, reach: reachAsked ?? Math.min(most, Math.max(usual, needed + 1)) };
++};
++
++/** The parts of a student's work on a question readMovingPoint has read. */
++export const movingPointParts = ({ asked, wanted, reach }, work) => asked.map(({ t }, index) => {
++  const point = pointIn(Array.isArray(work?.points) ? work.points[index] : null, reach);
++  return {
++    id: `point-${index + 1}`, label: `The point for t = ${t}`, isComplete: point !== null,
++    isCorrect: point !== null && point.every((part, axis) => part === wanted[index][axis]), response: point ? pointWords(point) : '',
++  };
++});
+diff --git a/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs b/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
+index 8b270cd949c300ae38946af68beba199efc20f03..a076223229ab123f0e007c54189254da77ef8a0d 100644
+--- a/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
++++ b/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
+@@ -10,6 +10,7 @@
+  * Beside the maths, not in the lesson's grader (serverGrading/tools/vectorGrid.mjs), so
+  * My Math Path marks with it without loading the graders.
+  */
++import { movingPointParts } from './movingPoint.mjs';
+ import { vectorOf } from './vectorGridMath.mjs';
+ 
+ /** An arrow on this grid as the work holds it, or null. A tail with its tip on it is not an arrow yet. */
+@@ -27,7 +28,9 @@ export const placeWords = ([x, y]) => `(${x}, ${y})`.replace(/-/g, '−');
+ const arrowWords = (arrow) => `from ${placeWords(tail(arrow))} to ${placeWords(tip(arrow))}`;
+ 
+ /** The parts of a student's work on a question readVectorGrid has read. */
+-export const vectorGridParts = ({ mode, asked, wanted, from, reach }, work) => {
++export const vectorGridParts = (read, work) => {
++  const { mode, asked, wanted, from, reach } = read;
++  if (mode === 'movingPoint') return movingPointParts(read, work);
+   const arrows = asked.map((_, index) => arrowIn(Array.isArray(work?.arrows) ? work.arrows[index] : null, reach));
+   const all = arrows.every(Boolean);
+   const parts = asked.map(({ name }, index) => ({
+@@ -46,8 +49,11 @@ export const vectorGridParts = ({ mode, asked, wanted, from, reach }, work) => {
+   return parts;
+ };
+ 
+-/** One right answer, for an answer key: from where the question says, or from (0, 0), or wherever it fits. */
+-export const rightArrows = ({ mode, wanted, from, reach }) => {
++/* Where a key's arrows may be moved to: not at all, then about two squares away, then wherever. */
++const MOVES = /* @__PURE__ */ Object.freeze(Array.from({ length: 81 }, (_, index) => [(index % 9) - 4, Math.floor(index / 9) - 4])
++  .sort(([x, y], [x2, y2]) => (x || y ? Math.abs(Math.hypot(x, y) - 2) + 1 : 0) - (x2 || y2 ? Math.abs(Math.hypot(x2, y2) - 2) + 1 : 0)));
++/** One right answer, for an answer key: from where the question says, or from (0, 0), or wherever it fits; and not on top of an arrow that is already drawn, when there is room beside it. */
++export const rightArrows = ({ mode, given = [], wanted, from, reach }) => {
+   const steps = mode === 'tipToTail' ? wanted.slice(0, -1) : wanted;
+   const places = steps.reduce((all, [x, y]) => [...all, [all.at(-1)[0] + x, all.at(-1)[1] + y]], [[0, 0]]);
+   // How far to move the whole chain so that it is on the grid.
+@@ -56,6 +62,12 @@ export const rightArrows = ({ mode, wanted, from, reach }) => {
+     return Math.max(0, -reach - Math.min(...along)) - Math.max(0, Math.max(...along) - reach) + 0;
+   });
+   const chain = places.map(([x, y]) => [x + moved[0], y + moved[1]]);
+-  const arrows = chain.slice(1).map((end, index) => [...chain[index], ...end]);
+-  return mode === 'tipToTail' ? [...arrows, [...chain[0], ...chain.at(-1)]] : arrows;
++  const arrowsOf = ([across, up]) => {
++    const places = chain.map(([x, y]) => [x + across, y + up]);
++    const arrows = places.slice(1).map((end, index) => [...places[index], ...end]);
++    return mode === 'tipToTail' ? [...arrows, [...places[0], ...places.at(-1)]] : arrows;
++  };
++  if (from) return arrowsOf([0, 0]);
++  const taken = given.map(({ by, from: [x, y] }) => String([x, y, x + by[0], y + by[1]]));
++  return MOVES.map(arrowsOf).find((arrows) => arrows.every((arrow) => arrowIn(arrow, reach) && !taken.includes(String(arrow)))) || arrowsOf([0, 0]);
+ };
+diff --git a/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs b/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
+index a63990ce64ba7d590372f89c1fe495c40350c8f2..24e429bfce17e476a7fdfd610abf31773b9d6866 100644
+--- a/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
++++ b/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
+@@ -11,10 +11,14 @@
+  *   tipToTail   { vectors: { u: '<3, 1>', v: '<-1, 2>' }, draw: 'u - 2v' }
+  *               an arrow for each term, tip to tail, and then the one they add up to
+  *
++ *   movingPoint  a point for each t of two parametric equations (P.3A): movingPoint.mjs
++ *
+  * Pure: run by the browser tool, the question checks and the server's grader.
+  * The lists are marked __PURE__ so a build with NEW_COURSES off drops this file whole.
+  */
+-export const ARROW_GRID_MODES = /* @__PURE__ */ Object.freeze(['drawVector', 'tipToTail']);
++import { readMovingPoint } from './movingPoint.mjs';
++
++export const ARROW_GRID_MODES = /* @__PURE__ */ Object.freeze(['drawVector', 'tipToTail', 'movingPoint']);
+ export const LEAST_REACH = 4;
+ export const MOST_REACH = 12;
+ const USUAL_REACH = 6;
+@@ -76,6 +80,7 @@ const reachOf = (places, free) => Math.max(...[0, 1].map((axis) => {
+ export const readVectorGrid = (question = {}, { issued = false } = {}) => {
+   const fail = (reason) => ({ ok: false, reason });
+   const mode = ARROW_GRID_MODES.includes(question.mode) ? question.mode : 'drawVector';
++  if (mode === 'movingPoint') return readMovingPoint(question, { issued, usual: USUAL_REACH, least: LEAST_REACH, most: MOST_REACH });
+   if (issued && question.draw === undefined) {
+     const { given, asked, from, reach } = question;
+     const whole = Array.isArray(asked) && asked.length > 0 && asked.every((one) => isObject(one) && typeof one.name === 'string')
+@@ -128,15 +133,16 @@ export const readVectorGrid = (question = {}, { issued = false } = {}) => {
+ /** Problems with an authored question, in words its author can act on. */
+ export const vectorGridQuestionProblems = (question = {}) => {
+   const problems = [];
+-  if (question.mode != null && !ARROW_GRID_MODES.includes(question.mode)) problems.push(`vectorGrid mode must be ${ARROW_GRID_MODES.join(' or ')}.`);
++  if (question.mode != null && !ARROW_GRID_MODES.includes(question.mode)) problems.push(`vectorGrid mode must be ${ARROW_GRID_MODES.join(', ')}.`);
+   const read = readVectorGrid(question);
+   if (!read.ok) problems.push(`vectorGrid ${read.reason}.`);
+   return problems;
+ };
+ 
+-/** What the server sends of a question, by name: the arrows already drawn and what to draw, never how far an answer goes. */
++/** What the server sends of a question, by name: the arrows already drawn and what to draw, or the values of t, never how far an answer goes or where a point is. */
+ export const issuedVectorGrid = (question = {}) => {
+   const read = readVectorGrid(question);
++  if (read.ok && read.mode === 'movingPoint') return { prompt: String(question.prompt || ''), mode: read.mode, asked: read.asked, reach: read.reach };
+   return read.ok ? { prompt: String(question.prompt || ''), mode: read.mode, given: read.given, asked: read.asked, reach: read.reach, ...(read.from ? { from: read.from } : null) } : {};
+ };
+ 
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 45a05d98bb48f171845142aeb921fd1c8b91e1c2..2106a6c3bc6bdfbe5177109e18452d11772f9a56 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -244,6 +244,7 @@ export const CI_AREAS = {
+     'tests/browser/waveGraph*',
+     'tests/browser/polarGrid*',
+     'tests/browser/vectorGrid*',
++    'tests/browser/movingPoint*',
+     'tests/browser/pieceReading*',
+     'tests/browser/inverseGraph*',
+     'tests/browser/tangentGraph*',
+diff --git a/src/platform/contract/newCourseIntents.js b/src/platform/contract/newCourseIntents.js
+index 142c27204ecbb4dc35f92f5e2f421e6d175ed8cc..0d395513d1d09595508bb41f6dd7597e75724cbe 100644
+--- a/src/platform/contract/newCourseIntents.js
++++ b/src/platform/contract/newCourseIntents.js
+@@ -48,7 +48,7 @@ export const newCourseFields = (type, q, actions) => (type === 'planeFigures' ?
+ 
+ // Where the answer must not be readable from the page: until these can be issued there, nowhere here.
+ const HELD_ROLES = /* @__PURE__ */ Object.freeze({ dol: 'a DOL', quiz: 'a quiz', test: 'a test' });
+-const NAMES = /* @__PURE__ */ Object.freeze({ planeFigures: 'Shapes on the Plane', proofBuilder: 'Proof Builder', unitCircle: 'Unit Circle', pieceGraph: 'Step and Piecewise Graphs', waveGraph: 'Sine and Cosine Graphs', polarGrid: 'Polar Graphs', vectorGrid: 'Vectors' });
++const NAMES = /* @__PURE__ */ Object.freeze({ planeFigures: 'Shapes on the Plane', proofBuilder: 'Proof Builder', unitCircle: 'Unit Circle', pieceGraph: 'Step and Piecewise Graphs', waveGraph: 'Sine and Cosine Graphs', polarGrid: 'Polar Graphs', vectorGrid: 'Vectors and Parametric Graphs' });
+ 
+ /** What stops these questions from being given, in words a teacher can act on. */
+ export const newCoursePreflightErrors = (questions = []) => questions.flatMap((question, index) => {
+diff --git a/src/platform/contract/vectorGridIntent.js b/src/platform/contract/vectorGridIntent.js
+index e9cf8fa721f28b195180d4b250e2e3616685529c..fd57c214ab3f73c9790b9f602a2bfc576a1b7b31 100644
+--- a/src/platform/contract/vectorGridIntent.js
++++ b/src/platform/contract/vectorGridIntent.js
+@@ -1,16 +1,16 @@
+ /*
+  * ASSIGNING VECTORS AS ARROWS (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
+- * piece G). Two studentActions, one for each mode of the `vectorGrid` tool, and the lines
++ * piece G). Three studentActions, one for each mode of the `vectorGrid` tool, and the lines
+  * the teacher's AI is told. Used only through newCourseIntents.js.
+  */
+-const MODE_OF_ACTION = /* @__PURE__ */ Object.freeze({ drawVector: 'drawVector', addVectorsTipToTail: 'tipToTail' });
++const MODE_OF_ACTION = /* @__PURE__ */ Object.freeze({ drawVector: 'drawVector', addVectorsTipToTail: 'tipToTail', plotParametric: 'movingPoint' });
+ export const arrowActions = () => Object.keys(MODE_OF_ACTION);
+ export const arrowModeFor = (actions) => MODE_OF_ACTION[actions.find((action) => Object.hasOwn(MODE_OF_ACTION, action))] || null;
+ 
+ /** The question's own fields, as the tool reads them (vectorGridMath.mjs readVectorGrid). */
+ export const arrowFields = (q, actions) => ({
+   type: 'vectorGrid', toolId: 'vectorGrid', mode: q.mode || arrowModeFor(actions) || 'drawVector',
+-  vectors: q.vectors, draw: q.draw, from: q.from, tails: q.tails, show: q.show, reach: q.reach,
++  vectors: q.vectors, draw: q.draw, from: q.from, tails: q.tails, show: q.show, parametric: q.parametric, at: q.at, reach: q.reach,
+ });
+ 
+ export const arrowContractLines = () => [
+@@ -23,4 +23,10 @@ export const arrowContractLines = () => [
+   '- To say where the answer starts, add `"from": "(1, 2)"` and write it in the prompt: it then has a mark of its own. `reach` is how far the grid goes from 0 each way, 4 to 12; left out, it is chosen to fit.',
+   '- Do not author an answer: the platform works it out. Not on a DOL, a quiz or a test yet.',
+   '',
++  '## Parametric Graphs (Precalculus P.3A — a point that moves, on a square grid)',
++  '- `plotParametric`: the student works out x and y for each t and plots that point. `"parametric": "x = t - 2, y = t^2 - 3", "at": ["-1", "0", "1", "2", "3"]`. The points are joined in the order of t, and the whole path is drawn once it is right.',
++  '- `at` has 3 to 9 values of t, smallest first. Each must give a whole number for x and for y: for `"x = 4cos(t), y = 3sin(t)"` use `"at": ["0", "π/2", "π", "3π/2", "2π"]`. Angles are in radians.',
++  '- Write both equations and the values of t in the prompt: the student reads them there. The whole path must fit on the grid, which goes at most 12 from 0. `reach` sets how far, 4 to 12.',
++  '- Do not author an answer: the platform works it out. Not on a DOL, a quiz or a test yet.',
++  '',
+ ];
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index b9824f3d633368ccb85b0edc5ea51c132dc5019e..9f04bfae48d7b9ada7dc4c5b54236f1898520c3f 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -745,7 +745,7 @@ const polarGridVisual = ({ polar }) => {
+ };
+ 
+ // The square grid for vectors (newCourseWorksheet.js): the screen's, in ink, with the arrows the question gives, and on a key the ones it asks for.
+-const vectorGridVisual = ({ arrows: { reach, given, drawn = [] } }) => {
++const vectorGridVisual = ({ arrows: { reach, given, drawn = [], points = [], path = null, steps = 1 } }) => {
+   const { MIDDLE: middle, SIZE: across } = arrowPlan;
+   const svg = svgNode(across, across, 'Grid for vectors');
+   const ink = '#202124';
+@@ -761,6 +761,11 @@ const vectorGridVisual = ({ arrows: { reach, given, drawn = [] } }) => {
+     addSvg(svg, 'text', { x: arrowPlan.spotOf([number, 0], reach)[0], y: middle + 21, 'text-anchor': 'middle', ...words, 'data-arrow-number': '' }, says);
+     addSvg(svg, 'text', { x: middle - 6, y: arrowPlan.spotOf([0, number], reach)[1] + 6, 'text-anchor': 'end', ...words, 'data-arrow-number': '' }, says);
+   });
++  // A point that moves, on a key: its whole path, the way it goes, and the point for each t.
++  const spots = (places) => places.map((place) => arrowPlan.spotOf(place, reach).join(',')).join(' ');
++  if (path) addSvg(svg, 'polyline', { points: spots(path), fill: 'none', stroke: ink, 'stroke-width': 3, 'stroke-linejoin': 'round', 'data-path-curve': '' });
++  if (path) arrowPlan.pathMarks(path, steps, reach).forEach((corners) => addSvg(svg, 'polyline', { points: corners.map((corner) => corner.join(',')).join(' '), fill: 'none', stroke: ink, 'stroke-width': 3, 'data-path-way': '' }));
++  points.forEach((place) => { const [cx, cy] = arrowPlan.spotOf(place, reach); addSvg(svg, 'circle', { cx, cy, r: 6, fill: ink, 'data-path-point': place.join(' ') }); });
+   const all = [...given, ...drawn];
+   const names = arrowPlan.namePlaces(all, reach, 20);
+   all.forEach(({ arrow }, index) => {
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 2a4cc7a9efe45fd9cbe52fe3b0f95a71512752d0..e5d5da1c49019a90cdf4618f541ebc6e5679ca6a 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -13,6 +13,7 @@
+  */
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
+ import { readVectorGrid, vectorOf, vectorText } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs';
++import { STEPS, pointWords } from '../../../functions/shared/toolMath/vectorGrid/movingPoint.mjs';
+ import { rightArrows } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs';
+ import { placeText, readPolarGrid } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
+ import { angleText, circleLabels, readUnitCircle, turnText } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+@@ -183,10 +184,23 @@ export const polarWorksheet = (question, { includeAnswers = false } = {}) => {
+   return { givens: ['Each ring is one unit from the next. Find r for each θ, plot the points, and join them with a smooth curve.'], visuals: [{ kind: 'table', table }, grid], answerLines: [asked.map(({ angle }, index) => `θ = ${angle}: r = ${minus(radii[index])}`).join('; ')] };
+ };
+ 
++/** What a point that moves prints: a table of t, x and y and the square grid, and on a key the numbers, the points and the path. */
++const pathWorksheet = ({ asked, wanted, path, reach }, includeAnswers) => {
++  const minus = (number) => String(number).replace('-', '−');
++  const columns = ['t', ...asked.map(({ t }) => t)].map((label, index) => ({ key: `c${index + 1}`, label, width: 'auto' }));
++  const rows = ['x', 'y'].map((name, axis) => [name, ...wanted.map((place) => (includeAnswers ? minus(place[axis]) : ' '))]);
++  return {
++    givens: ['Find x and y for each t, plot the points, and join them in the order of t. Draw small arrows that show which way the point moves.'],
++    visuals: [{ kind: 'table', table: { rowHeight: WRITING_ROW, columns, rows } }, { kind: 'vectorGrid', arrows: { reach, given: [], ...(includeAnswers ? { points: wanted, path, steps: STEPS } : {}) } }],
++    answerLines: [asked.map(({ t }, index) => `t = ${t}: ${pointWords(wanted[index])}`).join('; ')],
++  };
++};
++
+ /** What vectors print: the square grid with the arrows the question gives, and on a key one right answer, drawn and written. */
+ export const arrowWorksheet = (question, { includeAnswers = false } = {}) => {
+   const read = readVectorGrid(question);
+   if (!read.ok) return NOTHING;
++  if (read.mode === 'movingPoint') return pathWorksheet(read, includeAnswers);
+   const { mode, asked, reach } = read;
+   const given = read.given.map(({ name, by, from }) => ({ name, arrow: [...from, from[0] + by[0], from[1] + by[1]] }));
+   const drawn = rightArrows(read).map((arrow, index) => ({ name: mode === 'drawVector' && !given.length ? '' : asked[index].name, arrow }));
+diff --git a/src/tools/toolCatalog.js b/src/tools/toolCatalog.js
+index dca9762d4b937348cb5eb026dc19839a5b414251..4450b9c0bdf1efcc2c13e8fd493570b2b7f631e7 100644
+--- a/src/tools/toolCatalog.js
++++ b/src/tools/toolCatalog.js
+@@ -44,7 +44,7 @@ export const TOOL_CATALOG = Object.freeze({
+   // Shapes on the Plane, for Geometry and grade 8's 8.10C (functions/shared/newCoursesSwitch.mjs): only while the switch is on.
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? { planeFigures: { label: 'Shapes on the Plane', courses: (globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['Grade 8', 'Geometry'] : ['Grade 8'] } } : null),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { proofBuilder: { label: 'Proof Builder', courses: ['Geometry'] } } : null),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: { label: 'Unit Circle', courses: ['Precalculus'] }, pieceGraph: { label: 'Step and Piecewise Graphs', courses: ['Precalculus'] }, waveGraph: { label: 'Sine and Cosine Graphs', courses: ['Precalculus'] }, polarGrid: { label: 'Polar Graphs', courses: ['Precalculus'] }, vectorGrid: { label: 'Vectors', courses: ['Precalculus'] } } : null),
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: { label: 'Unit Circle', courses: ['Precalculus'] }, pieceGraph: { label: 'Step and Piecewise Graphs', courses: ['Precalculus'] }, waveGraph: { label: 'Sine and Cosine Graphs', courses: ['Precalculus'] }, polarGrid: { label: 'Polar Graphs', courses: ['Precalculus'] }, vectorGrid: { label: 'Vectors and Parametric Graphs', courses: ['Precalculus'] } } : null),
+ });
+ 
+ export const TOOL_CATALOG_IDS = Object.freeze(Object.keys(TOOL_CATALOG));
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 7270449878942e9771fdea4dfd87f802ab9a49b1..6d5d413e390a2a5b106dce77e5f24658c582e649 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -239,10 +239,10 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+     facing: 'Which way a point not plotted yet, or at the pole, will go out. No part of the answer until it does.',
+   }) } : null),
+   // Vectors as arrows (only in a build with the switch on).
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { vectorGrid: entry(['vectorGrid/VectorGrid.jsx'], {
+-    holding: 'Which arrow the next press places. Selection, not an answer; every tail and tip placed is draft-backed.',
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { vectorGrid: entry(['vectorGrid/VectorGrid.jsx', 'vectorGrid/MovingPoint.jsx', 'vectorGrid/gridPieces.jsx'], {
++    holding: 'Which arrow, or which point, the next press places. Selection, not an answer; every end and point placed is draft-backed.',
+     moving: 'Which end of that arrow the next press places. Selection, not an answer.',
+-    marker: 'Where the arrow keys have moved the marker. No part of the answer until an end is placed there.',
++    marker: 'Where the arrow keys have moved the marker. No part of the answer until an end or a point is placed there.',
+   }) } : null),
+   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
+     activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
+diff --git a/src/tools/vectorGrid/MovingPoint.jsx b/src/tools/vectorGrid/MovingPoint.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5ced8fe7928a0defa7d164a6732cd5e5a45e50e
+--- /dev/null
++++ b/src/tools/vectorGrid/MovingPoint.jsx
+@@ -0,0 +1,107 @@
++import React, { useState } from 'react';
++import usePersistentToolState from '../shared/usePersistentToolState.js';
++import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
++import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
++import useToolSubmission from '../shared/useToolSubmission';
++import useReportToolWork from '../shared/useReportToolWork.js';
++import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
++import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
++import { SubmitText } from '../shared/ToolRuntimeContext';
++import { vectorGridGrader } from '../../../functions/shared/serverGrading/tools/vectorGrid.mjs';
++import { MOST_REACH } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs';
++import { STEPS, pointIn, pointWords } from '../../../functions/shared/toolMath/vectorGrid/movingPoint.mjs';
++import { SIZE, pathMarks, spotOf, wayMark } from './vectorDrawing.js';
++import { Marker, MoveButtons, SquareGrid, checkButton, chosen, faded, plainButton, useMarker } from './gridPieces.jsx';
++
++/*
++ * A POINT THAT MOVES (P.3A: docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G).
++ *
++ * The student plots the point for each t. Points beside each other in t are joined, with a
++ * mark that shows the way the point moves, and the whole path is drawn once it is right.
++ */
++const normalizePoints = draftNormalizer(s.list(s.nullable(s.list(s.number({ integer: true, min: -MOST_REACH, max: MOST_REACH }), { max: 2 })), { max: 9 }));
++const spots = (places, reach) => places.map((place) => spotOf(place, reach).join(',')).join(' ');
++const blue = 'var(--mm-primary)';
++
++export default function MovingPoint({ questionData, read, onAction }) {
++  const { asked, reach, mode } = read;
++  const [saved, setSaved] = usePersistentToolState('points', [], { normalize: normalizePoints });
++  const points = asked.map((_, index) => pointIn(saved[index], reach));
++  const [holding, setHolding] = useState(() => Math.max(0, points.indexOf(null)));
++  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  const work = { points };
++  useReportToolWork(work);
++  useFieldUndoHistory({ questionData, fields: { points: [saved, setSaved] }, onRestore: clearFeedback });
++  const put = (place) => {
++    clearFeedback();
++    setSaved(points.map((old, index) => (index === holding ? place : old)));
++    // A new point goes on to the next t that has none.
++    const empty = points.findIndex((old, index) => !old && index !== holding);
++    if (!points[holding] && empty >= 0) setHolding(empty);
++  };
++  const { marker, go, grid } = useMarker(reach, put);
++
++  const check = () => {
++    const result = gradeToolCheck(vectorGridGrader(), questionData, work);
++    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode, parts: result.parts, isComplete: result.isComplete });
++  };
++  const wrong = ({ metadata }) => {
++    if (!metadata?.isComplete) return 'Plot every point first.';
++    const good = (metadata.parts || []).filter((part) => part.isCorrect).length;
++    return `${good} of the ${asked.length} points ${good === 1 ? 'is' : 'are'} in the right place.`;
++  };
++
++  const nameOf = (index) => `t = ${asked[index].t}`;
++  const where = points[holding] ? pointWords(points[holding]) : 'not plotted yet';
++  const plotted = points.filter(Boolean).length;
++  const joined = points.slice(1).map((to, index) => [points[index], to]).filter(([from, to]) => from && to);
++  // A question from the server does not have its path: there the points stay joined as they are.
++  const whole = feedback?.isCorrect && read.path;
++  const ways = whole ? pathMarks(read.path, STEPS, reach) : joined.map(([from, to]) => wayMark(from, to, reach)).filter(Boolean);
++  // The point being moved is drawn last, on top of any in the same place.
++  const order = [...points.keys()].filter((index) => index !== holding).concat(holding);
++  return (
++    <ToolShell title="Parametric Graphs" subtitle="Each value of t gives one point (x, y).">
++      <TaskCard question={questionData} task="Plot the point for each t." steps={['Work out x and y for a value of t. Choose that t, then press the grid at the point.', 'The points are joined in the order of t. The small arrows show which way the point moves.', 'From the keyboard: focus the grid. The arrow keys move the marker, and Space plots the point there.']} />
++      <ToolSplit>
++        <div data-path-frame="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
++          <svg
++            role="application"
++            tabIndex={0}
++            aria-label={`Square grid from ${pointWords([-reach, -reach])} to ${pointWords([reach, reach])}. The arrow keys move the marker, and Space plots a point. ${nameOf(holding)}: ${where}. The marker is at ${pointWords(marker)}.`}
++            viewBox={`0 0 ${SIZE} ${SIZE}`}
++            {...grid}
++            data-path-grid=""
++            data-mm-drawing=""
++          >
++            <g aria-hidden="true">
++              <SquareGrid reach={reach} />
++              {whole ? <polyline points={spots(read.path, reach)} fill="none" style={{ stroke: blue }} strokeWidth="3.5" strokeLinejoin="round" data-path-curve="" data-mm-plane-part="line" />
++                : joined.map(([from, to], index) => <polyline key={index} points={spots([from, to], reach)} fill="none" style={{ stroke: blue }} strokeWidth="2.5" strokeDasharray="7 5" data-path-join="" data-mm-plane-part="line" />)}
++              {ways.map((corners, index) => <polyline key={index} points={corners.map((corner) => corner.join(',')).join(' ')} fill="none" style={{ stroke: blue }} strokeWidth="3.5" strokeLinejoin="round" data-path-way="" data-mm-plane-part="line" />)}
++              {order.map((index) => (points[index] ? <circle key={index} cx={spotOf(points[index], reach)[0]} cy={spotOf(points[index], reach)[1]} r={index === holding ? 9 : 7} strokeWidth="2.5" style={{ fill: blue, stroke: 'var(--mm-graph-bg)' }} data-path-point={index + 1} data-mm-plane-part="closed" /> : null))}
++              <Marker at={marker} reach={reach} />
++            </g>
++          </svg>
++        </div>
++        <Panel title="A point for each t">
++          <div style={{ textAlign: 'left' }}>
++            <div role="group" aria-label="Which point to plot or move" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 8 }}>
++              {asked.map((_, index) => <button key={index} type="button" aria-pressed={holding === index} data-path-hold={index + 1} onClick={() => setHolding(index)} style={holding === index ? chosen : plainButton}>{nameOf(index)}{points[index] ? <><span aria-hidden="true"> ✓</span><span style={SR_ONLY_STYLE}>, plotted</span></> : null}</button>)}
++            </div>
++            <p role="status" data-path-words="" style={{ margin: '10px 0', fontWeight: 700 }}>{nameOf(holding)}: {where}. {plotted} of {asked.length} plotted. Marker at {pointWords(marker)}.</p>
++            <div role="group" aria-label="Move the marker and plot the point" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
++              <MoveButtons go={go} />
++              <button type="button" data-path-place="" onClick={() => put(marker)} style={plainButton}>Plot the point</button>
++            </div>
++            <button type="button" data-path-clear="" disabled={!plotted} onClick={() => { clearFeedback(); setSaved([]); setHolding(0); }} style={{ ...faded(!plotted), marginTop: 10 }}>Start again</button>
++          </div>
++          <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
++          {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Every point is in the right place.' : wrong(feedback)}</ResultPill></div> : null}
++          <HintPanel hints={['Put the value of t into both equations. One gives x, and the other gives y.', 'x says how far across from (0, 0), and y says how far up.', 'Two values of t can give the same point.']} onHintUsed={() => onAction?.('HINT_USED')} />
++        </Panel>
++      </ToolSplit>
++    </ToolShell>
++  );
++}
+diff --git a/src/tools/vectorGrid/VectorGrid.jsx b/src/tools/vectorGrid/VectorGrid.jsx
+index 705e832e3ade7733125fb9625a96e3b1263a99ae..579eca112fb586a058962d6fd0ae49c0a64d4da7 100644
+--- a/src/tools/vectorGrid/VectorGrid.jsx
++++ b/src/tools/vectorGrid/VectorGrid.jsx
+@@ -11,13 +11,16 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { vectorGridGrader } from '../../../functions/shared/serverGrading/tools/vectorGrid.mjs';
+ import { MOST_REACH, readVectorGrid } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs';
+ import { arrowIn, placeWords } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs';
+-import { MIDDLE, SIZE, arrowShape, axisNumbers, namePlaces, nearestCrossing, spotOf } from './vectorDrawing.js';
++import { SIZE, arrowShape, namePlaces, spotOf } from './vectorDrawing.js';
++import { Marker, MoveButtons, SquareGrid, checkButton, chosen, faded, plainButton, useMarker } from './gridPieces.jsx';
++import MovingPoint from './MovingPoint.jsx';
+ 
+ /*
+  * VECTORS AS ARROWS (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G).
+  *
+  *   drawVector  the student draws one arrow: a sum, a multiple, or a trip the prompt tells
+  *   tipToTail   the student draws an arrow for each term, tip to tail, and then their sum
++ *   movingPoint the student plots a point for each t (MovingPoint.jsx)
+  *
+  * An arrow is placed by its two ends, tail and then tip: a press on the grid, or the marker
+  * moved with the arrow keys or the buttons and then placed. Moving the marker changes no
+@@ -25,11 +28,6 @@ import { MIDDLE, SIZE, arrowShape, axisNumbers, namePlaces, nearestCrossing, spo
+  */
+ const normalizeArrows = draftNormalizer(s.list(s.nullable(s.list(s.number({ integer: true, min: -MOST_REACH, max: MOST_REACH }), { max: 4 })), { max: 5 }));
+ 
+-const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
+-const chosen = { ...plainButton, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+-const faded = (off) => (off ? { ...plainButton, opacity: 0.5, cursor: 'default' } : plainButton);
+-const checkButton = { ...plainButton, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+-
+ const KINDS = {
+   drawVector: {
+     task: 'Draw the arrow.',
+@@ -45,24 +43,6 @@ const KINDS = {
+   },
+ };
+ 
+-/* The squares, the two axes and their numbers. */
+-function SquareGrid({ reach }) {
+-  const words = { fill: 'var(--mm-text-strong)', fontSize: 21, fontWeight: 700, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' };
+-  const all = Array.from({ length: 2 * reach + 1 }, (_, index) => index - reach);
+-  return (
+-    <>
+-      {all.flatMap((number) => [[[number, -reach], [number, reach]], [[-reach, number], [reach, number]]].map(([from, to], way) => {
+-        const [[x1, y1], [x2, y2]] = [spotOf(from, reach), spotOf(to, reach)];
+-        return <line key={`${number}-${way}`} x1={x1} y1={y1} x2={x2} y2={y2} style={{ stroke: number ? 'var(--mm-graph-grid)' : 'var(--mm-graph-axis)' }} strokeWidth={number ? 1 : 2} data-mm-plane-part={number ? 'grid' : 'axis'} />;
+-      }))}
+-      {axisNumbers(reach).flatMap((number) => [
+-        <text key={`x${number}`} x={spotOf([number, 0], reach)[0]} y={MIDDLE + 15} textAnchor="middle" dominantBaseline="central" style={words}>{String(number).replace('-', '−')}</text>,
+-        <text key={`y${number}`} x={MIDDLE - 6} y={spotOf([0, number], reach)[1]} textAnchor="end" dominantBaseline="central" style={words}>{String(number).replace('-', '−')}</text>,
+-      ])}
+-    </>
+-  );
+-}
+-
+ function Arrow({ arrow, reach, color, dashed, held, ...marks }) {
+   const { from, to, head } = arrowShape(arrow, reach);
+   return (
+@@ -76,8 +56,9 @@ function Arrow({ arrow, reach, color, dashed, held, ...marks }) {
+ export default function VectorGrid({ questionData = {}, onAction }) {
+   const read = readVectorGrid(questionData, { issued: true });
+   if (!read.ok) {
+-    return <ToolShell title="Vectors"><p role="alert">This question cannot be shown: it {read.reason}. Tell your teacher.</p></ToolShell>;
++    return <ToolShell title={questionData.mode === 'movingPoint' ? 'Parametric Graphs' : 'Vectors'}><p role="alert">This question cannot be shown: it {read.reason}. Tell your teacher.</p></ToolShell>;
+   }
++  if (read.mode === 'movingPoint') return <MovingPoint questionData={questionData} read={read} onAction={onAction} />;
+   return <Draw questionData={questionData} read={read} onAction={onAction} />;
+ }
+ 
+@@ -90,7 +71,6 @@ function Draw({ questionData, read, onAction }) {
+   const tails = asked.map((_, index) => (Array.isArray(saved[index]) && saved[index].length >= 2 && saved[index].slice(0, 2).every((part) => Math.abs(part) <= reach) ? saved[index].slice(0, 2) : null));
+   const [holding, setHolding] = useState(() => Math.max(0, drawn.indexOf(null)));
+   const [moving, setMoving] = useState('');
+-  const [marker, setMarker] = useState([0, 0]);
+   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
+   const work = { arrows: drawn };
+   useReportToolWork(work);
+@@ -102,7 +82,6 @@ function Draw({ questionData, read, onAction }) {
+   const nameOf = (index) => asked[index].name;
+   const hold = (index) => { setHolding(index); setMoving(''); };
+   const put = (place) => {
+-    setMarker(place);
+     const other = end === 'tail' ? now?.slice(2) : tails[holding];
+     // Both ends on one crossing is no arrow: the tail may start it again, the tip waits.
+     if (end === 'tip' && other[0] === place[0] && other[1] === place[1]) return;
+@@ -114,23 +93,6 @@ function Draw({ questionData, read, onAction }) {
+     const empty = drawn.findIndex((old, index) => !old && index !== holding);
+     if (!now && arrow.length === 4 && empty >= 0) setHolding(empty);
+   };
+-  const press = (event) => {
+-    const box = event.currentTarget.getBoundingClientRect();
+-    // A screen reader's press says nothing of where it is.
+-    if (!box.width || !(event.clientX || event.clientY)) return;
+-    const place = nearestCrossing(((event.clientX - box.left) / box.width) * SIZE, ((event.clientY - box.top) / box.height) * SIZE, reach);
+-    if (place) put(place);
+-  };
+-  const go = (across, up) => setMarker(([x, y]) => [x + across, y + up].map((part) => Math.max(-reach, Math.min(reach, part))));
+-  const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+-  const onKeyDown = (event) => {
+-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+-    if (Object.hasOwn(KEYS, event.key)) go(...KEYS[event.key]);
+-    else if (event.key === ' ' || event.key === 'Enter') put(marker); else return;
+-    event.preventDefault();
+-    event.stopPropagation();
+-  };
+-
+   const check = () => {
+     const result = gradeToolCheck(vectorGridGrader(), questionData, work);
+     submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode, parts: result.parts, isComplete: result.isComplete });
+@@ -143,13 +105,12 @@ function Draw({ questionData, read, onAction }) {
+     return mode === 'tipToTail' ? `Every arrow goes the right way and far enough, but they are not tip to tail${read.from ? ` from ${placeWords(read.from)}` : ''} yet.` : `It goes the right way and far enough, but it does not start at ${placeWords(read.from)}.`;
+   };
+ 
++  const { marker, go, grid } = useMarker(reach, put);
+   const where = now ? `from ${placeWords(now.slice(0, 2))} to ${placeWords(now.slice(2))}` : tails[holding] ? `tail at ${placeWords(tails[holding])}, no tip yet` : 'not drawn yet';
+   const count = drawn.filter(Boolean).length;
+   const shown = [...given.map(({ name, by, from }) => ({ name, arrow: [...from, from[0] + by[0], from[1] + by[1]], given: true })), ...drawn.map((arrow, index) => ({ name: mode === 'drawVector' && !given.length ? '' : nameOf(index), arrow, index })).filter(({ arrow }) => arrow)];
+   const names = namePlaces(shown, reach);
+   const blue = 'var(--mm-primary)';
+-  const [markX, markY] = spotOf(marker, reach);
+-  const moveButton = (label, name, by) => <button type="button" aria-label={name} data-arrow-move={name} onClick={() => go(...by)} style={plainButton}>{label}</button>;
+   return (
+     <ToolShell title="Vectors" subtitle="An arrow starts at its tail and ends at its tip.">
+       <TaskCard question={questionData} task={`${kind.task}${read.from ? ` Start at ${placeWords(read.from)}.` : ''}`} steps={[...kind.steps, 'To move an end, press Tail or Tip, then press the grid.', 'From the keyboard: focus the grid. The arrow keys move the marker, and Space places the tail or the tip there.']} />
+@@ -160,9 +121,7 @@ function Draw({ questionData, read, onAction }) {
+             tabIndex={0}
+             aria-label={`Square grid from ${placeWords([-reach, -reach])} to ${placeWords([reach, reach])}. ${given.map(({ name, by, from }) => `${name} is drawn from ${placeWords(from)} to ${placeWords([from[0] + by[0], from[1] + by[1]])}. `).join('')}The arrow keys move the marker, and Space places an end. ${nameOf(holding)}: ${where}. The marker is at ${placeWords(marker)}.`}
+             viewBox={`0 0 ${SIZE} ${SIZE}`}
+-            onClick={press}
+-            onKeyDown={onKeyDown}
+-            style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
++            {...grid}
+             data-arrow-grid=""
+             data-mm-drawing=""
+           >
+@@ -171,7 +130,7 @@ function Draw({ questionData, read, onAction }) {
+               {shown.map(({ arrow, given: fixed, index }, at) => <Arrow key={at} arrow={arrow} reach={reach} color={fixed ? 'var(--mm-text-strong)' : blue} dashed={!fixed && mode === 'tipToTail' && index < asked.length - 1} held={!fixed && index === holding} {...(fixed ? { 'data-arrow-given': '' } : { 'data-arrow-drawn': index + 1 })} />)}
+               {tails.map((tail, index) => (tail && !drawn[index] ? <circle key={index} cx={spotOf(tail, reach)[0]} cy={spotOf(tail, reach)[1]} r="7" strokeWidth="2.5" style={{ fill: blue, stroke: 'var(--mm-graph-bg)' }} data-arrow-tail={index + 1} data-mm-plane-part="closed" /> : null))}
+               {shown.map(({ name, given: fixed }, at) => (name ? <text key={at} x={names[at][0]} y={names[at][1]} textAnchor="middle" dominantBaseline="central" style={{ fill: fixed ? 'var(--mm-text-strong)' : blue, fontSize: 22, fontWeight: 800, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }} data-arrow-name="">{name}</text> : null))}
+-              <circle cx={markX} cy={markY} r="11" fill="none" strokeWidth="2.5" style={{ stroke: 'var(--mm-text-strong)' }} data-arrow-marker="" data-mm-plane-part="cursor" />
++              <Marker at={marker} reach={reach} />
+             </g>
+           </svg>
+         </div>
+@@ -187,7 +146,7 @@ function Draw({ questionData, read, onAction }) {
+               {['tail', 'tip'].map((one) => { const off = one === 'tip' && !tails[holding]; return <button key={one} type="button" disabled={off} aria-pressed={end === one} data-arrow-end={one} onClick={() => setMoving(one)} style={end === one ? chosen : faded(off)}>{one === 'tail' ? 'Tail' : 'Tip'}</button>; })}
+             </div>
+             <div role="group" aria-label="Move the marker and place an end" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+-              {moveButton('←', 'Move left', [-1, 0])}{moveButton('→', 'Move right', [1, 0])}{moveButton('↑', 'Move up', [0, 1])}{moveButton('↓', 'Move down', [0, -1])}
++              <MoveButtons go={go} />
+               <button type="button" data-arrow-place="" onClick={() => put(marker)} style={plainButton}>{end === 'tail' ? 'Place the tail' : 'Place the tip'}</button>
+             </div>
+             <button type="button" data-arrow-clear="" disabled={!tails.some(Boolean)} onClick={() => { clearFeedback(); setSaved([]); hold(0); }} style={{ ...faded(!tails.some(Boolean)), marginTop: 10 }}>Start again</button>
+diff --git a/src/tools/vectorGrid/gridPieces.jsx b/src/tools/vectorGrid/gridPieces.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..f92609648e231b5c00f13fe165b2e6b3ec5f2fd3
+--- /dev/null
++++ b/src/tools/vectorGrid/gridPieces.jsx
+@@ -0,0 +1,67 @@
++import React, { useState } from 'react';
++import { MIDDLE, SIZE, axisNumbers, nearestCrossing, spotOf } from './vectorDrawing.js';
++
++/*
++ * WHAT THE TWO SQUARE GRIDS SHARE (VectorGrid.jsx, MovingPoint.jsx): the squares, the axes
++ * and their numbers, and the marker that a press, the arrow keys or the buttons move.
++ */
++export const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
++export const chosen = { ...plainButton, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
++export const faded = (off) => (off ? { ...plainButton, opacity: 0.5, cursor: 'default' } : plainButton);
++export const checkButton = { ...plainButton, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
++
++/* The squares, the two axes and their numbers. */
++export function SquareGrid({ reach }) {
++  const words = { fill: 'var(--mm-text-strong)', fontSize: 21, fontWeight: 700, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' };
++  const all = Array.from({ length: 2 * reach + 1 }, (_, index) => index - reach);
++  return (
++    <>
++      {all.flatMap((number) => [[[number, -reach], [number, reach]], [[-reach, number], [reach, number]]].map(([from, to], way) => {
++        const [[x1, y1], [x2, y2]] = [spotOf(from, reach), spotOf(to, reach)];
++        return <line key={`${number}-${way}`} x1={x1} y1={y1} x2={x2} y2={y2} style={{ stroke: number ? 'var(--mm-graph-grid)' : 'var(--mm-graph-axis)' }} strokeWidth={number ? 1 : 2} data-mm-plane-part={number ? 'grid' : 'axis'} />;
++      }))}
++      {axisNumbers(reach).flatMap((number) => [
++        <text key={`x${number}`} x={spotOf([number, 0], reach)[0]} y={MIDDLE + 15} textAnchor="middle" dominantBaseline="central" style={words}>{String(number).replace('-', '−')}</text>,
++        <text key={`y${number}`} x={MIDDLE - 6} y={spotOf([0, number], reach)[1]} textAnchor="end" dominantBaseline="central" style={words}>{String(number).replace('-', '−')}</text>,
++      ])}
++    </>
++  );
++}
++
++const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
++/**
++ * The marker, which is no answer until `put(place)` is called with it: by a press on a
++ * crossing, or by Space or Enter. `grid` is what the drawing takes.
++ */
++export const useMarker = (reach, put) => {
++  const [marker, setMarker] = useState([0, 0]);
++  const choose = (place) => { setMarker(place); put(place); };
++  const press = (event) => {
++    const box = event.currentTarget.getBoundingClientRect();
++    // A screen reader's press says nothing of where it is.
++    if (!box.width || !(event.clientX || event.clientY)) return;
++    const place = nearestCrossing(((event.clientX - box.left) / box.width) * SIZE, ((event.clientY - box.top) / box.height) * SIZE, reach);
++    if (place) choose(place);
++  };
++  const go = (across, up) => setMarker(([x, y]) => [x + across, y + up].map((part) => Math.max(-reach, Math.min(reach, part))));
++  const onKeyDown = (event) => {
++    if (event.altKey || event.ctrlKey || event.metaKey) return;
++    if (Object.hasOwn(KEYS, event.key)) go(...KEYS[event.key]);
++    else if (event.key === ' ' || event.key === 'Enter') choose(marker); else return;
++    event.preventDefault();
++    event.stopPropagation();
++  };
++
++  const style = { display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' };
++  return { marker, go, grid: { onClick: press, onKeyDown, style } };
++};
++
++export function Marker({ at, reach }) {
++  const [x, y] = spotOf(at, reach);
++  return <circle cx={x} cy={y} r="11" fill="none" strokeWidth="2.5" style={{ stroke: 'var(--mm-text-strong)' }} data-arrow-marker="" data-mm-plane-part="cursor" />;
++}
++
++const MOVES = [['←', 'Move left', [-1, 0]], ['→', 'Move right', [1, 0]], ['↑', 'Move up', [0, 1]], ['↓', 'Move down', [0, -1]]];
++export function MoveButtons({ go }) {
++  return MOVES.map(([label, name, by]) => <button key={name} type="button" aria-label={name} data-arrow-move={name} onClick={() => go(...by)} style={plainButton}>{label}</button>);
++}
+diff --git a/src/tools/vectorGrid/vectorDrawing.js b/src/tools/vectorGrid/vectorDrawing.js
+index 18b4ece31866b2552a029b7d7ca5037f8e9b17b1..e43198799cfdce6ddbb90dd566b9264f5e4c9b20 100644
+--- a/src/tools/vectorGrid/vectorDrawing.js
++++ b/src/tools/vectorGrid/vectorDrawing.js
+@@ -14,8 +14,8 @@ export const nearestCrossing = (x, y, reach) => {
+   const place = [(x - MIDDLE) / squareOf(reach), (MIDDLE - y) / squareOf(reach)];
+   return place.some((part) => Math.abs(part) > reach + 0.75) ? null : place.map((part) => Math.max(-reach, Math.min(reach, Math.round(part))) + 0);
+ };
+-/** The numbers written along each axis: every one on a small grid, every other one on a large one. */
+-export const axisNumbers = (reach) => Array.from({ length: 2 * reach + 1 }, (_, index) => index - reach).filter((number) => number && number % (reach > 6 ? 2 : 1) === 0);
++/** The numbers written along each axis: every one on a small grid, and on a larger one every other, or every fourth, so that they stay apart. */
++export const axisNumbers = (reach) => Array.from({ length: 2 * reach + 1 }, (_, index) => index - reach).filter((number) => number && number % (reach > 10 ? 4 : reach > 6 ? 2 : 1) === 0);
+ 
+ const HEAD = 15;
+ /** An arrow as its line, which stops inside its head, and the three corners of the head. */
+@@ -28,8 +28,20 @@ export const arrowShape = ([x, y, x2, y2], reach) => {
+   const wide = long * 0.45;
+   return { from, to: [to[0] - along[0] * long * 0.7, to[1] - along[1] * long * 0.7], head: [to, [back[0] - along[1] * wide, back[1] + along[0] * wide], [back[0] + along[1] * wide, back[1] - along[0] * wide]] };
+ };
+-/** Closer than this to another arrow, a name could be taken for that arrow's. */
+-const NEAR = 16;
++/** How far a place is from the nearest of these, and how much nearer its own arrow a name should be than any other. */
++const gap = ([x, y], all) => Math.min(...all.map(([x2, y2]) => Math.hypot(x - x2, y - y2)));
++const CLEAR = 16;
++/** An open head that shows the way from one place to another, at the middle between them; null when they are one place. */
++export const wayMark = (from, to, reach, at = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]) => {
++  const [[x1, y1], [x2, y2], [x, y]] = [from, to, at].map((place) => spotOf(place, reach));
++  const far = Math.hypot(x2 - x1, y2 - y1);
++  if (far < 1e-9) return null;
++  const [across, down] = [(x2 - x1) / far, (y2 - y1) / far];
++  return [[x - across * 7 - down * 8, y - down * 7 + across * 8], [x + across * 7, y + down * 7], [x - across * 7 + down * 8, y - down * 7 - across * 8]];
++};
++/** The way marks of a whole path (movingPoint.mjs), one halfway from each t to the next. */
++export const pathMarks = (path, steps, reach) => Array.from({ length: (path.length - 1) / steps }, (_, index) => index * steps + steps / 2)
++  .map((middle) => wayMark(path[middle - 1], path[middle + 1], reach, path[middle])).filter(Boolean);
+ const half = (text, size) => Math.max(0.58 * size * text.length, size * 0.7) / 2;
+ /** How far two boxes [x, y, half width, half height] run into each other. */
+ const over = ([x, y, w, h], [x2, y2, w2, h2]) => Math.max(0, Math.min(w + w2 - Math.abs(x - x2), h + h2 - Math.abs(y - y2)));
+@@ -38,7 +50,7 @@ const along = ([x, y], [x2, y2]) => { const count = Math.ceil(Math.hypot(x2 - x,
+ /**
+  * The middle of each arrow's name, [x, y]: beside its arrow, nearest halfway along, on the side and
+  * at the distance that keeps it off the other names, every arrow, the axis numbers and the edge.
+- * Of the clear spots, one that is not close by another arrow comes first: a name there reads as that arrow's.
++ * Of the clear spots, one nearer to its own arrow than to any other comes first: elsewhere it reads as that arrow's.
+  */
+ export const namePlaces = (arrows, reach, size = 22) => {
+   const ends = arrows.map(({ arrow }) => [spotOf(arrow.slice(0, 2), reach), spotOf(arrow.slice(2), reach)]);
+@@ -60,9 +72,9 @@ export const namePlaces = (arrows, reach, size = 22) => {
+       const box = [x, y, wide, tall];
+       return taken.reduce((sum, other) => sum + over(box, other), 0) + lines.reduce((sum, other) => sum + over(box, other), 0) / 2
+         + Math.max(0, wide - x, x + wide - SIZE, tall - y, y + tall - SIZE) * 100
+-        + Math.max(0, ...others.map((spot) => over(box, [...spot, NEAR, NEAR]))) / 20;
++        + Math.max(0, gap([x, y], spots[index]) + CLEAR - gap([x, y], others)) * 0.05 + gap([x, y], spots[index]) * 0.03;
+     };
+-    const [[, best]] = [0, 8, 18, 30, 44].flatMap((more) => [0.5, 0.4, 0.6, 0.28, 0.72, 0.15, 0.85].flatMap((part) => [-1, 1].map((way) => [
++    const [[, best]] = [0, 8, 18, 30, 44].flatMap((more) => [0.5, 0.4, 0.6, 0.28, 0.72, 0.15, 0.85, 0.05, 0.95].flatMap((part) => [-1, 1].map((way) => [
+       from[0] + (to[0] - from[0]) * part + side[0] * way * (out + more), from[1] + (to[1] - from[1]) * part + side[1] * way * (out + more),
+     ]))).map((spot, order) => [cost(spot) + order / 100, spot]).sort((a, b) => a[0] - b[0]);
+     if (name) taken.push([...best, wide, tall]);
+diff --git a/tests/browser/movingPoint.mjs b/tests/browser/movingPoint.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b6c3c1aa716d45baa98c8c994a16cc39aeb29b8
+--- /dev/null
++++ b/tests/browser/movingPoint.mjs
+@@ -0,0 +1,163 @@
++/*
++ * A POINT THAT MOVES, IN A REAL BROWSER, WITH THE SWITCH ON
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G: P.3A). Real Chromium at
++ * 1366x768, 390x844 and 320x640, each question mounted through QuestionEngine on a dev server
++ * whose build constant turns NEW_COURSES on:
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/movingPoint.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ * By press, by the arrow keys and by the buttons. Where each point belongs is worked out here
++ * from the grid's own numbers, and compared with where it is drawn. Then again as My Math
++ * Path sends the question: never a point, marked by its contract. CAPTURE=<file> writes the
++ * raw work of each, which tests/platform/movingPoint.test.mjs marks.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++const GRID = '[data-path-grid]';
++/* The point for each t, worked by hand. */
++const RIGHT = {
++  parabola: [[-3, -2], [-2, -3], [-1, -2], [0, 1], [1, 6]],
++  ellipse: [[4, 0], [0, 3], [-4, 0], [0, -3], [4, 0]],
++  line: [[4, -2], [3, 0], [2, 2], [-2, 10]],
++  robot: [[0, 0], [-3, 1], [-4, 2], [-3, 3], [0, 4]],
++};
++const errors = [];
++const captured = {};
++/** Where (0, 0) and one square are on the screen, read from the first number after 0 on the two axes: 2, or 4 on a large grid. */
++const scale = async (page) => {
++  await page.locator(GRID).scrollIntoViewIfNeeded();
++  const [grid, two, up, first] = await page.locator(GRID).evaluate((svg) => {
++    const box = (node) => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; };
++    const numbers = [...svg.querySelectorAll('text')];
++    const least = numbers.some((node) => node.textContent === '2') ? 2 : 4;
++    return [box(svg), ...numbers.filter((node) => node.textContent === String(least)).slice(0, 2).map(box), least];
++  });
++  const middle = [grid.x + grid.width / 2, grid.y + grid.height / 2];
++  const square = (two.x + two.width / 2 - middle[0]) / first;
++  assert.ok(Math.abs((middle[1] - up.y - up.height / 2) / first - square) < 1.5, 'a square is as tall as it is wide');
++  return { middle, square };
++};
++const spot = ({ middle, square }, [x, y]) => [middle[0] + x * square, middle[1] - y * square];
++/** The middle of a mark on the screen, or each corner of a line. */
++const centre = (page, selector) => page.locator(selector).evaluate((node) => { const { x, y, width, height } = node.getBoundingClientRect(); return [x + width / 2, y + height / 2]; });
++const corners = (page, selector) => page.locator(selector).evaluateAll((all) => all.map((node) => [...node.points].map((at) => { const point = at.matrixTransform(node.getScreenCTM()); return [point.x, point.y]; })));
++const words = (page) => page.locator('[data-path-words]').textContent();
++const check = async (page, count) => {
++  await page.waitForFunction(() => !document.querySelector('[data-mm-enter-action="submit"]').hasAttribute('data-mm-blank-submit'));
++  await page.locator('[data-mm-enter-action="submit"]').click();
++  await page.waitForFunction((wanted) => window.__mmGraded.length === wanted, count, { timeout: 10000 });
++  return page.evaluate(() => window.__mmGraded.at(-1));
++};
++const near = (a, b, much) => Math.hypot(a[0] - b[0], a[1] - b[1]) < much;
++
++try {
++  for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true], [320, 640, 'small', false]]) {
++    const at = (item) => `${item} at ${width}x${height}${issued ? ', issued by the server' : ''}`;
++    const touch = device !== 'laptop';
++    const open = async (item) => {
++      const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, deviceScaleFactor: shots ? 2 : 1 });
++      const page = await context.newPage();
++      page.on('pageerror', (error) => errors.push(`${at(item)}: ${error?.message || error}`));
++      page.on('console', (message) => { if (message.type() === 'error' && !/favicon\.ico$|\/@fs\/.*\.woff2$/.test(message.location().url || '')) errors.push(`${at(item)}: ${message.text()}`); });
++      await page.goto(`${origin}/tests/browser/planeFigures.html?item=path-${item}${issued ? '&issued=1' : ''}`, { waitUntil: 'networkidle' });
++      await page.locator(GRID).waitFor();
++      return page;
++    };
++    const shot = async (page, name) => { if (shots && !issued) await screenshotKeepingTouch(page, { path: path.join(shots, `path-${name}-${device}.png`) }); };
++    const press = async (page, place) => {
++      const [x, y] = spot(await scale(page), place);
++      await (touch ? page.touchscreen.tap(x + 2, y - 2) : page.mouse.click(x + 2, y - 2));
++    };
++
++    for (const [item, points] of Object.entries(RIGHT)) {
++      const page = await open(item);
++      if (issued) assert.deepEqual(Object.keys(await page.evaluate(() => window.__mmIssued.tool)).sort(), ['asked', 'mode', 'prompt', 'reach'], `${at(item)}: only the named fields are sent`);
++      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++      assert.ok(wide <= 0, `${at(item)}: the page scrolls sideways by ${wide}px`);
++      for (const [index, place] of points.entries()) {
++        await press(page, place);
++        const drawn = await centre(page, `[data-path-point="${index + 1}"]`);
++        const wanted = spot(await scale(page), place);
++        assert.ok(near(drawn, wanted, 2), `${at(item)}: point ${index + 1} is drawn where it was placed: ${drawn} and ${wanted}`);
++      }
++      // Joined in order, and each mark points from one t's point to the next's.
++      const where = await scale(page);
++      const joins = await corners(page, '[data-path-join]');
++      assert.deepEqual(joins.map((join) => join.every((end, part) => near(end, spot(where, points[joins.indexOf(join) + part]), 2))), points.slice(1).map(() => true), at(item));
++      const ways = await corners(page, '[data-path-way]');
++      assert.equal(ways.length, points.length - 1, at(item));
++      ways.forEach(([one, head, two], index) => {
++        const [from, to] = [points[index], points[index + 1]].map((place) => spot(where, place));
++        const back = [(one[0] + two[0]) / 2, (one[1] + two[1]) / 2];
++        assert.ok(Math.hypot(head[0] - to[0], head[1] - to[1]) < Math.hypot(back[0] - to[0], back[1] - to[1]) && near(head, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 14), `${at(item)}: mark ${index + 1} shows the way`);
++      });
++      for (const text of await page.locator(`${GRID} text`).evaluateAll((all) => all.map((one) => { const [box, grid] = [one, one.ownerSVGElement].map((each) => each.getBoundingClientRect()); return { says: one.textContent, px: (parseFloat(getComputedStyle(one).fontSize) * grid.width) / 470, inside: box.left >= grid.left && box.right <= grid.right && box.top >= grid.top && box.bottom <= grid.bottom }; }))) assert.ok(text.px >= 12 && text.inside, `${at(item)}: ${JSON.stringify(text)}`);
++      await shot(page, item);
++      const graded = await check(page, 1);
++      assert.equal(graded.isCorrect, true, at(item));
++      if (issued) captured[item] = { pathToolId: 'vectorGrid', rawWork: graded.raw };
++      else {
++        // The whole path, through every point and on the grid, and a mark between each two.
++        await page.getByText('Every point is in the right place.').first().waitFor({ timeout: 3000 });
++        const now = await scale(page); // it scrolls: first
++        const [curve] = await corners(page, '[data-path-curve]');
++        points.forEach((place, index) => assert.ok(near(curve[index * 40], spot(now, place), 2), `${at(item)}: the path goes through ${place}`));
++        const grid = await page.locator(GRID).boundingBox();
++        assert.ok(curve.every(([x, y]) => x >= grid.x && x <= grid.x + grid.width && y >= grid.y && y <= grid.y + grid.height), `${at(item)}: the path stays on the grid`);
++        assert.deepEqual([await page.locator('[data-path-way]').count(), await page.locator('[data-path-join]').count()], [points.length - 1, 0], at(item));
++        await shot(page, `${item}-right`);
++      }
++      await page.context().close();
++    }
++
++    // From the keyboard alone: moving the marker plots nothing, and Space does. Then mended with the buttons.
++    const page = await open('robot');
++    const many = async (key, times) => { for (let i = 0; i < times; i += 1) await page.keyboard.press(key); };
++    await page.locator(GRID).focus();
++    await many('ArrowRight', 1);
++    assert.match(await words(page), /^t = 0: not plotted yet\. 0 of 5 plotted\. Marker at \(1, 0\)\./, at('keyboard'));
++    assert.equal(await page.locator('[data-path-point]').count(), 0, at('the marker alone plots nothing'));
++    await many('ArrowLeft', 1);
++    await page.keyboard.press(' ');
++    assert.match(await words(page), /^t = 1: not plotted yet\. 1 of 5 plotted\./, at('the next t is chosen'));
++    await page.getByRole('button', { name: /^t = 0\s*, plotted$/ }).waitFor({ timeout: 3000 }); // heard, not only seen
++    await many('ArrowLeft', 3); await many('ArrowUp', 1); await page.keyboard.press(' ');
++    await many('ArrowLeft', 1); await many('ArrowUp', 1); await page.keyboard.press('Enter');
++    await many('ArrowRight', 1); await many('ArrowUp', 1); await page.keyboard.press(' ');
++    await many('ArrowRight', 2); await many('ArrowUp', 1); await page.keyboard.press(' ');
++    assert.equal((await check(page, 1)).isCorrect, false, at('keyboard'));
++    if (!issued) await page.getByText('4 of the 5 points are in the right place.').first().waitFor({ timeout: 3000 });
++    await shot(page, 'wrong');
++    for (const [name, times] of [['Move right', 2], ['Move up', 1], ['Move left', 1], ['Move down', 1]]) for (let i = 0; i < times; i += 1) await page.locator(`[data-arrow-move="${name}"]`).click();
++    assert.match(await words(page), /^t = 4: \(−1, 4\)\. 5 of 5 plotted\. Marker at \(0, 4\)\./, at('buttons'));
++    await page.locator('[data-path-place]').click();
++    assert.equal((await check(page, 2)).isCorrect, true, at('buttons'));
++    await page.context().close();
++
++    // A point chosen and moved by a press, then started again.
++    const again = await open('robot');
++    await press(again, [0, 0]); await press(again, [-3, 1]);
++    await again.locator('[data-path-hold="2"]').click();
++    await press(again, [2, 2]);
++    assert.match(await words(again), /^t = 1: \(2, 2\)\. 2 of 5/, at('a point moved stays chosen'));
++    await again.locator('[data-path-clear]').click();
++    assert.equal(await again.locator('[data-path-point]').count(), 0, at('start again'));
++    await again.context().close();
++  }
++  assert.deepEqual(errors, []);
++  if (process.env.CAPTURE) writeFileSync(process.env.CAPTURE, `${JSON.stringify(captured, null, 2)}\n`);
++  console.log(`A point that moves: ${Object.keys(RIGHT).length} questions by press, by keyboard and by button, on a laptop and two phones, here and as the server sends them. All as they should be.`);
++} finally { await browser.close(); }
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 75ceca4270143957e7482375ea3725fb6ea1f397..8bd5979701699d3c8dfd1b56448671632dfc688a 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -52,10 +52,18 @@ const ARROWS = {
+   'Draw −2u.': { reach: 6, given: [[1, 4, 3, 3]], drawn: [[0, 0, -4, 2]], names: ['u', '−2u'] },
+   'w. Start at (−3, 2).': { reach: 7, given: [[0, 0, 4, -6]], drawn: [[-3, 2, -1, -1]], names: ['w', '1/2w'] },
+   'A boat goes 3 km east': { reach: 6, given: [], drawn: [[0, 0, 3, 4]], names: [] },
+-  'Show u − 2v with arrows.': { reach: 6, given: [[0, 0, 2, 3], [0, 0, -1, 1]], drawn: [[0, 0, 2, 3], [2, 3, 4, 1], [0, 0, 4, 1]], names: ['u', 'v', 'u', '−2v', 'u − 2v'] },
++  'Show u − 2v with arrows.': { reach: 6, given: [[0, 0, 2, 3], [0, 0, -1, 1]], drawn: [[0, -2, 2, 1], [2, 1, 4, -1], [0, -2, 4, -1]], names: ['u', 'v', 'u', '−2v', 'u − 2v'] },
+   'Show u + v + w with arrows.': { reach: 8, given: [[0, 0, 5, 0], [0, 0, 1, 6], [0, 0, -4, 3]], drawn: [[-3, -2, 2, -2], [2, -2, 3, 4], [3, 4, -1, 7], [-3, -2, -1, 7]], names: ['u', 'v', 'w', 'u', 'v', 'w', 'u + v + w'] },
+ };
+ 
++// Each grid for a point that moves: how far it reaches, and on a key the point for each t and how many marks show the way, worked by hand.
++const PATHS = {
++  'Graph x = t − 2, y = t² − 3': { reach: 7, points: [[-3, -2], [-2, -3], [-1, -2], [0, 1], [1, 6]] },
++  'Graph x = 4cos(t), y = 3sin(t)': { reach: 6, points: [[4, 0], [0, 3], [-4, 0], [0, -3], [4, 0]] },
++  'Graph x = 4 − 2t, y = 4t − 2': { reach: 12, points: [[4, -2], [3, 0], [2, 2], [-2, 10]] },
++  'After t seconds a robot is at': { reach: 6, points: [[0, 0], [-3, 1], [-4, 2], [-3, 3], [0, 4]] },
++};
++
+ // Each graph's lines from left to right, its dots, and its arrowheads: where the tip is on the grid's edge, and −1 for left.
+ const GRAPHS = {
+   'y = x + 2 when x < 1, and y = −1 when x ≥ 1.': { drawn: [[[-8, -6], [1, 3]], [[1, -1], [8, -1]]], dots: [[1, 3, 'open'], [1, -1, 'filled']], heads: [[-8, -6, -1], [8, -1, 1]] },
+@@ -171,7 +179,7 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+   assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
+   // Every circle and piecewise graph, found by its question's own words.
+-  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(POLAR).length + Object.keys(ARROWS).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length + Object.keys(INVERSES_READ).length + Object.keys(TANGENTS).length + Object.keys(SECANTS).length + Object.keys(SECANTS_READ).length + Object.keys(TANGENTS_READ).length + Object.keys(ARCTANGENTS).length + Object.keys(ARCTANGENTS_READ).length, `${mode}: a drawing for each question`);
++  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(POLAR).length + Object.keys(ARROWS).length + Object.keys(PATHS).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length + Object.keys(INVERSES_READ).length + Object.keys(TANGENTS).length + Object.keys(SECANTS).length + Object.keys(SECANTS_READ).length + Object.keys(TANGENTS_READ).length + Object.keys(ARCTANGENTS).length + Object.keys(ARCTANGENTS_READ).length, `${mode}: a drawing for each question`);
+   const showing = (prompt) => { const found = drawings.filter(({ says }) => says.includes(prompt)); assert.equal(found.length, 1, `${mode}: ${prompt}`); return found[0]; };
+   drawings.forEach(({ says, width, lines }) => { assert.ok(width >= 300, `${mode}: ${width}px wide: ${says}`); assert.equal(lines, 0, `${mode}: the drawing is the place to answer, with no empty box under it: ${says}`); });
+   for (const [prompt, { turn, marks }] of Object.entries(CIRCLES)) {
+@@ -199,6 +207,12 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+     assert.deepEqual(shows.names, mode === 'student' ? names.slice(0, given.length) : names, `${mode}: ${prompt}`);
+     assert.ok(shows.numbers >= 12, `${mode}: ${prompt}`);
+   }
++  for (const [prompt, { reach, points }] of Object.entries(PATHS)) {
++    const { says, points: shown, ways, curve, across, numbers } = showing(prompt);
++    assert.equal(numbers, 4 * Math.floor(reach / (reach > 10 ? 4 : reach > 6 ? 2 : 1)), `${mode}: ${prompt}`);
++    assert.deepEqual([shown, ways, curve > 50, across], mode === 'student' ? [[], 0, false, 0] : [points, points.length - 1, true, reach], `${mode}: ${prompt}`);
++    assert.match(says, /join them in the order of t/, `${mode}: ${prompt}`);
++  }
+   for (const [prompt, wanted] of Object.entries({ ...GRAPHS, ...DESCRIBED })) {
+     const { drawn, dots, heads, curves } = showing(prompt);
+     const { curves: rules = [], ...straight } = wanted;
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index 6e24dc845e652f4802b83fdc4c4db59957a718e5..397429cb09ec9166c7d34dac625e6c4c403f8cbd 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -11,7 +11,7 @@ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import { POLAR_ITEMS } from './polarGridItems.mjs';
+-import { VECTOR_ITEMS } from './vectorGridItems.mjs';
++import { PATH_ITEMS, VECTOR_ITEMS } from './vectorGridItems.mjs';
+ import '../../src/index.css';
+ 
+ const outputMode = new URLSearchParams(window.location.search).get('mode') || 'student';
+@@ -21,7 +21,7 @@ const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text:
+ const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
+ // Figures that reach far from the origin: the paper's grid is wider than the screen's.
+ const reaching = (far) => ({ ...PLANE_FIGURE_ITEMS.rule, questionId: `far-${far}`, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
+-const everyQuestion = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(POLAR_ITEMS), ...Object.values(VECTOR_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), ...Object.values(INVERSE_READING_ITEMS), ...Object.values(TANGENT_ITEMS), ...Object.values(TANGENT_READING_ITEMS), ...Object.values(ARCTANGENT_ITEMS), ...Object.values(ARCTANGENT_READING_ITEMS), ...Object.values(SECANT_ITEMS), ...Object.values(SECANT_READING_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++const everyQuestion = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(POLAR_ITEMS), ...Object.values(VECTOR_ITEMS), ...Object.values(PATH_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), ...Object.values(INVERSE_READING_ITEMS), ...Object.values(TANGENT_ITEMS), ...Object.values(TANGENT_READING_ITEMS), ...Object.values(ARCTANGENT_ITEMS), ...Object.values(ARCTANGENT_READING_ITEMS), ...Object.values(SECANT_ITEMS), ...Object.values(SECANT_READING_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
+ 
+ // Printed as two papers, ?part=1 and ?part=2: one of them all takes minutes to make.
+ const half = Math.ceil(everyQuestion.length / 2);
+@@ -59,7 +59,12 @@ const questions = new URLSearchParams(window.location.search).get('part') === '2
+   /** Each arrow on a grid for vectors: whose it is and its two ends, read from where its line starts and its head points. */
+   const arrowsShow = (svg) => {
+     const numbers = [...svg.querySelectorAll('[data-arrow-number]')];
++    const [path, ...points] = [...svg.querySelectorAll('[data-path-curve], [data-path-point]')];
++    // How far the grid goes, from where the first point is drawn and where it is said to be.
++    const first = points.map((node) => [node.dataset.pathPoint.split(' ').map(Number), node.cx.baseVal.value, node.cy.baseVal.value]).find(([[x, y]]) => x || y);
+     return {
++      curve: path ? path.points.numberOfItems : 0, ways: svg.querySelectorAll('[data-path-way]').length, points: points.map((node) => node.dataset.pathPoint.split(' ').map(Number)),
++      across: first ? Math.round(first[0][0] ? (first[0][0] * 212) / (first[1] - 235) : (first[0][1] * 212) / (235 - first[2])) : 0,
+       numbers: numbers.length, names: [...svg.querySelectorAll('[data-arrow-name]')].map((node) => node.textContent),
+       arrows: [...svg.querySelectorAll('[data-arrow-line]')].map((line) => {
+         const [tip] = line.nextElementSibling.getAttribute('points').split(' ').map((pair) => pair.split(',').map(Number));
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 7d0e1ef66194819f1fd071ec759e595bc3a14f34..a6d1915db73dd235f4689ca61ae298ead65bce33 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -1,6 +1,6 @@
+ // THE NEW COURSES' TOOLS (Shapes on the Plane, the Proof Builder, the Unit Circle, step and piecewise graphs, sine and cosine graphs), mounted through the real QuestionEngine the way App.jsx
+ // mounts a student's question, in a dev server whose build constant has
+-// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs, tangentGraph.mjs, waveReading.mjs, inverseReading.mjs, tangentReading.mjs, arctanGraph.mjs, secantGraph.mjs, polarGrid.mjs and vectorGrid.mjs.
++// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs, tangentGraph.mjs, waveReading.mjs, inverseReading.mjs, tangentReading.mjs, arctanGraph.mjs, secantGraph.mjs, polarGrid.mjs, vectorGrid.mjs and movingPoint.mjs.
+ //
+ //   &tries=1    the question already tried once: its second hint opens after a try
+ //   ?setting=1  Pre-Flight's setting for written proofs, on its own
+@@ -21,7 +21,7 @@ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS, freeOf } from './proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import { POLAR_ITEMS } from './polarGridItems.mjs';
+-import { VECTOR_ITEMS } from './vectorGridItems.mjs';
++import { PATH_ITEMS, VECTOR_ITEMS } from './vectorGridItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import COMPOSITE_SET from '../../docs/plans/new-courses/teacher-import/One_Function_from_Two.json';
+@@ -53,7 +53,7 @@ function Setting() {
+ }
+ const params = new URLSearchParams(window.location.search);
+ const item = params.get('item') || 'image';
+-const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(POLAR_ITEMS).map(([name, question]) => [`polar-${name}`, question])), ...Object.fromEntries(Object.entries(VECTOR_ITEMS).map(([name, question]) => [`arrow-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, question]) => [`tangent-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, question]) => [`level-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, question]) => [`secant-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, question]) => [`secant-read-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
++const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(POLAR_ITEMS).map(([name, question]) => [`polar-${name}`, question])), ...Object.fromEntries(Object.entries(VECTOR_ITEMS).map(([name, question]) => [`arrow-${name}`, question])), ...Object.fromEntries(Object.entries(PATH_ITEMS).map(([name, question]) => [`path-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, question]) => [`tangent-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, question]) => [`level-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, question]) => [`secant-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, question]) => [`secant-read-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
+ if (params.get('asks')) authored.asks = params.get('asks').split(',');
+ const issued = params.get('issued') === '1' ? buildPublicToolPayload(authored) : null;
+ window.__mmGraded = [];
+diff --git a/tests/browser/vectorGrid.mjs b/tests/browser/vectorGrid.mjs
+index 7eadff8f050464b1230f4c0544065e651865831f..a464b46be2af840178f6c27d7b306bc486bbb67d 100644
+--- a/tests/browser/vectorGrid.mjs
++++ b/tests/browser/vectorGrid.mjs
+@@ -124,6 +124,7 @@ try {
+     assert.match(await words(page), /^u: tail at \(−3, −1\), no tip yet/, at('a tip on its tail is not an arrow'));
+     await many('ArrowRight', 2); await many('ArrowUp', 3);
+     await page.keyboard.press('Enter');
++    await page.getByRole('button', { name: /^u\s*, drawn$/ }).waitFor({ timeout: 3000 }); // heard, not only seen
+     assert.match(await words(page), /^−2v: not drawn yet\. 1 of 3 drawn\. Marker at \(−1, 2\)\./, at('the next arrow is chosen, and the marker is at the last tip'));
+     await page.keyboard.press(' ');
+     await many('ArrowRight', 2); await many('ArrowDown', 2);
+diff --git a/tests/browser/vectorGridItems.mjs b/tests/browser/vectorGridItems.mjs
+index cb460cb97c092848564b0c9e6cbabf39d6fd4531..e21aba25106248dbc3ecf63f78037acbb785515f 100644
+--- a/tests/browser/vectorGridItems.mjs
++++ b/tests/browser/vectorGridItems.mjs
+@@ -13,3 +13,13 @@ export const VECTOR_ITEMS = {
+   // Three terms, from a place the question names, on a larger grid.
+   three: { ...base, questionId: 'ar-three', mode: 'tipToTail', vectors: { u: '<5, 0>', v: '<1, 6>', w: '<-4, 3>' }, draw: 'u + v + w', from: '(-3, -2)', reach: 8, prompt: 'Show u + v + w with arrows. Start at (−3, −2).' },
+ };
++/* A point that moves, its equations and its values of t: for movingPoint.mjs in a browser and the tests. */
++export const PATH_ITEMS = {
++  parabola: { ...base, questionId: 'mp-parabola', mode: 'movingPoint', parametric: 'x = t - 2, y = t^2 - 3', at: ['-1', '0', '1', '2', '3'], prompt: 'Graph x = t − 2, y = t² − 3 for t = −1, 0, 1, 2 and 3.' },
++  // Two values of t at one point, and angles.
++  ellipse: { ...base, questionId: 'mp-ellipse', mode: 'movingPoint', parametric: 'x = 4cos(t), y = 3sin(t)', at: ['0', 'π/2', 'π', '3π/2', '2π'], prompt: 'Graph x = 4cos(t), y = 3sin(t) for t = 0, π/2, π, 3π/2 and 2π.' },
++  // Moving to the left and up, with a fraction, on the largest grid.
++  line: { ...base, questionId: 'mp-line', mode: 'movingPoint', parametric: 'x = 4 - 2t, y = 4t - 2', at: ['0', '1/2', '1', '3'], reach: 12, prompt: 'Graph x = 4 − 2t, y = 4t − 2 for t = 0, 1/2, 1 and 3.' },
++  // A situation: the path turns back.
++  robot: { ...base, questionId: 'mp-robot', mode: 'movingPoint', parametric: 'x = t^2 - 4t, y = t', at: ['0', '1', '2', '3', '4'], prompt: 'After t seconds a robot is at x = t² − 4t, y = t, in meters. Graph its path for t = 0, 1, 2, 3 and 4.' },
++};
+diff --git a/tests/platform/fixtures/capturedMovingPoint.json b/tests/platform/fixtures/capturedMovingPoint.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a746aeafff248081a2bbb96170d05232051d7584
+--- /dev/null
++++ b/tests/platform/fixtures/capturedMovingPoint.json
+@@ -0,0 +1,106 @@
++{
++  "parabola": {
++    "pathToolId": "vectorGrid",
++    "rawWork": {
++      "points": [
++        [
++          -3,
++          -2
++        ],
++        [
++          -2,
++          -3
++        ],
++        [
++          -1,
++          -2
++        ],
++        [
++          0,
++          1
++        ],
++        [
++          1,
++          6
++        ]
++      ]
++    }
++  },
++  "ellipse": {
++    "pathToolId": "vectorGrid",
++    "rawWork": {
++      "points": [
++        [
++          4,
++          0
++        ],
++        [
++          0,
++          3
++        ],
++        [
++          -4,
++          0
++        ],
++        [
++          0,
++          -3
++        ],
++        [
++          4,
++          0
++        ]
++      ]
++    }
++  },
++  "line": {
++    "pathToolId": "vectorGrid",
++    "rawWork": {
++      "points": [
++        [
++          4,
++          -2
++        ],
++        [
++          3,
++          0
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          -2,
++          10
++        ]
++      ]
++    }
++  },
++  "robot": {
++    "pathToolId": "vectorGrid",
++    "rawWork": {
++      "points": [
++        [
++          0,
++          0
++        ],
++        [
++          -3,
++          1
++        ],
++        [
++          -4,
++          2
++        ],
++        [
++          -3,
++          3
++        ],
++        [
++          0,
++          4
++        ]
++      ]
++    }
++  }
++}
+diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
+index 13d66f8a59d3ef58abfa840cd464fbefd016b13e..d8c15f9c194592fb12d8a67417b191e044e8b4ea 100644
+--- a/tests/platform/fixtures/toolDraftScenes.mjs
++++ b/tests/platform/fixtures/toolDraftScenes.mjs
+@@ -18,7 +18,7 @@ import { PROOF_ITEMS } from '../../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../../browser/pieceGraphItems.mjs';
+ import { POLAR_ITEMS } from '../../browser/polarGridItems.mjs';
+-import { VECTOR_ITEMS } from '../../browser/vectorGridItems.mjs';
++import { PATH_ITEMS, VECTOR_ITEMS } from '../../browser/vectorGridItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../../browser/waveGraphItems.mjs';
+ 
+ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
+@@ -111,6 +111,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   ...Object.entries(POLAR_ITEMS).map(([id, question]) => ({ id: `polarGrid-${id}`, switchOn: 'NEW_COURSES', ...question })),
+   // Vectors as arrows: the ends placed.
+   ...Object.entries(VECTOR_ITEMS).map(([id, question]) => ({ id: `vectorGrid-${id}`, switchOn: 'NEW_COURSES', ...question })),
++  // A point that moves: the points plotted.
++  ...Object.entries(PATH_ITEMS).map(([id, question]) => ({ id: `movingPoint-${id}`, switchOn: 'NEW_COURSES', ...question })),
+   // Sine and cosine graphs: the two points.
+   ...Object.entries({ ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([id, question]) => [`drawn-${id}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([id, question]) => [`branch-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([id, question]) => [`level-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([id, question]) => [`level-read-${id}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([id, question]) => [`secant-${id}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([id, question]) => [`secant-read-${id}`, question])) }).map(([id, question]) => ({ id: `waveGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
+ ].map((question) => Object.freeze(question)));
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 6773060bbfac7e26ee13c1ebc01487dc9f9daa83..f99a58efdc5d9e6cecf9091239c6ce08275035d5 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -445,7 +445,7 @@ const NOT_A_BOARD = {
+   'src/tools/pieceGraph/ReadGraph.jsx': 'the grid a piecewise graph, an arcsine or an arccosine to read is drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
+   'src/tools/waveGraph/WaveLines.jsx': 'the grid a wave is drawn on, marked in π, inside the drawings of WaveGraph.jsx and DescribeWave.jsx (DRAWINGS, below)',
+   'src/tools/polarGrid/PolarGrid.jsx': 'the round grid of polar points and graphs, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+-  'src/tools/vectorGrid/VectorGrid.jsx': 'the square grid vectors are drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
++  'src/tools/vectorGrid/gridPieces.jsx': 'the square grid vectors and a moving point are drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
+   'src/tools/unitCircle/UnitCircle.jsx': 'the unit circle and its axes, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+   'src/components/liveChallenge/InequalityNumberLine.jsx': 'a number line, not a plane: one of the other drawings (DRAWINGS, below)',
+   'src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx': 'three planes in a 3D model, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+@@ -496,6 +496,7 @@ const DRAWINGS = [
+   ['src/tools/waveGraph/DescribeWave.jsx', 'svg', 'data-wave-grid=""', ''],
+   ['src/tools/polarGrid/PolarGrid.jsx', 'svg', 'data-polar-grid=""', ''],
+   ['src/tools/vectorGrid/VectorGrid.jsx', 'svg', 'data-arrow-grid=""', ''],
++  ['src/tools/vectorGrid/MovingPoint.jsx', 'svg', 'data-path-grid=""', ''],
+   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
+   ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
+diff --git a/tests/platform/movingPoint.test.mjs b/tests/platform/movingPoint.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d4545c479e46dcda064cd0fffdf2529dd03708a
+--- /dev/null
++++ b/tests/platform/movingPoint.test.mjs
+@@ -0,0 +1,209 @@
++/*
++ * A POINT THAT MOVES (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G: P.3A),
++ * WITH NEW_COURSES ON: read, marked, issued by the server, assigned. It is a mode of the
++ * vectorGrid tool, whose registries are tests/platform/vectorGrid.test.mjs. The build
++ * constant is set before anything is imported (this file is its own process).
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++
++const root = new URL('../../', import.meta.url);
++const SET = 'docs/plans/new-courses/teacher-import/A_Point_That_Moves.json';
++const text = readFileSync(new URL(SET, root), 'utf8');
++
++test('off (as shipped): nothing issues it, imports it or tells the teacher\'s AI of it', () => {
++  // Child processes: this file's "on" below does not reach them.
++  const { NODE_TEST_CONTEXT: _parent, ...env } = process.env;
++  const child = (args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', env, maxBuffer: 1e8 });
++  const run = child(['--input-type=module', '-e', `
++    const c = await import('./functions/shared/pathToolContracts.mjs');
++    const { PATH_ITEMS } = await import('./tests/browser/vectorGridItems.mjs');
++    const { vectorGridGrader } = await import('./functions/shared/serverGrading/tools/vectorGrid.mjs');
++    const { buildAuthoringContract } = await import('./src/platform/contract/authoringContract.js');
++    const { AUTHORING_INTENT_V5_ACTIONS } = await import('./src/platform/contract/authoringIntentV5.js');
++    const told = buildAuthoringContract() + AUTHORING_INTENT_V5_ACTIONS.join();
++    console.log(JSON.stringify([c.isPathEligible(PATH_ITEMS.robot), c.buildPublicToolPayload(PATH_ITEMS.robot), vectorGridGrader().grade(PATH_ITEMS.robot, { points: [] }).reason, told.includes('matchTableGrid'), /plotParametric|## Parametric/.test(told)]));`]);
++  assert.equal(run.status, 0, run.stderr);
++  assert.deepEqual(JSON.parse(run.stdout), [false, null, 'new-courses-off', true, false]);
++  const imported = child(['scripts/check-teacher-import.mjs', SET]);
++  assert.equal(imported.status, 1, imported.stdout + imported.stderr);
++  assert.match(imported.stdout, /THREW Error: V5 question 1 does not contain enough mathematical intent to choose a student tool/);
++});
++
++globalThis.__NEW_COURSES__ = true;
++const { PATH_ITEMS: ITEMS } = await import('../browser/vectorGridItems.mjs');
++const { readVectorGrid, vectorGridQuestionProblems } = await import('../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs');
++const { STEPS, readTime } = await import('../../functions/shared/toolMath/vectorGrid/movingPoint.mjs');
++const { vectorGridGrader } = await import('../../functions/shared/serverGrading/tools/vectorGrid.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse, isPathEligible } = await import('../../functions/shared/pathToolContracts.mjs');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { pathMarks, spotOf, wayMark } = await import('../../src/tools/vectorGrid/vectorDrawing.js');
++
++/** The lesson's verdict, once the server and My Math Path have given the same one for the same work. */
++const mark = (question, points) => {
++  const work = { points };
++  const browser = vectorGridGrader().grade(question, work);
++  const server = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'vectorGrid', work: structuredClone(work) }) });
++  const path = gradePathResponse({ privateGrading: JSON.parse(JSON.stringify(buildPrivateToolGrading(question))), raw: work });
++  assert.deepEqual([server.isComplete, server.isCorrect, server.score], [browser.isComplete, browser.isCorrect, browser.score], 'browser and server agree');
++  assert.deepEqual([path.isCorrect, path.score], [browser.isCorrect, browser.score], 'and My Math Path');
++  return browser;
++};
++// The points, worked by hand.
++const RIGHT = {
++  parabola: [[-3, -2], [-2, -3], [-1, -2], [0, 1], [1, 6]], ellipse: [[4, 0], [0, 3], [-4, 0], [0, -3], [4, 0]],
++  line: [[4, -2], [3, 0], [2, 2], [-2, 10]], robot: [[0, 0], [-3, 1], [-4, 2], [-3, 3], [0, 4]],
++};
++const PARABOLA = { mode: 'movingPoint', parametric: 'x = t - 2, y = t^2 - 3', at: ['-1', '0', '1'] };
++const why = (more) => vectorGridQuestionProblems({ ...PARABOLA, ...more }).join(' ');
++
++test('a value of t as it is written and as it is used', () => {
++  for (const [says, shown, is] of [['-2', '−2', -2], ['−2', '−2', -2], [3, '3', 3], [-0.5, '−0.5', -0.5], ['1/2', '1/2', 0.5], ['π', 'π', Math.PI], ['-3π/4', '−3π/4', (-3 * Math.PI) / 4], ['2pi', '2π', 2 * Math.PI], ['\\pi/2', 'π/2', Math.PI / 2], ['0', '0', 0], ['-0', '−0', 0]]) {
++    const read = readTime(says);
++    assert.equal(read.says, shown);
++    assert.ok(Object.is(read.is, is) || Math.abs(read.is - is) < 1e-12, `${says}: ${read.is}`);
++  }
++  for (const bad of ['t', '', '1/0', 'π/0', '2^3', '1/2/3', '--1', null, undefined, {}, NaN, Infinity]) assert.equal(readTime(bad), null, String(bad));
++});
++
++test('each kind of question is marked alike in the lesson, by the server and on My Math Path, point by point', () => {
++  assert.deepEqual(Object.keys(RIGHT), Object.keys(ITEMS));
++  Object.entries(RIGHT).forEach(([name, points]) => {
++    const good = mark(ITEMS[name], points);
++    assert.deepEqual([good.isComplete, good.isCorrect, good.score, good.parts.length], [true, true, 1, points.length], name);
++    points.forEach((_, index) => {
++      const moved = mark(ITEMS[name], points.map(([x, y], other) => (other === index ? [x, y - 1] : [x, y])));
++      assert.deepEqual([moved.isCorrect, moved.parts.map(({ isCorrect }) => isCorrect).indexOf(false), moved.score], [false, index, (points.length - 1) / points.length], `${name} ${index}`);
++      const across = mark(ITEMS[name], points.map(([x, y], other) => (other === index ? [x - 1, y] : [x, y])));
++      assert.equal(across.parts[index].isCorrect, false, `${name} ${index} across`);
++      const missing = mark(ITEMS[name], points.map((place, other) => (other === index ? null : place)));
++      assert.deepEqual([missing.isComplete, missing.isCorrect], [false, false], `${name} ${index}`);
++    });
++    for (const bad of [[], ['x'], [null], [[0]], [[0.5, 0]], [['0', 0]], [[99, 0]]]) assert.deepEqual([mark(ITEMS[name], bad).isCorrect, mark(ITEMS[name], bad).score], [false, 0], `${name} ${JSON.stringify(bad)}`);
++  });
++  // A point off the grid is not one that was plotted.
++  const off = mark(ITEMS.robot, [[0, 7], ...RIGHT.robot.slice(1)]);
++  assert.deepEqual([off.isComplete, off.parts[0].isComplete, off.score], [false, false, 0.8]);
++  // The right points for the wrong t's: the parabola walked the other way keeps only the one in the middle.
++  assert.equal(mark(ITEMS.parabola, [...RIGHT.parabola].reverse()).parts.filter(({ isCorrect }) => isCorrect).length, 1);
++  assert.deepEqual(mark(ITEMS.ellipse, RIGHT.ellipse).parts.map(({ label }) => label)[3], 'The point for t = 3π/2');
++});
++
++test('the path goes through every point in order, and has room: what leaves the grid between two points is refused', () => {
++  Object.entries(ITEMS).forEach(([name, item]) => {
++    const { path, wanted, reach } = readVectorGrid(item);
++    assert.equal(path.length, (wanted.length - 1) * STEPS + 1, name);
++    wanted.forEach(([x, y], index) => assert.ok(Math.hypot(path[index * STEPS][0] - x, path[index * STEPS][1] - y) < 1e-9, `${name} ${index}`));
++    assert.ok(path.flat().every((part) => Math.abs(part) <= reach), name);
++    // Halfway from one t to the next, on the ellipse: on it, and not on the straight join.
++    if (name === 'ellipse') assert.ok(Math.abs((path[STEPS / 2][0] / 4) ** 2 + (path[STEPS / 2][1] / 3) ** 2 - 1) < 1e-9 && path[STEPS / 2][0] > 2.5);
++  });
++  // At t = 0 and 6 it is at 0, and at t = 3 it is 9 up, though 3 is not asked.
++  const hill = { ...PARABOLA, parametric: 'x = t, y = 6t - t^2', at: ['0', '1', '5', '6'] };
++  assert.equal(readVectorGrid(hill).reach, 10);
++  assert.match(why({ ...hill, reach: 8 }), /reaches 9, more than 8/);
++  assert.equal(why({ ...hill, reach: 9 }), '');
++});
++
++test('a question that cannot be drawn is refused, and says why', () => {
++  assert.equal(why({}), '');
++  for (const [more, words] of [
++    [{ parametric: undefined }, /needs `parametric`/], [{ parametric: 'x = t' }, /needs `parametric`.*both x = and y =/], [{ parametric: 'x = s, y = t' }, /the same letter/],
++    [{ parametric: 'x = 2, y = 3' }, /needs a letter such as t/], [{ at: undefined }, /needs `at` as a list/], [{ at: ['0', 'one', '2'] }, /cannot read in `at`: one/],
++    [{ at: ['0', '1'] }, /3 to 9 values/], [{ at: Array.from({ length: 10 }, (_, t) => t) }, /3 to 9 values/], [{ at: ['0', '2', '1'] }, /in order, smallest first/], [{ at: ['0', '1', '1'] }, /in order, smallest first/],
++    [{ at: ['0', '1/2', '1'] }, /t = 1\/2, where the point is not on a crossing/], [{ parametric: 'x = t, y = sqrt(t)', at: ['-1', '0', '1'] }, /no point at t = −1/],
++    [{ parametric: 'x = t, y = 4/t', at: ['-2', '-1', '1', '2'] }, /a grid that reaches|so its path has a gap/], [{ parametric: 'x = 2, y = t^2', at: ['-1', '0', '1'] }, /fewer than 3 different points/],
++    [{ parametric: 'x = 5t, y = t', at: ['0', '1', '3'] }, /reaches 15, more than 12/], [{ reach: 3 }, /whole number from 4 to 12/], [{ reach: '8' }, /whole number from 4 to 12/],
++  ]) assert.match(why(more), words, JSON.stringify(more));
++});
++
++test('issued: the prompt and the values of t travel, never a point or the equations; a copy is never marked', () => {
++  Object.entries(ITEMS).forEach(([name, item]) => {
++    const { tool } = buildPublicToolPayload({ ...item, answer: 'SECRET', explanation: 'SECRET', wanted: ['SECRET'], path: 'SECRET' });
++    assert.doesNotMatch(JSON.stringify(tool), /SECRET/, name);
++    assert.deepEqual(Object.keys(tool).sort(), ['asked', 'mode', 'prompt', 'reach'], name);
++    const [seen, own] = [readVectorGrid(tool, { issued: true }), readVectorGrid(item)];
++    for (const key of ['ok', 'mode', 'asked', 'reach']) assert.deepEqual(seen[key], own[key], `${name} ${key}`);
++    assert.deepEqual([seen.wanted, seen.path], [undefined, undefined], name);
++    assert.equal(vectorGridGrader().grade({ type: 'vectorGrid', ...tool }, { points: RIGHT[name] }).reason, 'invalid-question', name);
++    assert.deepEqual([isPathEligible(item), isPathEligible({ type: 'vectorGrid', ...tool })], [true, false], name);
++    [{ reach: undefined }, { asked: undefined }, { asked: [] }, { asked: [{}] }].forEach((change) => assert.equal(readVectorGrid({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
++  });
++  const kept = JSON.stringify(buildPrivateToolGrading(ITEMS.line));
++  for (const field of ['mode', 'parametric', 'at', 'reach']) assert.ok(kept.includes(`"${field}":${JSON.stringify(ITEMS.line[field])}`), field);
++});
++
++test('raw work captured from a real browser is marked as the student was told; a claim of being right is not read', () => {
++  const captured = JSON.parse(readFileSync(new URL('./fixtures/capturedMovingPoint.json', import.meta.url), 'utf8'));
++  assert.deepEqual(Object.keys(captured).sort(), Object.keys(ITEMS).sort());
++  Object.entries(captured).forEach(([name, { rawWork }]) => assert.equal(mark(ITEMS[name], rawWork.points).isCorrect, true, name));
++  const privateGrading = buildPrivateToolGrading(ITEMS.robot);
++  assert.equal(gradePathResponse({ privateGrading, raw: { points: [[1, 1]], isCorrect: true, score: 1 } }).isCorrect, false);
++  // Arrows are no answer to a point that moves, and points are none to a vector.
++  assert.equal(gradePathResponse({ privateGrading, raw: { arrows: [[0, 0, 1, 1]] } }).isCorrect, false);
++  [null, 5, {}, { points: 'all' }].forEach((raw) => assert.equal(gradePathResponse({ privateGrading, raw }).rejected, true, JSON.stringify(raw)));
++});
++
++test('the marks show the way the point moves, one for each step, and none where it stands still', () => {
++  const [one, head, two] = wayMark([0, 0], [4, 0], 6);
++  assert.ok(head[0] > one[0] && head[0] > two[0] && one[1] !== two[1], 'to the right');
++  const up = wayMark([0, 0], [0, 4], 6);
++  assert.ok(up[1][1] < up[0][1], 'up');
++  assert.equal(wayMark([2, 2], [2, 2], 6), null);
++  for (const [name, points] of Object.entries(RIGHT)) {
++    const { path, reach } = readVectorGrid(ITEMS[name]);
++    const marks = pathMarks(path, STEPS, reach);
++    const halfway = spotOf(path[STEPS / 2], reach);
++    assert.ok(Math.hypot(marks[0][1][0] - halfway[0], marks[0][1][1] - halfway[1]) < 7.5, `${name}: halfway from one t to the next`);
++    assert.equal(marks.length, points.length - 1, name);
++    marks.forEach(([tail, tip, other], index) => {
++      const [from, to] = [path[index * STEPS + STEPS / 2 - 1], path[index * STEPS + STEPS / 2 + 1]].map((place) => spotOf(place, reach));
++      const back = [(tail[0] + other[0]) / 2, (tail[1] + other[1]) / 2];
++      assert.ok((tip[0] - back[0]) * (to[0] - from[0]) + (tip[1] - back[1]) * (to[1] - from[1]) > 0, `${name} ${index}`);
++    });
++  }
++});
++
++test('assigned: ten questions import with no error, and the server marks each; the answers are worked by hand', () => {
++  const { model, questions, semantic } = compileTeacherImport(text);
++  assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
++  const ANSWERS = {
++    'mp-01': [[-1, -5], [0, -3], [1, -1], [2, 1], [3, 3]], 'mp-02': [[-3, 5], [-2, 0], [0, -4], [2, 0], [3, 5]], 'mp-03': [[5, 0], [0, 5], [-5, 0], [0, -5], [5, 0]],
++    'mp-04': [[6, 3], [4, 1], [3, 0], [2, 1], [0, 3]], 'mp-05': [[3, -2], [0, -1], [-1, 0], [0, 1], [3, 2]], 'mp-06': [[0, 4], [2, 0], [0, -4], [-2, 0], [0, 4]],
++    'mp-07': [[-4, 3], [-2, 3], [0, 3], [2, 3], [4, 3]], 'mp-08': [[0, 0], [3, 3], [6, 4], [9, 3], [12, 0]], 'mp-09': [[0, 2], [2, -1], [4, -4]], 'mp-10': [[0, -5], [1, -4], [2, -1], [3, 4]],
++  };
++  assert.deepEqual(questions.map((question) => question.questionId), Object.keys(ANSWERS));
++  const authored = JSON.parse(text).sections.flatMap((section) => section.questions);
++  questions.forEach((question, index) => {
++    const points = ANSWERS[question.questionId];
++    assert.deepEqual([question.type, question.toolId, question.mode, question.parametric, question.at], ['vectorGrid', 'vectorGrid', 'movingPoint', authored[index].parametric, authored[index].at]);
++    assert.equal(mark(question, points).isCorrect, true, question.questionId);
++    assert.equal(mark(question, points.map(([x, y], at) => (at ? [x, y] : [x, y + 1]))).isCorrect, false, `${question.questionId} one square off`);
++    // The student reads the equations and every t in the prompt.
++    question.at.forEach((t) => assert.ok(question.prompt.includes(t.replace('-', '−')), `${question.questionId}: ${t}`));
++  });
++});
++
++test('Pre-Flight stops a question that cannot be marked or whose answer would be on the page; every example the AI is told is one the tool takes', async () => {
++  const edited = (edit) => { const set = JSON.parse(text); edit(set.sections[0].questions, set); return compileTeacherImport(JSON.stringify(set)).model.errors.join('\n'); };
++  assert.equal(edited(() => {}), '');
++  assert.match(edited(([first]) => { first.at = ['0', '1/3', '1']; }), /not on a crossing of the grid/);
++  assert.match(edited(([, second]) => { second.parametric = 'y = x^2'; }), /needs `parametric`/);
++  assert.match(edited((_, set) => { set.sections[0].role = 'dol'; }), /is a Vectors and Parametric Graphs question on a DOL/);
++  const { buildAuthoringContract } = await import('../../src/platform/contract/authoringContract.js');
++  const told = buildAuthoringContract();
++  const own = told.slice(told.indexOf('## Parametric Graphs')).split('\n\n')[0];
++  const line = JSON.parse(`{${/`("parametric": [^`]*)`/.exec(own)[1]}}`);
++  const around = { parametric: /for `"(x = 4cos[^"]*)"`/.exec(own)[1], ...JSON.parse(`{${/use `("at": [^`]*)`/.exec(own)[1]}}`) };
++  for (const question of [line, around]) assert.equal(readVectorGrid({ mode: 'movingPoint', ...question }).reason, undefined, JSON.stringify(question));
++});
++
++test('the question quality check knows the server can mark one', async () => {
++  const { auditPathQuestionQuality } = await import('../../functions/shared/pathQuestionQuality.mjs');
++  const lacks = (question) => auditPathQuestionQuality({ standard: 'P.3A', ...question }).issues.some(({ code }) => code === 'missing-grading');
++  assert.deepEqual([lacks(ITEMS.robot), lacks({ ...ITEMS.robot, parametric: undefined })], [false, true]);
++});
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index b64725a760017d8240406292923eee50ede50e09..855ce0d3bfb2f3ab6bee51413a1b2402be213b84 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -18,7 +18,7 @@ const run = (switches, body) => {
+     const { PLANE_FIGURE_ITEMS: F } = await import('${new URL('tests/browser/planeFiguresItems.mjs', root)}');
+     const { UNIT_CIRCLE_ITEMS: C } = await import('${new URL('tests/browser/unitCircleItems.mjs', root)}');
+     const { POLAR_ITEMS: O } = await import('${new URL('tests/browser/polarGridItems.mjs', root)}');
+-    const { VECTOR_ITEMS: W } = await import('${new URL('tests/browser/vectorGridItems.mjs', root)}');
++    const { PATH_ITEMS: N, VECTOR_ITEMS: W } = await import('${new URL('tests/browser/vectorGridItems.mjs', root)}');
+     const { PIECE_ITEMS: G, PIECE_READING_ITEMS: D } = await import('${new URL('tests/browser/pieceGraphItems.mjs', root)}');
+     const { WAVE_ITEMS: V, WAVE_READING_ITEMS: R, INVERSE_ITEMS: I, INVERSE_READING_ITEMS: A, TANGENT_ITEMS: T, TANGENT_READING_ITEMS: B } = await import('${new URL('tests/browser/waveGraphItems.mjs', root)}');
+     const { compileTeacherImport } = await import('${new URL('scripts/check-teacher-import.mjs', root)}');
+@@ -236,11 +236,21 @@ test('vectors: a student\'s copy has the grid and the arrows the question gives;
+   assert.ok(![paper, steps, trip].some((copy) => 'answerLines' in copy));
+   assert.deepEqual(full.visuals[0].arrows.drawn, [{ name: '1/2w', arrow: [-3, 2, -1, -1] }]);
+   assert.deepEqual(full.answerLines, ['1/2w: ⟨2, −3⟩; it starts at (−3, 2)']);
+-  assert.deepEqual(answers.visuals[0].arrows.drawn, [{ name: 'u', arrow: [0, 0, 2, 3] }, { name: '−2v', arrow: [2, 3, 4, 1] }, { name: 'u − 2v', arrow: [0, 0, 4, 1] }]);
++  assert.deepEqual(answers.visuals[0].arrows.drawn, [{ name: 'u', arrow: [0, -2, 2, 1] }, { name: '−2v', arrow: [2, 1, 4, -1] }, { name: 'u − 2v', arrow: [0, -2, 4, -1] }]);
+   assert.deepEqual(answers.answerLines, ['u: ⟨2, 3⟩; −2v: ⟨2, −2⟩; u − 2v: ⟨4, 1⟩; it may be drawn anywhere on the grid']);
+   assert.deepEqual(trip.visuals, [{ kind: 'vectorGrid', arrows: { reach: 6, given: [] } }], 'the trip is not on a student\'s copy');
+   assert.deepEqual(route.visuals[0].arrows.drawn, [{ name: '', arrow: [0, 0, 3, 4] }]);
+ });
++test('a point that moves: a student\'s copy has an empty table and an empty grid; the key has the numbers, the points and the path', () => {
++  const [paper, full] = run(ON, 'return [student(N.robot), key(N.robot)];');
++  assert.deepEqual(paper.visuals[0].table.columns.map(({ label }) => label), ['t', '0', '1', '2', '3', '4']);
++  assert.deepEqual(paper.visuals[0].table.rows, [['x', ' ', ' ', ' ', ' ', ' '], ['y', ' ', ' ', ' ', ' ', ' ']]);
++  assert.deepEqual(paper.visuals[1], { kind: 'vectorGrid', arrows: { reach: 6, given: [] } });
++  assert.ok(!('answerLines' in paper));
++  assert.deepEqual(full.visuals[0].table.rows, [['x', '0', '−3', '−4', '−3', '0'], ['y', '0', '1', '2', '3', '4']]);
++  assert.deepEqual([full.visuals[1].arrows.points, full.visuals[1].arrows.path.length, full.visuals[1].arrows.steps], [[[0, 0], [-3, 1], [-4, 2], [-3, 3], [0, 4]], 161, 40]);
++  assert.deepEqual(full.answerLines, ['t = 0: (0, 0); t = 1: (−3, 1); t = 2: (−4, 2); t = 3: (−3, 3); t = 4: (0, 4)']);
++});
+ test('the unit circle: a student\'s copy has the circle and nothing of the answer; the key draws it and says it', () => {
+   const found = run(ON, 'return ["turn", "back", "wheel", "side", "sine", "reference"].map((name) => [student(C[name]), key(C[name])]);');
+   const answers = [
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+index 27a9406dcea6ee8edb9f3fdc4784ba9ae508a9c0..f864ffd797dc70f6d61d75d5cb7408679542cdc2 100644
+--- a/tests/platform/newCoursesBrowserCi.test.mjs
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -85,6 +85,7 @@ test('a change to one of the tools runs it; a change elsewhere in the app waits
+     'functions/shared/serverGrading/declarations/vectorGrid.mjs',
+     'functions/shared/serverGrading/tools/vectorGrid.mjs',
+     'tests/browser/vectorGrid.mjs',
++    'tests/browser/movingPoint.mjs',
+     'functions/shared/toolMath/unitCircle/unitCircleMath.mjs',
+     'functions/shared/serverGrading/tools/unitCircle.mjs',
+     'src/platform/figures/figureSvg.js',
+diff --git a/tests/platform/pxFontSizeRatchet.test.mjs b/tests/platform/pxFontSizeRatchet.test.mjs
+index 59cfbba66880d3bc57455b53ed244d1c136b176f..ed14a67ad35e4daabe76f581af4b73270746e29f 100644
+--- a/tests/platform/pxFontSizeRatchet.test.mjs
++++ b/tests/platform/pxFontSizeRatchet.test.mjs
+@@ -29,7 +29,8 @@ const ALLOWED = Object.freeze({
+   'src/components/student/MyMathPathWheel.jsx': { skipped: 4, why: 'SVG <text> labels inside the wheel: SVG text scales with its drawing, not the text setting' },
+   'src/components/student/CCMRReadinessWheel.jsx': { skipped: 2, why: 'SVG <text> labels inside the wheel: SVG text scales with its drawing' },
+   'src/tools/polarGrid/PolarGrid.jsx': { skipped: 2, why: 'SVG <text> angles, ring numbers and point names on the round grid: SVG text scales with its drawing, not the text setting' },
+-  'src/tools/vectorGrid/VectorGrid.jsx': { skipped: 2, why: 'SVG <text> axis numbers and vector names on the square grid: SVG text scales with its drawing, not the text setting' },
++  'src/tools/vectorGrid/VectorGrid.jsx': { skipped: 1, why: 'SVG <text> vector names on the square grid: SVG text scales with its drawing, not the text setting' },
++  'src/tools/vectorGrid/gridPieces.jsx': { skipped: 1, why: 'SVG <text> axis numbers on the square grid: SVG text scales with its drawing, not the text setting' },
+   'src/tools/unitCircle/UnitCircle.jsx': { skipped: 1, why: 'SVG <text> labels around the circle: SVG text scales with its drawing, not the text setting' },
+   'src/components/assessment/GraphingCalculatorPanel.jsx': { pragma: 1, why: 'JSXGraph tick labels: JSXGraph appends its own px unit to fontSize, so calc() would be invalid; the labels are part of the graph' },
+   'src/components/teacher/caseReview/caseReview.css': { pragma: 1, why: 'the case-review print sheet (@media print): paper, like the PDF generators, not the screen' },
+diff --git a/tests/platform/toolResponseContracts.test.mjs b/tests/platform/toolResponseContracts.test.mjs
+index 79e19bea40d1854c45b556c94030728504092e96..2c5a697ac18732bb89c1e6af72a42920ff35948c 100644
+--- a/tests/platform/toolResponseContracts.test.mjs
++++ b/tests/platform/toolResponseContracts.test.mjs
+@@ -19,7 +19,7 @@ import { UNIT_CIRCLE_ITEMS } from '../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { WAVE_ITEMS } from '../browser/waveGraphItems.mjs';
+ import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
+-import { VECTOR_ITEMS } from '../browser/vectorGridItems.mjs';
++import { PATH_ITEMS, VECTOR_ITEMS } from '../browser/vectorGridItems.mjs';
+ 
+ // Does the server grade what the browser actually sends?
+ //
+@@ -48,7 +48,7 @@ const CAPTURED = JSON.parse(
+   await readFile(new URL('./fixtures/capturedToolResponses.json', import.meta.url), 'utf8'),
+ );
+ 
+-// The new courses' own captures (tests/browser/planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, waveGraph.mjs, polarGrid.mjs, vectorGrid.mjs), while their switch is on.
++// The new courses' own captures (tests/browser/planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, waveGraph.mjs, polarGrid.mjs, vectorGrid.mjs, movingPoint.mjs), while their switch is on.
+ const NEW_COURSE_QUESTIONS = {};
+ if (shapesToolOn()) {
+   const captured = JSON.parse(await readFile(new URL('./fixtures/capturedPlaneFigures.json', import.meta.url), 'utf8'));
+@@ -88,6 +88,11 @@ if (newCoursesOn()) {
+     CAPTURED[`vectorGrid-${item}`] = entry;
+     NEW_COURSE_QUESTIONS[`vectorGrid-${item}`] = VECTOR_ITEMS[item];
+   });
++  const moved = JSON.parse(await readFile(new URL('./fixtures/capturedMovingPoint.json', import.meta.url), 'utf8'));
++  Object.entries(moved).forEach(([item, entry]) => {
++    CAPTURED[`movingPoint-${item}`] = entry;
++    NEW_COURSE_QUESTIONS[`movingPoint-${item}`] = PATH_ITEMS[item];
++  });
+ }
+ 
+ const questionFor = (key) => PATH_TOOL_QUESTIONS[key] || NEW_COURSE_QUESTIONS[key];
+@@ -419,6 +424,7 @@ const SPOILED = {
+     'waveGraph-told': ({ middle, turn }) => ({ middle, turn: { ...turn, y: turn.y + 1 } }),
+     'waveGraph-ferris': ({ middle, turn }) => ({ middle, turn: { ...turn, x: turn.x + Math.sign(turn.x - middle.x) } }),
+     ...Object.fromEntries(Object.keys(POLAR_ITEMS).map((item) => [`polarGrid-${item}`, ({ places: [first, ...rest] }) => ({ places: [[first[0] === 0 ? 1 : first[0] - 1, first[1]], ...rest] })])),
++    ...Object.fromEntries(Object.keys(PATH_ITEMS).map((item) => [`movingPoint-${item}`, ({ points: [[x, y], ...rest] }) => ({ points: [[x, y + 1], ...rest] })])),
+     ...Object.fromEntries(Object.keys(VECTOR_ITEMS).map((item) => [`vectorGrid-${item}`, ({ arrows: [[x, y, x2, y2], ...rest] }) => ({ arrows: [[x2, y2, x, y], ...rest] })])),
+   } : null),
+   functionInvestigation: (work) => ({ ...work, placements: { ...work.placements, p2: [2, 9] } }),
+diff --git a/tests/platform/vectorGrid.test.mjs b/tests/platform/vectorGrid.test.mjs
+index fce2b70650f9ccbe0668decd82829da98d1537dd..8815b5e3866e9d1187bdfd9b5894d8d6b4c2d195 100644
+--- a/tests/platform/vectorGrid.test.mjs
++++ b/tests/platform/vectorGrid.test.mjs
+@@ -76,7 +76,10 @@ test('each kind of question is marked alike in the lesson, by the server and on
+ });
+ 
+ test('the key\'s own answer is right, on the grid, for every question the tool takes', () => {
+-  Object.entries(RIGHT).forEach(([name, arrows]) => { if (name !== 'boat') assert.deepEqual(rightArrows(readVectorGrid(ITEMS[name])), arrows, name); });
++  Object.entries(RIGHT).forEach(([name, arrows]) => { if (name !== 'boat' && name !== 'difference') assert.deepEqual(rightArrows(readVectorGrid(ITEMS[name])), arrows, name); });
++  // Its first arrow is the u that is already drawn: the key starts two squares away, and does not lie on it.
++  assert.deepEqual(rightArrows(readVectorGrid(ITEMS.difference)), [[0, -2, 2, 1], [2, 1, 4, -1], [0, -2, 4, -1]]);
++  assert.deepEqual(rightArrows(readVectorGrid({ ...ITEMS.difference, from: '(0, 0)' })), RIGHT.difference, 'unless the question says where it starts');
+   let taken = 0;
+   for (let a = -12; a <= 12; a += 3) for (let b = -12; b <= 12; b += 4) for (const draw of ['u + v', 'u - 2v', '-u']) for (const from of [undefined, '(2, -1)']) for (const mode of ['drawVector', 'tipToTail']) {
+     const question = { type: 'vectorGrid', toolId: 'vectorGrid', mode, vectors: { u: `<${a}, ${b}>`, v: '<-3, 2>' }, draw, from, prompt: 'Draw it.' };
+@@ -84,6 +87,8 @@ test('the key\'s own answer is right, on the grid, for every question the tool t
+     if (!read.ok) continue;
+     taken += 1;
+     assert.equal(vectorGridGrader().grade(question, { arrows: rightArrows(read) }).isCorrect, true, JSON.stringify(question));
++    // Every chain here that is not told where to start has room beside the arrows given.
++    if (!from) assert.ok(rightArrows(read).every((arrow) => read.given.every(({ by, from: [x, y] }) => String(arrow) !== String([x, y, x + by[0], y + by[1]]))), JSON.stringify(question));
+   }
+   assert.ok(taken > 150, `${taken}`);
+ });
+@@ -163,6 +168,37 @@ test('the name of each arrow stays on the drawing, and off the other names, ever
+   assert.ok(names > 80, `${names}`);
+ });
+ 
++test('the numbers on the axes stay apart on every grid', () => {
++  const { axisNumbers, squareOf } = drawing;
++  for (let reach = 4; reach <= 12; reach += 1) {
++    const numbers = axisNumbers(reach);
++    assert.ok(numbers.length >= 4 && numbers.every((number) => numbers.includes(-number)), `${reach}`);
++    // Bold digits are about 0.58 of their size wide, and the sign as wide as a digit.
++    numbers.slice(1).forEach((number, index) => assert.ok((number - numbers[index]) * squareOf(reach) > (String(number).length + String(numbers[index]).length) * 0.29 * 21 + 4, `${reach}: ${numbers[index]} and ${number}`));
++  }
++});
++
++test('with many arrows, nearly every name is nearer to its own arrow than to another', () => {
++  const { namePlaces, spotOf } = drawing;
++  const gap = ([x, y], arrow, reach) => { const [[x1, y1], [x2, y2]] = [spotOf(arrow.slice(0, 2), reach), spotOf(arrow.slice(2), reach)]; const part = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2))); return Math.hypot(x - x1 - part * (x2 - x1), y - y1 - part * (y2 - y1)); };
++  // Three arrows given and four drawn, tip to tail. Where they are bunched together some name has no better place.
++  let [names, astray] = [0, 0];
++  for (let a = -4; a <= 4; a += 1) for (let b = -4; b <= 4; b += 2) for (const reach of [8, 12]) {
++    const steps = [[a, b], [b + 1, 3], [2, -a - 1]];
++    if (!a && !b) continue;
++    const chain = steps.reduce((all, [x, y]) => [...all, [all.at(-1)[0] + x, all.at(-1)[1] + y]], [[-1, 1]]);
++    const sum = [...chain[0], ...chain[3]];
++    if (sum[0] === sum[2] && sum[1] === sum[3]) continue;
++    const all = [...steps.map((step, index) => ({ name: 'uvw'[index], arrow: [0, 0, ...step] })), ...steps.map((_, index) => ({ name: 'uvw'[index], arrow: [...chain[index], ...chain[index + 1]] })), { name: 'u + v + w', arrow: sum }];
++    namePlaces(all, reach).forEach((place, index) => {
++      names += 1;
++      const own = gap(place, all[index].arrow, reach);
++      if (all.some(({ arrow }, other) => other !== index && gap(place, arrow, reach) < own - 4)) astray += 1;
++    });
++  }
++  assert.ok(names > 500 && astray < names * 0.1, `${astray} of ${names}`);
++});
++
+ test('a name is not written at the tip of another arrow, where it reads as that arrow\'s', () => {
+   const { namePlaces, spotOf } = drawing;
+   const read = readVectorGrid(ITEMS.three);
+@@ -182,6 +218,9 @@ test('assigned: ten questions import with no error, and the server marks each; t
+     'ar-09': [[0, 0, 4, 0], [4, 0, 2, 3], [2, 3, 2, -2], [0, 0, 2, -2]], 'ar-10': [[0, 0, 3, 4]],
+   };
+   assert.deepEqual(questions.map((question) => question.questionId), Object.keys(ANSWERS));
++  const larger = JSON.parse(text);
++  larger.sections[0].questions[0].reach = 9;
++  assert.equal(compileTeacherImport(JSON.stringify(larger)).questions[0].reach, 9, 'the reach its author asked for');
+   const authored = JSON.parse(text).sections.flatMap((section) => section.questions);
+   questions.forEach((question, index) => {
+     const arrows = ANSWERS[question.questionId];
+@@ -197,7 +236,7 @@ test('Pre-Flight stops a question that cannot be marked or whose answer would be
+   assert.equal(edited(() => {}), '');
+   assert.match(edited(([first]) => { first.vectors.u = '<1.5, 2>'; }), /has a vector it cannot read/);
+   assert.match(edited(([, second]) => { second.draw = '3w'; }), /asks for w/);
+-  assert.match(edited((_, set) => { set.sections[0].role = 'dol'; }), /is a Vectors question on a DOL/);
++  assert.match(edited((_, set) => { set.sections[0].role = 'dol'; }), /is a Vectors and Parametric Graphs question on a DOL/);
+   const { buildAuthoringContract } = await import('../../src/platform/contract/authoringContract.js');
+   const told = buildAuthoringContract();
+   const own = told.slice(told.indexOf('## Vectors')).split('\n\n')[0];
+@@ -215,14 +254,17 @@ test('in every registry, for Precalculus, held to the gates every tool is held t
+   const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
+   const { GRADING_MANIFEST } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
+   const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
+-  assert.deepEqual(TOOL_CATALOG.vectorGrid, { label: 'Vectors', courses: ['Precalculus'] });
++  assert.deepEqual(TOOL_CATALOG.vectorGrid, { label: 'Vectors and Parametric Graphs', courses: ['Precalculus'] });
+   assert.equal(TOOL_CAPABILITIES.vectorGrid.supportsAssessmentMode, false);
+   assert.deepEqual([...TOOL_GRADERS.vectorGrid.problems], []);
+   assert.equal(TOOL_GRADERS.vectorGrid.declaration, GRADING_MANIFEST.vectorGrid);
+   assert.ok(Object.values(GRADING_MANIFEST.vectorGrid.modes).every((mode) => mode.authority === 'shared-server-authoritative'));
+-  const source = readFileSync(new URL('../../src/tools/vectorGrid/VectorGrid.jsx', import.meta.url), 'utf8');
+-  const transient = [...source.matchAll(/const \[(\w+), \w+\] = useState\(/g)].map((match) => match[1]);
+-  assert.deepEqual(transient, Object.keys(TOOL_STATE_PERSISTENCE.vectorGrid.transientState));
+-  assert.match(source, /gradeToolCheck\(vectorGridGrader\(\), questionData, work\)/);
+-  assert.match(source, /useReportToolWork\(work\)/);
++  // Two screens, and the marker they share.
++  const sources = ['VectorGrid', 'MovingPoint', 'gridPieces'].map((name) => readFileSync(new URL(`../../src/tools/vectorGrid/${name}.jsx`, import.meta.url), 'utf8'));
++  const transient = [...sources.join('\n').matchAll(/const \[(\w+), \w+\] = useState\(/g)].map((match) => match[1]);
++  assert.deepEqual([...new Set(transient)], Object.keys(TOOL_STATE_PERSISTENCE.vectorGrid.transientState));
++  sources.slice(0, 2).forEach((source) => {
++    assert.match(source, /gradeToolCheck\(vectorGridGrader\(\), questionData, work\)/);
++    assert.match(source, /useReportToolWork\(work\)/);
++  });
+ });
+diff --git a/tests/platform/vectorGridMath.test.mjs b/tests/platform/vectorGridMath.test.mjs
+index 0a3576da12820402e1a2e57405d358d3f2578ddd..6e21464faa0f433ea0f372114e9ed95b54f9fac8 100644
+--- a/tests/platform/vectorGridMath.test.mjs
++++ b/tests/platform/vectorGridMath.test.mjs
+@@ -69,7 +69,7 @@ test('a question that cannot be drawn is refused, and says why', () => {
+   const why = (more) => vectorGridQuestionProblems({ vectors: UV, draw: 'u + v', ...more }).join(' ');
+   assert.equal(why({}), '');
+   for (const [more, words] of [
+-    [{ mode: 'other' }, /mode must be drawVector or tipToTail/], [{ draw: undefined }, /needs `draw`/], [{ draw: 'u + w' }, /asks for w/],
++    [{ mode: 'other' }, /mode must be drawVector, tipToTail, movingPoint/], [{ draw: undefined }, /needs `draw`/], [{ draw: 'u + w' }, /asks for w/],
+     [{ vectors: { u: '<3, 1>', v: '<-3, -1>' } }, /zero vector/], [{ vectors: { u: '<0, 0>' }, draw: 'u' }, /zero vector/],
+     [{ draw: '1/2u' }, /1\/2u off the crossings/], [{ vectors: { U: '<1, 2>' }, draw: 'u' }, /one small letter/], [{ vectors: { u: '<1.5, 2>' }, draw: 'u' }, /cannot read: u/],
+     [{ vectors: { a: '<1, 0>', b: '<1, 0>', c: '<1, 0>', d: '<1, 0>' }, draw: 'a' }, /most is 3/],
+-- 
+2.43.0
+
