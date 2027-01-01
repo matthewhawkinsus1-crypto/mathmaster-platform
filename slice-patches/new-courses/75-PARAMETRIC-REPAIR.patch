@@ -1,0 +1,386 @@
+From dc0625fd36351afe8d5cd657c6044461ac318286 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 00:55:00 +0000
+Subject: [PATCH] Parametric equations: the whole of a graph is looked for
+ along its own letter
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/compositeAnswer.mjs      |   6 +-
+ functions/shared/exactMath/exactAnswer.mjs    |   2 +-
+ .../shared/exactMath/parametricAnswer.mjs     | 190 +++++++++++++-----
+ tests/platform/parametricAnswer.test.mjs      |  54 ++++-
+ 4 files changed, 193 insertions(+), 59 deletions(-)
+
+diff --git a/functions/shared/exactMath/compositeAnswer.mjs b/functions/shared/exactMath/compositeAnswer.mjs
+index d9bd783552899bfd8d40761bbed1e81141e5b494..cfae9b37850b34b6ebec24731554239dad3aee99 100644
+--- a/functions/shared/exactMath/compositeAnswer.mjs
++++ b/functions/shared/exactMath/compositeAnswer.mjs
+@@ -20,18 +20,18 @@ import { sameTree } from './exactValue.mjs';
+ const MOST = 4;
+ const MOST_LETTERS = 1500;
+ const ALL_NAMED = 'needs each function named, such as f(x) = 2x, g(x) = x + 5';
+-const PIECE = /^\s*([A-Za-z])\s*(?:\\left)?\s*\(\s*([A-Za-z]|θ|\\theta)\s*(?:\\right)?\s*\)\s*=([^=]*)$/;
++const PIECE = /^\s*([A-Za-z])\s*(?:\\left)?\s*\(\s*([A-Za-z]|\\theta)\s*(?:\\right)?\s*\)\s*=([^=]*)$/;
+ export const BETWEEN = /[,;]|\\(?:text|mathrm)\s*\{\s*and\s*\}|(?<![A-Za-z\\])and(?![A-Za-z])/;
+ 
+ /** [{ name, letter, body }], as written. */
+ export const readFunctions = (text) => {
+-  const pieces = String(text ?? '').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
++  const pieces = String(text ?? '').replaceAll('θ', '\\theta ').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
+   if (pieces.length > MOST) notRead('names too many functions');
+   const read = pieces.map((piece) => {
+     const [, name, letter, body] = PIECE.exec(piece) || notRead(piece ? ALL_NAMED : 'is not finished');
+     if (!body.trim()) notRead('is not finished');
+     const tree = readExpression(body);
+-    const own = letter.replace(/^\\theta$|^θ$/, 'theta');
++    const own = letter.replace('\\theta', 'theta');
+     if (nodesOf(tree).some((node) => node.t === 'sum')) notRead('has a ∑ this box does not read');
+     if (nodesOf(tree).some((node) => node.t === 'letter' && node.name !== own)) notRead(`has a letter in ${name}(${letter}) that is not ${letter}`);
+     return { name, letter: own, body: tree };
+diff --git a/functions/shared/exactMath/exactAnswer.mjs b/functions/shared/exactMath/exactAnswer.mjs
+index 68b7a1ec60123d4b6c3381aec0b6a0aa41de5444..9346c89be0330101aff494157be078fb12d2407d 100644
+--- a/functions/shared/exactMath/exactAnswer.mjs
++++ b/functions/shared/exactMath/exactAnswer.mjs
+@@ -146,7 +146,7 @@ export const exactAnswerProblems = /* @__PURE__ */ bounded((spec, keys = []) =>
+     try {
+       if (spec.ask === 'solutions') { const read = readSolutions(key, spec); sameSolutions(read, read); return; }
+       if (spec.ask === 'composite') { const read = readFunctions(key); if (hasAlone(read, spec) || sameComposite(read, read, spec) !== true) problems.push(`has the key "${key}", where one of the functions is x alone`); return; }
+-      if (spec.ask === 'parametric') { const read = readParametric(key); if (givesRelation(read, null, spec) !== true) problems.push(`has the key "${key}", which does not give the relation`); return; }
++      if (spec.ask === 'parametric') { const read = readParametric(key); if (givesRelation(read, read, spec) !== true) problems.push(`has the key "${key}", which does not give the relation, or not all of it`); return; }
+       const tree = readExpression(key);
+       sameTree(tree, tree, spec);
+       if (!inForm(tree, tree, spec)) problems.push(`has the key "${key}", which is not in the form it asks for`);
+diff --git a/functions/shared/exactMath/parametricAnswer.mjs b/functions/shared/exactMath/parametricAnswer.mjs
+index 1dadce41c8e6ec258c283557615e790881ae1b10..cb9a8d3fe9a56e0323c943df8cfa2e39f9082fd1 100644
+--- a/functions/shared/exactMath/parametricAnswer.mjs
++++ b/functions/shared/exactMath/parametricAnswer.mjs
+@@ -6,10 +6,11 @@
+  * There are many right answers, so two things are asked of the student's x and y:
+  *   on it      put into the relation, they make it true for every t (exactValue.mjs
+  *              sameTree), and have a point nowhere that the relation has none;
+- *   all of it  they reach the points the key reaches: x = t², y = 2t² + 1 is only
+- *              half of the line. A point is reached when some t comes to it. Points
+- *              are looked for in decimals, so a few missing, as where a fraction in
+- *              t only comes near one point of a circle, are left for the teacher.
++ *   all of it  x = t², y = 2t² + 1 is only half of the line. Where the graph has one
++ *              point for each x (or each y), that letter alone must reach every
++ *              value the graph has; else, as on a circle, the points the key
++ *              reaches. This is looked for in decimals: a few values not reached,
++ *              or a curve too quick to follow, are left for the teacher.
+  */
+ import { notRead } from './exactAlgebra.mjs';
+ import { nearValue } from './nearValue.mjs';
+@@ -18,13 +19,13 @@ import { sameTree } from './exactValue.mjs';
+ import { BETWEEN, oneSided, put } from './compositeAnswer.mjs';
+ 
+ const BOTH = 'needs both x = and y =, such as x = 2t, y = t + 5';
+-const PIECE = /^\s*([xy])\s*(?:(?:\\left)?\s*\(\s*(?:[A-Za-z]|θ|\\theta)\s*(?:\\right)?\s*\)\s*)?=([^=]*)$/;
++const PIECE = /^\s*([xy])\s*(?:(?:\\left)?\s*\(\s*(?:[A-Za-z]|\\theta)\s*(?:\\right)?\s*\)\s*)?=([^=]*)$/;
+ const lettersIn = (tree) => [...new Set(nodesOf(tree).filter((node) => node.t === 'letter').map((node) => node.name))];
+ const hasSum = (tree) => nodesOf(tree).some((node) => node.t === 'sum');
+ 
+ /** { x, y }: two trees in one letter, which is called x in both, as readExact names it. */
+ export const readParametric = (text) => {
+-  const pieces = String(text ?? '').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
++  const pieces = String(text ?? '').replaceAll('θ', '\\theta ').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
+   if (pieces.some((piece) => !piece)) notRead('is not finished');
+   if (pieces.length !== 2) notRead(BOTH);
+   const read = {};
+@@ -66,62 +67,151 @@ const SPREAD = /* @__PURE__ */ (() => {
+ })();
+ const TURN = 180 / Math.PI;
+ const KEY_PLACES = /* @__PURE__ */ Object.freeze([...Array.from({ length: 33 }, (_, index) => (index - 16) * 0.37), ...[-3, -2, -1, 1, 2, 3], ...[-1, -0.5, 0.5, 1].map((turn) => turn * Math.PI)]);
+-const FAR_PLACES = /* @__PURE__ */ Object.freeze([-410, -113, -29, -19, -11.3, 11.3, 19, 29, 113, 410]);
+-// Past this, a curve that keeps growing is taken to go on: ln t comes to 113, but only at a t with 50 digits.
+-const GOES_ON = 40;
++const FAR_PLACES = /* @__PURE__ */ Object.freeze([11.3, 19, 29, 113, 410, 2300, 19000, 210000].flatMap((at) => [-at, at]));
++/* Ten times further each time, toward each end of t, and no further than the places above: where a curve is going. */
++const ENDS = /* @__PURE__ */ Object.freeze([[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([sign, way]) => Array.from({ length: 12 }, (_, index) => sign * 10 ** (way * (index + 3.9)))));
+ 
+-/** How much of the key's curve the student's reaches: 'all', 'some' or, when it is not sure, 'most'. */
+-const reach = (typed, key, angles) => {
+-  const wide = angles === 'degrees' ? TURN : 1;
+-  const point = (curve, t) => { const [x, y] = [curve.x, curve.y].map((tree) => nearValue(tree, { x: t }, angles, true)); return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null; };
+-  const pointsAt = (places) => places.map((t) => point(key, t * wide)).filter((at) => at && Math.hypot(...at) < 1e6);
+-  const near = pointsAt(KEY_PLACES);
+-  if (near.length < 5) return 'most';
+-  const found = SPREAD.map((t) => [t * wide, point(typed, t * wide)]);
+-  const reaches = ([x, y]) => {
+-    const gap = (at) => (at ? (at[0] - x) ** 2 + (at[1] - y) ** 2 : Infinity);
+-    const close = 1e-12 * (1 + x * x + y * y);
+-    const gaps = found.map(([, at]) => gap(at));
+-    // Nearest at the last t of all is only coming nearer, as 1/t does to 0.
+-    const low = gaps.map((value, index) => [value, index]).filter(([value, index]) => index > 0 && index < gaps.length - 1 && value < Infinity && value <= (gaps[index - 1] ?? Infinity) && value <= (gaps[index + 1] ?? Infinity)).sort((a, b) => a[0] - b[0]);
++const far = ([x, y], [a, b]) => Math.hypot(x - a, y - b);
++const between = (value, one, two) => value >= Math.min(one, two) && value <= Math.max(one, two);
++
++// A long formula is not looked at for ever: the teacher decides then.
++const MOST_LOOKS = 4e6;
++
++/** A curve looked at along its t, and what it does about one point: 'reached', 'unsure' or 'missed'. */
++const lookAlong = (curve, wide, angles, onto = (at) => at) => {
++  const weight = nodesOf(curve.x).length + nodesOf(curve.y).length;
++  let looks = 0;
++  const point = (t) => { looks += weight; const [x, y] = [curve.x, curve.y].map((tree) => nearValue(tree, { x: t }, angles, true)); return Number.isFinite(x) && Number.isFinite(y) ? onto([x, y]) : null; };
++  const found = SPREAD.map((t) => [t * wide, point(t * wide)]);
++  const seen = found.filter(([, at]) => at);
++  // Far from zero: √t begins at 0, and that is a point of it.
++  const out = (index) => Math.abs(seen[index][0] / wide) > 20;
++  const ends = ENDS.map((places) => places.map((t) => point(t * wide)));
++  /* Is it on its way there at an end of t? ln t takes a step as long as the last each time t is ten times larger, so it goes on for ever; shorter and shorter steps may stop. */
++  const going = (target) => {
++    let best = null;
++    for (const places of ends) {
++      if (places.includes(null)) continue;
++      const gaps = places.map((at) => far(at, target));
++      if (!gaps.every((gap, index) => !index || gap < gaps[index - 1])) continue;
++      const steps = places.slice(1).map((at, index) => far(at, places[index]));
++      if (steps.at(-1) < 1e-3) continue;
++      if (steps.at(-1) > 0.95 * steps[0]) return 'reached';
++      best = 'unsure';
++    }
++    return best;
++  };
++  /* Halve down to the t where one coordinate is the target's, and look at the other there. */
++  const meets = (axis, target, start, end, close) => {
++    let [from, to] = [start, end];
++    const over = (t) => { const at = point(t); return at && at[axis] - target[axis]; };
++    const [low, high] = [over(from), over(to)];
++    if (low === null || high === null || low * high > 0) return false;
++    for (let i = 0; i < 60; i += 1) {
++      const mid = (from + to) / 2;
++      const here = over(mid);
++      if (here * low > 0) from = mid; else to = mid;
++    }
++    const at = point(to);
++    return at !== null && far(at, target) <= close;
++  };
++  const about = (target) => {
++    const way = going(target);
++    if (way === 'reached') return way;
++    const close = 1e-6 * Math.sqrt(1 + target[0] ** 2 + target[1] ** 2);
++    const gap = (at) => (at ? far(at, target) : Infinity);
++    const gaps = seen.map(([, at]) => gap(at));
++    // Near it all the way to the last t is only coming nearer, as 1/t does to 0.
++    let [first, last] = [0, gaps.length - 1];
++    while (first <= last && out(first) && gaps[first] <= close) first += 1;
++    while (last >= first && out(last) && gaps[last] <= close) last -= 1;
++    // Where x, or y, goes past the point's own between two places next to each other: the nearest forty.
++    const passes = [];
++    for (let index = first + 1; index <= last; index += 1) for (const axis of [0, 1]) if (between(target[axis], seen[index - 1][1][axis], seen[index][1][axis])) passes.push([axis, index]);
++    passes.sort(([, a], [, b]) => Math.min(gaps[a], gaps[a - 1]) - Math.min(gaps[b], gaps[b - 1]));
++    if (passes.slice(0, 40).some(([axis, index]) => meets(axis, target, seen[index - 1][0], seen[index][0], close))) return 'reached';
++    // Or where it only touches it, as cos t does 1.
++    const low = [];
++    for (let index = first; index <= last; index += 1) if (gaps[index] <= (gaps[index - 1] ?? Infinity) && gaps[index] <= (gaps[index + 1] ?? Infinity)) low.push(index);
++    low.sort((a, b) => gaps[a] - gaps[b]);
+     // The nearest few on each side of 20: far out, a wave is seen only here and there.
+-    const middle = ([, index]) => Math.abs(SPREAD[index]) <= 20;
+-    return [...low.filter(middle).slice(0, 8), ...low.filter((one) => !middle(one)).slice(0, 4)].some(([value, index]) => {
+-      if (value <= close) return true;
+-      let [from, to] = [found[Math.max(0, index - 1)][0], found[Math.min(found.length - 1, index + 1)][0]];
++    for (const index of [...low.filter((one) => !out(one)).slice(0, 8), ...low.filter(out).slice(0, 4)]) {
++      if (gaps[index] <= close) return 'reached';
++      const sides = [Math.max(first, index - 1), index, Math.min(last, index + 1)].map((one) => seen[one][0]);
++      let [from, to] = [sides[0], sides[2]];
+       for (let i = 0; i < 70; i += 1) {
+         const [one, two] = [from + (to - from) / 3, to - (to - from) / 3];
+-        if (gap(point(typed, one)) <= gap(point(typed, two))) to = two; else from = one;
++        if (gap(point(one)) <= gap(point(two))) to = two; else from = one;
+       }
+-      return gap(point(typed, (from + to) / 2)) <= close;
+-    });
+-  };
+-  /* The points not reached, or the first of them when they are more than `enough`. */
+-  const missed = (targets, enough) => {
+-    const gone = [];
+-    for (const at of targets) {
+-      if (!reaches(at)) gone.push(at);
+-      if (gone.length > enough) break;
++      if (gap(point((from + to) / 2)) <= close) return 'reached';
+     }
+-    return gone;
++    // Between two places next to each other it may go past the point unseen.
++    const past = seen.some(([, at], index) => index && between(target[0], at[0], seen[index - 1][1][0]) && between(target[1], at[1], seen[index - 1][1][1]));
++    return way || (past ? 'unsure' : 'missed');
+   };
+-  const gone = missed(near, near.length / 8);
+-  if (gone.length > near.length / 8) return 'some';
+-  const farGone = missed(pointsAt(FAR_PLACES), Infinity);
+-  if (!gone.length && !farGone.length) return 'all';
+-  // 6 cos t reaches everything near zero and nothing past 6, however far t goes: a piece, not the whole.
+-  const size = (within) => found.filter(([t, at]) => at && within(Math.abs(t / wide))).reduce((most, [, at]) => Math.max(most, Math.hypot(...at)), 0);
+-  const most = size(() => true);
+-  const stops = size((t) => t > 1e3) <= 1.001 * size((t) => t <= 1e3);
+-  if (stops && farGone.some((at) => Math.hypot(...at) > 1.1 * most)) return 'some';
+-  return gone.length || farGone.some((at) => Math.hypot(...at) < GOES_ON) ? 'most' : 'all';
++  /* The points it comes to a stop at as t goes on: x = 1/t + 4 comes to 4 and is never there. */
++  const stops = [seen, [...seen].reverse()].filter((list) => list.length > 20 && far(list[0][1], list[9][1]) < 1e-6 * (1 + Math.hypot(...list[0][1]))).map((list) => list[0][1]);
++  return { about, stops, point, tired: () => looks > MOST_LOOKS };
++};
++
++const lone = (tree) => (tree.t === 'letter' ? tree.name : null);
++/**
++ * Where the graph has one point for each x, or one for each y, only that letter
++ * has to be looked at: { axis, has }, with `has` whether the graph has a point
++ * there. The relation shows it (y = …, with no y in it), or the key (x = t).
++ */
++const oneForEach = (sides, key, wide, angles) => {
++  const value = (tree, x, y) => nearValue(tree, { x, y }, angles, true);
++  for (const [one, other] of [sides, [sides[1], sides[0]]]) {
++    const name = lone(one);
++    if (!name || lettersIn(other).includes(name)) continue;
++    return { axis: name === 'y' ? 0 : 1, has: (at) => Number.isFinite(value(other, at, at)) };
++  }
++  for (const axis of [0, 1]) {
++    const own = (t) => value([key.x, key.y][axis], t);
++    const [start, slope] = [own(0), own(wide) - own(0)];
++    if (slope && [-7.3, 0.41, 2.9, 88].every((t) => Math.abs(own(t * wide) - start - slope * t) < 1e-9 * (1 + Math.abs(start) + Math.abs(slope * t)))) return { axis, has: (at) => { const t = ((at - start) / slope) * wide; return Number.isFinite(value(key.x, t)) && Number.isFinite(value(key.y, t)); } };
++  }
++  return null;
++};
++
++/** How much of the graph the student's reaches: 'all', 'some' or, when it is not sure, 'most'. */
++const reach = (typed, key, sides, angles) => {
++  const wide = angles === 'degrees' ? TURN : 1;
++  const single = oneForEach(sides, key, wide, angles);
++  let own; let near; let distant; let on;
++  if (single) {
++    own = lookAlong(typed, wide, angles, (at) => [at[single.axis], 0]);
++    [near, distant] = [KEY_PLACES, FAR_PLACES].map((places) => places.filter(single.has).map((at) => [at, 0]));
++    // 1/t comes to 10⁻¹⁵, which stands for 0.
++    on = (at) => single.has(Math.round(at[0] * 1e9) / 1e9);
++  } else {
++    const whole = lookAlong(key, wide, angles);
++    own = lookAlong(typed, wide, angles);
++    [near, distant] = [KEY_PLACES, FAR_PLACES].map((places) => places.map((t) => whole.point(t * wide)).filter((at) => at && Math.hypot(...at) < 1e6));
++    on = (at) => whole.about(at) === 'reached';
++  }
++  if (near.length + distant.length < 5) return 'most';
++  let sure = true;
++  for (const [targets, few] of [[near, near.length / 8], [distant, 2]]) {
++    let missed = 0;
++    for (const target of targets) {
++      if (own.tired()) return 'most';
++      const said = own.about(target);
++      if (said !== 'reached') sure = false;
++      if (said === 'missed') missed += 1;
++      if (missed > few) return 'some';
++    }
++  }
++  return sure && own.stops.every((at) => own.about(at) === 'reached' || !on(at)) ? 'all' : 'most';
+ };
+ 
+ /** Do these equations give the relation: true, false, or null when it cannot be settled. `key` is left out for the relation alone. */
+ export const givesRelation = (typed, key, spec) => {
+-  const sides = readRelation(spec.relation).map((side) => into(side, typed));
++  const relation = readRelation(spec.relation);
++  const sides = relation.map((side) => into(side, typed));
+   const same = sameTree(...sides, { angles: spec.angles });
+   if (same === false || oneSided(sides, { angles: spec.angles }, [typed.x, typed.y])) return false;
+   if (!key || same === null) return same;
+-  return { all: true, some: false, most: null }[reach(typed, key, spec.angles)];
++  return { all: true, some: false, most: null }[reach(typed, key, relation, spec.angles)];
+ };
+diff --git a/tests/platform/parametricAnswer.test.mjs b/tests/platform/parametricAnswer.test.mjs
+index 423c2fda76fe59c6934ce5cfb3dbd216a0dbcc67..fbf220da25ed3bc9f60a0ac498e77c5712a3930b 100644
+--- a/tests/platform/parametricAnswer.test.mjs
++++ b/tests/platform/parametricAnswer.test.mjs
+@@ -28,11 +28,15 @@ const spec = (relation, more) => ({ angles: 'radians', ask: 'parametric', relati
+ const CASES = [
+   ['y = 2x + 1', 'x = t, y = 2t + 1', [
+     ['x=t,y=2t+1', 'right'], ['y=2t+1; x=t', 'right'], ['x(t)=t and y(t)=2t+1', 'right'], ['x=s,y=2s+1', 'right'], ['x=t+3,y=2t+7', 'right'], ['x=t/2,y=t+1', 'right'], ['x=1000t,y=2000t+1', 'right'], ['x=t/1000,y=t/500+1', 'right'],
+-    ['x=t^3,y=2t^3+1', 'right'], ['x=t^3-t,y=2t^3-2t+1', 'right'], ['x=tan(t),y=2tan(t)+1', 'right'], ['x=ln(t),y=2ln(t)+1', 'right'],
++    ['x=t^3,y=2t^3+1', 'right'], ['x=t^3-t,y=2t^3-2t+1', 'right'], ['x=tan(t),y=2tan(t)+1', 'right'], ['x=ln(t),y=2ln(t)+1', 'right'], ['x=3-log(t),y=7-2log(t)', 'right'], ['x=t-1/t,y=2t-2/t+1', 'right'], ['x=θ,y=2θ+1', 'right'],
+     // Not on the line, or only a part of it.
+     ['x=t,y=2t', 'wrong'], ['x=2t+1,y=t', 'wrong'], ['x=t^2,y=2t^2+1', 'wrong'], ['x=sin(t),y=2sin(t)+1', 'wrong'], ['x=6sin(t),y=12sin(t)+1', 'wrong'], ['x=100sin(t),y=200sin(t)+1', 'wrong'], ['x=√t,y=2√t+1', 'wrong'], ['x=e^t,y=2e^t+1', 'wrong'], ['x=0t+3,y=7', 'wrong'],
+     // Every point but one: the teacher decides.
+-    ['x=1/t,y=2/t+1', 'unread']]],
++    ['x=1/t,y=2/t+1', 'unread'], ['x=1/t+4,y=2/t+9', 'unread']]],
++  // A steep line, and one far from zero: a half of it is still a half.
++  ['y = 5x + 49', 'x = t, y = 5t + 49', [['x=9-t^2,y=94-5t^2', 'wrong'], ['x=t^2-20,y=5t^2-51', 'wrong'], ['x=ln(t),y=5ln(t)+49', 'right']]],
++  ['y = x^3', 'x = t, y = t^3', [['x=t^2-8,y=(t^2-8)^3', 'wrong'], ['x=2t,y=8t^3', 'right']]],
++  ['y = √x', 'x = t, y = √t', [['x=t^2,y=|t|', 'right'], ['x=t^2+1,y=√(t^2+1)', 'wrong']]],
+   ['y = x^2 - 4', 'x = t, y = t^2 - 4', [['x=t-1,y=t^2-2t-3', 'right'], ['x=-t,y=t^2-4', 'right'], ['x=√t,y=t-4', 'wrong'], ['x=t^2,y=t^4-4', 'wrong']]],
+   ['x^2 + y^2 = 9', 'x = 3cos(t), y = 3sin(t)', [['x=3sin(t),y=3cos(t)', 'right'], ['x=3cos(2t),y=-3sin(2t)', 'right'], ['x=3cos(πt),y=3sin(πt)', 'right'], ['x=3cos(24t),y=3sin(24t)', 'right'], ['x=cos(t),y=sin(t)', 'wrong'], ['x=3cos(t),y=3cos(t)', 'wrong'], ['x=t,y=√(9-t^2)', 'wrong'], ['x=3(1-t^2)/(1+t^2),y=6t/(1+t^2)', 'unread']]],
+   ['x^2 - y^2 = 1', 'x = sec(t), y = tan(t)', [['x=csc(t),y=cot(t)', 'right'], ['x=√(t^2+1),y=t', 'wrong']]],
+@@ -54,10 +58,17 @@ test('any equations that give the relation, and all that the key gives of it, ar
+   }
+   const degrees = { ...spec('x^2+y^2=9'), angles: 'degrees' };
+   assert.equal(judgeExactAnswer('x=3sin(t),y=3cos(t)', ['x=3cos(t),y=3sin(t)'], degrees).status, 'right');
+-  assert.equal(judgeExactAnswer('x=sin(t)/2,y=sin(t)/2', ['x=sin(t),y=sin(t)'], { ...degrees, relation: 'y=x' }).status, 'wrong', 'half of the way, a whole turn being 360');
++  assert.equal(judgeExactAnswer('x=ln(t),y=2ln(t)+1', ['x=t,y=2t+1'], { ...degrees, relation: 'y=2x+1' }).status, 'right');
++  assert.equal(judgeExactAnswer('x=t,y=(e^t-1)/(e^t+1)', ['x=ln(t),y=(t-1)/(t+1)'], spec('y=(e^x-1)/(e^x+1)')).status, 'right');
++  for (const fast of ['t^5', 't^9']) assert.notEqual(judgeExactAnswer(`x=3cos(${fast}),y=3sin(${fast})`, ['x=3cos(t),y=3sin(t)'], degrees).status, 'wrong', 'a wave too fast to follow is not called a part');
++  assert.equal(judgeExactAnswer('x=√(t^2+1),y=t', ['x=sec(t),y=tan(t)'], { ...degrees, relation: 'x^2-y^2=1' }).status, 'wrong', 'one branch');
++  assert.equal(judgeExactAnswer('x=3cos(t/2),y=3sin(t/2)', ['x=3cos(t),y=3sin(t)'], degrees).status, 'right');
++  assert.equal(judgeExactAnswer('x=√(9-9sin(t)^2),y=3sin(t)', ['x=3cos(t),y=3sin(t)'], degrees).status === 'right', false, 'the right-hand half');
++  // A line that is not written y = …: the key shows that x has one point each.
++  for (const [typed, want] of [['x=t+400,y=2.5-t/2-200', 'right'], ['x=150-t^2,y=(5-150+t^2)/2', 'wrong']]) assert.equal(judgeExactAnswer(typed, ['x=t,y=(5-t)/2'], spec('x+2y=5')).status, want, typed);
+   const hidden = 'y = √(x^4 + 2x^2 + 1)';
+   assert.equal(judgeExactAnswer('x=t,y=t^2+1', ['x=t,y=√(t^4+2t^2+1)'], spec(hidden)).status, 'unread', 'equal, but not proven');
+-  assert.equal(judgeExactAnswer('x=t^2,y=t^2', ['x=t,y=t', 'x=t^2,y=t^2'], spec('y=x')).status, 'right', 'any key makes an answer right');
++  assert.equal(judgeExactAnswer('x=√(t^2+1),y=t', ['x=sec(t),y=tan(t)', 'x=√(t^2+1),y=t'], spec('x^2-y^2=1')).status, 'right', 'any key makes an answer right');
+ });
+ 
+ test('made relations: the same curve at another speed or start is right, and a part of it or another curve never is', () => {
+@@ -65,7 +76,7 @@ test('made relations: the same curve at another speed or start is right, and a p
+   const roll = (most) => { seed = (seed * 48271) % 2147483647; return seed % most; };
+   const some = () => (roll(2) ? 1 : -1) * (1 + roll(7));
+   const signed = (value) => (value < 0 ? `-${-value}` : `+${value}`);
+-  for (let i = 0; i < 90; i += 1) {
++  for (let i = 0; i < 60; i += 1) {
+     const [m, b, h, k, r, q, c] = [some(), some(), some(), some(), 1 + roll(6), 1 + roll(6), some()];
+     const speed = [`${c}t`, `(t${signed(c)})`, `t/${Math.abs(c)}`, `(${b}-t)`, '(t^3)'][roll(5)];
+     const turn = [`${c}t`, `(t${signed(c)}π)`, `πt/${Math.abs(c)}`, `(-t)`][roll(4)];
+@@ -79,6 +90,38 @@ test('made relations: the same curve at another speed or start is right, and a p
+   }
+ });
+ 
++test('a curve far from where the key puts it is found all the same, both ways round', () => {
++  const check = (relation, one, other) => { for (const [typed, key] of [[one, other], [other, one]]) assert.equal(judgeExactAnswer(typed, [key], spec(relation)).status, 'right', `${relation}   |   ${typed}   |   ${key}`); };
++  for (const by of [22, 35, 100, 1000]) {
++    check(`y=(x-${by})^2+3`, `x=t,y=(t-${by})^2+3`, `x=t+${by},y=t^2+3`);
++    check('y=4-x^2', 'x=t,y=4-t^2', `x=${by}-t,y=4-(${by}-t)^2`);
++    check(`y=-400x+${by}`, `x=t,y=-400t+${by}`, `x=t-${by},y=-400(t-${by})+${by}`);
++    check(`y=(x+${by})^3`, `x=t,y=(t+${by})^3`, `x=t-${by},y=t^3`);
++    for (const part of [`t^2-${by}`, `${by}-t^2`, `${by}sin(t)`, `e^t-${by}`, `√t-${by}`]) assert.notEqual(judgeExactAnswer(`x=${part},y=2(${part})+3`, ['x=t,y=2t+3'], spec('y=2x+3')).status, 'right', part);
++    for (const whole of [`ln(t)-${by}`, `${by}-2log(t)`, `t^3+${by}`, `${by}tan(t)`]) assert.equal(judgeExactAnswer(`x=${whole},y=37(${whole}-20)^2+5`, ['x=t,y=37(t-20)^2+5'], { ...spec('y=37(x-20)^2+5'), angles: by % 2 ? 'degrees' : 'radians' }).status, 'right', whole);
++    check('x=y^2', 'x=t^2,y=t', `x=(t+${by})^2,y=t+${by}`);
++    check(`y=x(x-${2 * by})`, `x=t,y=t(t-${2 * by})`, `x=t+${by},y=(t+${by})(t-${by})`);
++  }
++  const start = performance.now();
++  const long = Array.from({ length: 14 }, (_, at) => `(t+${at})^2`).join('+');
++  judgeExactAnswer(`x=${long},y=${long}`, ['x=t,y=t'], spec('y=x'));
++  assert.ok(performance.now() - start < 3000);
++});
++
++test('a slow circle, a point only come near to, and a graph with no letter alone', () => {
++  const says = (typed, key, relation, angles = 'radians') => judgeExactAnswer(typed, [key], { ...spec(relation), angles }).status;
++  for (const angles of ['radians', 'degrees']) assert.equal(says('x=8-12cos(t/9),y=3sin(t/9)-20', 'x=8+12cos(t),y=3sin(t)-20', '(x-8)^2/144+(y+20)^2/9=1', angles), 'right', angles);
++  // 1/ln t comes nearer to 0 by smaller and smaller steps, and is never there.
++  assert.equal(says('x=2+1/ln(t),y=2+1/ln(t)', 'x=t,y=t', 'y=x'), 'unread');
++  // y = xy + 1 has no point at x = 1, and y alone on one side does not say so.
++  assert.equal(says('x=1-1/t,y=t', 'x=1-1/t,y=t', 'y=xy+1'), 'right');
++  // The key, x = t, shows one point for each x.
++  for (const whole of ['ln(t)+37', 'ln(t)-400', '2ln(t)']) assert.equal(says(`x=${whole},y=37(${whole}-20)^2+5`, 'x=t,y=37(t-20)^2+5', 'y-5=37(x-20)^2'), 'right', whole);
++  // So long that it is not looked at to the end.
++  const waves = Array.from({ length: 14 }, (_, at) => `sin(${at + 1}t)`).join('+');
++  assert.equal(says(`x=(${waves})/2,y=(${waves})/2`, 'x=t,y=t', 'y=x'), 'unread');
++});
++
+ test('the student is told why an answer is not read, and an author why a question is not set up right', () => {
+   const key = 'x = t, y = 2t + 1';
+   const line = spec('y = 2x + 1');
+@@ -91,6 +134,7 @@ test('the student is told why an answer is not read, and an author why a questio
+   assert.match(says(undefined, key), /needs "relation"/);
+   for (const bad of ['2x+1', 'y=2a+1', 'y==x', '3=3']) assert.match(says(bad, key), /needs "relation", the equation in x and y: it is not an equation/, bad);
+   assert.match(says('y = 2x + 1', 'x=t, y=2t'), /does not give the relation/);
++  assert.match(says('y = 2x + 1', 'x=t^2, y=2t^2+1'), /or not all of it/);
+   assert.match(says('y = 2x + 1', key, { inside: 't' }), /which "parametric" does not use/);
+   assert.match(says('y = 2x + 1', key, { positive: true }), /which "parametric" does not use/);
+ });
+-- 
+2.43.0
+

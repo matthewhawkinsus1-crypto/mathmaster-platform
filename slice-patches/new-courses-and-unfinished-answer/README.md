@@ -91,7 +91,7 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 
 On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
-**With 68 to 73 too** (one function from two, and parametric equations), after those: the seven in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 to 74.
+**With 68 to 75 too** (one function from two, and parametric equations), after those: the nine in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 to 76.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -102,6 +102,8 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 5 | 72, on this tree | `9a5006be79b9269ca3ad3e504b7b571f5a0460bf` | `ea039808ef00e5e6f51cf0f330840fd1896f0aeb` | `4b952d6c23050c4496c1afca0a26136c1dd600b6b5cb2728c03903c65a8c38ea` |
 | 6 | 73, on this tree; its code is the same | `9e17791ac71fd3d9078344861c01ef8a9cd44752` | `8992f887c08c9e9d648b28c9e968bf05a486ee15` | `33e5bd3b7121a0e7252bead383cac920949ebb06b425dde062650b3e0eef288c` |
 | 7 | The switch ledger | `88d53b7e168348b75519cd98f734b00ed655f367` | `6727c6cbac8a43600e9a89efc3e78e90d0f19d29` | `6ec120ea9f511f4d1c82b131b32f43af4da1cd7698e6a3972867836f1bbf4c02` |
+| 8 | 75, on this tree; its code is the same | `717e2e46f77bfb01d5a9d751419b014814442f9c` | `9880cdcb1e858a2134107e839d27d09ad2fa5c8a` | `32982d62e37c56571cd994b6d2c0b629d8ee3aed488f86e5235f0a559506fa15` |
+| 9 | The switch ledger | `45d5cfcb6885bac5f662425a299ddf1f5ef0b136` | `3326db344fbe74f53fe77ae44ff4843f0e331ca6` | `0718990bc983c6ecfd94980fcba18c0755d28f4702729d96cf9c89da3971816c` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

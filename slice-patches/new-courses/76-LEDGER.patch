@@ -1,0 +1,42 @@
+From f959170eef2e129f96062a3e9720591e088bfeaf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 00:55:13 +0000
+Subject: [PATCH] Switch ledger: the new courses set with the parametric repair
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/exactMath/compositeAnswer.mjs.json         | 2 +-
+ .../functions/shared/exactMath/exactAnswer.mjs.json             | 2 +-
+ .../functions/shared/exactMath/parametricAnswer.mjs.json        | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+index 53d006c464fa8d7299521c364baa5ebeb271dcdc..6ce1e399dc23b49ad178a953c6d9c3e260764713 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/compositeAnswer.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b51b1233664dde4c","at":"+1,75 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"2159bf08bb1f0a72","at":"+1,75 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index 01c0e7f754f624b2f94db6b058b46cf2e5b2047c..7e4486d847879a753604229dc2cd4c2ccfebdd9a 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1992bdaa4657bb28","at":"+1,228 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"f07a6492fddad21f","at":"+1,228 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+index c5397fc8dcbb28ca69ab6391b1b70bf05da47fa4..9453b530f4729f0db362d022173fab4b39743fe5 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"14ad470f545c7ffd","at":"+1,127 (added)","box":"b","what":"New courses, switch off: an exact-answer box can ask for x and y in t that give a stated equation"}
++{"key":"cd2f909ce341285a","at":"+1,217 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+-- 
+2.43.0
+
