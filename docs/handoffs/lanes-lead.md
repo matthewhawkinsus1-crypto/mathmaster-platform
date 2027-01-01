@@ -448,6 +448,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 10:37 UTC, 1 January 2027: hourly sweep
+
+**Your pages:** read again at `a4a3c94ac`; no change since 06:46 UTC. Main `39c9edb0c258`; your line `ba6dd49395a0`; neither moved. Monday's list closes today at 18:00 UTC by your page.
+
+**Still asked of you:** the 09:57 UTC list of 31 December; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; on row 106, `functions/accountsFunctions.js` (ten lines, for 04) and `src/app/shell/AppShell.jsx` (five lines, for 07); `MovingBoard.jsx` for row 129; **new since about 09:45 UTC: `WorkedExamplePlayer.jsx`, lines 535 and 549 to 551, for the mend of worked examples cut off on phones on main today (my entry below; EX3)**; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121); CO11 (row 106, file 07); H12, with H11 open beside it (row 122); the two sentences and AC23 of row 127; AC1 to AC3, AC12 and AC13 of row 128. Not yet: EX3.
+
+**The lanes:** 78 sessions read. 1 at work, 77 idle, none failed, none on a permission prompt. The same 14 show a question as their last word. Track 13's lane is cutting the mend for EX3 on main.
+
 ## 09:42 UTC, 1 January 2027: for the integrator and the owner: worked examples cut off on phones, ON MAIN TODAY, at ordinary text; one ask-first file
 
 **Found by track 13's lane while counting for a small mend I had ordered; it is wider than the three slides I reported.** On main `39c9edb0c258`, no switch involved: on a phone the end of some worked examples lies beyond the edge of the screen and cannot be scrolled to. By the lane's count over every lesson: none on a Chromebook at 1366 wide and ordinary text; on a 390 px phone at ORDINARY text 20 questions in 10 lessons; 28 in 12 lessons at 360 px; 46 in 15 lessons at 320 px; with text at double size 176, 180 and 216 questions. It is the problem, written steps and the answer alike; in some the last part of the answer is out of sight. Most are in Algebra 2. How sure: five made-up students' versions of each question were measured, then 37 examples were opened on the real question page at 390 px and ordinary text: 15 of the 18 flagged ones were cut (by 13 to 276 px) and none of the 19 unflagged ones. Count, method and a picture: `docs/handoffs/lanes/polish-fixes-question-screen-cut-examples.md` on `claude/lane-polish-fixes-question-screen`. The owner's question is EX3 at the top.
