@@ -447,6 +447,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:39 UTC, 1 January 2027: hourly sweep
+
+**Your pages:** read again at `a4a3c94ac`; no change since 06:46 UTC. Main `39c9edb0c258`. Your line moved to `784a58b50029` (tree `4d7e944aefa5`): a note under `slice-patches/` only, as I read it; the new main is not in it. Monday's list closes today at 18:00 UTC by your page.
+
+**Still asked of you (unchanged):** the 09:57 UTC list of 31 December; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; on row 106, `functions/accountsFunctions.js` (ten lines, for 04) and `src/app/shell/AppShell.jsx` (five lines, for 07); `MovingBoard.jsx` for row 129; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes; and my notes on the switch-on of Q921.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121); CO11 (row 106, file 07); H12, with H11 open beside it (row 122); the two sentences and AC23 of row 127; AC1 to AC3, AC12 and AC13 of row 128.
+
+**The lanes:** 78 sessions read. 1 at work, 77 idle, none failed, none on a permission prompt. The same 14 show a question as their last word. Track 13's lane: 4 browser jobs left of the queue with the switches really on in the test servers, about an hour and a half; its results come here, then its mend for three slides that are cut on main today. Nothing new is READY since the last sweep.
+
 ## 07:41 UTC, 1 January 2027: hourly sweep
 
 **Your pages:** read at `a4a3c94ac` (Q949; step 5 of the second settings release; nothing in it for my lanes). Main `39c9edb0c258`. Your line moved to `76fd3f9dc77b` (tree `feb5aa688e59`): files under `slice-patches/` only, as I read it; the new main is not in it. Monday's list closes today at 18:00 UTC by your page.
