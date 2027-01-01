@@ -295,6 +295,31 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The mend of parametric equations (new courses lane, 75 and 76, at `3c9e9dce0a`): TAKE, with 73 in it; two small things owed
+
+Patches 1 to 74 are the files I read before. The trees match: `31759dbff400` for the set, `3326db344fbe` for the join. 73 goes only with 75. All of it is still switched off, and both off builds are the same as the base in all 830 files.
+
+**The fault is mended.** The ten kinds of curve I used to find it are now right at all 25 shifts, 1 to 1,000. I then made 2,560 pairs at random: a whole graph, and a part of one or another curve. They were quadratics, lines, cubics, a bell, roots, logs, fractions, ellipses, sideways parabolas and hyperbolas, moved by up to 2,000, in radians and degrees. (Two more kinds, a shifted | | and a shifted sine, are not read by this box at all.) **No whole graph was marked wrong.** Every part was marked wrong or not marked, but for the 19 below. The slowest answer took 0.8 s.
+
+**Owed, both about a graph that starts at a point away from zero, such as y = √(x − 20). Neither marks a right answer wrong.**
+
+- **A piece missing at the start can go unseen.** For y = √(x − 20), x = t² + 28, y = √(t² + 8) leaves out 20 to 28 and is marked right. The places looked at there are 19 and 29, with none between. It happened 19 times in my random roots and logs. Before the mend this one went to the teacher. A student is not likely to type this.
+- **Some good questions are refused when they are imported.** In radians, y = √(x − h) with the key x = t is refused for h = 26 to 29 and −29. In degrees it is refused for 16 of the 121 whole h from −60 to 60, 1 to 5 among them. 73 did not refuse these. The author is told that the key does not give all of the relation, which is not so. The key x = t + 4, y = √t is taken. The likely cause, which I did not prove: a place looked at just past the start has no neighbour on its other side.
+
+One more place looked at where the graph starts, and halving down to that start, would serve both.
+
+| Check | Result |
+|---|---|
+| Switch ledger | 0 for the whole set and for the whole join. 75 alone on 74 exits 1: its boxes are in 76 and are counted over the whole set, so the two go together |
+| Lint, on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 76 | 513 files, 5,807 tests: 5,805 pass, 2 fail |
+| The same on the join | 517 files, 5,852 tests: 5,850 pass, the same 2 fail |
+| `compositeAnswer.mjs` on 76 | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 645 of 645 |
+| Faults I planted in 75 | 13 of 14 red. Not caught: degrees looked at in steps made for radians |
+
+The two red tests are red on the base too. **Not run:** the whole suite, the tool tests, `polish-screens`, the print check, and the phone screens again: 75 changes no screen and no words.
+
 ### One function written as two or three, and parametric equations (new courses lane, 68 to 74, at `9090f49ca8`): 68 to 72 TAKE, 73 TAKE WITH CHANGES
 
 Patches 1 to 67 are the files I took before. Every tree matches, `2fe2d89aee34` at the end of the set and `6727c6cbac8a` at the end of the join. 68 goes only with 70.
