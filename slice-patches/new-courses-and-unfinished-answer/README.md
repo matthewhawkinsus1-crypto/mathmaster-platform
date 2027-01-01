@@ -156,7 +156,7 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 4 | 101, on this tree; its code is the same | `d9b92cc50f83054b27d6c12fb5d131d593fb408e` | `a3cf68d5f78f802479a19728198d1eed11a95189` | `8a96074242a97d821c2f0652c3ca040237b15e7305b27b9d48fb46ab1048779f` |
 | 5 | The switch ledger | `4d52477e65cdddd7e6a2d120ccd39409f071d3a3` | `987385598d18dacb6b7635e29cbc6c2f140ff70a` | `8287d02aeefb8e3096fcf6bf7bb97dd3f81cb751cd7a98404702c6fd9b013ebe` |
 
-**With 103 to 112 too** (a plane through a double cone, and what the audits asked for), after those: the ten in [`with-cone-slice/`](with-cone-slice/), not 103 to 112. Apply 10 last: a plain sort by name puts it after 1.
+**With 103 to 113 too** (a plane through a double cone, and what the audits asked for), after those: the eleven in [`with-cone-slice/`](with-cone-slice/), not 103 to 113. Apply them by number: a plain sort by name puts 10 and 11 after 1.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -170,6 +170,7 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 8 | The switch ledger | `728db88455802cf142ca8043a624038ddb469add` | `ff6701120e2cdeb86655fcbd1869f2bd660429b2` | `088205e120e24e0de4532d8f86c116ecc9973ef61a872e7ed1b67e7d72260023` |
 | 9 | 111, the same files | `ea51c84b2b3ddc554bb7a2b1f7144fb27df50794` | `967d48122983493714e3a6f9f77b68b07fdf4498` | `08fda893db5da66ab61c28c84726bf1113dbb07198a0999b41b5e65721378dc5` |
 | 10 | 112, the same | `cf877c100239b20f9137c31c59ea8d3cb3a33f96` | `d2351b0187d1a03a32ac4987d8f5cf4bcc331bf9` | `4607e826be2a3ac1cd18677b33050dc8221baaf431d48a26b1d727bd60010dec` |
+| 11 | 113, the same | `0d1c6cecf84689d3a485239a1925537c117f1502` | `cc8e716d95d49c3579619f23793c85debea37962` | `12cdd883e7e9aeb0e8f597c01dca81c09fdeb071c9e33a24d1995e7027d39364` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

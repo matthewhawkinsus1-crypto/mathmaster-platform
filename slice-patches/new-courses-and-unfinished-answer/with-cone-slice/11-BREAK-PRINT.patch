@@ -1,0 +1,76 @@
+From 0d1c6cecf84689d3a485239a1925537c117f1502 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 23:23:32 +0000
+Subject: [PATCH] Precalculus: a table row's power prints as one, and every
+ typed key is checked against its question
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../teacher-import/Breaks_in_a_Graph.json      |  6 +++---
+ tests/platform/inverseAndBreakSets.test.mjs    | 18 +++++++++++++++++-
+ 2 files changed, 20 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json b/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
+index 0540cf3b261af5a9f43c8e25fd566c87649e219b..a742449c439bedbd273fafce1d17ec793876101c 100644
+--- a/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
++++ b/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
+@@ -38,7 +38,7 @@
+           "rows": [
+             {
+               "id": "hole",
+-              "label": "$f(x)=\\frac{x^2-4}{x-2}$",
++              "label": "$f(x)=\\frac{x^{2}-4}{x-2}$",
+               "correctColumn": "A hole"
+             },
+             {
+@@ -71,12 +71,12 @@
+           "answerFields": [
+             {
+               "id": "hole",
+-              "label": "The graph has a hole at $x=$",
++              "label": "The hole is where $x$ is",
+               "answer": "-1"
+             },
+             {
+               "id": "asymptote",
+-              "label": "The graph has a vertical asymptote at $x=$",
++              "label": "The vertical asymptote is where $x$ is",
+               "answer": "2"
+             }
+           ],
+diff --git a/tests/platform/inverseAndBreakSets.test.mjs b/tests/platform/inverseAndBreakSets.test.mjs
+index 155a89101c3e63d177fd94076bae59254e2d274e..e3bd043d2e738d16ffa6c6f84982dad52d045cfb 100644
+--- a/tests/platform/inverseAndBreakSets.test.mjs
++++ b/tests/platform/inverseAndBreakSets.test.mjs
+@@ -46,7 +46,7 @@ for (const [name, answers] of Object.entries(SETS)) {
+   });
+ }
+ 
+-test('each graph and each rule is the inverse of the function in its words', () => {
++test('each graph, and each domain, fits the function in its words', () => {
+   const of = Object.fromEntries(read('An_Inverse_Four_Ways').questions.map((question) => [question.questionId, question]));
+   const at = ({ square = 0, slope = 0, intercept = 0 }, x) => square * x * x + slope * x + intercept;
+   const undo = (piece, f, from, to) => { for (let x = from; x <= to; x += 0.25) assert.ok(Math.abs(at(piece, f(x)) - x) < 1e-9, `${x}`); };
+@@ -67,3 +67,19 @@ test('each graph and each rule is the inverse of the function in its words', ()
+     assert.equal(of['iv-05'].correctChoices.includes(id), new Set(values).size === values.length, `${label}: ${a} to ${b}`);
+   });
+ });
++
++test('each typed key fits the function in its words', () => {
++  const of = Object.fromEntries(['An_Inverse_Four_Ways', 'Breaks_in_a_Graph'].flatMap((name) => read(name).questions).map((question) => [question.questionId, question]));
++  const right = (id, typed) => assert.equal(mark(of[id], fields([of[id].answerFields[0].id, typed])).isCorrect, true, `${id}: ${typed}`);
++  const less = /^Let \$f\(x\)=x\^2-(\d)\$ when \$x\\ge 0\$\./.exec(of['iv-03'].prompt)[1];
++  right('iv-03', `√(x+${less})`);
++  const [, top, by] = /^Let \$f\(x\)=\\frac\{(\d)\}\{x-(\d)\}\$\./.exec(of['iv-06'].prompt);
++  right('iv-06', `${top}/x+${by}`);
++  const [, square, root, hole] = /^Let \$f\(x\)=\\frac\{x\^2-(\d)\}\{x-(\d)\}\$ when \$x\\ne (\d)\$\./.exec(of['br-04'].prompt).map(Number);
++  assert.deepEqual([square, hole], [root ** 2, root]);
++  right('br-04', `${2 * root}`);
++});
++
++test('a power in a table row is in braces, so paper does not print its caret', () => {
++  read('Breaks_in_a_Graph').questions.flatMap(({ rows = [] }) => rows).forEach(({ label }) => assert.doesNotMatch(label, /\^[^{]/, label));
++});
+-- 
+2.43.0
+
