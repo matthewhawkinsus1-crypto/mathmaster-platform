@@ -2,31 +2,32 @@
 
 **Not a deliverable.** The list closed on Friday 1 January 2027, 18:00 UTC. Each set goes to main as its own pull request, in this order; each is made on main after the one before it is there. This page says which patches, which tree each gives, and what was run on it.
 
-Base: main `39c9edb0c258`. 59 patches, no clash. **End tree: `2e1afe3055ee`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
+Base: main `39c9edb0c258`. 60 patches, no clash. **End tree: `bd3e3067376b`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
 
 | Pull request | Patches | Tree after it | Switch ledger, against the tree before it |
 | --- | --- | --- | --- |
 | 1. The keypad set, with `main-9` and `main-10` | 16 | `1916d77183a1` | clean |
-| 2. The new student view, with 19b and 57x | 22 | `f4d91c88cb92` | clean |
-| 3. The switch-on set, with the look-alike set | 17 | `d47de585d0eb` | clean |
-| 4. The export mend | 1 | `6ecee9686ed9` | clean |
-| 5. The demo's patches 1 and 2 | 2 | `6e79e55da89c` | clean |
-| 6. The classic view is checked (tests only) | 1 | `2e1afe3055ee` | clean |
+| 2. The new student view, with `main-11`, 19b and 57x | 23 | `eb3def0c5324` | clean |
+| 3. The switch-on set, with the look-alike set | 17 | `71fb04752486` | clean |
+| 4. The export mend | 1 | `479508cc1cf6` | clean |
+| 5. The demo's patches 1 and 2 | 2 | `84612a4ee9f8` | clean |
+| 6. The classic view is checked (tests only) | 1 | `bd3e3067376b` | clean |
 
 **The ledger is clean only in this order.** Measured against today's main, the demo's tree is red: its hunks belong to screens the sets before it bring. So its pull request is opened when they are on main.
 
-**After the close** two patches came in, tests only, both taken by audit ten, both for what the first pull request showed in CI. They are last in the keypad set and change every tree after them; no other patch changed.
+**After the close** three patches came in, tests only, all taken by audit ten. They change every tree after them; no other patch changed. The first two are last in the keypad set, for what its pull request showed in CI; the third is first in the new view's set.
 
 - `main-9-GUARD-ON-CI-PLAYWRIGHT` (two files): without it every guarded browser script stops on CI's Playwright 1.55.0.
 - `main-10-SDK-PROBE-FAILS-NOTHING` (five files): the database library's own question whether the network is up is still blocked and said, but no longer fails a run. Any other address still does.
+- `main-11-A-HELD-FILE-WAITS-IN-THE-PAGE` (one browser script): on CI's Playwright the question script could stop half-way with "The object has been collected".
 
-The six trees as the list closed: `4b5f75cb343e`, `240871cfe875`, `5e318f105eea`, `0a644ab1ec7a`, `c51c170b4713`, `d7572223fe2a`. With `main-9` alone: `3ff47d4cb7aa`, `bd552a154e4e`, `fbeff4fac107`, `9630ca6bb23e`, `200a9a42db04`, `fb5ed51eebb5`.
+The six trees as the list closed: `4b5f75cb343e`, `240871cfe875`, `5e318f105eea`, `0a644ab1ec7a`, `c51c170b4713`, `d7572223fe2a`. With `main-9` alone: `3ff47d4cb7aa`, `bd552a154e4e`, `fbeff4fac107`, `9630ca6bb23e`, `200a9a42db04`, `fb5ed51eebb5`. With `main-10` too: `1916d77183a1`, `f4d91c88cb92`, `d47de585d0eb`, `6ecee9686ed9`, `6e79e55da89c`, `2e1afe3055ee`.
 
 **First load** against main, sign-in / student Home / teacher Home, compressed: **+340 / +2,195 / -27,422 bytes**.
 
 ## What was run
 
-On `2e1afe3055ee`: the node test both late patches change, green.
+On `2e1afe3055ee`: the node test that `main-9` and `main-10` change, green.
 
 On `d7572223fe2a`, the end tree as the list closed (without `main-9`):
 
@@ -34,7 +35,7 @@ On `d7572223fe2a`, the end tree as the list closed (without `main-9`):
 - `firestore-certifications-districts`, with the demo district's rehearsal: green.
 - `real-rules-browser`, with the demo district's walk: green, 7 steps. Database rules: 258 checks and 590 tests, all passed.
 - CI's own `switch-ledger` job is red when this whole tree is measured at once against today's main. That is the order said above, not a fault of a patch: each pull request is clean against the one before it.
-- All browser jobs of CI were started again on 1 January; begun again on `fb5ed51eebb5` (with `main-9`) with CI's Playwright 1.55.0, and carried on upon `2e1afe3055ee`.
+- All browser jobs of CI were started again on 1 January; begun again on `fb5ed51eebb5` (with `main-9`) with CI's Playwright 1.55.0, and carried on upon `2e1afe3055ee` and then `bd3e3067376b`.
 
 On `d2be595a9ad9`, which is the tree after pull request 4 without 19b (three test files):
 
