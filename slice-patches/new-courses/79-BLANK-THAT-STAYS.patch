@@ -1,0 +1,55 @@
+From 9e827911cba941fbcefedf0cbbd12fd8a5d5b6a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 04:10:54 +0000
+Subject: [PATCH] Exact answers: the browser check taps an empty place that
+ stays
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/exactAnswers.mjs | 23 ++++++++++++++++++++++-
+ 1 file changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/exactAnswers.mjs b/tests/browser/exactAnswers.mjs
+index db300ab8dfe43807391d8385297af6fbeba162ca..308667848056c82ad3d8c86fec979073ecb00ee2 100644
+--- a/tests/browser/exactAnswers.mjs
++++ b/tests/browser/exactAnswers.mjs
+@@ -74,6 +74,27 @@ const type = async (page, text) => {
+     } else await page.keyboard.type(part, { delay: 20 });
+   }
+ };
++/*
++ * The empty place. MathLive draws the whole line again a moment after each key,
++ * and a tap on the ▢ of the line before says "Element is not visible". So: wait
++ * for a ▢ that has stayed for 150 ms, then one tap, not tried again.
++ */
++const tapBlank = async (field) => {
++  await field.evaluate((element) => new Promise((done, fail) => {
++    const blank = () => [...element.shadowRoot.querySelectorAll('.ML__cmr')].find((part) => part.textContent.includes('▢'));
++    const start = performance.now();
++    let [held, since] = [blank(), start];
++    const look = () => {
++      const [now, here] = [performance.now(), blank()];
++      if (here !== held) [held, since] = [here, now];
++      if (held && now - since >= 150) done();
++      else if (now - start > 5000) fail(new Error('there is no ▢ in the box that stays'));
++      else requestAnimationFrame(look);
++    };
++    look();
++  }));
++  await field.locator('.ML__cmr', { hasText: '▢' }).first().tap({ force: true });
++};
+ const SUBMIT = (page) => page.getByRole('button', { name: /^Submit/ });
+ const submit = async (page, at) => {
+   await assert.doesNotReject(SUBMIT(page).click({ timeout: 5000 }), `${at}: Submit can be pressed`);
+@@ -104,7 +125,7 @@ try {
+     const pad = view.page.locator('[role="toolbar"]').first();
+     await pad.waitFor();
+     await view.shot(`${item}-phone-pad`);
+-    for (const label of keys) if (label === '□') await view.field.locator('.ML__cmr', { hasText: '▢' }).first().tap({ force: true }); else await pad.locator('button', { hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().click();
++    for (const label of keys) if (label === '□') await tapBlank(view.field); else await pad.locator('button', { hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().click();
+     const at = `${item} on the phone's pad: ${await view.value()}`;
+     const wide = await view.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+     assert.ok(wide <= 0, `${at}: the page scrolls sideways by ${wide}px`);
+-- 
+2.43.0
+

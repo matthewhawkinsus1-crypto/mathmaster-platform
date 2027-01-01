@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 78 patches, in order
+# Geometry and Precalculus: 79 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 78. Applied in order, they give the last tree below.
-- **77 and 78 are new, and with the audits** (item 38 below): a second, smaller repair of 73.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 79. Applied in order, they give the last tree below.
+- **79 is new, and with audit ten** (item 39 below): tests only, asked for by audit ten.
+- **77 and 78** (item 38 below): a second, smaller repair of 73. Audits eight and ten: TAKE, joined too, nothing owed. So 68 to 78 are TAKE as one set.
 - **75 and 76** (item 37 below): the repair both asked for on 73. Take 73 only with 75 and 77 on top. Audit eight: TAKE. Audit ten: with the repair in 77.
 - **72 to 74** (items 35 and 36 below). Audits eight and ten: 72 TAKE; 73 with the repair.
 - **68 to 71** (items 33 and 34 below). Take 68 only with 70 on top. Audits eight and ten: TAKE, with 72.
@@ -103,6 +104,7 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 76 | The switch ledger, counted over the whole set | `f959170eef2e129f96062a3e9720591e088bfeaf` | `31759dbff4009252f1e0b2804cb68fa3a4b236b0` | `a1e47b351d671b48494ff1f833365820ab5ac447b51ae5c7ea5ba15f87e90577` |
 | 77 | Parametric equations: graphs that begin or end, and e^t far to the left | `b608bace29699cb219345a631f314efcf0e709a2` | `f1c76c10b998ccbb88f07e3696408519c22359b5` | `41d86b02f4a02e9422bc860bf66709285a660f5dddc472a6881f1fd002b0f2ca` |
 | 78 | The switch ledger, counted over the whole set | `5d261c83ad48374ac33432c76dcf3088b8e51b05` | `ab0f063ecf5f71e6efa361dd39445e547aaa8bb5` | `8c962d40331642460f0f1bd601edffb760451efe184eeb5a2879e22e26ce25bc` |
+| 79 | Tests only: the browser check taps an empty place that stays | `9e827911cba941fbcefedf0cbbd12fd8a5d5b6a0` | `e20d1ed8bf51a34700f5aac013120934c8ccf336` | `b7471df36dd8c698317a078771a7033644499844d071d212ea6069818779a31c` |
 
 ## What is not as the audits read it
 
@@ -190,6 +192,7 @@ Everything not named here is the audited code, moved.
     - e^t far to the left is as good as 0, not unknown: x = e^t + t is right on a line. Nor is e^t + 19 − 19 ever taken for 0: x = e^t + 19, y = t is right for y = ln(x − 19).
     - 1/t⁵ is soon as good as 0 and never 0, so that goes to the teacher.
     - √(−5 − x) is still not read, and now says "has a root this box does not read".
+39. **`tests/browser/exactAnswers.mjs` failed now and then** (79) at its tap on an empty place, with "Element is not visible". MathLive draws the line again a moment after each key, and the tap could be on the line before. It now waits for an empty place that has stayed for 150 ms, then taps once. It is not tried again, so a real fault still fails.
 
 ## Checks
 
@@ -235,7 +238,9 @@ Everything not named here is the audited code, moved.
 | Patch 77: planted faults | 17 of 17 red |
 | Patch 77: made answers | graphs beginning or ending at every whole number from −60 to 60 (√, ln, 1/√), both angle settings: every key accepted but √(h − x) for h of 0 and less, which is not read; 3,872 later-starting parts, none right. 941 random whole graphs and parts: all as they should be |
 | Patches 68 to 76: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 3326db344fbe: 25,964 tests, 25,961 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 645 checks |
-| Patches 68 to 78: the same | on the joined tree 51935068dd5a: going |
+| Patch 79 | before it, 1 of 6 runs failed here; with it, 12 of 12 passed. Ledger exit 0, lint 0, 322 tests about the browser checks pass |
+| Patches 68 to 78: full platform suite | on the joined tree 51935068dd5a: 25,965 tests, 25,962 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own) |
+| Patches 68 to 78: tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the same tree: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |
