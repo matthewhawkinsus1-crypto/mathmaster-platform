@@ -133,7 +133,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.3C | model, solve | Suits | Two typed equations, typed numbers |  |
 | P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). The polar grid is built, switched off, and so is a box that takes every name | G |
 | P.3E | graph | **Not at all** | The polar grid is built, switched off | G |
-| P.3F | determine | **In part** | Choices in words. No cone can be drawn | H |
+| P.3F | determine | **In part** | Choices in words. A plane to tilt through a double cone, and cuts to name, are built, switched off | H |
 | P.3G | make connections | **In part** | Parabola Geometry Lab, for parabolas only. Points of an ellipse, a hyperbola or a parabola from its rule of distances, and the foci from an equation, are built, switched off | H |
 | P.3H | write an equation | Suits | Typed equation. Every equal form is read if the question asks for it |  |
 | P.3I | write an equation | Suits | The same as 3H |  |
@@ -531,6 +531,17 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Hints for one focus:* "Write the equation as (x − h)² = 4p(y − k), or as (y − k)² = 4p(x − h)." "The vertex is (h, k). The focus is p from the vertex, inside the curve."
   - *On paper:* "F₁ and F₂ are the foci. Mark the points on the grid, then sketch the curve through them." For a hyperbola: "… then sketch the two branches of the curve." For a parabola: "F is the focus, and the dashed line is the directrix. Mark the points on the grid, then sketch the curve through them." Or: "Mark the two foci on the grid." "Mark the focus on the grid."
   - *On the printed answer key, for the teacher only:* "Any 4 of these: (0, −4), (0, 4), …"
+- **Built second: a plane through a double cone (P.3F),** switched off. Two kinds of question. In one, the student tilts a plane and moves it until it cuts the curve asked: a circle, an ellipse, a parabola, a hyperbola, or, through the tip, a point, a line or two lines. In the other, planes are drawn and the student names each cut. Any plane that cuts the curve is right. The cut is drawn on the cone once every answer is right.
+- **Its limits.** The cone stands upright, and its side is at 60°. The plane tilts in steps of 15°, so "as steep as the side" is exact. A circle is not taken for the ellipse, and the button says "Ellipse (not a circle)".
+- **Its words for students wait for the owner:**
+  - *Title:* "Slicing a Cone". Under it: "A flat plane cuts a double cone. The shape of the cut depends on how the plane is tilted, and on whether it goes through the tip."
+  - *Task:* "Set a plane that cuts this: parabola." Or: "For each curve, set a plane that cuts it." Or: "Name the cut that the plane makes." "Name the cut that each plane makes."
+  - *Steps:* "Choose a curve." "Tilt the plane, and move it away from the tip or toward it." "From the keyboard: focus the drawing. Left and right tilt the plane, and up and down move it." "Choose a plane, then press the name of its cut." "Press the name of the cut." "The side of the cone is at 60°. Compare the plane with it."
+  - *Buttons:* "Tilt more", "Tilt less", "Away from the tip", "Toward the tip", "Start again". The names: "Circle", "Ellipse (not a circle)", "Parabola", "Hyperbola", "One point", "One line", "Two lines".
+  - *Under the heading "Set the plane" or "Name the cut":* "Parabola: not set yet. The plane is level, through the tip. 0 of 4 done. The side of the cone is at 60°." "The plane is tilted 45°, 3 from the tip. Its cut: not named yet."
+  - *After checking:* "That plane cuts it." "Every plane cuts its curve." "That is its name." "Every cut has its right name." "Set a plane for every curve first." "Name every cut first." "That plane cuts something else." "That is not its name." "2 of the 4 cuts are right." "1 of the 3 names is right."
+  - *Hints:* "Compare the tilt of the plane with the side of the cone, which is at 60°." "Ask whether the plane goes through the tip. Through the tip, a cut is only a point or straight lines." "A plane tilted more than the side of the cone cuts both halves."
+  - *On paper:* "The side of the cone is at 60° to the ground. On each cone, sketch a plane that makes the cut named under it." Or: "Plane 1 is tilted 45°, 3 from the tip. … Write the name of each cut." On a key: "One way for each. Circle: a plane that is level, and not through the tip."
 
 #### As a Live Challenge round
 
