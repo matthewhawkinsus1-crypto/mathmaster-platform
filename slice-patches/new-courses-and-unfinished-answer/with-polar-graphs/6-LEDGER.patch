@@ -1,0 +1,99 @@
+From ba10bcaaf33a517dad542a95b136e9255e34f63c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 07:32:02 +0000
+Subject: [PATCH] Both sets: the switch ledger with the polar mends
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/polarGrid/polarGridMath.mjs.json      | 4 +---
+ .../src/platform/contract/polarGridIntent.js.json         | 3 +--
+ .../platform/resources/assignmentWorksheetVisuals.js.json | 5 +----
+ .../switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json  | 8 +-------
+ .../src/tools/polarGrid/polarDrawing.js.json              | 4 +---
+ 5 files changed, 5 insertions(+), 19 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json
+index 2a73b8c1159d397b76649f09432dfe7c56e6f99f..56bca86735a9fa17421068794b9344964c0443ca 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"28cc462065b3c9d4","at":"+133,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"6e8d4ebc3775468f","at":"+125","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"8c53f12904aa7eee","at":"+1,153 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"afded506391be239","at":"+1,156 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+index 78f7e84afc822b0cf0754a9a54c727909b7b8114..784fd4842170c96864aeee4872907d87ad2c4f15 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"151cc62038d6d3d8","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"d66685ec99868a54","at":"+21","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"a243c977007c5b43","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 83ea32058aeae38583eda6ddf23fccb5518124f3..384ac66318a5908194d0f7acfcaef8be4543a455 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -18,7 +18,6 @@
+ {"key":"479df40764040bc2","at":"+16,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"54f2e85c3dbd6515","at":"+738","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -32,10 +31,10 @@
+ {"key":"7e35d58ba724a871","at":"+385","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"7fbd19c217822e8c","at":"+489,5","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"8569b882e95214ab","at":"+510","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
++{"key":"85a49e95ed8747b5","at":"+689,118","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"95597a4fcd6b4d65","at":"+740","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9fe66ed91e909846","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -48,10 +47,8 @@
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"bef92e4a7a1f163c","at":"+734,3","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"cbd36ae02902bd98","at":"+689,117","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+index dd118b828160fb15daa05d7c208c1b014d8e12a6..e885981d192f54dd3044023567568cb04d22fdf6 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"4c0ad9ac048d092b","at":"+173,3","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"58d2a62a18159428","at":"+182","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"5fe86540c81d6efb","at":"+128","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"c057a4560b264609","at":"+15","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"ce1ec3e85bd1b34f","at":"+9","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"d186166000a8bbcb","at":"+144,3","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"d374c4bc74145c3f","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"fed09b4cbd0b4aee","at":"+1,197 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+index 18cc653e8ee9e0928638592600e5a5250d405c2d..b858322247872d69528f1ecb549cb7e00db5cb66 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"19e5cdf393fd4f42","at":"+6","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"3dcddce1d9003b90","at":"+38,38","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"ef90ef559be31263","at":"+1,37 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"95f2e2840d709305","at":"+1,75 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+-- 
+2.43.0
+

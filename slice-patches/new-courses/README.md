@@ -1,10 +1,10 @@
-# Geometry and Precalculus: 84 patches, in order
+# Geometry and Precalculus: 86 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 84. Applied in order, they give the last tree below.
-- **81 to 84 are new, and with both audits** (items 41 and 42 below): polar points and graphs, a new tool.
-- **80 is new, and with audit ten** (item 40 below): tests only, asked for by audit ten.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 86. Applied in order, they give the last tree below.
+- **81 to 86 are new** (items 41 to 43 below): polar points and graphs, a new tool. Audit ten: TAKE WITH CHANGES for 81 and 82, TAKE for 83 and 84. The changes, with audit eight's, are 85 and 86, **with both audits.**
+- **80** (item 40 below): tests only. Audit ten: TAKE.
 - **79** (item 39 below): tests only. Audit ten: TAKE. So 68 to 79 are all TAKE.
 - **77 and 78** (item 38 below): a second, smaller repair of 73. Audits eight and ten: TAKE, joined too, nothing owed. So 68 to 78 are TAKE as one set.
 - **75 and 76** (item 37 below): the repair both asked for on 73. Take 73 only with 75 and 77 on top. Audit eight: TAKE. Audit ten: with the repair in 77.
@@ -112,6 +112,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 82 | The switch ledger, counted over the whole set | `07767114b72983ad19753fcec1cb2d4ebc470a89` | `b9eea23bf75b0fa4308e78c675c9739a6dcf9aec` | `c8540a89a7b715b711b1a20307bfdda4ae0c8fdedff083d109785795e08ba50f` |
 | 83 | Polar graphs: a larger grid, with numbers of 12 px or more on the smallest phone | `59c63fe8cf65b835c19ad4b6f8f8f81b9c413245` | `1cb6e8e22852ca71439448560c1b75ede9d5036d` | `8ab23bdded2de7b6d2871c75ee00e116d82da7ad9a43cebfb66dbeb19a384f94` |
 | 84 | The switch ledger, counted over the whole set | `e7234e2ce80095b7632241cff8f06e394c20f24b` | `612502cc91fa2e8b3e591c270f1f71988219afd3` | `0119c8f188815ce91643d060f176c020615f29eb9a59ce42935bf62a199ea5b5` |
+| 85 | Polar graphs: the whole graph fits its grid, Space only goes on, and names stay clear | `22c54f9cb3da4c7e49d9e60f9031b9c49aea8fff` | `32639d2174ec69df83b2b440b10f141517841723` | `5de83ce4d81c30d49bf6aa25cb0a3d24ff13ae7ecb348f6c38f2b4a49a9dcf9b` |
+| 86 | The switch ledger, counted over the whole set | `1f1820b30fb9931f9d7a78db45ced408a37ea481` | `1de537d518f1c4dfbdbcd53da71f8df4260fe055` | `07168477ceda2a6decba4cc8f50d1fac5c51fb7229fbd56ddef61f3dbe690cda` |
 
 ## What is not as the audits read it
 
@@ -211,6 +213,12 @@ Everything not named here is the audited code, moved.
     - The build's leave-out rule names each tool, and the first build with the switch off had five bytes more in one file because the new name was not there. It is now, and a test reads the files of every tool on the list, so the next one cannot be forgotten.
     - Not in it yet: arrows (P.4I, P.4J), a moving point (P.3A), and questions made from a seed.
 42. **The round grid is a little larger** (83; the ledger is 84). On a phone 320 wide its numbers were 11.2 px. They are 12 px or more now, there and on paper the grid fills more of its square, and there is more room to press. Dark mode and high contrast were looked at: every line, number and point shows.
+43. **Polar graphs, mended** (85; the ledger is 86). Both audits found the first two.
+    - The finished graph could run off its grid, on the screen and on the answer key. A graph now has room for all of it, and one that needs more than 8 rings, or more than the author asked for, is refused.
+    - Space plotted a point at the pole when the point had no place yet, though the steps say it only goes to the next one. Now it only goes on. Down, or a press in the middle, puts a point at the pole.
+    - An equation with every point at the pole, and angles written out of order in `at`, are refused, each with its reason.
+    - A point's name covers no other point, name or number. Points at one place share one name, "A, B".
+    - A screen reader now hears "plotted" on a point's button, and the printed sheet's own copy of the drawing is marked as such in the build. Two tests said so, and the full run on 84 showed them: I had not run them before sending 81.
 
 ## Checks
 
@@ -264,7 +272,9 @@ Everything not named here is the audited code, moved.
 | Patch 81: tests | seven points, each tried at every place on the grid, against `Math.sin` and `Math.cos`; ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path; 1,356 tests of the tool lists, all but two passing at first, and those two are lists where a new drawing says why it is there |
 | Patch 81: browser | `polarGrid.mjs` (new) passes at 1366, 390 and 320 wide, by press, by keyboard and by button, and with the question issued by the server. Printed worksheet: 89 questions, student 87 pages, answer key 86, teacher 86, nothing cut off |
 | Patches 81 to 84: switch ledger, lint, build | ledger exit 0 over the whole set with 84, and for 83 from the tree under it. 81 from the tree under it exits 1, with 48 changes that have no row yet: 82 brings their rows, so take the two together (this line said 0 before, which was wrong; audit eight found it); lint 0; switches off, built, the same as the base, file by file |
-| Patches 79 to 84: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 22e689344f04: going |
+| Patches 79 to 84: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 22e689344f04: 25,982 tests, 25,977 pass, 2 skipped, 3 fail: `recordsWithoutDistrict`, which the base fails too, and the two that 85 mends. Tool tests 2,165 of 2,165; 59 of 59 screens; 731 checks; switches off, built, the same as the base |
+| Patch 85 | nine faults planted, eight red at once, and the ninth after a case was added; ledger exit 0 from 84 and, with 86, over the whole set; lint 0; `polarGrid.mjs` passes at 1366, 390 and 320 wide; the worksheet has nothing cut off |
+| Patches 85 and 86: full run | on the joined tree 30c4af8acf29: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

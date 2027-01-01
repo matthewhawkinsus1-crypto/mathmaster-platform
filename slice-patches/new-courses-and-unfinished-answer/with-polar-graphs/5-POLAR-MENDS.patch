@@ -1,0 +1,411 @@
+From ab74d8edc8df00ae67aa78a7a4f66007224e5c0a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 07:31:40 +0000
+Subject: [PATCH] Polar graphs: the whole graph fits its grid, Space only goes
+ on, and names stay clear
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../toolMath/polarGrid/polarGridMath.mjs.json |  2 +
+ .../platform/contract/polarGridIntent.js.json |  3 +-
+ .../assignmentWorksheetVisuals.js.json        |  3 ++
+ .../src/tools/polarGrid/PolarGrid.jsx.json    |  6 +++
+ .../src/tools/polarGrid/polarDrawing.js.json  |  2 +
+ .../toolMath/polarGrid/polarGridMath.mjs      |  7 ++-
+ scripts/lib/printedOnItsOwn.mjs               |  2 +-
+ src/platform/contract/polarGridIntent.js      |  2 +-
+ .../resources/assignmentWorksheetVisuals.js   |  9 ++--
+ src/tools/polarGrid/PolarGrid.jsx             | 25 ++++------
+ src/tools/polarGrid/polarDrawing.js           | 40 +++++++++++++++-
+ tests/browser/newCourseWorksheet.mjs          |  2 +-
+ tests/browser/polarGrid.mjs                   |  7 ++-
+ tests/platform/polarGrid.test.mjs             | 47 +++++++++++++++++++
+ tests/platform/polarGridMath.test.mjs         |  8 ++++
+ 15 files changed, 138 insertions(+), 27 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json
+index 6faf6b197216c66e5cca642d38874435082f2591..2a73b8c1159d397b76649f09432dfe7c56e6f99f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/polarGrid/polarGridMath.mjs.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"28cc462065b3c9d4","at":"+133,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"6e8d4ebc3775468f","at":"+125","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"8c53f12904aa7eee","at":"+1,153 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+index ddf7a3e8ffb3239cc20fbed1d9bc6586a0451b87..78f7e84afc822b0cf0754a9a54c727909b7b8114 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"151cc62038d6d3d8","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"151cc62038d6d3d8","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"d66685ec99868a54","at":"+21","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 33a35e2708c8237c89afc55ebce5861288db47fa..83ea32058aeae38583eda6ddf23fccb5518124f3 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -18,6 +18,7 @@
+ {"key":"479df40764040bc2","at":"+16,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"54f2e85c3dbd6515","at":"+738","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -34,6 +35,7 @@
+ {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"95597a4fcd6b4d65","at":"+740","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9fe66ed91e909846","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -46,6 +48,7 @@
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"bef92e4a7a1f163c","at":"+734,3","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"cbd36ae02902bd98","at":"+689,117","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+index 46e02a927a1b5163dc334e35a78baedd5f2753d3..dd118b828160fb15daa05d7c208c1b014d8e12a6 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+@@ -1,3 +1,9 @@
+ [
++{"key":"4c0ad9ac048d092b","at":"+173,3","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"58d2a62a18159428","at":"+182","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"5fe86540c81d6efb","at":"+128","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"c057a4560b264609","at":"+15","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"ce1ec3e85bd1b34f","at":"+9","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"d186166000a8bbcb","at":"+144,3","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"d374c4bc74145c3f","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+index c8bf97954f30971c570556a0a7d8430695c1fb78..18cc653e8ee9e0928638592600e5a5250d405c2d 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"19e5cdf393fd4f42","at":"+6","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"3dcddce1d9003b90","at":"+38,38","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"ef90ef559be31263","at":"+1,37 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/functions/shared/toolMath/polarGrid/polarGridMath.mjs b/functions/shared/toolMath/polarGrid/polarGridMath.mjs
+index d169369ec2562022da2245d72e971b6c45dc4585..8c1f258adb60212ace70187e31bb0ab7316daf52 100644
+--- a/functions/shared/toolMath/polarGrid/polarGridMath.mjs
++++ b/functions/shared/toolMath/polarGrid/polarGridMath.mjs
+@@ -122,6 +122,7 @@ export const readPolarGrid = (question = {}, { issued = false } = {}) => {
+     unit = question.unit || (Array.isArray(question.at) && question.at.some((angle) => String(angle).includes('°')) ? 'degrees' : 'radians');
+     if (steps.length < 3) return fail('has fewer than 3 points to plot, which do not show the curve');
+     if (new Set(steps).size < steps.length) return fail('asks for the same angle twice');
++    if (steps.some((step, index) => index && step < steps[index - 1])) return fail('has its angles out of order in `at`: the points are joined in that order, so write the smallest first. Go past 0 with a negative angle, such as "-π/4"');
+     const off = steps.find((step) => radiusAt(curve, step) === null);
+     if (off !== undefined) return fail(`asks for ${angleText(off, unit)}, where r is not a whole number, so the point is between two rings`);
+     asked = steps.map((step) => ({ angle: angleText(step, unit) }));
+@@ -129,8 +130,10 @@ export const readPolarGrid = (question = {}, { issued = false } = {}) => {
+     wanted = steps.map((step, index) => placeOf(radii[index], step));
+   }
+   if (wanted.length > MOST_POINTS[mode]) return fail(`has ${wanted.length} points to plot. The most is ${MOST_POINTS[mode]}${mode === 'plotCurve' ? ': choose the angles with `at`' : ''}`);
+-  const furthest = Math.max(...wanted.map(([ring]) => ring));
+-  if (furthest > (ringsAsked ?? MAX_RINGS)) return fail(`has a point ${furthest} from the pole, off a grid of ${ringsAsked ?? MAX_RINGS} rings`);
++  if (curve && wanted.every(([ring]) => ring === 0)) return fail('has every point at the pole, which does not show the curve: choose other angles with `at`');
++  // The whole graph is drawn once it is right, so a curve needs room for all of it, not only its points.
++  const furthest = curve ? Math.abs(curve.plus) + Math.abs(curve.times) : Math.max(...wanted.map(([ring]) => ring));
++  if (furthest > (ringsAsked ?? MAX_RINGS)) return fail(`has a ${curve ? 'graph that reaches' : 'point'} ${furthest} from the pole, off a grid of ${ringsAsked ?? MAX_RINGS} rings`);
+   return { ok: true, mode, asked, wanted, unit, labels: question.labels ?? unit, rings: ringsAsked ?? Math.min(MAX_RINGS, Math.max(DEFAULT_RINGS, furthest)), closed: Boolean(curve) && question.at === undefined, ...(curve ? { curve, radii } : null) };
+ };
+ 
+diff --git a/scripts/lib/printedOnItsOwn.mjs b/scripts/lib/printedOnItsOwn.mjs
+index f24564bc9c56b140534704ed7a4be0be5c2e9d10..f9a996359ab163340c20c5e01079e85dddc532d4 100644
+--- a/scripts/lib/printedOnItsOwn.mjs
++++ b/scripts/lib/printedOnItsOwn.mjs
+@@ -21,7 +21,7 @@
+ const RESOURCES = '/src/platform/resources/';
+ export const PRINT_LOADS = [
+   [`${RESOURCES}assignmentWorksheetPdfModel.js`, /^\.\/(?:assignmentWorksheet(?:Parts|Cards|Models|Workspaces)|newCourseWorksheet)\.js$/, '?printed'],
+-  [`${RESOURCES}assignmentWorksheetVisuals.js`, /\/(?:curveLabels|graphScaleService|planePointLabels|staticGraphEnds|pieceDrawing|circleDrawing|waveDrawing)\.js$/, '?printed-drawing'],
++  [`${RESOURCES}assignmentWorksheetVisuals.js`, /\/(?:curveLabels|graphScaleService|planePointLabels|staticGraphEnds|pieceDrawing|circleDrawing|waveDrawing|polarDrawing)\.js$/, '?printed-drawing'],
+   [`${RESOURCES}assignmentWorksheetPdf.js`, /^\.\/answerLineWords\.js$/, '?printed-drawing'],
+ ];
+ const MARK = /\?printed(?:-drawing)?$/;
+diff --git a/src/platform/contract/polarGridIntent.js b/src/platform/contract/polarGridIntent.js
+index 7ef85a8f1300ed4dd7017d05af8c5fa33f206c32..8091b470914ba5c04c94f8c27c27295a4b05467d 100644
+--- a/src/platform/contract/polarGridIntent.js
++++ b/src/platform/contract/polarGridIntent.js
+@@ -18,7 +18,7 @@ export const polarContractLines = () => [
+   '- The grid has a direction every 15° (π/12) and rings one unit apart. Every angle must be on a direction, and every r a whole number. Points are marked by place, so any name of the point is right.',
+   '- `plotPolarPoints`: the student plots up to six points. `"points": ["(2, π/3)", "(-3, 135°)"]`. The screen calls them A, B, C and so on, and does not show their coordinates, so the prompt must: "Plot A(2, π/3) and B(−3, 135°)." A negative r and an angle past one turn are good questions.',
+   '- `graphPolarEquation`: the student works out r for each θ and plots that point. `"equation": "r = 2 + 2cos(θ)"`. The forms are r = a, r = a cos(nθ), r = a sin(nθ), r = a + b cos(nθ) and r = a + b sin(nθ), with whole numbers: circles, cardioids, limaçons and roses. Write the equation in the prompt.',
+-  '- The platform asks for every θ where r is a whole number. To choose them, add `"at": ["0", "π/6", "π/2"]`: 3 to 12 angles, each with a whole r. A rose with an even number in front of θ has too many, so choose some: r = 4sin(2θ) with `["0", "π/12", "π/4", "5π/12", "π/2"]` is one petal.',
++  '- The platform asks for every θ where r is a whole number. To choose them, add `"at": ["0", "π/6", "π/2"]`: 3 to 12 angles, smallest first, each with a whole r. A rose with an even number in front of θ has too many, so choose some: r = 4sin(2θ) with `["0", "π/12", "π/4", "5π/12", "π/2"]` is one petal.',
+   '- `rings` is how many the grid has, 2 to 8 (4 unless a point is further out). `labels` is what is written around it: "radians" or "degrees" (the unit of the question is the default), "quarters" or "none".',
+   '- Do not author an answer: the platform works it out. Not on a DOL, a quiz or a test yet.',
+   '',
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index 7faa81f2e598e084e7183c0f75fbaef045472237..1df47f8b167677039c4c56e50c91b8c7c9028431 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -731,12 +731,13 @@ const polarGridVisual = ({ polar }) => {
+   const words = { 'font-size': 18, 'font-weight': 700, fill: ink, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' };
+   labels.forEach(([mark, text]) => { const { x, y, anchor } = polarPlan.anglePlace(mark); addSvg(svg, 'text', { x, y: y + 6, 'text-anchor': anchor, ...words, 'data-polar-label': '' }, text); });
+   polarPlan.ringNumbers(rings).forEach((ring) => addSvg(svg, 'text', { x: pole + (ring * reach) / rings - 3, y: pole + 20, 'text-anchor': 'end', ...words, 'data-polar-label': '' }, String(ring)));
+-  points.forEach(({ place, name }, index) => {
++  const named = polarPlan.namePlaces(points.map(({ place }) => place), points.map(({ name }) => name), rings, labels).filter(Boolean);
++  named.forEach(({ x, y, from }) => { if (from) addSvg(svg, 'line', { x1: from[0], y1: from[1], x2: x, y2: y, stroke: ink, 'stroke-width': 1.2 }); });
++  points.forEach(({ place }) => {
+     const [cx, cy] = polarPlan.placeSpot(place, rings);
+-    addSvg(svg, 'circle', { cx, cy, r: 6.5, fill: ink, stroke: '#fff', 'stroke-width': 2, 'data-polar-dot': '' });
+-    const shares = points.slice(0, index).filter((other) => other.place.join() === place.join()).length;
+-    if (name) addSvg(svg, 'text', { x: cx + 12 + 17 * shares, y: cy - 12, ...words, 'font-size': 20, 'data-polar-name': '' }, name);
++    addSvg(svg, 'circle', { cx, cy, r: rings > 6 ? 5 : 6.5, fill: ink, stroke: '#fff', 'stroke-width': 2, 'data-polar-dot': '' });
+   });
++  named.forEach(({ x, y, text }) => addSvg(svg, 'text', { x, y: y + 7, 'text-anchor': 'middle', ...words, 'font-size': 20, 'data-polar-name': '' }, text));
+   const wrap = make('div', { margin: '10px auto 4px', maxWidth: '360px', breakInside: 'avoid' });
+   wrap.appendChild(svg);
+   return wrap;
+diff --git a/src/tools/polarGrid/PolarGrid.jsx b/src/tools/polarGrid/PolarGrid.jsx
+index 68c1fa0b41cae804b23ec59c4dcf4be5abbeb59c..d1e93e166edbc0dcb7d5ec25596a729c83629211 100644
+--- a/src/tools/polarGrid/PolarGrid.jsx
++++ b/src/tools/polarGrid/PolarGrid.jsx
+@@ -6,12 +6,13 @@ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { polarGridGrader } from '../../../functions/shared/serverGrading/tools/polarGrid.mjs';
+ import { MARKS, circleLabels, markOf } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ import { readPolarGrid } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
+ import { placeIn } from '../../../functions/shared/toolMath/polarGrid/polarGridMarks.mjs';
+-import { MIDDLE, RADIUS, SIZE, anglePlace, curvePoints, nearestPlace, placeSpot, pointsOf, ringNumbers, spot } from './polarDrawing.js';
++import { MIDDLE, RADIUS, SIZE, anglePlace, curvePoints, namePlaces, nearestPlace, placeSpot, pointsOf, ringNumbers, spot } from './polarDrawing.js';
+ 
+ /*
+  * POLAR POINTS AND GRAPHS (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G).
+@@ -124,7 +125,7 @@ function Plot({ questionData, read, onAction }) {
+   const onKeyDown = (event) => {
+     if (event.altKey || event.ctrlKey || event.metaKey) return;
+     if (Object.hasOwn(KEYS, event.key)) KEYS[event.key]();
+-    else if (event.key === ' ' || event.key === 'Enter') { if (!now) put([0, 0]); hold((holding + 1) % asked.length); } else return;
++    else if (event.key === ' ' || event.key === 'Enter') hold((holding + 1) % asked.length); else return;
+     event.preventDefault();
+     event.stopPropagation();
+   };
+@@ -140,6 +141,9 @@ function Plot({ questionData, read, onAction }) {
+     return `${good} of the ${count(parts.length, 'point')} ${good === 1 ? 'is' : 'are'} in the right place.`;
+   };
+ 
++  const named = mode === 'plotPoints' ? namePlaces(places, asked.map(({ name }) => name), rings, circleLabels(read)) : [];
++  // The point being moved is drawn last, on top of any it is close to.
++  const order = [...places.keys()].filter((index) => index !== holding).concat(holding);
+   const faces = now?.[0] ? now[1] : facing;
+   const plotted = places.filter(Boolean).length;
+   // Joined in order, as far as the points beside each other are plotted; all the way round when the θ's are.
+@@ -166,25 +170,16 @@ function Plot({ questionData, read, onAction }) {
+               {feedback?.isCorrect && read.curve ? <polyline points={curvePoints(read.curve, rings)} fill="none" style={{ stroke: 'var(--mm-primary)' }} strokeWidth="3.5" strokeLinejoin="round" data-polar-curve="" data-mm-plane-part="line" />
+                 : joined.map(([from, to], index) => <polyline key={index} points={pointsOf([placeSpot(from, rings), placeSpot(to, rings)])} fill="none" style={{ stroke: 'var(--mm-primary)' }} strokeWidth="2.5" strokeDasharray="7 5" data-polar-join="" data-mm-plane-part="line" />)}
+               {now?.[0] ? null : <line x1={MIDDLE} y1={MIDDLE} x2={spot(faces, RADIUS / rings)[0]} y2={spot(faces, RADIUS / rings)[1]} style={{ stroke: 'var(--mm-text-strong)' }} strokeWidth="3" data-polar-facing="" data-mm-plane-part="cursor" />}
+-              {places.map((place, index) => {
+-                if (!place) return null;
+-                const [cx, cy] = placeSpot(place, rings);
+-                // Two points at one place share it, and their names stand side by side.
+-                const shares = places.slice(0, index).filter((other) => other && other[0] === place[0] && other[1] === place[1]).length;
+-                return (
+-                  <g key={index}>
+-                    <circle cx={cx} cy={cy} r={index === holding ? 9 : 7} strokeWidth="2.5" style={{ fill: 'var(--mm-primary)', stroke: 'var(--mm-graph-bg)' }} data-polar-point={index + 1} data-mm-plane-part="closed" />
+-                    {asked[index].name ? <text x={cx + 12 + 17 * shares} y={cy - 13} style={{ fill: 'var(--mm-text-strong)', fontSize: 22, fontWeight: 800, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }}>{asked[index].name}</text> : null}
+-                  </g>
+-                );
+-              })}
++              {named.map((name, index) => (name?.from ? <line key={index} x1={name.from[0]} y1={name.from[1]} x2={name.x} y2={name.y} style={{ stroke: 'var(--mm-text-strong)' }} strokeWidth="1.5" data-mm-plane-part="line" /> : null))}
++              {order.map((index) => (places[index] ? <circle key={index} cx={placeSpot(places[index], rings)[0]} cy={placeSpot(places[index], rings)[1]} r={(index === holding ? 9 : 7) - (rings > 6 ? 2 : 0)} strokeWidth="2.5" style={{ fill: 'var(--mm-primary)', stroke: 'var(--mm-graph-bg)' }} data-polar-point={index + 1} data-mm-plane-part="closed" /> : null))}
++              {named.map((name, index) => (name ? <text key={index} x={name.x} y={name.y} textAnchor="middle" dominantBaseline="central" style={{ fill: 'var(--mm-text-strong)', fontSize: 22, fontWeight: 800, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }} data-polar-name="">{name.text}</text> : null))}
+             </g>
+           </svg>
+         </div>
+         <Panel title={mode === 'plotCurve' ? 'A point for each θ' : 'Your points'}>
+           <div style={{ textAlign: 'left' }}>
+             <div role="group" aria-label="Which point to plot or move" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 8 }}>
+-              {asked.map((_, index) => <button key={index} type="button" aria-pressed={holding === index} data-polar-hold={index + 1} onClick={() => hold(index)} style={holding === index ? chosen : plainButton}>{nameOf(index)}{places[index] ? <span aria-label=", plotted"> ✓</span> : null}</button>)}
++              {asked.map((_, index) => <button key={index} type="button" aria-pressed={holding === index} data-polar-hold={index + 1} onClick={() => hold(index)} style={holding === index ? chosen : plainButton}>{nameOf(index)}{places[index] ? <><span aria-hidden="true"> ✓</span><span style={SR_ONLY_STYLE}>, plotted</span></> : null}</button>)}
+             </div>
+             <p role="status" data-polar-words="" style={{ margin: '10px 0', fontWeight: 700 }}>{nameOf(holding)}: {where(now, read)}{now?.[0] || !facing ? '' : `, facing ${count(facing, 'mark')} counterclockwise`}. {plotted} of {asked.length} plotted.</p>
+             <div role="group" aria-label={`Move ${nameOf(holding)}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+diff --git a/src/tools/polarGrid/polarDrawing.js b/src/tools/polarGrid/polarDrawing.js
+index 18bfe20f4c4d959cc23094632e245901655cac52..847fb64c6b5a1161be476d8c1cc0736af4552784 100644
+--- a/src/tools/polarGrid/polarDrawing.js
++++ b/src/tools/polarGrid/polarDrawing.js
+@@ -3,7 +3,7 @@
+  * SIZE wide. Pure: no React.
+  */
+ import { MARKS } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+-import { radiusOf } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
++import { radiusOf, samePlace } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
+ 
+ export const SIZE = 470;
+ export const MIDDLE = SIZE / 2;
+@@ -35,3 +35,41 @@ export const ringNumbers = (rings) => Array.from({ length: rings }, (_, index) =
+ export const pointsOf = (spots) => spots.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+ /** The whole graph of an equation, for one turn of θ. */
+ export const curvePoints = (curve, rings) => pointsOf(Array.from({ length: 361 }, (_, degree) => spot(degree / 15, (radiusOf(curve, (degree * Math.PI) / 180) * RADIUS) / rings)));
++
++/* ---------- where each point's name is written ---------- */
++const NAME = 22;
++const DOT = 9;
++/** The room words take, from their middle: about 0.62 of their height for each letter. */
++const room = (text, size) => [Math.max(0.62 * size * text.length, size * 0.75) / 2, size / 2];
++/** How far two boxes [x, y, half width, half height] run into each other. */
++const over = ([x, y, w, h], [x2, y2, w2, h2]) => Math.max(0, Math.min(w + w2 - Math.abs(x - x2), h + h2 - Math.abs(y - y2)));
++/** Up and to the right first, then round the point, then the same further out. */
++const AROUND = /* @__PURE__ */ [22, 34, 48, 64].flatMap((far) => [45, 135, 315, 225, 90, 0, 180, 270].map((degrees) => [far * Math.cos((degrees * Math.PI) / 180), -far * Math.sin((degrees * Math.PI) / 180), far]));
++/**
++ * Where each name goes so that it covers no point, no other name and none of the numbers
++ * and angles of the grid: { x, y, from, text }, its middle and the point it belongs to when a
++ * short line is needed to show which, or null for a point not plotted or with no name. Points at one place share one name, "A, B".
++ */
++export const namePlaces = (places, names, rings, labels) => {
++  const spots = places.map((place) => place && placeSpot(place, rings));
++  const written = [
++    ...labels.map(([mark, text]) => { const { x, y, anchor } = anglePlace(mark); const [w, h] = room(text, 21); return [x + (anchor === 'end' ? -w : anchor === 'start' ? w : 0), y, w, h]; }),
++    ...ringNumbers(rings).map((ring) => [MIDDLE + (ring * RADIUS) / rings - 9, MIDDLE + 16, 7, 10]),
++  ];
++  return places.map((place, index) => {
++    if (!place || places.slice(0, index).some((other) => samePlace(other, place))) return null;
++    const text = names.filter((name, other) => name && samePlace(places[other], place)).join(', ');
++    if (!text) return null;
++    const [x, y] = spots[index];
++    const [w, h] = room(text, NAME);
++    const taken = [...written, ...spots.filter(Boolean).map((spotted) => [...spotted, DOT, DOT])];
++    const cost = ([right, down, far]) => {
++      const box = [x + right + Math.sign(Math.round(right)) * Math.max(0, w - 8), y + down, w, h];
++      const out = Math.max(0, w - box[0], box[0] + w - SIZE, h - box[1], box[1] + h - SIZE);
++      return [taken.reduce((sum, other) => sum + over(box, other), 0) * 10 + out * 100 + far / 100, box, far];
++    };
++    const [, box, far] = AROUND.map(cost).reduce((best, next) => (next[0] < best[0] ? next : best));
++    written.push(box);
++    return { x: box[0], y: box[1], from: far > 22 ? [x, y] : null, text };
++  });
++};
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index ba25b1ac59d0f588c123c16d9087866bcc43ced0..2526f666876c90e089fcd83091c130dee5704e1e 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -39,7 +39,7 @@ const CIRCLES = {
+ // Each round grid's dots, worked by hand as [units from the pole, degrees round], and its graph at θ = 90°, 180° and 270°.
+ const POLAR = {
+   'Plot A(3, π/3), B(−2, 3π/4)': { rings: 4, names: 'ABCD', places: [[3, 60], [2, 315], [4, 270], [0, 0]], along: null },
+-  'Plot A(5, 30°) and B(−5, 210°)': { rings: 6, names: 'AB', places: [[5, 30], [5, 30]], along: null },
++  'Plot A(5, 30°) and B(−5, 210°)': { rings: 6, names: 'A, B', places: [[5, 30], [5, 30]], along: null },
+   'Graph r = 4cos(θ)': { rings: 4, names: '', places: [[4, 0], [2, 60], [0, 0], [2, 300]], along: [[0, 0], [4, 0], [0, 0]] },
+   'Graph r = 2 + 2sin(θ)': { rings: 4, names: '', places: [[2, 0], [3, 30], [4, 90], [3, 150], [2, 180], [1, 210], [0, 0], [1, 330]], along: [[4, 90], [2, 180], [0, 0]] },
+   'Graph one petal of r = 4sin(2θ)': { rings: 4, names: '', places: [[0, 0], [2, 15], [4, 45], [2, 75], [0, 0]], along: [[0, 0], [0, 0], [0, 0]] },
+diff --git a/tests/browser/polarGrid.mjs b/tests/browser/polarGrid.mjs
+index 43f13ae6dd90f6ec7e5f69316d92051e3128ac1c..04b2e2a412caccf5331a99d0d59462ee1ca75454 100644
+--- a/tests/browser/polarGrid.mjs
++++ b/tests/browser/polarGrid.mjs
+@@ -125,7 +125,12 @@ try {
+     assert.match(await words(page), /Point B: ring 2, 21 marks/, at('keyboard: no further out than the last ring'));
+     await page.keyboard.press('Enter');
+     await many('ArrowUp', 4); await many('ArrowRight', 6);
+-    await page.keyboard.press(' '); await page.keyboard.press(' ');
++    await page.keyboard.press(' ');
++    // Space only goes on: looking through the points plots none.
++    await many(' ', 4);
++    assert.match(await words(page), /Point D: not plotted yet\. 3 of 4 plotted/, at('keyboard: Space'));
++    await page.keyboard.press('ArrowDown');
++    await page.keyboard.press(' ');
+     assert.match(await words(page), /Point A: .* 4 of 4 plotted/, at('keyboard'));
+     // A wrong one is not said to be which, then put right with the buttons.
+     await page.locator('[data-polar-hold="2"]').click();
+diff --git a/tests/platform/polarGrid.test.mjs b/tests/platform/polarGrid.test.mjs
+index b56c40afbd214204fd4d823aab36c94243445147..4228a00712e243a18e44031959ea3fae3f97d69e 100644
+--- a/tests/platform/polarGrid.test.mjs
++++ b/tests/platform/polarGrid.test.mjs
+@@ -105,6 +105,13 @@ test('issued: the prompt and the grid travel, never a place or the equation; a c
+   });
+ });
+ 
++test('the server keeps every field the marks are worked out from', () => {
++  const whole = { type: 'polarGrid', toolId: 'polarGrid', prompt: 'Graph it.', mode: 'plotCurve', equation: 'r = 2', at: ['0°', '90°', '180°'], unit: 'degrees', labels: 'quarters', rings: 6 };
++  const kept = JSON.stringify(buildPrivateToolGrading(whole));
++  for (const field of ['mode', 'equation', 'at', 'unit', 'labels', 'rings']) assert.ok(kept.includes(`"${field}":${JSON.stringify(whole[field])}`), field);
++  assert.ok(JSON.stringify(buildPrivateToolGrading(ITEMS.twins)).includes(`"points":${JSON.stringify(ITEMS.twins.points)}`));
++});
++
+ test('raw work captured from a real browser is marked as the student was told; a claim of being right is not read', () => {
+   const captured = JSON.parse(readFileSync(new URL('./fixtures/capturedPolarGrid.json', import.meta.url), 'utf8'));
+   assert.deepEqual(Object.keys(captured).sort(), Object.keys(ITEMS).sort());
+@@ -129,6 +136,46 @@ test('a press takes the nearest place, none outside the grid; what is drawn is w
+   assert.equal(along.length, 361);
+ });
+ 
++test('a graph never leaves its grid, for every equation the tool takes', () => {
++  let taken = 0;
++  for (let plus = -8; plus <= 8; plus += 1) for (let times = -8; times <= 8; times += 1) for (const fn of ['sin', 'cos']) for (const of of [1, 2, 3, 4, 5]) for (const at of [undefined, ['π/2', '2π/3', 'π']]) {
++    const read = readPolarGrid({ mode: 'plotCurve', equation: `r = ${plus || ''}${times < 0 ? '-' : plus ? '+' : ''}${Math.abs(times)}${fn}(${of}θ)`, at });
++    if (!read.ok) continue;
++    taken += 1;
++    const far = Math.max(...Array.from({ length: 1441 }, (_, step) => Math.abs(plus + times * Math[fn]((of * step * PI) / 720))));
++    assert.ok(far <= read.rings + 1e-9 && read.rings <= 8, `${plus} ${times} ${fn} ${of}: ${far} on ${read.rings}`);
++    assert.ok(read.wanted.some(([ring]) => ring > 0));
++  }
++  assert.ok(taken > 200, `${taken} equations`);
++});
++
++test('a point\'s name covers no point, no other name and no angle; points at one place share it', () => {
++  const { namePlaces, placeSpot, anglePlace, SIZE } = drawing;
++  const labels = [[0, '0'], [2, 'π/6'], [3, 'π/4'], [4, 'π/3'], [6, 'π/2'], [8, '2π/3'], [9, '3π/4'], [10, '5π/6'], [12, 'π'], [14, '7π/6'], [15, '5π/4'], [16, '4π/3'], [18, '3π/2'], [20, '5π/3'], [21, '7π/4'], [22, '11π/6']];
++  const apart = ({ x, y }, [x2, y2], far) => Math.hypot(x - x2, y - y2) >= far;
++  const clear = (places, rings) => {
++    const names = namePlaces(places, [...'ABCDEF'].slice(0, places.length), rings, labels);
++    names.filter(Boolean).forEach((name, index, all) => {
++      const said = JSON.stringify([places, rings, name.text]);
++      const half = Math.max(16, 13.6 * name.text.length) / 2;
++      assert.ok(name.x >= half && name.x <= SIZE - half && name.y > 10 && name.y < SIZE - 10, said);
++      places.forEach((place) => assert.ok(apart(name, placeSpot(place, rings), 14), `on a point: ${said}`));
++      all.slice(index + 1).forEach((other) => assert.ok(apart(name, [other.x, other.y], 15), `on a name: ${said}`));
++      labels.forEach(([mark, text]) => { const { x, y, anchor } = anglePlace(mark); const half = 6 * text.length; assert.ok(apart(name, [x + (anchor === 'end' ? -half : anchor === 'start' ? half : 0), y], 14), `on ${text}: ${said}`); });
++    });
++    return names;
++  };
++  for (const rings of [2, 4, 8]) for (let step = 0; step < 24; step += 1) for (let ring = 1; ring <= rings; ring += 1) clear([[ring, step]], rings);
++  clear([[1, 3], [1, 4], [1, 5]], 8);
++  clear([[4, 23], [4, 23], [4, 22], [4, 21], [4, 20], [4, 23]], 4);
++  clear([[4, 14], [4, 13], [4, 13], [3, 16], [4, 13], [3, 13]], 4);
++  clear([[1, 0], [1, 4], [1, 8], [1, 12], [1, 16], [1, 20]], 8);
++  assert.deepEqual(clear([[5, 2], [5, 2]], 6).map((name) => name?.text), ['A, B', undefined]);
++  // A graph's points have no names, and it can pass the pole twice.
++  assert.deepEqual(namePlaces([[0, 0], [4, 3], [0, 0]], ['', '', ''], 4, labels), [null, null, null]);
++  assert.deepEqual(clear([[0, 0], [3, 1], [0, 0]], 4).map((name) => name?.text), ['A, C', 'B', undefined]);
++});
++
+ test('assigned: ten questions import with no error, and the server marks each; the answers are worked by hand', () => {
+   const { model, questions, semantic } = compileTeacherImport(text);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+diff --git a/tests/platform/polarGridMath.test.mjs b/tests/platform/polarGridMath.test.mjs
+index 2c0db6c9626c8382d987a3d90341bccddf9693bd..47d8459e4c63467bbb6623dc54af6f9dc40994d1 100644
+--- a/tests/platform/polarGridMath.test.mjs
++++ b/tests/platform/polarGridMath.test.mjs
+@@ -54,6 +54,14 @@ test('a question that cannot be asked says why', () => {
+   assert.match(why({ points: ['(2, 20°)'] }), /cannot read: \(2, 20°\)/);
+   assert.match(why({ points: ['(9, 0)'] }), /9 from the pole, off a grid of 8 rings/);
+   assert.match(why({ points: ['(4, 0)'], rings: 3 }), /off a grid of 3 rings/);
++  const graph = (equation, more) => readPolarGrid({ mode: 'plotCurve', equation, ...more });
++  for (const at of [['0', 'π', 'π/3'], ['π', 'π/2', '0'], ['7π/4', '0', 'π/3']]) assert.match(graph('r = 2', { at }).reason, /angles out of order/);
++  assert.equal(graph('r = 2', { at: ['-π/4', '0', 'π/3'] }).ok, true);
++  // The whole graph has room, wherever its points are.
++  assert.deepEqual([graph('r = 4 + 4cos(θ)', { at: ['π/2', '2π/3', 'π'] }).rings, graph('r = 6cos(θ)', { at: ['π/3', 'π/2', '2π/3'] }).rings, graph('r = 1 - 2cos(θ)').rings], [8, 6, 4]);
++  assert.match(graph('r = 4 + 4cos(θ)', { at: ['π/2', '2π/3', 'π'], rings: 6 }).reason, /graph that reaches 8 from the pole, off a grid of 6 rings/);
++  assert.match(graph('r = 5 + 4cos(θ)', { at: ['π/2', '2π/3', 'π'] }).reason, /graph that reaches 9 from the pole, off a grid of 8 rings/);
++  for (const more of [{}, { at: ['0', 'π/4', 'π/2'] }]) assert.match(graph('r = 4sin(4θ)', more).reason, /every point at the pole/);
+   assert.match(why({ points: ['(2, 0)'], rings: 9 }), /from 2 to 8/);
+   assert.match(why({ points: ['(2, 0)'], labels: 'all' }), /labels that are not one of/);
+   assert.match(why({ points: Array(7).fill('(2, 0)') }), /7 points to plot\. The most is 6/);
+-- 
+2.43.0
+
