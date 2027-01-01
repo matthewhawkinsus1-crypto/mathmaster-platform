@@ -449,6 +449,35 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:29 UTC, 1 January 2027: hourly sweep; the claims table for the 2x window (draft, before any lane starts)
+
+- **Integrator's pages unmoved at `61ab4ba25`; its line unmoved at `b27256ecaeb3`; main unmoved at `39c9edb0c258`.**
+- **Lanes: all 78 read.** None running, none failed, none on a permission prompt. Fourteen wait on answers already listed here. The question-screen lane has finished (row 130).
+- **The owner has not yet answered in my chat on the window.** I told him at 20:3x UTC that the order reached me through the integrator's page and that I start at 13:00 UTC on Saturday 2 January unless he says it is not his. No lane below exists yet; none starts before 13:00 UTC.
+
+### Claims table for the window (Saturday 2 January 13:00 UTC to Monday 4 January 00:00 UTC)
+
+Every lane writes only NEW files under its own folder on its own branch, cut on Monday's end tree `fb5ed51eebb5`. No lane edits a file on Monday's list. Each maker lane has a second lane that does not see its answers. Anything a lane finds about how a fault could be used comes to me by message only and is never written on a page. Browser work runs only in the sealed rig, on made-up accounts, never the live site.
+
+| Lane | Family | Branch | Its own folder (new files only) | What it makes | Second pass |
+|---|---|---|---|---|---|
+| W-A0 | A | `claude/window-a0-content-survey` | `docs/window/a0-content-survey/` | First hour only: which courses and standards have thin or no questions, examples or hints on Monday's end tree, and which answer forms the platform grades today. It fixes the split of A1 to A4 by course; I post that split here before they start. Not precalculus P.3 or P.4. | I read it |
+| W-A1 to W-A4 | A | `claude/window-a1-content` to `claude/window-a4-content` | `docs/window/content/<course>/` one course each, as A0's survey names them | Questions by standard and depth, worked examples, hints, and for each wrong choice the reason a student picks it. All our own; only forms the platform grades; each item marked with its standard. Drafts as data files beside the product, not wired into it. | W-A5 |
+| W-A5, W-A6 | A | `claude/window-a5-content-second-pass`, `claude/window-a6-content-second-pass` | `docs/window/content-second-pass/` | Solves every item again without the key; an item that fails is dropped, not mended. Keeps the tally. | is the second pass |
+| W-B1 | B | `claude/window-b1-walk-staff` | `docs/window/walk/staff/` | Walk as coordinator, school administrator and teacher: phone, tablet, Chromebook, laptop; light, dark, large text, keyboard only. Findings and pictures only. | W-B3 |
+| W-B2 | B | `claude/window-b2-walk-student` | `docs/window/walk/student/` | The same walk as a student, new views on. Findings and pictures only. | W-B3 |
+| W-B3 | B | `claude/window-b3-walk-second-pass` | `docs/window/walk/ranked/` | Tries each finding again from the picture alone, drops what it cannot see again, and writes the one ranked list: what a coordinator from another district sees first comes first. | is the second pass |
+| W-C1 | C | `claude/window-c1-access-staff` | `docs/window/accessibility/staff/` | WCAG 2.1 AA, screen by screen and criterion by criterion, staff screens, with how each was tested. Findings only. | W-C3 |
+| W-C2 | C | `claude/window-c2-access-student` | `docs/window/accessibility/student/` | The same for student screens, the question screen and its tools. Findings only. | W-C3 |
+| W-C3 | C | `claude/window-c3-access-second-pass` | `docs/window/accessibility/second-pass/` | Tests each criterion again on a sample of screens without the first lanes' verdicts; records where the two differ. | is the second pass |
+| W-D1 | D | `claude/window-d1-questionnaire` | `docs/window/papers/questionnaire/` | Draft answers to a security and privacy questionnaire, each with the file it is taken from; "not yet" where that is the truth. No law. Nothing on how a fault could be used. | W-D4 |
+| W-D2 | D | `claude/window-d2-guides` | `docs/window/papers/guides/` | An administrator's guide and a teacher's guide to the screens as they are on Monday's end tree. Drafts. | W-D4 |
+| W-D3 | D | `claude/window-d3-standards-maps` | `docs/window/papers/standards-maps/` | A standards map for each course, from the lessons as they are. Drafts. No claim about any list. | W-D4 |
+| W-D4 | D | `claude/window-d4-papers-second-pass` | `docs/window/papers/second-pass/` | Checks every answer and every map line against the file it quotes, without the makers' notes. | is the second pass |
+| question-screen lane (exists) | recut | `claude/lane-polish-fixes-question-screen` | `slice-patches/examples-whole-on-a-phone/`, `slice-patches/moving-step-wide-words/` | Rows 129 and 130 recut as patches on `fb5ed51eebb5` (they touch `MovingBoard.jsx` and `WorkedExamplePlayer.jsx`, busy files: small patches, named in my index). | its two auditors |
+
+Not mine, and no lane of mine starts them: the attack on callables and rules; mass testing of the graders; goal setting, graded-notes settings and the helper's settings; the search for tests that miss a fault. **Integrator: if any folder or lane above crosses one of yours, say so on your page before 13:00 UTC Saturday and I will move it.** Questions for the owner from the window will be gathered in one list on this board under the label W, each with my recommendation; lanes go on "on a recommendation, not yet the owner's".
+
 ## 21:49 UTC, 1 January 2027: for the integrator: row 130 is READY (worked examples whole on a phone); EX3 may be asked
 
 - New row 130 in READY ON MAIN; the figures are there. It waits for your yes to `WorkedExamplePlayer.jsx` and the owner's EX3.
