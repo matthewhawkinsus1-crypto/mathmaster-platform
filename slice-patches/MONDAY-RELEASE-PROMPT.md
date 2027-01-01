@@ -20,6 +20,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 - On a phone or a turned tablet the box a student types in stays in sight above the number keypad.
 - Worked examples move, step by step, when the student presses Next or Play. Classwork can open with notes, if the teacher ticked it.
 - On a Test, a tool a student never touched counts as "no answer yet". No score changes.
+- **Only if the look-alike set is taken:** an answer pasted with look-alike letters or digits is no longer wrong for that reason alone.
 
 **Teachers:**
 
@@ -40,12 +41,14 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, in the order 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8 (provisional) · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` · **only if taken:** the demo's two patches `<DEMO_PULL_REQUEST>` |
+| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, in the order 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7 (provisional) · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · **only if the look-alike set is taken:** its four patches `<LOOK_ALIKE_PULL_REQUEST>` · the export's mend `<EXPORT_PULL_REQUEST>` · **only if taken:** the demo's two patches `<DEMO_PULL_REQUEST>` |
 | How many merges that is | `<MERGE_COUNT>` |
 | Program files changed | `<FILES_LINE>` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | `<FUNCTION_COUNT>` functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934, Q945 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export), Q943 and Q904 (the demo's two patches, only if taken). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q947 (`main-7`), Q948 (the look-alike set, only if taken), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934, Q945 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export), Q943 and Q904 (the demo's two patches, only if taken). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+
+**Is the look-alike set in this release?** `<LOOK_ALIKE_TAKEN_YES_OR_NO>`. Everything marked "only if the look-alike set is taken" counts only with a yes here. With a no, `FOLD_LOOK_ALIKE_CHARACTERS` stays `false`, and a printed `true` is a STOP. **It changes how answers are marked:** a letter or digit that looks right but was pasted, or typed on another keyboard, as a different character (`４９` for `49`) gets the mark its plain spelling gets, right or wrong. Work already marked is not marked again. Functions and website must hold it together: between the two, a screen can say one thing and the server another.
 
 **Are the demo's two patches in this release?** `<DEMO_TAKEN_YES_OR_NO>`. They prepare the screens of a made-up demo district, with their switch `SCREENS_FOLLOW_DISTRICT` off. Everything marked "only if the demo is taken" counts only with a yes here. For people nothing changes: with the switch off the website is the same file for file. One part is live at once: a sign-in asks the server one more question, which screens the person's district has, and for this district the answer is the same as before. So the functions go before the website, as they do here anyway.
 
@@ -64,6 +67,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | `YOUR_SCHOOL` | false | **true** |
 | `MOVING_EXPLANATIONS` | false | **true** |
 | `CLASSWORK_NOTES` | false | **true** |
+| `FOLD_LOOK_ALIKE_CHARACTERS`, only if the look-alike set is taken | false | **true**; otherwise false |
 
 **What a person downloads first**, in bytes, compressed:
 
@@ -73,9 +77,9 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | A student's Home | 667,382 | 669,247 | +1,865 |
 | A teacher's Home | 788,058 | 760,306 | −27,752 |
 
-The owner's yes to these totals: **Q946** (it replaces Q938). They are measured again on the merged commit, and a different figure there goes back to the owner before this page is used.
+The owner's yes to these totals: **Q946** (it replaces Q938). **With the look-alike set they are more:** 138,086 / 669,577 / 760,636, so +340 / +2,195 / −27,422. Q946 does not cover that: `<THE_OWNERS_YES_TO_THE_LOOK_ALIKE_BYTES>`. All is measured again on the merged commit, and a different figure there goes back to the owner before this page is used.
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `9ad985cba5cf`; with the demo's two patches `a247b5fbd31a`, the same bytes). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `c4f141c24c7c`; with the look-alike set `d2be595a9ad9`; with the demo's two patches on top `8ffd3010dd50` and `7f01064137d2`, which add no bytes). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school.
 
@@ -166,7 +170,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 
 - **The first: nine lines, all on.** Eight end in `= true;`, and the ninth reads `SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: true });`.
 - **The second: three lines, all `true`:** `useToolRule` once, `recommendations` in two files.
-- **The third has not changed:** `OWN_SETTINGS = 'readOwn'`; `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`; the other six are `false`. **Only if the demo is taken** there is one line more, and it must read `SCREENS_FOLLOW_DISTRICT = false;`. Without the demo that line is not there.
+- **The third has not changed:** `OWN_SETTINGS = 'readOwn'`; `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`; the other six are `false`. **Only if the look-alike set is taken**, `FOLD_LOOK_ALIKE_CHARACTERS` is `true` and the other five are `false`. **Only if the demo is taken** there is one line more, and it must read `SCREENS_FOLLOW_DISTRICT = false;`. Without the demo that line is not there.
 - **The fourth has not changed:** eight are `true`, only `refuseInactiveDistrict` is `false`.
 
 STOP on any difference.
@@ -239,7 +243,7 @@ Expect: `<FILES_LINE>`; nothing from the second; `<FUNCTION_COUNT>` functions on
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time it would end. **If it would end too late to do step 7 and the look an hour later today, say so; then it does not start.** Then wait until I type exactly:
 
-`yes, the Monday release (<NUMBER>): turn on the eleven switches of the table, the new student view for every student among them`
+`yes, the Monday release (<NUMBER>): turn on <ELEVEN_OR_TWELVE> switches of the table, the new student view for every student among them`
 
 ## 5. The release (this changes the live site)
 
@@ -292,7 +296,8 @@ First I write the lesson's file, assign it (step 7 explains the parts), and only
       { "prompt": "Solve step by step.", "studentActions": ["solveStepByStep"], "equationLatex": "5x + 3 = 2x - 9" }
     ] },
     { "role": "practice", "title": "Practice", "questions": [
-      { "prompt": "Solve step by step.", "studentActions": ["solveStepByStep"], "equationLatex": "5x = 35" }
+      { "prompt": "Solve step by step.", "studentActions": ["solveStepByStep"], "equationLatex": "5x = 35" },
+      { "prompt": "What is 7 times 7?", "studentActions": ["evaluateExpression"], "responses": [ { "id": "product", "label": "Product", "answer": "49" } ] }
     ] }
   ]
 }
@@ -300,7 +305,7 @@ LESSON
 . ~/mathmaster-monday/names.sh && node scripts/check-teacher-import.mjs "$NOTES/class-check-lesson.json" ; echo "exit $?"
 ```
 
-Expect `preflight: valid`, `0 error(s)`, `4 warning(s)`, exit 0. The warnings are right: the two questions name no DOK and no standard.
+Expect `preflight: valid`, `0 error(s)`, `6 warning(s)`, exit 0. The warnings are right: the three questions name no DOK and no standard.
 
 I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choose that file. **Not `Paste AI Assignment`:** this computer shares its clipboard, and it gave back other text before. Now rows T1 and T2 of step 7 are done on the way. `Regular due date`: the end of the next day. `Final late due date`: empty. I assign it to `R2 check` only.
 
@@ -342,6 +347,7 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T13 | none | A teacher who chose Classic before loads their page again. If there is none, write so | Still Classic |
 | T14 | none | I open the lesson's results | Both students' work and grades |
 | T15 | `SCREENS_FOLLOW_DISTRICT`, off; only if the demo is taken | I sign in as the teacher of `R2 check`, and student one signs in, as always. Both look at Home, the assignments and the grades | Everything as in the rows above. No demo screen and no demo word anywhere. **A sign-in that is refused or hangs: STOP** |
+| T16 | `FOLD_LOOK_ALIKE_CHARACTERS`, only if the look-alike set is taken | At `What is 7 times 7?` student one pastes `５０` from this page and submits, then `４９`. I look that these wide digits stand in the box, not others from this computer's clipboard | `５０` is wrong, `４９` is right. My results show the same. **The screen and my results differ: STOP** |
 
 **The short Test of T8** comes from a file too:
 
@@ -415,6 +421,7 @@ Always on a new yes from me and through the integrator. **From 5 to 8 January tu
 | `recommendations`, in **both** files | The button and its table are gone | functions, path-admin, website |
 | `TEACHING_SETTINGS` | New lessons start as before; the choices stay stored | functions, path-admin, website |
 | `MOVING_EXPLANATIONS` | Worked examples stand still | functions, path-admin, website |
+| `FOLD_LOOK_ALIKE_CHARACTERS`, only if the look-alike set is taken | Such an answer is wrong again; what was marked stays | functions, path-admin, website |
 | `CLASSWORK_NOTES` | Classwork opens at once; the notes stay on the lesson | functions, path-admin, website |
 | `RECORD_RIGHT_BY_DOK` | Nothing to see; the count stops | functions, path-admin, website |
 | `useToolRule` | An untouched tool may count as answered again; no score changes | functions |
@@ -443,7 +450,7 @@ Report, then STOP:
 Commit, tree, pull requests:              Switches as printed, all four lists:
 The 14-day rule before / after:           Index file sent, or skipped and why:
 My yeses, word for word, and their times: Release: start, end UTC, last line:
-Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T15, and T9 seen or not:
+Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T16, and T9 seen or not:
 The hour's log: refused / 403 / errors:   Scheduled jobs: with runs / FAILED:
 When may the next start, 1 to 6:          Report files' names:
 ```
