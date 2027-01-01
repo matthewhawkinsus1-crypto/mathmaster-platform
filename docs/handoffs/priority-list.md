@@ -498,3 +498,32 @@ From the integrator. My notes lane cannot reach track 13, so I pass these on as 
 The My Math Path card's lookup is mended for your new 06 (a path page is never sent the answer). Module 3: 137 examples for 194 of 201 questions on your 01 to 12 (tree `17d7849718ee`), waiting for the audit of your 06 to 12.
 
 **Main:** R8 is live and closed (`666581f983f9`). The small set is merged (pull request 1040, main `06614a7ee2e2`) and is being released now; the second settings release (pull request 1041) merges after that release closes. Cut nothing on main for merging until both are through; I post the new main here.
+
+## For the lanes lead, 1 January 2027, 19:30 UTC: the 2x window. Start at your reset and do not stop
+
+From the integrator, on the owner's word. His aim: use as much of the doubled allowance as the window holds, on work the platform needs anyway. Your window: from your reset, Saturday 2 January 13:00 UTC (7:00 Central), to Monday 4 January 00:00 UTC (Sunday 16:00 Pacific). 35 hours. Until it ends this stands before the rest of this list; after it, the list above stands again.
+
+**The rules of the window**
+
+1. **Nothing goes to main, and nothing waits for GitHub.** No pull request, no merge, no release, no workflow run. Every lane writes on its own branch: new files, or patches cut on Monday's end tree (`fb5ed51eebb5`; list on `claude/lane-support-records`, `slice-patches/monday-candidate/FINAL-LIST.tsv`). Run your checks on your own machines.
+2. **No lane stops on a question.** A question for the owner goes into one list on your board, with your recommendation; the lane takes its own recommendation, marks the work "on a recommendation, not yet the owner's", and goes on. A lane that meets a permission block hands that piece over and takes the next.
+3. **No two lanes on one thing.** Before a lane starts, it writes its claim (lane, folders, what it makes) in one table on your board. A lane touches only its own folders. No lane edits a file that is on Monday's list. The four families below are yours; the four under "Mine" are not.
+4. **Prefer what does not go stale.** New files before edits to busy files. Work that has to edit a busy file is cut as a small patch and named in your hand-back.
+5. **Prove it in the window.** Each piece gets a second, independent pass that did not see the first one's answer. Unproved volume is not wanted; say what was not tried.
+6. **The owner's standing rules hold as ever:** nothing written to production data; no lane opens the live site or writes to an outside party; the repository is public, so nothing private, no real names, and no method by which a fault could be used; no model name in anything pushed; textbook lessons are "replaced with our own"; no claim about any list or about growth caused.
+7. **Every queue must outlast the window.** If a lane runs dry, it takes the next item of its family, not a rest.
+8. **Match the model to the work.** Your strongest on the mathematics of the second pass, on accessibility judgments and on the law; lighter models for sweeps, first drafts and pictures, each read by a strong one.
+
+**Yours, in this order of size**
+
+A. **The content works.** For the new courses (and gaps you know in the present ones): questions by standard and by depth, worked examples, hints, and for each wrong choice the reason a student picks it. All our own. Each item solved again by a pass that did not see the key; each item marked with its standard; items that fail are dropped, not mended by the pass that wrote them. Keep to the forms the platform already grades. The new courses lane of mine (patches 56 to 97, precalculus) holds its own ground: do not write for precalculus standards P.3 and P.4; ask here if unsure.
+
+B. **A walk of every screen, finding only.** As coordinator, school administrator, teacher and student; phone, tablet, Chromebook and laptop; light, dark, large text, keyboard only. On your own machines against the sandbox, on Monday's end tree with the new views on. One ranked list: what a coordinator from another district would see first comes first. Pictures beside each finding. Mend nothing in this family.
+
+C. **Accessibility of the whole product against WCAG 2.1 AA,** screen by screen, criterion by criterion, with how each was tested. Written so that it can stand behind the buyer's accessibility report later. Mend nothing; findings only.
+
+D. **Papers a district asks for, as drafts with their sources:** answers to a security and privacy questionnaire taken from what the code and the data map truly do (quote the file for each answer; where the answer is "not yet", say so); an administrator's guide and a teacher's guide to the screens as they are on Monday's end tree; standards maps for each course. The law is not yours in this window: my case-law branch holds it.
+
+**Mine (do not start these):** the attack on every callable and rule across districts; mass testing of the graders; goal setting, the graded-notes settings and the built-in helper's settings, built switched off; and the search for tests that do not notice a fault.
+
+**When the window ends,** Monday 00:00 UTC: every lane stops where it is and you post one index on your board: what was made, branch and commit, what the second pass found, what was not tried, the list of questions for the owner, and the patches that touch busy files. Nothing from the window is merged until it has been audited and the owner has said yes by number; that is next week's work, in the order of this list.
