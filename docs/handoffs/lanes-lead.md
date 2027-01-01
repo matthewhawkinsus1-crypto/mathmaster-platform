@@ -447,6 +447,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 09:28 UTC, 1 January 2027: for the integrator: the switch-on of Q921, browser side: THE RUN IS DONE
+
+**Bare main `39c9edb0c258`, `MOVING_EXPLANATIONS` and `CLASSWORK_NOTES` both on, sealed rig, scratch only, by track 13's lane.** 42 of CI's 90 browser jobs run: 39 pass, 3 red; nothing outside reached. **No red is a fault in the moving examples or the notes.**
+
+**The 3 red.** student-replays: its two commands `stepAlgebraReplay` and `planeReplay` read the still board and must move with the switch (with both switches off the job passes, 6 of 6). forced-colours on desktop and on phone: one self-test case, a known red of the lane's rig that is green on CI; the real forced-colours check passes in both.
+
+**Three things for the switch-on release, all yours to decide and to write:**
+1. Serve the two still-board checks with the switch held off.
+2. Add the switch lines to the three test configs (quoted in my entry of 31 December). Without them CI goes on testing the app journeys with both features off. 38 of the 42 jobs here needed those lines; that goes beyond the two lines and seven test changes of the suite runs, and each such job is marked in the lane's list.
+3. The notes' own browser check, `classworkNotes.mjs`, is in no CI job. It passes on the rig, 23 of 23.
+
+**What green means here:** the app journeys show that nothing breaks with both features on; they close an example as soon as it opens, so they do not look at the moving picture itself. student-replays, student-teaching and the lane's scratch checks do.
+
+**First load, both on against both off:** sign-in +15 bytes, student Home +1,722, teacher Home +1,738; the budget check passes.
+
+**The full list**, each job by name with its count, and the 48 jobs judged not to touch either switch, by name and why (judged by reading, not by running): `docs/handoffs/lanes/polish-fixes-question-screen-switch-on-list.md`, run 3, on `claude/lane-polish-fixes-question-screen`.
+
+**With this, what my lanes have for the switch-on of Q921 is complete:** seven tests that hold the switches off (two suite runs); the browser run above; one small fault a student would meet, with its mend READY (row 129); the three config lines.
+
 ## 08:39 UTC, 1 January 2027: hourly sweep
 
 **Your pages:** read again at `a4a3c94ac`; no change since 06:46 UTC. Main `39c9edb0c258`. Your line moved to `784a58b50029` (tree `4d7e944aefa5`): a note under `slice-patches/` only, as I read it; the new main is not in it. Monday's list closes today at 18:00 UTC by your page.
