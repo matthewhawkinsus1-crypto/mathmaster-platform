@@ -1,0 +1,523 @@
+From 3eefcf73a2e031b8e442f4012ae5bd4916baebd9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 09:37:01 +0000
+Subject: [PATCH] Both sets: arrows still to draw are named, and the switch
+ ledger
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/newCoursesSwitch.mjs.json        |  4 +---
+ .../functions/shared/pathQuestionQuality.mjs.json     |  3 +--
+ .../functions/shared/pathToolContracts.mjs.json       |  9 +++------
+ .../functions/shared/pathToolIds.mjs.json             |  5 ++---
+ .../functions/shared/secureToolCertification.mjs.json |  5 ++---
+ .../shared/serverGrading/blankRules.mjs.json          |  3 +--
+ .../shared/serverGrading/gradingManifest.mjs.json     |  6 ++----
+ .../shared/serverGrading/toolGraders.mjs.json         |  6 ++----
+ .../serverGrading/unfinishedNewCourses.mjs.json       |  2 +-
+ .../src/platform/contract/newCourseIntents.js.json    |  9 +--------
+ .../src/platform/contract/polarGridIntent.js.json     |  3 +--
+ .../platform/resources/assignmentWorksheetPdf.js.json |  3 +--
+ .../resources/assignmentWorksheetPdfModel.js.json     |  6 ++----
+ .../resources/assignmentWorksheetVisuals.js.json      |  9 +++------
+ .../src/platform/resources/newCourseWorksheet.js.json |  5 +----
+ .../src/platform/supports/toolSupportMatrix.js.json   |  6 ++----
+ .../switch-ledger/src/tools/toolCapabilities.js.json  |  3 +--
+ .../plans/switch-ledger/src/tools/toolCatalog.js.json |  3 +--
+ .../switch-ledger/src/tools/toolRegistry.js.json      |  8 +++-----
+ .../plans/switch-ledger/src/tools/toolSchemas.js.json | 11 ++++-------
+ .../src/tools/toolStatePersistence.js.json            |  3 +--
+ .../shared/serverGrading/unfinishedNewCourses.mjs     | 11 ++++++++++-
+ tests/browser/unfinishedAnswer.mjs                    | 11 ++++++++++-
+ tests/platform/unfinishedNewCourses.test.mjs          |  9 +++++++--
+ 24 files changed, 63 insertions(+), 80 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+index 4fb87c4dcd9c353f26d912461627c0aec0ea4e08..be2249f731cc213e8e60ff2a498916bba7364479 100644
+--- a/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"22c50686c8833f13","at":"+52","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"7b516e0c6ca008c7","at":"+39","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"851ff554876a0a4c","at":"+1,52 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"6db378b5e91363cf","at":"+1,52 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index 147c70f062b8b9416c7e2156e56df91c22dcf9cd..11170151d4c166b41ba14cd9534d3098e312f4c7 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -1,9 +1,8 @@
+ [
++{"key":"2a65380b26b966b0","at":"+95,10","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"9c887d07ff65f9df","at":"+102,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"9fa9d2813e6dfa5a","at":"+95,9","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"cdd8e8da096d9bec","at":"+136","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+index 414008219069480d04b4bc3991a9dd42b1deb81f..2ad26419d9e2824a33d17a2c0b176fa392f0e758 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+@@ -1,16 +1,13 @@
+ [
+-{"key":"064a1f9ddac88924","at":"+1477","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"2b8c56c2280e3cfc","at":"+1235","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"288f1059f44bfd34","at":"+1232,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"40627897ec00bfe7","at":"+1473,7","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"447084e9b83bc17c","at":"+894,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"4ac392f50a5ff7df","at":"+1472,6","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"51c2be3e534d0da3","at":"+1441","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"9fa9030360375f45","at":"+99","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"a543cb9f7a6db087","at":"+898,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"acf73376ccaf5bd9","at":"+90,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"add03db5b1803f55","at":"+916,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"c2131e62e8391685","at":"+93,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"c3eb70c0fdb018a1","at":"+1231,5","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"dd9db6ffd344d792","at":"+1513,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: My Math Path marks work sent unfinished on purpose."},
+ {"key":"e40f794a36f54618","at":"+909,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"e72c66e68162ec0d","at":"+93,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"e75b3e136fd36cf2","at":"+41","box":"c","what":"The name of the second button's mark, or an import for it."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
+index 914367e271d5d4758a5d7927f876b8b362591789..f06304446ed695f4b985332c70081fd87fa32d28 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
+@@ -1,6 +1,5 @@
+ [
+-{"key":"1f80c31e713fdce0","at":"+38,3","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"52692681718fd01f","at":"+40","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"83bef6eacb025195","at":"+22","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"9cf8a8ec24bd2a58","at":"+20","box":"b","what":"Shapes on the Plane issued by the server (My Math Path, secure tests) without its answer, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, the tool has no contract, no certificate and no support row; planeFiguresIssued.test.mjs (off and on)"}
++{"key":"9cf8a8ec24bd2a58","at":"+20","box":"b","what":"Shapes on the Plane issued by the server (My Math Path, secure tests) without its answer, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, the tool has no contract, no certificate and no support row; planeFiguresIssued.test.mjs (off and on)"},
++{"key":"fc78ddd79d6662e4","at":"+38,3","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+index 014022037d1865806a3b91bda1a3220bf92b9c30..cad1d204c25808e759b2bf9d7e8d64bd7f7095f9 100644
+--- a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+@@ -1,7 +1,6 @@
+ [
+-{"key":"81ba5717d447bdde","at":"+311,72","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"a9d79c76d2778ae5","at":"+383,12","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"d36fa4eef5283595","at":"+401,5","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"da7450b0b058592d","at":"+397","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+-{"key":"db2c64f88b8335d6","at":"+51","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"}
++{"key":"db2c64f88b8335d6","at":"+51","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"fe7cf5a910769dfa","at":"+311,84","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+index a6070cc88cd4c697bb0d64518fc5ffa657c52e43..35d0d7819569b57605df89a4a978d10c2b604578 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"1d0e38ae2228de3d","at":"+132,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+-{"key":"3e150340e861427d","at":"+130,2","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"4012daab2a96ee93","at":"+131","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"867008584dc91286","at":"+130,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"d4ee2b689c9fde23","at":"+147","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+index 79536af6b1da13a101a38269db0423a7fbb5ff92..2fa6bdc8ebb4194b3d3f64a14a75c31fc9818fe0 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+@@ -1,8 +1,6 @@
+ [
+-{"key":"2a6babe5d8d4c34e","at":"+114,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"347d854987fb46a3","at":"+118","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"3dafbc6efb3bfb92","at":"+68,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"7f5de23557c7e2fc","at":"+105,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceDeclaration() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"b608864c1d30f34f","at":"+115,4","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"cbc51dabbad8de37","at":"+66,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"de39e283cd29a3d1","at":"+74","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"dab49dda59e6faee","at":"+68,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+index cb9c6eb406b14761a1b591d181b997047ab74320..c586050aeb7f150be72409eec296334de9fb88a5 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+@@ -1,8 +1,6 @@
+ [
+ {"key":"17bbbe93b67c27eb","at":"+49,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"2340a38a2bbb0428","at":"+57","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"397793af8e289fb7","at":"+96,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"9855767a83c86667","at":"+51,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"e97438dc61f8dba1","at":"+105,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"f1dd060f073b2fc8","at":"+109","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"5fec7ce91ce93904","at":"+106,4","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"b6419f501e1dc455","at":"+51,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index 8802caca39617b01182ba8fdd5bd0da173c6ae20..07bba104271ca21fe1f0b4128e5e3b04fbadc644 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4a2a5a328487e1a2","at":"+1,108 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"780d6ec0ccf6f31c","at":"+1,117 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index ba85deb2bfb210fc1d229e77199a162b3c08c968..6cca45a04e9d1a673bb96732ff0521c7c9f6127b 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"08cb891e227e50b6","at":"+1,57 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"09809fa99a1c8981","at":"+42","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"0f1a815b2e159bbc","at":"+3","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"35285a744d000487","at":"+18","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"3a8cc0904d6e95b4","at":"+45","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"3b6416d541660281","at":"+47","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"a6030ce7933a6375","at":"+51","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"e5fbc0dcf1086124","at":"+20","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"45554ae2ef6c3753","at":"+1,58 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+index 294b3b566057b0cf4ca27a38a4fa7f1289bfa391..2099d6436355af34ae803a9a57431115233238e9 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"850dad1cc916bc94","at":"+21","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"a243c977007c5b43","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"7f66858ca7eab345","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 9dc5ddf472b0943228ceb90f8907e2fece776ba2..daed60dc3a8afb06c325acabe988bdeceb265d29 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -1,6 +1,5 @@
+ [
+ {"key":"02c2066483f354af","at":"+497,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"0ee7dc824fa76483","at":"+537","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"126fc86eb983f92d","at":"+474,10","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"16d0efca5fd75e6b","at":"+33,47","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+@@ -14,7 +13,6 @@
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"46b7f14eed1e08a9","at":"+306,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"478d917ba9cca4bf","at":"+8,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"52f5d9625ee8bdb0","at":"+537","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"6293ae561d316c18","at":"+624,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"62dfbcf0c3cb1e96","at":"+1","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
+ {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+@@ -31,6 +29,7 @@
+ {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"beea8dfb3a160a32","at":"+298,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"db933de2037d6942","at":"+556","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
++{"key":"e0e5758240806e5b","at":"+537","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"e8dc5bcc6055a6b1","at":"+508,8","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"eb5273a511eef53f","at":"+105,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f3607745c100807e","at":"+528,6","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index b8e028814d9af642c84f854bbdf5deae6193ba9d..c997548f9bb14103046c13a5dd66d10dab98ef2d 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"02add630d2faae2a","at":"+360,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"08ef715f0a74e7e2","at":"+495,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"0e1f020c73fae40f","at":"+463,21","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"1a2b645d8092cc32","at":"+489,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"25f87755256cbeb7","at":"+544,8","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"3632980ff634ef85","at":"+277,2","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+@@ -12,11 +11,10 @@
+ {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"57b0368bdb2a896d","at":"+397","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6f6cfbcfe2deead1","at":"+415,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+-{"key":"75b6042e3ccef881","at":"+5,2","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"77bf846a2e671f65","at":"+463,22","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"a38ca3f6fa87482c","at":"+524,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a5e39f413949bceb","at":"+507,4","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"b32bfe8e8703a922","at":"+472","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"b533f81c07656196","at":"+468,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"d0238e7bbfa07071","at":"+6","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"ca9b329056bd85f7","at":"+5,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index f50ac78a9db0effd34f5222afe107205c6d1e437..ec59d36570b98d5d420f9502f902a05f91c1fefc 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"0496b8963adf7a50","at":"+747,31","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"06d4a081c6113b66","at":"+202","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
++{"key":"0819531830fa5ba7","at":"+16,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -10,18 +10,17 @@
+ {"key":"286488563222fa4c","at":"+341,14","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"29c5f397e04a4910","at":"+398","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"2b364d7c08384093","at":"+371,18","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"2cdacaa8d1245699","at":"+690,149","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"2e07bb63befbad83","at":"+360,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"33b62559ed0e956d","at":"+179","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"3842d57031393cac","at":"+440,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"3ab637d134708bab","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+-{"key":"479df40764040bc2","at":"+16,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"6a34d2e63a5e885e","at":"+20","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6e06ebe033a8bb70","at":"+518,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"6ebbd583ac483388","at":"+665","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -33,7 +32,6 @@
+ {"key":"7e35d58ba724a871","at":"+385","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"7fbd19c217822e8c","at":"+489,5","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"8569b882e95214ab","at":"+510","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+-{"key":"85a49e95ed8747b5","at":"+689,118","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -45,11 +43,11 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"b1c6fedc8dac9422","at":"+850,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"c1443d717904bec6","at":"+854","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -60,7 +58,6 @@
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e5ec3b525fc3f243","at":"+504,4","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"edefe763c939d1de","at":"+817,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"f6cc3137142337d6","at":"+250,51","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index ab3dbc83b48e8a209bae4d4446fb8307648e7c30..800bdf01b8120722bb3ba04160d11fc3db21d349 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"13b1036d9d4509a9","at":"+15,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"1495a9bfd9d4f87f","at":"+186,14","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"16196eed7318d604","at":"+1,251 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"41b43f28deb776cc","at":"+2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"cce2ef90eba52415","at":"+1,267 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json b/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
+index 48625ced9ec6ff6a54eed75401f36e6a663f6623..bdb816a2dd212393508b1b9fe4338d6484781264 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
+@@ -1,7 +1,5 @@
+ [
+-{"key":"3155708e9dced614","at":"+87,2","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"db363ad1e26c8abf","at":"+75,5","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"dbcad9d927bfa794","at":"+88","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"402e2e401a9de01e","at":"+87,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"f5d192c3ec4fa330","at":"+21","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"fae732dc6bcae227","at":"+79","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"fb7c5af37b9d860c","at":"+75,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+index 111921ece9bb89b171663e02998009453d78799c..251e4d27daccbbbd9c287c6ccd8647a829080d5d 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"43a9a25d1e4df0ba","at":"+16","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"4eb74772acc04d4c","at":"+66","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"676a204218d3c745","at":"+58,8","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"5df5cbdcf3b2fd0f","at":"+58,9","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"9527cfea6e35365c","at":"+54,3","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+index f00ff9c9d5be135d3fb0afa2ffe0d26ecc781f9e..eeeebe5e018b3fda4f3820feea9fe7e9c5f0d826 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"149638a483e603e9","at":"+6","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"68196017f72b8533","at":"+47","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"94812fa6722dffbd","at":"+5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"abaad8acf9b8bf95","at":"+44,4","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"aec3bca595449a17","at":"+44,4","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+index 0774ac783705f2d5ed2478b7da869d9ab9f12771..cf562a951e292191be7d9fb3b3f17f91ba6ae0fc 100644
+--- a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+@@ -1,10 +1,8 @@
+ [
+ {"key":"063b089e56d2a33b","at":"+10","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"0fabe6792ece6192","at":"+55,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"4b013ba5f7b37614","at":"+11,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"63b9dc0eedcafa0a","at":"+8","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"736435dda66078e7","at":"+56,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"ac9939030e733fae","at":"+49,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"dbfb15350e128efc","at":"+18","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"f5e2b9b5bb1e0f54","at":"+63","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"fbcab68716bd5c43","at":"+11,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+index 9bb44ff449a421fcff23b82e9d22d2426165ed1b..47d140dc879dedfe160f567c57e99b62c8b655c8 100644
+--- a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -1,14 +1,11 @@
+ [
+-{"key":"0fde827b0f72678a","at":"+26,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"10b8bb4c888b9d6d","at":"+35,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"19271e6025e14156","at":"+25","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"5305ba69c24c94ab","at":"+44,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
++{"key":"775deed3fd0910f1","at":"+45,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"906f4fe022034c49","at":"+26,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"adb91ef952f6f751","at":"+52","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"bcd84db7d2f8bd81","at":"+221","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"cdc2476cc5320b40","at":"+212,7","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"f26b0702f5000b39","at":"+33","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"9a89ce6e244fb220","at":"+214,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 885f211ee4b216585e06e96331125dd697d3d539..adbfe88d55f06e0a43387a039eb4ef929b39fbd8 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,8 +1,7 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"2edd01461a67cee9","at":"+241,6","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"53642bb0274b3f7c","at":"+216,25","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"6258be6c22ad20ac","at":"+216,31","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+index a74c43bb32a672a3850e4711bd1d49d830288f08..efc6d20aff893bbaa16f92453944b3ada1ac2b81 100644
+--- a/functions/shared/serverGrading/unfinishedNewCourses.mjs
++++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+@@ -18,6 +18,8 @@ import { readTangentAnswer } from '../toolMath/waveGraph/tangentReading.mjs';
+ import { askedBoxes, askLabel, readTypedIn } from '../toolMath/waveGraph/waveReading.mjs';
+ import { readPieces } from '../toolMath/pieceGraph/pieceMath.mjs';
+ import { askLabel as pieceAskLabel, readPieceAnswer } from '../toolMath/pieceGraph/pieceReading.mjs';
++import { readVectorGrid } from '../toolMath/vectorGrid/vectorGridMath.mjs';
++import { arrowIn } from '../toolMath/vectorGrid/vectorGridMarks.mjs';
+ import { readPolarGrid } from '../toolMath/polarGrid/polarGridMath.mjs';
+ import { placeIn } from '../toolMath/polarGrid/polarGridMarks.mjs';
+ import { readProof } from '../toolMath/proofBuilder/proofMath.mjs';
+@@ -105,4 +107,11 @@ const polarGrid = (question, mode, work) => {
+   return asked.map(({ name, angle }, index) => made(`point-${index + 1}`, name ? `Point ${name}` : `θ = ${angle}`, placeIn(list(work.places)[index], rings) !== null));
+ };
+ 
+-export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph, polarGrid });
++/* ---------- Vectors ---------- */
++// Each arrow, by the name on its button. One with only its tail is not drawn.
++const vectorGrid = (question, mode, work) => {
++  const { asked, reach } = readVectorGrid(question, { issued: true });
++  return asked.map(({ name }, index) => made(`arrow-${index + 1}`, name, arrowIn(list(work.arrows)[index], reach) !== null));
++};
++
++export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph, polarGrid, vectorGrid });
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index 50258ca478b9322c0526f583c0d4c19dce86f682..e6d81519288db279955239d8f48a28eaf905ed6d 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -29,6 +29,7 @@ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { POLAR_ITEMS } from './polarGridItems.mjs';
++import { VECTOR_ITEMS } from './vectorGridItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNFINISHED_RULES } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
+ 
+@@ -66,7 +67,7 @@ const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { v
+ const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
+ const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
+ await renderer.close();
+-const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceCurves: [PIECE_ITEMS.bowl], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual], secantGraph: [SECANT_ITEMS.secant], secantReading: [SECANT_READING_ITEMS.usual], polarPoints: [POLAR_ITEMS.points], polarCurve: [POLAR_ITEMS.circle] } : {};
++const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceCurves: [PIECE_ITEMS.bowl], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual], secantGraph: [SECANT_ITEMS.secant], secantReading: [SECANT_READING_ITEMS.usual], polarPoints: [POLAR_ITEMS.points], polarCurve: [POLAR_ITEMS.circle], vectors: [VECTOR_ITEMS.difference] } : {};
+ if (!NEW) for (const entry of FINISHED_TOOL_WORK) {
+   const question = entry.question || scenes.get(entry.scene);
+   if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
+@@ -115,6 +116,14 @@ const enterOne = async (page, stage, waits) => {
+     await wait(300);
+     if (await waits()) return 'a point on the grid';
+   }
++  const arrows = stage.locator('[data-arrow-grid]');
++  if (await arrows.count()) {
++    await arrows.focus();
++    // The tail, then the tip one square to the right.
++    for (const key of [' ', 'ArrowRight', ' ']) await page.keyboard.press(key);
++    await wait(300);
++    if (await waits()) return 'an arrow on the grid';
++  }
+   const boxes = stage.locator(BOXES);
+   for (let index = 0; index < Math.min(await boxes.count(), 3); index += 1) {
+     const field = boxes.nth(index);
+diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
+index f3a856b22dfa28ab6255a88b20684b949d542746..7e1466a5a9aed18329e2f804b25b220a14a842e4 100644
+--- a/tests/platform/unfinishedNewCourses.test.mjs
++++ b/tests/platform/unfinishedNewCourses.test.mjs
+@@ -11,6 +11,7 @@ import { PLANE_FIGURE_ITEMS } from '../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
++import { VECTOR_ITEMS } from '../browser/vectorGridItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
+ 
+ const HELD = ['__NEW_COURSES__', '__UNFINISHED_ANSWER_USES_NO_TRY__'].map((name) => [name, globalThis[name]]);
+@@ -27,7 +28,7 @@ before(async () => {
+   grading = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
+   blank = await import('../../functions/shared/serverGrading/blankRules.mjs');
+   renderer = await openToolDraftRenderer({ cacheName: 'unfinished-new-courses' });
+-  for (const [tool, file] of [['planeFigures', 'PlaneFigures'], ['proofBuilder', 'ProofBuilder'], ['pieceGraph', 'PieceGraph'], ['waveGraph', 'WaveGraph'], ['polarGrid', 'PolarGrid']]) {
++  for (const [tool, file] of [['planeFigures', 'PlaneFigures'], ['proofBuilder', 'ProofBuilder'], ['pieceGraph', 'PieceGraph'], ['waveGraph', 'WaveGraph'], ['polarGrid', 'PolarGrid'], ['vectorGrid', 'VectorGrid']]) {
+     captured[tool] = JSON.parse(await readFile(new URL(`./fixtures/captured${file}.json`, import.meta.url), 'utf8'));
+   }
+   Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedPieceReading.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.pieceGraph[`read-${name}`] = item; });
+@@ -41,7 +42,7 @@ after(() => {
+   return renderer?.close();
+ });
+ 
+-const ITEMS = { polarGrid: POLAR_ITEMS, planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, item]) => [`branch-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, item]) => [`level-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, item]) => [`level-read-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, item]) => [`secant-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, item]) => [`secant-read-${name}`, item])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
++const ITEMS = { polarGrid: POLAR_ITEMS, vectorGrid: VECTOR_ITEMS, planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, item]) => [`branch-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, item]) => [`level-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, item]) => [`level-read-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, item]) => [`secant-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, item]) => [`secant-read-${name}`, item])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
+ const missing = (tool, question, work) => rules.unfinishedParts(tool, manifest.TOOL_GRADING_DECLARATIONS[tool], question, work).map(({ name, state }) => (state === 'half' ? `${name} (half)` : name));
+ const complete = (tool, question, work) => grading.gradeToolWork({ toolId: tool, question, work }).isComplete;
+ const each = (visit) => Object.keys(ITEMS).forEach((tool) => Object.entries(captured[tool]).forEach(([item, { rawWork }]) => visit(tool, ITEMS[tool][item], rawWork, `${tool} ${item}`)));
+@@ -101,6 +102,8 @@ const CASES = () => {
+     ['pieceGraph', PIECE_READING_ITEMS.vee, { answers: { decreasing: '(-5, 0)', zeros: '±3', maximum: 'y =', minimum: 'none' } }, ['Zeros (half)', 'Maximum (half)', 'Symmetry']],
+     ['polarGrid', POLAR_ITEMS.points, { places: [[3, 4], null, [4, 18]] }, ['Point B', 'Point D']],
+     ['polarGrid', POLAR_ITEMS.circle, { places: [null, [2, 4], [0, 0], [9, 0]] }, ['θ = 0', 'θ = 2π/3']],
++    ['vectorGrid', VECTOR_ITEMS.difference, { arrows: [null, [2, 3, 4, 1], [0, 0]] }, ['u', 'u − 2v']],
++    ['vectorGrid', VECTOR_ITEMS.boat, { arrows: [[0, 0, 0, 0]] }, ['Your arrow']],
+     ['waveGraph', WAVE_ITEMS.sine, { middle: { x: 0, y: 1 }, turn: null }, ['High or low point']],
+     ['waveGraph', INVERSE_ITEMS.arcsine, { middle: null, turn: null }, ['Middle point', 'End point']],
+     ['waveGraph', INVERSE_ITEMS.arcsine, { middle: { x: 0, y: 0 }, turn: null }, ['End point']],
+@@ -168,6 +171,8 @@ test('the question as the server hands it out, with no answer in it, gets the sa
+   const { issuedProof } = await import('../../functions/shared/toolMath/proofBuilder/proofMath.mjs');
+   const { issuedPolarGrid } = await import('../../functions/shared/toolMath/polarGrid/polarGridMath.mjs');
+   Object.values(POLAR_ITEMS).forEach((question) => assert.deepEqual(missing('polarGrid', issuedPolarGrid(question), { places: [[1, 0]] }), missing('polarGrid', question, { places: [[1, 0]] })));
++  const { issuedVectorGrid } = await import('../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs');
++  Object.values(VECTOR_ITEMS).forEach((question) => assert.deepEqual(missing('vectorGrid', issuedVectorGrid(question), { arrows: [[1, 0, 2, 2]] }), missing('vectorGrid', question, { arrows: [[1, 0, 2, 2]] })));
+   const { issuedPlaneFigure } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
+   const uses = { uses: {} };
+   const asked = missing('proofBuilder', PROOF_ITEMS[link], uses);
+-- 
+2.43.0
+

@@ -1,0 +1,77 @@
+From 5f9eea920d238fe318992f467f8437f00e0f8c56 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 09:06:12 +0000
+Subject: [PATCH] Polar graphs: a plotted point is heard as plotted, and a
+ petal's question says the rest is drawn
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../new-courses/teacher-import/Polar_Points_and_Graphs.json     | 2 +-
+ .../switch-ledger/src/platform/contract/polarGridIntent.js.json | 1 +
+ src/platform/contract/polarGridIntent.js                        | 2 +-
+ tests/browser/polarGrid.mjs                                     | 1 +
+ tests/browser/polarGridItems.mjs                                | 2 +-
+ 5 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json b/docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json
+index 25b7f1abd21051d1776ad41817ba08b030a2f25f..51739c594297865acb2ec3a41c5563317bfabea7 100644
+--- a/docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json
++++ b/docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json
+@@ -144,7 +144,7 @@
+             "graphPolarEquation"
+           ],
+           "standard": "P.3E",
+-          "prompt": "Graph one petal of r = 4cos(2θ), for θ from −π/4 to π/4.",
++          "prompt": "Graph one petal of r = 4cos(2θ), for θ from −π/4 to π/4. The other petals are drawn for you once it is right.",
+           "dok": 2,
+           "difficultyBand": 2,
+           "equation": "r = 4cos(2θ)",
+diff --git a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+index 784fd4842170c96864aeee4872907d87ad2c4f15..294b3b566057b0cf4ca27a38a4fa7f1289bfa391 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/polarGridIntent.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"850dad1cc916bc94","at":"+21","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"a243c977007c5b43","at":"+1,25 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/src/platform/contract/polarGridIntent.js b/src/platform/contract/polarGridIntent.js
+index 8091b470914ba5c04c94f8c27c27295a4b05467d..df5623d0273999807b4f53ffd98554b43968e911 100644
+--- a/src/platform/contract/polarGridIntent.js
++++ b/src/platform/contract/polarGridIntent.js
+@@ -18,7 +18,7 @@ export const polarContractLines = () => [
+   '- The grid has a direction every 15° (π/12) and rings one unit apart. Every angle must be on a direction, and every r a whole number. Points are marked by place, so any name of the point is right.',
+   '- `plotPolarPoints`: the student plots up to six points. `"points": ["(2, π/3)", "(-3, 135°)"]`. The screen calls them A, B, C and so on, and does not show their coordinates, so the prompt must: "Plot A(2, π/3) and B(−3, 135°)." A negative r and an angle past one turn are good questions.',
+   '- `graphPolarEquation`: the student works out r for each θ and plots that point. `"equation": "r = 2 + 2cos(θ)"`. The forms are r = a, r = a cos(nθ), r = a sin(nθ), r = a + b cos(nθ) and r = a + b sin(nθ), with whole numbers: circles, cardioids, limaçons and roses. Write the equation in the prompt.',
+-  '- The platform asks for every θ where r is a whole number. To choose them, add `"at": ["0", "π/6", "π/2"]`: 3 to 12 angles, smallest first, each with a whole r. A rose with an even number in front of θ has too many, so choose some: r = 4sin(2θ) with `["0", "π/12", "π/4", "5π/12", "π/2"]` is one petal.',
++  '- The platform asks for every θ where r is a whole number. To choose them, add `"at": ["0", "π/6", "π/2"]`: 3 to 12 angles, smallest first, each with a whole r. A rose with an even number in front of θ has too many, so choose some: r = 4sin(2θ) with `["0", "π/12", "π/4", "5π/12", "π/2"]` is one petal. Once the points are right the whole graph is drawn, so say in the prompt that the other petals are drawn for the student.',
+   '- `rings` is how many the grid has, 2 to 8 (4 unless a point is further out). `labels` is what is written around it: "radians" or "degrees" (the unit of the question is the default), "quarters" or "none".',
+   '- Do not author an answer: the platform works it out. Not on a DOL, a quiz or a test yet.',
+   '',
+diff --git a/tests/browser/polarGrid.mjs b/tests/browser/polarGrid.mjs
+index 04b2e2a412caccf5331a99d0d59462ee1ca75454..48d1ac47a40bbef374815d4543cbd7580414ae38 100644
+--- a/tests/browser/polarGrid.mjs
++++ b/tests/browser/polarGrid.mjs
+@@ -111,6 +111,7 @@ try {
+     const page = await open('points');
+     await press(page, ...await spot(page, 4, [1, 0]));
+     assert.match(await words(page), /Point B: not plotted yet\. 1 of 4/, at('the next point is chosen'));
++    await page.getByRole('button', { name: /^Point A\s*, plotted$/ }).waitFor({ timeout: 3000 }); // heard, not only seen
+     await page.locator('[data-polar-clear]').click();
+     assert.match(await words(page), /Point A: not plotted yet\. 0 of 4/, at('start again'));
+     assert.equal(await page.locator('[data-polar-point]').count(), 0);
+diff --git a/tests/browser/polarGridItems.mjs b/tests/browser/polarGridItems.mjs
+index f0f2b663f0ebbbec0ba1ec57c67ec88989218237..64b2d810d0046b68e9d8c2402ccd8c53fe314fab 100644
+--- a/tests/browser/polarGridItems.mjs
++++ b/tests/browser/polarGridItems.mjs
+@@ -7,6 +7,6 @@ export const POLAR_ITEMS = {
+   twins: { ...base, questionId: 'po-twins', mode: 'plotPoints', points: ['(5, 30°)', '(-5, 210°)'], rings: 6, labels: 'quarters', prompt: 'Plot A(5, 30°) and B(−5, 210°). What do you notice?' },
+   circle: { ...base, questionId: 'po-circle', mode: 'plotCurve', equation: 'r = 4cos(θ)', prompt: 'Graph r = 4cos(θ).' },
+   cardioid: { ...base, questionId: 'po-cardioid', mode: 'plotCurve', equation: 'r = 2 + 2sin(θ)', prompt: 'Graph r = 2 + 2sin(θ).' },
+-  petal: { ...base, questionId: 'po-petal', mode: 'plotCurve', equation: 'r = 4sin(2θ)', at: ['0', 'π/12', 'π/4', '5π/12', 'π/2'], prompt: 'Graph one petal of r = 4sin(2θ), for θ from 0 to π/2.' },
++  petal: { ...base, questionId: 'po-petal', mode: 'plotCurve', equation: 'r = 4sin(2θ)', at: ['0', 'π/12', 'π/4', '5π/12', 'π/2'], prompt: 'Graph one petal of r = 4sin(2θ), for θ from 0 to π/2. The other petals are drawn for you once it is right.' },
+   loop: { ...base, questionId: 'po-loop', mode: 'plotCurve', equation: 'r = 1 - 2cos(θ)', unit: 'degrees', prompt: 'Graph r = 1 − 2cos(θ).' },
+ };
+-- 
+2.43.0
+

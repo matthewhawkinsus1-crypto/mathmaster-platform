@@ -145,8 +145,8 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.4F | use | Suits | Typed answers. No bearing drawing |  |
 | P.4G | use | Suits | Typed answers with a tolerance; drawn triangle |  |
 | P.4H | use | Suits | The same as 4G |  |
-| P.4I | use vectors to model | **In part** | Typed parts. The arrow is not drawn | G |
-| P.4J | represent, two ways | **In part** | Typed parts cover "symbolically". Nothing covers "geometrically" | G |
+| P.4I | use vectors to model | **In part** | Typed parts. Drawing the arrow is built, switched off | G |
+| P.4J | represent, two ways | **In part** | Typed parts cover "symbolically". The arrows are built, switched off | G |
 | P.4K | apply | Suits | Typed parts, size and direction |  |
 | P.5A | evaluate | Suits | Typed number |  |
 | P.5B | represent | Suits | Sequence Explorer (recursive rules) |  |
@@ -448,7 +448,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 - **How it is marked.** *Arrows:* length and direction from tail to tip must match; the arrow may start anywhere unless the question says where. *Polar:* compared by place, so (2, π/3) and (−2, 4π/3) are the same point. *Paths:* each point for its value of t, then the direction.
 - **Keyboard.** As in A. On the round grid, left and right turn, and up and down move in and out.
-- **Built first: polar points and graphs (P.3D, P.3E),** switched off. Two kinds of question: plot the points the prompt names, or graph an equation such as r = 2 + 2cos(θ) by working out r for each θ. Circles, cardioids, limaçons and roses. Arrows and moving points are next.
+- **Built first: polar points and graphs (P.3D, P.3E),** switched off. Two kinds of question: plot the points the prompt names, or graph an equation such as r = 2 + 2cos(θ) by working out r for each θ. Circles, cardioids, limaçons and roses.
 - **Two limits.** Every r on the grid is a whole number and every angle a multiple of 15°. On a phone the directions near the middle are close together, so a student may need the Turn buttons there.
 - **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
   - *Title:* "Polar Graphs". Under it: "Every ring is one unit from the next. The pole is in the middle."
@@ -459,6 +459,17 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Hints for points:* "The angle says which way to face from the pole. Count it from the positive x-axis, counterclockwise when it is positive." "Then r says how many rings to go out." "When r is negative, face the angle and go backward: the point is on the opposite side of the pole."
   - *Hints for a graph:* "Put θ into the equation to find r. Then face the angle θ and go out r rings." "When r is negative, face the angle and go backward, to the opposite side of the pole." "When r is 0, the point is the pole, whatever the angle is."
   - *On paper:* "Each ring is one unit from the next. Name each point you plot." Or: "Each ring is one unit from the next. Find r for each θ, plot the points, and join them with a smooth curve."
+- **Built second: vectors as arrows (P.4I, P.4J),** switched off. Two kinds of question: draw one arrow (a sum such as u + v, a multiple such as −2u, or a trip told in words), or show a sum tip to tail. The terms may go in any order.
+- **Two limits.** Every vector goes a whole number of squares across and up. A vector given by its size and its angle is not in this tool yet.
+- **For you to decide when the switch is about to go on: may students see these words too?** I recommend yes.
+  - *Title:* "Vectors". Under it: "An arrow starts at its tail and ends at its tip."
+  - *Task:* "Draw the arrow." Or: "Draw each arrow, tip to tail, and then the arrow they add up to." And, when the question names a place: "Start at (−3, 2)."
+  - *How to:* "Press the grid where the tail goes, then where the tip goes." Or: "Choose an arrow. Press the grid where its tail goes, then where its tip goes." "Start each arrow at the tip of the one before it. The last arrow goes from where you started to where you ended." And for both: "To move an end, press Tail or Tip, then press the grid." "From the keyboard: focus the grid. The arrow keys move the marker, and Space places the tail or the tip there."
+  - *Beside the grid:* "Your arrow" or "Your arrows"; the name of each arrow, such as "u", "−2v" and "u − 2v"; "Tail", "Tip", "Place the tail", "Place the tip", "Start again". Where an arrow is: "from (−2, 0) to (2, 1)", "tail at (−2, 0), no tip yet", "not drawn yet", "2 of 3 drawn", "Marker at (2, 1)".
+  - *After checking:* "That is the arrow." "The arrows go tip to tail, and that is their sum." "Draw the arrow first." "Draw every arrow first." "Not yet. Check how far across and how far up it goes." "2 of the 3 arrows go the right way and far enough." "Every arrow goes the right way and far enough, but they are not tip to tail yet." "It goes the right way and far enough, but it does not start at (−3, 2)."
+  - *Hints for one arrow:* "A vector says how far across and how far up. ⟨3, −1⟩ goes 3 right and 1 down, from the tail of its arrow to the tip." "To add vectors, add across with across and up with up." "A number in front multiplies both parts. A negative number turns the arrow around."
+  - *Hints for tip to tail:* "Look how far across and how far up each vector goes. Its arrow goes just as far, wherever you draw it." "To subtract a vector, turn its arrow around, then add." "The sum goes from the tail of the first arrow to the tip of the last one."
+  - *On paper:* "Draw the arrow. Show which end is the tip." Or: "Draw and name an arrow for each term, tip to tail. Then draw and name the arrow they add up to."
 
 #### As a Live Challenge round
 
