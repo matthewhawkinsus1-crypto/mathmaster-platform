@@ -388,6 +388,64 @@ index e740de3f73b7b0800d280c9054a58721cb0f797b..358e97e0584294f2bf074de4bde5e1f9
  }
  
  await browser.close();
+diff --git a/tests/browser/teacherWorkflow/byPageAssignmentWorkspace.js b/tests/browser/teacherWorkflow/byPageAssignmentWorkspace.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..70c633a73b244f9c0917c28a4a2dd90d378806d4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/byPageAssignmentWorkspace.js
+@@ -0,0 +1,5 @@
++// App.jsx's assignmentWorkspaceView in the harness: the page's own view decides (byPageStudentView.mjs).
++import { createAssignmentWorkspaceView as today } from '../../../src/app/student/assignmentWorkspaceView.jsx';
++import { createAssignmentWorkspaceView as onDemand } from '../../../src/app/student/next/assignmentWorkspaceOnDemand.js';
++
++export const createAssignmentWorkspaceView = globalThis.__NEW_STUDENT_VIEW__ ? onDemand : today;
+diff --git a/tests/browser/teacherWorkflow/byPageRecoveryPanel.js b/tests/browser/teacherWorkflow/byPageRecoveryPanel.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc84f925d8e436cc168443b26ffe342575c1da85
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/byPageRecoveryPanel.js
+@@ -0,0 +1,5 @@
++// App.jsx's SectionRecoveryPanel in the harness: the page's own view decides (byPageStudentView.mjs).
++import Today from '../../../src/components/student/SectionRecoveryPanel.jsx';
++import OnDemand from '../../../src/app/student/next/assignmentPageOnDemand.js';
++
++export default globalThis.__NEW_STUDENT_VIEW__ ? OnDemand : Today;
+diff --git a/tests/browser/teacherWorkflow/byPageStudentHome.js b/tests/browser/teacherWorkflow/byPageStudentHome.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c266e36aa3b31aa5245600444db9dc7ebcb873f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/byPageStudentHome.js
+@@ -0,0 +1,5 @@
++// App.jsx's StudentDashboardView in the harness: the page's own view decides (byPageStudentView.mjs).
++import Today from '../../../src/components/student/StudentDashboardView.jsx';
++import OnDemand from '../../../src/app/student/next/studentHomeOnDemand.js';
++
++export default globalThis.__NEW_STUDENT_VIEW__ ? OnDemand : Today;
+diff --git a/tests/browser/teacherWorkflow/byPageStudentView.mjs b/tests/browser/teacherWorkflow/byPageStudentView.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc37353da48ca5d8c6119eb02b4c30f9905755bd
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/byPageStudentView.mjs
+@@ -0,0 +1,19 @@
++/*
++ * ONE HARNESS SERVER, BOTH STUDENT VIEWS.
++ *
++ * With the new student view on, the app's build swaps three of App.jsx's
++ * imports for ones that load on demand (scripts/lib/studentHomeOnDemand.mjs).
++ * Those only work with the switch on. This harness serves pages that say
++ * which view they want (studentView.mjs) and pages that say nothing, which are
++ * today's, so the choice is made in the page and not in the config.
++ */
++import { fileURLToPath } from 'node:url';
++import { ASSIGNMENT_WORKSPACE_ON_DEMAND, RECOVERY_PANEL_ON_DEMAND, STUDENT_HOME_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
++
++const here = (file) => fileURLToPath(new URL(file, import.meta.url));
++
++export const STUDENT_VIEW_BY_PAGE = [
++  { find: STUDENT_HOME_ON_DEMAND.find, replacement: here('./byPageStudentHome.js') },
++  { find: ASSIGNMENT_WORKSPACE_ON_DEMAND.find, replacement: here('./byPageAssignmentWorkspace.js') },
++  { find: RECOVERY_PANEL_ON_DEMAND.find, replacement: here('./byPageRecoveryPanel.js') },
++];
 diff --git a/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs b/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
 index 7cf2cc219c7fa67f239661510d5b11180955a1df..42a8a07e83e3f1033a0c3d34b05b9c92e7f0752c 100644
 --- a/tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
@@ -760,10 +818,10 @@ index da9e3b70b940033ffe0c3b9f1639a6c7011afe78..94357acfce08a381496c93dc654cfff4
        await page.locator('[data-notes-sheet]').waitFor({ timeout: 10000 }).catch(() => {});
        const notes = await page.locator('[data-notes-sheet]').innerText().catch(() => '');
 diff --git a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
-index 34f8bccc3be7ed11c7e5d2ecaf13ae20c7c657ed..a1caf44564f5e9651239467b65808a7c95b8ee15 100644
+index 34f8bccc3be7ed11c7e5d2ecaf13ae20c7c657ed..0905428bbeeabd2a0cfd57b15b41bac50e2b06b2 100644
 --- a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
 +++ b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
-@@ -4,18 +4,16 @@
+@@ -4,18 +4,20 @@
   * checks of the frame (tests/browser/newStudentViewBarText.mjs). Test only:
   * the app's own vite.config.js defines the switch from
   * src/platform/student/newStudentViewSwitch.js; the plain harness (vite.config.mjs)
@@ -774,13 +832,15 @@ index 34f8bccc3be7ed11c7e5d2ecaf13ae20c7c657ed..a1caf44564f5e9651239467b65808a7c
   *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
   */
  import base from './vite.config.mjs';
--import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
++import { STUDENT_VIEW_BY_PAGE } from './byPageStudentView.mjs';
+ import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
  
  export default {
    ...base,
    define: { ...base.define, 'globalThis.__NEW_STUDENT_VIEW__': 'true' },
--  // As vite.config.js does with the switch on: App.jsx's Home loads on demand.
+   // As vite.config.js does with the switch on: App.jsx's Home loads on demand.
 -  resolve: { ...base.resolve, alias: [...base.resolve.alias, ...NEW_STUDENT_VIEW_ON_DEMAND] },
++  resolve: { ...base.resolve, alias: [...base.resolve.alias.filter((swap) => !STUDENT_VIEW_BY_PAGE.includes(swap)), ...NEW_STUDENT_VIEW_ON_DEMAND] },
    // Its own dependency cache, so it never invalidates the plain harness's when both run.
    cacheDir: `${base.cacheDir}-new-student-view`,
  };
@@ -1388,24 +1448,48 @@ index 0bdc4d60e90a8d70710352c62d9b835b7e2e68a2..210d47c6f48a380907201ae62b61f423
    await settle(page, 1500);
    const afterReload = await saveLine(page);
 diff --git a/tests/browser/teacherWorkflow/vite.config.mjs b/tests/browser/teacherWorkflow/vite.config.mjs
-index d12a21e17f618511b88f99ee90284510d8d2b952..576fadf88d5b18a9a9b60b15a073a93bdb6325f0 100644
+index d12a21e17f618511b88f99ee90284510d8d2b952..ca1105029ea81db7cce03311edbdcf0616c5be18 100644
 --- a/tests/browser/teacherWorkflow/vite.config.mjs
 +++ b/tests/browser/teacherWorkflow/vite.config.mjs
 @@ -27,6 +27,7 @@ import { skipOpenedExample } from './skipOpenedExample.mjs';
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
  import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
  import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
-+import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
++import { STUDENT_VIEW_BY_PAGE } from './byPageStudentView.mjs';
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const root = path.resolve(here, '../../..');
-@@ -61,6 +62,9 @@ export default defineConfig({
+@@ -61,6 +62,8 @@ export default defineConfig({
        { find: /^firebase\/auth$/, replacement: path.join(here, 'fakeAuth.js') },
        { find: /^firebase\/firestore$/, replacement: path.join(here, 'fakeFirestore.js') },
        { find: /^firebase\/functions$/, replacement: path.join(here, 'fakeFunctions.js') },
-+      // As vite.config.js does while the new student view ships: App.jsx's Home loads on demand. The switch itself is
-+      // not defined here: a page that wants the new view says so (tests/browser/teacherWorkflow/studentView.mjs); any other is today's.
-+      ...NEW_STUDENT_VIEW_ON_DEMAND,
++      // The student view's switch is not defined here: a page that wants the new view says so (studentView.mjs); any other is today's.
++      ...STUDENT_VIEW_BY_PAGE,
      ],
    },
    // The district switches as the app's own build folds them (vite.config.js):
+diff --git a/tests/platform/studentHomeOnDemand.test.mjs b/tests/platform/studentHomeOnDemand.test.mjs
+index e7274db3c946b4991cacbf079c7e671b1d9700d7..496c8a0baeb680cebe79394e4bdca0fb57590bdf 100644
+--- a/tests/platform/studentHomeOnDemand.test.mjs
++++ b/tests/platform/studentHomeOnDemand.test.mjs
+@@ -60,6 +60,20 @@ test('every config that turns the switch on makes every swap too', async () => {
+   }
+ });
+ 
++test('the plain harness serves both views: a page without the switch gets today\'s file for every swap', async () => {
++  const { default: config } = await import(pathToFileURL(path.join(repo, 'tests/browser/teacherWorkflow/vite.config.mjs')));
++  assert.equal(config.define['globalThis.__NEW_STUDENT_VIEW__'], undefined, 'each page says which view it is');
++  for (const swap of NEW_STUDENT_VIEW_ON_DEMAND) {
++    const [mine, ...more] = config.resolve.alias.filter(({ find }) => String(find) === String(swap.find));
++    assert.equal(more.length, 0);
++    const code = readFileSync(mine.replacement, 'utf8');
++    const today = String(swap.find).match(/[A-Za-z]+(?=\\\.jsx)/)[0];
++    assert.match(code, new RegExp(`/${today}\\.jsx'`), `${swap.find}: today's file is there`);
++    assert.ok(code.includes(`/${path.basename(swap.replacement)}'`), `${swap.find}: and the on-demand one`);
++    assert.match(code, /globalThis\.__NEW_STUDENT_VIEW__ \? onDemand : today;/i, `${swap.find}: the page's switch decides`);
++  }
++});
++
+ const saved = new Map();
+ const localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)), removeItem: (key) => saved.delete(key) };
+ const asked = [];
