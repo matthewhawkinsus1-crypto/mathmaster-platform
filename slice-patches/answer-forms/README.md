@@ -1,6 +1,6 @@
 # Answer forms (track 16): one checker per patch, each behind a switch that is off
 
-**On `main` `39c9edb0c258`** (31 December), over `fractions-as-typed` and `unworked-answers`, the four `on-main-4c57c407` files apply unchanged; the end is `e8899d5488cc`. Ledger as ONE merge: passes. On `170989946170`, which differs from it by one browser check only: whole suite 25,226 tests, 0 fail, 2 skipped; tools 2,165, 0 fail; emulator suites 870 and 168, 0 fail.
+**On `main` `39c9edb0c258`** (31 December), over `fractions-as-typed` and `unworked-answers`, the four `on-main-4c57c407` files apply unchanged; the end is `e8899d5488cc`. Ledger as ONE merge: passes. Every run asked of them is in, below. Emulator suites, on the same tree without one browser check: 870 and 168, 0 fail.
 
 Base: `225bf1b91d64` (`claude/lane-after-release-set`, tree `73912a073639`; an earlier version of this line named a wrong tree). Apply with `git apply --index`. **Not applied anywhere.**
 The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. Which forms count is the owner's (AC1 to AC3).
@@ -53,7 +53,12 @@ lead recommend this; the owner is asked (AC13). 02 to 04 are the same code carri
 `verdicts.mjs` now marks a Test item as the server marks one; the older script did not, so its 6,981 counted Tests too. Each change of 01 to 03 was judged again by a reader of its own: all right. In 04
 every form is marked as the same value written plainly is marked today, with 0 exceptions.
 
-**Browser jobs** on `e8899d5488cc`, switch off: `student-runtime-4` and `teacher-case-review` green; the other named ones are running.
+**Runs on `e8899d5488cc`, switch off:** whole unit suite 25,226 tests, 25,224 pass, 0 fail, 2 skipped; tools 2,165, 0 fail. Eleven browser jobs, all green: `student-runtime`, `student-runtime-4`,
+`pass3-student-screens`, `pass3-student-screens-2`, `pass3-secure-screens`, `submit-and-finish`, `restored-draft-focus`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`,
+`radical-step-algebra/solves`, `teacher-case-review`. The built site is the one without these files in every one of 830 files. **Not run on this cut:** the browser jobs with the switch ON, the
+other jobs CI plans, the other emulator suites.
+
+**Trees on `main` `39c9edb0c258`** after 01, 02, 03, 04: `bd64284136b9`, `f3d4dbb281a0`, `cd3632aa09c0`, `e8899d5488cc`.
 
 ## 01
 
