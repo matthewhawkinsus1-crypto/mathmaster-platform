@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 09:45 UTC: every CI browser job that opens an example or the notes, both switches on: done
+
+- **42 of CI's 90 browser jobs run on bare main `39c9edb0c258` with both switches on: 39 pass, 3 red.** No red is a fault in moving examples or the notes. The list by name, the 48 not run and why, and the first load are on `polish-fixes-question-screen-switch-on-list.md`, run 3.
+- **Two things for the integrator:** two checks in `student-replays` must be served with the switch held off; and three test servers need two lines each, or CI goes on testing the app journeys with both features off.
+- The notes' own browser check is in no CI job. It passes, 23 of 23.
+- **Next:** the mend for the slides cut on main today (lead, 04:09 UTC).
+
 ## 1 January 2027, 05:15 UTC: both auditors say TAKE on the recut mend
 
 - **Track 13's auditor on `37f912f9e40f`:** "TAKE ... No change is owed." They also ran it together with 01 to 28: it passes.
