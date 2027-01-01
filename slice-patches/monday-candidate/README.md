@@ -6,13 +6,21 @@
 
 **Audit seven has taken 0009 with 0011b**, so Monday's tree is the one with them. The tree without both was `04376e83b934` (+340 / +1,664 / -27,967 bytes); it is a fallback only and was not run.
 
-**This list is out of date** (1 January, 00:10 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`9ad985cba5cf`** (without 0009 and 0011b: `91d68f55cff4`; with the demo's patches 1 and 2 on top: `a247b5fbd31a`, if audit four takes the new 1, `90023b582ba5`). It adds the student view's new 12b and 15 to 19, and the keypad set's `main-8`. No clash, ledger clean. **Audit six has taken every patch of the student view**, the third cut of 15 among them. The list closes Friday 1 January, 18:00 UTC.
+**This list is out of date** (1 January, 04:00 UTC). The next one is in `PROVISIONAL-LIST.tsv`. It adds the student view's new 12b and 15 to 19, the keypad set's `main-8`, and two that the owner approved on 1 January: `main-7` (Q947), after `main-8`, and the look-alike set, four patches (Q948), after `0012`. The list closes Friday 1 January, 18:00 UTC.
 
-First load against main, sign-in / student Home / teacher Home: +340 / +1,865 / -27,752 bytes, compressed; the same with the demo on top.
+| End tree | With the look-alike set | Without it |
+| --- | --- | --- |
+| The joined release | **`d2be595a9ad9`** | `c4f141c24c7c` |
+| With the demo's patches 1 and 2 on top | `7f01064137d2` | `8ffd3010dd50` |
+| Fallback without 0009 and 0011b | `2e29f43f3bbc` | `5952198fc553` |
 
-Running on it: every check CI has. The platform suite and some jobs began on `6c4f70ce365e`, the same tree with the older 15; seven files differ, all tests, so those results count, and what the seven touch is run on the new tree.
+The demo's new patch 1 (`90023b582ba5`) still waits for audit four. No clash anywhere; the switch ledger is clean at each end. After `main-7` the tree is `4b5f75cb343e`, as on the keypad set's page; after patch 19, `952a2808bc54`; after `0012`, `e8c91fdd7115`; after the look-alike set, `2dd35d297bda`. To leave the look-alike set out, skip its four patches: the export patch applies the same either way.
 
-Done (1 January, 01:00 UTC): the whole platform suite, 25,225 passed, 2 skipped, 0 failed, on `6c4f70ce365e`; the 108 platform test files that name the harness or the changed files again on `9ad985cba5cf`, 1,129 passed, 0 failed; tools 2,165; rules 590; lint clean. Browser jobs are still running.
+**First load** against main, sign-in / student Home / teacher Home, compressed: +340 / +2,195 / -27,422 bytes; without the look-alike set +340 / +1,865 / -27,752. `main-7` and the demo add nothing. The release's own budget check passes: 134.9 / 653.9 / 742.7 KB, students' Home 28.2 KB and teachers' Home 51.0 KB below the baseline.
+
+**Runs:** every check CI has, started again from the beginning on `d2be595a9ad9` (1 January, 03:50 UTC).
+
+On the tree before these two additions (`9ad985cba5cf`, and `6c4f70ce365e`, which differs in tests only): platform suite 25,225 passed, 2 skipped, 0 failed; tools 2,165; rules 590; lint clean; all student and teacher journeys and student-runtime jobs that had finished, green.
 
 **Red on this machine and on main alike**, so not from these patches: the forced-colours self-test, and one scene of Graph Feature Rush that needs a prompt to wrap onto two lines at 360 pixels (the fonts here are not CI's).
 
