@@ -1,0 +1,61 @@
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index ab986a16d32ded130b0f6b85386bbf841437862a..ec58d9abfc2d2a4a5dda0584b09516aa7e040647 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -522,7 +522,11 @@ const frame = () => [
+       check(box && box.y >= 0 && box.y + box.height <= device.viewport.height && box.height >= 44, `frame: on ${name}, Log Out is on the screen and 44px tall`, JSON.stringify(box));
+       await button.focus();
+       await page.keyboard.press('Enter');
+-      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace'), null, { timeout: 10_000 }).catch(() => {});
++      // Logged out is: the question gone, full screen ended and the question's layout off the page. The browser
++      // ends full screen a moment after the question is gone (22 to 23 ms where it was measured, 28 December 2026):
++      // read as soon as the question went, a laptop in full screen was still in it, 10 runs of 10. So all three
++      // are waited for, ten seconds at most, and then all three are read and held, as before.
++      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace') && !document.fullscreenElement && !document.documentElement.dataset.questionLayout, null, { timeout: 10_000 }).catch(() => {});
+       const after = await page.evaluate(() => ({ question: Boolean(document.querySelector('.math-tool-workspace')), full: Boolean(document.fullscreenElement), layout: document.documentElement.dataset.questionLayout || '' }));
+       check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`, JSON.stringify([after, errors]));
+       await close();
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+index 6c1604c835912638eb1378b3207ffa45d3280551..8bd18c5924057efc91caa6b3ccd8b26b5a240350 100644
+--- a/tests/browser/newStudentViewSecureTest.mjs
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -169,6 +169,11 @@ const play = async ({ view, width, kind }) => {
+     await page.goto(`${origin}${address}`, { timeout: 8000 }).catch(() => {});
+   }
+   page.off('dialog', stay);
++  // The browser's own question about a typed address ends full screen, a moment after it is answered, and that is one
++  // integrity event. Read at once, one view was read before it and the other after: so it is waited for, 3 seconds at
++  // most, and then the count is read and held as before.
++  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 3000 }).catch(() => {});
++  await page.waitForTimeout(500);
+   seen.typed = { asked, still: await still() };
+   seen.eventsAfterTries = await events();
+ 
+diff --git a/tests/platform/logOutCheckWaitsForFullScreen.test.mjs b/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..64b2c1dc188cbdaca1136ee5b27d87cffe79a7e8
+--- /dev/null
++++ b/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
+@@ -0,0 +1,22 @@
++// The new student view's question driver logs out from an open question in full screen and holds that nothing of
++// the question is left: no question, no full screen, no question layout. It read as soon as the question was gone;
++// the browser ends full screen a moment later, and the check was red on every run in the browser CI uses
++// (28 December 2026). This holds that all three are waited for, with a bound, and all three still read and held.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++test('logging out from a question is read once the question, full screen and its layout are gone, and all three are held', () => {
++  const driver = executableSource(readFileSync('tests/browser/newStudentViewQuestion.mjs', 'utf8'));
++  const part = region(driver, "['frame: Log Out from an open question', async () => {", 'prepare: installDeviceStorageFault', 'the log-out case, to the one that asks first');
++  const press = part.indexOf("await page.keyboard.press('Enter');");
++  const wait = part.indexOf("await page.waitForFunction(() => !document.querySelector('.math-tool-workspace') && !document.fullscreenElement && !document.documentElement.dataset.questionLayout, null, { timeout: 10_000 }).catch(() => {});");
++  const read = part.indexOf("const after = await page.evaluate(() => ({ question: Boolean(document.querySelector('.math-tool-workspace')), full: Boolean(document.fullscreenElement), layout: document.documentElement.dataset.questionLayout || '' }));");
++  const held = part.indexOf("check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`,");
++  for (const [name, at] of Object.entries({ press, wait, read, held })) assert.notEqual(at, -1, name);
++  assert.ok(press < wait && wait < read && read < held, 'pressed, waited for, read, held');
++  // The laptop is still put in full screen first, so there is a full screen to end.
++  assert.match(part, /\['a laptop in full screen', LAPTOP, true\]/);
++  assert.match(part, /if \(full\) await press\(page, \/Full screen\$\/\);/);
++});
