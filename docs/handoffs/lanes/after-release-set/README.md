@@ -286,13 +286,14 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For pull request 1043: `main-9`, the guard on CI's Playwright
 
-`main-9-GUARD-ON-CI-PLAYWRIGHT.patch`, sha256 `961564c3f34c0e30da3d1f741af41f1579d7c72a4bd93cf1536bb8315d9a26df`, on `4b5f75cb343e`: tree `3ff47d4cb7aa`. Tests only, no app code, no workflow. Not yet audited.
+`main-9-GUARD-ON-CI-PLAYWRIGHT.patch`, sha256 `961564c3f34c0e30da3d1f741af41f1579d7c72a4bd93cf1536bb8315d9a26df`, on `4b5f75cb343e`: tree `3ff47d4cb7aa`. Tests only, no app code, no workflow. TAKE by audit ten, 1 Jan.
 
 - **Fault, mine, in `main-1`:** CI installs Playwright 1.55.0; every run of mine used 1.63.0. 1.55.0 adds `<-loopback>` at the end of the guard's bypass list, Chromium's last matching rule wins, and this machine's own address goes to the proxy that is not there. Every guarded script fails on its first page, every time. 1.63.0 leaves the rule off when the list names 127.0.0.1.
 - **Mend:** the list begins with `<-loopback>`, and this machine comes after it. Neither version then adds its own.
 - **Measured,** ten tries each, Chromium 153: with 1.55.0, 127.0.0.1 and localhost opened 0 of 10 before and 10 of 10 after. With 1.63.0, 10 of 10 both ways. example.com is blocked 10 of 10 in all four. 127.0.0.2 and 169.254.1.1, which 1.63.0 let past the proxy, are now blocked too.
 - `everyQuestionRenders.mjs --self-test` on 1.55.0: GitHub's own error before, passes after. A new check in `browserScriptsStayOnThisMachine.test.mjs` is red without the mend.
 - **The two jobs that were red, run here step for step on 1.55.0:** every-question-renders in its CI mode, and the six real-rules journeys on the emulators: all pass. Workers and WebSockets: this machine opens, example.com and 127.0.0.2 are blocked, on both versions. The release lane found the same cause and mend independently.
+- **Raised by audit ten, both older than `main-9`, neither mended:** a script's own `context.request` to this machine that is answered with a redirect follows it outside, unnamed; and full Chrome, which `CHROMIUM_PATH` can name, sends WebRTC packets past the block (the headless shell sends none).
 - **Not run:** GitHub's own browser build (Chromium 140): its download is blocked here. `[::1]`: this machine has no IPv6.
 
 ## For main, Monday's list, after `main-8`: `main-7`, the example's title and button at large text
