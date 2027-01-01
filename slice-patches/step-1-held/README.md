@@ -14,8 +14,8 @@
 Rehearsed 1 January on the official list (`7f01064137d2`, `slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`), built again patch by patch: every sum and every tree matches.
 Not a candidate to release: the real join is made when Monday's release is on main. If the list changes, this is made again.
 
-`REHEARSAL-JOIN-WITH-MONDAYS-LIST.patch`, sha256 `3b52fc7cfb4a815dba4ed31ebd7641e0ad5bc33613abee15e9459ccd79260bb6`, holds every clash settled and every mend: from git's own merge of `7c4226509691` with that list (`git merge-tree --write-tree`, tree `23964c69a1a2`)
-to the joined tree `5cace84dae6c`. **No audit has read it yet.** What is in it, beside 28 ledger records:
+`REHEARSAL-JOIN-WITH-MONDAYS-LIST.patch`, sha256 `db6a38c2f57ffd6ca94cc2e6a2ab614d7c9d2ed47f50e14ed4803ab0ea84e002`, holds every clash settled and every mend: from git's own merge of `7c4226509691` with that list (`git merge-tree --write-tree`, tree `23964c69a1a2`)
+to the joined tree `05447ce8c30d`. **No audit has read it yet.** What is in it, beside 28 ledger records:
 
 - **The export beside a wrong guess:** Monday's rule stands (the integrator's ruling, 1 January). Step 1's own rule and its five tests go. Its list of the kinds of counter stays, with the test that fails when the server
   gains a new kind, and a new test for the count kept for a class code.
@@ -24,4 +24,5 @@ to the joined tree `5cace84dae6c`. **No audit has read it yet.** What is in it, 
 - **Three real-rules journeys met screens they did not know.** Step 1's two looked for the classic student view. They now read either view, and the shared-device journey has a fourth run that starts on the classic one.
   The demo's walk looked for "Class code"; step 1 calls that box "Code from your teacher".
 - **22 browser scripts of step 1 start the guarded browser** that Monday's release brings, and two tests of scheduled jobs ask for the run records to be off by name.
-- **The blank-submit check** is this lane's draft. The records lane cuts the one that ships; this copy then gives way to it.
+- **The checks of the classic view:** the records lane's one mend for Monday, `CLASSIC-VIEW-IS-CHECKED.patch` (`1b9bb9c56bb2…`, `claude/lane-support-records`, `slice-patches/classic-view-checks/`), word for word. It is with
+  an audit, and its sum may still change. This lane's own draft is gone.
