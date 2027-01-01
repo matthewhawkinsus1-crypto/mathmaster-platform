@@ -295,6 +295,38 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A point that moves, parametric graphs (new courses lane, 92 to 95, at `f9875b760f`): TAKE, a few small things owed
+
+A third kind of question on the square grid: the student plots the point for each t, the points are joined with small arrows that show the way it moves, and the whole path is drawn once it is right. 92 also mends most of my list on vectors, and 94 makes the screen and the paper use the question's own letter, t or θ. The trees match: `ba7031210088` for the set, `ee93183b8689` for the join. Switched off, and both off builds, at 93 and again at 95, are the same as the base in all 830 files.
+
+| Check | Result |
+|---|---|
+| The points and the path, against my own working | 40,000 random questions, 5,618 taken, the same on 93 and 95: every point right, no path off the grid or with a gap in it, one wrong point always marked wrong, nothing sent to the browser that gives a point |
+| Vectors, after the shared pieces moved | 9,680 random questions, every key right; `vectorGrid.mjs` passes, on 93 |
+| `movingPoint.mjs`, 1366, 390 and 320 wide, press, keyboard and buttons | pass on 93 and 95; on Chrome 140 too, for 93 |
+| My own runs of the screen | moving the marker is not an answer; Undo and Start again work; two values of t at one point are both counted |
+| Dark, high contrast, 320 and 390 wide, a grid of 12 | nothing goes sideways; every button 44 pixels or more |
+| Printed pages, three copies, on 93 | 99 questions, nothing cut off. I looked at eight pages: no answer on the student's |
+| Switch ledger | 0 for the whole set and the whole join, for 92 and 94 alone, and for the join's 1 and 3 alone |
+| Lint, set and join | exit 0 |
+| Related tests, folder scans and fingerprints, on 95 | 570 files, 6,376 tests: 6,374 pass, 2 fail |
+| The same on the join | 574 files, 6,421 tests: 6,419 pass, the same 2 fail, red on the base too |
+| `unfinishedAnswer.mjs --new-courses` on the join | 817 of 817 |
+| Faults I planted, on 93 | 28 of 29 caught |
+| The workflow | the same jobs, one more step; no test name removed |
+
+**My list on vectors:** the tip to tail key no longer lies on a given arrow, the numbers on a grid of 12 stay apart, and both missing checks are there. A sum along one line still covers its terms.
+
+**Owed, none a reason to wait:**
+
+1. A key for a multiple still covers the given arrow: for u = ⟨2, 2⟩, the key to "Draw 2u" starts at (0, 0), and its dashed arrow lies over the whole of u. Only an arrow with the same two ends is kept clear.
+2. Where points are one square apart on a grid of 12, the small arrows run into the dots. The way is hard to see there.
+3. When a path goes out and back along one line, the arrows of the two ways cross into an X.
+4. An equation whose path shoots off the grid, as y = 4/(3t − 2) does, is now refused with "turns too quickly … choose values of t closer together". On 93 it was told how far the grid would have to reach, which was nearer the truth.
+5. Nothing goes red when the cost that keeps a name near its own arrow is taken out.
+
+Like the other new tools, it is not for a DOL, a quiz or a test yet. **Not run:** the printed pages again on 95, the whole suite, the tool tests and `polish-screens`.
+
 ### Vectors as arrows (new courses lane, 87 to 91, at `7fa5cdbddc`): TAKE, 88 only with 90, five small things owed
 
 A new screen: the student draws vectors as arrows on a square grid, one arrow, or several tip to tail and then their sum. 87 mends the two small things I asked for in the polar tool. The trees match: `a8647a85ece0` for the set, `d39c09dea3a7` for the join, and at 89 `1d9190a32ba5` and `e2436e6abcf3`. Switched off, and both off builds, at 89 and again at 91, are the same as the base in all 830 files.
