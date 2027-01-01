@@ -113,6 +113,7 @@ Tree of that main: `64c2a6711931`. Apply in this order; the third column is the 
 | `main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch` (Q942) | `96c1c337190af0a1bc414c77de0d20b7abdae471d09af94e0306a83bd3bfefe1` | `ac7ae5b9bf62` |
 | `main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch` (Q947) | `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56` | `4b5f75cb343e` |
 | `main-9-GUARD-ON-CI-PLAYWRIGHT.patch` (pull request 1043's red) | `961564c3f34c0e30da3d1f741af41f1579d7c72a4bd93cf1536bb8315d9a26df` | `3ff47d4cb7aa` |
+| `main-10-SDK-PROBE-FAILS-NOTHING.patch` (pull request 1043's second red) | `aaba8cfa0f1e45cc0f006fc24125042c5a621d0c1a732b23f27a990cf077844a` | `5cee4996ce23` |
 
 - **`main-1` changed:** three context lines in `districtSwitchesJourney.mjs`, which that main rewrote just below the line the patch changes. The lines it adds and takes away are the same.
 - **`main-5` changed:** `exampleClosesPhone.mjs` loads the guarded browser the way `main-1`'s test asks (that test was red without it), and `newStudentViewQuestion.mjs` (in CI) looks on a phone for what Q905 decides: two checks named the answer box and Tools, now the step's heading, with no keypad up, and the work's first heading. A laptop's two are as they were. No code of the app changed.
@@ -295,6 +296,17 @@ The new student view had the same fault, and the same code mends it. Full run: p
 - **The two jobs that were red, run here step for step on 1.55.0:** every-question-renders in its CI mode, and the six real-rules journeys on the emulators: all pass. Workers and WebSockets: this machine opens, example.com and 127.0.0.2 are blocked, on both versions. The release lane found the same cause and mend independently.
 - **Raised by audit ten, both older than `main-9`, neither mended:** a script's own `context.request` to this machine that is answered with a redirect follows it outside, unnamed; and full Chrome, which `CHROMIUM_PATH` can name, sends WebRTC packets past the block (the headless shell sends none).
 - **Not run:** GitHub's own browser build (Chromium 140): its download is blocked here. `[::1]`: this machine has no IPv6.
+
+## For pull request 1043: `main-10`, the SDK's own question to Google
+
+`main-10-SDK-PROBE-FAILS-NOTHING.patch`, sha256 `aaba8cfa0f1e45cc0f006fc24125042c5a621d0c1a732b23f27a990cf077844a`, on `main-9` (`3ff47d4cb7aa`): tree `5cee4996ce23`. Tests only, no app code, no workflow. Not yet audited.
+
+- **What it is:** `https://www.google.com/images/cleardot.gif?zx=...` is asked for in one place, the Firestore SDK's own channel code (`@firebase/webchannel-wrapper`, error 2, "request failed"). It is not a slow line: a channel request failed and is not tried again.
+- **What sets it off:** caught here in 1 of 4 runs without this patch. At a sign-in the emulator answered 400 on a Listen channel just opened; the SDK said "transport errored", asked Google, and opened a new channel at once.
+- **Older than the guard:** the journey's own list of blocked addresses fails on it too. In the 31 GitHub runs of `districtSwitchesJourney` whose logs were read, 3 had it: 28 December, 30 December (both before the guard) and 1 January. The guard spreads it to every script that runs the real SDK on an emulator.
+- **Mend:** that exact address stays blocked, is said and counted, and fails nothing, in the guard and in `realRulesSchool.mjs`. Every other address still fails, ten near ones tried. A test reads the address in the installed SDK.
+- **Forced,** a 400 to the first Listen request of each page: four pages asked; red without the patch, green with it.
+- **What it gives up:** a script that looks for an emulator that is not running is no longer found by this question alone (how `main-1d`'s fault was found).
 
 ## For main, Monday's list, after `main-8`: `main-7`, the example's title and button at large text
 
