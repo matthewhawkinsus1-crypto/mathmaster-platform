@@ -40,12 +40,14 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, in the order 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8 (provisional) · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
+| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, in the order 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8 (provisional) · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` · **only if taken:** the demo's two patches `<DEMO_PULL_REQUEST>` |
 | How many merges that is | `<MERGE_COUNT>` |
 | Program files changed | `<FILES_LINE>` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | `<FUNCTION_COUNT>` functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934, Q945 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export), Q943 and Q904 (the demo's two patches, only if taken). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+
+**Are the demo's two patches in this release?** `<DEMO_TAKEN_YES_OR_NO>`. They prepare the screens of a made-up demo district, with their switch `SCREENS_FOLLOW_DISTRICT` off. Everything marked "only if the demo is taken" counts only with a yes here. For people nothing changes: with the switch off the website is the same file for file. One part is live at once: a sign-in asks the server one more question, which screens the person's district has, and for this district the answer is the same as before. So the functions go before the website, as they do here anyway.
 
 **The switches, before and after.** Step 1 prints every one of them.
 
@@ -71,9 +73,9 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | A student's Home | 667,382 | 669,247 | +1,865 |
 | A teacher's Home | 788,058 | 760,306 | −27,752 |
 
-**These are provisional.** The owner's yes, Q938, was to +340 / +1,840 / −27,753. A student's Home is now 25 bytes more, from `main-8`: `<ANSWER_ABOUT_THE_25_BYTES>`. They are measured again on the merged commit, and a difference of more than about ten bytes goes back to the owner before this page is used.
+**These are provisional.** The owner's yes, Q938, was to +340 / +1,840 / −27,753. A student's Home is now 25 bytes more, from `main-8`: asked as Q946, `<ANSWER_TO_Q946>`. They are measured again on the merged commit, and a difference of more than about ten bytes goes back to the owner before this page is used.
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `9ad985cba5cf`). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `9ad985cba5cf`; with the demo's two patches `59bb47adc077`, the same bytes). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school.
 
@@ -158,13 +160,13 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 ```
 . ~/mathmaster-monday/names.sh && git grep -E '^(export )?const (NEW_STUDENT_VIEW|RECORD_RIGHT_BY_DOK|LESSON_LINK_CHECK|AUTHORING_CARDS|TEACHING_SETTINGS|YOUR_SCHOOL|MOVING_EXPLANATIONS|CLASSWORK_NOTES|SCHEDULED_RUN_SWITCHES) = ' -- src functions
 . ~/mathmaster-monday/names.sh && git grep -E '^ +(useToolRule|recommendations): (true|false)' -- functions/lib/testBlankAnswer.js functions/shared/districtProfileData.mjs src/platform/district/districtLaterScreens.js
-. ~/mathmaster-monday/names.sh && git grep -E '^(export )?const (OWN_SETTINGS|BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|LESSON_RULES|PASTED_LIST_ROSTERING|FOLD_LOOK_ALIKE_CHARACTERS|HELD_RESULTS_WAIT|MASTERED_NEEDS_HARDER_RIGHT|LATE_PASS_FINISH) = ' -- src functions
+. ~/mathmaster-monday/names.sh && git grep -E '^(export )?const (OWN_SETTINGS|BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|LESSON_RULES|PASTED_LIST_ROSTERING|FOLD_LOOK_ALIKE_CHARACTERS|HELD_RESULTS_WAIT|MASTERED_NEEDS_HARDER_RIGHT|LATE_PASS_FINISH|SCREENS_FOLLOW_DISTRICT) = ' -- src functions
 . ~/mathmaster-monday/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
 ```
 
 - **The first: nine lines, all on.** Eight end in `= true;`, and the ninth reads `SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: true });`.
 - **The second: three lines, all `true`:** `useToolRule` once, `recommendations` in two files.
-- **The third has not changed:** `OWN_SETTINGS = 'readOwn'`; `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`; the other six are `false`.
+- **The third has not changed:** `OWN_SETTINGS = 'readOwn'`; `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`; the other six are `false`. **Only if the demo is taken** there is one line more, and it must read `SCREENS_FOLLOW_DISTRICT = false;`. Without the demo that line is not there.
 - **The fourth has not changed:** eight are `true`, only `refuseInactiveDistrict` is `false`.
 
 STOP on any difference.
@@ -339,6 +341,7 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T12 | `NEW_STUDENT_VIEW` | Step 6 | |
 | T13 | none | A teacher who chose Classic before loads their page again. If there is none, write so | Still Classic |
 | T14 | none | I open the lesson's results | Both students' work and grades |
+| T15 | `SCREENS_FOLLOW_DISTRICT`, off; only if the demo is taken | I sign in as the teacher of `R2 check`, and student one signs in, as always. Both look at Home, the assignments and the grades | Everything as in the rows above. No demo screen and no demo word anywhere. **A sign-in that is refused or hangs: STOP** |
 
 **The short Test of T8** comes from a file too:
 
@@ -417,6 +420,8 @@ Always on a new yes from me and through the integrator. **From 5 to 8 January tu
 | `useToolRule` | An untouched tool may count as answered again; no score changes | functions |
 | `recordScheduledRuns` | No new records | functions |
 
+**The demo's two patches** (only if taken) have no switch to turn back: theirs is off already. If a sign-in goes wrong because of them, the integrator takes the first patch out, and functions, path-admin and website go out again.
+
 **The 14-day rule** is turned off by sending the index file with `"ttl": false` at that entry. Taking the entry out does not turn it off. Records already deleted do not come back.
 
 ## When may the next release start?
@@ -438,7 +443,7 @@ Report, then STOP:
 Commit, tree, pull requests:              Switches as printed, all four lists:
 The 14-day rule before / after:           Index file sent, or skipped and why:
 My yeses, word for word, and their times: Release: start, end UTC, last line:
-Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T14, and T9 seen or not:
+Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T15, and T9 seen or not:
 The hour's log: refused / 403 / errors:   Scheduled jobs: with runs / FAILED:
 When may the next start, 1 to 6:          Report files' names:
 ```
