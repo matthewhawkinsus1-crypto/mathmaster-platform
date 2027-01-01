@@ -276,7 +276,7 @@ Everything not named here is the audited code, moved.
     - Ten example questions in `docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json`.
     - In parametric equations the word theta is now read as θ. Audit ten found that it was not.
 50. **Small mends** (98), from audit eight's lists on 90, 92 and 96:
-    - A key's arrow no longer lies along any part of one the question gives, as −1/2u or 2u did over u.
+    - A key's arrow no longer lies along any part of one the question gives, as 1/2u or 2u did over u.
     - The small arrows that show the way on a path sit a little past halfway, get smaller where two points are close, and are left out where there is no room. They no longer touch the dots.
     - A path that leaves the grid is now refused for that, before it is refused for turning too quickly.
     - The printed key for a polar or a rectangular point says "Another name of this point is right too, such as (−√2, 5π/4)." It does so only for a polar answer, and only where the question does not ask for one name.
