@@ -6,13 +6,7 @@ merges. Not audited yet.
 
 ## The fault
 
-A wrong guess at linking Google is counted under the account's own name
-(`authThrottle`, `googleLink_<account>`), and only a successful link deleted
-that counter. A teacher never links as a student, so a counter of an account
-that is, or later becomes, a teacher's stayed for good. Where it carries no
-district (a guess made while a second district is active), it is named for
-one of the district's own people, and the export, and so the deletion, say
-"not complete" beside it. No screen or script cleared it.
+A guess counter that can hold a district's deletion.
 
 ## The patch
 
