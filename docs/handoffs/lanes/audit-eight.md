@@ -295,6 +295,14 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Mend to the example sets (new courses lane, 113, at `5420a7dcba`): TAKE, nothing owed on 111 to 113
+
+- Sum and tree as stated, `9c5263f8654c`; joined, `with-cone-slice/` 11, `cc8e716d95d4`. One set file and its test; no program file.
+- I printed the twelve again: br-01's first row now shows a raised 2, and br-02's new labels ("The hole is where x is") read right on the sheet and the key. 112's new choice is on the sheet too.
+- My fault in iv-06's words, not caught before, now goes red; 6 of 6 planted faults caught.
+- Tests that name the import folder: 321 of 321, set and join. Ledger 0 alone and whole, and on the join. Lint 0.
+- Not run: the questions on a screen, a full suite.
+
 ### Two example sets, inverses and breaks in a graph (new courses lane, 111 and 112, at `6fc858e2fc`): TAKE, one small mend asked
 
 - Sums and trees as stated: 111 `e68986290817`, 112 `a55ed08ee2b6`; joined, `with-cone-slice/` 9 `967d48122983` and 10 `d2351b0187d1`. Two JSON files of six questions, a README line for each, and one test file. No program file, so I made no build.
