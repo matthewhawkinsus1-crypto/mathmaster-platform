@@ -1,0 +1,36 @@
+From e7234e2ce80095b7632241cff8f06e394c20f24b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:54:34 +0000
+Subject: [PATCH] Switch ledger: the new courses set with the larger polar grid
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json     | 5 +----
+ .../switch-ledger/src/tools/polarGrid/polarDrawing.js.json   | 3 +--
+ 2 files changed, 2 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+index f065fc50cbbd084a963825082e499103512bbba1..46e02a927a1b5163dc334e35a78baedd5f2753d3 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"08cb0b59ce3f382b","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"2583dfea55bb4bcb","at":"+61","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"c2b8f3a442c5d9ad","at":"+177","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"e620f306c5a3916a","at":"+71","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"d374c4bc74145c3f","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+index 84767105e59b04acf26a178ad8b97ac5ed7ea41e..c8bf97954f30971c570556a0a7d8430695c1fb78 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"037a87d9ea03c4f6","at":"+10","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+-{"key":"5895b2ace44a02d6","at":"+1,37 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"ef90ef559be31263","at":"+1,37 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+-- 
+2.43.0
+

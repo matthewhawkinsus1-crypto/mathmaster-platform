@@ -1,9 +1,9 @@
-# Geometry and Precalculus: 82 patches, in order
+# Geometry and Precalculus: 84 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 82. Applied in order, they give the last tree below.
-- **81 and 82 are new, and with both audits** (item 41 below): polar points and graphs, a new tool.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 84. Applied in order, they give the last tree below.
+- **81 to 84 are new, and with both audits** (items 41 and 42 below): polar points and graphs, a new tool.
 - **80 is new, and with audit ten** (item 40 below): tests only, asked for by audit ten.
 - **79** (item 39 below): tests only. Audit ten: TAKE. So 68 to 79 are all TAKE.
 - **77 and 78** (item 38 below): a second, smaller repair of 73. Audits eight and ten: TAKE, joined too, nothing owed. So 68 to 78 are TAKE as one set.
@@ -110,6 +110,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 80 | Tests only: the browser checks wait for Submit to go off | `14f5e73b5dde83ac668d00f7caa487148383526d` | `fe1d66d9b6270ccc90fc05c3d270a5e971a44b53` | `75da9e15c86ec41fddc1d0b503d6a0d8ef0190e94b55e7bf220cc2626fe530c5` |
 | 81 | Precalculus: polar points and polar equations on a round grid (P.3D, P.3E) | `4ee1b0dc2d578b025338a1905f92359a5557685e` | `537fec9bf9ccf102e19a6c727164e79dd1c78e32` | `9cb4bace3372c77fd90898bbc12a8f30947562ec96baecf5a24bf246b26d4c8e` |
 | 82 | The switch ledger, counted over the whole set | `07767114b72983ad19753fcec1cb2d4ebc470a89` | `b9eea23bf75b0fa4308e78c675c9739a6dcf9aec` | `c8540a89a7b715b711b1a20307bfdda4ae0c8fdedff083d109785795e08ba50f` |
+| 83 | Polar graphs: a larger grid, with numbers of 12 px or more on the smallest phone | `59c63fe8cf65b835c19ad4b6f8f8f81b9c413245` | `1cb6e8e22852ca71439448560c1b75ede9d5036d` | `8ab23bdded2de7b6d2871c75ee00e116d82da7ad9a43cebfb66dbeb19a384f94` |
+| 84 | The switch ledger, counted over the whole set | `e7234e2ce80095b7632241cff8f06e394c20f24b` | `612502cc91fa2e8b3e591c270f1f71988219afd3` | `0119c8f188815ce91643d060f176c020615f29eb9a59ce42935bf62a199ea5b5` |
 
 ## What is not as the audits read it
 
@@ -208,6 +210,7 @@ Everything not named here is the audited code, moved.
     - For the teacher's AI: two new actions, `plotPolarPoints` and `graphPolarEquation`. Ten example questions in `docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json`.
     - The build's leave-out rule names each tool, and the first build with the switch off had five bytes more in one file because the new name was not there. It is now, and a test reads the files of every tool on the list, so the next one cannot be forgotten.
     - Not in it yet: arrows (P.4I, P.4J), a moving point (P.3A), and questions made from a seed.
+42. **The round grid is a little larger** (83; the ledger is 84). On a phone 320 wide its numbers were 11.2 px. They are 12 px or more now, there and on paper the grid fills more of its square, and there is more room to press. Dark mode and high contrast were looked at: every line, number and point shows.
 
 ## Checks
 
@@ -256,12 +259,12 @@ Everything not named here is the audited code, moved.
 | Patch 79 | before it, 1 of 6 runs failed here; with it, 12 of 12 passed. Ledger exit 0, lint 0, 322 tests about the browser checks pass |
 | Patches 68 to 78: full platform suite | on the joined tree 51935068dd5a: 25,965 tests, 25,962 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own) |
 | Patches 68 to 78: tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the same tree: tool tests 2,165 of 2,165; 59 of 59 screens; 645 checks |
-| Patch 80 | `exactAnswers.mjs` passed 11 of 12 on the joined tree, then 5 of 5, four of those with the computer kept busy. The one that failed was the first, and its words were not kept, so its cause is not known. `compositeAnswer.mjs` passed 2 of 2. A planted fault is still caught by name. Ledger exit 0, lint 0 |
+| Patch 80 | `exactAnswers.mjs` passed 11 of 12 on the joined tree, then 13 of 13, twelve of those with the computer kept busy. The one that failed was the first, and its words were not kept, so its cause is not known. `compositeAnswer.mjs` passed 2 of 2. A planted fault is still caught by name. Ledger exit 0, lint 0 |
 | Patch 81: planted faults | 34 planted: 32 red at once, and the other 2 after a check was added for each |
 | Patch 81: tests | seven points, each tried at every place on the grid, against `Math.sin` and `Math.cos`; ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path; 1,356 tests of the tool lists, all but two passing at first, and those two are lists where a new drawing says why it is there |
-| Patch 81: browser | `polarGrid.mjs` (new) passes at 1366 and 390 wide, by press, by keyboard and by button, and with the question issued by the server. Printed worksheet: 89 questions, student 87 pages, answer key 86, teacher 86, nothing cut off |
-| Patches 81 and 82: switch ledger, lint, build | ledger exit 0 for 81 from the tree under it and over the whole set with 82; lint 0; switches off, built, the same as the base, file by file |
-| Patches 81 and 82: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 29a5c78db57f: not run yet |
+| Patch 81: browser | `polarGrid.mjs` (new) passes at 1366, 390 and 320 wide, by press, by keyboard and by button, and with the question issued by the server. Printed worksheet: 89 questions, student 87 pages, answer key 86, teacher 86, nothing cut off |
+| Patches 81 to 84: switch ledger, lint, build | ledger exit 0 for 81 and 83 from the tree under each and over the whole set with 84; lint 0; switches off, built, the same as the base, file by file |
+| Patches 79 to 84: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 22e689344f04: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

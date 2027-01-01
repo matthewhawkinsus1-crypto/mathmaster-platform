@@ -1,0 +1,124 @@
+From a66ff7336812031e9c81e42f8f90a633b79535fb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:54:23 +0000
+Subject: [PATCH] Polar graphs: a larger grid, with numbers of 12 px or more on
+ the smallest phone
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/tools/polarGrid/PolarGrid.jsx.json             |  5 ++++-
+ .../src/tools/polarGrid/polarDrawing.js.json           |  1 +
+ src/tools/polarGrid/PolarGrid.jsx                      |  6 +++---
+ src/tools/polarGrid/polarDrawing.js                    |  2 +-
+ tests/browser/polarGrid.mjs                            | 10 +++++-----
+ 5 files changed, 14 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+index bc8777c386a68da5be559fcf73f18925c423eba6..f065fc50cbbd084a963825082e499103512bbba1 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/PolarGrid.jsx.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"08cb0b59ce3f382b","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
++{"key":"08cb0b59ce3f382b","at":"+1,202 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"2583dfea55bb4bcb","at":"+61","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"c2b8f3a442c5d9ad","at":"+177","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
++{"key":"e620f306c5a3916a","at":"+71","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+index 331cec906eb09fd97fba2ab0ba33d478b8a6422d..84767105e59b04acf26a178ad8b97ac5ed7ea41e 100644
+--- a/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/polarGrid/polarDrawing.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"037a87d9ea03c4f6","at":"+10","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"},
+ {"key":"5895b2ace44a02d6","at":"+1,37 (added)","box":"b","what":"behind NEW_COURSES: polar points and polar equations plotted on a round grid, one more tool of Precalculus"}
+ ]
+diff --git a/src/tools/polarGrid/PolarGrid.jsx b/src/tools/polarGrid/PolarGrid.jsx
+index a338d799a8e98093c90d325cc87cdc968694afa0..68c1fa0b41cae804b23ec59c4dcf4be5abbeb59c 100644
+--- a/src/tools/polarGrid/PolarGrid.jsx
++++ b/src/tools/polarGrid/PolarGrid.jsx
+@@ -58,7 +58,7 @@ const where = (place, read) => {
+ function RoundGrid({ read }) {
+   const line = { stroke: 'var(--mm-graph-grid)' };
+   const axis = { stroke: 'var(--mm-graph-axis)' };
+-  const words = { fill: 'var(--mm-text-strong)', fontSize: 19, fontWeight: 700 };
++  const words = { fill: 'var(--mm-text-strong)', fontSize: 21, fontWeight: 700 };
+   const ring = RADIUS / read.rings;
+   return (
+     <>
+@@ -68,7 +68,7 @@ function RoundGrid({ read }) {
+       })}
+       {Array.from({ length: read.rings }, (_, index) => <circle key={index} cx={MIDDLE} cy={MIDDLE} r={(index + 1) * ring} fill="none" style={line} strokeWidth="1.5" data-mm-plane-part="grid" />)}
+       {circleLabels(read).map(([mark, text]) => { const { x, y, anchor } = anglePlace(mark); return <text key={mark} x={x} y={y} textAnchor={anchor} dominantBaseline="central" style={words}>{text}</text>; })}
+-      {ringNumbers(read.rings).map((number) => <text key={number} x={MIDDLE + number * ring - 3} y={MIDDLE + 15} textAnchor="end" dominantBaseline="central" style={{ ...words, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }}>{number}</text>)}
++      {ringNumbers(read.rings).map((number) => <text key={number} x={MIDDLE + number * ring - 3} y={MIDDLE + 16} textAnchor="end" dominantBaseline="central" style={{ ...words, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }}>{number}</text>)}
+     </>
+   );
+ }
+@@ -174,7 +174,7 @@ function Plot({ questionData, read, onAction }) {
+                 return (
+                   <g key={index}>
+                     <circle cx={cx} cy={cy} r={index === holding ? 9 : 7} strokeWidth="2.5" style={{ fill: 'var(--mm-primary)', stroke: 'var(--mm-graph-bg)' }} data-polar-point={index + 1} data-mm-plane-part="closed" />
+-                    {asked[index].name ? <text x={cx + 12 + 17 * shares} y={cy - 13} style={{ fill: 'var(--mm-text-strong)', fontSize: 20, fontWeight: 800, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }}>{asked[index].name}</text> : null}
++                    {asked[index].name ? <text x={cx + 12 + 17 * shares} y={cy - 13} style={{ fill: 'var(--mm-text-strong)', fontSize: 22, fontWeight: 800, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }}>{asked[index].name}</text> : null}
+                   </g>
+                 );
+               })}
+diff --git a/src/tools/polarGrid/polarDrawing.js b/src/tools/polarGrid/polarDrawing.js
+index 326e098a1f221c983708fe3cd042dd7cd19140c5..18bfe20f4c4d959cc23094632e245901655cac52 100644
+--- a/src/tools/polarGrid/polarDrawing.js
++++ b/src/tools/polarGrid/polarDrawing.js
+@@ -7,7 +7,7 @@ import { radiusOf } from '../../../functions/shared/toolMath/polarGrid/polarGrid
+ 
+ export const SIZE = 470;
+ export const MIDDLE = SIZE / 2;
+-export const RADIUS = 165;
++export const RADIUS = 175;
+ 
+ /** `distance` from the pole, `steps` marks round (counterclockwise is up the page). */
+ export const spot = (steps, distance = RADIUS) => {
+diff --git a/tests/browser/polarGrid.mjs b/tests/browser/polarGrid.mjs
+index 1a2095920cd3233776c6593723ab2ac8f3c6532d..43f13ae6dd90f6ec7e5f69316d92051e3128ac1c 100644
+--- a/tests/browser/polarGrid.mjs
++++ b/tests/browser/polarGrid.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * POLAR POINTS AND GRAPHS, IN A REAL BROWSER, WITH THE SWITCH ON
+  * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G). Real Chromium at
+- * 1366x768 and 390x844, each question mounted through QuestionEngine on a dev server
++ * 1366x768, 390x844 and 320x640, each question mounted through QuestionEngine on a dev server
+  * whose build constant turns NEW_COURSES on:
+  *
+  *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
+@@ -27,7 +27,7 @@ const browser = await chromium.launch(launchOptions);
+ if (shots) mkdirSync(shots, { recursive: true });
+ 
+ const GRID = '[data-polar-grid]';
+-const RADIUS = 165 / 470;
++const RADIUS = 175 / 470;
+ const PI = Math.PI;
+ /* [question, rings, r and θ of each point, as a student would work them out] */
+ const RIGHT = {
+@@ -61,9 +61,9 @@ const check = async (page, count) => {
+ };
+ 
+ try {
+-  for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true]]) {
++  for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true], [320, 640, 'small', false]]) {
+     const at = (item) => `${item} at ${width}x${height}${issued ? ', issued by the server' : ''}`;
+-    const touch = device === 'phone';
++    const touch = device !== 'laptop';
+     const open = async (item) => {
+       const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, deviceScaleFactor: shots ? 2 : 1 });
+       const page = await context.newPage();
+@@ -142,5 +142,5 @@ try {
+   }
+   assert.deepEqual(errors, []);
+   if (process.env.CAPTURE) writeFileSync(process.env.CAPTURE, `${JSON.stringify(captured, null, 2)}\n`);
+-  console.log(`Polar points and graphs: ${Object.keys(RIGHT).length} questions by press, by keyboard and by button, on a laptop and a phone, here and as the server sends them. All as they should be.`);
++  console.log(`Polar points and graphs: ${Object.keys(RIGHT).length} questions by press, by keyboard and by button, on a laptop and two phones, here and as the server sends them. All as they should be.`);
+ } finally { await browser.close(); }
+-- 
+2.43.0
+
