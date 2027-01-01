@@ -31,6 +31,7 @@ Raised only; none of these holds a patch unless its row says so.
 - "The saved words are today's", red beside it, fits the same cause: the message about the event is up in one view and not yet in the other. It was red in two of the three runs, each time on the screen where the count was.
 - Saved in every one of 32 tries where the student stays, 16 in each view.
 - The code that records the event and the secure Test screen are the same files for both views, and Monday's list does not change them.
+- Asked by the polish fixes lane: can the new view take the exam screen down, or stop its recording, where today's would not? Not found. On eight running Tests, four in each view, I left full screen, changed the window size six times, turned on dark colors, went offline and back, and changed the saved view choice. Each time the same screen stayed and the next event counted once.
 - It shows only in the small headless browser. The full browser here, with and without a window, does not leave full screen for that question, so the check passes there and proves less.
 - With a wait of a second and a half before the count: four runs, all green. With the event then taken out of the new view on purpose, all four screens go red, so the wait hides no lost event.
 - For the lane, after Monday and tests only: wait until the count has settled, in both views, then compare. Do not skip or loosen it.
