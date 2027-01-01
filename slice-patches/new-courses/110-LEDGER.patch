@@ -1,0 +1,25 @@
+From b1f71a547534196664b679a7e82aeabf9d76a3a4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 21:37:46 +0000
+Subject: [PATCH] Switch ledger: the new courses set with the names of foci
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index 3bdd96b719936faf564d9b9afcaad83466d61d7f..75a6e47964e149974d7d71825f153ff3c8e74e54 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"184c12f702277928","at":"+127,5","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
+-{"key":"38ffe75c4c142ba7","at":"+1,132 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"70239702184fc095","at":"+119,2","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
+-{"key":"9a4079eaffa6a4c0","at":"+122,2","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"}
++{"key":"3b083570269a86f2","at":"+1,132 (added)","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES"}
+ ]
+-- 
+2.43.0
+

@@ -1,0 +1,71 @@
+From 4087a38b6a04e05d68ed6bb4e7c3cef67696fcf7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 21:37:33 +0000
+Subject: [PATCH] Precalculus: the name of each focus is beside its own
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/tools/vectorGrid/vectorDrawing.js.json |  5 ++++-
+ src/tools/vectorGrid/vectorDrawing.js          | 18 +++++++++---------
+ tests/platform/conicPoints.test.mjs            |  2 ++
+ 3 files changed, 15 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index cb4bab8a10b7cabb3d0c1e4e143f95fb68ae8f3e..3bdd96b719936faf564d9b9afcaad83466d61d7f 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"38ffe75c4c142ba7","at":"+1,132 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"184c12f702277928","at":"+127,5","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
++{"key":"38ffe75c4c142ba7","at":"+1,132 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"70239702184fc095","at":"+119,2","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
++{"key":"9a4079eaffa6a4c0","at":"+122,2","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"}
+ ]
+diff --git a/src/tools/vectorGrid/vectorDrawing.js b/src/tools/vectorGrid/vectorDrawing.js
+index c08fe561f104cd5808d75c6a52d2c858aab4fe4a..3667ba69675263dd45c92693b0952d37f40ff87a 100644
+--- a/src/tools/vectorGrid/vectorDrawing.js
++++ b/src/tools/vectorGrid/vectorDrawing.js
+@@ -116,17 +116,17 @@ export const namePlaces = (arrows, reach, size = 22) => {
+   });
+ };
+ /** Where a focus's name may go from its focus, the first choice first: up and to the right, off the numbers of both axes. */
+-const NAME_PLACES = /* @__PURE__ */ [[20, 20], [40, 20], [20, 40]].flatMap(([x, y]) => [[x, -y], [-x, -y], [x, y], [-x, y]]);
+-/** Would these two touch? "F₁" is about 26 wide and 20 high, and a focus's mark 14 across. */
+-const touch = ([x, y], [x2, y2], wide, high) => Math.abs(x - x2) < wide && Math.abs(y - y2) < high;
++const NAME_PLACES = /* @__PURE__ */ [[20, -20], [-20, -20], [20, 20], [-20, 20], [0, -26], [26, 0], [-26, 0], [0, 26]];
++const awayFrom = ([x, y], [x2, y2]) => Math.hypot(x - x2, y - y2);
+ /**
+- * Where the name of each focus goes: the first place inside the drawing, and for two foci the first pair of places where
+- * neither name covers the other, or the other's focus.
++ * Where the name of each focus goes: the first place inside the drawing, and for two foci the first pair of places where the
++ * names are apart ("F₁" is about 26 wide and 20 high) and each is nearer its own focus than the other one.
+  */
+ export const fociPlaces = (foci, reach) => {
+   const spots = foci.map((place) => spotOf(place, reach));
+-  const [firsts, seconds] = [0, 1].map((index) => (spots[index] ? NAME_PLACES.map(([x, y]) => [spots[index][0] + x, spots[index][1] + y]).filter(([x, y]) => x >= 16 && x <= SIZE - 16 && y >= 12 && y <= SIZE - 10) : []));
+-  if (spots.length < 2) return firsts.slice(0, 1);
+-  const pairs = firsts.flatMap((one, a) => seconds.map((two, b) => ({ at: [one, two], far: a + b }))).sort((p, q) => p.far - q.far);
+-  return (pairs.find(({ at: [one, two] }) => !touch(one, two, 28, 22) && !touch(one, spots[1], 20, 17) && !touch(two, spots[0], 20, 17)) || pairs[0]).at;
++  const places = spots.map(([x, y]) => NAME_PLACES.map(([right, down]) => [x + right, y + down]).filter(([across, down]) => across >= 16 && across <= SIZE - 16 && down >= 12 && down <= SIZE - 10));
++  if (spots.length < 2) return places.map(([first]) => first);
++  const own = places.map((list, index) => list.filter((place) => awayFrom(place, spots[index]) < awayFrom(place, spots[1 - index])));
++  const pairs = own[0].flatMap((one) => own[1].map((two) => [one, two]));
++  return pairs.find(([one, two]) => Math.abs(one[0] - two[0]) >= 28 || Math.abs(one[1] - two[1]) >= 22) || places.map(([first]) => first);
+ };
+diff --git a/tests/platform/conicPoints.test.mjs b/tests/platform/conicPoints.test.mjs
+index f1b0d042abb64ccf598bf55df5a74c76a71bc2e9..ea8a9340517674ad4f6c40a547a9eacafc855454 100644
+--- a/tests/platform/conicPoints.test.mjs
++++ b/tests/platform/conicPoints.test.mjs
+@@ -194,6 +194,8 @@ test('the names of two foci never touch, nor cover a focus, however close the fo
+     // And neither is over the other's focus, whose mark is 14 across.
+     const [[a, b], [c, d]] = (back ? [...foci].reverse() : foci).map((place) => spotOf(place, reach));
+     assert.ok((Math.abs(x1 - c) >= 20 || Math.abs(y1 - d) >= 17) && (Math.abs(x2 - a) >= 20 || Math.abs(y2 - b) >= 17), `${JSON.stringify(foci)} on ${reach}`);
++    // And each is nearer its own focus than the other one, so F₁ is not read as F₂.
++    assert.ok(far([x1, y1], [a, b]) < far([x1, y1], [c, d]) - 1 && far([x2, y2], [c, d]) < far([x2, y2], [a, b]) - 1, `${JSON.stringify(foci)} on ${reach}: whose name`);
+   }
+   // At the left edge, one above the other: each is beside its own focus, and neither is sent farther off.
+   assert.deepEqual(fociPlaces([[-11, 0], [-11, 1]], 11).map(([x, y], index) => { const [a, b] = spotOf([-11, index], 11); return [Math.round(x - a), Math.round(y - b)]; }), [[20, 20], [20, -20]]);
+-- 
+2.43.0
+
