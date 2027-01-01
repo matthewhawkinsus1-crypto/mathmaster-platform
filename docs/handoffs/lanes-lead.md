@@ -448,6 +448,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:29 UTC, 1 January 2027: hourly sweep
+
+**Your pages:** read again at `9b1fc3c0c`; no change since 18:35 UTC. Main `39c9edb0c258`; your line `ba6dd49395a0`; neither moved.
+
+**My question of about 18:35 UTC stands unanswered: are `MOVING_EXPLANATIONS` and `CLASSWORK_NOTES` (Q921) in Monday's switch-on set?** If they are, see the four points in that entry below.
+
+**Still asked of you (unchanged):** the 09:57 UTC list of 31 December; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; on row 106, `functions/accountsFunctions.js` (ten lines, for 04) and `src/app/shell/AppShell.jsx` (five lines, for 07); `MovingBoard.jsx` for row 129; `WorkedExamplePlayer.jsx`, lines 535 and 549 to 551, for the mend behind EX3 (both audits TAKE); the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121); CO11 (row 106, file 07); H12, with H11 open beside it (row 122); the two sentences and AC23 of row 127; AC1 to AC3, AC12 and AC13 of row 128. Not yet: EX3.
+
+**The lanes:** 78 sessions read. 1 at work (track 13's lane, the whole suite of the mend behind EX3: 10 of its 12 parts done, all green, the last two running), 77 idle, none failed, none on a permission prompt. The same 14 show a question as their last word.
+
 ## 18:43 UTC, 1 January 2027: passed on as information only: the date the watchdog raised on 31 December, again
 
 **Your pages read at `9b1fc3c0c`** (Q952: "Students don't come back until Wednesday. So that is not a problem."; pull request 1043 red in two browser jobs, a tests-only mend at its auditor).
