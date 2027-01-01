@@ -1,4 +1,27 @@
-# Audit: a moving graph step's sentence scrolls when it is too wide
+# Audit: a moving graph step's equation is never cut off on a small phone
+
+## The second cut, 1 January 2027, 05:10 UTC: TAKE
+
+`A-MOVING-STEPS-EQUATION-IS-WHOLE.patch`, sha256 `37f912f9e40f`, at `ba3189a8dd`, on main `39c9edb0c258`. Tree after: `116c50c8b674`, rebuilt here, the lane's. **No change is owed.** It waits for the integrator's yes to `MovingBoard.jsx`.
+
+**What changed.** An equation that does not fit goes on to a new line after its equals sign. So the plus is whole, and nothing has to be scrolled at 200% text.
+
+- **The sign is right wherever a step rests.** All eleven graph examples, 355 steps, at 320, 360, 390 and 1366 px with 200% text and at 320 px with normal text: none is cut and none has to be scrolled. On main four are cut.
+- **Nothing moves where the equation fits.** In the other 351 steps the slide, the sentence, the picture and the why have the same place and size as on main, to a tenth of a pixel.
+- **It breaks where it must and nowhere else.** I asked main and the patch the same at 512 sizes and moments: 21 widths from 320 to 480 px, five text sizes, made larger and smaller with the step open, opened fresh, and with the mathematics' fonts five seconds late. In each, the equation stood on two lines if it did not fit, and in one piece if it did.
+- **It is heard once in the step,** whole, and the same at every size, read from the browser's accessibility tree.
+- **The check holds it:** 118 ok with the patch, 85 ok and 13 red on main, as the README says. Three breaks of mine, each red.
+- **Switch off:** the built site is main's, byte for byte, 830 files. Switch on, only the example player's own file changes. The two older walks: 41 and 29 checks, all passed. 509 of 509 tests in the 36 files near the change. Lint: no error. Ledger 0.
+- **With 01 to 28 of the moving examples:** it applies as it is, and the check, 167 near tests and the walks of Lessons 4 and 5 pass, 62 and 52 watches.
+
+## To know
+
+- **In forced colours the fade does not show.** The README says that it may not; I tried it, light and dark, and it does not. It matters only where a line is still too wide, which I met at 300% text only.
+- **On main today, and not in this patch:** the page with the problem, before the first step, rests at "(x −" for "(x + 2)" at 360 px and 200% text. The README says so, and I saw it. The switch does not matter there. It wants a patch of its own.
+
+**Not run:** the whole suite, the first load, Safari, Firefox, a real phone, a real screen reader.
+
+# The first cut, `37d4c865a46e`, withdrawn
 
 **Read:** 1 January 2027, 01:18 UTC. `A-MOVING-STEPS-SENTENCE-SCROLLS.patch`, sha256 `37d4c865a46e`, at `614983933e`, on main `39c9edb0c258`. Tree after: `b631f77f9a99`, rebuilt here, the lane's. It is no part of the series 01 to 28, and waits for the integrator's yes to `MovingBoard.jsx`.
 
