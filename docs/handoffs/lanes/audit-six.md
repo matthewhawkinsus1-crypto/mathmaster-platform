@@ -21,6 +21,15 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## Patch 15, cut again (polish fixes lane, 1 January)
+
+`a3f1f9176495`, pushed at `bc65969eef`. **TAKE.** With it the whole set, 01 to 19 with 12b, is taken; 16 to 19 are the files I took on 31 December. On the keypad set with `main-8` the trees are `858496087eb2` after 15 and `5345eedd37a9` at the end, as stated. Ledger clean after each.
+
+- **The fault is mended.** Each of the three imports is now chosen by the page's own switch, so a test page that names no view is today's. Against the cut I refused, only the tests and their harness differ.
+- Run whole on the end tree: `oneNextButtonJourneys` 34 checks, `warmupReopenJourneys` 141 and `teamsGradeJourneys` 191, the three that got nowhere before; and in both views `phoneSaveLineJourneys` 186, `latePassStepJourneys` 180, `closedUnansweredJourneys` and `secureExamToolFocus`. Frame 145.
+- Two faults of mine in the harness, every page swapped again and the choice turned round, each turn the new unit test red.
+- By the lane's own count 45 checks that open a student page and name no view pass. Not run by me: the rest of those, and the whole suite on this tree, which the lane is to run.
+
 ## The last cut of the new student view, 12b and 15 to 19, and my final word (polish fixes lane, 31 December)
 
 At `4f861e05e8`. Every sum and tree matches, on main and on the keypad set with `main-8` (base `ac7ae5b9bf62`, after 14 `75a695be87c8`, end `54f075c5cd72`). Ledger clean.
