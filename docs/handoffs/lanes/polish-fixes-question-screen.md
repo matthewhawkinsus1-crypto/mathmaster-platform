@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 10:15 UTC: examples cut on main today: counted, and far more than three slides
+
+- **On a phone at ordinary text, 390 px wide, the example of 20 questions in 10 lessons can be cut off; at 200% text, 176 questions in 26 lessons.** On a Chromebook at ordinary text, none. The count, how it was checked and the picture: `polish-fixes-question-screen-cut-examples.md`.
+- It is written steps and answers as well as problems, and a break after the equals sign alone mends about three in four of those at ordinary text: the rest need the scrolling line too.
+- **Nothing is cut yet.** The lanes lead has the lines in `WorkedExamplePlayer.jsx` and the wider scope to decide.
+
 ## 1 January 2027, 09:45 UTC: every CI browser job that opens an example or the notes, both switches on: done
 
 - **42 of CI's 90 browser jobs run on bare main `39c9edb0c258` with both switches on: 39 pass, 3 red.** No red is a fault in moving examples or the notes. The list by name, the 48 not run and why, and the first load are on `polish-fixes-question-screen-switch-on-list.md`, run 3.
