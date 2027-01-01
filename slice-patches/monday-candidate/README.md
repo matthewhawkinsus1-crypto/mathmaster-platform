@@ -6,7 +6,7 @@
 
 **Audit seven has taken 0009 with 0011b**, so Monday's tree is the one with them. The tree without both was `04376e83b934` (+340 / +1,664 / -27,967 bytes); it is a fallback only and was not run.
 
-**This list is out of date** (1 January, 00:10 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`9ad985cba5cf`** (without 0009 and 0011b: `91d68f55cff4`; with the demo's patches 1 and 2 on top: `59bb47adc077`). It adds the student view's new 12b and 15 to 19, and the keypad set's `main-8`. No clash, ledger clean. **Audit six has still to take the third cut of 15**, a test patch; it has taken the other new ones. The list closes Friday 1 January, 18:00 UTC.
+**This list is out of date** (1 January, 00:10 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`9ad985cba5cf`** (without 0009 and 0011b: `91d68f55cff4`; with the demo's patches 1 and 2 on top: `a247b5fbd31a`, if audit four takes the new 1, `90023b582ba5`). It adds the student view's new 12b and 15 to 19, and the keypad set's `main-8`. No clash, ledger clean. **Audit six has still to take the third cut of 15**, a test patch; it has taken the other new ones. The list closes Friday 1 January, 18:00 UTC.
 
 First load against main, sign-in / student Home / teacher Home: +340 / +1,865 / -27,752 bytes, compressed; the same with the demo on top.
 
