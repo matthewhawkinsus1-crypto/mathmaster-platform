@@ -299,13 +299,14 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For set 2, its first row: `main-11`, a file held back waits in the page
 
-`main-11-A-HELD-FILE-WAITS-IN-THE-PAGE.patch`, sha256 `12ede265efa846fc0a195c6078241e62a70a0432eb3be21eb57c63770eaa644d`, on `main-10` (`1916d77183a1`): tree `b2c834346306`. One browser script, no app code, no workflow. Not yet audited.
+`main-11-A-HELD-FILE-WAITS-IN-THE-PAGE.patch`, sha256 `1ad1e3e61cf2ab7e0e178f27be8f212e29a54517e619b365e9c3e060ba1d2985`, on `main-10` (`1916d77183a1`): tree `9b5e8892dd9b`. One browser script, no app code, no workflow. Not yet audited.
 
 - **Fault:** the guard listens to every request. Playwright 1.55.0 (CI's) then keeps an object for each, and past 10,000 alive it throws away the oldest. `newStudentViewQuestion.mjs` holds one request open on purpose, and now and then that one goes: "The object has been collected". The run dies there.
 - **How often:** on 1.55.0 here, 5 of 5 runs with the guard died; on main without it, 0 of 1. On GitHub with the guard it passed the one time it ran (289 of 289, job 164707252221). About 17 pages are open at once, and this machine is at the 10,000 from early on (about 50 clear-outs before it dies), so it turns on how many requests come while the one is held. Likely less often on GitHub; not measured.
-- **Mend:** the file is answered at once with a module that waits in the page until it is told to go on. Nothing is held open. What the page sees is the same: its file is late.
-- **After it,** on 1.55.0: 2 of 2 runs reach the end, 289 of 289 and 288 of 289. The one red, Log Out in full screen, is red now and then on plain main here too; the polish lane's `19b` mends it.
-- **With the view's patches:** 01 to 12, 12b, 13 to 19, 19b, and 20 to 22 apply after it unchanged. Trees: 14 `d548f54ec7cf`, 19 `9bcd9c488fc6`, 19b `e3be6f22c811`, 22 `6b7252b7f895`.
+- **Mend:** the file is answered at once with a module that waits in the page until it is told to go on. Nothing is held open. The real file and its style sheet are asked for after the wait, so both are late, as on a slow connection.
+- **First cut withdrawn** (`12ede265efa8`): it loaded the real file before the wait, so the style sheet was early, and a planted fault in it went unseen (found by audit ten). With this cut that fault, `#root{padding-top:900px}` in `studentQuestion.css`, is red again.
+- **After it,** the first cut: 4 of 4 full runs reach the end, three on 1.55.0 and one on 1.63.0; 289 of 289 once, 288 three times. This cut: the slow-connection checks pass on 1.55.0; full runs under way. The one red, Log Out in full screen, is red now and then on plain main here too; the polish lane's `19b` mends it.
+- **With the view's patches:** 01 to 12, 12b, 13 to 19, 19b, and 20 to 22 apply after it unchanged. Trees: 14 `4e8f4e4f68b7`, 19 `0b3c5d0100ee`, 19b `470590d713e3`, 22 `e509e2e84c36`.
 - **Not taken:** letting the guard listen for failed requests only. It would miss one sent as a page closes (7 of 10 tries).
 - **Two other scripts** hold a request the same way (`assignmentGraphingCalculator.mjs`, `languageToolsKeepTheirPlace.mjs`). The second passes on 1.55.0; the first was not run on it.
 
@@ -317,6 +318,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 - **What sets it off:** caught here in 1 of 6 runs without this patch. At a sign-in the emulator answered 400 on a Listen channel just opened; the SDK said "transport errored", asked Google, and opened a new channel at once.
 - **Older than the guard:** the journey's own list of blocked addresses fails on it too. In the 31 GitHub runs of `districtSwitchesJourney` whose logs were read, 3 had it: 28 December, 30 December (both before the guard) and 1 January. The guard spreads it to every script that runs the real SDK on an emulator: by search, the six real-rules journeys and 13 others, two of which (`liveChallengeShellQa`, `liveChallengeTeachingQa`) already answer it.
 - **Mend:** that exact address stays blocked, is said and counted, and fails nothing. `realRulesSchool.mjs` still records every blocked address; the two journeys that judge the list leave this one out. Every other address still fails, ten near ones tried. A test reads the address in the installed SDK.
+- **On GitHub:** pull request 1043 with `main-9` and `main-10` is green, run 53195143923, 1 January.
 - **Forced,** a 400 to the first Listen request of each page: four pages asked; red without the patch, green with it, and red again with a real request to example.com beside it. `studentLessonJourney` is green with it too. 3,562 related tests pass, no old one changed.
 - **First cut withdrawn:** `aaba8cfa0f1e` turned `realRulesBrowserHarness.test.mjs` red, because it changed the line that records.
 - **What it gives up:** a script that looks for an emulator that is not running is no longer found by this question alone (how `main-1d`'s fault was found).

@@ -1,8 +1,8 @@
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 6a69dfd091..0ba161d0a9 100644
+index 6a69dfd091..84e1f82324 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -119,14 +119,21 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new',
+@@ -119,14 +119,22 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new',
      }, { id: assignment, set: settings });
    }
    // `whileLate`: what happens on the page before the frame's own file has come.
@@ -10,11 +10,12 @@ index 6a69dfd091..0ba161d0a9 100644
 -  if (whileLate) await page.route(/next\/StudentQuestionFrame\.jsx/, async (route) => { await held; await route.continue(); });
 +  // The file is answered at once with one that waits in the page: a request held open here is thrown away by
 +  // Playwright 1.55 (CI's) once 10,000 others are alive, as the guarded browser's list of requests makes them.
++  // The real file is asked for after the wait, so its style sheet is late too. The app takes its default export only.
 +  if (whileLate) {
 +    await page.addInitScript(() => { window.__mmFrameFile = new Promise((resolve) => { window.__mmFrameFileComes = resolve; }); });
 +    await page.route(/next\/StudentQuestionFrame\.jsx(?!.*__mmReal)/, (route) => {
 +      const real = JSON.stringify(`${route.request().url()}${route.request().url().includes('?') ? '&' : '?'}__mmReal`);
-+      return route.fulfill({ contentType: 'text/javascript', body: `await window.__mmFrameFile;\nexport * from ${real};\nexport { default } from ${real};` });
++      return route.fulfill({ contentType: 'text/javascript', body: `await window.__mmFrameFile;\nexport default (await import(${real})).default;` });
 +    });
 +  }
    await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
