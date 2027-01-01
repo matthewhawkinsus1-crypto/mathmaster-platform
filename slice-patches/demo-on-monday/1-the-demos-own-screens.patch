@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 74d89182b50fc16f24a33b236585b6d25a7e08bb..8571a0f442eb71a4cce7cde1566cb3213b290029 100644
+index 74d89182b5..8571a0f442 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -11,18 +11,19 @@ index 74d89182b50fc16f24a33b236585b6d25a7e08bb..8571a0f442eb71a4cce7cde1566cb321
  | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | on | for every signed-in student, unless `?classic=1` was opened on the device (a setting on the device; `?studentView=new` gives the new view back), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..c8eab1f0a88eb52d45ecf853eaa0f14aa906206a 100644
+index 66f6bba58f..d59576d1d7 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -27,6 +27,7 @@
+@@ -27,6 +27,8 @@
  {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
  {"key":"3322d42000089a81","at":"+123,5","box":"c","what":"says what movedAtMs, keepRecommendation and taughtBy mean"},
  {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
 +{"key":"35f309c8c1963d4d","at":"+23,2","box":"c","what":"A teacher or student of another district than the current one is told which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
++{"key":"362ed08c580baaba","at":"+475,4","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte. A failure of that question never stops a teacher's sign-in: they are answered as before (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
  {"key":"384409decf9664f1","at":"+130","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"3882e32192e45ca4","at":"+1339,3","box":"a","what":"a student a class migration puts under another teacher has their records moved (tests/integration/studentAccountMerge/periodMigrationMoves.test.mjs)"},
  {"key":"398c0d72780156ee","at":"+2628,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
-@@ -36,6 +37,7 @@
+@@ -36,6 +38,7 @@
  {"key":"405bc100bc934441","at":"+804,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
@@ -30,17 +31,9 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..c8eab1f0a88eb52d45ecf853eaa0f14a
  {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"43605141ea0446bb","at":"+433","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
  {"key":"43cc6cd841b5c978","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
-@@ -63,6 +65,7 @@
- {"key":"79c2d13be972fe26","at":"+1336,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
- {"key":"7c8e03509b7cd266","at":"+2285,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
- {"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
-+{"key":"85d554680528fa49","at":"+475,3","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
- {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
- {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
- {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
 diff --git a/docs/plans/switch-ledger/functions/lib/districtScreens.js.json b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..11de0c71141ad2862f17bcba2ea7d781ae611883
+index 0000000000..11de0c7114
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
 @@ -0,0 +1,3 @@
@@ -49,10 +42,10 @@ index 0000000000000000000000000000000000000000..11de0c71141ad2862f17bcba2ea7d781
 +]
 diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2acb193511994ed6b6836fe1a16f0fa439e4541c
+index 0000000000..613adf691a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,21 @@
 +# Another district's people see only their own district's tools
 +
 +Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the server's answer at sign-in). Gap 5 of `docs/plans/2026-12-26-demo-district-rehearsal.md`; the owner's yes to build it: Q593.
@@ -65,6 +58,8 @@ index 0000000000000000000000000000000000000000..2acb193511994ed6b6836fe1a16f0fa4
 +- the Action Center, Points & passes, a student's page and the family message screen ask the server for nothing that is off, so none of them shows a red notice about it;
 +- the Practice Pass limit is not shown in a district without the gradebook sync, because it is kept with the sync's settings.
 +
++**The question at sign-in never decides who signs in.** The server asks it for every teacher and every student it answers, with the switch off too. If it fails, they sign in and are answered as before (`functions/accountsFunctions.js`).
++
 +**A student of another district** is told theirs too (patch 7, gap 16; the owner's Q609): their browser asks `resolveSignedInRole` once as they sign in, for five seconds at most. With no answer they go in with every connected tool hidden (`src/platform/district/studentScreens.js`, patch 10, gap 18). What a pass does, how a grade is figured and what a past week's grade says then leave out TEAMS and Google Classroom (`src/platform/rewards/practicePassWords.js`). A student of the current district asks nothing more.
 +
 +**A teacher's last sentences** (patch 8, gap 17): what the screens say of a Test's grade, Recovery, a question's weight, a student's district ID, an integrity review, the lesson check, an evidence report and one guide leaves out TEAMS where the district has no gradebook sync, and Google Classroom where it has none. The preview of a Classroom post and the button that asks for a sync are not drawn there. Each sentence is asked for as it is drawn; the current district's stay word for word.
@@ -73,7 +68,7 @@ index 0000000000000000000000000000000000000000..2acb193511994ed6b6836fe1a16f0fa4
 +
 +Held by `tests/platform/screensFollowDistrict.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-index 928b93bb37af2385e815eb56a3ea1685142484d4..949175ea2b80e132a9093f440253ba0268cf74dc 100644
+index 928b93bb37..949175ea2b 100644
 --- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 @@ -13,5 +13,7 @@
@@ -86,7 +81,7 @@ index 928b93bb37af2385e815eb56a3ea1685142484d4..949175ea2b80e132a9093f440253ba02
 +{"key":"faa13ce0e9cdc055","at":"+55","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 7d6a112f3d271b342d9532b81e2556256003dad5..4c6b8c7ee7792ddab6c6f34bcacd5bd7e1d0b23e 100644
+index 7d6a112f3d..4c6b8c7ee7 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -20,10 +20,13 @@
@@ -120,7 +115,7 @@ index 7d6a112f3d271b342d9532b81e2556256003dad5..4c6b8c7ee7792ddab6c6f34bcacd5bd7
  {"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"a2abe7296e738a2c","at":"+1091","box":"d","what":"the classic header's Log Out goes through the same sign-out"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-index baf129ab9dc6014d09a600e03c863a8f1eaef221..d2c6a1fc2f7a470d18bac5c38a37dc2365bb58b8 100644
+index baf129ab9d..d2c6a1fc2f 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 @@ -9,12 +9,14 @@
@@ -139,7 +134,7 @@ index baf129ab9dc6014d09a600e03c863a8f1eaef221..d2c6a1fc2f7a470d18bac5c38a37dc23
  {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
  {"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
 diff --git a/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
-index 117d2355f5feafa822fcd00eadee21f78dce2ddb..297cd3b401ee06dff3e957f520429872f6a01c6d 100644
+index 117d2355f5..297cd3b401 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
 @@ -1,6 +1,8 @@
@@ -152,7 +147,7 @@ index 117d2355f5feafa822fcd00eadee21f78dce2ddb..297cd3b401ee06dff3e957f520429872
  {"key":"d87f3d3c5657c7dd","at":"+50","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 57bbf0259f2d84dd4553aa87d4d0360b278ecaf7..813843610d5d39941c42868ae726492f2eb145fd 100644
+index 57bbf0259f..813843610d 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 @@ -7,10 +7,12 @@
@@ -177,7 +172,7 @@ index 57bbf0259f2d84dd4553aa87d4d0360b278ecaf7..813843610d5d39941c42868ae726492f
  {"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
-index b71b83945f7035b7acfb0b69a5750b6307a58446..cfb65e0b64594f30d70316c5baaf9f94a0e99388 100644
+index b71b83945f..cfb65e0b64 100644
 --- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
 +++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
 @@ -11,6 +11,8 @@
@@ -190,7 +185,7 @@ index b71b83945f7035b7acfb0b69a5750b6307a58446..cfb65e0b64594f30d70316c5baaf9f94
  {"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-index cdf59ae93c271cfe3a7c73a6e6e996b6dde05f4c..c780f1d6e38bc85b4126e28f07a19e020c6b3172 100644
+index cdf59ae93c..c780f1d6e3 100644
 --- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 @@ -4,6 +4,7 @@
@@ -210,7 +205,7 @@ index cdf59ae93c271cfe3a7c73a6e6e996b6dde05f4c..c780f1d6e38bc85b4126e28f07a19e02
  {"key":"ee339bf31a7264c2","at":"+943","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
  {"key":"f150ea6871fb06bb","at":"+912","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
-index 8552b04b5290f7e7fe41e212b7e49a96803612d6..ca04633026d4291ebdd0075a2731c153c2a45db0 100644
+index 8552b04b52..ca04633026 100644
 --- a/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
 @@ -1,5 +1,6 @@
@@ -229,7 +224,7 @@ index 8552b04b5290f7e7fe41e212b7e49a96803612d6..ca04633026d4291ebdd0075a2731c153
 +{"key":"b53916feeacdc389","at":"+201","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
-index 3e65070032300989f4778e4783a0217a26da64db..cd07e74ee4f330505bc3c09a3ac12fddfb7d73a8 100644
+index 3e65070032..cd07e74ee4 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 @@ -1,3 +1,5 @@
@@ -240,7 +235,7 @@ index 3e65070032300989f4778e4783a0217a26da64db..cd07e74ee4f330505bc3c09a3ac12fdd
 +{"key":"fc28a6e065474d4d","at":"+38","box":"b","what":"The new student view's Grades has no report card tab for a student whose district has no gradebook sync, behind SCREENS_FOLLOW_DISTRICT, off (the owner's yes is asked by number with 08). Off, and for the current district on, the tab is there as before. Test: tests/platform/newStudentViewGrades.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
-index 43f710822b712b0959bb2fd81baff74e4b3fb735..32d2cce6827d6cd3da3f4c01604fe45e576468f0 100644
+index 43f710822b..32d2cce682 100644
 --- a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
 @@ -1,3 +1,7 @@
@@ -254,7 +249,7 @@ index 43f710822b712b0959bb2fd81baff74e4b3fb735..32d2cce6827d6cd3da3f4c01604fe45e
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/rewards/UsePracticePassDialog.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/UsePracticePassDialog.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..4597f68170383e1be9cd18d0677fe241f86cff9a
+index 0000000000..4597f68170
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/rewards/UsePracticePassDialog.jsx.json
 @@ -0,0 +1,4 @@
@@ -263,7 +258,7 @@ index 0000000000000000000000000000000000000000..4597f68170383e1be9cd18d0677fe241
 +{"key":"756a34360fe4cf57","at":"+139","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
-index f4abbfd9e2667b6493087c111f84fbd0db60d2fa..f91e51c364fd599d0e4be3bbf289040ed734783e 100644
+index f4abbfd9e2..f91e51c364 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 @@ -1,5 +1,7 @@
@@ -284,7 +279,7 @@ index f4abbfd9e2667b6493087c111f84fbd0db60d2fa..f91e51c364fd599d0e4be3bbf289040e
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..befb8113d7f789675c8151b4fa91365b599fbb4d
+index 0000000000..befb8113d7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json
 @@ -0,0 +1,4 @@
@@ -293,7 +288,7 @@ index 0000000000000000000000000000000000000000..befb8113d7f789675c8151b4fa91365b
 +{"key":"592a9dc6b5ea5478","at":"+9","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
-index fd16974a12868c6dbd34bf049d71bf6306970332..259da16e2e6e7498ef968d6fa10d1a25a6cbb745 100644
+index fd16974a12..259da16e2e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
 @@ -1,3 +1,4 @@
@@ -302,7 +297,7 @@ index fd16974a12868c6dbd34bf049d71bf6306970332..259da16e2e6e7498ef968d6fa10d1a25
  {"key":"90567e07af6da986","at":"+303","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 0f70a382fbc1445c9f5cc065bcaead933cbd9e6c..3fa14d349b869af7d542fb86f30e8d9ed4790e9d 100644
+index 0f70a382fb..3fa14d349b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -4,7 +4,9 @@
@@ -380,7 +375,7 @@ index 0f70a382fbc1445c9f5cc065bcaead933cbd9e6c..3fa14d349b869af7d542fb86f30e8d9e
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..672426ef21c53c4bb7b1d54d5c25f0610629e87b
+index 0000000000..672426ef21
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
 @@ -0,0 +1,4 @@
@@ -390,7 +385,7 @@ index 0000000000000000000000000000000000000000..672426ef21c53c4bb7b1d54d5c25f061
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RetroactiveAccommodationReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RetroactiveAccommodationReview.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fa2768565b4038b5a004b26dfc881abaa8cfc881
+index 0000000000..fa2768565b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/RetroactiveAccommodationReview.jsx.json
 @@ -0,0 +1,7 @@
@@ -403,7 +398,7 @@ index 0000000000000000000000000000000000000000..fa2768565b4038b5a004b26dfc881aba
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentPersistenceRecoveryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentPersistenceRecoveryPanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..082b524f7918c32cf6c01d39c74909ad998488d1
+index 0000000000..082b524f79
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentPersistenceRecoveryPanel.jsx.json
 @@ -0,0 +1,4 @@
@@ -412,7 +407,7 @@ index 0000000000000000000000000000000000000000..082b524f7918c32cf6c01d39c74909ad
 +{"key":"f32ff1f96738c1ab","at":"+10","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
-index 495a41ea127b63a86170c8b74b9ccffea6229ab7..b93e8e68a88b209b055c05399fd0444f09bb0638 100644
+index 495a41ea12..b93e8e68a8 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 @@ -1,6 +1,8 @@
@@ -426,7 +421,7 @@ index 495a41ea127b63a86170c8b74b9ccffea6229ab7..b93e8e68a88b209b055c05399fd0444f
 +{"key":"e830cbed7b91325d","at":"+403","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-index 52192672e200152694e2e363e653bad0057359cc..151ce55d04927725dc0040abe9711b902764dc92 100644
+index 52192672e2..151ce55d04 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 @@ -1,8 +1,10 @@
@@ -449,7 +444,7 @@ index 52192672e200152694e2e363e653bad0057359cc..151ce55d04927725dc0040abe9711b90
  {"key":"fb784f53b2ce6424","at":"+335,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json
-index b19527170eb757ac965cdac6395891f11512634d..04d7c09a89821c069a98fd89ba04f4db3e2581d6 100644
+index b19527170e..04d7c09a89 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleManagement.jsx.json
 @@ -1,4 +1,6 @@
@@ -461,7 +456,7 @@ index b19527170eb757ac965cdac6395891f11512634d..04d7c09a89821c069a98fd89ba04f4db
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradebookTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradebookTab.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7c547f1bf920584b7f32ccdca2ce2918942916b4
+index 0000000000..7c547f1bf9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradebookTab.jsx.json
 @@ -0,0 +1,5 @@
@@ -471,7 +466,7 @@ index 0000000000000000000000000000000000000000..7c547f1bf920584b7f32ccdca2ce2918
 +{"key":"7a93a762c54ea863","at":"+62","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
-index 0eeb4391552d67932953b49004e7276a983e44c7..f2a9d2f4d1d7c36a7196562df1cd8b274e64941f 100644
+index 0eeb439155..f2a9d2f4d1 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
 @@ -1,5 +1,7 @@
@@ -483,7 +478,7 @@ index 0eeb4391552d67932953b49004e7276a983e44c7..f2a9d2f4d1d7c36a7196562df1cd8b27
  {"key":"d0ad5d80338acc2b","at":"+185,0","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
-index 5db9056185559523845999886dfd392621320f3d..ee4e8a457b3f142c385099aa0159a21be00236a1 100644
+index 5db9056185..ee4e8a457b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
 @@ -1,4 +1,5 @@
@@ -494,7 +489,7 @@ index 5db9056185559523845999886dfd392621320f3d..ee4e8a457b3f142c385099aa0159a21b
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/authoring/lessonPublishingIntent.js.json b/docs/plans/switch-ledger/src/platform/authoring/lessonPublishingIntent.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..6b3a420ef589d5dc5ec1928050c8f82761ac6a90
+index 0000000000..6b3a420ef5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/authoring/lessonPublishingIntent.js.json
 @@ -0,0 +1,4 @@
@@ -504,7 +499,7 @@ index 0000000000000000000000000000000000000000..6b3a420ef589d5dc5ec1928050c8f827
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/sisGradebookImport.js.json b/docs/plans/switch-ledger/src/platform/caseReview/sisGradebookImport.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..aec0e6f704bc5c9ccb437415bc323167e93424b2
+index 0000000000..aec0e6f704
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/sisGradebookImport.js.json
 @@ -0,0 +1,4 @@
@@ -513,7 +508,7 @@ index 0000000000000000000000000000000000000000..aec0e6f704bc5c9ccb437415bc323167
 +{"key":"c3de435c88465fb7","at":"+363","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
-index 5f41435d87b0ff0e684fc66359cd794db2ac84b0..70365a2b5d058769c13158718773ec087ff49b42 100644
+index 5f41435d87..70365a2b5d 100644
 --- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
 +++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
 @@ -1,5 +1,6 @@
@@ -524,7 +519,7 @@ index 5f41435d87b0ff0e684fc66359cd794db2ac84b0..70365a2b5d058769c13158718773ec08
  {"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"},
  {"key":"d0cec430c4a192d9","at":"+67","box":"a","what":"R4: QUERIES_ASK_BY_DISTRICT on, the January order step 5 (on the owner's yes at release; no G number; not yet given); needs readiness line 3 READY for assignments, classes, grades and studentAssignmentOverrides and rows 7-8 indexes built; cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held; docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md"}
 diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
-index 61525e5bc859b74c249d2f355267ae84683d6ec2..275d627c6494b31d16530d1a5ec258bc85bde4df 100644
+index 61525e5bc8..275d627c64 100644
 --- a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 +++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 @@ -1,3 +1,5 @@
@@ -536,7 +531,7 @@ index 61525e5bc859b74c249d2f355267ae84683d6ec2..275d627c6494b31d16530d1a5ec258bc
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json b/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9c8499c3e298340e9c96354bc3138ba56ea32ed5
+index 0000000000..9c8499c3e2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json
 @@ -0,0 +1,4 @@
@@ -546,7 +541,7 @@ index 0000000000000000000000000000000000000000..9c8499c3e298340e9c96354bc3138ba5
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..b52fdfbd2bcb240808430d063690d09ae47c84ad
+index 0000000000..b52fdfbd2b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
 @@ -0,0 +1,3 @@
@@ -555,7 +550,7 @@ index 0000000000000000000000000000000000000000..b52fdfbd2bcb240808430d063690d09a
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeExportDistrict.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeExportDistrict.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..267b4f3a33c17c38221633f026e7944bbad1f39b
+index 0000000000..267b4f3a33
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeExportDistrict.js.json
 @@ -0,0 +1,4 @@
@@ -564,7 +559,7 @@ index 0000000000000000000000000000000000000000..267b4f3a33c17c38221633f026e7944b
 +{"key":"f724f21d613a26ff","at":"+34,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
-index 7a6bf55ffd8918df9308ff8e10c3d8470389c180..22702b97adc402b2b12ae181a832738da630f4af 100644
+index 7a6bf55ffd..22702b97ad 100644
 --- a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
 +++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
 @@ -1,3 +1,5 @@
@@ -576,7 +571,7 @@ index 7a6bf55ffd8918df9308ff8e10c3d8470389c180..22702b97adc402b2b12ae181a832738d
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsVisitReads.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsVisitReads.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..97f43f566c2118454eeba67399ddae4e7493c001
+index 0000000000..97f43f566c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsVisitReads.js.json
 @@ -0,0 +1,5 @@
@@ -586,7 +581,7 @@ index 0000000000000000000000000000000000000000..97f43f566c2118454eeba67399ddae4e
 +{"key":"f83047544e31dcc3","at":"+47","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
-index 44d0944fd68abfd28bf448b7fa9057a9da655ef3..c6203524dd5d52ef6df3a05636ec843d133be54b 100644
+index 44d0944fd6..c6203524dd 100644
 --- a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
 +++ b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
 @@ -1,6 +1,8 @@
@@ -599,7 +594,7 @@ index 44d0944fd68abfd28bf448b7fa9057a9da655ef3..c6203524dd5d52ef6df3a05636ec843d
  {"key":"c602a22284f8b810","at":"+66,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
  {"key":"ca29948adfcb8f77","at":"+97","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
-index a5058d340c710c7b85a4dde0e4d45672aea3b825..ca7312cd6428593406b07365ecad0110809fe032 100644
+index a5058d340c..ca7312cd64 100644
 --- a/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 +++ b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 @@ -1,4 +1,7 @@
@@ -611,7 +606,7 @@ index a5058d340c710c7b85a4dde0e4d45672aea3b825..ca7312cd6428593406b07365ecad0110
  {"key":"f3d93721c51e6f5c","at":"+23,2","box":"a","what":"LESSON_LINK_CHECK on (Q915): a new lesson with a web address in it waits in Pre-Flight until the teacher keeps or removes each one (lessonLinksPreflight.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
-index e87b1d72c1f487c82aed12eb345e80ba57a7f1c1..52190f83ad1144de564440997c23bf39983c816e 100644
+index e87b1d72c1..52190f83ad 100644
 --- a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
 +++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
 @@ -1,5 +1,8 @@
@@ -626,7 +621,7 @@ index e87b1d72c1f487c82aed12eb345e80ba57a7f1c1..52190f83ad1144de564440997c23bf39
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1ebc048c5cec8e7f69d54864eedf77a561ebfffe
+index 0000000000..1ebc048c5c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
 @@ -0,0 +1,3 @@
@@ -635,7 +630,7 @@ index 0000000000000000000000000000000000000000..1ebc048c5cec8e7f69d54864eedf77a5
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/rewardWallet.js.json b/docs/plans/switch-ledger/src/platform/rewards/rewardWallet.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..79689e2e9c7cf857e3faa17550fdaf3e319ad716
+index 0000000000..79689e2e9c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/rewards/rewardWallet.js.json
 @@ -0,0 +1,5 @@
@@ -646,7 +641,7 @@ index 0000000000000000000000000000000000000000..79689e2e9c7cf857e3faa17550fdaf3e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..44b91919961eedd84d8ecc63ca099208123ed2b3
+index 0000000000..44b9191996
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
 @@ -0,0 +1,4 @@
@@ -656,7 +651,7 @@ index 0000000000000000000000000000000000000000..44b91919961eedd84d8ecc63ca099208
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..26fb4d52e84e2da4e8bb5856e627a05e693aaf72
+index 0000000000..26fb4d52e8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 @@ -0,0 +1,4 @@
@@ -665,7 +660,7 @@ index 0000000000000000000000000000000000000000..26fb4d52e84e2da4e8bb5856e627a05e
 +{"key":"778fb2bc240684be","at":"+420","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
-index 4a563fdd46f36d56a0fb02ec6a0999d004f1c756..561f41fa189aad2e8998132388929138fb785301 100644
+index 4a563fdd46..561f41fa18 100644
 --- a/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
 @@ -4,5 +4,7 @@
@@ -679,7 +674,7 @@ index 4a563fdd46f36d56a0fb02ec6a0999d004f1c756..561f41fa189aad2e8998132388929138
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..f1a20ef6a99fd9abd07290abfe17b3dabb43d654
+index 0000000000..f1a20ef6a9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
 @@ -0,0 +1,3 @@
@@ -687,7 +682,7 @@ index 0000000000000000000000000000000000000000..f1a20ef6a99fd9abd07290abfe17b3da
 +{"key":"76524de9531ab136","at":"+189,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json
-index 7e01a63451615f2a487b4166c505c950500e727f..409695cae022a7a6d80e7a55187064fc0d4a3950 100644
+index 7e01a63451..409695cae0 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json
 @@ -1,3 +1,5 @@
@@ -697,7 +692,7 @@ index 7e01a63451615f2a487b4166c505c950500e727f..409695cae022a7a6d80e7a55187064fc
  {"key":"c36ef830ed8b84e6","at":"+1,29 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
-index 4f33cf95a8d72427415d8aca6c42182631cbbeb9..b493aafaeaa3b9031f7abd9c695b75e2755e6716 100644
+index 4f33cf95a8..b493aafaea 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
 @@ -1,3 +1,4 @@
@@ -707,7 +702,7 @@ index 4f33cf95a8d72427415d8aca6c42182631cbbeb9..b493aafaeaa3b9031f7abd9c695b75e2
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/districtWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/districtWords.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..6a452cca4b8e06c62cb536dda80e90ee50f1c150
+index 0000000000..6a452cca4b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/districtWords.js.json
 @@ -0,0 +1,3 @@
@@ -716,7 +711,7 @@ index 0000000000000000000000000000000000000000..6a452cca4b8e06c62cb536dda80e90ee
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..467293d75616331045ee49b1573db0b58bbf000a
+index 0000000000..467293d756
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json
 @@ -0,0 +1,4 @@
@@ -726,7 +721,7 @@ index 0000000000000000000000000000000000000000..467293d75616331045ee49b1573db0b5
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCycleTeacherRows.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCycleTeacherRows.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..f5b4f2c2adbdd8e506f17d3650c52df9999565ab
+index 0000000000..f5b4f2c2ad
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/testCycleTeacherRows.js.json
 @@ -0,0 +1,4 @@
@@ -735,7 +730,7 @@ index 0000000000000000000000000000000000000000..f5b4f2c2adbdd8e506f17d3650c52df9
 +{"key":"c506d994077f7ae4","at":"+17,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +]
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index 2b55449beac97aae18e3155072ad6c5b3b3e875a..382f5426a068f7be5c7efe7c6bb68de458f34c7e 100644
+index 2b55449bea..193ab22b21 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -21,6 +21,8 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -759,20 +754,21 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..382f5426a068f7be5c7efe7c6bb68de4
    }
  
    const email = callerEmail(request);
-@@ -471,7 +476,9 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+@@ -471,7 +476,10 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
        }, { stored: teacherDirectory }),
        { merge: true },
      );
 -    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer };
-+    // A teacher of another district than the current one is told which screens theirs has.
-+    const screens = await screensOfAnotherDistrict(request.auth);
++    // A teacher of another district than the current one is told which screens theirs has. It draws screens only,
++    // so a failure of it never stops a sign-in: the teacher is answered as before.
++    const screens = await screensOfAnotherDistrict(request.auth).catch(() => null);
 +    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer, ...(screens ? { screens } : {}) };
    }
  
    if (email) {
 diff --git a/functions/lib/districtScreens.js b/functions/lib/districtScreens.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..1c2e4c84120c2598d61dff2580054671a19dbd08
+index 0000000000..1c2e4c8412
 --- /dev/null
 +++ b/functions/lib/districtScreens.js
 @@ -0,0 +1,27 @@
@@ -804,7 +800,7 @@ index 0000000000000000000000000000000000000000..1c2e4c84120c2598d61dff2580054671
 +
 +module.exports = { screensOfAnotherDistrict };
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index e0050f440391b860288faabaf0e153aadf88a281..585c427f3cd3b2bc694d9316621084faacae5b7a 100644
+index e0050f4403..585c427f3c 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -52,6 +52,7 @@ import {
@@ -825,7 +821,7 @@ index e0050f440391b860288faabaf0e153aadf88a281..585c427f3cd3b2bc694d9316621084fa
        });
        if (!proceed) return;
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 2c9d8aa480d73130fbd158b27e2c9ed87ab98c3a..57b64b8a476f9ee1d87c896ac34bd8819a638ab1 100644
+index 2c9d8aa480..57b64b8a47 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -60,6 +60,7 @@ import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
@@ -871,7 +867,7 @@ index 2c9d8aa480d73130fbd158b27e2c9ed87ab98c3a..57b64b8a476f9ee1d87c896ac34bd881
                <LatePassClassSettings
                  classId={activeClass.classId}
 diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
-index 0f87f165ba0f764d1f8cb2c7b8b6bdfea08aec36..40f444377bdfc462d261fc8475f61b3c078875a2 100644
+index 0f87f165ba..40f444377b 100644
 --- a/src/app/teacher/gradebookTabView.jsx
 +++ b/src/app/teacher/gradebookTabView.jsx
 @@ -38,6 +38,7 @@ import StudentPerformanceBadge from '../../components/common/StudentPerformanceB
@@ -892,7 +888,7 @@ index 0f87f165ba0f764d1f8cb2c7b8b6bdfea08aec36..40f444377bdfc462d261fc8475f61b3c
                      COMPLETION AND PERFORMANCE, VISUALLY APART.
                      The grade above is unchanged. These two lines are what a
 diff --git a/src/app/teacher/useNewTeacherView.js b/src/app/teacher/useNewTeacherView.js
-index f958c6fd231b9afe51d6d27ca68e95e166673f45..9f3c478b58518c93af54ab61bf9a41e0f946c2ae 100644
+index f958c6fd23..9f3c478b58 100644
 --- a/src/app/teacher/useNewTeacherView.js
 +++ b/src/app/teacher/useNewTeacherView.js
 @@ -12,6 +12,7 @@
@@ -913,7 +909,7 @@ index f958c6fd231b9afe51d6d27ca68e95e166673f45..9f3c478b58518c93af54ab61bf9a41e0
    }, [on, teacherTab, setTeacherTab]);
  
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 06b20a2384022bf93c3f7a23b080361a3f02eef4..925475d222f39f8116cc01429e992f7bd7b2828e 100644
+index 06b20a2384..925475d222 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -50,6 +50,7 @@ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods
@@ -940,7 +936,7 @@ index 06b20a2384022bf93c3f7a23b080361a3f02eef4..925475d222f39f8116cc01429e992f7b
        } else if (presentationOnlyLiveRepair) {
          toastSuccess(
 diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
-index 0e4e6aee7c301729b6a28a54012e5d5e98a01399..966eb19bfe6d2c2469e6884d9c22c9ae79f7c866 100644
+index 0e4e6aee7c..966eb19bfe 100644
 --- a/src/auth/AuthProvider.jsx
 +++ b/src/auth/AuthProvider.jsx
 @@ -20,6 +20,7 @@ import {
@@ -975,7 +971,7 @@ index 0e4e6aee7c301729b6a28a54012e5d5e98a01399..966eb19bfe6d2c2469e6884d9c22c9ae
        markStartupStage('session', claims.role);
        sessionUidRef.current = firebaseUser.uid;
 diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
-index 6665ff7a5da9aef361ef607eb54af844a183cb43..e53d54dcb3d065115f736376abd8c19cedc7afcb 100644
+index 6665ff7a5d..e53d54dcb3 100644
 --- a/src/components/student/MyMathPathApp.jsx
 +++ b/src/components/student/MyMathPathApp.jsx
 @@ -56,6 +56,7 @@ import {
@@ -996,7 +992,7 @@ index 6665ff7a5da9aef361ef607eb54af844a183cb43..e53d54dcb3d065115f736376abd8c19c
            onOpenPath={readOnly ? null : () => setActiveTab('path')}
            teacherView={readOnly}
 diff --git a/src/components/student/MyMathPathProgress.jsx b/src/components/student/MyMathPathProgress.jsx
-index 5ea21fab8d5f20bf499bd6a23b9bf310c5362b9c..a3418c10778aa4af54e5174c719d710937cc2263 100644
+index 5ea21fab8d..a3418c1077 100644
 --- a/src/components/student/MyMathPathProgress.jsx
 +++ b/src/components/student/MyMathPathProgress.jsx
 @@ -4,6 +4,7 @@ import {
@@ -1017,7 +1013,7 @@ index 5ea21fab8d5f20bf499bd6a23b9bf310c5362b9c..a3418c10778aa4af54e5174c719d7109
                &ldquo;Sent to Google Classroom&rdquo; is the exact grade your teacher&apos;s gradebook received for that week. &ldquo;Not sent&rdquo; is your MathMaster weekly grade for a week that was not sent to Classroom.
              </p>
 diff --git a/src/components/student/next/StudentGradesNext.jsx b/src/components/student/next/StudentGradesNext.jsx
-index fad753272aea7c8b11c699737722c1901e5aff1b..c12872e3fb16dadde62f71bd2007699d67afa1d5 100644
+index fad753272a..c12872e3fb 100644
 --- a/src/components/student/next/StudentGradesNext.jsx
 +++ b/src/components/student/next/StudentGradesNext.jsx
 @@ -35,6 +35,7 @@ import { useGradesHidden } from '../../../platform/student/nextView/studentGrade
@@ -1039,7 +1035,7 @@ index fad753272aea7c8b11c699737722c1901e5aff1b..c12872e3fb16dadde62f71bd2007699d
      ...(phone || !past.length ? [] : [{ id: GRADES_TAB.PAST, label: 'Past marking periods' }]),
    ];
 diff --git a/src/components/student/rewards/StudentRewardsCenter.jsx b/src/components/student/rewards/StudentRewardsCenter.jsx
-index 70f855d097cf74ba62f7d0ea3b1704f24f34a1fa..bcf53bce0e983347659d36b067f61e82bf3204e5 100644
+index 70f855d097..bcf53bce0e 100644
 --- a/src/components/student/rewards/StudentRewardsCenter.jsx
 +++ b/src/components/student/rewards/StudentRewardsCenter.jsx
 @@ -7,6 +7,7 @@ import RewardHistory from './RewardHistory.jsx';
@@ -1078,7 +1074,7 @@ index 70f855d097cf74ba62f7d0ea3b1704f24f34a1fa..bcf53bce0e983347659d36b067f61e82
                {wallet.excusedAssignments.map((redemption) => (
                  <li key={redemption.redemptionId} className="rw-row">
 diff --git a/src/components/student/rewards/UsePracticePassDialog.jsx b/src/components/student/rewards/UsePracticePassDialog.jsx
-index cfb77152d9c9d8cd346c8ae6fd50dd2a3bd2f873..19bd5dc1fe46d8e9f95d502679e53065d87735d4 100644
+index cfb77152d9..19bd5dc1fe 100644
 --- a/src/components/student/rewards/UsePracticePassDialog.jsx
 +++ b/src/components/student/rewards/UsePracticePassDialog.jsx
 @@ -1,5 +1,6 @@
@@ -1098,7 +1094,7 @@ index cfb77152d9c9d8cd346c8ae6fd50dd2a3bd2f873..19bd5dc1fe46d8e9f95d502679e53065
              <p className="rw-feedback rw-feedback--info" role="status">
                None of your assignments can use a Practice Pass right now.
 diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-index c7303082da2f7977b98137bd73e8586d55690d07..c682b210d491d7d34295cffeadeb1463b182dda4 100644
+index c7303082da..c682b210d4 100644
 --- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
 +++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
 @@ -1,6 +1,7 @@
@@ -1128,7 +1124,7 @@ index c7303082da2f7977b98137bd73e8586d55690d07..c682b210d491d7d34295cffeadeb1463
  
              {(preview.recovery || []).length > 0 && (
 diff --git a/src/components/teacher/DistrictIdEditor.jsx b/src/components/teacher/DistrictIdEditor.jsx
-index 7aeb3d6048e5bea45f34486b65ecc78688f00d12..679437ce2266320f948ebcf165e5f787facef32f 100644
+index 7aeb3d6048..679437ce22 100644
 --- a/src/components/teacher/DistrictIdEditor.jsx
 +++ b/src/components/teacher/DistrictIdEditor.jsx
 @@ -6,6 +6,7 @@ import {
@@ -1149,7 +1145,7 @@ index 7aeb3d6048e5bea45f34486b65ecc78688f00d12..679437ce2266320f948ebcf165e5f787
        </div>
  
 diff --git a/src/components/teacher/FamilyMessageCreator.jsx b/src/components/teacher/FamilyMessageCreator.jsx
-index 0802d4fbd3f035df405170a3f175253cfe63ecec..efc9f5b771cdcc2b83d7aaa770fcc19f2a475068 100644
+index 0802d4fbd3..efc9f5b771 100644
 --- a/src/components/teacher/FamilyMessageCreator.jsx
 +++ b/src/components/teacher/FamilyMessageCreator.jsx
 @@ -312,7 +312,8 @@ export default function FamilyMessageCreator({ classes = [], students = [], api
@@ -1163,7 +1159,7 @@ index 0802d4fbd3f035df405170a3f175253cfe63ecec..efc9f5b771cdcc2b83d7aaa770fcc19f
        </div>
        {notice && <p className="mm-outreach__meta" role="status">{notice}</p>}
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 980faeaab1e22d5bb6325104c9ef3d55ac9960b5..4cc8405296783a3bf2940a1233b40033209dbabd 100644
+index 980faeaab1..4cc8405296 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -1,4 +1,4 @@
@@ -1270,7 +1266,7 @@ index 980faeaab1e22d5bb6325104c9ef3d55ac9960b5..4cc8405296783a3bf2940a1233b40033
    );
  
 diff --git a/src/components/teacher/RecoveryUpgradeModal.jsx b/src/components/teacher/RecoveryUpgradeModal.jsx
-index 1150943075e27430328f74c8df952706a624212f..584e8ee85907a7830ce08497d6f389aba070775b 100644
+index 1150943075..584e8ee859 100644
 --- a/src/components/teacher/RecoveryUpgradeModal.jsx
 +++ b/src/components/teacher/RecoveryUpgradeModal.jsx
 @@ -5,6 +5,7 @@ import { recoveryReadinessLabel } from '../../platform/recovery/recoveryReadines
@@ -1291,7 +1287,7 @@ index 1150943075e27430328f74c8df952706a624212f..584e8ee85907a7830ce08497d6f389ab
            </div>
          )}
 diff --git a/src/components/teacher/RetroactiveAccommodationReview.jsx b/src/components/teacher/RetroactiveAccommodationReview.jsx
-index 5351b9326c6faa94a44d176c8e3fe03eaca1b284..a9677aaa1aff3f804edce152076748eda25591f8 100644
+index 5351b9326c..a9677aaa1a 100644
 --- a/src/components/teacher/RetroactiveAccommodationReview.jsx
 +++ b/src/components/teacher/RetroactiveAccommodationReview.jsx
 @@ -1,6 +1,7 @@
@@ -1330,7 +1326,7 @@ index 5351b9326c6faa94a44d176c8e3fe03eaca1b284..a9677aaa1aff3f804edce152076748ed
              </div>}
            </section>
 diff --git a/src/components/teacher/StudentPersistenceRecoveryPanel.jsx b/src/components/teacher/StudentPersistenceRecoveryPanel.jsx
-index 2752399109a968241b026b6eeb92b01913683258..1e4e221c658c8323b276c94a4ffdf12a96fef1f8 100644
+index 2752399109..1e4e221c65 100644
 --- a/src/components/teacher/StudentPersistenceRecoveryPanel.jsx
 +++ b/src/components/teacher/StudentPersistenceRecoveryPanel.jsx
 @@ -7,6 +7,7 @@ import {
@@ -1353,7 +1349,7 @@ index 2752399109a968241b026b6eeb92b01913683258..1e4e221c658c8323b276c94a4ffdf12a
              <dl style={{ display: 'grid', gridTemplateColumns: '190px 1fr', gap: 6, fontSize: 'calc(13 * var(--mm-px))' }}>
                <dt>Student</dt><dd style={{ margin: 0, fontWeight: 800 }}>{labelOf(resolutionTarget)}</dd>
 diff --git a/src/components/teacher/StudentSupportDashboard.jsx b/src/components/teacher/StudentSupportDashboard.jsx
-index f266e4a7f61873d2598e7eda35df107568e828a4..c19b4bb5027157ea4c69d7b1f26056df256973dd 100644
+index f266e4a7f6..c19b4bb502 100644
 --- a/src/components/teacher/StudentSupportDashboard.jsx
 +++ b/src/components/teacher/StudentSupportDashboard.jsx
 @@ -17,6 +17,7 @@ import {
@@ -1374,7 +1370,7 @@ index f266e4a7f61873d2598e7eda35df107568e828a4..c19b4bb5027157ea4c69d7b1f26056df
                {openReviews.map((review) => (
                  <div key={review.key} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '5px 0' }}>
 diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
-index 147a9e8b4272efb7cba9d415f98331bfe5a359c0..6efab8e66969dfed9c06b444653201143cdf6c9e 100644
+index 147a9e8b42..6efab8e669 100644
 --- a/src/components/teacher/TestCycleControls.jsx
 +++ b/src/components/teacher/TestCycleControls.jsx
 @@ -42,6 +42,7 @@ import {
@@ -1404,7 +1400,7 @@ index 147a9e8b4272efb7cba9d415f98331bfe5a359c0..6efab8e66969dfed9c06b44465320114
                    work: () => releaseTestCycleResults({ assignmentId, stage: 'retest' }),
                    done: (result) => `Released ${result?.released || 0} retest result${result?.released === 1 ? '' : 's'}.`,
 diff --git a/src/components/teacher/TestCycleManagement.jsx b/src/components/teacher/TestCycleManagement.jsx
-index c3c5c6916de3d86c11468dc4c88ed4200cfce98d..9502f4f3fa2b4e02333463aa2c760db6a756e08e 100644
+index c3c5c6916d..9502f4f3fa 100644
 --- a/src/components/teacher/TestCycleManagement.jsx
 +++ b/src/components/teacher/TestCycleManagement.jsx
 @@ -11,6 +11,7 @@ import {
@@ -1425,7 +1421,7 @@ index c3c5c6916de3d86c11468dc4c88ed4200cfce98d..9502f4f3fa2b4e02333463aa2c760db6
        {current && <p style={{ ...fact, fontWeight: 700 }}>{current}</p>}
        <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 8 }}>
 diff --git a/src/components/teacher/caseReview/CaseGradebookTab.jsx b/src/components/teacher/caseReview/CaseGradebookTab.jsx
-index 2efff9c3acd25f756b19757cefdbe6d75ace8f2a..01bb918966e75621933ab4bf38ec12487653aa11 100644
+index 2efff9c3ac..01bb918966 100644
 --- a/src/components/teacher/caseReview/CaseGradebookTab.jsx
 +++ b/src/components/teacher/caseReview/CaseGradebookTab.jsx
 @@ -6,6 +6,7 @@ import {
@@ -1456,7 +1452,7 @@ index 2efff9c3acd25f756b19757cefdbe6d75ace8f2a..01bb918966e75621933ab4bf38ec1248
          <details>
            <summary>How each column was read (correct it if needed)</summary>
 diff --git a/src/components/teacher/next/PointsAndPasses.jsx b/src/components/teacher/next/PointsAndPasses.jsx
-index ef9774578f93796c2bac98976b12f97f8e222787..4b7b62171241fa0083714dbce8362d7e4b1d93b8 100644
+index ef9774578f..4b7b621712 100644
 --- a/src/components/teacher/next/PointsAndPasses.jsx
 +++ b/src/components/teacher/next/PointsAndPasses.jsx
 @@ -213,9 +213,10 @@ export default function PointsAndPasses({
@@ -1473,7 +1469,7 @@ index ef9774578f93796c2bac98976b12f97f8e222787..4b7b62171241fa0083714dbce8362d7e
          <div className="tn-two__col">
            <ClassRewardCatalogEditor classId={classRecord.classId} ownerUid={user.uid} className={className} />
 diff --git a/src/components/teacher/next/StudentPageParts.jsx b/src/components/teacher/next/StudentPageParts.jsx
-index a6e37261215f72b8dae6a899f5b4f68b63021a7f..7173f30bb54c7bb2b7b3caa3b089a342e117d6e0 100644
+index a6e3726121..7173f30bb5 100644
 --- a/src/components/teacher/next/StudentPageParts.jsx
 +++ b/src/components/teacher/next/StudentPageParts.jsx
 @@ -166,7 +166,8 @@ export function StudentPageSections({ student, supportEvents = [], classes = [],
@@ -1487,7 +1483,7 @@ index a6e37261215f72b8dae6a899f5b4f68b63021a7f..7173f30bb54c7bb2b7b3caa3b089a342
        </div>
        <FamilyAndConduct key={student.id} student={student} nowValue={nowValue} />
 diff --git a/src/platform/authoring/lessonPublishingIntent.js b/src/platform/authoring/lessonPublishingIntent.js
-index 72c6dabba8a66c5095de85fb7d19ec5ef137ee32..98ddc419a82c7266210759d95c551583e360882f 100644
+index 72c6dabba8..98ddc419a8 100644
 --- a/src/platform/authoring/lessonPublishingIntent.js
 +++ b/src/platform/authoring/lessonPublishingIntent.js
 @@ -1,3 +1,5 @@
@@ -1506,7 +1502,7 @@ index 72c6dabba8a66c5095de85fb7d19ec5ef137ee32..98ddc419a82c7266210759d95c551583
      repairs.push('no authored lesson-note sections were supplied, so MathMaster left the notes PDF disabled instead of publishing a blank handout');
    }
 diff --git a/src/platform/caseReview/sisGradebookImport.js b/src/platform/caseReview/sisGradebookImport.js
-index 6af9ecc118b97e21c1cda63c4c30ad127fe10cbc..2a8126d955a3c54309ea9876b12a33c9c0733e02 100644
+index 6af9ecc118..2a8126d955 100644
 --- a/src/platform/caseReview/sisGradebookImport.js
 +++ b/src/platform/caseReview/sisGradebookImport.js
 @@ -41,6 +41,7 @@ import {
@@ -1527,7 +1523,7 @@ index 6af9ecc118b97e21c1cda63c4c30ad127fe10cbc..2a8126d955a3c54309ea9876b12a33c9
      if (match < 0) return { ...empty, otherStudentRowsDiscarded: data.length, notes };
      return {
 diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
-index a5657586c30ba624a0d66bab55a3ed92c6f545b7..def4cc579c9ec6dfdc589da925379f9e611bc4fc 100644
+index a5657586c3..def4cc579c 100644
 --- a/src/platform/district/browserCarriesDistrict.js
 +++ b/src/platform/district/browserCarriesDistrict.js
 @@ -66,6 +66,25 @@ export const BROWSER_CARRIES_DISTRICT = true;
@@ -1557,7 +1553,7 @@ index a5657586c30ba624a0d66bab55a3ed92c6f545b7..def4cc579c9ec6dfdc589da925379f9e
  export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
  
 diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
-index f7c32196ac13e6bd6d71df660f08e91d85641762..f5943203f99e202d55f3c166b8cf76d52e44151c 100644
+index f7c32196ac..f5943203f9 100644
 --- a/src/platform/district/districtLaterScreens.js
 +++ b/src/platform/district/districtLaterScreens.js
 @@ -16,15 +16,16 @@
@@ -1581,7 +1577,7 @@ index f7c32196ac13e6bd6d71df660f08e91d85641762..f5943203f99e202d55f3c166b8cf76d5
    // On (the recommendations design, 8.3).
    recommendations: true,
 diff --git a/src/platform/district/districtProfile.js b/src/platform/district/districtProfile.js
-index c1594a4ccf3f551309b9ddabf8356784313fef3a..8f63f9bdf77bfd54abad28ae06695d45d54e7025 100644
+index c1594a4ccf..8f63f9bdf7 100644
 --- a/src/platform/district/districtProfile.js
 +++ b/src/platform/district/districtProfile.js
 @@ -15,12 +15,12 @@
@@ -1604,7 +1600,7 @@ index c1594a4ccf3f551309b9ddabf8356784313fef3a..8f63f9bdf77bfd54abad28ae06695d45
    attendanceMirror: true,
 diff --git a/src/platform/district/studentScreens.js b/src/platform/district/studentScreens.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..4b174c68f5d86aa128d01cb3ae7c0bf879e7e739
+index 0000000000..4b174c68f5
 --- /dev/null
 +++ b/src/platform/district/studentScreens.js
 @@ -0,0 +1,36 @@
@@ -1645,7 +1641,7 @@ index 0000000000000000000000000000000000000000..4b174c68f5d86aa128d01cb3ae7c0bf8
 +  return answer?.screens || withoutTools();
 +};
 diff --git a/src/platform/gradeTransfer/gradeExportDistrict.js b/src/platform/gradeTransfer/gradeExportDistrict.js
-index 30091f4055733bdf7762e110fcefb78989c00425..ddc1285dcb2149af1d8c291388331dde60e5b076 100644
+index 30091f4055..ddc1285dcb 100644
 --- a/src/platform/gradeTransfer/gradeExportDistrict.js
 +++ b/src/platform/gradeTransfer/gradeExportDistrict.js
 @@ -31,11 +31,11 @@
@@ -1665,7 +1661,7 @@ index 30091f4055733bdf7762e110fcefb78989c00425..ddc1285dcb2149af1d8c291388331dde
    const connector = districtConnector('gradebook', profile);
    if (connector.capabilities.gradeFiles !== true) return undefined;
 diff --git a/src/platform/gradeTransfer/gradeTransferHistory.js b/src/platform/gradeTransfer/gradeTransferHistory.js
-index ae3aab4d117a459d6f4918b502d46b01cbcd1558..f05c9c7eec2bbbb1599cef69f508a57763826bee 100644
+index ae3aab4d11..f05c9c7eec 100644
 --- a/src/platform/gradeTransfer/gradeTransferHistory.js
 +++ b/src/platform/gradeTransfer/gradeTransferHistory.js
 @@ -32,6 +32,7 @@
@@ -1686,7 +1682,7 @@ index ae3aab4d117a459d6f4918b502d46b01cbcd1558..f05c9c7eec2bbbb1599cef69f508a577
        return {
          label: `Changed since export · ${summary.changedCount}`,
 diff --git a/src/platform/gradeTransfer/teamsVisitReads.js b/src/platform/gradeTransfer/teamsVisitReads.js
-index c7bdc2ad7f13fa31ebc4c713be3d6c954a90b66d..681bfea0dad9b91c0ddda9c66935c690818c5fc6 100644
+index c7bdc2ad7f..681bfea0da 100644
 --- a/src/platform/gradeTransfer/teamsVisitReads.js
 +++ b/src/platform/gradeTransfer/teamsVisitReads.js
 @@ -19,13 +19,15 @@ import { getTeamsSyncMirror, getTeamsSyncState, onTeamsSyncWrite } from './teams
@@ -1713,7 +1709,7 @@ index c7bdc2ad7f13fa31ebc4c713be3d6c954a90b66d..681bfea0dad9b91c0ddda9c66935c690
 -export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(getTeamsSyncMirror, classId);
 +export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(globalThis.__SCREENS_FOLLOW_DISTRICT__ && noSync() ? async () => null : getTeamsSyncMirror, classId);
 diff --git a/src/platform/mastery/progressPresentation.js b/src/platform/mastery/progressPresentation.js
-index cfed89c05e96c09b728e2cbb471c12896fb01186..65f332431d5e598b95b26fd8425d82d19c6ab86f 100644
+index cfed89c05e..65f332431d 100644
 --- a/src/platform/mastery/progressPresentation.js
 +++ b/src/platform/mastery/progressPresentation.js
 @@ -13,6 +13,7 @@
@@ -1734,7 +1730,7 @@ index cfed89c05e96c09b728e2cbb471c12896fb01186..65f332431d5e598b95b26fd8425d82d1
      }));
  
 diff --git a/src/platform/preflight/lessonLinksPreflight.js b/src/platform/preflight/lessonLinksPreflight.js
-index dbc9463a883b98c61d71db4289f74a9f92c792ad..73e7012ce4c3828404c259d4a686c6eedb77aaf1 100644
+index dbc9463a88..73e7012ce4 100644
 --- a/src/platform/preflight/lessonLinksPreflight.js
 +++ b/src/platform/preflight/lessonLinksPreflight.js
 @@ -20,6 +20,8 @@
@@ -1761,7 +1757,7 @@ index dbc9463a883b98c61d71db4289f74a9f92c792ad..73e7012ce4c3828404c259d4a686c6ee
    if (isObject(outputProfiles)) {
      const { lessonNotesPdf, ...others } = outputProfiles;
 diff --git a/src/platform/recovery/teacherRecoveryAudit.js b/src/platform/recovery/teacherRecoveryAudit.js
-index 90631e79dece6ef87e337574207c7cade820c042..adab9217c55dbc0d90a1f0342bdf2681bb4d3544 100644
+index 90631e79de..adab9217c5 100644
 --- a/src/platform/recovery/teacherRecoveryAudit.js
 +++ b/src/platform/recovery/teacherRecoveryAudit.js
 @@ -37,6 +37,7 @@ import { projectSectionRecoveryForAssignment } from '../grading/sectionRecoveryG
@@ -1786,7 +1782,7 @@ index 90631e79dece6ef87e337574207c7cade820c042..adab9217c55dbc0d90a1f0342bdf2681
        actionLabels: legacyUncorrected ? { finalizeGraded: LEGACY_CORRECTION_LABEL } : {},
 diff --git a/src/platform/rewards/practicePassWords.js b/src/platform/rewards/practicePassWords.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..48c9a1831c732c7d9c1f01be7a34dfd95080e452
+index 0000000000..48c9a1831c
 --- /dev/null
 +++ b/src/platform/rewards/practicePassWords.js
 @@ -0,0 +1,27 @@
@@ -1818,7 +1814,7 @@ index 0000000000000000000000000000000000000000..48c9a1831c732c7d9c1f01be7a34dfd9
 +/** A reward's definition in the words of the signed-in person's district. */
 +export const inDistrictWords = (definition) => (lacksGradebook() ? { ...definition, ...PLAIN[definition.rewardCode] } : definition);
 diff --git a/src/platform/rewards/rewardWallet.js b/src/platform/rewards/rewardWallet.js
-index 668718563b3c56833d363ed60a0484dca3ae5c37..06939a5b2f2c95720474e5ca5d49ec969f4bc0c7 100644
+index 668718563b..06939a5b2f 100644
 --- a/src/platform/rewards/rewardWallet.js
 +++ b/src/platform/rewards/rewardWallet.js
 @@ -8,6 +8,7 @@ import {
@@ -1844,7 +1840,7 @@ index 668718563b3c56833d363ed60a0484dca3ae5c37..06939a5b2f2c95720474e5ca5d49ec96
        'Warm-Up, Classwork, and DOL still count.',
        'Only your teacher can undo this, so check the assignment name.',
 diff --git a/src/platform/rewards/teacherRewardsModel.js b/src/platform/rewards/teacherRewardsModel.js
-index 731f4f6febb3b70e9f07a5c6f3812a99a9e6a8a0..aeeeb3c6ab86edcaa43e9f7523e373e155f120ff 100644
+index 731f4f6feb..aeeeb3c6ab 100644
 --- a/src/platform/rewards/teacherRewardsModel.js
 +++ b/src/platform/rewards/teacherRewardsModel.js
 @@ -5,6 +5,7 @@ import {
@@ -1867,7 +1863,7 @@ index 731f4f6febb3b70e9f07a5c6f3812a99a9e6a8a0..aeeeb3c6ab86edcaa43e9f7523e373e1
  }));
  
 diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
-index 57900dabc805f518b34cbae0a38ad340444bfaa3..577147351f63882333d0632a5a3e23878b08c3ed 100644
+index 57900dabc8..577147351f 100644
 --- a/src/platform/student/studentGradeCenterModel.js
 +++ b/src/platform/student/studentGradeCenterModel.js
 @@ -25,6 +25,7 @@ import { resolveStudentOverride } from '../../../functions/shared/studentAssignm
@@ -1888,7 +1884,7 @@ index 57900dabc805f518b34cbae0a38ad340444bfaa3..577147351f63882333d0632a5a3e2387
    return {
      headline,
 diff --git a/src/platform/supportEvidence/supportEvidenceReport.js b/src/platform/supportEvidence/supportEvidenceReport.js
-index dbecc95b1ff4843723f395f1535fc690a7ed0bb4..51b0880f7d2f1df8a7f3ae406e9d3198b89de2af 100644
+index dbecc95b1f..51b0880f7d 100644
 --- a/src/platform/supportEvidence/supportEvidenceReport.js
 +++ b/src/platform/supportEvidence/supportEvidenceReport.js
 @@ -43,6 +43,7 @@ import {
@@ -1909,7 +1905,7 @@ index dbecc95b1ff4843723f395f1535fc690a7ed0bb4..51b0880f7d2f1df8a7f3ae406e9d3198
  };
  
 diff --git a/src/platform/teacher/disciplineActionItems.js b/src/platform/teacher/disciplineActionItems.js
-index 6d5105dfa4046db4b5c28cc15320f3d6d73ae2fd..597f7ed37e38fe47bd7be846e166214db614c897 100644
+index 6d5105dfa4..597f7ed37e 100644
 --- a/src/platform/teacher/disciplineActionItems.js
 +++ b/src/platform/teacher/disciplineActionItems.js
 @@ -186,6 +186,8 @@ export const buildDisciplineActionItems = ({
@@ -1922,7 +1918,7 @@ index 6d5105dfa4046db4b5c28cc15320f3d6d73ae2fd..597f7ed37e38fe47bd7be846e166214d
    const todayDateKey = disciplineDateKey(nowMs);
    const [listed, settings] = await Promise.all([
 diff --git a/src/platform/teacher/guides/guideShelf.js b/src/platform/teacher/guides/guideShelf.js
-index 15a0fd4ea3a5899121d53efee64262a56b58c5f0..7531114b9fef61423df740305e4f45b5d3593a7d 100644
+index 15a0fd4ea3..7531114b9f 100644
 --- a/src/platform/teacher/guides/guideShelf.js
 +++ b/src/platform/teacher/guides/guideShelf.js
 @@ -8,6 +8,7 @@
@@ -1944,7 +1940,7 @@ index 15a0fd4ea3a5899121d53efee64262a56b58c5f0..7531114b9fef61423df740305e4f45b5
  /** Where "Take me there" goes. */
  export const guideScreen = (entry) => splitKey(entry.for[0]);
 diff --git a/src/platform/teacher/nextView/classSettingsModel.js b/src/platform/teacher/nextView/classSettingsModel.js
-index fd90da3b93e9338d127a83e9bc399176a12e0462..d36513f52b9dd721b73ca8c5c64ef8061143be59 100644
+index fd90da3b93..d36513f52b 100644
 --- a/src/platform/teacher/nextView/classSettingsModel.js
 +++ b/src/platform/teacher/nextView/classSettingsModel.js
 @@ -50,5 +50,6 @@ export const CLASS_SETTING_GROUPS = Object.freeze([
@@ -1956,7 +1952,7 @@ index fd90da3b93e9338d127a83e9bc399176a12e0462..d36513f52b9dd721b73ca8c5c64ef806
 +  .map((group) => ({ ...group, rows: group.rows.filter((entry) => (globalThis.__SCREENS_FOLLOW_DISTRICT__ && entry.id === 'practicePass' && globalThis.mathmasterDistrict?.features.gradebookSync === false ? false : hasScreen(entry.tab, entry.view, places) && (!entry.feature || hasScreen(entry.feature.tab, entry.feature.view, places)))) }))
    .filter((group) => group.rows.length > 0);
 diff --git a/src/platform/teacher/nextView/districtWords.js b/src/platform/teacher/nextView/districtWords.js
-index 1bd4e630a445ee8611e27c975dd47f86ec31c8c6..a2a971f1f59bdfe4b27d423bebf7fc8ea2d0ad64 100644
+index 1bd4e630a4..a2a971f1f5 100644
 --- a/src/platform/teacher/nextView/districtWords.js
 +++ b/src/platform/teacher/nextView/districtWords.js
 @@ -15,8 +15,8 @@
@@ -1971,7 +1967,7 @@ index 1bd4e630a445ee8611e27c975dd47f86ec31c8c6..a2a971f1f59bdfe4b27d423bebf7fc8e
    gradebookName: profile.gradebook.name || 'Gradebook',
    // A grading term.
 diff --git a/src/platform/teacher/studentDistrictIdModel.js b/src/platform/teacher/studentDistrictIdModel.js
-index 9490826038de240afc22e642c4b55626bfd1bf3e..aa8163d3dd1b3848f41ea3c08a81350a0d9a8228 100644
+index 9490826038..aa8163d3dd 100644
 --- a/src/platform/teacher/studentDistrictIdModel.js
 +++ b/src/platform/teacher/studentDistrictIdModel.js
 @@ -19,6 +19,7 @@ import {
@@ -1990,7 +1986,7 @@ index 9490826038de240afc22e642c4b55626bfd1bf3e..aa8163d3dd1b3848f41ea3c08a81350a
 +  return globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? `${saved} A file already exported still has ${previous}: export it again from Grade Export.` : `${saved} Grades already sent to TEAMS under old district ID ${previous} are not moved by MathMaster — export them again from Grade Export, and remove any grade that landed under district ID ${previous} in TEAMS.`;
  };
 diff --git a/src/platform/teacher/testCycleTeacherRows.js b/src/platform/teacher/testCycleTeacherRows.js
-index 10358938ec2d7e4982616e4478fc690e980a4eb1..c8259fd3965068eb01cab88ab8c0240b1525dc9c 100644
+index 10358938ec..c8259fd396 100644
 --- a/src/platform/teacher/testCycleTeacherRows.js
 +++ b/src/platform/teacher/testCycleTeacherRows.js
 @@ -14,6 +14,8 @@
@@ -2012,7 +2008,7 @@ index 10358938ec2d7e4982616e4478fc690e980a4eb1..c8259fd3965068eb01cab88ab8c0240b
    }
    if (!testReleased && !controls.reviewWaived && stage === 'review') {
 diff --git a/tests/platform/browserCarriesDistrict.test.mjs b/tests/platform/browserCarriesDistrict.test.mjs
-index 0900144455200cb39ab0602646209ffbf7124935..0977909972c94cb31f2045b5b1f858fadf679d35 100644
+index 0900144455..0977909972 100644
 --- a/tests/platform/browserCarriesDistrict.test.mjs
 +++ b/tests/platform/browserCarriesDistrict.test.mjs
 @@ -213,8 +213,8 @@ test('the switch\'s module imports nothing and runs nothing when it loads; only
@@ -2027,7 +2023,7 @@ index 0900144455200cb39ab0602646209ffbf7124935..0977909972c94cb31f2045b5b1f858fa
    // (Sites name the module in comments: an import, static or dynamic, is what counts.)
    assert.deepEqual(importers, ['src/firebase.js'], 'no store imports it: the helpers ride on db');
 diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
-index 12028148aa31c13bea96bb0ed0855bd98bfba478..a181a0dfa76a4eb6fea46f21b7de37b65eeb817d 100644
+index 12028148aa..d7f977a12c 100644
 --- a/tests/platform/helpers/serverCallableHarness.mjs
 +++ b/tests/platform/helpers/serverCallableHarness.mjs
 @@ -23,6 +23,7 @@ import { noDistrictRecords } from './knownDistricts.mjs';
@@ -2038,16 +2034,21 @@ index 12028148aa31c13bea96bb0ed0855bd98bfba478..a181a0dfa76a4eb6fea46f21b7de37b6
  export const authLib = require('../../../functions/lib/auth.js');
  // The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
  const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
-@@ -392,6 +393,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+@@ -388,10 +389,11 @@ const HELPERS = [
+  * (getUser / createUser / setCustomUserClaims / createCustomToken); claims it
+  * is given are recorded on `auth.claims`.
+  */
+-export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth() }) => {
++export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth(), screens = screensOfAnotherDistrict }) => {
    const collaborators = {
      onCall: (handler) => handler,
      withCallerDistrict,
-+    screensOfAnotherDistrict,
++    screensOfAnotherDistrict: screens, // a test's own, to make the question fail
      currentDistrictRequest,
      requestDistrictFromAccountOn,
      settleRequestDistrictFromRecord,
 diff --git a/tests/platform/newStudentViewGrades.test.mjs b/tests/platform/newStudentViewGrades.test.mjs
-index efb301ed79310c80b921e3c1610a94a3ad0ce3c4..d5bcda38bd6f1f5614216193197b932669fa322e 100644
+index efb301ed79..d5bcda38bd 100644
 --- a/tests/platform/newStudentViewGrades.test.mjs
 +++ b/tests/platform/newStudentViewGrades.test.mjs
 @@ -365,3 +365,24 @@ test('the stylesheet reaches only this screen, asks no width, and stays under ev
@@ -2077,10 +2078,10 @@ index efb301ed79310c80b921e3c1610a94a3ad0ce3c4..d5bcda38bd6f1f5614216193197b9326
 +});
 diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..31ed439b6441da5f4ad6bb3b589ffed40f2e8af8
+index 0000000000..096f3500fc
 --- /dev/null
 +++ b/tests/platform/screensFollowDistrict.test.mjs
-@@ -0,0 +1,349 @@
+@@ -0,0 +1,383 @@
 +// THE SCREENS FOLLOW THE SIGNED-IN TEACHER'S DISTRICT (SCREENS_FOLLOW_DISTRICT; gap 5 of
 +// docs/plans/2026-12-26-demo-district-rehearsal.md).
 +//
@@ -2103,8 +2104,9 @@ index 0000000000000000000000000000000000000000..31ed439b6441da5f4ad6bb3b589ffed4
 +import { executableSource } from './helpers/sourceContract.mjs';
 +import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 +import { DISTRICT_FEATURE_IDS, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-+import { standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
++import { DistrictTenancyError, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 +import { SCREENS_FOLLOW_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
++import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 +import { SCREENS_WAIT_MS, studentScreens } from '../../src/platform/district/studentScreens.js';
 +
 +const require = createRequire(import.meta.url);
@@ -2148,6 +2150,39 @@ index 0000000000000000000000000000000000000000..31ed439b6441da5f4ad6bb3b589ffed4
 +    assert.equal(screens.settings.passingScore, 60);
 +    assert.deepEqual(JSON.parse(JSON.stringify(screens)), screens, 'it travels as it is');
 +  });
++});
++
++/* Which screens to draw never decides who signs in: with the switch off too, for the question is asked either way. */
++test('a teacher signs in though the question of their screens fails, and is answered as today', async () => {
++  const staff = (email, district) => new FakeFirestore({ teacherDirectory: { [email]: { email, active: true, accessLevel: 'teacher', district } } });
++  for (const broken of [new Error('a profile without its settings'), new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.'), new DistrictTenancyError('unavailable', 'Try again.')]) {
++    let asked = 0;
++    const screens = async () => { asked += 1; throw broken; };
++    const enter = (email, token, district) => {
++      const db = staff(email, district);
++      return runServerCallable('resolveSignedInRole', { db, auth: fakeAdminAuth(), screens, request: { auth: { uid: 'uid-one', token: { email, email_verified: true, ...token } }, data: {} } });
++    };
++    await withOther({ name: 'Later District', identity: { allowedEmailDomains: ['later.example'] } }, async () => {
++      assert.deepEqual(await enter(TEACHER, { role: 'teacher', district: CURRENT_DISTRICT_ID }, CURRENT_DISTRICT_ID), PLAIN, 'of the current district');
++      assert.deepEqual(await enter(TEACHER, { role: 'teacher', district: OTHER }, OTHER), PLAIN, 'of another');
++      assert.deepEqual(await enter(TEACHER, {}, CURRENT_DISTRICT_ID), PLAIN, 'a first sign-in');
++      assert.deepEqual(await enter(ROOT_ADMIN_EMAIL, { role: 'teacher', admin: true, rootAdmin: true }, undefined),
++        { ...PLAIN, email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', rootAdmin: true }, 'the main administrator');
++    });
++    assert.equal(asked, 4, 'the question was asked, and failed, each time');
++  }
++});
++
++test('a teacher signs in though their district stops being known between their claims and that question', async () => {
++  const restore = standInDistrictProfilesForTest({ [OTHER]: { name: 'Later District', identity: { allowedEmailDomains: ['later.example'] } } });
++  try {
++    const auth = fakeAdminAuth();
++    const give = auth.setCustomUserClaims;
++    auth.setCustomUserClaims = async (...given) => { await give(...given); restore(); };
++    const db = new FakeFirestore({ teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, accessLevel: 'teacher', district: OTHER } } });
++    assert.deepEqual(await runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: 'uid-one', token: { email: TEACHER, email_verified: true, district: OTHER } }, data: {} } }), PLAIN);
++    assert.equal(auth.claims.get('uid-one').district, OTHER);
++  } finally { restore(); }
 +});
 +
 +/** What the browser's modules say in a page of its own: `list` is what the sign-in answered. */
@@ -2431,7 +2466,7 @@ index 0000000000000000000000000000000000000000..31ed439b6441da5f4ad6bb3b589ffed4
 +  assert.match(review.slice(review.indexOf(`${hidden}<button`)).split('\n')[0], /Request Google Classroom sync<\/button>\}$/);
 +});
 diff --git a/tests/platform/sectionRecoveryPlatformFailure.test.mjs b/tests/platform/sectionRecoveryPlatformFailure.test.mjs
-index 9a7f4d31f209fd6548fd6ab3fa526d5e0a605d40..535448204ba303fd4b8e444724631e75487f2c6f 100644
+index 9a7f4d31f2..535448204b 100644
 --- a/tests/platform/sectionRecoveryPlatformFailure.test.mjs
 +++ b/tests/platform/sectionRecoveryPlatformFailure.test.mjs
 @@ -937,6 +937,28 @@ test('23. the teacher sees what failed, why, whether the Recovery is held, and w
@@ -2464,7 +2499,7 @@ index 9a7f4d31f209fd6548fd6ab3fa526d5e0a605d40..535448204ba303fd4b8e444724631e75
    const { assignment, student } = heldFixture();
    const AFTER = Date.parse('2026-10-12T15:00:00Z'); // the fixture's final cutoff is 2026-10-10 23:00Z
 diff --git a/vite.config.js b/vite.config.js
-index aad3311b82afc136d6da4bbb493ea0f3d35fecf9..c61bdf8b01da2eb296b16adf60b2f8cebe939488 100644
+index aad3311b82..c61bdf8b01 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -12,6 +12,8 @@ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs

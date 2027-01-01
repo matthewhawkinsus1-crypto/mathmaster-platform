@@ -1,8 +1,8 @@
 # The five demo and calendar groups, on the Monday candidate
 
-**31 December 2026. A trial. NOT APPLIED anywhere, and every run is clean on `ff3247690ee7`, with the older 2. With 1 and the new 2 they are clean on `6c4f70ce365e`. They are made again on the last tree, which is not named yet. Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2: TAKE too, read on `6c4f70ce365e`, if the whole suite is clean. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
+**31 December 2026. A trial. NOT APPLIED anywhere, and every run is clean on `ff3247690ee7`, with the older 2. With the 1 before this one and the new 2 they are clean on `6c4f70ce365e`. With the 1 as it is now they are running on `9ad985cba5cf`. Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2: TAKE too, read on `6c4f70ce365e`, if the whole suite is clean. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
 
-**Which tree.** The candidate's provisional last list (`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`) ends at `6c4f70ce365e`. Its last word comes on Friday 1 January after 18:00 UTC, and the runs are made there again. On that list the new student view's patch 19 mends the same test page as 2 did, another way, so **2 is cut again on top of it** (31 December, evening). 1, 3, 4 and 5 apply unchanged. The table below is for that tree. If 19 is left out, use the 2 in `if-the-views-19-is-left-out/`, the one that was audited (`8956f9d5b009`).
+**Which tree.** The candidate's provisional last list (`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`) ends at `9ad985cba5cf`. Its last word comes on Friday 1 January after 18:00 UTC, and the runs are made there again. On that list the new student view's patch 19 mends the same test page as 2 did, another way, so **2 is cut again on top of it** (31 December, evening). 3, 4 and 5 apply unchanged. **1 is cut again too (1 January):** a teacher signs in though the question of their screens fails; it is with audit four. 3, 4 and 5 still apply unchanged. The table below is for that tree. If 19 is left out, use the 2 in `if-the-views-19-is-left-out/`, the one that was audited (`8956f9d5b009`).
 
 **The trees before it**, with that older 2, all with no clash and a clean ledger:
 
@@ -19,15 +19,15 @@ First cut on tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-
 
 **With 1 and 2 on `ff3247690ee7` every run is finished and clean** (the table below). With all five they are too. Nothing more is run on `04376e83b934`.
 
-## The patches, on `6c4f70ce365e`
+## The patches, on `9ad985cba5cf`
 
 | Order | Patch | sha256 | Tree after |
 |---|---|---|---|
-| 1 | `1-the-demos-own-screens.patch`, switch off | `80c65e5e115dfd6cd66cefb20cb35b4af1fc7ab0bf7fcee4dabecbfe416a86d1` | `8e56e9837317b94f9eb99c4b2d635eae86e9c9a2` |
-| 2 | `2-the-rehearsal-the-walk-and-ci.patch` (tests and the workflow, Q904) | `ec4b8d92ce1a51ba3cf5305ff9536c16447641318e2eb617c61bc1436485c69f` | `ddcc6859e1b84ddab1e1d29bb4ff01c35e7dfa7a` |
-| 3 | `3-the-built-in-calendar.patch`, switch pair off (Q907) | `840c070604a6578e49969073ff735e31d8cc474a23a2fcf467ade5932482bef5` | `9b322d45c27bd444857a9ea9920e414cff710a8c` |
-| 4 | `4-a-districts-own-calendar.patch`, switch off (Q908) | `e4ceeb6a98e932953dff98923e181b616fc38790e1cdfdb3fad651e9f1a30272` | `3bb0fab1849a6b73660a122177825a5b89237094` |
-| 5 | `5-turn-the-screens-on.patch`, its own yes | `705a2c25ac377d5444b078ec26ad6f972b88b7ae042d24062149bd165cf73038` | `2ddb0749f958c61b9d628e664a46f3bc22f1c9cc` |
+| 1 | `1-the-demos-own-screens.patch`, switch off | `90023b582ba53e8a03dd801b1372303572ec4fb3c21d311c8653c7555f09060d` | `c54998b830f556b2dcc038f1251c481064b2dbf5` |
+| 2 | `2-the-rehearsal-the-walk-and-ci.patch` (tests and the workflow, Q904) | `ec4b8d92ce1a51ba3cf5305ff9536c16447641318e2eb617c61bc1436485c69f` | `a247b5fbd31a6018540541ab1ae51116e4aadfc4` |
+| 3 | `3-the-built-in-calendar.patch`, switch pair off (Q907) | `840c070604a6578e49969073ff735e31d8cc474a23a2fcf467ade5932482bef5` | `e35d2e7710e483b5b6a5c0e0d9d7af7986400327` |
+| 4 | `4-a-districts-own-calendar.patch`, switch off (Q908) | `e4ceeb6a98e932953dff98923e181b616fc38790e1cdfdb3fad651e9f1a30272` | `0e020115858d186d59a52cb6ace0f946981e95fa` |
+| 5 | `5-turn-the-screens-on.patch`, its own yes | `705a2c25ac377d5444b078ec26ad6f972b88b7ae042d24062149bd165cf73038` | `5bdc6335fcb4e1fc77bda21c7ece77b19cef20a6` |
 
 Each is one change with its ledger records joined: the switch ledger is clean for each against the tree before it.
 
@@ -36,6 +36,7 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 ## What is new against the audited patches
 
 - **1: the new student view has a tab "Report card (TEAMS)".** Monday makes that view every student's start, and the demo has no TEAMS. With the screens' switch on, a student whose district has no gradebook sync no longer has the tab.
+- **1: the question at sign-in never stops a teacher** (cut again, 1 January). Asked with the switch off too, it was guarded for a student and not for a teacher: a failure would have refused the sign-in. Now the teacher is answered as before. Two tests, both red without the guard. No failure was found for the current district: 36 sign-ins with and without the patch differ only in what a demo teacher is told.
 - **2: the walk now sees the screens that ship.** Its test page knew only the district switches, so it drew today's student view and passed. It now takes every other switch from the app's own build, opens each Grades tab, and uses the guarded browser that Monday's set asks for. Without the mend in 1 it fails on that tab. **Cut again on the view's 19:** its helpers `signedInHere`, `STUDENT_HOME` and `logOutHere` stay as they are and the walk uses `signedInHere`; my own helper is gone; `REAL_RULES_AS_BUILT` stands on top of 19's lines in the test page's settings.
 - **4: a test, and the job's record** (cut again after the audit). One test of `answerHistoryYearByDistrict.test.mjs` failed on the candidate, which now records each scheduled run: the test read that record's own warning. It now stands the record in as off, and still goes red without the job's warning. And when a night ends on its limit, the run's record says `more`.
 - **5: Grades never asks for a TEAMS grade where the district has no gradebook sync** (cut again after the audit). Before, a dropped connection showed a demo student "Your TEAMS grade did not load", in today's Grades and the new one. One mend in `useMyTeamsGrades.js`, for both, and a test that goes red without it. **The demo's screens must not be turned on by an older cut of 5.**
@@ -63,7 +64,7 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 | **The built site there, switches off, after 2 and after 4** | 916 files, every one the same as the candidate's |
 | The whole suite with the older 4 on `306c72450330` | 25,247 tests, 1 fail: the test the audit had found, mended in the 4 here. Tools 2,165 of 2,165 |
 | The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | rehearsal 14 of 14; walk 63 checks each, 0 findings; platform 25,266 tests: 25,264 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165 |
-| With 1 and the new 2, on `6c4f70ce365e` | the built site is the candidate's, 916 files; rehearsal 13 of 13; walk 54 checks at both sizes, 0 findings; the student's lesson under the real rules passes; platform 25,246 tests: 25,244 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165 |
+| With the 1 before this one and the new 2, on `6c4f70ce365e` | the built site is the candidate's, 916 files; rehearsal 13 of 13; walk 54 checks at both sizes, 0 findings; the student's lesson under the real rules passes; platform 25,246 tests: 25,244 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165 |
 
 ## Not run
 
