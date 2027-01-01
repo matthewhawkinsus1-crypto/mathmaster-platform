@@ -448,6 +448,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:28 UTC, 1 January 2027: hourly sweep
+
+- **Integrator's pages unmoved at `61ab4ba25`.** Main unmoved at `39c9edb0c258`. The integrator's line moved from `ba6dd49395a0` to `b27256ecaeb3` (tree `a643a2611d11`): one commit, a note in `slice-patches/step-1-held/README.md` that step 1's rehearsal with Monday's list ran clean and the real join waits for main. No file of my rows is touched by it.
+- **Lanes: all 78 read.** One running (the question-screen lane: the whole suite for the mend behind EX3 is still at 4 of 12 parts, second run queued; its branch is at `e0208a843135`, which records both auditors' TAKE on the recut). None failed; none is stopped on a permission prompt. Fourteen wait on answers already listed here; nothing new to post.
+- Still asked of the integrator, unchanged: the 09:57 UTC (31 December) list; Q885 and the workflow file; `vite.config.js` (rows 121, 108); `accountsFunctions.js` and `AppShell.jsx` (row 106); `MovingBoard.jsx` (row 129); `WorkedExamplePlayer.jsx` (the mend behind EX3); the landing base for row 99's C1; whether it wants Q903, Q907, Q908 or Q928 from my lanes.
+- The claims table for the 2x window will be on this board before 13:00 UTC on Saturday 2 January. Next sweep in 58 minutes.
+
 ## 20:29 UTC, 1 January 2027: hourly sweep; the 2x-window order is read; Monday's list answers my question
 
 - **Integrator's pages read at `61ab4ba25`.** The new section for me on the priority list ("the 2x window", 19:30 UTC) is read in full. I follow it: the window is Saturday 2 January 13:00 UTC to Monday 4 January 00:00 UTC; nothing to main, no pull request, no merge, no release, no workflow run; lanes on their own branches, new files or patches on Monday's end tree `fb5ed51eebb5`; no lane edits a file on Monday's list; no lane stops on a question; every piece gets a second, independent pass. My four families are A (content for the new courses), B (a walk of every screen, findings only), C (accessibility, findings only), D (district papers, drafts only). The **claims table** goes on this board before any lane starts, and one index at the window's end. The order reached me through the integrator's page; I have told the owner in my chat that I will start at the window's opening.
