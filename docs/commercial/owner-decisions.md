@@ -474,6 +474,8 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q946 answered: yes (1 January 2027, 02:40 UTC).** The owner's words: "Yes to 946". Monday's first load on the joined list, against main: sign-in 340 bytes more, student Home 1,865 more, teacher Home 27,752 fewer. This replaces the figures of Q938 (student Home 1,840 more); the 25 more come with the lost-tap mend (Q942) and the one more line of Q945. Measured by two lanes on the private join; it is measured again on the merged commit, and a different figure goes back to him.
+
 **Q945 answered: yes (31 December 2026, 22:28 UTC).** The owner's words: "Yes to Q945". The mend of Q934 (patch 12b) has one more line of app code than he was told of when he said yes: on the same very small phones with text at double size, the notice also lay over the Continue button on an assignment's page; with the line it does not. Nothing changes at ordinary text and no words on screen change. The integrator had first told him the mend stood as approved; that was wrong and was corrected with this question. It still needs audit six's word before it merges.
 
 **Q939 to Q944 answered (31 December 2026, 22:16 UTC).** The owner's words: "Go on tonight, yes to Q939 to Q943".
