@@ -221,7 +221,7 @@ Everything not named here is the audited code, moved.
 | Patch 73: browser | `compositeAnswer.mjs` has parametric equations too, typed, tapped on a phone's pad and held: passes |
 | Patches 72 to 74: switch ledger, lint, build | ledger exit 0 for each, and over the whole set with 74; lint 0; switches off, built, the same as the base, file by file |
 | Patch 75: planted faults | 27 of 27 red |
-| Patch 75: made answers | about 3,500 random lines, parabolas, cubics and ellipses, far out and moved by up to 999, in radians and degrees: every whole graph right, no part right. 1,760 chosen answers on lines, 90 of them by halves far from zero: the same |
+| Patch 75: made answers | 2,057 random lines, parabolas, cubics and ellipses, moved by up to 999, in radians and degrees: all 1,560 whole graphs right, all 497 parts wrong. 1,694 chosen answers, nearly all on lines: all 726 whole graphs right, no part right, and a line with one point left out goes to the teacher |
 | Patches 68 to 74: full platform suite, tool tests | on the joined tree 6727c6cbac8a: 25,962 tests, 25,959 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165 |
 | Patches 68 to 76: full platform suite, tool tests, `polish-screens` | on the joined tree 3326db344fbe: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
