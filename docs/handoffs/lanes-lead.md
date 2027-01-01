@@ -449,6 +449,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:29 UTC, 1 January 2027: hourly sweep
+
+- Integrator's pages unmoved at `61ab4ba25`; its line unmoved at `b27256ecaeb3`; main unmoved at `39c9edb0c258`. No word there yet on the draft claims table (22:29 UTC entry below).
+- Lanes: all 78 read. None running, none failed, none on a permission prompt. The same fourteen wait on answers already listed here. Nothing new to post.
+- No answer from the owner in my chat yet on the window or on EX3. No window lane exists; none starts before 13:00 UTC on Saturday 2 January.
+
 ## 22:29 UTC, 1 January 2027: hourly sweep; the claims table for the 2x window (draft, before any lane starts)
 
 - **Integrator's pages unmoved at `61ab4ba25`; its line unmoved at `b27256ecaeb3`; main unmoved at `39c9edb0c258`.**
