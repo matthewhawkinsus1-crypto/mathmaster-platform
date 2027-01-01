@@ -91,7 +91,7 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 
 On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
-**With 68 to 75 too** (one function from two, and parametric equations), after those: the nine in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 to 76.
+**With 68 to 77 too** (one function from two, and parametric equations), after those: the eleven in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 to 78.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -104,6 +104,8 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 7 | The switch ledger | `88d53b7e168348b75519cd98f734b00ed655f367` | `6727c6cbac8a43600e9a89efc3e78e90d0f19d29` | `6ec120ea9f511f4d1c82b131b32f43af4da1cd7698e6a3972867836f1bbf4c02` |
 | 8 | 75, on this tree; its code is the same | `717e2e46f77bfb01d5a9d751419b014814442f9c` | `9880cdcb1e858a2134107e839d27d09ad2fa5c8a` | `32982d62e37c56571cd994b6d2c0b629d8ee3aed488f86e5235f0a559506fa15` |
 | 9 | The switch ledger | `45d5cfcb6885bac5f662425a299ddf1f5ef0b136` | `3326db344fbe74f53fe77ae44ff4843f0e331ca6` | `0718990bc983c6ecfd94980fcba18c0755d28f4702729d96cf9c89da3971816c` |
+| 10 | 77, on this tree; its code is the same | `d71de91f2772e87ccb92c403afdbef563facc648` | `135650ee4c3488254a00424128254fee2604054c` | `df9cbb124c029414ea2631dd98d14866f69219f0e9496a1f620197d24e19a5a3` |
+| 11 | The switch ledger | `498afac5780cbe214a1a5c00e077b23262f47b81` | `51935068dd5abdbc5935c77fc4ee132ae16739a3` | `acfce37f3b9c60fc8d8d17c739c5e69165e4032f3107760f1bf9ee5870bbcc73` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

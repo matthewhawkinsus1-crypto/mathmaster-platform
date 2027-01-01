@@ -1,0 +1,246 @@
+From b608bace29699cb219345a631f314efcf0e709a2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 02:38:38 +0000
+Subject: [PATCH] Parametric equations: graphs that begin or end, and e^t far
+ to the left
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/exactValue.mjs.json      |  5 ++-
+ .../shared/exactMath/nearValue.mjs.json       |  7 +++-
+ .../exactMath/parametricAnswer.mjs.json       |  5 +++
+ functions/shared/exactMath/exactValue.mjs     |  8 ++++-
+ functions/shared/exactMath/nearValue.mjs      | 13 +++++---
+ .../shared/exactMath/parametricAnswer.mjs     | 29 ++++++++++++++---
+ tests/platform/parametricAnswer.test.mjs      | 32 +++++++++++++++++++
+ 7 files changed, 88 insertions(+), 11 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index 874ac3c06fa389b5ae592c8bb82e02e49d86a9cd..d40aabf4baa07b437c1e3065203d2f5948422e21 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"9d59df772ba93e9d","at":"+1,474 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"0820ec335b52b52c","at":"+263,5","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"5f81e4b12686c617","at":"+243","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"9d59df772ba93e9d","at":"+1,474 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
++{"key":"aacc786dff5b742b","at":"+275","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+index 5ffaba3bd0eef1f5ab2188839302ad7390b2b57c..3b640390e2fce17502cda61f775c7e515e314bc2 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"915aec99d0f00b01","at":"+1,74 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"0f5df2300e82ee50","at":"+26","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"54b21b941587947d","at":"+37","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"915aec99d0f00b01","at":"+1,74 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
++{"key":"b05298c89859cc6e","at":"+9","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"ba8b9e2eb9606b0c","at":"+41,4","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"df7d5ac1fceaaaa3","at":"+13,2","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+index 9453b530f4729f0db362d022173fab4b39743fe5..0573117ac0fe1d960ee269170a1e9a887ffbe50e 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"0cd09c6c2657b4f9","at":"+133,2","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"125ba6b051194667","at":"+206","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"539978cdbc0b853c","at":"+88,6","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"5c15aaf9f4bfad0c","at":"+84,3","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
++{"key":"90a4660675788cee","at":"+185,13","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+ {"key":"cd2f909ce341285a","at":"+1,217 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+diff --git a/functions/shared/exactMath/exactValue.mjs b/functions/shared/exactMath/exactValue.mjs
+index 813f87469485cd5d45344568ad0773a63d6048e1..00d455ce39c7cfd2183ad4fb387e78bc1e1e41cc 100644
+--- a/functions/shared/exactMath/exactValue.mjs
++++ b/functions/shared/exactMath/exactValue.mjs
+@@ -240,7 +240,7 @@ const MAX_ROOT_POWER = 12;
+ const rootOfSum = (terms, power, setting) => {
+   if (!setting.roots || terms.some(({ mono }) => Object.entries(mono).some(([atom, held]) => !atom.startsWith('v:') || wholeOf(held, MAX_ROOT_POWER) === null))) notRead('has a root of a sum, which this box does not read');
+   const even = power.d % 2n === 0n;
+-  if (even && terms.every(({ coef }) => coef.n < 0n)) noValue('has an even root of a negative number');
++  if (even && terms.every(({ coef }) => coef.n < 0n)) noEvenRoot(terms);
+   const letters = [...new Set(terms.flatMap(({ mono }) => Object.keys(mono)))];
+   const least = Object.fromEntries(letters.map((atom) => [atom, terms.map(({ mono }) => mono[atom] || ZERO).reduce((low, held) => (rSub(held, low).n < 0n ? held : low))]));
+   const inside = terms.map(({ coef, mono }) => ({ coef, mono: Object.fromEntries(letters.map((atom) => [atom, rSub(mono[atom] || ZERO, least[atom])]).filter(([, held]) => held.n !== 0n)) }));
+@@ -260,6 +260,11 @@ const rootOfSum = (terms, power, setting) => {
+   return multiply(outside, atomValue(name, power));
+ };
+ 
++/* No term is above zero with its letters above zero. √(−5 − x) still has values, below zero; √(−5 − x²) has none. */
++function noEvenRoot(terms) {
++  noValue(terms.some(({ mono }) => Object.entries(mono).some(([atom, held]) => atom.startsWith('v:') && held.n % 2n !== 0n)) ? 'has a root this box does not read' : 'has an even root of a negative number');
++}
++
+ const fractionPower = (value, power, setting) => {
+   const terms = asSum(value);
+   if (terms?.length === 1) {
+@@ -267,6 +272,7 @@ const fractionPower = (value, power, setting) => {
+     // √(∛(x − 1)²) is the size of ∛(x − 1), whose sign is not known here.
+     if (power.d % 2n === 0n && Object.entries(mono).some(([atom, held]) => atom.startsWith('q:') && held.d % 2n !== 0n)) notRead('has a root of a root, which this box does not read');
+     if (Object.keys(mono).some((atom) => /^[scl]:/.test(atom))) notRead('has a root of a trig or log expression, which this box does not read');
++    if (power.d % 2n === 0n && coef.n < 0n) noEvenRoot(terms);
+     return Object.entries(mono).reduce((product, [atom, held]) => multiply(product, atomValue(atom, rMul(held, power))), rootOf(coef, power));
+   }
+   if (terms?.length === 0) return power.n > 0n ? number(0) : notRead('divides by zero');
+diff --git a/functions/shared/exactMath/nearValue.mjs b/functions/shared/exactMath/nearValue.mjs
+index 7712c0f4bdaad74f26b89dd42a26ff3745d9da3a..1a5e27bc861dd6020e39d48761c2b094a9c02ca3 100644
+--- a/functions/shared/exactMath/nearValue.mjs
++++ b/functions/shared/exactMath/nearValue.mjs
+@@ -6,10 +6,12 @@
+ import { rat } from './exactAlgebra.mjs';
+ import { nodesOf } from './readExact.mjs';
+ 
+-/* A tree's number with these letters, NaN where it has none, or null when that is too close to say. `rough`: a point to look near, so that nothing is too close. */
++/* A tree's number with these letters, NaN where it has none, or null when that is too close to say. `rough`: a point to look near, so that nothing is too close, and e^(−1000) is as good as 0. */
+ const isEven = (whole) => whole % 2n === 0n;
+ /** A number too large or too small to hold says nothing; NaN from `Infinity - Infinity` would say "no value". */
+ const held = (value, zero) => (value === null || Number.isNaN(value) ? value : !Number.isFinite(value) || (value === 0 && !zero) ? null : value);
++/* e^t + 19 − 19 comes to 0 when e^t is small beside 19, and is not 0: a 0 is sure only from numbers, letters, roots and plain powers. */
++const rounds = (node) => nodesOf(node).some((part) => part.t === 'function' || (part.t === 'power' && nodesOf(part.by).some(({ t }) => t === 'letter')));
+ export const nearValue = (node, letters, angles, rough = false) => {
+   const near = (value) => !rough && Math.abs(value) < 1e-7;
+   const of = (part) => nearValue(part, letters, angles, rough);
+@@ -21,7 +23,7 @@ export const nearValue = (node, letters, angles, rough = false) => {
+     case 'letter': return letters[node.name] ?? null;
+     case 'degrees': return of(node.of);
+     case 'negative': return from([node.of], (a) => -a);
+-    case 'plus': return from([node.a, node.b], (a, b) => held(!rough && a + b !== 0 && Math.abs(a + b) < 1e-9 * Math.abs(a) ? null : a + b, true));
++    case 'plus': return from([node.a, node.b], (a, b) => held(!rough && Math.abs(a + b) < 1e-9 * Math.abs(a) && (a + b !== 0 || rounds(node)) ? null : a + b, true));
+     case 'times': return from([node.a, node.b], (a, b) => held(a * b, a === 0 || b === 0));
+     case 'over': return from([node.top, node.bottom], (a, b) => (b === 0 ? NaN : near(b) ? null : held(a / b, a === 0)));
+     case 'root': return from([node.of], (a) => (a === 0 ? 0 : near(a) ? null : a < 0 ? (isEven(node.index.n) ? NaN : -((-a) ** (1 / Number(node.index.n)))) : a ** (1 / Number(node.index.n))));
+@@ -32,11 +34,14 @@ export const nearValue = (node, letters, angles, rough = false) => {
+       return from([node.of, node.by], (a, b) => {
+         if (a === 0) return b > 0 ? 0 : NaN;
+         if (near(a)) return null;
+-        if (a > 0) return held(a ** b, false);
++        if (a > 0) return held(a ** b, rough);
+         return by ? (isEven(by.d) ? NaN : (by.n % 2n === 0n ? 1 : -1) * (-a) ** b) : null;
+       });
+     }
+-    case 'function': return from([node.of, ...(node.base ? [node.base] : [])], (a, base) => {
++    case 'function':
++      // ln(e^t) is t, also where e^t is too large or too small to hold.
++      if (rough && (node.name === 'ln' || node.name === 'log') && node.of.t === 'power' && of(node.of.of) > 0) return from([node.of.by, { ...node, of: node.of.of }], (by, log) => by * log);
++      return from([node.of, ...(node.base ? [node.base] : [])], (a, base) => {
+       if (node.name === 'ln' || node.name === 'log') { if (a === 0 || near(a)) return a === 0 ? NaN : null; return a < 0 ? NaN : Math.log(a) / (node.name === 'ln' ? 1 : Math.log(base ?? 10)); }
+       const turn = angles === 'degrees' ? (a * Math.PI) / 180 : a;
+       const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+diff --git a/functions/shared/exactMath/parametricAnswer.mjs b/functions/shared/exactMath/parametricAnswer.mjs
+index cb9a8d3fe9a56e0323c943df8cfa2e39f9082fd1..d672380ae273eab1cd0905be1d0a7b374df338ba 100644
+--- a/functions/shared/exactMath/parametricAnswer.mjs
++++ b/functions/shared/exactMath/parametricAnswer.mjs
+@@ -81,9 +81,16 @@ const MOST_LOOKS = 4e6;
+ const lookAlong = (curve, wide, angles, onto = (at) => at) => {
+   const weight = nodesOf(curve.x).length + nodesOf(curve.y).length;
+   let looks = 0;
+-  const point = (t) => { looks += weight; const [x, y] = [curve.x, curve.y].map((tree) => nearValue(tree, { x: t }, angles, true)); return Number.isFinite(x) && Number.isFinite(y) ? onto([x, y]) : null; };
++  const values = (t) => { looks += weight; return [curve.x, curve.y].map((tree) => nearValue(tree, { x: t }, angles, true)); };
++  const point = (t) => { const [x, y] = values(t); return Number.isFinite(x) && Number.isFinite(y) ? onto([x, y]) : null; };
++  const noneAt = (t) => values(t).some(Number.isNaN);
+   const found = SPREAD.map((t) => [t * wide, point(t * wide)]);
+-  const seen = found.filter(([, at]) => at);
++  /* Where the curve begins or ends between two of these, as √(1 − 9t²) at 1/3: the last t with a point, the nearest sixty. */
++  const edges = found.flatMap(([t, at], index) => (index && !at !== !found[index - 1][1] ? [at ? [t, found[index - 1][0]] : [found[index - 1][0], t]] : []))
++    .sort(([a], [b]) => Math.abs(a) - Math.abs(b)).slice(0, 60)
++    .map(([on, off]) => { for (let i = 0; i < 60; i += 1) { const mid = (on + off) / 2; if (point(mid)) on = mid; else off = mid; } return [on, point(on)]; });
++  const seen = [...found.filter(([, at]) => at), ...edges].sort(([a], [b]) => a - b);
++  const [fromAlways, toAlways] = [found[0][0], found.at(-1)[0]].map((t) => !noneAt(t));
+   // Far from zero: √t begins at 0, and that is a point of it.
+   const out = (index) => Math.abs(seen[index][0] / wide) > 20;
+   const ends = ENDS.map((places) => places.map((t) => point(t * wide)));
+@@ -123,8 +130,8 @@ const lookAlong = (curve, wide, angles, onto = (at) => at) => {
+     const gaps = seen.map(([, at]) => gap(at));
+     // Near it all the way to the last t is only coming nearer, as 1/t does to 0.
+     let [first, last] = [0, gaps.length - 1];
+-    while (first <= last && out(first) && gaps[first] <= close) first += 1;
+-    while (last >= first && out(last) && gaps[last] <= close) last -= 1;
++    while (fromAlways && first <= last && gaps[first] <= close) first += 1;
++    while (toAlways && last >= first && gaps[last] <= close) last -= 1;
+     // Where x, or y, goes past the point's own between two places next to each other: the nearest forty.
+     const passes = [];
+     for (let index = first + 1; index <= last; index += 1) for (const axis of [0, 1]) if (between(target[axis], seen[index - 1][1][axis], seen[index][1][axis])) passes.push([axis, index]);
+@@ -175,6 +182,19 @@ const oneForEach = (sides, key, wide, angles) => {
+   return null;
+ };
+ 
++/* Places just inside where the graph begins or ends, as at 20 for y = √(x − 20): the eight nearest zero. */
++const besideEdges = (has) => {
++  const grid = [...Array.from({ length: 481 }, (_, index) => (index - 240) / 4), ...FAR_PLACES.filter((at) => Math.abs(at) > 60)].sort((a, b) => a - b);
++  return grid.slice(1).map((to, index) => [grid[index], to]).filter(([from, to]) => has(from) !== has(to))
++    .sort(([a], [b]) => Math.abs(a) - Math.abs(b)).slice(0, 8)
++    .flatMap(([from, to]) => {
++      let [on, off] = has(from) ? [from, to] : [to, from];
++      const inward = Math.sign(on - off);
++      for (let i = 0; i < 60; i += 1) { const mid = (on + off) / 2; if (has(mid)) on = mid; else off = mid; }
++      return [0.01, 0.5, 1, 2, 3].map((by) => on + inward * by).filter(has);
++    });
++};
++
+ /** How much of the graph the student's reaches: 'all', 'some' or, when it is not sure, 'most'. */
+ const reach = (typed, key, sides, angles) => {
+   const wide = angles === 'degrees' ? TURN : 1;
+@@ -183,6 +203,7 @@ const reach = (typed, key, sides, angles) => {
+   if (single) {
+     own = lookAlong(typed, wide, angles, (at) => [at[single.axis], 0]);
+     [near, distant] = [KEY_PLACES, FAR_PLACES].map((places) => places.filter(single.has).map((at) => [at, 0]));
++    near.push(...besideEdges(single.has).map((at) => [at, 0]));
+     // 1/t comes to 10⁻¹⁵, which stands for 0.
+     on = (at) => single.has(Math.round(at[0] * 1e9) / 1e9);
+   } else {
+diff --git a/tests/platform/parametricAnswer.test.mjs b/tests/platform/parametricAnswer.test.mjs
+index fbf220da25ed3bc9f60a0ac498e77c5712a3930b..76026cee9af02571b39a840b2a0f477746f8bccf 100644
+--- a/tests/platform/parametricAnswer.test.mjs
++++ b/tests/platform/parametricAnswer.test.mjs
+@@ -117,11 +117,43 @@ test('a slow circle, a point only come near to, and a graph with no letter alone
+   assert.equal(says('x=1-1/t,y=t', 'x=1-1/t,y=t', 'y=xy+1'), 'right');
+   // The key, x = t, shows one point for each x.
+   for (const whole of ['ln(t)+37', 'ln(t)-400', '2ln(t)']) assert.equal(says(`x=${whole},y=37(${whole}-20)^2+5`, 'x=t,y=37(t-20)^2+5', 'y-5=37(x-20)^2'), 'right', whole);
++  // A graph that begins and ends, where the student's t is another one.
++  for (const angles of ['radians', 'degrees']) for (const on of ['3t', '6t', '7t', '-3t', 't+1/3', 't/7', 't/10', 't-100', 't^2']) assert.equal(says(`x=${on},y=√(9-(${on})^2)`, 'x=t,y=√(9-t^2)', 'y=√(9-x^2)', angles), on === 't^2' ? 'wrong' : 'right', `${on} ${angles}`);
++  assert.notEqual(says('x=√(9t^2),y=√(9-9t^2)', 'x=t,y=√(9-t^2)', 'y=√(9-x^2)'), 'right', 'the right half of it');
++  // e^t is too small to hold far to the left, and is still a number there; it is never 0.
++  for (const whole of ['e^t+t', '2^t+t', 't-e^(-t)', 'ln(e^t)', 'ln(2^t)']) assert.equal(says(`x=${whole},y=5(${whole})+49`, 'x=t,y=5t+49', 'y=5x+49'), 'right', whole);
++  assert.equal(says('x=e^t,y=5e^t', 'x=t,y=5t', 'y=5x'), 'wrong');
++  // 1/t^5 is soon as good as 0, and never 0.
++  for (const angles of ['radians', 'degrees']) for (const near of ['1/t^5', '3-1/t^7']) assert.equal(says(`x=${near},y=5(${near})`, 'x=t,y=5t', 'y=5x', angles), 'unread', near);
++  assert.equal(says('x=3/(t^2-4),y=15/(t^2-4)', 'x=t,y=5t', 'y=5x', 'degrees'), 'unread');
++  // Steps that shrink this slowly still come to a stop, at 300.
++  assert.equal(says('x=300ln(t)/(300+ln(t)),y=300ln(t)/(300+ln(t))', 'x=t,y=t', 'y=x'), 'unread');
++  // Degrees: a whole turn is 360, and is looked at closely enough.
++  assert.equal(says('x=tan(t),y=3tan(t)-7', 'x=t,y=3t-7', 'y=3x-7', 'degrees'), 'right');
+   // So long that it is not looked at to the end.
+   const waves = Array.from({ length: 14 }, (_, at) => `sin(${at + 1}t)`).join('+');
+   assert.equal(says(`x=(${waves})/2,y=(${waves})/2`, 'x=t,y=t', 'y=x'), 'unread');
+ });
+ 
++test('a graph that begins or ends away from zero', () => {
++  const says = (typed, key, relation, angles) => judgeExactAnswer(typed, [key], { ...spec(relation), angles }).status;
++  const sg = (number) => (number < 0 ? `${number}` : `+${number}`);
++  for (const angles of ['radians', 'degrees']) for (const at of [-29, -6, 3, 20, 27]) {
++    for (const [graph, by] of [[(x) => `√(${x}${sg(-at)})`, 1], ...(at > 0 ? [[(x) => `√(${at}-(${x}))`, -1]] : []), [(x) => `ln(${x}${sg(-at)})`, 1]]) {
++      const key = `x=t,y=${graph('t')}`;
++      const problems = exactAnswerProblems({ ...spec(`y=${graph('x')}`), angles }, [key]);
++      assert.deepEqual(problems, [], `${key} ${angles}`);
++      for (const late of [1, 9]) { const part = `${at + by * late}${by > 0 ? '+' : '-'}t^2`; assert.notEqual(says(`x=${part},y=${graph(part)}`, key, `y=${graph('x')}`, angles), 'right', `${part} ${angles}`); }
++    }
++  }
++  // It begins at 20 and ends at 40, and this stops at 37.
++  assert.notEqual(says('x=37-17sin(t)^2,y=√(100-(7-17sin(t)^2)^2)', 'x=t,y=√(100-(t-30)^2)', 'y=√(100-(x-30)^2)', 'radians'), 'right');
++  assert.notEqual(says('x=37-t^2,y=√(100-(7-t^2)^2)', 'x=t,y=√(100-(t-30)^2)', 'y=√(100-(x-30)^2)', 'radians'), 'right');
++  for (const [root, why] of [['√(-t)', 'has a root this box does not read'], ['√(-5-t)', 'has a root this box does not read'], ['√(-5-t^2)', 'has an even root of a negative number'], ['√(-5t^2)', 'has an even root of a negative number']]) assert.equal(judgeExactAnswer(`x=t,y=${root}`, ['x=t,y=t'], spec('y=x')).why, why, root);
++  for (const [typed, key, relation] of [['x=e^t+19,y=t', 'x=t,y=ln(t-19)', 'y=ln(x-19)'], ['x=e^t-3,y=t', 'x=t,y=ln(t+3)', 'y=ln(x+3)'], ['x=3-e^t,y=t', 'x=t,y=ln(3-t)', 'y=ln(3-x)']]) assert.equal(says(typed, key, relation, 'radians'), 'right', typed);
++  assert.equal(says('x=t^2+20,y=|t|', 'x=t,y=√(t-20)', 'y=√(x-20)', 'degrees'), 'right');
++});
++
+ test('the student is told why an answer is not read, and an author why a question is not set up right', () => {
+   const key = 'x = t, y = 2t + 1';
+   const line = spec('y = 2x + 1');
+-- 
+2.43.0
+

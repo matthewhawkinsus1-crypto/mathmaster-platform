@@ -1,0 +1,55 @@
+From 498afac5780cbe214a1a5c00e077b23262f47b81 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 02:39:19 +0000
+Subject: [PATCH] Switch ledger: both sets with the second parametric repair
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/exactMath/exactValue.mjs.json         | 5 +----
+ .../functions/shared/exactMath/nearValue.mjs.json          | 7 +------
+ .../functions/shared/exactMath/parametricAnswer.mjs.json   | 7 +------
+ 3 files changed, 3 insertions(+), 16 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index d40aabf4baa07b437c1e3065203d2f5948422e21..222a576d03e4f37c1eda9b6a42b40d2b98fd1463 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"0820ec335b52b52c","at":"+263,5","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"5f81e4b12686c617","at":"+243","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"9d59df772ba93e9d","at":"+1,474 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"aacc786dff5b742b","at":"+275","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."}
++{"key":"902d4a224923a4c7","at":"+1,480 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+index 3b640390e2fce17502cda61f775c7e515e314bc2..833c48df853f69acf4486ea87d5fa26b2f9ebe2d 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/nearValue.mjs.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"0f5df2300e82ee50","at":"+26","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"54b21b941587947d","at":"+37","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"915aec99d0f00b01","at":"+1,74 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"b05298c89859cc6e","at":"+9","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"ba8b9e2eb9606b0c","at":"+41,4","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"df7d5ac1fceaaaa3","at":"+13,2","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."}
++{"key":"46c017e68d1507fe","at":"+1,79 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+index 0573117ac0fe1d960ee269170a1e9a887ffbe50e..d4ae08e1bfea989fd0ee185cfbda562765660448 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"0cd09c6c2657b4f9","at":"+133,2","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"125ba6b051194667","at":"+206","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"539978cdbc0b853c","at":"+88,6","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"5c15aaf9f4bfad0c","at":"+84,3","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"90a4660675788cee","at":"+185,13","box":"b","what":"Nothing for the current district: only questions that ask for an exact answer use it, behind the new courses switch."},
+-{"key":"cd2f909ce341285a","at":"+1,217 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
++{"key":"518ebb7ce91b99da","at":"+1,238 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+-- 
+2.43.0
+

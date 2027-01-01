@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 76 patches, in order
+# Geometry and Precalculus: 78 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 76. Applied in order, they give the last tree below.
-- **75 and 76 are new, and with the audits** (item 37 below): the repair both asked for on 73. Take 73 only with 75 on top.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 78. Applied in order, they give the last tree below.
+- **77 and 78 are new, and with the audits** (item 38 below): a second, smaller repair of 73.
+- **75 and 76** (item 37 below): the repair both asked for on 73. Take 73 only with 75 and 77 on top. Audit eight: TAKE. Audit ten: with the repair in 77.
 - **72 to 74** (items 35 and 36 below). Audits eight and ten: 72 TAKE; 73 with the repair.
 - **68 to 71** (items 33 and 34 below). Take 68 only with 70 on top. Audits eight and ten: TAKE, with 72.
 - **60 to 67** (items 28 to 32 below). Take 61 only with 64 and 66 on top. Audits eight and ten: TAKE, joined too, nothing owed.
@@ -100,6 +101,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 74 | The switch ledger, counted over the whole set | `78ef65f3625a5b135d8a24d08ccf2fa01729027d` | `2fe2d89aee34292be58e7b6abdf3fff660db8239` | `dd78ec849c0eb7f859f059a5dc34697914bc5e49edaf124790f81005251963f9` |
 | 75 | Parametric equations: the whole of a graph is looked for along its own letter | `dc0625fd36351afe8d5cd657c6044461ac318286` | `a57f6334ac5547044754ab90dd98d42635cf9411` | `e15ab6f02a1c99d03447c7cc6b33ed249f975bf0e5ebf8ac7b447f97b04d3dc2` |
 | 76 | The switch ledger, counted over the whole set | `f959170eef2e129f96062a3e9720591e088bfeaf` | `31759dbff4009252f1e0b2804cb68fa3a4b236b0` | `a1e47b351d671b48494ff1f833365820ab5ac447b51ae5c7ea5ba15f87e90577` |
+| 77 | Parametric equations: graphs that begin or end, and e^t far to the left | `b608bace29699cb219345a631f314efcf0e709a2` | `f1c76c10b998ccbb88f07e3696408519c22359b5` | `41d86b02f4a02e9422bc860bf66709285a660f5dddc472a6881f1fd002b0f2ca` |
+| 78 | The switch ledger, counted over the whole set | `5d261c83ad48374ac33432c76dcf3088b8e51b05` | `ab0f063ecf5f71e6efa361dd39445e547aaa8bb5` | `8c962d40331642460f0f1bd601edffb760451efe184eeb5a2879e22e26ce25bc` |
 
 ## What is not as the audits read it
 
@@ -181,6 +184,12 @@ Everything not named here is the audited code, moved.
     - A key that gives only a part of its relation is refused when the question is imported.
     - θ pasted as the character is read.
     - Not seen: one point left out at a place that is not looked at, as x = 1/t + 0.7 leaves out 0.7.
+38. **Graphs that begin or end, as y = √(x − 20) or a half circle** (77; 78 is the ledger).
+    - Where a curve begins or ends between two places looked at, that place is now found. Without it, x = 3t was marked wrong on the half circle y = √(1 − x²), and some good keys were refused at import.
+    - The graph's own beginning and end are looked at closely. A piece missing there was marked right.
+    - e^t far to the left is as good as 0, not unknown: x = e^t + t is right on a line. Nor is e^t + 19 − 19 ever taken for 0: x = e^t + 19, y = t is right for y = ln(x − 19).
+    - 1/t⁵ is soon as good as 0 and never 0, so that goes to the teacher.
+    - √(−5 − x) is still not read, and now says "has a root this box does not read".
 
 ## Checks
 
@@ -223,7 +232,10 @@ Everything not named here is the audited code, moved.
 | Patch 75: planted faults | 27 of 27 red |
 | Patch 75: made answers | 2,057 random lines, parabolas, cubics and ellipses, moved by up to 999, in radians and degrees: all 1,560 whole graphs right, all 497 parts wrong. 1,694 chosen answers, nearly all on lines: all 726 whole graphs right, no part right, and a line with one point left out goes to the teacher |
 | Patches 68 to 74: full platform suite, tool tests | on the joined tree 6727c6cbac8a: 25,962 tests, 25,959 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165 |
-| Patches 68 to 76: full platform suite, tool tests, `polish-screens` | on the joined tree 3326db344fbe: going |
+| Patch 77: planted faults | 17 of 17 red |
+| Patch 77: made answers | graphs beginning or ending at every whole number from −60 to 60 (√, ln, 1/√), both angle settings: every key accepted but √(h − x) for h of 0 and less, which is not read; 3,872 later-starting parts, none right. 941 random whole graphs and parts: all as they should be |
+| Patches 68 to 76: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 3326db344fbe: 25,964 tests, 25,961 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 645 checks |
+| Patches 68 to 78: the same | on the joined tree 51935068dd5a: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

@@ -286,7 +286,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 - **Not covered:** a question that limits t, such as 0 ≤ t ≤ 2.
 - **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
   - *Above the box:* "Write x and y with t, and a comma between them, such as x = 2t, y = t + 5."
-  - *When it needs changing*, each after "Your answer": "needs both x = and y =, such as x = 2t, y = t + 5", "needs x and y each written with t, not with x or y", "needs the same letter in both, such as t", "needs a letter such as t in it".
+  - *When it needs changing*, each after "Your answer": "needs both x = and y =, such as x = 2t, y = t + 5", "needs x and y each written with t, not with x or y", "needs the same letter in both, such as t", "needs a letter such as t in it", "has a root this box does not read".
 
 **Built, not turned on: one function written as two or three (P.2C).** "Let h(x) = √(x² + 1). Write rules for f and g so that h(x) = f(g(x))." The student types f(x) = √x, g(x) = x² + 1. There are six example questions.
 
