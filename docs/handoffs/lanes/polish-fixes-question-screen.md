@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 21:48 UTC: EX3 is finished on this lane's side
+
+- **The whole suite is green on `f4cdbb6f4472`:** 27,251 tests, 27,249 pass, 0 fail, 2 skipped; lint clean.
+- **And with the moving mend, on main:** 27,251 tests: 27,249 pass, 0 fail, 2 skipped; lint exit 0. That was the moving mend's first whole-suite run.
+- **EX3 waits only for** the integrator's yes to `WorkedExamplePlayer.jsx` and the owner's yes.
+- **For a later patch, not started:** a break before a plus or minus where one side of an equation is too long; the "Why" box; the scrolling line's words inside its named region.
+
 ## 1 January 2027, 20:05 UTC: both TAKEs stand on the recut EX3
 
 - **Track 6's auditor:** "MY TAKE STANDS, for f4cdbb6f4472 ... and for the joined file edab794bbae3 ... four lines ... and nothing else; no line of the app."

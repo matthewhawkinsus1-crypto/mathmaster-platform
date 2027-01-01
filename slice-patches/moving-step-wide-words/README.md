@@ -87,7 +87,9 @@ All browser runs are on the shared sealed rig, in Chromium, on the test page `fe
 
 **Nothing moves at normal text.** In all four point-slope steps at 1366, 390 and 320 px, the slide, sentence, picture, why, list and buttons have the same place and size as on main, to a tenth of a pixel. The largest difference in any pixel is 32 of 255, the smoothing of an edge. Before-and-after pictures are in `pictures/`, with the 200% text sizes.
 
-**Not run:** the whole suite on this patch; Safari and Firefox; touch on a real phone; a real screen reader (what it is given was read from the browser's accessibility tree).
+**The whole suite, later the same day:** run on this patch together with EX3 (`slice-patches/examples-whole-on-a-phone/`) on main: 27,251 tests: 27,249 pass, 0 fail, 2 skipped; lint exit 0. Not run on this patch alone.
+
+**Not run:** Safari and Firefox; touch on a real phone; a real screen reader (what it is given was read from the browser's accessibility tree).
 
 Run by track 13's auditor, not by this lane: this patch together with 01 to 28.
 
