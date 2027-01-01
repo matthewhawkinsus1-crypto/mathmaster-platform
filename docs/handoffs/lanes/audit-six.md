@@ -21,6 +21,21 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The secure Test check that goes red now and then (asked by the integrator, 1 January)
+
+`newStudentViewSecureTest.mjs`, "trying every way out is as many integrity events as today", on Monday's whole list, `7f01064137d2`. **It is the check's timing. My word on the new student view stands: no blocker found; 14 may go in.**
+
+- The event is "left full screen". The browser leaves full screen when it asks "Leave this page?", in both views alike.
+- The check counts at once. The page hears of the change 20 to 130 thousandths of a second after the address is typed, and saves the event a moment later. The view that is read first can still say 0.
+- It goes both ways. Three runs as written, all red: on one screen each in the first two, today's view 1 and the new view 0; in the third, that on one screen and the other way round on another.
+- "The saved words are today's", red beside it, fits the same cause: the message about the event is up in one view and not yet in the other. It was red in two of the three runs, each time on the screen where the count was.
+- Saved in every one of 32 tries where the student stays, 16 in each view.
+- The code that records the event and the secure Test screen are the same files for both views, and Monday's list does not change them.
+- It shows only in the small headless browser. The full browser here, with and without a window, does not leave full screen for that question, so the check passes there and proves less.
+- With a wait of a second and a half before the count: four runs, all green. With the event then taken out of the new view on purpose, all four screens go red, so the wait hides no lost event.
+- For the lane, after Monday and tests only: wait until the count has settled, in both views, then compare. Do not skip or loosen it.
+- Not tried: a real server, a real Chromebook, Safari or Firefox. The script's last part, `own`, was not run.
+
 ## The classic view is really checked (records lane, 1 January)
 
 `slice-patches/classic-view-checks/CLASSIC-VIEW-IS-CHECKED.patch`, `1b9bb9c56bb2`, at `950005150a`. Built on Monday's whole list, `7f01064137d2`, it gives `a87b3492e4f5`, as stated. Ledger clean. **TAKE.** Tests only.
