@@ -297,6 +297,18 @@ The new student view had the same fault, and the same code mends it. Full run: p
 - **Raised by audit ten, both older than `main-9`, neither mended:** a script's own `context.request` to this machine that is answered with a redirect follows it outside, unnamed; and full Chrome, which `CHROMIUM_PATH` can name, sends WebRTC packets past the block (the headless shell sends none).
 - **Not run:** GitHub's own browser build (Chromium 140): its download is blocked here. `[::1]`: this machine has no IPv6.
 
+## For set 2, its first row: `main-11`, a file held back waits in the page
+
+`main-11-A-HELD-FILE-WAITS-IN-THE-PAGE.patch`, sha256 `12ede265efa846fc0a195c6078241e62a70a0432eb3be21eb57c63770eaa644d`, on `main-10` (`1916d77183a1`): tree `b2c834346306`. One browser script, no app code, no workflow. Not yet audited.
+
+- **Fault:** the guard listens to every request. Playwright 1.55.0 (CI's) then keeps an object for each, and past 10,000 alive it throws away the oldest. `newStudentViewQuestion.mjs` holds one request open on purpose, and now and then that one goes: "The object has been collected". The run dies there.
+- **How often:** on 1.55.0 here, 5 of 5 runs with the guard died; on main without it, 0 of 1. On GitHub with the guard it passed the one time it ran (289 of 289, job 164707252221). About 17 pages are open at once, and this machine is at the 10,000 from early on (about 50 clear-outs before it dies), so it turns on how many requests come while the one is held. Likely less often on GitHub; not measured.
+- **Mend:** the file is answered at once with a module that waits in the page until it is told to go on. Nothing is held open. What the page sees is the same: its file is late.
+- **After it,** on 1.55.0: 2 of 2 runs reach the end, 289 of 289 and 288 of 289. The one red, Log Out in full screen, is red now and then on plain main here too; the polish lane's `19b` mends it.
+- **With the view's patches:** 01 to 12, 12b, 13 to 19, 19b, and 20 to 22 apply after it unchanged. Trees: 14 `d548f54ec7cf`, 19 `9bcd9c488fc6`, 19b `e3be6f22c811`, 22 `6b7252b7f895`.
+- **Not taken:** letting the guard listen for failed requests only. It would miss one sent as a page closes (7 of 10 tries).
+- **Two other scripts** hold a request the same way (`assignmentGraphingCalculator.mjs`, `languageToolsKeepTheirPlace.mjs`). The second passes on 1.55.0; the first was not run on it.
+
 ## For pull request 1043: `main-10`, the SDK's own question to Google
 
 `main-10-SDK-PROBE-FAILS-NOTHING.patch`, sha256 `d06523150fe66f92e57e0a99c21afbc01ab7103c565e6ec1239b08a68e8497dd`, on `main-9` (`3ff47d4cb7aa`): tree `1916d77183a1`. Tests only, no app code, no workflow. TAKE by audit ten, 1 Jan (raised: its tests put the SDK's question first and the other address second, never the other way round; the patch is right in that order too).
