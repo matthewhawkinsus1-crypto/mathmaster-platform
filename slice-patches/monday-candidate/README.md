@@ -2,30 +2,34 @@
 
 **Not a deliverable.** The list closed on Friday 1 January 2027, 18:00 UTC. Each set goes to main as its own pull request, in this order; each is made on main after the one before it is there. This page says which patches, which tree each gives, and what was run on it.
 
-Base: main `39c9edb0c258`. 57 patches, no clash. **End tree: `d7572223fe2a`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
+Base: main `39c9edb0c258`. 58 patches, no clash. **End tree: `fb5ed51eebb5`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
 
 | Pull request | Patches | Tree after it | Switch ledger, against the tree before it |
 | --- | --- | --- | --- |
-| 1. The keypad set | 14 | `4b5f75cb343e` | clean |
-| 2. The new student view, with 19b and 57x | 22 | `240871cfe875` | clean |
-| 3. The switch-on set, with the look-alike set | 17 | `5e318f105eea` | clean |
-| 4. The export mend | 1 | `0a644ab1ec7a` | clean |
-| 5. The demo's patches 1 and 2 | 2 | `c51c170b4713` | clean |
-| 6. The classic view is checked (tests only) | 1 | `d7572223fe2a` | clean |
+| 1. The keypad set, with `main-9` | 15 | `3ff47d4cb7aa` | clean |
+| 2. The new student view, with 19b and 57x | 22 | `bd552a154e4e` | clean |
+| 3. The switch-on set, with the look-alike set | 17 | `fbeff4fac107` | clean |
+| 4. The export mend | 1 | `9630ca6bb23e` | clean |
+| 5. The demo's patches 1 and 2 | 2 | `200a9a42db04` | clean |
+| 6. The classic view is checked (tests only) | 1 | `fb5ed51eebb5` | clean |
 
 **The ledger is clean only in this order.** Measured against today's main, the demo's tree is red: its hunks belong to screens the sets before it bring. So its pull request is opened when they are on main.
+
+**After the close** one patch came in: `main-9-GUARD-ON-CI-PLAYWRIGHT` (two test files; audit ten takes it), last in the keypad set. Without it every guarded browser script stops on CI's Playwright 1.55.0, as the first pull request showed. It changes every tree after it; no other patch changed. As the list closed, without it, the six trees were `4b5f75cb343e`, `240871cfe875`, `5e318f105eea`, `0a644ab1ec7a`, `c51c170b4713`, `d7572223fe2a`.
 
 **First load** against main, sign-in / student Home / teacher Home, compressed: **+340 / +2,195 / -27,422 bytes**.
 
 ## What was run
 
-On the end tree `d7572223fe2a`:
+On `fb5ed51eebb5`: the test file `main-9` changes, green.
+
+On `d7572223fe2a`, the end tree as the list closed (without `main-9`):
 
 - platform suite: 25,255 passed, 2 skipped, 0 failed; tools 2,165 passed; lint without an error.
 - `firestore-certifications-districts`, with the demo district's rehearsal: green.
 - `real-rules-browser`, with the demo district's walk: green, 7 steps. Database rules: 258 checks and 590 tests, all passed.
 - CI's own `switch-ledger` job is red when this whole tree is measured at once against today's main. That is the order said above, not a fault of a patch: each pull request is clean against the one before it.
-- All browser jobs of CI, from the beginning: started 1 January, 18:30 UTC.
+- All browser jobs of CI were started again on 1 January; the rest goes on upon the new end tree, with CI's Playwright 1.55.0.
 
 On `d2be595a9ad9`, which is the tree after pull request 4 without 19b (three test files):
 
@@ -38,6 +42,8 @@ On `d2be595a9ad9`, which is the tree after pull request 4 without 19b (three tes
 | the secure Test step of the new view | the check read a count about 0.1 s too early, in either view; mended by 19b, then 8 of 8 green |
 | Log Out from full screen on a laptop | the check looked at once, the browser needs up to 26 thousandths of a second; mended by 19b |
 | a whole Live Challenge, its second lobby | seen once: the teacher's console did not count the student within 15 s. Not again in 10 more tries. **Unexplained.** These patches do not touch the console, its rules or its server code |
+
+All browser jobs above used this machine's newer Playwright, not CI's 1.55.0. So they do not show that a job is green in CI.
 
 Whole, on `7f01064137d2` with the classic view mend: `newStudentViewPlaces` 522 checks and `blankSubmit` 217, all green.
 
