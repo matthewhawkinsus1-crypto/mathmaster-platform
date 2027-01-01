@@ -1,0 +1,391 @@
+From 2c2b02daf27621dcf838c4d3d9bc7788a53defda Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 02:47:30 +0000
+Subject: [PATCH] A moving graph step's equation is never cut off on a small
+ phone
+
+At 200% text on a phone 320 or 360 px wide, the point-slope example's
+equation ran past the slide and was cut off, and the picture under it
+grew past the edge with it. Where an equation does not fit on its line,
+it now goes on to a new line after its equals sign; where it fits,
+nothing is changed, and a screen reader hears it whole either way.
+What is still too wide scrolls inside its own line, which is then a
+named Tab stop, and its cut end fades.
+
+Only in a build with MOVING_EXPLANATIONS on.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/moving-explanations.md              |   1 +
+ .../workedExample/MovingBoard.jsx.json        |   4 +-
+ .../supports/workedExample/MovingBoard.jsx    |  92 ++++++-
+ tests/browser/movingStepWideWords.mjs         | 227 ++++++++++++++++++
+ 4 files changed, 322 insertions(+), 2 deletions(-)
+ create mode 100644 tests/browser/movingStepWideWords.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/moving-explanations.md b/docs/plans/switch-ledger/notes/moving-explanations.md
+index 4b82039c90..1cb3d0e6a0 100644
+--- a/docs/plans/switch-ledger/notes/moving-explanations.md
++++ b/docs/plans/switch-ledger/notes/moving-explanations.md
+@@ -13,3 +13,4 @@ Every hunk is box **b**: off, a worked example is drawn and played as it was.
+ 
+ - `movingStage.js` (`withPlaneStages`) and the hunks in `planeReplay.js`: with the switch on, each step of a graph example also says what it adds to the picture. Off, the replay is returned as it was.
+ - `MovingBoard.jsx` (`MovingPlane`), `movingPlan.js`, and the hunks in `WorkedExamplePlayer.jsx`: what a step adds comes in one part at a time, on the player's own figure. `PlaneFigure`'s `arrive` is undefined off, so its marks have no `style`, as before; the why is drawn where it was.
++- `MovingBoard.jsx` (`StepWords`): in a graph step's sentence, an equation too wide for its line (200% text on a small phone) goes on to a new line after its equals sign, and a screen reader still hears it whole. What is still too wide scrolls in its own line, which is then a named Tab stop, and its cut end fades. The file is in no build with the switch off.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+index 6e9e172309..e6f0977aa1 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"6bf16b7544c199b0","at":"+1,264 (added)","box":"b","what":"Moving explanations, Back stops Play (switch off): +import { useEffect, useRef, useState } from 'react';"}
++{"key":"6bf16b7544c199b0","at":"+1,264 (added)","box":"b","what":"Moving explanations, Back stops Play (switch off): +import { useEffect, useRef, useState } from 'react';"},
++{"key":"873f556476886bbf","at":"+218","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-explanations.md): the sentence is drawn in StepWords"},
++{"key":"fd9134548c78e1d2","at":"+103,90","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-explanations.md): a graph step's sentence: an equation too wide for its line goes on after its equals sign, and what is still too wide scrolls and fades (StepWords)"}
+ ]
+diff --git a/src/platform/supports/workedExample/MovingBoard.jsx b/src/platform/supports/workedExample/MovingBoard.jsx
+index e03847826b..8467683a83 100644
+--- a/src/platform/supports/workedExample/MovingBoard.jsx
++++ b/src/platform/supports/workedExample/MovingBoard.jsx
+@@ -100,6 +100,96 @@ function Struck({ on, still, slow }) {
+   );
+ }
+ 
++/*
++ * THE STEP'S SENTENCE, WHOLE AT ANY TEXT SIZE. A formula does not wrap, so at
++ * 200% text on a phone a long one ran past the slide and was cut off. Only
++ * where an equation is wider than its line, it goes on to a new line after its
++ * equals sign, as on paper; where it fits, nothing is changed.
++ *
++ * What is still too wide scrolls in its own line, which is then a Tab stop
++ * with a name, and its cut end fades: cut plainly, a plus reads as a minus.
++ *
++ * The words that are read aloud by a screen reader are a copy of their own,
++ * always there and never broken, so the slide's live region hears each
++ * equation whole and once, and is told nothing when the line is broken.
++ */
++const breakAtEquals = (words) => String(words ?? '').replace(/\$([^$]+)\$/g, (whole, latex) => {
++  let depth = 0;
++  for (let at = 0; at < latex.length; at += 1) {
++    if (latex[at] === '{') depth += 1;
++    else if (latex[at] === '}') depth -= 1;
++    else if (latex[at] === '=' && !depth && latex.slice(at + 1).trim()) return [mathsOf(latex.slice(0, at + 1).trim()), mathsOf(latex.slice(at + 1).trim())].join(' ');
++  }
++  return whole;
++});
++const fade = ({ side, top, height }) => ({
++  position: 'absolute',
++  top,
++  height,
++  [side]: 0,
++  width: '1.6em',
++  pointerEvents: 'none',
++  background: `linear-gradient(to ${side}, transparent, var(--mm-surface-tint) 75%)`,
++});
++// Every formula an edge of the line cuts, and which edge: where it is, from the top of the line.
++const cutFormulas = (line, words) => {
++  const edge = line.getBoundingClientRect();
++  return [...words.querySelectorAll('math-span, math-div')].flatMap((formula) => {
++    const box = formula.getBoundingClientRect();
++    // A formula wider than its line has a box as wide as the line, and is drawn past it.
++    const right = box.left + Math.max(box.width, formula.scrollWidth);
++    const at = { top: Math.round(box.top - line.parentElement.getBoundingClientRect().top), height: Math.round(box.height) };
++    return [
++      ...(box.left < edge.left - 1 && right > edge.left + 1 ? [{ side: 'left', ...at }] : []),
++      ...(right > edge.right + 1 && box.left < edge.right - 1 ? [{ side: 'right', ...at }] : []),
++    ];
++  });
++};
++
++function StepWords({ MathText, children }) {
++  const ref = useRef(null);
++  // How wide the sentence's widest formula is in one piece, in ems: what the line must hold to be put back together.
++  const needs = useRef(0);
++  const [broken, setBroken] = useState(false);
++  const [wide, setWide] = useState(false);
++  const [faded, setFaded] = useState([]);
++  const inTwo = breakAtEquals(children);
++  const canBreak = inTwo !== children;
++  useEffect(() => {
++    const line = ref.current;
++    if (!line) return undefined;
++    const words = line.firstElementChild;
++    const measure = () => {
++      const room = line.clientWidth;
++      const over = words.scrollWidth - room > 1;
++      const em = parseFloat(getComputedStyle(words).fontSize) || 16;
++      if (!broken && over && canBreak) { needs.current = words.scrollWidth / em; setBroken(true); return; }
++      if (broken && needs.current * em <= room) { setBroken(false); return; }
++      setWide(over);
++      const cut = over ? cutFormulas(line, words) : [];
++      setFaded((was) => (JSON.stringify(was) === JSON.stringify(cut) ? was : cut));
++    };
++    measure();
++    line.addEventListener('scroll', measure, { passive: true });
++    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
++    // Every element inside too: a formula is drawn only when it comes on screen, which can be long after its line is.
++    resized?.observe(line);
++    for (const inside of line.querySelectorAll('*')) resized?.observe(inside);
++    const later = [setTimeout(measure, 120), setTimeout(measure, 600), setTimeout(measure, 1500)];
++    return () => { line.removeEventListener('scroll', measure); resized?.disconnect(); later.forEach(clearTimeout); };
++  }, [children, broken, canBreak]);
++  // Room above and below, taken back by the margin: a fraction stands taller than its line, and would lose its top.
++  return (
++    <div style={{ position: 'relative', minWidth: 0 }}>
++      <div ref={ref} {...(wide ? { role: 'region', tabIndex: 0, 'aria-label': 'This step in words, scrolls sideways' } : {})} style={{ minWidth: 0, maxWidth: '100%', overflowX: 'auto', overflowY: 'hidden', padding: '6px 0', margin: '-6px 0' }}>
++        <p aria-hidden="true" data-moving-words="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.55, overflowWrap: 'anywhere' }}><MathText>{broken ? inTwo : children}</MathText></p>
++        <p data-moving-spoken="" className="mm-visually-hidden"><MathText>{children}</MathText></p>
++      </div>
++      <span aria-hidden="true">{faded.map((cut, index) => <span key={index} data-moving-fade={cut.side} style={fade(cut)} />)}</span>
++    </div>
++  );
++}
++
+ /*
+  * A STEP ON THE PLANE. The player's own figure (PlaneFigure), with what the
+  * step adds coming in one part at a time: the rise, the run, the point, the
+@@ -125,7 +215,7 @@ function MovingPlane({ MathText, slide, moving, Figure }) {
+   return (
+     <div data-moving-board={board.kind} data-moving-beat={moving.beat} data-moving-last={moving.last} data-moving-parts={stage.parts.join(' ')} style={{ display: 'grid', gap: 10, minWidth: 0 }}>
+       {/* The step's words come first: under the picture, a phone would hide them. */}
+-      <p data-moving-words="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.55, overflowWrap: 'anywhere' }}><MathText>{slide.show}</MathText></p>
++      <StepWords MathText={MathText}>{slide.show}</StepWords>
+       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start', minWidth: 0 }}>
+         <div style={{ flex: '0 1 18rem', minWidth: 0 }}><Figure plane={board.plane} arrive={arrive} /></div>
+         {slide.why ? <p data-example-why="" className="mm-example-why" style={{ flex: '1 1 12rem', minWidth: 0 }}><strong>Why: </strong><MathText>{slide.why}</MathText></p> : null}
+diff --git a/tests/browser/movingStepWideWords.mjs b/tests/browser/movingStepWideWords.mjs
+new file mode 100644
+index 0000000000..274f4d932d
+--- /dev/null
++++ b/tests/browser/movingStepWideWords.mjs
+@@ -0,0 +1,227 @@
++// A MOVING STEP'S SENTENCE, WHOLE AT ANY TEXT SIZE (MovingBoard.jsx, StepWords).
++//
++//   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5198 node tests/browser/movingStepWideWords.mjs
++//
++// The moving switch is on in that server and nowhere else. Graph examples in the real QuestionEngine, through rendered
++// controls. The first and last steps of the point-slope line's example hold the whole equation, which is one piece:
++//
++//   it fits        1366, 390 and 320 px at normal text: the equation is in one piece, as it was;
++//   on two lines   320 and 360 px at 200% text: it goes on to a new line after its equals sign, and no step is cut;
++//   heard once     a screen reader is given the same words at every size, the equation whole, and is told nothing
++//                  when the line is broken or put back;
++//   still too wide an inequality at 320 px and 300% text has no equals sign to break at: its line scrolls, is a Tab
++//                  stop with a name, and never rests cut without a fade over the cut end of the formula.
++//
++// Exits non-zero on any failure. Screenshots: tests/browser/artifacts/movingStepWideWords.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/movingStepWideWords');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail !== '' ? ` — ${String(detail).replace(/\s+/g, ' ')}` : ''}`);
++  if (!ok) failures.push(label);
++};
++// What the sentence's line cuts off: its picture as it is, against the same with nothing clipped. A fraction stands taller
++// than its line. Up to 40 of 255 is the smoothing of an edge, which differs with how the browser layers the page.
++const cutPixels = async (page, player) => {
++  const line = player.locator('[data-moving-board] [data-moving-words]').locator('xpath=..');
++  const { x, y, width, height } = await line.boundingBox();
++  const picture = async () => (await page.screenshot({ clip: { x, y: y - 8, width, height: height + 16 } })).toString('base64');
++  const asItIs = await picture();
++  const style = await line.getAttribute('style');
++  await line.evaluate((element) => { element.style.overflow = 'visible'; });
++  const whole = await picture();
++  await line.evaluate((element, before) => element.setAttribute('style', before), style);
++  return page.evaluate(async (pictures) => {
++    const [one, other] = await Promise.all(pictures.map(async (data) => {
++      const image = new Image();
++      image.src = `data:image/png;base64,${data}`;
++      await image.decode();
++      const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
++      canvas.drawImage(image, 0, 0);
++      return canvas.getImageData(0, 0, image.width, image.height).data;
++    }));
++    return one.reduce((count, value, index) => count + (Math.abs(value - other[index]) > 40 ? 1 : 0), 0);
++  }, [asItIs, whole]);
++};
++const NAME = 'This step in words, scrolls sideways';
++const STEPS = 4;
++const shot = (page, name) => page.screenshot({ path: path.join(ARTIFACTS, `${name}.png`) });
++
++const open = async ({ name, q, role, width, height, textScale = 1, scheme = 'light' }) => {
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', colorScheme: scheme });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20000);
++  page.on('pageerror', (error) => check(false, `${name}: page error`, String(error)));
++  const session = await context.newCDPSession(page);
++  const setText = (scale) => session.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * scale), fixed: Math.round(13 * scale) } });
++  await setText(textScale);
++  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}`, { waitUntil: 'networkidle' });
++  // As the app's own page does before it is drawn (index.html).
++  await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; }, scheme);
++  const player = page.locator('[data-example-dialog] [data-worked-example-player]');
++  if (role !== 'classwork') {
++    await page.locator('[data-hint-control]').first().click();
++    await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).first().click();
++  }
++  await player.waitFor();
++  return { context, page, player, setText };
++};
++// The sentence on screen, its formulas drawn (each is drawn only when it comes on screen) and the slide settled.
++const settle = async (page, player, before = 2200) => {
++  await page.waitForTimeout(before);
++  await player.locator('[data-moving-board] [data-moving-words]').evaluate((element) => {
++    element.scrollIntoView({ block: 'center' });
++    element.closest('[data-example-slide]').scrollLeft = 0;
++  });
++  await page.waitForTimeout(1200);
++};
++const nextStep = async (page, player) => {
++  // From the top of the pop-up, as a student who has just read the problem: on a small phone the sentence is below the edge.
++  await player.evaluate((root) => { for (let node = root; node; node = node.parentElement) node.scrollTop = 0; });
++  // Pressed from the page: at 300% text on a small phone the bar with Next can be over itself.
++  await player.locator('[data-example-next]').evaluate((button) => button.click());
++  await page.waitForTimeout(200);
++  await player.locator('[data-why-skip]').evaluateAll((buttons) => buttons.forEach((button) => button.click()));
++  await settle(page, player);
++};
++const read = (player) => player.evaluate((root) => {
++  const board = root.querySelector('[data-moving-board]');
++  const slide = root.querySelector('[data-example-slide]').getBoundingClientRect();
++  const words = board.querySelector('[data-moving-words]');
++  const line = words.parentElement;
++  const holder = line === board ? words : line;
++  const formulas = [...words.querySelectorAll('math-span, math-div')];
++  const past = (element) => Math.round(element.getBoundingClientRect().right - slide.right);
++  const region = board.querySelector('[role="region"]');
++  const own = holder.getBoundingClientRect();
++  const marks = [...board.querySelectorAll('[data-moving-fade]')].filter((mark) => mark.getClientRects().length);
++  const behind = getComputedStyle(root.querySelector('[data-example-slide]')).backgroundColor;
++  // Every formula an edge cuts, and whether a fade lies over that end of it. A formula wider than its line is drawn past
++  // its own box, which is as wide as the line.
++  const cuts = formulas.flatMap((formula) => {
++    const box = formula.getBoundingClientRect();
++    const right = box.left + Math.max(box.width, formula.scrollWidth);
++    const sides = [...(box.left < own.left - 1 && right > own.left + 1 ? ['left'] : []), ...(right > own.right + 1 && box.left < own.right - 1 ? ['right'] : [])];
++    return sides.map((side) => ({ side, fades: marks.some((mark) => {
++      const at = mark.getBoundingClientRect();
++      const image = getComputedStyle(mark).backgroundImage;
++      return mark.dataset.movingFade === side && Math.abs(side === 'right' ? own.right - at.right : at.left - own.left) <= 1 && at.width > 20
++        && Math.abs(at.top - box.top) <= 1 && Math.abs(at.bottom - box.bottom) <= 1 && /gradient/.test(image) && image.includes(behind);
++    }) }));
++  });
++  return {
++    formulas: formulas.length,
++    over: holder.scrollWidth - holder.clientWidth,
++    past: Math.max(past(holder), past(board.querySelector('[data-example-plane]')), ...formulas.map((formula) => past(formula))),
++    region: region ? { name: region.getAttribute('aria-label'), tab: region.tabIndex, holdsWords: region.contains(words) } : null,
++    cuts,
++    marks: marks.length,
++    silent: marks.every((mark) => mark.closest('[aria-hidden="true"]') && !mark.textContent),
++  };
++});
++// What a screen reader is given for the slide, the line's own name taken out.
++const heardOn = async (player) => (await player.locator('[data-example-slide]').ariaSnapshot()).replaceAll(NAME, '').replace(/- region[^\n]*\n?/g, '').replace(/[-\s:"]+/g, ' ').trim();
++
++/* ------------------------------------------------ the point-slope line, at five sizes */
++const heard = {};
++for (const at of [
++  { name: '1366 px', width: 1366, height: 768, inTwo: [] },
++  { name: '390 px', width: 390, height: 844, inTwo: [] },
++  { name: '320 px', width: 320, height: 640, inTwo: [] },
++  { name: '360 px at 200% text', width: 360, height: 740, textScale: 2, inTwo: [1, 4] },
++  { name: '320 px at 200% text', width: 320, height: 640, textScale: 2, inTwo: [1, 4] },
++]) {
++  const { context, page, player } = await open({ ...at, q: 'planeps', role: 'practice' });
++  for (let step = 1; step <= STEPS; step += 1) {
++    const where = `${at.name}, step ${step}`;
++    await nextStep(page, player);
++    const seen = await read(player);
++    heard[step] ||= { formulas: seen.formulas, words: await heardOn(player) };
++    check(seen.over <= 1 && seen.past <= 0 && !seen.region && !seen.cuts.length && !seen.marks, `${where}: the sentence, every formula and the picture are whole, inside the slide, with nothing to scroll`, JSON.stringify(seen));
++    check(seen.formulas === heard[step].formulas + (at.inTwo.includes(step) ? 1 : 0), `${where}: the equation is ${at.inTwo.includes(step) ? 'on two lines' : 'in one piece'}`, `${seen.formulas} formulas`);
++    check(await heardOn(player) === heard[step].words, `${where}: a screen reader is given the same words as at 1366 px`);
++    check(await cutPixels(page, player) === 0, `${where}: the line cuts nothing off the top or the bottom of a formula`);
++    await shot(page, `${at.width}-${(at.textScale || 1) * 100}-step-${step}`);
++  }
++  await context.close();
++}
++check((heard[1].words.match(/y minus 1 equals negative 1 over 4 times the quantity x plus 2/g) || []).length === 1, 'step 1: the equation is heard whole, and once', heard[1].words);
++
++/* ------------------------------- broken and put back while the step is open, in silence */
++{
++  const { context, page, player, setText } = await open({ name: 'text made bigger', q: 'planeps', role: 'practice', width: 320, height: 640 });
++  await nextStep(page, player);
++  const before = await read(player);
++  await player.locator('[data-example-slide]').evaluate((slide) => {
++    window.__told = 0;
++    new MutationObserver((changes) => { window.__told += changes.filter(({ target }) => !(target.nodeType === 1 ? target : target.parentElement)?.closest('[aria-hidden="true"]')).length; }).observe(slide, { childList: true, characterData: true, subtree: true });
++  });
++  await setText(2);
++  await settle(page, player, 900);
++  const bigger = await read(player);
++  check(bigger.formulas === before.formulas + 1 && bigger.past <= 0 && !bigger.region, 'text made bigger with the step open: the equation goes on to a new line', JSON.stringify(bigger));
++  await setText(1);
++  await settle(page, player, 900);
++  check((await read(player)).formulas === before.formulas, 'and made small again: it is in one piece again');
++  check(await page.evaluate(() => window.__told) === 0, 'and the slide\'s live region is told nothing either time');
++  await context.close();
++}
++
++/* --------------------------------------- still too wide: the line scrolls, and its cut end fades */
++for (const scheme of ['light', 'dark']) {
++  const { context, page, player } = await open({ name: `300% text, ${scheme}`, q: 'plane', role: 'classwork', width: 320, height: 1500, textScale: 3, scheme });
++  let tooWide = 0;
++  let mostAtOnce = 0;
++  for (let step = 1; step <= 5; step += 1) {
++    const where = `an inequality at 320 px and 300% text, ${scheme}, step ${step}`;
++    await nextStep(page, player);
++    const rest = await read(player);
++    if (rest.over <= 1) { check(!rest.region && !rest.cuts.length && !rest.marks, `${where}: it fits, so no Tab stop and no fade`); continue; }
++    tooWide += 1;
++    // Each cut end fades, and nothing else does.
++    const good = (state) => state.cuts.length > 0 && state.cuts.every((cut) => cut.fades) && state.marks === state.cuts.length && state.silent;
++    const sides = (state) => [...new Set(state.cuts.map((cut) => cut.side))].sort().join(' ');
++    await shot(page, `320-300-${scheme}-step-${step}`);
++    mostAtOnce = Math.max(mostAtOnce, rest.cuts.length);
++    check(good(rest) && sides(rest) === 'right', `${where}: it rests cut at the right, and that end of every formula cut there fades`, JSON.stringify(rest));
++    check(rest.region?.name === NAME && rest.region.tab === 0 && rest.region.holdsWords, `${where}: it is a Tab stop, named for what it is`, JSON.stringify(rest.region));
++    check((await player.locator('[data-example-slide]').ariaSnapshot()).split(NAME).length === 2, `${where}: a screen reader is given that name once`);
++    const region = player.locator('[data-moving-board] [role="region"]');
++    if (!(await region.count())) continue;
++    await region.evaluate((element) => { element.scrollLeft = Math.round((element.scrollWidth - element.clientWidth) / 2); });
++    await page.waitForTimeout(300);
++    const between = await read(player);
++    // A few pixels' scroll moves the formula's own margin and cuts nothing at the left yet.
++    check(good(between) && (rest.over < 40 || sides(between) === 'left right'), `${where}: part-way, every end that is cut fades`, JSON.stringify(between));
++    await region.evaluate((element) => { element.scrollLeft = 0; });
++    await player.locator('[data-example-next]').focus();
++    let reached = false;
++    for (let presses = 0; presses < 60 && !reached; presses += 1) {
++      await page.keyboard.press('Tab');
++      reached = await region.evaluate((element) => element === document.activeElement);
++    }
++    for (let presses = 0; presses < 12; presses += 1) await page.keyboard.press('ArrowRight');
++    await page.waitForTimeout(500);
++    const left = await region.evaluate((element) => Math.round(element.scrollWidth - element.clientWidth - element.scrollLeft));
++    const end = await read(player);
++    check(reached && left <= 1, `${where}: Tab reaches it, and the arrow key brings the end into view`, `${reached ? 'reached' : 'not reached'}, ${left}px left`);
++    check(good(end) && sides(end) === 'left', `${where}: at the end, only the left end fades`, JSON.stringify(end));
++    await shot(page, `320-300-${scheme}-step-${step}-end`);
++  }
++  check(tooWide > 0, `an inequality at 320 px and 300% text, ${scheme}: a line was too wide, so this was tried`, String(tooWide));
++  check(mostAtOnce > 1, `an inequality at 320 px and 300% text, ${scheme}: and in one step two formulas were cut at once`, String(mostAtOnce));
++  await context.close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
++process.exit(failures.length ? 1 : 0);
+-- 
+2.43.0
+

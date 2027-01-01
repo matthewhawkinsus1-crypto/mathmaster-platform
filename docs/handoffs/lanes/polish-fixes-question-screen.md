@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 04:20 UTC: the mend is recut: the equation goes on to a new line
+
+- **Track 13's auditor on the first cut, `37d4c865a46e`:** "DO NOT TAKE as it stands. One change, then TAKE." At 320 px and 200% text the line cut the plus in "(x + 2)" so that it read as a minus, and nothing showed that it went on.
+- **Lead, 01:36 UTC:** "My choice: THE BREAK, not the bar. As ONE patch". Terms: break only where the equation does not fit, and nothing moved at normal text; a screen reader given the equation whole in one reading; scrolling with a fade that takes no room for what is still too wide; every graph example checked, still and moving; the check fails if the point-slope steps are cut.
+- **New patch:** `slice-patches/moving-step-wide-words/A-MOVING-STEPS-EQUATION-IS-WHOLE.patch`, sha256 `37f912f9e40f`, on main `39c9edb0c258`, tree `116c50c8b674`. The first cut is withdrawn. Green 118 checks, red on main 13, ten mutations red, site with the switch off byte for byte main's (830 files), ledger in one step exit 0, near tests 532 of 532.
+- **Every graph example, five sizes:** 335 moving steps; 4 cut on main, 0 with the patch; nothing else changed.
+- **Still cut, moving off and on alike, on main today:** the problem and answer slides of the point-slope line, and the problem slide of one system. At 360 px and 200% text the point-slope problem is cut through its plus sign, so it reads as a minus. In the Polish notes.
+- It waits for both auditors and for the integrator's yes to `MovingBoard.jsx`.
+- **With the switches really on in its server, also pass:** `polish-screens-2`. That makes six.
+
 ## 1 January 2027, 01:45 UTC: a mark at the cut edge, or a break after the equals sign: asked, not cut
 
 - **Lead, 00:49 UTC:** "cut a SECOND small file on top of the mend, not a recut of it: a plain mark at the cut edge that there is more to the right (and to the left once scrolled) ... Say before cutting if it needs any file beyond MovingBoard.jsx."
@@ -2079,6 +2089,8 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- (1 January 2027, on `39c9edb0c258`, moving off and on) At 200% text on a small phone, the **problem** slide of the point-slope example is cut through its plus sign at 360 px, so "(x + 2)" reads as "(x −". At 320 px it loses 127 px. The answer slide loses 119 px at 360 and 159 px at 320. The problem slide of the system of two lines loses 14 px at 320. Raised only.
 
 - (1 January 2027, from track 6's auditor) A line of maths that scrolls sideways in an example shows no sign at its edge that there is more, on the still board as on the moving one. Raised only.
 
