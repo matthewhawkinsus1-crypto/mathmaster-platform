@@ -47,8 +47,24 @@ index c24d626b3f..cf130a8513 100644
    if (!attempts.size) return;
    console.error(`FAIL a page tried to reach outside this machine (blocked):\n${outsideAttempts().map(({ place, count }) => `  ${count} x ${place}`).join('\n')}`);
    if (!process.exitCode) process.exitCode = 1;
+diff --git a/tests/browser/realRules/districtSwitchesJourney.mjs b/tests/browser/realRules/districtSwitchesJourney.mjs
+index 9225968236..e88c949f48 100644
+--- a/tests/browser/realRules/districtSwitchesJourney.mjs
++++ b/tests/browser/realRules/districtSwitchesJourney.mjs
+@@ -260,9 +260,9 @@ try {
+       }
+       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${rules.key}-${who}.png` }).catch(() => {});
+       await page.realRules.settled();
+-      const { refusals, pageErrors, blocked } = page.realRules;
++      const { refusals, pageErrors, askedOutside } = page.realRules;
+       say(refusals.length === 0, `${who}: nothing refused`, [...new Set(refusals)].slice(0, 5).join(' | '));
+-      say(pageErrors.length === 0 && blocked.length === 0, `${who}: no error on a page, and nothing asked for off this machine`, [...pageErrors, ...blocked].slice(0, 5).join(' | '));
++      say(pageErrors.length === 0 && askedOutside.length === 0, `${who}: no error on a page, and nothing asked for off this machine`, [...pageErrors, ...askedOutside].slice(0, 5).join(' | '));
+       await context.close();
+     }));
+     const records = await everyRecord();
 diff --git a/tests/browser/realRules/realRulesSchool.mjs b/tests/browser/realRules/realRulesSchool.mjs
-index 986e39561a..329c80fcd5 100644
+index 986e39561a..8ecc082f7c 100644
 --- a/tests/browser/realRules/realRulesSchool.mjs
 +++ b/tests/browser/realRules/realRulesSchool.mjs
 @@ -36,6 +36,7 @@ import { readFileSync } from 'node:fs';
@@ -59,18 +75,38 @@ index 986e39561a..329c80fcd5 100644
  import { commitWrites, createPageRefusals } from '../../support/realRulesPageRefusals.mjs';
  import { newSchoolContext, schoolNow } from '../teacherWorkflow/schoolClock.mjs';
  import { buildTeacherWorkflowFixture } from '../teacherWorkflow/fixture.js';
-@@ -144,7 +145,8 @@ export async function newSchoolPage(browser, options = {}) {
+@@ -134,13 +135,14 @@ export async function openRealRulesSchool({ rulesFile = 'firestore.rules', quest
+ 
+ /**
+  * A school Chromebook's page: the school's clock and zone, and no request leaves this machine
+- * (anything else is refused and recorded in `page.realRules.blocked`).
++ * (anything else is refused and recorded in `page.realRules.blocked`; `askedOutside` is that list without the
++ * Firestore SDK's own question to Google, which no page asks: isSdkProbe in guardedBrowser.mjs).
+  */
+ export async function newSchoolPage(browser, options = {}) {
+   const context = await newSchoolContext(browser, { viewport: { width: 1280, height: 800 }, ...options });
+   const page = await context.newPage();
+   const judged = createPageRefusals();
+-  const seen = { blocked: [], pageErrors: [], get refusals() { return judged.refusals; } };
++  const seen = { blocked: [], pageErrors: [], get refusals() { return judged.refusals; }, get askedOutside() { return this.blocked.filter((address) => !isSdkProbe(address)); } };
    await context.route(() => true, (route) => {
      const { hostname } = new URL(route.request().url());
      if (hostname === '127.0.0.1' || hostname === 'localhost') return route.continue();
--    seen.blocked.push(route.request().url());
-+    // The SDK's own question is blocked too, but no page asked it: guardedBrowser.mjs counts it and says so.
-+    if (!isSdkProbe(route.request().url())) seen.blocked.push(route.request().url());
-     return route.abort();
-   });
-   page.on('pageerror', (error) => seen.pageErrors.push(String(error?.message || error)));
+diff --git a/tests/browser/realRules/studentLessonJourney.mjs b/tests/browser/realRules/studentLessonJourney.mjs
+index 7f258714b6..9dc389528e 100644
+--- a/tests/browser/realRules/studentLessonJourney.mjs
++++ b/tests/browser/realRules/studentLessonJourney.mjs
+@@ -106,7 +106,7 @@ try {
+       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${state.narrowed ? 'on' : 'off'}-lesson.png` });
+ 
+       check(page.realRules.pageErrors.length === 0, `${state.name}: no error on the page`, page.realRules.pageErrors.slice(0, 3).join(' | '));
+-      check(page.realRules.blocked.length === 0, `${state.name}: the page asked for nothing off this machine`, page.realRules.blocked.slice(0, 3).join(' | '));
++      check(page.realRules.askedOutside.length === 0, `${state.name}: the page asked for nothing off this machine`, page.realRules.askedOutside.slice(0, 3).join(' | '));
+       await page.realRules.settled();
+       refusalsSeen[state.name] = [...new Set(page.realRules.refusals)].sort();
+       console.log(`     refusals the app logged: ${refusalsSeen[state.name].length ? '' : 'none'}`);
 diff --git a/tests/platform/browserScriptsStayOnThisMachine.test.mjs b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
-index 93fc97a57b..6fcb024057 100644
+index 93fc97a57b..8e3d6fcc7a 100644
 --- a/tests/platform/browserScriptsStayOnThisMachine.test.mjs
 +++ b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
 @@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
@@ -110,10 +146,10 @@ index 93fc97a57b..6fcb024057 100644
 +  assert.deepEqual([...new Set(sdk.match(/\/\/[\w.]+\.google\.com[\w./]*/g))], ['//www.google.com/images/cleardot.gif']);
 +});
 +
-+test('the real-rules journeys keep their own list, and only the SDK\'s question is left out of it', () => {
-+  const school = code(readFileSync(path.join(BROWSER, 'realRules/realRulesSchool.mjs'), 'utf8'));
-+  assert.deepEqual(school.match(/^.*blocked\.push.*$/gm).map((line) => line.trim()), ['if (!isSdkProbe(route.request().url())) seen.blocked.push(route.request().url());']);
-+  assert.match(school, /blocked\.push[^]*?return route\.abort\(\);/, 'and it is refused like the rest');
++test('the real-rules journeys keep their own list of every blocked address, and judge it without the SDK\'s question', () => {
++  const read = (name) => code(readFileSync(path.join(BROWSER, 'realRules', name), 'utf8'));
++  assert.match(read('realRulesSchool.mjs'), /get askedOutside\(\) \{ return this\.blocked\.filter\(\(address\) => !isSdkProbe\(address\)\); \}/);
++  for (const journey of ['districtSwitchesJourney.mjs', 'studentLessonJourney.mjs']) assert.match(read(journey), /askedOutside\.length === 0/, journey);
 +});
 +
  test('a script that already failed keeps its own exit code', () => {
