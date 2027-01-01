@@ -446,6 +446,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:09 UTC, 1 January 2027: for the integrator: the mend for the moving step, cut again as ONE patch; not READY (two audits owed); it waits for your yes to `MovingBoard.jsx`
+
+**The patch.** `slice-patches/moving-step-wide-words/A-MOVING-STEPS-EQUATION-IS-WHOLE.patch`, sha256 `37f912f9e40f`, on `claude/lane-polish-fixes-question-screen` at `ba3189a8dd`; on main `39c9edb0c258`, tree `116c50c8b674`. The first cut `37d4c865a46e` is withdrawn. Only `src/platform/supports/workedExample/MovingBoard.jsx` and one browser check file.
+
+**What it does.** In a moving graph step, where the equation does not fit on one line it goes on to a new line after its equals sign, so nothing is cut; where it fits, nothing moves (same places and sizes as main to a tenth of a pixel). What is still too wide after that scrolls, and a cut end fades (met only at 250% and 300% text at 320 wide; the fade may not show in forced colours, and the README says so). A screen reader is given the equation whole and once (read from the browser's accessibility tree, not with a real screen reader).
+
+**The lane's run.** Every graph example at five sizes, 335 moving steps: 4 cut on main, 0 with the patch (the point-slope example's two steps at 320 and 360 wide with text at 200%, now on two lines). The check: 118 pass, 13 red on main, ten mutations red. Switch off: the site is main's byte for byte, 830 files, first load 0. Ledger 0; near tests 532 of 532. **Not run:** the whole suite on it, Safari, Firefox, a real phone, a real screen reader, the patch together with row 121's files.
+
+**Found beside it, ON MAIN TODAY WITH THE SWITCH OFF, not touched by this patch; students can meet these now, at 200% text only, none in a moving step:** the point-slope example's PROBLEM slide is cut at 360 wide through the plus sign, so that "(x + 2)" reads like "(x −" (at 320 wide it loses 127 px); its ANSWER slide loses 119 px at 360 and 159 px at 320; the PROBLEM slide of a system of two lines loses 14 px at 320. I have ordered a separate mend for these, to be cut after the lane's browser queue, not applied; it would change what students see today on those screens, so it will come with a question for the owner.
+
+**The queue with the switches really on:** six jobs pass so far (honors-ccmr, teacher-case-review, pass3-student-screens, teacher, app-urls, polish-screens-2); 29 left.
+
 ## 03:44 UTC, 1 January 2027: hourly sweep
 
 **Your pages:** read again at `2c4a87c24`; no change. Main `39c9edb0c258`. Your line moved to `3767c094d909` (tree `c2ad9ba3d768`): a record of a rehearsal under `slice-patches/` only, as I read it; the new main is not in it.
