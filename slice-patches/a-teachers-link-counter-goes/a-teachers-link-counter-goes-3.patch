@@ -1,0 +1,1034 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index d59576d1d..24f1c7047 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -71,6 +71,7 @@
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+ {"key":"9107c73c78b3fe4a","at":"+2318,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"912ce951a79fec4d","at":"+128","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
++{"key":"95374ef88d0a248f","at":"+2340,2","box":"d","what":"When teacher access is given to, or taken from, an account that has signed in, its spent guess counter from linking Google is deleted; one still counting or locking is left (tests/platform/spentGuessCounter.test.mjs)"},
+ {"key":"9922c52a9222d4d1","at":"+267,22","box":"a","what":"the scheduled job finishAccessMoves and the shared passes it and the callables use (tests/integration/accessMoves.test.mjs)"},
+ {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+ {"key":"9baa4c9b44f199f8","at":"+3092","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+@@ -123,6 +124,7 @@
+ {"key":"f5ee032365c84137","at":"+2646,0","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"faae83c118295492","at":"+11","box":"a","what":"imports for the scheduled job that finishes a move"},
+ {"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"fbee2191071f6ddf","at":"+470,2","box":"d","what":"At a teacher's sign-in, that account's spent guess counter from linking Google is deleted; one still counting or locking is left (tests/platform/spentGuessCounter.test.mjs)"},
+ {"key":"fc281775beb1e6bd","at":"+290,2","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence takes the row's named teacher only with an R2 switch on; off, undefined and not returned"},
+ {"key":"fcc7f3e3229dada6","at":"+2493,11","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"fdf7f1de57dfc1ac","at":"+1221,2","box":"a","what":"a class given to another teacher has its students' records moved (tests/integration/accessMoves.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/auth.js.json b/docs/plans/switch-ledger/functions/lib/auth.js.json
+index 5bb903a68..172bc2de9 100644
+--- a/docs/plans/switch-ledger/functions/lib/auth.js.json
++++ b/docs/plans/switch-ledger/functions/lib/auth.js.json
+@@ -1,5 +1,9 @@
+ [
++{"key":"4b3eec68b9305e6e","at":"+255","box":"d","what":"Export of clearSpentGuessCounter (tests/platform/spentGuessCounter.test.mjs)"},
+ {"key":"7a93795aa8a19271","at":"+21,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"c5975bb4015ef67e","at":"+94","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+-{"key":"df9398268bdd28fc","at":"+212,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"}
++{"key":"de00122915cf9b77","at":"+249","box":"d","what":"Export of ATTEMPT_WINDOW_MS, for the operator's tool and the tests (tests/platform/guessCounterClear.test.mjs)"},
++{"key":"df9398268bdd28fc","at":"+212,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
++{"key":"e6dfc8dd2a1a4f28","at":"+199,39","box":"d","what":"guessCounterIsSpent and clearSpentGuessCounter: a counter that locks nobody out and no longer counts is deleted, only the record read, never a live one; one plain read first, and no transaction when there is nothing to clear (tests/platform/spentGuessCounter.test.mjs)"},
++{"key":"fec3de15f1601591","at":"+259","box":"d","what":"Export of guessCounterIsSpent, for the operator's tool (tests/platform/guessCounterClear.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/a-teachers-link-counter-goes.md b/docs/plans/switch-ledger/notes/a-teachers-link-counter-goes.md
+new file mode 100644
+index 000000000..64f66fd31
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a-teachers-link-counter-goes.md
+@@ -0,0 +1,15 @@
++# A teacher's spent link counter goes, and an operator can clear one named counter
++
++Box **d**, a fix, with every switch as it is. For the owner's yes by number before it merges.
++
++**The fault.** A wrong guess at linking Google is counted under the account's own name (`authThrottle`, `googleLink_<account>`), and only a successful link deleted that counter. A teacher never links as a student. So a counter of an account that is, or later becomes, a teacher's stayed for good. Where it carries no district (a guess made while a second district is active) it is named for one of the district's own people, and the district's export, and so its deletion, say "not complete" beside it, with no screen or script to clear it.
++
++**What changes.**
++
++- At a teacher's sign-in, and when teacher access is given to or taken from an account that has signed in, that account's link counter is deleted, and only when it is spent: nobody is locked out by it and its 15 minutes of counted guesses have passed. A counter that is still counting or still locks is left exactly as it is, so no guesser gets tries back by signing in.
++- A new operator's tool, `scripts/clear-guess-counter.mjs`: dry run first, then deletes the one counter named and writes a receipt. It refuses a name that is not a guess counter's, a counter that carries a district, one with records under it, one that is not spent, and one that is not what the dry run read. The export's script prints the counter's name on the operator's screen, and puts it in no file of the export.
++- The export's words for such a counter now say each way it goes, by kind, and name the tool for when none can happen.
++
++**What a teacher or a student sees:** nothing. No screen changes.
++
++Held by `tests/platform/spentGuessCounter.test.mjs`, `tests/platform/guessCounterClear.test.mjs`, `tests/platform/districtExportBesideAWrongGuess.test.mjs` and, against the emulator, `tests/integration/districtExportPurge/districtExportPurge.test.mjs` (the real tool) and `tests/integration/callableBoundaries/teachersLinkCounterGoes.test.mjs` (the two real callables).
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 193ab22b2..468060f57 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -466,6 +466,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+     ) {
+       await assignClaims(uid, nextClaims, staffRecord);
+     }
++    // A teacher never links Google as a student: a spent guess counter of this account would stay for good.
++    await authLib.clearSpentGuessCounter(db, `googleLink_${uid}`);
+     await db.collection(authLib.TEACHER_COLLECTION).doc(email).set(
+       stamp(authLib.TEACHER_COLLECTION, {
+         email,
+@@ -2354,6 +2356,8 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
+     updatedAt: FieldValue.serverTimestamp(),
+     updatedBy: actor.uid,
+   }, { stored: existing }), { merge: true });
++  // Made a teacher: the account's spent guess counter from linking Google goes (a teacher never links as a student).
++  if (uid) await authLib.clearSpentGuessCounter(db, `googleLink_${uid}`);
+   await writeAdminAudit(db, actor, active ? "teacher_access_granted" : "teacher_access_revoked", email, {
+     existingAccount: existing.exists,
+     hasSignedIn: Boolean(uid),
+diff --git a/functions/lib/auth.js b/functions/lib/auth.js
+index 86088e16f..f2205beb5 100644
+--- a/functions/lib/auth.js
++++ b/functions/lib/auth.js
+@@ -198,6 +198,45 @@ async function clearThrottle(db, key) {
+   await db.collection(THROTTLE_COLLECTION).doc(key).delete().catch(() => {});
+ }
+ 
++/**
++ * Whether a guess counter has nothing left to say: nobody is locked out by it
++ * and its window of counted guesses has passed. The next wrong guess would
++ * start it again from one, so deleting it changes what nobody is allowed.
++ */
++function guessCounterIsSpent(data, now = Date.now()) {
++  const lockedUntil = Number(data?.lockedUntil || 0);
++  const windowStart = Number(data?.windowStart || 0);
++  return lockedUntil <= now && now - windowStart >= ATTEMPT_WINDOW_MS;
++}
++
++/**
++ * Delete a guess counter only when it is spent (guessCounterIsSpent), and only
++ * the record that was read: a guess counted meanwhile keeps it. A live lockout
++ * or a live window is never shortened by this. Never throws: the caller's own
++ * work does not depend on it. Answers whether it deleted.
++ *
++ * For an account that is a teacher's: a teacher never links Google as a
++ * student, so a `googleLink_<uid>` counter left from before they were one would
++ * never be cleared by a link, and a counter named for one of a district's own
++ * people holds that district's export and deletion (scripts/lib/districtExport.mjs).
++ */
++async function clearSpentGuessCounter(db, key, now = Date.now()) {
++  const ref = db.collection(THROTTLE_COLLECTION).doc(key);
++  try {
++    // Nearly always there is no such counter: one plain read says so, and no transaction is opened.
++    const first = await ref.get();
++    if (!first.exists || !guessCounterIsSpent(first.data(), now)) return false;
++    return await db.runTransaction(async (transaction) => {
++      const snapshot = await transaction.get(ref);
++      if (!snapshot.exists || !guessCounterIsSpent(snapshot.data(), now)) return false;
++      transaction.delete(ref);
++      return true;
++    });
++  } catch {
++    return false;
++  }
++}
++
+ function describeLockout(retryAfterMs) {
+   const minutes = Math.max(1, Math.ceil(retryAfterMs / 60000));
+   return `Too many incorrect PINs. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}, or ask your teacher to reset it.`;
+@@ -212,14 +251,17 @@ module.exports = {
+   TEACHER_COLLECTION,
+   JOIN_CODE_COLLECTION,
+   THROTTLE_COLLECTION,
++  ATTEMPT_WINDOW_MS,
+   LOCKOUT_MS,
+   MAX_FAILED_ATTEMPTS,
+   assertPasscodeShape,
+   bootstrapTeacherEmails,
+   checkThrottle,
++  clearSpentGuessCounter,
+   clearThrottle,
+   describeLockout,
+   generateJoinCode,
++  guessCounterIsSpent,
+   hashPasscode,
+   isRootAdminEmail,
+   normalizeEmail,
+diff --git a/scripts/clear-guess-counter.mjs b/scripts/clear-guess-counter.mjs
+new file mode 100644
+index 000000000..9b2363970
+--- /dev/null
++++ b/scripts/clear-guess-counter.mjs
+@@ -0,0 +1,101 @@
++#!/usr/bin/env node
++/*
++ * CLEAR ONE NAMED GUESS COUNTER (scripts/lib/guessCounterClear.mjs says why, and what it refuses).
++ *
++ *   node scripts/clear-guess-counter.mjs --project <project-id> --counter <name>
++ *       # <name> is the counter's own: student_<ID> or googleLink_<account>.
++ *       # DRY RUN: reads the one counter, prints what it holds and the plan
++ *       # fingerprint. Writes nothing.
++ *
++ *   node scripts/clear-guess-counter.mjs --project <project-id> --counter <name> --execute --confirm-project <project-id> \
++ *        --plan <fingerprint> --operator "<your full name>" --out <new-directory> --i-understand-this-writes
++ *       # DELETES that one authThrottle record, nothing else, and writes a receipt to --out.
++ *
++ * THE NAME comes from the district's export: when such a counter holds it, the
++ * export's script prints the name, for the operator only (it is in no file of
++ * the export).
++ *
++ * It is for a counter that carries no district and holds a district's export
++ * ("named for one of this district's own people") when the person it is named
++ * for can no longer clear it by signing in. A counter that carries a district
++ * is refused; so is one that still locks somebody out or is still counting.
++ * There is no undo and none is needed: the next wrong guess starts the counter again.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import {
++  ClearedButReceiptFailed, ClearedDespiteAnError, GUESS_COUNTER_COLLECTION, GUESS_COUNTER_FORMS, GuessCounterClearRefused, NotCleared, OutcomeUnknown, applyClear, isGuessCounterName, planClear, readCounter,
++} from './lib/guessCounterClear.mjs';
++
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--execute', '--i-understand-this-writes'],
++  values: ['--project', '--confirm-project', '--counter', '--plan', '--operator', '--out'],
++});
++const execute = args.flags.has('--execute');
++const project = args.values['--project'] ?? '';
++const counter = args.values['--counter'] ?? '';
++const problems = [...args.problems];
++// The receipt names an account or a student ID: private, and never inside the repository.
++keepOutputPrivate();
++if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (!counter) problems.push(`--counter <name> is needed, typed out: ${GUESS_COUNTER_FORMS}.`);
++else if (!isGuessCounterName(counter)) problems.push(`--counter "${counter}" is not a guess counter's name: ${GUESS_COUNTER_FORMS}.`);
++if (execute) {
++  if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
++  if (!args.values['--plan']) problems.push('--execute needs --plan <the fingerprint the dry run printed>.');
++  if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
++  if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the receipt.');
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++} else if (['--plan', '--operator', '--out'].some((name) => args.values[name]) || args.flags.has('--i-understand-this-writes')) {
++  problems.push('--plan, --operator, --out and --i-understand-this-writes mean nothing without --execute.');
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/clear-guess-counter.mjs for the forms of this command.');
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  if (!execute) {
++    const plan = planClear({ project, counter, found: await readCounter(db, counter) });
++    if (plan.reasons.length) throw new GuessCounterClearRefused(plan.reasons);
++    console.log(`DRY RUN. Nothing was written. The counter ${GUESS_COUNTER_COLLECTION}/${counter} of project "${project}":`);
++    console.log(`  carries no district; counted guesses ${plan.before.failures}; last written ${plan.updateTime ?? '(unknown)'}; nobody is locked out by it and it is no longer counting.`);
++    console.log('Clearing it deletes this one record and nothing else.');
++    console.log(`PLAN FINGERPRINT: ${plan.fingerprint}`);
++    console.log('To clear it, run the same command with --execute --confirm-project <project-id> --plan <that fingerprint> --operator "<your full name>" --out <new-directory> --i-understand-this-writes.');
++    process.exit(0);
++  }
++  const cleared = await applyClear({
++    db, project, counter, operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`, outDir: args.values['--out'],
++    confirmWrites: args.flags.has('--i-understand-this-writes'), fingerprint: args.values['--plan'], tool: toolVersion('scripts/clear-guess-counter.mjs'),
++  });
++  console.log(`CLEARED: ${GUESS_COUNTER_COLLECTION}/${counter}. Nothing else was changed.`);
++  console.log(cleared.log);
++  console.log(`Receipt: ${args.values['--out']}`);
++  console.log('Run the district\'s export again: it no longer counts this record.');
++  process.exit(0);
++} catch (error) {
++  if (error instanceof GuessCounterClearRefused) {
++    console.error('REFUSED. Nothing was written.');
++    error.reasons.forEach((reason) => console.error(`  - ${reason}`));
++    process.exit(1);
++  }
++  if (error instanceof OutcomeUnknown) {
++    console.error(`OUTCOME UNKNOWN. ${error.message}`);
++    process.exit(1);
++  }
++  if (error instanceof ClearedButReceiptFailed || error instanceof ClearedDespiteAnError) {
++    console.error(`CLEARED. ${error.message}`);
++    process.exit(1);
++  }
++  if (error instanceof NotCleared) {
++    console.error(`NOT CLEARED. ${error.message}`);
++    process.exit(1);
++  }
++  console.error(`Stopped: ${error.message}`);
++  process.exit(1);
++}
+diff --git a/scripts/export-district-data.mjs b/scripts/export-district-data.mjs
+index 7444cb0a3..c5fbcd4b5 100644
+--- a/scripts/export-district-data.mjs
++++ b/scripts/export-district-data.mjs
+@@ -78,6 +78,10 @@ try {
+     if (!manifest.complete) {
+       console.error('\nTHIS EXPORT IS NOT COMPLETE:');
+       manifest.incompleteBecause.forEach((reason) => console.error(`  ${reason}`));
++      if (result.namedForTheDistrictsOwn.length) {
++        console.error('  Named for one of this district\'s own people (shown here only, in no file of the export):');
++        result.namedForTheDistrictsOwn.forEach((name) => console.error(`    ${name}`));
++      }
+       console.error('The files that were written are good, but they cannot be called all of the district\'s data, and a purge will refuse this export.');
+       process.exit(1);
+     }
+diff --git a/scripts/lib/districtExport.mjs b/scripts/lib/districtExport.mjs
+index 1b409963e..1193afb6c 100644
+--- a/scripts/lib/districtExport.mjs
++++ b/scripts/lib/districtExport.mjs
+@@ -108,7 +108,7 @@ export const SKIP_REASON_TEXT = Object.freeze({
+   [SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR]: 'One document for the whole deployment that says a district, or has records under it, which it never should. Left where it is: look at it by hand.',
+   [SKIP_REASONS.UNSTAMPED]: 'The record does not say which district it belongs to, and the export was not told to assume one district.',
+   [SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT]: 'The record carries no district by design: it is no district\'s, so it is in no district\'s export and no deletion of a district touches it. Left where it is.',
+-  [SKIP_REASONS.UNSTAMPED_NAMING_THE_DISTRICTS_OWN]: 'The record carries no district, as its kind may by design, but it is named for one of this district\'s own people, so it may be the district\'s. Left out, and the export is not complete beside it. It goes when that person next signs in (one named googleLink_: when that account is linked to its student ID), or, for a student, when a teacher resets the PIN (the student then chooses a new one); a wrong guess for that person now writes the district on it. Export again after any of them.',
++  [SKIP_REASONS.UNSTAMPED_NAMING_THE_DISTRICTS_OWN]: 'The record carries no district, as its kind may by design, but it is named for one of this district\'s own people, so it may be the district\'s. Left out, and the export is not complete beside it. It goes when that person next signs in: a student with their ID and PIN, or a teacher 15 minutes or more after the last wrong guess. It also goes when a teacher resets that student\'s PIN, or when that account is linked to its student ID. If none of these can happen, an operator clears the one counter by name (scripts/clear-guess-counter.mjs); then export again.',
+   [SKIP_REASONS.PARENT_MISSING_UNSTAMPED]: 'The record sits under a document that no longer exists, and does not itself say which district it belongs to.',
+   [SKIP_REASONS.OTHER_DISTRICT]: 'The record says it belongs to another district.',
+ });
+@@ -425,7 +425,14 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
+   // The district's own record and what sits under it: the district's by its place, not by a field.
+   await walkCollection(db.collection(DISTRICT_RECORDS_COLLECTION), DISTRICT_RECORDS_COLLECTION, 'OWNED', { take: (id) => id === district });
+ 
+-  nobodys.forEach(({ collectionPath, id }) => skip(collectionPath, namesOneOfTheDistricts(id, own) ? SKIP_REASONS.UNSTAMPED_NAMING_THE_DISTRICTS_OWN : SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT));
++  // The names of those that hold the export: for the operator's screen only, so the one step that clears such a
++  // record (scripts/clear-guess-counter.mjs) can be given its name. They go in no file of the export.
++  const namedForTheDistrictsOwn = [];
++  nobodys.forEach(({ collectionPath, id }) => {
++    const named = namesOneOfTheDistricts(id, own);
++    if (named) namedForTheDistrictsOwn.push(`${collectionPath}/${id}`);
++    skip(collectionPath, named ? SKIP_REASONS.UNSTAMPED_NAMING_THE_DISTRICTS_OWN : SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT);
++  });
+ 
+   const skipped = [
+     ...topLevelNames(inventory).filter((name) => inventory.collections[name] === TENANCY_SCOPES.PLATFORM)
+@@ -446,7 +453,7 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
+   // What is left where it is as nobody's: for the deletion certificate, which says what it did not delete and why.
+   const leftAsNobodys = skipped.filter((entry) => entry.reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT)
+     .map((entry) => ({ collection: entry.collection, documents: entry.documents, why: `${SKIP_REASON_TEXT[entry.reason]} (${entry.detail})` }));
+-  return { skipped, warnings: [...warnings].sort(byCodePoint), complete: incompleteBecause.length === 0, incompleteBecause, leftAsNobodys };
++  return { skipped, warnings: [...warnings].sort(byCodePoint), complete: incompleteBecause.length === 0, incompleteBecause, leftAsNobodys, namedForTheDistrictsOwn: namedForTheDistrictsOwn.sort(byCodePoint) };
+ };
+ 
+ /**
+@@ -555,7 +562,7 @@ export const exportDistrictData = async ({
+   };
+   manifest.manifestSha256 = manifestChecksum(manifest);
+   fs.writeFileSync(path.join(outDir, EXPORT_MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' });
+-  return { executed: true, outcome: walked.complete ? 'exported' : 'exported-incomplete', manifest, plan };
++  return { executed: true, outcome: walked.complete ? 'exported' : 'exported-incomplete', manifest, plan, namedForTheDistrictsOwn: walked.namedForTheDistrictsOwn ?? [] };
+ };
+ 
+ export { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION };
+diff --git a/scripts/lib/guessCounterClear.mjs b/scripts/lib/guessCounterClear.mjs
+new file mode 100644
+index 000000000..e6dd51762
+--- /dev/null
++++ b/scripts/lib/guessCounterClear.mjs
+@@ -0,0 +1,185 @@
++/*
++ * CLEAR ONE NAMED GUESS COUNTER (scripts/clear-guess-counter.mjs).
++ *
++ * WHY. A wrong guess at a student ID and PIN, or at linking Google,
++ * is counted in authThrottle under a name: student_<ID> or
++ * googleLink_<account> (functions/lib/auth.js recordFailedAttempt). A counter that carries no district but is named for
++ * one of a district's own people holds that district's export, and so its
++ * deletion (scripts/lib/districtExport.mjs, "named for one of this district's
++ * own people"). Each such counter goes by itself when that person next signs
++ * in, links, has the PIN reset, or, for a teacher's account, next signs in as
++ * a teacher. When none of those can happen (the person is gone), this is the
++ * step: an operator clears the one counter, by name.
++ *
++ * WHAT IT DOES. Deletes exactly one authThrottle record, the one named, and
++ * writes a receipt. It is the delete the server itself does on a right answer.
++ *
++ * WHAT IT REFUSES, each before anything is written:
++ *   - a name that is not one of those kinds;
++ *   - a record that is not there;
++ *   - a record that carries a district: it is that district's, and goes with
++ *     that district's export and deletion, never by this (no district is what
++ *     the export calls none: the field absent, null or empty);
++ *   - a record with records under it (the server writes none);
++ *   - a counter that is not spent: somebody is locked out by it, or its window
++ *     of counted guesses is still open (functions/lib/auth.js
++ *     guessCounterIsSpent). Clearing it would hand a guesser their tries back.
++ *     It is spent 15 minutes after its last counted guess or lockout at most;
++ *   - a record that is not what the dry run read (the plan fingerprint).
++ *
++ * The dry run is the default and writes nothing. The receipt exists before the
++ * delete, and an error from the commit is settled by reading the record again.
++ */
++import crypto from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++
++import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
++import { namesNoDistrict } from '../../functions/shared/districtTenancy.mjs';
++
++const { THROTTLE_COLLECTION, guessCounterIsSpent } = createRequire(import.meta.url)('../../functions/lib/auth.js');
++
++/** The kinds of name the server counts guesses under (tests/platform/guessCounterClear.test.mjs holds it to the server). */
++export const GUESS_COUNTER_KINDS = Object.freeze(['student_', 'googleLink_']);
++/** The kinds as an operator types them: student_<...>, googleLink_<...>. */
++export const GUESS_COUNTER_FORMS = GUESS_COUNTER_KINDS.map((kind) => `${kind}<...>`).join(', ');
++export const GUESS_COUNTER_COLLECTION = THROTTLE_COLLECTION;
++export const CLEAR_RECEIPT_FILE = 'guess-counter-clear-receipt.json';
++export const CLEAR_RECEIPT_KIND = 'mathmaster-guess-counter-clear';
++
++export class GuessCounterClearRefused extends Error {
++  constructor(reasons) {
++    super(reasons.join(' '));
++    this.name = 'GuessCounterClearRefused';
++    this.reasons = reasons;
++  }
++}
++export class OutcomeUnknown extends Error {}
++export class ClearedDespiteAnError extends Error {}
++export class ClearedButReceiptFailed extends Error {}
++export class NotCleared extends Error {}
++
++const isText = (value) => typeof value === 'string' && value.trim() !== '';
++/** A name of one of the kinds, with something after the underscore, and no path in it. */
++export const isGuessCounterName = (name) => isText(name) && !name.includes('/')
++  && GUESS_COUNTER_KINDS.some((kind) => name.startsWith(kind) && name.length > kind.length);
++
++/** The counter's four fields as numbers, and nothing else of the record: what the receipt keeps. */
++const fieldsOf = (data) => ({
++  failures: Number(data?.failures || 0), windowStart: Number(data?.windowStart || 0),
++  lockedUntil: Number(data?.lockedUntil || 0), updatedAt: Number(data?.updatedAt || 0),
++});
++
++export const planFingerprint = ({ project, counter, before, updateTime }) => crypto.createHash('sha256')
++  .update(JSON.stringify(['clear-guess-counter', project, counter, before, updateTime])).digest('hex').slice(0, 16);
++
++/** READS ONLY: the record, when it was last written, and how many collections sit under it. */
++export const readCounter = async (db, counter, transaction = null) => {
++  const ref = db.collection(GUESS_COUNTER_COLLECTION).doc(counter);
++  const snapshot = transaction ? await transaction.get(ref) : await ref.get();
++  const under = snapshot.exists ? (await ref.listCollections()).length : 0;
++  return { exists: snapshot.exists, data: snapshot.exists ? snapshot.data() || {} : null, updateTime: snapshot.exists ? snapshot.updateTime?.toDate?.().toISOString() ?? null : null, under };
++};
++
++/** The plan for one counter, or the reasons there is none. Pure. */
++export const planClear = ({ project = '', counter = '', found = null, nowMs = Date.now() } = {}) => {
++  const reasons = [];
++  if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
++  if (!isGuessCounterName(counter)) {
++    reasons.push(`The counter's name is needed (--counter), and it is one of ${GUESS_COUNTER_FORMS}: this clears a guess counter and nothing else.`);
++  } else if (!found?.exists) {
++    reasons.push(`There is no counter "${counter}": nothing to clear.`);
++  } else {
++    // The export's own rule for "carries no district" (absent, null or empty): what holds an export is what this clears.
++    if (!namesNoDistrict(found.data.district)) {
++      reasons.push(`"${counter}" carries a district (${JSON.stringify(found.data.district)}): it is that district's, and goes with that district's export and deletion. This clears only a counter that carries none.`);
++    }
++    if (found.under > 0) reasons.push(`"${counter}" has records under it, which the server never writes. Look at it by hand.`);
++    if (!guessCounterIsSpent(found.data, nowMs)) {
++      reasons.push(`"${counter}" is not spent: somebody is locked out by it, or its window of counted guesses is still open. Clearing it would give the tries back. Run this again in 15 minutes.`);
++    }
++  }
++  if (reasons.length) return { reasons, fingerprint: null, before: null };
++  const before = fieldsOf(found.data);
++  return { reasons, before, updateTime: found.updateTime, fingerprint: planFingerprint({ project, counter, before, updateTime: found.updateTime }) };
++};
++
++const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSync(directory) : []);
++
++/** The one line the run prints and the receipt holds. */
++export const logLine = ({ status, project, counter, operator, at }) => `guess-counter-clear ${status}: ${GUESS_COUNTER_COLLECTION}/${counter} in ${project}, by ${operator}, at ${at}`;
++
++export const applyClear = async ({
++  db = null, project = '', counter = '', operator = '', outDir = '', confirmWrites = false, fingerprint = '', now = () => new Date(), tool = {},
++} = {}) => {
++  const reasons = [];
++  if (!confirmWrites) reasons.push('This deletes a record. It runs only with --i-understand-this-writes typed out.');
++  if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
++  if (!isGuessCounterName(counter)) reasons.push(`The counter's name is needed (--counter), one of ${GUESS_COUNTER_FORMS}.`);
++  if (!isText(operator)) reasons.push('The name of the person running it is needed (--operator): the receipt says by whom.');
++  if (!isText(fingerprint)) reasons.push('The plan fingerprint the dry run printed is needed (--plan).');
++  if (!isText(outDir)) reasons.push('A new directory for the receipt is needed (--out).');
++  else if (directoryEntries(outDir).length) reasons.push(`"${outDir}" is not empty. The receipt is written to a new directory.`);
++  if (!db) reasons.push('There is no database.');
++  if (reasons.length) throw new GuessCounterClearRefused(reasons);
++
++  const mismatch = (got) => `The plan fingerprint is ${got}, not ${fingerprint}: the counter is not what the dry run read, or the dry run was for something else. Run the dry run again.`;
++  const read = planClear({ project, counter, found: await readCounter(db, counter), nowMs: now().getTime() });
++  if (read.reasons.length) throw new GuessCounterClearRefused(read.reasons);
++  if (read.fingerprint !== fingerprint) throw new GuessCounterClearRefused([mismatch(read.fingerprint)]);
++
++  const receiptFile = path.join(outDir, CLEAR_RECEIPT_FILE);
++  const receiptOf = (status, extra = {}) => {
++    const at = now().toISOString();
++    return {
++      kind: CLEAR_RECEIPT_KIND, schemaVersion: 1, status, project, counter: `${GUESS_COUNTER_COLLECTION}/${counter}`, operator, tool, at,
++      fingerprint: read.fingerprint, before: read.before, log: logLine({ status, project, counter, operator, at }), ...extra,
++    };
++  };
++  // THE RECEIPT EXISTS BEFORE THE DELETE, as "pending": a run cut off after the commit still leaves what the counter was.
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf('pending'), null, 2)}\n`, { flag: 'wx', mode: 0o600 });
++  const ref = db.collection(GUESS_COUNTER_COLLECTION).doc(counter);
++  try {
++    await db.runTransaction(async (transaction) => {
++      const worked = planClear({ project, counter, found: await readCounter(db, counter, transaction), nowMs: now().getTime() });
++      if (worked.reasons.length) throw new GuessCounterClearRefused(worked.reasons);
++      if (worked.fingerprint !== fingerprint) throw new GuessCounterClearRefused([mismatch(worked.fingerprint)]);
++      transaction.delete(ref);
++    });
++  } catch (error) {
++    // AN ERROR FROM A COMMIT IS NOT PROOF NOTHING WAS DELETED: settled by reading again. Gone: cleared. There, and
++    // written when the dry run read it: not cleared. Anything else, or not readable: unknown.
++    let status = 'not-cleared';
++    let unreadable = false;
++    if (!(error instanceof GuessCounterClearRefused)) {
++      try {
++        const again = await readCounter(db, counter);
++        status = !again.exists ? 'cleared' : again.updateTime === read.updateTime ? 'not-cleared' : 'unknown';
++      } catch {
++        status = 'unknown';
++        unreadable = true;
++      }
++    }
++    const readAgain = !(error instanceof GuessCounterClearRefused) ? { decidedBy: READ_AGAIN_NOTE } : {};
++    // THE OUTCOME IS SAID WHATEVER THE RECEIPT DOES: a receipt that cannot be written never hides that the counter is gone.
++    let receiptSays = `The receipt in ${outDir} says so.`;
++    try {
++      fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf(status, { failure: error.message, ...readAgain }), null, 2)}\n`, { mode: 0o600 });
++    } catch (receiptError) {
++      receiptSays = `Its receipt could not be completed (${receiptError.message}): the one in ${outDir} still says "pending".`;
++    }
++    if (status === 'cleared') throw new ClearedDespiteAnError(`The counter WAS cleared: the commit answered "${error.message}", and reading again finds it gone. ${receiptSays}`);
++    if (status === 'unknown') throw new OutcomeUnknown(`It is not known whether the counter was cleared: the commit answered "${error.message}", and ${unreadable ? 'it could not be read again' : 'reading it again finds it written since'}. Run the dry run again before anything else. ${receiptSays}`);
++    if (error instanceof GuessCounterClearRefused) throw error;
++    throw new NotCleared(`The counter was NOT cleared: the commit answered "${error.message}", and reading again finds it as the dry run read it. ${receiptSays}`);
++  }
++  const cleared = receiptOf('cleared');
++  try {
++    fs.writeFileSync(receiptFile, `${JSON.stringify(cleared, null, 2)}\n`, { mode: 0o600 });
++  } catch (error) {
++    throw new ClearedButReceiptFailed(`The counter WAS cleared, but its receipt could not be completed: ${error.message}. The receipt in ${outDir} still says "pending".`);
++  }
++  return cleared;
++};
+diff --git a/tests/integration/callableBoundaries/teachersLinkCounterGoes.test.mjs b/tests/integration/callableBoundaries/teachersLinkCounterGoes.test.mjs
+new file mode 100644
+index 000000000..ea315901e
+--- /dev/null
++++ b/tests/integration/callableBoundaries/teachersLinkCounterGoes.test.mjs
+@@ -0,0 +1,92 @@
++/*
++ * A TEACHER'S SPENT LINK COUNTER GOES: THE TWO REAL CALLABLES.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * A wrong guess at linking Google is counted under googleLink_<account>, and
++ * only a successful link deleted it; a teacher never links (functions/lib/auth.js
++ * clearSpentGuessCounter says the rest). Measured here through the real
++ * resolveSignedInRole and setTeacherAccess, with real sign-in tokens, and the
++ * counters read back from Firestore:
++ *
++ *   - a teacher's sign-in deletes that teacher's own spent counter, and leaves
++ *     one that is still counting, one that still locks, another account's, and
++ *     a student_ counter exactly as they were;
++ *   - giving teacher access to an account that has signed in, or taking it
++ *     away, deletes its spent counter, and leaves one still counting.
++ *
++ * Synthetic identities only.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++
++// As unverifiedTeacherSignIn.test.mjs: these callers carry no district label; the subject is the counter, not the claim.
++standInClaimNotRequired();
++
++const { adminAuth, db, refusalOf, repo, shutdown, signedIn } = await import('./callableHost.mjs');
++const { ATTEMPT_WINDOW_MS, LOCKOUT_MS, THROTTLE_COLLECTION } = createRequire(path.join(repo, 'functions/package.json'))('./lib/auth.js');
++
++const STAFF = { teacher: 'link.counter.teacher@example.test', other: 'link.counter.other@example.test', granted: 'link.counter.granted@example.test' };
++const uids = [];
++const counters = new Set();
++const counter = (name) => db.collection(THROTTLE_COLLECTION).doc(name);
++const spent = () => ({ failures: 2, windowStart: Date.now() - ATTEMPT_WINDOW_MS - 1000, lockedUntil: 0, updatedAt: Date.now() - ATTEMPT_WINDOW_MS - 1000 });
++const seed = async (name, data) => { counters.add(name); await counter(name).set(data); return data; };
++const held = async (name) => { const snapshot = await counter(name).get(); return snapshot.exists ? snapshot.data() : null; };
++
++before(async () => {
++  for (const email of [...Object.values(STAFF), ROOT_ADMIN_EMAIL]) {
++    await db.collection('teacherDirectory').doc(email).set({ email, active: true, displayName: 'A Made-Up Teacher' }); // eslint-disable-line no-await-in-loop
++  }
++});
++
++after(async () => {
++  if (uids.length) await adminAuth.deleteUsers(uids);
++  for (const email of [...Object.values(STAFF), ROOT_ADMIN_EMAIL]) await db.collection('teacherDirectory').doc(email).delete(); // eslint-disable-line no-await-in-loop
++  for (const name of counters) await counter(name).delete(); // eslint-disable-line no-await-in-loop
++  await shutdown();
++});
++
++test('a teacher\'s sign-in deletes that teacher\'s spent link counter, and no other counter', async () => {
++  const teacher = await signedIn({ label: 'teacher', email: STAFF.teacher });
++  const other = await signedIn({ label: 'other', email: STAFF.other });
++  uids.push(teacher.uid, other.uid);
++  assert.equal(teacher.role.role, 'teacher');
++  await seed(`googleLink_${teacher.uid}`, spent());
++  const others = await seed(`googleLink_${other.uid}`, spent());
++  const students = await seed('student_LINKCOUNTER1', spent());
++  assert.equal(await refusalOf(teacher.call('resolveSignedInRole', {})), null);
++  assert.equal(await held(`googleLink_${teacher.uid}`), null, 'the teacher\'s own spent counter went');
++  assert.deepEqual(await held(`googleLink_${other.uid}`), others, 'another account\'s is left');
++  assert.deepEqual(await held('student_LINKCOUNTER1'), students, 'a student_ counter is left');
++});
++
++test('a counter still counting, or still locking, is left exactly as it was by a sign-in', async () => {
++  const teacher = await signedIn({ label: 'teacher-live', email: STAFF.granted });
++  uids.push(teacher.uid);
++  const name = `googleLink_${teacher.uid}`;
++  const counting = await seed(name, { failures: 7, windowStart: Date.now(), lockedUntil: 0, updatedAt: Date.now() });
++  assert.equal(await refusalOf(teacher.call('resolveSignedInRole', {})), null);
++  assert.deepEqual(await held(name), counting, 'seven wrong guesses are not forgiven by signing in');
++  const locking = await seed(name, { failures: 0, windowStart: Date.now() - ATTEMPT_WINDOW_MS - 1000, lockedUntil: Date.now() + LOCKOUT_MS, updatedAt: Date.now() });
++  assert.equal(await refusalOf(teacher.call('resolveSignedInRole', {})), null);
++  assert.deepEqual(await held(name), locking, 'a lockout is not lifted by signing in');
++
++  // Teacher access, taken away or given back to an account that has signed in: its spent counter goes.
++  const administrator = await signedIn({ label: 'administrator', email: ROOT_ADMIN_EMAIL });
++  uids.push(administrator.uid);
++  await seed(name, spent());
++  assert.equal(await refusalOf(administrator.call('setTeacherAccess', { email: STAFF.granted, active: false })), null);
++  assert.equal(await held(name), null, 'taking access away deletes the spent counter: a teacher who has left never signs in again');
++  await seed(name, spent());
++  assert.equal(await refusalOf(administrator.call('setTeacherAccess', { email: STAFF.granted, active: true })), null);
++  assert.equal(await held(name), null, 'granting access deletes the account\'s spent counter');
++  const live = await seed(name, { failures: 3, windowStart: Date.now(), lockedUntil: 0, updatedAt: Date.now() });
++  assert.equal(await refusalOf(administrator.call('setTeacherAccess', { email: STAFF.granted, active: true })), null);
++  assert.deepEqual(await held(name), live, 'and leaves one that is still counting');
++});
+diff --git a/tests/integration/districtExportPurge/districtExportPurge.test.mjs b/tests/integration/districtExportPurge/districtExportPurge.test.mjs
+index 473781c32..ed3dac1ff 100644
+--- a/tests/integration/districtExportPurge/districtExportPurge.test.mjs
++++ b/tests/integration/districtExportPurge/districtExportPurge.test.mjs
+@@ -276,8 +276,49 @@ test('a wrong guess at a student ID, counted with no district, is nobody\'s: the
+   await db.doc(`authThrottle/student_${southStudent.toUpperCase()}`).set({ failures: 2 });
+   const named = script('export-district-data.mjs', ['--district', 'south-test', '--execute', '--project', PROJECT, '--out', newDirectory('export')]);
+   assert.equal(named.status, 1);
+-  assert.match(named.stderr, /THIS EXPORT IS NOT COMPLETE:\n {2}authThrottle: 1 record\(s\)\. The record carries no district, as its kind may by design, but it is named for one of this district's own people[^\n]*It goes when that person next signs in \(one named googleLink_: when that account is linked to its student ID\), or, for a student, when a teacher resets the PIN/);
+-  await db.doc(`authThrottle/student_${southStudent.toUpperCase()}`).delete();
++  assert.match(named.stderr, /THIS EXPORT IS NOT COMPLETE:\n {2}authThrottle: 1 record\(s\)\. The record carries no district, as its kind may by design, but it is named for one of this district's own people[^\n]*It goes when that person next signs in: a student with their ID and PIN, or a teacher 15 minutes or more after the last wrong guess\. It also goes when a teacher resets that student's PIN, or when that account is linked to its student ID\. If none of these can happen, an operator clears the one counter by name \(scripts\/clear-guess-counter\.mjs\); then export again\./);
++  // THE OPERATOR'S STEP (scripts/clear-guess-counter.mjs) clears that one counter, by name, and the export is then complete.
++  const counter = `student_${southStudent.toUpperCase()}`;
++  // The export's script prints the name the step needs, on the operator's screen.
++  assert.ok(named.stderr.includes(`\n  Named for one of this district's own people (shown here only, in no file of the export):\n    authThrottle/${counter}\n`), named.stderr);
++  const clearing = (more = [], name = counter) => script('clear-guess-counter.mjs', ['--project', PROJECT, '--counter', name, ...more]);
++  const dry = clearing();
++  assert.equal(dry.status, 0, dry.stdout + dry.stderr);
++  assert.match(dry.stdout, /^DRY RUN\. Nothing was written\./);
++  const [, fingerprint] = dry.stdout.match(/PLAN FINGERPRINT: ([0-9a-f]{16})/);
++  assert.deepEqual((await db.doc(`authThrottle/${counter}`).get()).data(), { failures: 2 }, 'the dry run wrote nothing');
++  const writes = (plan, out) => ['--execute', '--confirm-project', PROJECT, '--plan', plan, '--operator', 'Test Operator', '--out', out, '--i-understand-this-writes'];
++  // Refused, each with nothing written: north's own counter (it carries its district), a counter still counting, another plan.
++  await db.doc('authThrottle/student_OWNED').set({ failures: 1, district: 'south-test' });
++  const owned = clearing([], 'student_OWNED');
++  assert.equal(owned.status, 1);
++  assert.match(owned.stderr, /REFUSED\. Nothing was written\.\n {2}- "student_OWNED" carries a district \("south-test"\): it is that district's/);
++  await db.doc('authThrottle/googleLink_counting').set({ failures: 3, windowStart: Date.now(), lockedUntil: 0, updatedAt: Date.now() });
++  const counting = clearing([], 'googleLink_counting');
++  assert.equal(counting.status, 1);
++  assert.match(counting.stderr, /"googleLink_counting" is not spent/);
++  const wrongPlan = clearing(writes('0000000000000000', newDirectory('clear')));
++  assert.equal(wrongPlan.status, 1);
++  assert.match(wrongPlan.stderr, /The plan fingerprint is [0-9a-f]{16}, not 0000000000000000/);
++  assert.ok((await db.doc(`authThrottle/${counter}`).get()).exists && (await db.doc('authThrottle/student_OWNED').get()).exists && (await db.doc('authThrottle/googleLink_counting').get()).exists);
++  await db.doc('authThrottle/student_OWNED').delete();
++  await db.doc('authThrottle/googleLink_counting').delete();
++  const before = await everything();
++  const clearDir = newDirectory('clear');
++  const cleared = clearing(writes(fingerprint, clearDir));
++  assert.equal(cleared.status, 0, cleared.stdout + cleared.stderr);
++  assert.match(cleared.stdout, new RegExp(`^CLEARED: authThrottle/${counter}\\. Nothing else was changed\\.\\nguess-counter-clear cleared: authThrottle/${counter} in ${PROJECT}, by Test Operator `));
++  const clearReceipt = JSON.parse(fs.readFileSync(path.join(clearDir, 'guess-counter-clear-receipt.json'), 'utf8'));
++  assert.deepEqual([clearReceipt.status, clearReceipt.counter, clearReceipt.before.failures], ['cleared', `authThrottle/${counter}`, 2]);
++  const afterClear = await everything();
++  assert.deepEqual(Object.keys(before).filter((place) => !Object.hasOwn(afterClear, place)), [`authThrottle/${counter}`], 'exactly that one record went');
++  Object.keys(afterClear).forEach((place) => assert.deepEqual(afterClear[place], before[place], place));
++  const againComplete = script('export-district-data.mjs', ['--district', 'south-test', '--execute', '--project', PROJECT, '--out', newDirectory('export')]);
++  assert.equal(againComplete.status, 0, againComplete.stdout + againComplete.stderr);
++  assert.match(againComplete.stdout, /\nComplete\. Check it with: /);
++  const gone = clearing();
++  assert.equal(gone.status, 1);
++  assert.match(gone.stderr, new RegExp(`There is no counter "${counter}": nothing to clear\\.`));
+   // A class code typed where the ID goes names no person: nobody's, and the export is complete beside it.
+   await db.doc('classJoinCodes/ACD349').set({ classId: 'south-test-class-1', district: 'south-test' });
+   await db.doc('authThrottle/student_ACD349').set({ failures: 1 });
+diff --git a/tests/platform/districtExportBesideAWrongGuess.test.mjs b/tests/platform/districtExportBesideAWrongGuess.test.mjs
+index 3bf40001c..d52bb6001 100644
+--- a/tests/platform/districtExportBesideAWrongGuess.test.mjs
++++ b/tests/platform/districtExportBesideAWrongGuess.test.mjs
+@@ -158,12 +158,18 @@ test('a guess named for one of the district\'s own is not nobody\'s: a rostered
+   for (const name of ['student_900001', 'student_STU-2', 'student_stu-2', 'student_OLD-77', 'student_CRED-5', 'student_900002', 'googleLink_Google-Uid-Teacher-1', 'googleLink_google-uid-ada']) {
+     const db = districtBesideAGuess(DEMO_DISTRICT_ID, { ...people(DEMO_DISTRICT_ID), [`authThrottle/${name}`]: { failures: 2 } });
+     // eslint-disable-next-line no-await-in-loop
+-    const { manifest, outDir, outcome } = await exportByStamp(db, DEMO_DISTRICT_ID);
++    const { manifest, outDir, outcome, namedForTheDistrictsOwn } = await exportByStamp(db, DEMO_DISTRICT_ID);
+     assert.deepEqual([manifest.complete, outcome], [false, 'exported-incomplete'], name);
++    // Its name is handed to the operator's screen, so the clearing step can be given it, and is in no file of the export.
++    assert.deepEqual(namedForTheDistrictsOwn, [`authThrottle/${name}`], name);
++    for (const file of fs.readdirSync(outDir, { recursive: true }).map((entry) => path.join(outDir, entry)).filter((entry) => fs.statSync(entry).isFile())) {
++      assert.ok(!fs.readFileSync(file, 'utf8').includes(name), `${name} is in no file of the export (${path.basename(file)})`);
++    }
+     assert.deepEqual(countedAs(manifest, NAMED), [['authThrottle', 1]], name);
+     assert.deepEqual(countedAs(manifest, THE_REASON), [['authThrottle', 1]], `${name}: the stranger's guess beside it is still nobody's`);
+     assert.deepEqual(manifest.incompleteBecause, [`authThrottle: 1 record(s). ${SKIP_REASON_TEXT[NAMED]}`], name);
+-    assert.match(SKIP_REASON_TEXT[NAMED], /It goes when that person next signs in \(one named googleLink_: when that account is linked to its student ID\), or, for a student, when a teacher resets the PIN \(the student then chooses a new one\); a wrong guess for that person now writes the district on it\. Export again after any of them\.$/);
++    // Every way the counter goes, by kind, and the operator's step when none can happen (a teacher's account never links as a student).
++    assert.ok(SKIP_REASON_TEXT[NAMED].endsWith("It goes when that person next signs in: a student with their ID and PIN, or a teacher 15 minutes or more after the last wrong guess. It also goes when a teacher resets that student's PIN, or when that account is linked to its student ID. If none of these can happen, an operator clears the one counter by name (scripts/clear-guess-counter.mjs); then export again."), SKIP_REASON_TEXT[NAMED]);
+     assert.ok(!exportedPaths(outDir, manifest).includes(`authThrottle/${name}`), `${name} is not taken`);
+   }
+   // Named for nobody of this district: another district's student or account, an ID nobody has, a part of an ID;
+diff --git a/tests/platform/guessCounterClear.test.mjs b/tests/platform/guessCounterClear.test.mjs
+new file mode 100644
+index 000000000..42af453b9
+--- /dev/null
++++ b/tests/platform/guessCounterClear.test.mjs
+@@ -0,0 +1,172 @@
++// CLEARING ONE NAMED GUESS COUNTER: each decision of scripts/lib/guessCounterClear.mjs,
++// without a database (the real script against Firestore: tests/integration/districtExportPurge).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++
++import {
++  CLEAR_RECEIPT_FILE, CLEAR_RECEIPT_KIND, ClearedButReceiptFailed, ClearedDespiteAnError, GUESS_COUNTER_COLLECTION, GUESS_COUNTER_KINDS, GuessCounterClearRefused, NotCleared, OutcomeUnknown,
++  applyClear, isGuessCounterName, planClear, planFingerprint, readCounter,
++} from '../../scripts/lib/guessCounterClear.mjs';
++
++const { ATTEMPT_WINDOW_MS } = createRequire(import.meta.url)('../../functions/lib/auth.js');
++const NOW = 1_800_000_000_000;
++const SPENT = { failures: 2, windowStart: NOW - ATTEMPT_WINDOW_MS, lockedUntil: 0, updatedAt: NOW - ATTEMPT_WINDOW_MS };
++const found = (data = SPENT, extra = {}) => ({ exists: true, data, updateTime: '2026-12-01T00:00:00.000Z', under: 0, ...extra });
++const plan = (args = {}) => planClear({ project: 'demo-unit', counter: 'googleLink_teacher-1', found: found(), nowMs: NOW, ...args });
++const reason = (args) => plan(args).reasons.join(' ');
++
++/** A database of authThrottle alone: get, listCollections, and a transaction that reads and deletes. */
++const fakeDb = (records, { commit = null, under = 0 } = {}) => {
++  const deleted = [];
++  const ref = (name) => ({
++    name,
++    get: async () => ({ exists: Object.hasOwn(records, name), data: () => records[name]?.data, updateTime: { toDate: () => new Date(records[name]?.updateTime) } }),
++    listCollections: async () => Array.from({ length: under }),
++  });
++  return {
++    records, deleted,
++    collection: (collection) => { assert.equal(collection, GUESS_COUNTER_COLLECTION); return { doc: ref }; },
++    runTransaction: async (run) => {
++      const pending = [];
++      await run({ get: (target) => target.get(), delete: ({ name }) => pending.push(name) });
++      if (commit) await commit(pending);
++      pending.forEach((name) => { delete records[name]; deleted.push(name); });
++    },
++  };
++};
++const newOut = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'counter-clear-unit-')), 'out');
++const apply = (db, args = {}) => applyClear({
++  db, project: 'demo-unit', counter: 'googleLink_teacher-1', operator: 'Test Operator', outDir: newOut(), confirmWrites: true,
++  fingerprint: plan().fingerprint, now: () => new Date(NOW), ...args,
++});
++const oneCounter = (data = SPENT) => ({ 'googleLink_teacher-1': { data, updateTime: '2026-12-01T00:00:00.000Z' } });
++
++test('the kinds are the names the server counts guesses under, and no other name is one', () => {
++  const sources = ['functions/accountsFunctions.js', 'functions/classroomFunctions.js'].map((file) => fs.readFileSync(file, 'utf8')).join('\n');
++  const written = [...new Set([...sources.matchAll(/`([A-Za-z]+_)\$\{[^`]*`/g)].map((match) => match[1]).filter((kind) => new RegExp(`(throttleKey = |Throttle\\(db, |FailedAttempt\\(db, )\`${kind}`).test(sources)))].sort();
++  assert.deepEqual(written, [...GUESS_COUNTER_KINDS].sort(), 'a new kind of counter on the server is a new kind here, on purpose');
++  for (const name of ['student_900001', 'googleLink_abc']) assert.equal(isGuessCounterName(name), true, name);
++  for (const name of ['', 'student_', 'grades_1', '900001', 'googleLink', 'student_1/under/x', 'authThrottle/student_1', null, 7]) assert.equal(isGuessCounterName(name), false, String(name));
++});
++
++test('a plan is for one spent counter that carries no district, and its fingerprint is of exactly that record', () => {
++  const made = plan();
++  assert.deepEqual([made.reasons, made.before], [[], { failures: 2, windowStart: SPENT.windowStart, lockedUntil: 0, updatedAt: SPENT.updatedAt }]);
++  assert.equal(made.fingerprint, planFingerprint({ project: 'demo-unit', counter: 'googleLink_teacher-1', before: made.before, updateTime: '2026-12-01T00:00:00.000Z' }));
++  assert.notEqual(plan({ project: 'demo-other' }).fingerprint, made.fingerprint, 'the project is part of it');
++  assert.notEqual(plan({ counter: 'googleLink_teacher-2' }).fingerprint, made.fingerprint, 'and the name');
++  assert.notEqual(plan({ found: found(SPENT, { updateTime: '2026-12-02T00:00:00.000Z' }) }).fingerprint, made.fingerprint, 'and when it was last written');
++  assert.notEqual(plan({ found: found({ ...SPENT, failures: 3 }) }).fingerprint, made.fingerprint, 'and what it holds');
++});
++
++test('refused: no project, not a counter\'s name, no record, a district on it, records under it, not spent', () => {
++  assert.match(reason({ project: '' }), /project id is needed/);
++  assert.match(reason({ counter: 'grades_1' }), /one of student_<\.\.\.>, googleLink_<\.\.\.>: this clears a guess counter and nothing else/);
++  assert.match(reason({ found: { exists: false, data: null, updateTime: null, under: 0 } }), /There is no counter "googleLink_teacher-1"/);
++  assert.match(reason({ found: found({ ...SPENT, district: 'north-test' }) }), /carries a district \("north-test"\): it is that district's/);
++  // What the export calls no district (absent, null, empty) holds an export, so it is what this clears.
++  for (const none of [null, '']) assert.deepEqual(plan({ found: found({ ...SPENT, district: none }) }).reasons, [], JSON.stringify(none));
++  assert.match(reason({ found: found(SPENT, { under: 1 }) }), /has records under it/);
++  assert.match(reason({ found: found({ ...SPENT, windowStart: NOW - 1000 }) }), /is not spent/);
++  assert.match(reason({ found: found({ ...SPENT, lockedUntil: NOW + 1 }) }), /is not spent/);
++  assert.equal(plan({ found: found({ ...SPENT, district: 'north-test' }) }).fingerprint, null, 'no fingerprint for a refused plan');
++});
++
++test('applyClear refuses before opening anything when a confirmation is missing, and writes into a new directory only', async () => {
++  const db = fakeDb(oneCounter());
++  const used = fs.mkdtempSync(path.join(os.tmpdir(), 'counter-clear-unit-'));
++  fs.writeFileSync(path.join(used, 'already-here'), 'x');
++  for (const [args, said] of [[{ confirmWrites: false }, /--i-understand-this-writes/], [{ operator: '' }, /--operator/], [{ fingerprint: '' }, /--plan/], [{ outDir: '' }, /--out/],
++    [{ outDir: used }, /is not empty/], [{ counter: 'grades_1' }, /--counter/], [{ project: '' }, /--project/], [{ db: null }, /no database/]]) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(apply(db, args), (error) => error instanceof GuessCounterClearRefused && said.test(error.message));
++  }
++  assert.deepEqual([db.deleted, Object.keys(db.records)], [[], ['googleLink_teacher-1']]);
++});
++
++test('it deletes the one counter and leaves a receipt with what it was and one log line', async () => {
++  const db = fakeDb({ ...oneCounter(), student_900001: { data: SPENT, updateTime: '2026-12-01T00:00:00.000Z' } });
++  const outDir = newOut();
++  const cleared = await apply(db, { outDir });
++  assert.deepEqual([db.deleted, Object.keys(db.records)], [['googleLink_teacher-1'], ['student_900001']]);
++  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, CLEAR_RECEIPT_FILE), 'utf8'));
++  assert.deepEqual(receipt, cleared);
++  assert.deepEqual([receipt.kind, receipt.status, receipt.counter, receipt.operator, receipt.before.failures], [CLEAR_RECEIPT_KIND, 'cleared', 'authThrottle/googleLink_teacher-1', 'Test Operator', 2]);
++  assert.equal(receipt.log, `guess-counter-clear cleared: authThrottle/googleLink_teacher-1 in demo-unit, by Test Operator, at ${new Date(NOW).toISOString()}`);
++  assert.equal(fs.statSync(path.join(outDir, CLEAR_RECEIPT_FILE)).mode & 0o077, 0, 'the receipt is the operator\'s alone');
++});
++
++test('a counter that is not what the dry run read is refused, before the receipt and inside the transaction', async () => {
++  const changed = fakeDb({ 'googleLink_teacher-1': { data: { ...SPENT, failures: 5 }, updateTime: '2026-12-01T00:00:00.000Z' } });
++  const outDir = newOut();
++  await assert.rejects(apply(changed, { outDir }), /The plan fingerprint is [0-9a-f]{16}, not [0-9a-f]{16}/);
++  assert.equal(fs.existsSync(outDir), false, 'no receipt for a plan that was never this record\'s');
++  assert.deepEqual(changed.deleted, []);
++  // Written between the first read and the transaction's own: refused there, and the receipt says not cleared.
++  const racing = fakeDb(oneCounter());
++  const realGet = racing.collection(GUESS_COUNTER_COLLECTION).doc;
++  let reads = 0;
++  racing.collection = () => ({ doc: (name) => { const ref = realGet(name); const get = ref.get; ref.get = async () => { reads += 1; if (reads === 2) racing.records[name].updateTime = '2026-12-03T00:00:00.000Z'; return get(); }; return ref; } });
++  const raced = newOut();
++  await assert.rejects(apply(racing, { outDir: raced }), GuessCounterClearRefused);
++  assert.equal(JSON.parse(fs.readFileSync(path.join(raced, CLEAR_RECEIPT_FILE), 'utf8')).status, 'not-cleared');
++  assert.deepEqual(racing.deleted, []);
++});
++
++test('an error from the commit is settled by reading again: gone is cleared, written since is unknown, as it was is not cleared', async () => {
++  const landed = fakeDb(oneCounter(), { commit: async (pending) => { pending.forEach((name) => { delete landed.records[name]; }); throw new Error('DEADLINE_EXCEEDED'); } });
++  const landedOut = newOut();
++  await assert.rejects(apply(landed, { outDir: landedOut }), ClearedDespiteAnError);
++  assert.equal(JSON.parse(fs.readFileSync(path.join(landedOut, CLEAR_RECEIPT_FILE), 'utf8')).status, 'cleared');
++  const touched = fakeDb(oneCounter(), { commit: async () => { touched.records['googleLink_teacher-1'].updateTime = '2026-12-09T00:00:00.000Z'; throw new Error('ABORTED'); } });
++  await assert.rejects(apply(touched), OutcomeUnknown);
++  const untouched = fakeDb(oneCounter(), { commit: async () => { throw new Error('UNAVAILABLE'); } });
++  const untouchedOut = newOut();
++  await assert.rejects(apply(untouched, { outDir: untouchedOut }), (error) => error instanceof NotCleared && /was NOT cleared: the commit answered "UNAVAILABLE"/.test(error.message));
++  assert.equal(JSON.parse(fs.readFileSync(path.join(untouchedOut, CLEAR_RECEIPT_FILE), 'utf8')).status, 'not-cleared');
++  assert.ok(untouched.records['googleLink_teacher-1'], 'and it is still there');
++});
++
++test('the record is read with what sits under it, and a counter with records under it is refused', async () => {
++  assert.deepEqual(await readCounter(fakeDb(oneCounter(), { under: 2 }), 'googleLink_teacher-1'), { exists: true, data: SPENT, updateTime: '2026-12-01T00:00:00.000Z', under: 2 });
++  assert.deepEqual(await readCounter(fakeDb({}, { under: 2 }), 'googleLink_teacher-1'), { exists: false, data: null, updateTime: null, under: 0 });
++  const db = fakeDb(oneCounter(), { under: 1 });
++  await assert.rejects(apply(db), (error) => error instanceof GuessCounterClearRefused && /has records under it/.test(error.message));
++  assert.deepEqual(db.deleted, []);
++});
++
++test('the receipt exists, as pending, before the delete is committed', async () => {
++  const outDir = newOut();
++  let seen = null;
++  const db = fakeDb(oneCounter(), { commit: async () => { seen = JSON.parse(fs.readFileSync(path.join(outDir, CLEAR_RECEIPT_FILE), 'utf8')); } });
++  await apply(db, { outDir });
++  assert.deepEqual([seen.status, seen.before.failures, seen.counter], ['pending', 2, 'authThrottle/googleLink_teacher-1']);
++});
++
++test('a record that cannot be read again after a failed commit is "not known", never "not cleared"', async () => {
++  const db = fakeDb(oneCounter());
++  const doc = db.collection(GUESS_COUNTER_COLLECTION).doc;
++  let failing = false;
++  db.collection = () => ({ doc: (name) => { const ref = doc(name); const get = ref.get; ref.get = async () => { if (failing) throw new Error('UNAVAILABLE'); return get(); }; return ref; } });
++  const run = db.runTransaction;
++  db.runTransaction = async (callback) => { await run(callback); failing = true; throw new Error('DEADLINE_EXCEEDED'); };
++  const outDir = newOut();
++  await assert.rejects(apply(db, { outDir }), (error) => error instanceof OutcomeUnknown && /it could not be read again/.test(error.message));
++  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, CLEAR_RECEIPT_FILE), 'utf8')).status, 'unknown');
++});
++
++test('the outcome is said whatever the receipt does: cleared with a receipt that cannot be completed is still "cleared"', async () => {
++  // The delete lands and the receipt's directory is gone when the receipt is to be completed.
++  const fine = newOut();
++  const done = fakeDb(oneCounter(), { commit: async () => { fs.rmSync(fine, { recursive: true }); } });
++  await assert.rejects(apply(done, { outDir: fine }), (error) => error instanceof ClearedButReceiptFailed && /WAS cleared, but its receipt could not be completed/.test(error.message));
++  assert.deepEqual(done.deleted, ['googleLink_teacher-1']);
++  // The same when the commit landed but answered an error: "cleared" is said first, not the receipt's own error.
++  const lost = newOut();
++  const landed = fakeDb(oneCounter(), { commit: async (pending) => { pending.forEach((name) => { delete landed.records[name]; }); fs.rmSync(lost, { recursive: true }); throw new Error('DEADLINE_EXCEEDED'); } });
++  await assert.rejects(apply(landed, { outDir: lost }), (error) => error instanceof ClearedDespiteAnError && /WAS cleared: the commit answered "DEADLINE_EXCEEDED"[^]*receipt could not be completed \(ENOENT/.test(error.message));
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index e892ff54a..c236d26fb 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -19,6 +19,7 @@ const WRITES = {
+   'backfill-district.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--collection', 'grades', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'backfill-district-claims.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'clear-guess-counter.mjs': ['--project', 'demo-x', '--counter', 'googleLink_x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 11633e24d..44f1f5c6f 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -39,6 +39,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/backfill-district.mjs': 'plan',
+   'scripts/backfill-mastery-scoring.mjs': 'refuses',
+   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
++  'scripts/clear-guess-counter.mjs': 'refuses',
+   'scripts/copy-district-settings.mjs': 'plan',
+   'scripts/count-blank-attempts.mjs': 'refuses',
+   'scripts/count-late-arrivals.mjs': 'refuses',
+diff --git a/tests/platform/operatorToolPrivacy.test.mjs b/tests/platform/operatorToolPrivacy.test.mjs
+index 1b185627d..c3e575d98 100644
+--- a/tests/platform/operatorToolPrivacy.test.mjs
++++ b/tests/platform/operatorToolPrivacy.test.mjs
+@@ -34,6 +34,7 @@ const WRITERS = {
+   'purge-district-accounts.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--bucket', 'demo-x.appspot.com', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'O'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
++  'clear-guess-counter.mjs': ['--project', 'demo-x', '--counter', 'googleLink_x', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-rewrites-readers'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
+   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
+diff --git a/tests/platform/spentGuessCounter.test.mjs b/tests/platform/spentGuessCounter.test.mjs
+new file mode 100644
+index 000000000..c868d7dbb
+--- /dev/null
++++ b/tests/platform/spentGuessCounter.test.mjs
+@@ -0,0 +1,129 @@
++// A SPENT GUESS COUNTER OF A TEACHER'S ACCOUNT GOES.
++//
++// A wrong guess at linking Google is counted under googleLink_<account>
++// (functions/classroomFunctions.js), and only a successful link deletes it. A
++// teacher never links as a student, so such a counter of an account that is,
++// or becomes, a teacher's stayed for good; carrying no district and named for
++// one of a district's people, it held that district's export and deletion
++// (scripts/lib/districtExport.mjs). It now goes when teacher access is given
++// or taken away and at each teacher sign-in, and only when it is spent: a lockout
++// or a window still counting is never shortened.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
++
++const authLib = createRequire(import.meta.url)('../../functions/lib/auth.js');
++const { ATTEMPT_WINDOW_MS, LOCKOUT_MS, THROTTLE_COLLECTION, clearSpentGuessCounter, guessCounterIsSpent } = authLib;
++const NOW = 1_800_000_000_000;
++
++/** A database of one collection, with transactions that read and delete. */
++const fakeDb = (records, { failing = false } = {}) => {
++  const seen = [];
++  let transactions = 0;
++  const ref = (name) => ({ name, get: async () => { if (failing) throw new Error('unavailable'); return { exists: Object.hasOwn(records, name), data: () => records[name] }; } });
++  return {
++    records, seen, transactions: () => transactions,
++    collection: (collection) => { seen.push(collection); return { doc: ref }; },
++    runTransaction: async (run) => {
++      transactions += 1;
++      return run({
++        get: async ({ name }) => ({ exists: Object.hasOwn(records, name), data: () => records[name] }),
++        delete: ({ name }) => { delete records[name]; },
++      });
++    },
++  };
++};
++
++test('spent: nobody locked out, and the window of counted guesses has passed', () => {
++  assert.equal(guessCounterIsSpent({ failures: 3, windowStart: NOW - ATTEMPT_WINDOW_MS, lockedUntil: 0 }, NOW), true, 'the window has just passed');
++  assert.equal(guessCounterIsSpent({ failures: 3, windowStart: NOW - ATTEMPT_WINDOW_MS + 1, lockedUntil: 0 }, NOW), false, 'still counting');
++  assert.equal(guessCounterIsSpent({ failures: 0, windowStart: NOW - 10 * ATTEMPT_WINDOW_MS, lockedUntil: NOW + 1 }, NOW), false, 'somebody is locked out');
++  assert.equal(guessCounterIsSpent({ failures: 0, windowStart: NOW - 10 * ATTEMPT_WINDOW_MS, lockedUntil: NOW }, NOW), true, 'the lockout has just ended');
++  assert.equal(guessCounterIsSpent({}, NOW), true, 'a record with nothing on it counts nothing');
++  assert.ok(LOCKOUT_MS <= ATTEMPT_WINDOW_MS, 'a lockout begins inside a window, so a counter is spent one window after its last write at most');
++});
++
++test('a spent counter is deleted, that one and no other; one that is not spent stays', async () => {
++  const spent = { failures: 2, windowStart: NOW - ATTEMPT_WINDOW_MS, lockedUntil: 0, updatedAt: NOW - ATTEMPT_WINDOW_MS };
++  const db = fakeDb({ googleLink_teacher: { ...spent }, googleLink_other: { ...spent }, student_900001: { ...spent } });
++  assert.equal(await clearSpentGuessCounter(db, 'googleLink_teacher', NOW), true);
++  assert.deepEqual(Object.keys(db.records), ['googleLink_other', 'student_900001']);
++  assert.deepEqual(db.seen, [THROTTLE_COLLECTION]);
++
++  const counting = fakeDb({ googleLink_teacher: { failures: 7, windowStart: NOW - 1000, lockedUntil: 0 } });
++  assert.equal(await clearSpentGuessCounter(counting, 'googleLink_teacher', NOW), false);
++  assert.equal(counting.records.googleLink_teacher.failures, 7, 'seven wrong guesses are not forgiven by a sign-in');
++  const locked = fakeDb({ googleLink_teacher: { failures: 0, windowStart: NOW - 1000, lockedUntil: NOW + LOCKOUT_MS } });
++  assert.equal(await clearSpentGuessCounter(locked, 'googleLink_teacher', NOW), false);
++  assert.ok(locked.records.googleLink_teacher, 'a lockout is not lifted by a sign-in');
++});
++
++test('no counter: nothing happens; a database that fails: the caller is not failed', async () => {
++  const none = fakeDb({});
++  assert.equal(await clearSpentGuessCounter(none, 'googleLink_teacher', NOW), false);
++  const live = fakeDb({ googleLink_teacher: { failures: 1, windowStart: NOW, lockedUntil: 0 } });
++  assert.equal(await clearSpentGuessCounter(live, 'googleLink_teacher', NOW), false);
++  assert.deepEqual([none.transactions(), live.transactions()], [0, 0], 'one plain read says there is nothing to clear: no transaction is opened');
++  // Spent at the plain read, counting again by the transaction's own read: left.
++  const raced = fakeDb({ googleLink_teacher: { failures: 2, windowStart: NOW - ATTEMPT_WINDOW_MS, lockedUntil: 0 } });
++  const run = raced.runTransaction;
++  raced.runTransaction = async (callback) => { raced.records.googleLink_teacher = { failures: 1, windowStart: NOW, lockedUntil: 0 }; return run(callback); };
++  assert.equal(await clearSpentGuessCounter(raced, 'googleLink_teacher', NOW), false);
++  assert.equal(raced.records.googleLink_teacher.failures, 1, 'a guess made meanwhile is not lost');
++  assert.equal(await clearSpentGuessCounter(fakeDb({ googleLink_teacher: {} }, { failing: true }), 'googleLink_teacher', NOW), false);
++});
++
++// THE TWO REAL CALLABLES, as written, over a stand-in database (against the emulator:
++// tests/integration/callableBoundaries/teachersLinkCounterGoes.test.mjs).
++const TEACHER = 'one.teacher@school.example.org';
++const spentNow = () => ({ failures: 2, windowStart: Date.now() - ATTEMPT_WINDOW_MS - 1000, lockedUntil: 0, updatedAt: Date.now() - ATTEMPT_WINDOW_MS - 1000 });
++const countingNow = () => ({ failures: 7, windowStart: Date.now(), lockedUntil: 0, updatedAt: Date.now() });
++const school = (counters) => new FakeFirestore({
++  teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, accessLevel: 'teacher', uid: 'uid-one', district: CURRENT_DISTRICT_ID }, [ROOT_ADMIN_EMAIL]: { email: ROOT_ADMIN_EMAIL, active: true, district: CURRENT_DISTRICT_ID } },
++  [THROTTLE_COLLECTION]: counters,
++});
++const counters = (db) => [...db.docsOf(THROTTLE_COLLECTION).keys()].sort();
++const signIn = (db) => runServerCallable('resolveSignedInRole', { db, auth: fakeAdminAuth(), request: { auth: { uid: 'uid-one', token: { email: TEACHER, email_verified: true, role: 'teacher', district: CURRENT_DISTRICT_ID } }, data: {} } });
++const access = (db, active) => {
++  const auth = fakeAdminAuth();
++  auth.users.add('uid-one');
++  auth.updateUser = async () => {};
++  auth.revokeRefreshTokens = async () => {};
++  return runServerCallable('setTeacherAccess', { db, auth, request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active }, { rootAdmin: true }) });
++};
++
++test('a teacher\'s sign-in deletes that account\'s spent link counter, and no other counter; one still counting stays', async () => {
++  const db = school({ 'googleLink_uid-one': spentNow(), 'googleLink_uid-two': spentNow(), 'student_uid-one': spentNow() });
++  assert.equal((await signIn(db)).role, 'teacher');
++  assert.deepEqual(counters(db), ['googleLink_uid-two', 'student_uid-one']);
++  const live = school({ 'googleLink_uid-one': countingNow() });
++  assert.equal((await signIn(live)).role, 'teacher');
++  assert.equal(live.docsOf(THROTTLE_COLLECTION).get('googleLink_uid-one').failures, 7, 'seven wrong guesses are not forgiven by signing in');
++});
++
++test('giving or taking away teacher access deletes the spent link counter of an account that has signed in, and no other', async () => {
++  for (const active of [true, false]) {
++    const db = school({ 'googleLink_uid-one': spentNow(), 'googleLink_uid-two': spentNow() });
++    await access(db, active); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(counters(db), ['googleLink_uid-two'], active ? 'granted' : 'revoked: a teacher who has left never signs in again');
++    const live = school({ 'googleLink_uid-one': countingNow() });
++    await access(live, active); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(counters(live), ['googleLink_uid-one'], 'one still counting stays');
++  }
++  // An address that has never signed in has no account, and so no counter to look for.
++  const never = school({ 'googleLink_uid-two': spentNow() });
++  never.docsOf('teacherDirectory').delete(TEACHER);
++  await access(never, true);
++  assert.deepEqual(counters(never), ['googleLink_uid-two']);
++});
++
++test('the name cleared is the one the link guard counts under', () => {
++  const calls = [...fs.readFileSync('functions/accountsFunctions.js', 'utf8').matchAll(/clearSpentGuessCounter\(db, `([^`]*)`\)/g)].map((match) => match[1]);
++  assert.deepEqual(calls, ['googleLink_${uid}', 'googleLink_${uid}'], 'two places, each the link counter of the account in hand');
++  assert.match(fs.readFileSync('functions/classroomFunctions.js', 'utf8'), /const throttleKey = `googleLink_\$\{request\.auth\.uid\}`;/);
++});
