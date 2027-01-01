@@ -2,7 +2,7 @@
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 111. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 112. Applied in order, they give the last tree below.
 - **101 and 102 are new, and with both audits** (item 52 below): what the audits asked for on 98 and 99.
 - **98 to 100** (items 50 and 51 below): small mends to vectors and parametric graphs, and conic sections. Audit eight: TAKE, **98 only together with 100**, one mend owed. Audit ten: TAKE with two small changes. All three are in 101.
 - **96 and 97** (item 49 below): points changed between polar and rectangular coordinates. Both audits: TAKE, full run clean.
@@ -144,6 +144,7 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 109 | The name of each focus is beside its own | `4087a38b6a04e05d68ed6bb4e7c3cef67696fcf7` | `544f1d3bd2f75c9884ae527e854951fb2bd6c4bf` | `ae75414106d629af9ffcd9c869d48005c971b13a308536939f14312f401b55e5` |
 | 110 | The switch ledger, counted over the whole set | `b1f71a547534196664b679a7e82aeabf9d76a3a4` | `9063d0afabcf51e4568c66498058b3a219d70746` | `952c8870dbe1b2bc7019781239243e59bbca01f45d69572cd1f9199b75b43572` |
 | 111 | Example questions for inverses and for breaks in a graph (P.2E, P.2L) | `5c1cba55ce8572baf799339a82a51fd256921e34` | `e689862908179644dd85c267fd064723808c68f3` | `fc34f80bd0d24a0c7a50156c7ee17963b9c4098a02dbfa0285ea9767efc3979a` |
+| 112 | A truer reason for a hidden hole, and the test reads each function from its question | `abc9f16b2ff042d1c22266bdd0ef161556f5eae8` | `a55ed08ee2b62fa8a7dae63d443371a05cad10c7` | `0ef935c0ed3eae00652c407b57df03b52456c834a66eecff6bb80efdc016751a` |
 
 ## What is not as the audits read it
 
@@ -327,6 +328,7 @@ Everything not named here is the audited code, moved.
     - On paper three cones stand in one row, and four are smaller, so the words and the drawings have room on one page.
 57. **What audit ten asked for on 105** (109; the ledger is 110): 105 kept the names of two close foci apart, but some stood nearer the other focus, so F₁ and F₂ could be read the wrong way round. Now each name is always nearer its own. **105 goes only with 109.** No mark changes.
 58. **The last two Precalculus standards, which need only questions** (111): two example sets of six, for P.2E (an inverse as values, as a graph and as a rule) and P.2L (holes, jumps, vertical asymptotes, and what a graphing calculator does not show). No program file changes: two question files, their lines in the list, and a test. They need a teacher's review.
+59. **Two ideas from audit ten on 111** (112): one right choice now says that the calculator joined the points on each side of the hole, and the test reads each function out of the question's own words.
 
 ## Checks
 
@@ -416,6 +418,7 @@ Everything not named here is the audited code, moved.
 | Patch 109 | the same 55,332 pairs of foci, each name nearer its own focus too; 12 faults planted, 12 red; `conicPoints.mjs` passes; ledger exit 0 from 108 and over the whole set with 110; lint 0; 649 tests near it pass; switches off, built, the same as the base, file by file |
 | Patches 105 to 110: full run | on the joined tree ff6701120e2c: 26,052 tests, 26,049 pass, 2 skipped, 1 fail (`recordsWithoutDistrict`, red on the base too); tools 2,165 of 2,165; polish-screens 59 ok, 0 red; `unfinishedAnswer.mjs` 946 ok; switches off, built, the same as the base |
 | Patch 111 | both files import with no error and no warning; right and wrong answers to all 12 are marked as they should be; each inverse key is checked against its function; 7 faults planted in the keys, 7 red; 649 tests near it pass; all 12 questions show with no finding on a laptop and a phone (`everyQuestionRenders.mjs`, pointed at the two files); ledger exit 0, alone and over the whole set. The full suite was not run again, and they were not printed |
+| Patch 112 | the set's own tests pass; 6 faults planted in the questions' words, 6 red; ledger exit 0, alone and over the whole set; lint 0 |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

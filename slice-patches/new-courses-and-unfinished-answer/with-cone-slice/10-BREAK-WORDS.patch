@@ -1,0 +1,61 @@
+From cf877c100239b20f9137c31c59ea8d3cb3a33f96 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 23:08:32 +0000
+Subject: [PATCH] Precalculus: a truer reason for a hidden hole, and the test
+ reads each function from its question
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../teacher-import/Breaks_in_a_Graph.json     |  2 +-
+ tests/platform/inverseAndBreakSets.test.mjs   | 23 +++++++++++--------
+ 2 files changed, 15 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json b/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
+index 5ddf38683cf52de834d16053268bc78ba2333dec..0540cf3b261af5a9f43c8e25fd566c87649e219b 100644
+--- a/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
++++ b/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
+@@ -148,7 +148,7 @@
+             },
+             {
+               "id": "b",
+-              "label": "The screen is not fine enough to show one missing point."
++              "label": "The calculator joined the points on each side of $x=3$."
+             },
+             {
+               "id": "c",
+diff --git a/tests/platform/inverseAndBreakSets.test.mjs b/tests/platform/inverseAndBreakSets.test.mjs
+index 4bb48a34f58080ea7af541b0a4828f76dca2c202..155a89101c3e63d177fd94076bae59254e2d274e 100644
+--- a/tests/platform/inverseAndBreakSets.test.mjs
++++ b/tests/platform/inverseAndBreakSets.test.mjs
+@@ -51,14 +51,19 @@ test('each graph and each rule is the inverse of the function in its words', ()
+   const at = ({ square = 0, slope = 0, intercept = 0 }, x) => square * x * x + slope * x + intercept;
+   const undo = (piece, f, from, to) => { for (let x = from; x <= to; x += 0.25) assert.ok(Math.abs(at(piece, f(x)) - x) < 1e-9, `${x}`); };
+   const [line] = of['iv-02'].pieces; const [curve] = of['iv-04'].pieces;
+-  undo(line, (x) => 2 * x - 4, 0, 4);
+-  assert.deepEqual([line.from, line.to], [-4, 4]);
+-  undo(curve, (x) => Math.sqrt(x + 1), -1, 8);
++  // The function is read out of the words a student sees, not copied here.
++  const [, slope, below, from, to] = /^Let f\(x\) = (\d)x − (\d) when (\d) ≤ x ≤ (\d)\. Graph the inverse of f\.$/.exec(of['iv-02'].prompt).map(Number);
++  const f = (x) => slope * x - below;
++  undo(line, f, from, to);
++  assert.deepEqual([line.from, line.to], [f(from), f(to)]);
++  const more = Number(/^Let f\(x\) = √\(x \+ (\d)\)\. Graph the inverse of f\.$/.exec(of['iv-04'].prompt)[1]);
++  undo(curve, (x) => Math.sqrt(x + more), -more, 8);
+   assert.equal(curve.from, 0);
+-  for (const [a, b, one] of [[2, 9, true], [0, 9, false], [-9, 1, true], [0, 4, false], [-9, 3, false]]) {
+-    const option = [[2, 9], [0, 9], [-9, 1], [0, 4], [-9, 3]].findIndex(([from, to]) => from === a && to === b);
+-    const values = []; for (let x = a; x <= b; x += 0.5) values.push((x - 2) ** 2 + 1);
+-    assert.equal(new Set(values).size === values.length, one);
+-    assert.equal(of['iv-05'].correctChoices.includes('abcde'[option]), one, `choice ${'abcde'[option]}`);
+-  }
++  const [, h, k] = /\$f\(x\)=\(x-(\d)\)\^2\+(\d)\$/.exec(of['iv-05'].prompt).map(Number);
++  of['iv-05'].options.forEach(({ id, label }) => {
++    const [, low, up, high, down] = /^\$(?:(\d)\\le )?x(?:\\le (\d))?(?:\\ge (\d))?(?:\\le (\d))?\$$/.exec(label.replace(/\\(le|ge) ?/g, '\\$1 '));
++    const [a, b] = [Number(low ?? high ?? -9), Number(up ?? down ?? 12)];
++    const values = []; for (let x = a; x <= b; x += 0.5) values.push((x - h) ** 2 + k);
++    assert.equal(of['iv-05'].correctChoices.includes(id), new Set(values).size === values.length, `${label}: ${a} to ${b}`);
++  });
+ });
+-- 
+2.43.0
+
