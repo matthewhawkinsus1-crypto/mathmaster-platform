@@ -52,3 +52,5 @@ claude/lane-support-records	slice-patches/switch-on-look-alikes/0002-Read-a-look
 claude/lane-support-records	slice-patches/switch-on-look-alikes/0003-The-literal-and-table-boxes-too.patch	47a58780b7756be76d0a350132b6a4552967aa89b786998acb06d1bac9ea0bc0	b52eb1eaae1a
 claude/lane-support-records	slice-patches/switch-on-look-alikes/0004-Read-a-letter-typed-in-another-font-as-the-letter.patch	54aa0324372639f9b70164c8cde8d69eaee0271aa6aaebfca8cc16e29e043fd4	2dd35d297bda
 claude/lane-ci-repair	slice-patches/export-complete-beside-a-wrong-guess/export-complete-beside-a-wrong-guess-4.patch	3563b7eaab0c5015fd76864999abdcd87078fd337e852c0b81108977e05783f8	d2be595a9ad9
+claude/lane-demo-district-rehearsal	slice-patches/demo-on-monday/1-the-demos-own-screens.patch	90023b582ba53e8a03dd801b1372303572ec4fb3c21d311c8653c7555f09060d	f3b848cf3a4f
+claude/lane-demo-district-rehearsal	slice-patches/demo-on-monday/2-the-rehearsal-the-walk-and-ci.patch	ec4b8d92ce1a51ba3cf5305ff9536c16447641318e2eb617c61bc1436485c69f	7f01064137d2
