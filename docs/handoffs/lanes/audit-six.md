@@ -21,6 +21,17 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## 19b, two checks that read too early (polish fixes lane, 1 January)
+
+`19b-TWO-CHECKS-WAIT-FOR-FULL-SCREEN-TO-END.patch`, `ad8fb5812b76`, at `93ef3da184`. Sum and all four trees as stated; on Monday's whole list it gives `c51c170b4713`. Ledger clean. **TAKE, and it may ride Monday.** Tests only.
+
+- The secure Test check, whole, four runs, two at a time, in the small headless browser CI uses: 193 of 193 each time.
+- It is no looser. With the event lost in the new view, all four screens go red; with one event too many in the new view, all four go red.
+- Log Out from a question in full screen: red four times of four without the patch, green four of four with it. With both of the app's calls that end full screen taken out, it goes red. With only one taken out it stays green, because either call is enough.
+- The new platform test goes red with the old wait put back. 18 platform tests that name these two scripts pass.
+- No comparison changed, and every wait has an end.
+- Not run: the rest of the question script, and the whole suite.
+
 ## The secure Test check that goes red now and then (asked by the integrator, 1 January)
 
 `newStudentViewSecureTest.mjs`, "trying every way out is as many integrity events as today", on Monday's whole list, `7f01064137d2`. **It is the check's timing. My word on the new student view stands: no blocker found; 14 may go in.**
