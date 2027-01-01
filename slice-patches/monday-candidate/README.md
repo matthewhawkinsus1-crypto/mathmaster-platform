@@ -6,11 +6,13 @@
 
 **Audit seven has taken 0009 with 0011b**, so Monday's tree is the one with them. The tree without both was `04376e83b934` (+340 / +1,664 / -27,967 bytes); it is a fallback only and was not run.
 
-**This list is out of date** (1 January, 00:10 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`9ad985cba5cf`** (without 0009 and 0011b: `91d68f55cff4`; with the demo's patches 1 and 2 on top: `a247b5fbd31a`, if audit four takes the new 1, `90023b582ba5`). It adds the student view's new 12b and 15 to 19, and the keypad set's `main-8`. No clash, ledger clean. **Audit six has still to take the third cut of 15**, a test patch; it has taken the other new ones. The list closes Friday 1 January, 18:00 UTC.
+**This list is out of date** (1 January, 00:10 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`9ad985cba5cf`** (without 0009 and 0011b: `91d68f55cff4`; with the demo's patches 1 and 2 on top: `a247b5fbd31a`, if audit four takes the new 1, `90023b582ba5`). It adds the student view's new 12b and 15 to 19, and the keypad set's `main-8`. No clash, ledger clean. **Audit six has taken every patch of the student view**, the third cut of 15 among them. The list closes Friday 1 January, 18:00 UTC.
 
 First load against main, sign-in / student Home / teacher Home: +340 / +1,865 / -27,752 bytes, compressed; the same with the demo on top.
 
-Running since 31 December, 23:22 UTC, on `6c4f70ce365e`, the same tree with the older 15. Seven files differ, all tests, so its results count, and only what those seven touch is run again.
+Running on it: every check CI has. The platform suite and some jobs began on `6c4f70ce365e`, the same tree with the older 15; seven files differ, all tests, so those results count, and what the seven touch is run on the new tree.
+
+**Red on this machine and on main alike**, so not from these patches: the forced-colours self-test, and one scene of Graph Feature Rush that needs a prompt to wrap onto two lines at 360 pixels (the fonts here are not CI's).
 
 The trees below are the ones the runs below are made on.
 
