@@ -101,6 +101,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2027-01-01 05:19 UTC. Track 16: the answer forms with their switch ON, in a scratch copy: fourteen browser jobs green, two tools checked by hand, a Test keeps its form.** The whole suite names ten tests that say how the switch ships and move with it; nothing else fails. The list is in the folder's README. Nothing is running.
 - **2027-01-01 01:40 UTC. Track 16: `answer-forms` 01 to 04 has every run asked of it, switched off, on `main` `39c9edb0c258`** (end `e8899d5488cc`): whole suite 25,226 tests, 0 fail, 2 skipped; tools 2,165, 0 fail; eleven browser jobs green; the built site unchanged while the switch is off. No browser job has run with it on.
   - So all three sets of the lane are ready and wait for the owner. Nothing heavy is running.
 - **2026-12-31 23:15 UTC. Track 16: the answer forms, off and on, compared on `main` `39c9edb0c258`.** Off, not one of 856,987 answers is marked otherwise than without the files. On, no Test answer changes. The remaining browser jobs on `e8899d5488cc` are running; not ready until they are in.

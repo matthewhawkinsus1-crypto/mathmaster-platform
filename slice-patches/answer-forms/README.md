@@ -55,8 +55,22 @@ every form is marked as the same value written plainly is marked today, with 0 e
 
 **Runs on `e8899d5488cc`, switch off:** whole unit suite 25,226 tests, 25,224 pass, 0 fail, 2 skipped; tools 2,165, 0 fail. Eleven browser jobs, all green: `student-runtime`, `student-runtime-4`,
 `pass3-student-screens`, `pass3-student-screens-2`, `pass3-secure-screens`, `submit-and-finish`, `restored-draft-focus`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`,
-`radical-step-algebra/solves`, `teacher-case-review`. The built site is the one without these files in every one of 830 files. **Not run on this cut:** the browser jobs with the switch ON, the
+`radical-step-algebra/solves`, `teacher-case-review`. The built site is the one without these files in every one of 830 files. **Not run on this cut:** the
 other jobs CI plans, the other emulator suites.
+
+**Runs with the switch ON,** on a scratch copy of `e8899d5488cc` with the one line true (1 January, never pushed):
+
+- **It reaches every test server** with no line added: where a server does not define the constant, the code asks the switch's own file. Proved in a browser on five servers, with the switch off as the control.
+- **Fourteen browser jobs, all green:** `student-representations`, `pass3-student-screens`, `pass3-student-screens-2`, `pass3-student-journeys-2`, `student-runtime`, `student-runtime-2`, `response-formats`,
+  `student-replays`, `submit-and-finish`, `pass3-live-challenge-shell`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`, `pass3-secure-screens`, `real-rules-browser`.
+- **By hand on the lesson page,** because no check of CI types these: a radical equation and a synthetic division. New forms right, wrong values wrong; with the switch off the new forms are wrong.
+- **A Test keeps its form on the screen:** the same entries are right on My Math Path, a lesson and Live Challenge, and wrong on a Test. The Test does not say that braces or brackets are missing, as today.
+- **Emulator suites:** `test:challenge-finish` 870, `test:callable-boundaries:emulator` 168, 0 fail. **Tools** 2,165, 0 fail.
+- **Whole unit suite: 10 fail, each because it says how the switch ships. They move with it:**
+  - the four files that test it off, and the four that test it on (their helper, `otherWrittenFormsSwitchOn.mjs`, refuses once the file ships on);
+  - `switchLedger.test.mjs`: the switch's row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`;
+  - **one line of `setAnswerPlusMinus.test.mjs`,** a test of `main`: a full list of ± values without its braces "is still not a set". With the switch on it is right, which is what AC1 asks the owner. The other
+    cases of that test hold: a missing, extra or unreadable value stays wrong.
 
 **Trees on `main` `39c9edb0c258`** after 01, 02, 03, 04: `bd64284136b9`, `f3d4dbb281a0`, `cd3632aa09c0`, `e8899d5488cc`.
 
