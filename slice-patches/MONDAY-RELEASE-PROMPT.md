@@ -77,7 +77,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | A student's Home | 667,382 | 669,247 | +1,865 |
 | A teacher's Home | 788,058 | 760,306 | −27,752 |
 
-The owner's yes to these totals: **Q946** (it replaces Q938). **With the look-alike set they are more:** 138,086 / 669,577 / 760,636, so +340 / +2,195 / −27,422. Q946 does not cover that: `<THE_OWNERS_YES_TO_THE_LOOK_ALIKE_BYTES>`. All is measured again on the merged commit, and a different figure there goes back to the owner before this page is used.
+The owner's yes to these totals: **Q946** (it replaces Q938). **With the look-alike set they are more:** 138,086 / 669,577 / 760,636, so +340 / +2,195 / −27,422. Q946 does not cover that: asked as Q949, `<ANSWER_TO_Q949>`. All is measured again on the merged commit, and a different figure there goes back to the owner before this page is used.
 
 `<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `c4f141c24c7c`; with the look-alike set `d2be595a9ad9`; with the demo's two patches on top `8ffd3010dd50` and `7f01064137d2`, which add no bytes). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
@@ -297,7 +297,7 @@ First I write the lesson's file, assign it (step 7 explains the parts), and only
     ] },
     { "role": "practice", "title": "Practice", "questions": [
       { "prompt": "Solve step by step.", "studentActions": ["solveStepByStep"], "equationLatex": "5x = 35" },
-      { "prompt": "What is 7 times 7?", "studentActions": ["evaluateExpression"], "responses": [ { "id": "product", "label": "Product", "answer": "49" } ] }
+      { "prompt": "What is 7 times 7? For this check, copy one of these into the box: ５０ or ４９", "studentActions": ["evaluateExpression"], "responses": [ { "id": "product", "label": "Product", "answer": "49" } ] }
     ] }
   ]
 }
@@ -347,7 +347,17 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T13 | none | A teacher who chose Classic before loads their page again. If there is none, write so | Still Classic |
 | T14 | none | I open the lesson's results | Both students' work and grades |
 | T15 | `SCREENS_FOLLOW_DISTRICT`, off; only if the demo is taken | I sign in as the teacher of `R2 check`, and student one signs in, as always. Both look at Home, the assignments and the grades | Everything as in the rows above. No demo screen and no demo word anywhere. **A sign-in that is refused or hangs: STOP** |
-| T16 | `FOLD_LOOK_ALIKE_CHARACTERS`, only if the look-alike set is taken | At `What is 7 times 7?` student one pastes `５０` from this page and submits, then `４９`. I look that these wide digits stand in the box, not others from this computer's clipboard | `５０` is wrong, `４９` is right. My results show the same. **The screen and my results differ: STOP** |
+| T16 | `FOLD_LOOK_ALIKE_CHARACTERS`, only if the look-alike set is taken | Student one does the steps under this table | `５０` is wrong, `４９` is right, on the student's screen and in my results |
+
+**Row T16 by hand,** on any computer or Chromebook, only if the look-alike set is taken:
+
+1. Made-up student one opens the lesson of step 6, section Practice, the question `What is 7 times 7?`. The wide digits `５０` and `４９` stand in the question itself, so nothing has to come from this page or from another device.
+2. The student marks `５０` in the question with the mouse or touchpad, copies it (Ctrl and C), clicks in the answer box and pastes (Ctrl and V). **The digits in the box are wider than usual ones.** If something else stands there, empty the box and copy once more.
+3. Submit: **wrong.** That is right, as 50 is wrong.
+4. The same with `４９`: **right.** Before this release it was wrong.
+5. I open the lesson's results as the teacher: the same marks. **If the student's screen and my results differ: STOP.**
+
+If the digits cannot be marked or pasted on that device, the student uses another one. If it works on none, write `T16 NOT DONE` and why. Typing an ordinary 49 shows nothing about this switch.
 
 **The short Test of T8** comes from a file too:
 
