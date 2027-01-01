@@ -23,6 +23,9 @@ On the end tree `d7572223fe2a`:
 
 - platform suite: 25,255 passed, 2 skipped, 0 failed; tools 2,165 passed; lint without an error.
 - `firestore-certifications-districts`, with the demo district's rehearsal: green.
+- `real-rules-browser`, with the demo district's walk: green, 7 steps. Database rules: 258 checks and 590 tests, all passed.
+- CI's own `switch-ledger` job is red when this whole tree is measured at once against today's main. That is the order said above, not a fault of a patch: each pull request is clean against the one before it.
+- All browser jobs of CI, from the beginning: started 1 January, 18:30 UTC.
 
 On `d2be595a9ad9`, which is the tree after pull request 4 without 19b (three test files):
 
