@@ -295,6 +295,35 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Small mends, and conic sections (new courses lane, 98 to 100, at `6bbb387f18`): TAKE, 98 only with 100; one mend owed before the switch goes on
+
+98 mends most of my lists on vectors, parametric graphs and typed points. 99 is a new screen: the student plots points of an ellipse, a hyperbola or a parabola from its rule of distances, or finds the foci from the equation. The trees match: `3a87aed176c3` for the set, `c2b13fe780ad` for the join. Switched off, and both off builds are the same as the base in all 830 files.
+
+**Owed before the switch goes on.** 98 adds a line to the printed key that names another way to write a polar point. If one question's key is badly written, such as `√2, π/4` with no parentheses, that line stops with an error and **the whole answer key does not print**. Before 98 it printed. The checks refuse such a key, so it should be rare. I did not look for a way one could still get into a saved lesson. The other new-course pages print without their extra lines when a question cannot be read, and this one should too.
+
+| Check | Result |
+|---|---|
+| Rules of distances, against distances I worked out myself | 30,000 random rules; the tool takes 5,048. Every crossing of the grid is judged the same |
+| The curve it draws | for an ellipse or a hyperbola, every point fits the rule and is on the grid; for all three, no gaps |
+| The same place twice; what the server sends | marked wrong once; never the curve or a right place |
+| Equations, written in many ways, against my own foci | 11,044 taken, no disagreement; circles, tilted curves, lines and empty curves are refused with a reason |
+| "Another name of this point" on the key | 864 names, each judged right by the marking |
+| My earlier probes of vectors and paths, again | no disagreement |
+| `conicPoints.mjs` (Chrome 140 too), `vectorGrid.mjs`, `movingPoint.mjs` | pass |
+| Dark and high contrast, which the lane had not looked at; 1366, 390 and 320 | reads well, nothing goes sideways, every button at least 44 by 44 |
+| The five conic questions on paper | three copies, nothing cut off; I looked at the first two pages of the student copy and the key |
+| Switch ledger | 0 for the whole set, the whole join, and 99 alone. **1 for 98 alone**: seven hunks have no box until 100 |
+| Lint, set and join | exit 0 |
+| Related tests, folder scans and fingerprints, on 100 | 575 files, 6,430 tests: 6,428 pass, 2 fail |
+| The same on the join | 579 files, 6,475 tests: 6,473 pass, the same 2 fail, red on the base too |
+| `unfinishedAnswer.mjs --new-courses` on the join | 860 of 860 |
+| Faults I planted | 24 of 24 caught |
+| The workflow | the same three jobs, one step more; no test name removed |
+
+**Small, no reason to wait:** the dashed line, the curve and the dots can cover an axis number, as at x = −1. Still open from my list on 90, as the lane says: a sum covers its terms when the vectors lie on one line.
+
+Not for a secure test yet. **Not run:** the whole suite, the tool tests, `polish-screens` and the long print check of every new-course question.
+
 ### Points typed in the answer box, (1, √3) and (2, π/3) (new courses lane, 96 and 97, at `3be548b504`): TAKE, two small things owed
 
 The ordinary typed box takes a point, in x and y or in polar form. Every name of a polar point is right, unless the question asks for a positive or a negative r, or for an angle in one turn. Then another name of the right point is held at the box, and no try is spent. The trees match: `e72ed7c90d80` for the set, `c0043c6fa7c7` for the join. Switched off, and both off builds are the same as the base in all 830 files.
