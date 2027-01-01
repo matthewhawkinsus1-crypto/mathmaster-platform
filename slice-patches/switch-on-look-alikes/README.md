@@ -26,7 +26,7 @@ They go on the switch-on set with 0011b (tree `35e1a291921c`). They also go, wit
 - **Switch off:** 37,013 answers in all five graders, every mark the same as before the patches.
 - **Tests, each seen to fail without its mend:** disguised answers in the five graders and the single boxes; the two rules asked directly; `12＋` held back on the screen like `12+`; a key that itself holds a curly quote.
 - Near tests 154 of 154; lint and the switch ledger clean.
-- The whole platform suite, tools, rules and the emulator suites: running.
+- The whole platform suite: 25,093 passed, 2 skipped, 0 failed. Tools 2,165, rules 590, none failed. The emulator suites: running.
 
 ## Earlier, on the first cut
 
