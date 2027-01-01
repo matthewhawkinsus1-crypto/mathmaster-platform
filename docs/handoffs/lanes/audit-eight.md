@@ -295,6 +295,27 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Graphs that start away from zero, in parametric equations (new courses lane, 77 and 78, at `72632f87d6`): TAKE, nothing owed
+
+These mend the two small things I left on 75, and the older one about √(−x). Patches 1 to 76 are the files I read before. The trees match: `ab0f063ecf5f` for the set, `51935068dd5a` for the join. All still switched off, and both off builds are the same as the base in all 830 files.
+
+- **A piece missing at the start is no longer marked right.** In 2,560 random pairs, 1,080 of them the very ones from last time, no part is marked right and no whole graph is marked wrong. Last time 19 parts were marked right.
+- **Good questions are no longer refused at import.** I tried every whole start from −60 to 60, in radians and degrees, for √(x − h), −2√(x − h) + 3, ln(x − h) and 1/(x − h): all taken. √(h − x) is taken for h of 1 and more. For 0 and less the box does not read it, as before.
+- **√(−x) gets true words:** "has a root this box does not read". The sentence is on the plan page for the owner. √(−5 − x²) keeps the old words.
+- **Two shared files change, `nearValue.mjs` and `exactValue.mjs`, so I compared the other answers.** 30,000 made exact answers have the same verdict on 76 and on 78. Of 9,000 made answers of the "one function from two" kind, none is marked against my separate working.
+
+| Check | Result |
+|---|---|
+| Switch ledger | 0 four times: the whole set, the whole join, and 77 and its joined copy on the tree under each |
+| Lint, on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 78 | 513 files, 5,808 tests: 5,806 pass, 2 fail |
+| The same on the join | 517 files, 5,853 tests: 5,851 pass, the same 2 fail |
+| `compositeAnswer.mjs` on 78 | pass |
+| `unfinishedAnswer.mjs --new-courses` on the join | 645 of 645 |
+| Faults I planted | 11 of 11 red, with the one missed on 75 among them |
+
+The two red tests are red on the base too. The slowest answer took 0.7 s. **Not run:** the whole suite, the tool tests, `polish-screens`, the print check, and the phone screens again.
+
 ### The mend of parametric equations (new courses lane, 75 and 76, at `3c9e9dce0a`): TAKE, with 73 in it; two small things owed
 
 Patches 1 to 74 are the files I read before. The trees match: `31759dbff400` for the set, `3326db344fbe` for the join. 73 goes only with 75. All of it is still switched off, and both off builds are the same as the base in all 830 files.
