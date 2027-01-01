@@ -1,6 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-## 1 January 2027, 19:50 UTC: EX3 recut: one test was red, no product code changed
+## 1 January 2027, 20:05 UTC: both TAKEs stand on the recut EX3
+
+- **Track 6's auditor:** "MY TAKE STANDS, for f4cdbb6f4472 ... and for the joined file edab794bbae3 ... four lines ... and nothing else; no line of the app."
+- **Track 13's auditor:** "confirmed, my TAKE still stands ... Nothing is loosened." They ask to be told of any red in the two whole-suite runs before EX3 is called ready.
+- **Running:** those two runs. The first has 4 of 12 parts done, all green.
+
+## 1 January 2027, 19:43 UTC: EX3 recut: one test was red, no product code changed
 
 - **The whole suite found one red, caused by the patch:** `reducedMotionSites` wants a file that sets an animation to be listed with a reason. The new file only turns one off. It is listed, with a check.
 - **New sha256 `f4cdbb6f4472`** (tree `8d317838b262`); joined file `edab794bbae3`. The only difference from the files both auditors read is four lines in that test. They have been told.
