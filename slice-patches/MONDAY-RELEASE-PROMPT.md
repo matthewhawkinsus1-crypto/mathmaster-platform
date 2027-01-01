@@ -16,6 +16,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 - **The way back for one student** is a link: the site's address with `?classic=1` at the end. That student then has today's view on that device. `?studentView=new` brings the new one back. There is no button for it. A Chromebook that forgets everything at sign-out forgets this too.
 - **An old browser keeps today's view by itself:** Chrome before 105, Safari before 15.4, Firefox before 121. Nothing is said on the screen, and nothing is wrong.
 - On a phone, closing a worked example no longer brings the keypad up at once, and on the smallest phones the task makes room for the work while the keypad is up.
+- On a short Chromebook screen the calculator fits, and the graphing calculator's keys stay in sight (provisional).
 - On a phone or a turned tablet the box a student types in stays in sight above the number keypad.
 - Worked examples move, step by step, when the student presses Next or Play. Classwork can open with notes, if the teacher ticked it.
 - On a Test, a tool a student never touched counts as "no answer yet". No score changes.
@@ -39,12 +40,12 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, in the order 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6 · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
+| Pull requests, in this order | the keypad set `<KEYPAD_PULL_REQUESTS>`, in the order 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8 (provisional) · the new student view `<STUDENT_VIEW_PULL_REQUESTS>` · a teacher's Classic choice `<CLASSIC_PULL_REQUEST>` · the switch-on set `<SWITCH_ON_PULL_REQUESTS>` · the export's mend `<EXPORT_PULL_REQUEST>` |
 | How many merges that is | `<MERGE_COUNT>` |
 | Program files changed | `<FILES_LINE>` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | `<FUNCTION_COUNT>` functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q923 to Q926, Q929, Q934 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
 
 **The switches, before and after.** Step 1 prints every one of them.
 
@@ -67,12 +68,12 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | | Live now | After | Change |
 |---|---|---|---|
 | Sign-in | 137,746 | 138,086 | +340 |
-| A student's Home | 667,382 | 669,222 | +1,840 |
-| A teacher's Home | 788,058 | 760,305 | −27,753 |
+| A student's Home | 667,382 | 669,247 | +1,865 |
+| A teacher's Home | 788,058 | 760,306 | −27,752 |
 
-The owner's yes to these totals: **Q938**. They are measured again on the merged commit, and a difference of more than about ten bytes goes back to the owner before this page is used.
+**These are provisional.** The owner's yes, Q938, was to +340 / +1,840 / −27,753. A student's Home is now 25 bytes more, from `main-8`: `<ANSWER_ABOUT_THE_25_BYTES>`. They are measured again on the merged commit, and a difference of more than about ten bytes goes back to the owner before this page is used.
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 31 December: all the sets joined on the live commit (tree `ff3247690ee7`). **The student view's list has changed since, so tree and bytes are measured again**. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `9ad985cba5cf`). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school.
 
