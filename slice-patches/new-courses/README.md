@@ -2,7 +2,7 @@
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 105. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 106. Applied in order, they give the last tree below.
 - **101 and 102 are new, and with both audits** (item 52 below): what the audits asked for on 98 and 99.
 - **98 to 100** (items 50 and 51 below): small mends to vectors and parametric graphs, and conic sections. Audit eight: TAKE, **98 only together with 100**, one mend owed. Audit ten: TAKE with two small changes. All three are in 101.
 - **96 and 97** (item 49 below): points changed between polar and rectangular coordinates. Both audits: TAKE, full run clean.
@@ -138,6 +138,7 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 103 | A plane through a double cone: cut a named curve, or name the cut (P.3F) | `e8b03c86aab2e300961d157f87de9189b6cc79ff` | `3401504eb6b90e97f5bc18117fc86f0b64f0e2cf` | `67672344b8669cfc559979ba9393094aeeb1d290e43753ffc6c5c7d01eea6134` |
 | 104 | The switch ledger, counted over the whole set | `6ceeb536ae7333f16540399ab1df684cdae36172` | `6d5d1b4764a9ad8ce1e3e0065939819fdb882aca` | `9c4d8239f0442af4d89bd0eb1531aea9b8915c94bf0ffa1da85c62bde1107bfe` |
 | 105 | The names of two foci stay apart at the edges of the grid | `41cd26a43d03ed9acc86c77e453be012690aab5e` | `bee7634cf373e067868a2cf46a1bcfa2440226e7` | `077e276d6e69d76543a329bcbcbcb7b36d6293c80a2a8c6fe3f71d569590230b` |
+| 106 | A cone question may name the ellipse as the screen does | `2a38c467285cd3042d32d580bf4c623876eee0d9` | `3e9f7e34841f739fb563d3776762c1896383690a` | `401c8c95a688335a37f0c7ff0b748f7d508ff885b0729c056bb88fd86149aac5` |
 
 ## What is not as the audits read it
 
@@ -314,6 +315,7 @@ Everything not named here is the audited code, moved.
     - For the teacher's AI: `sliceCone` and `nameConeSlice`. Ten example questions in `docs/plans/new-courses/teacher-import/Slicing_a_Cone.json`.
     - Its words for students are on the plan page, piece H. They wait for the owner.
 54. **One small thing audit eight found in 101** (105): with one focus on the right or top edge of a fine grid and the other three squares in, their names could touch. Now the first pair of places is taken where neither name covers the other, or the other's focus. Most names stay where they were.
+55. **One idea from audit ten on 103** (106): a teacher, or the teacher's AI, may write "Ellipse (not a circle)", the name on the button, and it is read.
 
 ## Checks
 
