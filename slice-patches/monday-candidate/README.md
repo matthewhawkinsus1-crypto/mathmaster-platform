@@ -8,6 +8,8 @@
 
 **This list is out of date** (1 January, 00:10 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`9ad985cba5cf`** (without 0009 and 0011b: `91d68f55cff4`; with the demo's patches 1 and 2 on top: `59bb47adc077`). It adds the student view's new 12b and 15 to 19, and the keypad set's `main-8`. No clash, ledger clean. **Audit six has still to take the third cut of 15**, a test patch; it has taken the other new ones. The list closes Friday 1 January, 18:00 UTC.
 
+First load against main, sign-in / student Home / teacher Home: +340 / +1,865 / -27,752 bytes, compressed; the same with the demo on top.
+
 Running since 31 December, 23:22 UTC, on `6c4f70ce365e`, the same tree with the older 15. Seven files differ, all tests, so its results count, and only what those seven touch is run again.
 
 The trees below are the ones the runs below are made on.
