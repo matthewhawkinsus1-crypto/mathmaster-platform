@@ -12,7 +12,12 @@
 # Step 1 with Monday's release: what the rehearsal found
 
 Rehearsed 1 January on the official list (`7f01064137d2`, `slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`), built again patch by patch: every sum and every tree matches.
-Not a candidate to release: the real join is made when Monday's release is on main. If the list changes, this is made again.
+Not a candidate to release, and not for an audit. The list closed later the same day at `d7572223fe2a`, with a mend of the browser guard still to come, so the real join is made on main when Monday's release is there.
+
+**The whole run on the rehearsal: no fault in the product.** Platform 25,871 pass, 1 fail, 2 skipped; the one named a log file left in the test folder, and that test passes without it. Tools 2,165 pass.
+Audits, builds, ledger and every browser and emulator job pass, but for these: the two forced-colours jobs fail in their self-test only, on this machine's newer browser; the nightly advisories job cannot reach npm from here;
+one page of `pass3-student-screens-2` loaded too slowly beside other jobs, and that step passes alone. The jobs ran on Playwright 1.63.0, not GitHub's 1.55.0.
+The run was of the join before its last test mends; the jobs those mends change ran again with them.
 
 `REHEARSAL-JOIN-WITH-MONDAYS-LIST.patch`, sha256 `db6a38c2f57ffd6ca94cc2e6a2ab614d7c9d2ed47f50e14ed4803ab0ea84e002`, holds every clash settled and every mend: from git's own merge of `7c4226509691` with that list (`git merge-tree --write-tree`, tree `23964c69a1a2`)
 to the joined tree `05447ce8c30d`. **No audit has read it yet.** What is in it, beside 28 ledger records:
