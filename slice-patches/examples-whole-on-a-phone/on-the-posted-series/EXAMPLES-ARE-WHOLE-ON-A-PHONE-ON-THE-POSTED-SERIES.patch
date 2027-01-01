@@ -1,0 +1,806 @@
+From 5ec4eb9791c247d1f5cc527f2c26af1a11445cb5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:02:50 +0000
+Subject: [PATCH] A worked example's long equation is never cut off on a phone
+
+In a worked example a formula is drawn in one piece and does not wrap.
+In the problem, a written step or the answer, a long one ran past the
+slide on a phone and its end was cut off, where nothing could reach it:
+at 390 px and ordinary text, in the examples of 20 questions.
+
+Where an equation does not fit, it now goes on to a new line after its
+equals sign. What is still too wide scrolls inside its own line, which
+is then a named Tab stop, and its cut end fades. A screen reader hears
+each equation whole, and once. Where everything fits, nothing changes.
+
+Not behind a switch: it waits for the owner's yes (EX3).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/examples-whole-on-a-phone.md        |  10 +
+ .../workedExample/WholeWords.jsx.json         |   3 +
+ .../WorkedExamplePlayer.jsx.json              |   3 +
+ .../supports/workedExample/WholeWords.jsx     | 217 ++++++++++++
+ .../workedExample/WorkedExamplePlayer.jsx     |  17 +-
+ tests/browser/wholeWords.mjs                  | 320 ++++++++++++++++++
+ tests/platform/planeReplay.test.mjs           |   3 +-
+ tests/platform/radicalReplay.test.mjs         |   3 +-
+ tests/platform/stepAlgebraReplay.test.mjs     |   3 +-
+ tests/platform/wholeWords.test.mjs            |  47 +++
+ tests/platform/workedExampleChecks.test.mjs   |   3 +-
+ tests/platform/workedExamplePlayer.test.mjs   |   5 +-
+ 12 files changed, 625 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/examples-whole-on-a-phone.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/WholeWords.jsx.json
+ create mode 100644 src/platform/supports/workedExample/WholeWords.jsx
+ create mode 100644 tests/browser/wholeWords.mjs
+ create mode 100644 tests/platform/wholeWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/examples-whole-on-a-phone.md b/docs/plans/switch-ledger/notes/examples-whole-on-a-phone.md
+new file mode 100644
+index 0000000000..4c1c636bbc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/examples-whole-on-a-phone.md
+@@ -0,0 +1,10 @@
++# A worked example is whole on a phone
++
++**Box (a), proposed: it changes what students see today, on narrow screens only, and waits for the owner's yes (EX3).** There is no switch.
++
++In a worked example a formula is one piece and does not wrap. In the problem, a written step or the answer, a long one ran past the slide on a phone and its end was cut off, where nothing could reach it.
++
++- `WholeWords.jsx` (new, in the player's own chunk): where every formula fits, the paragraph the player always drew, and nothing else. Where one does not fit, an equation goes on to a new line after its equals sign, and what is still too wide scrolls in its own line, which is then a named Tab stop, and fades where it is cut. The paragraph stays, out of sight, for a screen reader, which hears each equation whole and once.
++- `WorkedExamplePlayer.jsx`: the problem kept in sight, and the slide's own words, are drawn with it.
++
++Where everything fits nothing changes: at 1366 pixels and ordinary text that is every example in every lesson.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WholeWords.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WholeWords.jsx.json
+new file mode 100644
+index 0000000000..0b393ece64
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WholeWords.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"46e0412f67e3250c","at":"+1,217 (added)","box":"a","what":"A worked example's long equation is never cut off: it goes on to a new line, or scrolls (PROPOSED, waits for the owner's yes, EX3; notes/examples-whole-on-a-phone.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index 6e4d195c22..ac5866a084 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -5,16 +5,19 @@
+ {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
+ {"key":"2a7761489921fa4a","at":"+136","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
++{"key":"42c6d3a88fc7fa2c","at":"+34","box":"a","what":"A worked example's long equation is never cut off: it goes on to a new line, or scrolls (PROPOSED, waits for the owner's yes, EX3; notes/examples-whole-on-a-phone.md)"},
+ {"key":"4c5873d49e372df8","at":"+553","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.why ? ("},
+ {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
+ {"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
+ {"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
+ {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
+ {"key":"a26aad2f02c46e82","at":"+617","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"a7f075a497b40b39","at":"+537","box":"a","what":"A worked example's long equation is never cut off: it goes on to a new line, or scrolls (PROPOSED, waits for the owner's yes, EX3; notes/examples-whole-on-a-phone.md)"},
+ {"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
+ {"key":"ba8e2ed8200480e8","at":"+582,2","box":"b","what":"WRITTEN_EXAMPLES, off, and only with MOVING_EXPLANATIONS (notes/moving-examples-plans.md): -      {spotShown ? ("},
+ {"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+ {"key":"e5b62cc889acb898","at":"+278","box":"b","what":"MOVING_EXPLANATIONS: -        <line key={`a${index}`} data-example-plane-move=\"\" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow."},
++{"key":"f7954223f1f714b4","at":"+551,11","box":"a","what":"A worked example's long equation is never cut off: it goes on to a new line, or scrolls (PROPOSED, waits for the owner's yes, EX3; notes/examples-whole-on-a-phone.md)"},
+ {"key":"ff8805a7ab0ee614","at":"+281","box":"b","what":"MOVING_EXPLANATIONS: -        <g key={`p${index}`} data-example-plane-point=\"\">"},
+ {"key":"ffa9e26b7882334d","at":"+87,4","box":"b","what":"MOVING_EXPLANATIONS: + * ITS STEPS MOVE (MovingBoard.jsx), where the build says so"}
+ ]
+diff --git a/src/platform/supports/workedExample/WholeWords.jsx b/src/platform/supports/workedExample/WholeWords.jsx
+new file mode 100644
+index 0000000000..990daf55c1
+--- /dev/null
++++ b/src/platform/supports/workedExample/WholeWords.jsx
+@@ -0,0 +1,217 @@
++import { useEffect, useRef, useState } from 'react';
++
++/*
++ * AN EXAMPLE'S WORDS, WITH THEIR MATHEMATICS WHOLE ON ANY SCREEN.
++ *
++ * A formula is drawn in one piece and does not wrap. In the problem, a written
++ * step or the answer a long one ran past the slide on a phone, and its end was
++ * cut off where nothing could reach it. Where every formula fits, this is the
++ * plain paragraph and nothing else.
++ *
++ * Where one does not, the words are drawn a second time in its place:
++ *   - an equation goes on to a new line after its equals sign, as on paper;
++ *   - what is still too wide scrolls in its own line, which is then a Tab stop
++ *     with a name, and each end that is cut fades: cut plainly, a plus reads
++ *     as a minus.
++ * The paragraph itself stays where it is, out of sight, and is what a screen
++ * reader reads: each equation whole, and once. The drawn words are hidden from
++ * it, so the slide's live region is told nothing when they take its place.
++ *
++ * Loaded with the player, and like it imports only React: MathText is given.
++ */
++// How far past its words a formula may reach and still be seen whole, in pixels: the padding of what cuts it, which is the
++// slide (WorkedExamplePlayer.jsx), or for the problem kept in sight above it the pop-up (SupportSheet.css).
++export const SLIDE_EDGE = 16;
++export const SHEET_EDGE = 18;
++// The drawn words of the answer stop inside its own edge, so that no fade covers it.
++const ANSWER_EDGE = 14;
++const MATHS = 'math-span, math-div';
++
++// The places where an equation may go on to a new line: after an equals sign that stands inside no bracket of any kind.
++export const equationParts = (latex) => {
++  const parts = [];
++  let depth = 0;
++  let from = 0;
++  for (let at = 0; at < latex.length; at += 1) {
++    const rest = latex.slice(at);
++    const command = /^\\(?:left|right|begin|end)(?![A-Za-z])/.exec(rest)?.[0] || /^\\(?:[A-Za-z]+|.)/.exec(rest)?.[0];
++    if (command) {
++      if (command === '\\left' || command === '\\begin') depth += 1;
++      else if (command === '\\right' || command === '\\end') depth -= 1;
++      else if (command === '\\{') depth += 1;
++      else if (command === '\\}') depth -= 1;
++      // The bracket after \left or \right belongs to it.
++      const own = /^\\(?:left|right)$/.test(command) ? /^\s*(?:\\?.)/.exec(rest.slice(command.length))?.[0].length || 0 : 0;
++      at += command.length + own - 1;
++    } else if ('{(['.includes(latex[at])) depth += 1;
++    else if ('})]'.includes(latex[at])) depth -= 1;
++    else if (latex[at] === '=' && depth === 0 && !/[<>!=:]/.test(latex[at - 1] || '') && latex[at + 1] !== '=' && latex.slice(from, at).trim() && latex.slice(at + 1).trim()) {
++      parts.push(latex.slice(from, at + 1).trim());
++      from = at + 1;
++    }
++  }
++  return parts.length ? [...parts, latex.slice(from).trim()] : [latex];
++};
++
++/*
++ * The words, cut into plain text and single formulas: [{ text, parts }]. A
++ * dollar sign may also be a price ("$5 when x = 2, and $3"). Where anything
++ * between two of them reads like one, or the mathematics is marked in another
++ * way, the words are left in one piece and no equation in them is broken.
++ */
++export const wordsAndEquations = (words) => {
++  const text = String(words ?? '');
++  const whole = [{ text, parts: null }];
++  if (/\$\$|\\\(|\\\[|\\\$/.test(text)) return whole;
++  const pieces = text.split(/(\$[^$]+\$)/).filter((piece) => piece !== '');
++  const doubtful = pieces.some((piece) => {
++    if (!/^\$[^$]+\$$/.test(piece)) return piece.includes('$');
++    const inside = piece.slice(1, -1);
++    return inside !== inside.trim() || /[A-Za-z]{3,}/.test(inside.replace(/\\[A-Za-z]+\s*(?:\{[^{}]*\})*/g, ''));
++  });
++  if (doubtful) return whole;
++  return pieces.map((piece) => {
++    const parts = piece.startsWith('$') ? equationParts(piece.slice(1, -1)) : [];
++    return { text: piece, parts: parts.length > 1 ? parts.map((part) => ['$', part, '$'].join('')) : null };
++  });
++};
++
++const px = (value) => parseFloat(value) || 0;
++// A formula's width with the small space before it. Wider than its line, it is drawn past its own box.
++const widthOf = (formula) => Math.max(formula.scrollWidth, formula.getBoundingClientRect().width) + px(getComputedStyle(formula).marginLeft);
++// The paragraph grows with its formula, so the room there is comes from what it stands in: to the slide's edge.
++const roomFor = (element, edge) => {
++  const around = getComputedStyle(element.parentElement);
++  const own = getComputedStyle(element);
++  return element.parentElement.getBoundingClientRect().width - px(around.paddingLeft) - px(around.paddingRight) - px(own.paddingLeft) - px(own.borderLeftWidth) + edge;
++};
++
++// Every formula an edge of the line cuts, and which edge: where it is, from the top of the line.
++const cutFormulas = (line) => {
++  const edge = line.getBoundingClientRect();
++  const top = line.parentElement.getBoundingClientRect().top;
++  return [...line.querySelectorAll(MATHS)].flatMap((formula) => {
++    const box = formula.getBoundingClientRect();
++    const right = box.left + Math.max(box.width, formula.scrollWidth);
++    const at = { top: Math.round(box.top - top), height: Math.round(box.height) };
++    return [
++      ...(box.left < edge.left - 1 && right > edge.left + 1 ? [{ side: 'left', ...at }] : []),
++      ...(right > edge.right + 1 && box.left < edge.right - 1 ? [{ side: 'right', ...at }] : []),
++    ];
++  });
++};
++const fade = ({ side, top, height }, behind, past) => ({
++  position: 'absolute',
++  top,
++  height,
++  [side]: side === 'right' ? -past : 0,
++  width: '1.6em',
++  pointerEvents: 'none',
++  background: `linear-gradient(to ${side}, transparent, ${behind} 75%)`,
++});
++
++// Measured now and whenever anything measured changes size. A formula is one of those: it is drawn when it comes on
++// screen, which can be long after its words do, and has no size until then. And again a little later, for a browser that
++// does not report sizes.
++const watch = (words, sized, measure) => {
++  measure();
++  const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
++  for (const element of [words, ...words.querySelectorAll('*'), ...sized]) resized?.observe(element);
++  const later = [setTimeout(measure, 120), setTimeout(measure, 600), setTimeout(measure, 1500)];
++  return () => { resized?.disconnect(); later.forEach(clearTimeout); };
++};
++
++/** The words drawn in the paragraph's place, where a formula in it does not fit. */
++function DrawnWords({ MathText, className, style, show, before, name, behind, edge, words }) {
++  const ref = useRef(null);
++  const needs = useRef({});
++  const [broken, setBroken] = useState('');
++  const [wide, setWide] = useState(false);
++  const [faded, setFaded] = useState([]);
++  const pieces = wordsAndEquations(words);
++  const past = show === 'answer' ? ANSWER_EDGE : edge;
++  useEffect(() => {
++    const line = ref.current;
++    if (!line) return undefined;
++    const measure = () => {
++      const em = parseFloat(getComputedStyle(line).fontSize) || 16;
++      const room = line.clientWidth;
++      // Broken only where it does not fit in one piece, and put back where it would: a formula just put in the page has
++      // no width until it is drawn, so how wide the whole one was is kept, in ems.
++      const equations = [...line.querySelectorAll('[data-equation]')];
++      const named = (list) => list.map((equation) => equation.dataset.equation).join(' ');
++      // Read from the page, not from `broken`: this is also called in the moment between the two.
++      const inPieces = (equation) => equation.hasAttribute('data-in-pieces');
++      const long = equations.filter((equation) => {
++        const { equation: index } = equation.dataset;
++        if (!inPieces(equation)) needs.current[index] = widthOf(equation.querySelector(MATHS) || equation) / em;
++        return needs.current[index] * em > room - (inPieces(equation) ? 1 : 0);
++      });
++      setBroken(named(long));
++      if (named(long) !== named(equations.filter(inPieces))) return;
++      const over = line.scrollWidth - line.clientWidth > 1;
++      setWide(over);
++      const cut = over ? cutFormulas(line) : [];
++      setFaded((was) => (JSON.stringify(was) === JSON.stringify(cut) ? was : cut));
++    };
++    line.addEventListener('scroll', measure, { passive: true });
++    const stop = watch(line, [], measure);
++    return () => { line.removeEventListener('scroll', measure); stop(); };
++  }, [words, broken]);
++  const apart = broken.split(' ');
++  return (
++    <div data-whole-words="" className={className} data-show={show} style={{ ...style, minWidth: 0, animation: 'none' }}>
++      <div style={{ position: 'relative', minWidth: 0 }}>
++        {/* Room above and below, taken back by the margin: a fraction stands taller than its line, and would lose its top. */}
++        <div
++          ref={ref}
++          data-whole-line=""
++          {...(wide ? { role: 'region', tabIndex: 0, 'aria-label': `${name}, scrolls sideways` } : {})}
++          style={{ overflowX: 'auto', overflowY: 'hidden', padding: `6px ${past}px 6px 0`, margin: `-6px -${past}px -6px 0` }}
++        >
++          <div aria-hidden="true">
++            {before}
++            {pieces.map(({ text, parts }, index) => (parts
++              ? <span key={index} data-equation={index} data-in-pieces={apart.includes(String(index)) ? '' : undefined}><MathText>{apart.includes(String(index)) ? parts.join(' ') : text}</MathText></span>
++              : <MathText key={index}>{text}</MathText>))}
++          </div>
++        </div>
++        <span aria-hidden="true">{faded.map((cut, index) => <span key={index} data-whole-fade={cut.side} style={fade(cut, behind, past)} />)}</span>
++      </div>
++    </div>
++  );
++}
++
++const OUT_OF_SIGHT = { padding: 0, border: 0, animation: 'none' };
++
++/**
++ * A paragraph of an example. `mark` is its own data attribute; `name` is what
++ * its line is called if it has to scroll, `behind` the colour it stands on,
++ * `edge` the padding it may reach into.
++ */
++export default function WholeWords({ MathText, mark, className, style, show, before = null, name, behind, edge = SLIDE_EDGE, children }) {
++  const ref = useRef(null);
++  const [fits, setFits] = useState(true);
++  useEffect(() => {
++    const words = ref.current;
++    if (!words) return undefined;
++    const measure = () => {
++      const drawn = words.nextElementSibling?.matches('[data-whole-words]') ? words.nextElementSibling : null;
++      // Out of sight, the paragraph has no edges of its own to go by: the words drawn in its place have them.
++      const room = roomFor(drawn || words, edge);
++      if (room <= edge) return;
++      // Put back only with a pixel to spare, so that a formula as wide as its room does not go back and forth.
++      const limit = drawn ? room - 1 : room + 0.49;
++      setFits(![...words.querySelectorAll(MATHS)].some((formula) => widthOf(formula) > limit));
++    };
++    return watch(words, [words.parentElement], measure);
++  }, [children, fits, edge]);
++  return (
++    <>
++      <p ref={ref} {...{ [mark]: '' }} className={fits ? className : [className, 'mm-visually-hidden'].filter(Boolean).join(' ')} data-show={show} style={fits ? style : { ...style, ...OUT_OF_SIGHT }}>
++        {before}<MathText>{children}</MathText>
++      </p>
++      {fits ? null : <DrawnWords MathText={MathText} className={className} style={style} show={show} before={before} name={name} behind={behind} edge={edge} words={children} />}
++    </>
++  );
++}
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index 3154d27632..c4bcf1dddf 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -31,6 +31,7 @@ import {
+ } from './exampleSlides.js';
+ import { forOnePerson } from '../../runtime/personMemory.js';
+ import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';
++import WholeWords, { SHEET_EDGE } from './WholeWords.jsx';
+ 
+ /*
+  * THE WORKED-EXAMPLE PLAYER (WE-A; docs/platform/WORKED_EXAMPLES.md section 4
+@@ -533,7 +534,7 @@ export default function WorkedExamplePlayer({
+       ) : null}
+       {/* The problem stays in sight while its steps play. */}
+       {slide.kind !== EXAMPLE_SLIDE.PROBLEM || whyScreen ? (
+-        <p data-example-problem="" style={{ ...muted, overflowWrap: 'anywhere' }}><MathText>{example.prompt}</MathText></p>
++        <WholeWords MathText={MathText} mark="data-example-problem" style={{ ...muted, overflowWrap: 'anywhere' }} name="The problem" behind="var(--mm-surface)" edge={SHEET_EDGE}>{example.prompt}</WholeWords>
+       ) : null}
+       <div
+         aria-live="polite"
+@@ -547,9 +548,17 @@ export default function WorkedExamplePlayer({
+         <div key={at} className="mm-example-step" data-step-direction={direction}>
+         <p data-example-slide-label="" className="mm-example-chip" data-chip={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : slide.kind === EXAMPLE_SLIDE.STEP ? 'step' : 'problem'}>{slide.label}</p>
+         {globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage ? <MovingBoard MathText={MathText} slide={slide} moving={moving} Figure={PlaneFigure} /> : slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
+-          <p data-example-show="" className="mm-example-show" data-show={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : undefined}>
+-            {slide.kind === EXAMPLE_SLIDE.ANSWER ? 'Answer: ' : null}<MathText>{slide.show}</MathText>
+-          </p>
++          <WholeWords
++            MathText={MathText}
++            mark="data-example-show"
++            className="mm-example-show"
++            show={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : undefined}
++            before={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'Answer: ' : null}
++            name={slide.label}
++            behind={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'var(--mm-success-bg)' : 'var(--mm-surface-tint)'}
++          >
++            {slide.show}
++          </WholeWords>
+         )}
+         {slide.why && !(globalThis.__MOVING_EXPLANATIONS__ && slide.board?.stage?.kind === 'plane') ? (
+           <p data-example-why="" className="mm-example-why"><strong>Why: </strong><MathText>{slide.why}</MathText></p>
+diff --git a/tests/browser/wholeWords.mjs b/tests/browser/wholeWords.mjs
+new file mode 100644
+index 0000000000..d649a2e18c
+--- /dev/null
++++ b/tests/browser/wholeWords.mjs
+@@ -0,0 +1,320 @@
++// AN EXAMPLE'S MATHEMATICS, WHOLE ON ANY SCREEN (WholeWords.jsx).
++//
++//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/wholeWords.mjs
++//
++// Four published questions in the real QuestionEngine (the everyQuestionRenders page), each of whose examples was cut off
++// on a phone at ordinary text, where nothing could reach the rest: a problem, a written step, an answer, and a long list
++// with no equals sign in it. On every slide, of the problem kept in sight and of the slide's own words:
++//
++//   1366 px        everything fits, so the page is what it was: nothing is drawn in a paragraph's place;
++//   390 px         every formula is whole, or its line scrolls, is a Tab stop with a name, and each cut end fades;
++//   320 px, 200%   the same, with the problem kept in sight too wide as well;
++//   the break      comes straight after an equals sign, and nothing of the equation is lost by it;
++//   heard          a screen reader is given the same words on the phone as at 1366 px, and is told nothing when the window
++//                  is made narrow and wide again with a slide open;
++//   scrolled late  a formula below the screen is drawn when it is scrolled to, however late: it is whole then too.
++//
++// Exits non-zero on any failure. Screenshots: tests/browser/artifacts/wholeWords.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/wholeWords');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail !== '' ? ` — ${String(detail).replace(/\s+/g, ' ').slice(0, 700)}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const QUESTIONS = [
++  { id: 'm3l1h-cw-6', file: 'algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json', what: 'a long equation to solve' },
++  { id: 'fph-cw-1', file: 'algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json', what: 'a written step of three equal parts' },
++  { id: 'rfh-p-3', file: 'algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json', what: 'an answer' },
++  { id: 'rf-cw-6', file: 'algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json', what: 'a long list with no equals sign' },
++];
++
++const open = async ({ width, height, textScale = 1, scheme = 'light' }) => {
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', colorScheme: scheme });
++  const page = await context.newPage();
++  page.setDefaultTimeout(30000);
++  page.on('pageerror', (error) => check(false, `${width} px: page error`, String(error)));
++  if (textScale !== 1) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: 13 * textScale } });
++  await page.goto(`${ORIGIN}/tests/browser/everyQuestionRenders.html`, { waitUntil: 'networkidle', timeout: 180000 });
++  await page.waitForFunction(() => window.__mmEveryQuestion, null, { timeout: 180000 });
++  await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; }, scheme);
++  return { context, page };
++};
++const playerOf = (page) => page.locator('[data-example-dialog] [data-worked-example-player]');
++const openExample = async (page, { file, id }) => {
++  await page.evaluate(async ([name, question]) => {
++    const lesson = window.__mmEveryQuestion.lessons().find((entry) => entry.file.endsWith(name));
++    await window.__mmEveryQuestion.show(lesson.file, lesson.questions.findIndex((entry) => entry.id === question));
++  }, [file, id]);
++  await page.waitForTimeout(1200);
++  for (let press = 0; press < 6 && !(await playerOf(page).count()); press += 1) {
++    const similar = page.locator('button', { hasText: 'Try a similar one' }).first();
++    if (await similar.count()) await similar.evaluate((button) => button.click());
++    else await page.locator('[data-hint-control]').first().evaluate((button) => button.click());
++    await page.waitForTimeout(700);
++  }
++  await playerOf(page).waitFor();
++};
++// Each of the two paragraphs on screen, drawn (a formula is drawn only when it comes on screen) and settled.
++const settle = async (page) => {
++  for (const mark of ['[data-example-problem]', '[data-example-show]']) {
++    const words = playerOf(page).locator(mark);
++    if (!(await words.count())) continue;
++    await words.evaluate((element) => {
++      const drawn = element.nextElementSibling?.matches('[data-whole-words]') ? element.nextElementSibling : element;
++      drawn.scrollIntoView({ block: 'center' });
++      const slide = element.closest('[data-example-slide]');
++      if (slide) slide.scrollLeft = 0;
++    });
++    await page.waitForTimeout(700);
++  }
++};
++const nextSlide = async (page) => {
++  const next = playerOf(page).locator('[data-example-next]');
++  if (!(await next.count()) || /Your turn/.test(await next.innerText())) return false;
++  await next.evaluate((button) => button.click());
++  await page.waitForTimeout(200);
++  await playerOf(page).locator('[data-why-skip]').evaluateAll((buttons) => buttons.forEach((button) => button.click()));
++  return true;
++};
++const read = (page) => playerOf(page).evaluate((root) => {
++  const clip = (element) => (element.closest('[data-example-slide]') || root.closest('[data-example-dialog]')).getBoundingClientRect();
++  const reach = (formula) => formula.getBoundingClientRect().left + Math.max(formula.scrollWidth, formula.getBoundingClientRect().width);
++  return [...root.querySelectorAll('[data-example-problem], [data-example-show]')].map((words) => {
++    const drawn = words.nextElementSibling?.matches('[data-whole-words]') ? words.nextElementSibling : null;
++    const line = drawn?.querySelector('[data-whole-line]') || null;
++    const edge = (line || clip(words)).getBoundingClientRect?.() || clip(words);
++    const fades = drawn ? [...drawn.querySelectorAll('[data-whole-fade]')] : [];
++    const behind = drawn ? [getComputedStyle(drawn).backgroundColor, getComputedStyle(drawn.closest('[data-example-slide]') || drawn).backgroundColor].find((colour) => !/, 0\)$|transparent/.test(colour)) : '';
++    const cut = [...(drawn || words).querySelectorAll('math-span, math-div')].flatMap((formula) => {
++      const box = formula.getBoundingClientRect();
++      const sides = [...(box.left < edge.left - 1 ? ['left'] : []), ...(reach(formula) > edge.right + 1 ? ['right'] : [])];
++      return sides.map((side) => ({
++        side,
++        fades: fades.some((mark) => {
++          const at = mark.getBoundingClientRect();
++          const image = getComputedStyle(mark).backgroundImage;
++          return mark.dataset.wholeFade === side && Math.abs(at.top - box.top) <= 1 && Math.abs(at.bottom - box.bottom) <= 1 && /gradient/.test(image) && (!behind || image.includes(behind))
++            && Math.abs(side === 'right' ? edge.right - at.right : at.left - edge.left) <= 1;
++        }),
++      }));
++    });
++    return {
++      kind: words.matches('[data-example-show]') ? 'words' : 'problem',
++      drawn: Boolean(drawn),
++      // The answer has an edge of its own: its line stops inside it.
++      overItsEdge: line && words.dataset.show === 'answer' ? line.getBoundingClientRect().right > drawn.getBoundingClientRect().right - 1 : false,
++      pastTheSlide: Math.round(Math.max(line ? line.getBoundingClientRect().right : -999, ...(line ? [] : [...words.querySelectorAll('math-span, math-div')].map(reach))) - clip(words).right),
++      cut,
++      fades: fades.length,
++      scrolls: line ? line.scrollWidth - line.clientWidth > 1 : false,
++      stop: line?.getAttribute('role') === 'region' && line.tabIndex === 0 ? line.getAttribute('aria-label') : null,
++      // The light text of a formula is what it was given to draw.
++      breaks: drawn ? [...drawn.querySelectorAll('[data-equation]')].map((equation) => [...equation.querySelectorAll('math-span, math-div')].map((formula) => formula.textContent.trim())).filter((parts) => parts.length > 1) : [],
++      whole: [...words.querySelectorAll('math-span, math-div')].map((formula) => formula.textContent.trim()),
++      hiddenFromReaders: drawn ? [...drawn.querySelectorAll('math-span, [data-equation], [data-whole-fade]')].every((element) => element.closest('[aria-hidden="true"]')) : true,
++    };
++  });
++});
++// What a screen reader is given for the player, the lines' own names taken out.
++const heard = async (page) => (await playerOf(page).ariaSnapshot()).replace(/^\s*- region "[^"]*, scrolls sideways".*$/gm, '').replace(/[-\s:"]+/g, ' ').trim();
++// What a drawn line cuts off the top or the bottom of its words: its picture as it is, against the same with nothing clipped.
++// A fraction stands taller than its line. Up to 40 of 255 is the smoothing of an edge, which differs with how the page is layered.
++const cutTopOrBottom = async (page) => {
++  let count = 0;
++  for (const line of await playerOf(page).locator('[data-whole-line]').all()) {
++    const { x, y, width, height } = await line.boundingBox();
++    const picture = async () => (await page.screenshot({ clip: { x, y: y - 8, width, height: height + 16 } })).toString('base64');
++    const asItIs = await picture();
++    const style = await line.getAttribute('style');
++    await line.evaluate((element) => { element.style.overflow = 'visible'; });
++    const whole = await picture();
++    await line.evaluate((element, before) => element.setAttribute('style', before), style);
++    count += await page.evaluate(async ([pictures, edge]) => {
++      const [one, other] = await Promise.all(pictures.map(async (data) => {
++        const image = new Image();
++        image.src = `data:image/png;base64,${data}`;
++        await image.decode();
++        const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
++        canvas.drawImage(image, 0, 0);
++        return { width: image.width, data: canvas.getImageData(0, 0, image.width, image.height).data };
++      }));
++      // The last pixels are the line's own right edge, where a formula that scrolls is cut on purpose.
++      return one.data.reduce((sum, value, index) => sum + (Math.floor(index / 4) % one.width < one.width - edge && Math.abs(value - other.data[index]) > 40 ? 1 : 0), 0);
++    }, [[asItIs, whole], 34]);
++  }
++  return count;
++};
++const bare = (latex) => latex.replace(/\s+/g, '');
++
++/* --------------------------------------------------------- 1366 px: nothing is changed */
++const spoken = {};
++{
++  const { context, page } = await open({ width: 1366, height: 768 });
++  for (const question of QUESTIONS) {
++    await openExample(page, question);
++    spoken[question.id] = [];
++    let drawn = 0;
++    let past = -999;
++    do {
++      await settle(page);
++      const seen = await read(page);
++      drawn += seen.filter((words) => words.drawn).length;
++      past = Math.max(past, ...seen.map((words) => words.pastTheSlide));
++      spoken[question.id].push(await heard(page));
++    } while (await nextSlide(page));
++    check(drawn === 0 && past <= 0, `1366 px, ${question.what}: everything fits, so each paragraph is the one the player always drew`, `${spoken[question.id].length} slides, ${drawn} redrawn, nearest the edge ${past}px`);
++  }
++  await context.close();
++}
++
++/* ------------------------------------------------ a phone: whole, or within reach and said so */
++const met = { onNewLines: 0, scrolling: 0, problemInSight: 0 };
++for (const at of [
++  { name: '390 px', width: 390, height: 844 },
++  { name: '390 px, dark', width: 390, height: 844, scheme: 'dark' },
++  { name: '320 px at 200% text', width: 320, height: 1100, textScale: 2 },
++]) {
++  const { context, page } = await open(at);
++  for (const question of QUESTIONS) {
++    await openExample(page, question);
++    let slide = 0;
++    let redrawn = 0;
++    const wrong = [];
++    const breaks = [];
++    const silent = [];
++    let shaved = 0;
++    do {
++      await settle(page);
++      const seen = await read(page);
++      for (const words of seen) {
++        const where = `slide ${slide + 1}, ${words.kind}`;
++        redrawn += words.drawn ? 1 : 0;
++        if (words.drawn && words.kind === 'problem') met.problemInSight += 1;
++        if (words.scrolls) { met.scrolling += 1; }
++        // Whole; or its line scrolls, can be reached by Tab, has a name, and every cut end fades, and nothing else does.
++        const whole = !words.cut.length && !words.fades && !words.scrolls && !words.stop;
++        const inReach = words.scrolls && /^(Step \d+ of \d+|The problem|The answer), scrolls sideways$/.test(words.stop || '') && words.cut.length > 0 && words.cut.every((cut) => cut.fades) && words.fades === words.cut.length;
++        if (words.pastTheSlide > 0 || words.overItsEdge || !(whole || inReach)) wrong.push(`${where}: ${JSON.stringify(words)}`);
++        for (const parts of words.breaks) {
++          met.onNewLines += 1;
++          const joined = bare(parts.join(''));
++          if (!parts.slice(0, -1).every((part) => part.endsWith('=')) || parts.at(-1).endsWith('=') || parts.some((part) => part.startsWith('=')) || !words.whole.some((equation) => bare(equation) === joined)) breaks.push(`${where}: ${JSON.stringify(parts)}`);
++        }
++        if (!words.hiddenFromReaders) silent.push(where);
++      }
++      if (await heard(page) !== spoken[question.id][slide]) silent.push(`slide ${slide + 1} is not heard as at 1366 px: ${await heard(page)}`);
++      if (seen.some((words) => words.drawn)) await page.screenshot({ path: path.join(ARTIFACTS, `${at.width}-${(at.textScale || 1) * 100}-${at.scheme || 'light'}-${question.id}-${slide + 1}.png`) });
++      shaved += await cutTopOrBottom(page);
++      slide += 1;
++    } while (await nextSlide(page));
++    const where = `${at.name}, ${question.what}`;
++    check(redrawn > 0, `${where}: something in it was too wide, so this was tried`, `${redrawn} on ${slide} slides`);
++    check(!wrong.length, `${where}: every formula is whole, or its line scrolls, has a name and fades where it is cut`, wrong.join(' | '));
++    check(!breaks.length, `${where}: an equation breaks straight after an equals sign, and loses nothing`, breaks.join(' | '));
++    check(shaved === 0, `${where}: no formula loses its top or its bottom`, `${shaved} pixels`);
++    check(!silent.length && slide === spoken[question.id].length, `${where}: a screen reader is given the same words as at 1366 px`, silent.join(' | '));
++  }
++  await context.close();
++}
++check(met.onNewLines > 0 && met.scrolling > 0 && met.problemInSight > 0, 'all three were met: an equation on new lines, a line that scrolls, and the problem kept in sight too wide', JSON.stringify(met));
++
++/* ------------------------------------------------------ the line that scrolls, by keyboard */
++{
++  const { context, page } = await open({ width: 390, height: 844 });
++  await openExample(page, QUESTIONS[3]);
++  let found = false;
++  do { await settle(page); found = (await read(page)).some((words) => words.scrolls); } while (!found && await nextSlide(page));
++  const region = playerOf(page).locator('[data-whole-line][role="region"]').first();
++  check(await region.count() === 1, 'by keyboard: a slide with a line that scrolls is open');
++  if (await region.count()) {
++    await playerOf(page).locator('[data-example-next]').focus();
++    let reached = false;
++    for (let presses = 0; presses < 80 && !reached; presses += 1) {
++      await page.keyboard.press('Tab');
++      reached = await region.evaluate((element) => element === document.activeElement);
++    }
++    for (let presses = 0; presses < 40; presses += 1) await page.keyboard.press('ArrowRight');
++    await page.waitForTimeout(600);
++    const left = await region.evaluate((element) => Math.round(element.scrollWidth - element.clientWidth - element.scrollLeft));
++    const end = (await read(page)).find((words) => words.scrolls);
++    check(reached && left <= 1, 'by keyboard: Tab reaches the line, and the arrow key brings its end into view', `${reached ? 'reached' : 'not reached'}, ${left}px left`);
++    check(Boolean(end) && end.cut.length > 0 && end.cut.every((cut) => cut.side === 'left' && cut.fades), 'by keyboard: at the end only the left ends are cut, and they fade', JSON.stringify(end?.cut));
++    await page.screenshot({ path: path.join(ARTIFACTS, 'scrolled-to-the-end.png') });
++  }
++  await context.close();
++}
++
++/* ------------------------------------------- the words are scrolled to long after the slide */
++{
++  // A formula below the screen is not drawn until it is scrolled to, and that can be at any time.
++  const { context, page } = await open({ width: 390, height: 240 });
++  await openExample(page, QUESTIONS[2]);
++  const away = () => playerOf(page).evaluate((root) => {
++    for (let box = root; box; box = box.parentElement) box.scrollTop = 0;
++    window.scrollTo(0, 0);
++  });
++  while (await nextSlide(page)) await away();
++  await page.waitForTimeout(3000);
++  const show = playerOf(page).locator('[data-example-show]');
++  const asked = await show.evaluate((words) => ({
++    drawn: [...words.parentElement.querySelectorAll('math-span')].map((math) => math.getBoundingClientRect().width > 0 && !!math.shadowRoot?.querySelector('.ML__base')),
++  }));
++  console.log(`     before it is scrolled to: ${JSON.stringify(asked)}`);
++  check(asked.drawn.length === 1 && !asked.drawn[0], 'scrolled to late: its formula is not drawn until then', JSON.stringify(asked));
++  await settle(page);
++  await page.waitForTimeout(600);
++  const words = (await read(page)).find((entry) => entry.kind === 'words');
++  check(words.drawn && words.breaks.length > 0 && words.pastTheSlide <= 0 && !words.cut.length && !words.overItsEdge, 'scrolled to late: the answer is whole', JSON.stringify(words));
++  await context.close();
++}
++
++/* -------------------------------------------- made narrow and wide again with a slide open */
++{
++  const { context, page } = await open({ width: 1366, height: 768 });
++  await openExample(page, QUESTIONS[2]);
++  while (await nextSlide(page)) await page.waitForTimeout(100);
++  await settle(page);
++  // Words put into, or taken out of, what the live region can be heard to say.
++  await playerOf(page).locator('[data-example-slide]').evaluate((slide) => {
++    window.__told = [];
++    const said = (node) => {
++      if (node.nodeType === 3) return node.data.trim();
++      if (node.nodeType !== 1 || node.getAttribute('aria-hidden') === 'true') return '';
++      return [...node.childNodes].map(said).join('');
++    };
++    new MutationObserver((changes) => changes.forEach(({ target, addedNodes, removedNodes }) => {
++      const element = target.nodeType === 1 ? target : target.parentElement;
++      if (element?.closest('[aria-hidden="true"]')) return;
++      const words = [...addedNodes, ...removedNodes].map(said).join('') || (target.nodeType === 3 ? target.data : '');
++      if (words) window.__told.push(words.slice(0, 60));
++    })).observe(slide, { childList: true, characterData: true, subtree: true });
++  });
++  await page.setViewportSize({ width: 390, height: 844 });
++  await page.waitForTimeout(600);
++  await settle(page);
++  const narrow = (await read(page)).find((words) => words.kind === 'words');
++  await page.setViewportSize({ width: 1366, height: 768 });
++  await page.waitForTimeout(600);
++  await settle(page);
++  const wide = (await read(page)).find((words) => words.kind === 'words');
++  check(narrow.drawn && narrow.breaks.length > 0, 'made narrow with the answer open: its equation goes on to a new line', JSON.stringify(narrow));
++  check(!wide.drawn && wide.pastTheSlide <= 0, 'and made wide again: it is the plain paragraph again', JSON.stringify(wide));
++  const told = await page.evaluate(() => window.__told);
++  check(!told.length, 'and the live region is told nothing either time', told.join(' | '));
++  await context.close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/planeReplay.test.mjs b/tests/platform/planeReplay.test.mjs
+index baf1563953..7180f08eb2 100644
+--- a/tests/platform/planeReplay.test.mjs
++++ b/tests/platform/planeReplay.test.mjs
+@@ -399,6 +399,7 @@ test('what the player is handed: a picture with a name in words, and the same mo
+   assert.match(region, /stroke="none"/);
+   assert.doesNotMatch(region, /strokeWidth|strokeOpacity|stroke="currentColor"/);
+   const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
++  // ./WholeWords.jsx since 1 January 2027 (a long equation is never cut off): a file of this chunk, which imports React alone (workedExamplePlayer.test.mjs).
++  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx', './WholeWords.jsx']);
+   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+ });
+diff --git a/tests/platform/radicalReplay.test.mjs b/tests/platform/radicalReplay.test.mjs
+index 4391344b67..1b89f6bd7c 100644
+--- a/tests/platform/radicalReplay.test.mjs
++++ b/tests/platform/radicalReplay.test.mjs
+@@ -527,7 +527,8 @@ test('the player draws a radical move, a rejected candidate and Show how', async
+     assert.match(source, /setPosition\(shownHowSlideIndex\(example, slide\.subSkill\?\.skill\)\)/);
+     // Still only React and its slides: the replay runs in the question's chunk.
+     const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-    assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
++    // ./WholeWords.jsx since 1 January 2027 (a long equation is never cut off): a file of this chunk, which imports React alone (workedExamplePlayer.test.mjs).
++    assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx', './WholeWords.jsx']);
+     assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+   } finally {
+     await server.close();
+diff --git a/tests/platform/stepAlgebraReplay.test.mjs b/tests/platform/stepAlgebraReplay.test.mjs
+index 2902344411..0429459d2f 100644
+--- a/tests/platform/stepAlgebraReplay.test.mjs
++++ b/tests/platform/stepAlgebraReplay.test.mjs
+@@ -503,7 +503,8 @@ test('the player draws a move as the board\'s lines, each named in words', async
+   assert.equal(slideReadingText(slide), 'Step 1 of 4. Subtract $2 x$ on both sides: $3x+3 = -9$. Why: Collect the x-terms on one side.');
+   // The player still imports only React and its slides; the replay runs in the question's chunk.
+   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
++  // ./WholeWords.jsx since 1 January 2027 (a long equation is never cut off): a file of this chunk, which imports React alone (workedExamplePlayer.test.mjs).
++  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx', './WholeWords.jsx']);
+   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+   assert.ok(isSolvedEquation(parseEquationInput({ equation: 'x = -4' })));
+ });
+diff --git a/tests/platform/wholeWords.test.mjs b/tests/platform/wholeWords.test.mjs
+new file mode 100644
+index 0000000000..2ae083e510
+--- /dev/null
++++ b/tests/platform/wholeWords.test.mjs
+@@ -0,0 +1,47 @@
++// An example's words with their mathematics whole on any screen (WholeWords.jsx): where an equation may go on to a new
++// line, what is left alone, and that where everything fits the page is what it was. What a browser draws:
++// tests/browser/wholeWords.mjs.
++import assert from 'node:assert/strict';
++import { after, test } from 'node:test';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++after(() => server.close());
++const { default: WholeWords, equationParts, wordsAndEquations } = await server.ssrLoadModule('/src/platform/supports/workedExample/WholeWords.jsx');
++const { MathText } = await server.ssrLoadModule('/src/components/common/MathText.jsx');
++
++test('an equation may go on after each of its equals signs, and the sign stays with what came before it', () => {
++  assert.deepEqual(equationParts(String.raw`y - 1 = -\frac{1}{4}(x + 2)`), ['y - 1 =', String.raw`-\frac{1}{4}(x + 2)`]);
++  assert.deepEqual(equationParts('4xy + 5z = 4y(x + 5) + z(x + 5) = (x + 5)(4y + z)'), ['4xy + 5z =', '4y(x + 5) + z(x + 5) =', '(x + 5)(4y + z)']);
++});
++
++test('no equals sign inside a bracket, a group or a block is a place to break, nor one that is part of another sign', () => {
++  for (const whole of [
++    String.raw`\left(x = 2\right)`, String.raw`\left\{x = 2\right\}`, '(x = 2)', '[x = 2]', String.raw`\{x = 2\}`, 'x_{a = b}',
++    String.raw`\begin{cases} x = 2 \\ y = 3 \end{cases}`, String.raw`x \leq 3`, 'x >= 3', 'x <= 3', 'x != 3', 'a == b', String.raw`x \ne 3`, '= 3', 'x =', '5',
++  ]) assert.deepEqual(equationParts(whole), [whole], whole);
++  // A bracket that closes again leaves the rest free.
++  assert.deepEqual(equationParts(String.raw`\left(x + 1\right) = 7`), [String.raw`\left(x + 1\right) =`, '7']);
++});
++
++test('each formula is found in its words, and only an equation has parts', () => {
++  assert.deepEqual(wordsAndEquations('So $a = b$ and $5$.'), [
++    { text: 'So ', parts: null }, { text: '$a = b$', parts: ['$a =$', '$b$'] }, { text: ' and ', parts: null }, { text: '$5$', parts: null }, { text: '.', parts: null },
++  ]);
++});
++
++test('a price is never taken for mathematics: the words stay in one piece', () => {
++  for (const words of ['$5 when x = 2, and $3', 'It costs $20, $25 and $x = 2$.', 'A $30 card, so $y = 30 - 2x$.', 'Pay $$x = 2$$', String.raw`\(x = 2\)`, String.raw`\$5 = $x$`, 'One $ only, x = 2']) {
++    assert.deepEqual(wordsAndEquations(words), [{ text: words, parts: null }], words);
++  }
++});
++
++test('until something is measured that does not fit, the paragraph is the one the player always drew', () => {
++  const words = String.raw`So $y - 1 = -\frac{1}{4}(x + 2)$.`;
++  const style = { margin: 0 };
++  const now = renderToStaticMarkup(createElement(WholeWords, { MathText, mark: 'data-example-show', className: 'mm-example-show', style, show: 'answer', before: 'Answer: ', name: 'The answer', behind: 'white' }, words));
++  const before = renderToStaticMarkup(createElement('p', { 'data-example-show': '', className: 'mm-example-show', 'data-show': 'answer', style }, 'Answer: ', createElement(MathText, null, words)));
++  assert.equal(now, before);
++});
+diff --git a/tests/platform/workedExampleChecks.test.mjs b/tests/platform/workedExampleChecks.test.mjs
+index d2b8d233c0..b3f174a3f7 100644
+--- a/tests/platform/workedExampleChecks.test.mjs
++++ b/tests/platform/workedExampleChecks.test.mjs
+@@ -577,7 +577,8 @@ test('the player asks Why this step? on Classwork with buttons and Skip, and dra
+   assert.match(player, /const whyPending = whyHere && !whyAnswer && !whyAnswers\.has\(exampleKey\(example\)\);/);
+   // The player still imports React and modules of its own chunk only (MovingBoard.jsx's own imports: workedExamplePlayer.test.mjs).
+   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
++  // ./WholeWords.jsx since 1 January 2027 (a long equation is never cut off): a file of this chunk, which imports React alone (workedExamplePlayer.test.mjs).
++  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx', './WholeWords.jsx']);
+ });
+ 
+ test('the words Read aloud and Translate are given', () => {
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 25247a1174..5ba3e1f3f6 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -726,8 +726,11 @@ test('the Hint panel loads the player on demand, and draws nothing of it with no
+   // and nothing in the question's chunk imports those slides. (Shared modules are split out by the build, and some
+   // of that reached the first load: scripts/check-first-load-budget.mjs.)
+   const playerImports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(playerImports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
++  // ./WholeWords.jsx since 1 January 2027 (a long equation is never cut off): a file of this chunk, which imports React alone (workedExamplePlayer.test.mjs).
++  assert.deepEqual(playerImports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx', './WholeWords.jsx']);
+   // The moving picture is the chunk's own too: React and its plan, which imports nothing, and only the player loads it.
++  // So is what keeps an example's mathematics whole: it imports React, and only the player loads it.
++  assert.deepEqual([...read('src/platform/supports/workedExample/WholeWords.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]), ['react']);
+   const movingImports = [...read('src/platform/supports/workedExample/MovingBoard.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+   assert.deepEqual(movingImports, ['react', './movingPlan.js']);
+   assert.doesNotMatch(read('src/platform/supports/workedExample/movingPlan.js'), /^import /m);
+-- 
+2.43.0
+
