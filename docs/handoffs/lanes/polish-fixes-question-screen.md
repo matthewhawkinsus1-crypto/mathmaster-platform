@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 01:45 UTC: a mark at the cut edge, or a break after the equals sign: asked, not cut
+
+- **Lead, 00:49 UTC:** "cut a SECOND small file on top of the mend, not a recut of it: a plain mark at the cut edge that there is more to the right (and to the left once scrolled) ... Say before cutting if it needs any file beyond MovingBoard.jsx."
+- **Tried in scratch: a bar with an arrow at the edge.** It works and is seen in light, dark and forced colours, but at 360 px and 200% text the plus is still cut, so "(x −" still shows, now beside the bar. At 320 px the arrow itself can be below the edge of the screen.
+- **Tried in scratch: the equation may go on to a new line after its equals sign.** At 320 and 360 px and 200% text the whole equation shows, with nothing cut and nothing to scroll. At normal text the gap after the equals sign is a little wider, and at 320 px step 4 takes one line less.
+- **Recommended to the lead:** the break, in place of the bar. Picture: `slice-patches/moving-step-wide-words/pictures/choice-bar-or-break.png`. Neither is cut.
+- **With the switches really on in its server, also pass:** `pass3-student-screens`, `teacher`, `app-urls`. That makes five.
+
 ## 1 January 2027, 00:55 UTC: first audit of the mend is in, TAKE
 
 - **Track 6's auditor on `37d4c865a46e`:** "TAKE, with two corrections to the README, none to the patch." Their numbers match ours; touch works with touch events on the rig; it applies cleanly on 01 to 27, on 28, and on the join with track 14.
