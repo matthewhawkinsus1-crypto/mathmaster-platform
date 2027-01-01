@@ -1,0 +1,54 @@
+From fd7e9899a34a7e28566304778994835aedf18dbe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 20:26:27 +0000
+Subject: [PATCH] Precalculus: a cone question may name the ellipse as the
+ screen does
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/coneSlice/coneSliceMath.mjs.json          | 3 ++-
+ functions/shared/toolMath/coneSlice/coneSliceMath.mjs         | 4 ++--
+ tests/platform/coneSlice.test.mjs                             | 2 ++
+ 3 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json
+index 35902127bf47992d84b578b0f5d22c1a05eb1273..5db4527da8d86b12b5452ad0ab8f0f3453908d4a 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"6b51fb6191020d04","at":"+1,96 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"6b51fb6191020d04","at":"+1,96 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"fa0cb4019544b08b","at":"+44,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: the names an author may write"}
+ ]
+diff --git a/functions/shared/toolMath/coneSlice/coneSliceMath.mjs b/functions/shared/toolMath/coneSlice/coneSliceMath.mjs
+index 8dfe32498ebffec9e6c95df26937257b4f8378cf..faf4196d75f6171c0332ec9730151aae1e4b7f04 100644
+--- a/functions/shared/toolMath/coneSlice/coneSliceMath.mjs
++++ b/functions/shared/toolMath/coneSlice/coneSliceMath.mjs
+@@ -41,8 +41,8 @@ const isDistance = (value) => Number.isInteger(value) && value >= 0 && value <=
+ export const planeIn = (value) => (Array.isArray(value) && value.length === 2 && isTilt(value[0]) && isDistance(value[1]) ? [value[0], value[1]] : null);
+ export const cutIn = (value) => (typeof value === 'string' && Object.hasOwn(CUTS, value) ? value : null);
+ 
+-// What an author may write for a curve: its id, or its name in words.
+-const WORDS = /* @__PURE__ */ Object.freeze({ 'a point': 'point', 'one point': 'point', 'a line': 'line', 'one line': 'line', 'two lines': 'lines', 'a pair of lines': 'lines' });
++// What an author may write for a curve: its id, or its name in words, the screen's own among them.
++const WORDS = /* @__PURE__ */ Object.freeze({ 'ellipse (not a circle)': 'ellipse', 'a point': 'point', 'one point': 'point', 'a line': 'line', 'one line': 'line', 'two lines': 'lines', 'a pair of lines': 'lines' });
+ const curveId = (value) => { const word = String(value ?? '').trim().toLowerCase(); return Object.hasOwn(WORDS, word) ? WORDS[word] : cutIn(word); };
+ 
+ /**
+diff --git a/tests/platform/coneSlice.test.mjs b/tests/platform/coneSlice.test.mjs
+index b59d682c8a252912b06cad23f0cc7b2be7c0258e..f9b26450f709cdac83b95ab506f94d05f56cd899 100644
+--- a/tests/platform/coneSlice.test.mjs
++++ b/tests/platform/coneSlice.test.mjs
+@@ -101,6 +101,8 @@ test('a question that cannot be asked is refused, and says why', () => {
+     [{ mode: 'nameSlice', slices: [{ tilt: 45, distance: 2 }, { tilt: 45, distance: 2 }] }, /the same plane twice/],
+   ]) assert.match(why(more), words, JSON.stringify(more));
+   assert.deepEqual(readConeSlice({ mode: 'sliceCone', curves: ['A point', ' ONE LINE', 'a pair of lines'] }).curves, ['point', 'line', 'lines']);
++  // The name on each button is read too.
++  for (const [id, { name }] of Object.entries(CUTS)) assert.deepEqual(readConeSlice({ mode: 'sliceCone', curves: [name] }).curves, [id], name);
+   const lacks = (one) => auditPathQuestionQuality({ standard: 'P.3F', ...one }).issues.some(({ code }) => code === 'missing-grading');
+   assert.deepEqual([lacks(ITEMS.four), lacks(ITEMS.names), lacks({ ...ITEMS.four, curves: undefined })], [false, false, true]);
+ });
+-- 
+2.43.0
+

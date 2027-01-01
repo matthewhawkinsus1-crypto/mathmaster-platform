@@ -2,7 +2,7 @@
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 106. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 108. Applied in order, they give the last tree below.
 - **101 and 102 are new, and with both audits** (item 52 below): what the audits asked for on 98 and 99.
 - **98 to 100** (items 50 and 51 below): small mends to vectors and parametric graphs, and conic sections. Audit eight: TAKE, **98 only together with 100**, one mend owed. Audit ten: TAKE with two small changes. All three are in 101.
 - **96 and 97** (item 49 below): points changed between polar and rectangular coordinates. Both audits: TAKE, full run clean.
@@ -139,6 +139,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 104 | The switch ledger, counted over the whole set | `6ceeb536ae7333f16540399ab1df684cdae36172` | `6d5d1b4764a9ad8ce1e3e0065939819fdb882aca` | `9c4d8239f0442af4d89bd0eb1531aea9b8915c94bf0ffa1da85c62bde1107bfe` |
 | 105 | The names of two foci stay apart at the edges of the grid | `41cd26a43d03ed9acc86c77e453be012690aab5e` | `bee7634cf373e067868a2cf46a1bcfa2440226e7` | `077e276d6e69d76543a329bcbcbcb7b36d6293c80a2a8c6fe3f71d569590230b` |
 | 106 | A cone question may name the ellipse as the screen does | `2a38c467285cd3042d32d580bf4c623876eee0d9` | `3e9f7e34841f739fb563d3776762c1896383690a` | `401c8c95a688335a37f0c7ff0b748f7d508ff885b0729c056bb88fd86149aac5` |
+| 107 | Every cut of the cone is seen once it is right, and a small one is clear | `28ebd3064712b9c95cbd549e5d36bf61d2524c69` | `bf228899ec6b5d5a554847dff6fada7e1e1abc9f` | `736f5131f1ae1566e738e41917a51a3b5cee995a33b41a55a69d848ec360df2b` |
+| 108 | The switch ledger, counted over the whole set | `f55be4a3f6ce2d9876be5febe21231cab7a63098` | `cedbeacc0596d8ec21e8bacb0d78f1596d112641` | `2ef89636f6a82238a8ed9d03e7725ab6e7b944a0cd7cf1a6fc9147fa95c6b7d4` |
 
 ## What is not as the audits read it
 
@@ -316,6 +318,10 @@ Everything not named here is the audited code, moved.
     - Its words for students are on the plan page, piece H. They wait for the owner.
 54. **One small thing audit eight found in 101** (105): with one focus on the right or top edge of a fine grid and the other three squares in, their names could touch. Now the first pair of places is taken where neither name covers the other, or the other's focus. Most names stay where they were.
 55. **One idea from audit ten on 103** (106): a teacher, or the teacher's AI, may write "Ellipse (not a circle)", the name on the button, and it is read.
+56. **What audit eight asked for on 103** (107; the ledger, with 105 and 106, is 108):
+    - After a right answer only the last cut worked on could be seen, and the question was closed. Now every cut asked for is drawn, side by side, each with its name.
+    - On a small phone the smallest circle was a blob. The plane now stops at 2 from the tip, not 3, each step is drawn larger, and the view is from a little higher.
+    - On paper three cones stand in one row, and four are smaller, so the words and the drawings have room on one page.
 
 ## Checks
 
@@ -399,7 +405,9 @@ Everything not named here is the audited code, moved.
 | Patch 103: browser | `coneSlice.mjs` (new) passes at 1366, 390 and 320 wide, by button and by keyboard, and with the question issued by the server; dark mode and high contrast looked at by eye, good. Printed worksheet: 109 questions, 107 pages each for the student, the answer key and the teacher, nothing cut off |
 | Patches 103 and 104: switch ledger, lint, build | ledger exit 0 for 103 from 102 and over the whole set with 104; lint 0; switches off, built, the same as the base, file by file; switches on, built: student Home 652.2 KB (limit 693.0), teacher Home 775.6 KB (limit 809.3) |
 | Patches 103 and 104: full run | on the joined tree 305e91328b56: 26,052 tests, 26,049 pass, 2 skipped, 1 fails (the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 946 checks; switches off, built, the same as the base |
-| Patch 105 | every pair of foci one to six squares apart, across and up, on every grid from 4 to 12: 55,332, edges and corners too: no name touches the other name or a focus. 11 faults planted, 11 red after a case was added. Ledger exit 0 from 104; the whole set is counted again with the next ledger patch. Lint 0. Not run yet: `conicPoints.mjs`, the printed worksheet and the full suite |
+| Patch 105 | every pair of foci one to six squares apart, across and up, on every grid from 4 to 12: 55,332, edges and corners too: no name touches the other name or a focus. 11 faults planted, 11 red after a case was added. Ledger exit 0 from 104; 0 over the whole set with 108. Lint 0. `conicPoints.mjs` passes; printed worksheet: nothing cut off |
+| Patches 106 and 107 | the name on every button is read. `coneSlice.mjs` passes at 1366, 390 and 320 wide; it now counts every cut after a right answer, and that the smallest circle has room inside its line. 7 faults planted, 7 red. Ledger exit 0 for each from the one under it and over the whole set with 108; lint 0; switches off, built, the same as the base, file by file |
+| Patches 105 to 108: printed worksheet and full run | on the joined tree cf96a6133945: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

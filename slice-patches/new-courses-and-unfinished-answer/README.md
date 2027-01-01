@@ -156,12 +156,16 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 4 | 101, on this tree; its code is the same | `d9b92cc50f83054b27d6c12fb5d131d593fb408e` | `a3cf68d5f78f802479a19728198d1eed11a95189` | `8a96074242a97d821c2f0652c3ca040237b15e7305b27b9d48fb46ab1048779f` |
 | 5 | The switch ledger | `4d52477e65cdddd7e6a2d120ccd39409f071d3a3` | `987385598d18dacb6b7635e29cbc6c2f140ff70a` | `8287d02aeefb8e3096fcf6bf7bb97dd3f81cb751cd7a98404702c6fd9b013ebe` |
 
-**With 103 and 104 too** (a plane through a double cone), after those: the two in [`with-cone-slice/`](with-cone-slice/), not 103 and 104.
+**With 103 to 108 too** (a plane through a double cone, and what the audits asked for), after those: the six in [`with-cone-slice/`](with-cone-slice/), not 103 to 108.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
 | 1 | 103, on this tree; its code is the same | `bffe53784e1fe5072f460e2a5e1b05808abfc6bf` | `9d2843e88594eeea8556519b5105a3176bb9a495` | `40eb12e28dd7613505de4a25695d587caef0113cd7c966800e0c73805e12a078` |
 | 2 | Cuts still to set or to name are listed, and the switch ledger | `87750abedbd2858ac49873d04400c2b75c270370` | `305e91328b56917f302720ebf9657624ea5d425d` | `d7045e0e43820a9afdff80b30a7f2affff5e08134a4e9d3ae1b6c43346544b0c` |
+| 3 | 105, on this tree; its code is the same | `46f54ecb3164af56c0f06aef1917d17ee9dbdaef` | `05a1f00720c73330dd6d25bfb0c00b23bae65bb4` | `2b5262f679bc5d89cc98670195a65a6194b73033edfff69724e5bcc9519d29df` |
+| 4 | 106, the same | `fd7e9899a34a7e28566304778994835aedf18dbe` | `4c6c41a230170b87bacd0ce916edd1bda872e296` | `888a91b95b07ff269c1f4dd91bcab067e0e0c4279d924b221fb8fe5744d6121d` |
+| 5 | 107, the same | `e6e775cdb6f94bffa55050cd3bf369fc55953e6b` | `787079b13db137aad376735e0b7a3dc20f1a692e` | `0a125e85e48bf234918d3431fa90d73690b951123d1ab25ee8ee0db4da2c9356` |
+| 6 | The switch ledger | `db54fe31c28cd690b72f4cceba4a7cb08486c068` | `cf96a61339452488862a3fb9ecf453e02b78b593` | `23d60e83934ec0d02705409a84e1ee1f5a51b8eab4f4e1808a3ce77b81609634` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

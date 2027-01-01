@@ -1,0 +1,116 @@
+From db54fe31c28cd690b72f4cceba4a7cb08486c068 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 21:14:07 +0000
+Subject: [PATCH] Both sets: the switch ledger with the cone mends
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/coneSlice/coneSliceMath.mjs.json      | 5 +----
+ .../src/platform/contract/coneSliceIntent.js.json         | 3 +--
+ .../platform/resources/assignmentWorksheetVisuals.js.json | 5 +----
+ .../switch-ledger/src/tools/coneSlice/ConeSlice.jsx.json  | 8 +-------
+ .../switch-ledger/src/tools/coneSlice/coneDrawing.js.json | 8 +-------
+ .../src/tools/vectorGrid/vectorDrawing.js.json            | 5 +----
+ 6 files changed, 6 insertions(+), 28 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json
+index cb84842c548439a0a4238330278b212b0657e09f..a97d6dac46c05b99abde0509ba3b6a91da69c0b7 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/coneSlice/coneSliceMath.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"570df6b4a6620055","at":"+10","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"5a72851cbe302894","at":"+18","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"6b51fb6191020d04","at":"+1,96 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"fa0cb4019544b08b","at":"+44,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: the names an author may write"}
++{"key":"b2017718c44af7c5","at":"+1,96 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/coneSliceIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/coneSliceIntent.js.json
+index c714763b953c37aadbdaacab7be0ec424b817c1b..3bf4b9fafbdfb8b4dcf70d6bfb953694ea642c70 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/coneSliceIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/coneSliceIntent.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"194436868207503d","at":"+1,22 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"a6b682ac66d3a3a4","at":"+19","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"}
++{"key":"b54a451aa792d1cb","at":"+1,22 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index accfbf6f88a9e2bc0b654f353ed47958f0df6004..67c9910cadcc94a3724c1e3648e95564d9992c0b 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"06d4a081c6113b66","at":"+202","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+-{"key":"111a1255162bfc62","at":"+748","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1da135eca3f81f28","at":"+485","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -35,10 +34,8 @@
+ {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"8f3c950f3538207b","at":"+691,190","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"9fd79594d32e310b","at":"+752","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+ {"key":"9fe66ed91e909846","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a2e8912aac60965d","at":"+186","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a3d4348cf9bb0125","at":"+553,3","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+@@ -51,9 +48,9 @@
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"c56cca0f15319590","at":"+691,190","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"d111926a3ca1790d","at":"+770","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/tools/coneSlice/ConeSlice.jsx.json b/docs/plans/switch-ledger/src/tools/coneSlice/ConeSlice.jsx.json
+index 933b301ac9037f85101a14c497b80146f48a3eaa..fa4e6653183175a905a19ee5d1313c76a054b272 100644
+--- a/docs/plans/switch-ledger/src/tools/coneSlice/ConeSlice.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/coneSlice/ConeSlice.jsx.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"03a850fafaee4efc","at":"+46,25","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"3d90d55a31aabcb8","at":"+115","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"41d640f5658801ae","at":"+1,158 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"a9e66757a3f720b3","at":"+180","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"d106ff68dd9baa73","at":"+131,24","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"e5179f8dddb5b1c6","at":"+156","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"f6b10155bfd43e1a","at":"+119","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"}
++{"key":"fe341f68c3eeccaf","at":"+1,186 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/coneSlice/coneDrawing.js.json b/docs/plans/switch-ledger/src/tools/coneSlice/coneDrawing.js.json
+index 6bd238219cf7f6261c0e291fcf08d3f1e380c466..61703e10ae3728bbe5c8b47bd5c7ca0423a0f8d5 100644
+--- a/docs/plans/switch-ledger/src/tools/coneSlice/coneDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/coneSlice/coneDrawing.js.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"06a66298c1561612","at":"+11","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"59f42f4ca74380e6","at":"+15","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"5ecae8390e61876a","at":"+58","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"7fd7a72d757e2f36","at":"+46,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"86ec014323bb1eb0","at":"+62,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"},
+-{"key":"961b042ccad22aeb","at":"+1,75 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"eb4845216d61d3c2","at":"+21,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES: every cut shown once right, two steps from the tip"}
++{"key":"596c8a7b22bb900b","at":"+1,79 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index 834b4f4e0d7fe115999bc07212458690c0c269d8..cb4bab8a10b7cabb3d0c1e4e143f95fb68ae8f3e 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"3511dd6584569d91","at":"+118,4","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
+-{"key":"64971d0a1cc3f17d","at":"+128,4","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
+-{"key":"96b0fb2f931dfba5","at":"+123,2","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
+-{"key":"b4274f7247ee09cd","at":"+1,129 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"38ffe75c4c142ba7","at":"+1,132 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+-- 
+2.43.0
+
