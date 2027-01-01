@@ -295,6 +295,34 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Points typed in the answer box, (1, √3) and (2, π/3) (new courses lane, 96 and 97, at `3be548b504`): TAKE, two small things owed
+
+The ordinary typed box takes a point, in x and y or in polar form. Every name of a polar point is right, unless the question asks for a positive or a negative r, or for an angle in one turn. Then another name of the right point is held at the box, and no try is spent. The trees match: `e72ed7c90d80` for the set, `c0043c6fa7c7` for the join. Switched off, and both off builds are the same as the base in all 830 files.
+
+| Check | Result |
+|---|---|
+| Polar points, against my own sine and cosine | 60,000 random questions. In the 40,188 set up in the right form, right, wrong and "another name" agree every time, in radians and in degrees. A question whose key is not in the form it asks for is always refused |
+| Points in x and y, against my own working | 30,000 random tries, no disagreement |
+| Ways a student may write it | unfinished, no parentheses, three numbers, a semicolon, the wrong unit, a decimal angle, two points: each is held with a reason, and no try is spent |
+| The held sentence gives nothing away | "Use a negative r" shows for any point with the wrong sign, right place or not |
+| `compositeAnswer.mjs`, on a laptop and a phone's pad | pass, on Chrome 140 too; `exactAnswers.mjs` passes |
+| Dark at 390, light at 320, dark and high contrast at 1366 | nothing goes sideways; the line above the box and the held sentence read well |
+| The ten questions on paper, which the lane had not looked at | three copies, nothing cut off; the student's pages I looked at have no answer on them |
+| Switch ledger | 0 for the whole set and the whole join, for 96 alone, and for the join's 1 alone |
+| Lint, set and join | exit 0 |
+| Related tests, folder scans and fingerprints, on 97 | 571 files, 6,382 tests: 6,380 pass, 2 fail |
+| The same on the join | 575 files, 6,427 tests: 6,425 pass, the same 2 fail, red on the base too |
+| `unfinishedAnswer.mjs --new-courses` on the join | 817 of 817 |
+| Faults I planted | 18 of 19 caught |
+| The workflow | the same jobs and steps; no test name removed |
+
+**Owed, neither a reason to wait:**
+
+1. The printed key gives one name, such as (√2, π/4). Where any name is right, it does not say so, and a teacher who marks on paper could mark (−√2, 5π/4) wrong.
+2. Nothing goes red when an angle with π² in it is read as if it had π.
+
+Like the other exact answers, it is not for a secure test yet. **Not run:** the whole suite, the tool tests, `polish-screens` and the long print check of every new-course question.
+
 ### A point that moves, parametric graphs (new courses lane, 92 to 95, at `f9875b760f`): TAKE, a few small things owed
 
 A third kind of question on the square grid: the student plots the point for each t, the points are joined with small arrows that show the way it moves, and the whole path is drawn once it is right. 92 also mends most of my list on vectors, and 94 makes the screen and the paper use the question's own letter, t or θ. The trees match: `ba7031210088` for the set, `ee93183b8689` for the join. Switched off, and both off builds, at 93 and again at 95, are the same as the base in all 830 files.
