@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 21:49 UTC: EX3 is row 130, READY but for two yeses; next job opens Saturday 13:00 UTC
+
+- **Lead, 21:49 UTC:** "EX3 is listed: row 130 on my board, READY but for the integrator's yes to WorkedExamplePlayer.jsx and the owner's EX3; row 129 carries your suite figure. I rebuilt your patch on main: tree 8d317838b262 matches."
+- **The later patch** (a break before a plus or minus, the "Why" box, the scrolling line's words): "agreed, not before the owner answers EX3. Do not start it."
+- **Next job, lead's words:** "for the window that opens Saturday 2 January 13:00 UTC, NOT before: Monday's list is closed (end tree fb5ed51eebb5; list at claude/lane-support-records, slice-patches/monday-candidate/FINAL-LIST.tsv). Its 0009 changes WorkedExamplePlayer.jsx by one line and its 0011b changes MovingBoard.jsx. Recut both row 129's patch and the EX3 patch as patches on fb5ed51eebb5, each with its auditors' second pass, whole suite on the end tree. No file on Monday's list is edited in place: your patches sit on top. Nothing to main, no pull request, no workflow run. Until 13:00 UTC Saturday you are free; do not spend on it early."
+
 ## 1 January 2027, 21:48 UTC: EX3 is finished on this lane's side
 
 - **The whole suite is green on `f4cdbb6f4472`:** 27,251 tests, 27,249 pass, 0 fail, 2 skipped; lint clean.
