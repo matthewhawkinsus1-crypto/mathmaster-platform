@@ -18,7 +18,7 @@ Audit ten takes `main-7` after `main-8` on exactly `4b5f75cb343e`. Audit four ta
 
 **First load** against main, sign-in / student Home / teacher Home, compressed: +340 / +2,195 / -27,422 bytes; without the look-alike set +340 / +1,865 / -27,752. `main-7` and the demo add nothing. The release's own budget check passes: 134.9 / 653.9 / 742.7 KB, students' Home 28.2 KB and teachers' Home 51.0 KB below the baseline.
 
-**Runs:** every check CI has, started again from the beginning on `d2be595a9ad9` (1 January, 03:50 UTC).
+**Runs:** every check CI has, started again from the beginning on `d2be595a9ad9` (1 January, 03:50 UTC). Done so far: the whole platform suite, 25,233 passed, 2 skipped, 0 failed; tools 2,165; rules 590; lint clean. The browser jobs go on.
 
 On the tree before these two additions (`9ad985cba5cf`, and `6c4f70ce365e`, which differs in tests only): platform suite 25,225 passed, 2 skipped, 0 failed; tools 2,165; rules 590; lint clean; all student and teacher journeys and student-runtime jobs that had finished, green.
 
