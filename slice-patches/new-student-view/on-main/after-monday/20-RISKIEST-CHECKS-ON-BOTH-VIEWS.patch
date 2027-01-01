@@ -65,7 +65,7 @@ index 7140b3463d09b52528e45b43023803e4b60e8bdf..593c2be159fd38932371ba041ebea4f2
      await page.waitForTimeout(600);
    };
 diff --git a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
-index 1f69b0b57426019d700d64f6d3db183f4d9d4d1f..1846bb3244033872bdd0f79b161b4030121edfda 100644
+index 1f69b0b57426019d700d64f6d3db183f4d9d4d1f..b1930b3fbeb2fd4f810f64dfa9d8fd2f6eab5585 100644
 --- a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
 @@ -35,6 +35,7 @@
@@ -85,16 +85,19 @@ index 1f69b0b57426019d700d64f6d3db183f4d9d4d1f..1846bb3244033872bdd0f79b161b4030
    return { context, page, unimplemented };
  };
  
-@@ -189,7 +190,7 @@ const listNow = (page) => page.evaluate(() => ({
+@@ -189,7 +190,10 @@ const listNow = (page) => page.evaluate(() => ({
  // navigator starts compact; a phone has no Overview button, App.css, so its
  // tabs and numbers are the whole list there). Says whether the Overview is open.
  const openTheList = async (page) => {
 -  await page.getByRole('button', { name: 'Show progress' }).click();
-+  await showQuestionList(page);
++  // A laptop's new view draws the list by itself; "Show progress" is in sight for a moment before it does, and then goes.
++  const number = page.locator('.mathmaster-question-number').filter({ visible: true }).first();
++  if (NEW_VIEW) await number.waitFor({ timeout: 3000 }).catch(() => {});
++  if (!NEW_VIEW || !(await number.isVisible())) await showQuestionList(page);
    await page.locator('.mathmaster-question-number').first().waitFor({ timeout: 30000 });
    const overview = page.locator('.mathmaster-overview-button');
    if (!(await overview.isVisible())) return false;
-@@ -215,7 +216,9 @@ const reloadIntoQuestion = async (page, { hold }) => {
+@@ -215,7 +219,9 @@ const reloadIntoQuestion = async (page, { hold }) => {
      });
    }
    await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
@@ -136,7 +139,7 @@ index 295b86881fe570c0d85f9ebf04d1060f0025d665..c670714844a2a3c5338946cfca00e655
    for (let step = 0; step < 6; step += 1) {
      const text = await stageText(page);
 diff --git a/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs b/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
-index d46dea9ab92e7d286a1a6eb710831ceb7454413e..a7e6bbf8fc10998223e71731d84aad45ed11b37c 100644
+index d46dea9ab92e7d286a1a6eb710831ceb7454413e..5f2f9e9d2e6a6f4d33a1ede7d64a991192f11a4a 100644
 --- a/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
 @@ -38,6 +38,7 @@
@@ -181,7 +184,7 @@ index d46dea9ab92e7d286a1a6eb710831ceb7454413e..a7e6bbf8fc10998223e71731d84aad45
      `Home does not offer the lesson's Classwork: ${lessonCard}`);
    await openAs(page, MET, `/assignments/${LESSON}`, QUESTION);
    expect(`P1 ${tag}`, pathOf(page) === `/assignments/${LESSON}/classwork/1`, `the lesson opened at ${pathOf(page)}, not Classwork Question 1`);
-@@ -179,26 +185,26 @@ const run = async (viewport) => {
+@@ -179,26 +185,28 @@ const run = async (viewport) => {
    await page.screenshot({ path: path.join(ARTIFACTS, `P2-dol-closed-${tag}.png`) });
  
    // P3 — not met: still opens later, on Home and by address.
@@ -192,8 +195,11 @@ index d46dea9ab92e7d286a1a6eb710831ceb7454413e..a7e6bbf8fc10998223e71731d84aad45
 +  await openAs(page, UNMET, '/', 'Home');
    const unmetHome = await bodyText(page);
    const unmetCard = unmetHome.slice(unmetHome.indexOf(LESSON_TITLE), unmetHome.indexOf(LESSON_TITLE) + 400);
-   expect(`P3 ${tag}`, !unmetHome.includes(LESSON_TITLE) || !/OPEN NOW/.test(unmetCard), `Home offers the lesson to a student without the prerequisite: ${unmetCard}`);
+-  expect(`P3 ${tag}`, !unmetHome.includes(LESSON_TITLE) || !/OPEN NOW/.test(unmetCard), `Home offers the lesson to a student without the prerequisite: ${unmetCard}`);
 -  await openAs(page, UNMET, `/assignments/${LESSON}`, /RESULT SO FAR|Welcome, |not available/i);
++  // The new Home's words for a lesson to start are its first chip, "○ Due …"; it never says "OPEN NOW".
++  const offered = NEW_VIEW ? /^[^✓▸!🔒]*○\s*Due /u : /OPEN NOW/;
++  expect(`P3 ${tag}`, !unmetHome.includes(LESSON_TITLE) || !offered.test(unmetCard), `Home offers the lesson to a student without the prerequisite: ${unmetCard}`);
 +  await openAs(page, UNMET, `/assignments/${LESSON}`, LANDED);
    const unmetLesson = await bodyText(page);
    expect(`P3 ${tag}`, /Classwork — opens/i.test(unmetLesson) || /not open/i.test(unmetLesson), `the lesson does not say it opens later: ${unmetLesson.slice(0, 600)}`);

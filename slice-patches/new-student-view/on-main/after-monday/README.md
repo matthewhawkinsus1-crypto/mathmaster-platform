@@ -4,9 +4,9 @@ Tests only. No line of the app, a rule, a function or a stored record. Not for t
 
 | Patch | sha256 | Tree on `5345eedd37a9` | Tree on `952a2808bc54` (with `main-7`) |
 | --- | --- | --- | --- |
-| `20-RISKIEST-CHECKS-ON-BOTH-VIEWS.patch` | `a6ebaf480af49961e01e7d88f0d0c1beb720b576b9eb8a2a295e4c0479011b2e` | `d8f9ea22d386` | `265500360055` |
-| `21-GRADES-PATH-AND-SCREENS-ON-BOTH-VIEWS.patch` | `e321a166affa45d0f7c0cce293f4675b168d3c60ce10b66d0a671abc7b07a40f` | `7b53e749f538` | `32583ad71cfc` |
-| `22-ADDRESSES-AND-LATE-WORK-ON-BOTH-VIEWS.patch` | `a88fa36ad930dc7434aadef983f968cabe0d010fb9075d4d8a597c8e28aa57e5` | `7af0d3f94218` | `eaa28d4d34d0` |
+| `20-RISKIEST-CHECKS-ON-BOTH-VIEWS.patch` | `d4ff306e225bc3146f8891ed8935cae0b69a0c4ba130e3bf7c16025e7564d357` | `e8069805bba2` | `14aa2aaff1d5` |
+| `21-GRADES-PATH-AND-SCREENS-ON-BOTH-VIEWS.patch` | `e321a166affa45d0f7c0cce293f4675b168d3c60ce10b66d0a671abc7b07a40f` | `1b40ba32f2e8` | `cb784be88270` |
+| `22-ADDRESSES-AND-LATE-WORK-ON-BOTH-VIEWS.patch` | `a88fa36ad930dc7434aadef983f968cabe0d010fb9075d4d8a597c8e28aa57e5` | `093bda51b5f6` | `36470f0e6430` |
 
 - **20, the riskiest first.** Unfinished answers on another Chromebook, Warm-Up reopened, a family's numbers, the question list after a reload, Recovery answers saved and held, radical grading by the server, half-typed algebra, supports and own due dates, private accommodations on a shared Chromebook, a prerequisite met early.
 - **21.** Teacher signals, the student's TEAMS grade (five checks), "My year", district IDs and lists, case review, My Math Path in words, the week as the teacher set it, and five checks of the question's screen. The nightly endurance run too.
@@ -42,11 +42,13 @@ The throttled Warm-Up (four shards, two of them up to 39 of 45 minutes) and the 
 | `polish-screens` | 10 | 11 | 30 |
 | `polish-screens-2` | 12 | 15 | 30 |
 | `district-id` | 4 | 5.5 | 20 |
-| `student-grade-journeys` | 9.4 | 16 | 20 |
+| `student-grade-journeys` | 9.4, at most 11.6 in its last 33 green runs | 16, at most 18 | 20 |
 | `pass3-student-journeys-2` | 22 | 23 | 30 |
 | `app-urls` | 22 | 13 | 25 |
 | `app-urls-2` (new) | none | 21 | 25 |
 
 Without the division `app-urls` would take about 32 minutes. Four of its steps move to `app-urls-2` unchanged, no check goes and no limit is raised. The first column is the last full run on GitHub, with the time 15 and 16 add; the second adds each check's own time once more.
 
-**Whole test set on the last tree:** 25,211 tests, 25,209 pass, none fail, 2 skipped. Lint 0, switch ledger 0.
+**Whole test set on the last tree:** 25,211 tests, 25,209 pass, none fail, 2 skipped. Lint 0, switch ledger 0. (Before the second cut of 20, which changed two browser checks only; the 218 tests that read those files pass after it.)
+
+**Audit six, 1 January:** 21 and 22 TAKE (22 if the owner says yes to the division). 20 was cut again for two things they found: the question list's check raced the laptop's list (it waits for the list now), and "OPEN NOW" can never be on the new Home, so the check of a prerequisite not met looks for the new Home's own words, "○ Due …".
