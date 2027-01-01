@@ -299,7 +299,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For set 2, its first row: `main-11`, a file held back waits in the page
 
-`main-11-A-HELD-FILE-WAITS-IN-THE-PAGE.patch`, sha256 `1ad1e3e61cf2ab7e0e178f27be8f212e29a54517e619b365e9c3e060ba1d2985`, on `main-10` (`1916d77183a1`): tree `9b5e8892dd9b`. One browser script, no app code, no workflow. Not yet audited.
+`main-11-A-HELD-FILE-WAITS-IN-THE-PAGE.patch`, sha256 `1ad1e3e61cf2ab7e0e178f27be8f212e29a54517e619b365e9c3e060ba1d2985`, on `main-10` (`1916d77183a1`): tree `9b5e8892dd9b`. One browser script, no app code, no workflow. TAKE by audit ten on this sum, 1 Jan.
 
 - **Fault:** the guard listens to every request. Playwright 1.55.0 (CI's) then keeps an object for each, and past 10,000 alive it throws away the oldest. `newStudentViewQuestion.mjs` holds one request open on purpose, and now and then that one goes: "The object has been collected". The run dies there.
 - **How often:** on 1.55.0 here, 5 of 5 runs with the guard died; on main without it, 0 of 1. On GitHub with the guard it passed the one time it ran (289 of 289, job 164707252221). About 17 pages are open at once, and this machine is at the 10,000 from early on (about 50 clear-outs before it dies), so it turns on how many requests come while the one is held. Likely less often on GitHub; not measured.
