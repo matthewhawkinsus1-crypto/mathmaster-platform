@@ -1,0 +1,63 @@
+From 1be27faaaac4c5ff484ed922da97f80396e65a10 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 18:20:36 +0000
+Subject: [PATCH] Switch ledger: the new courses set with the conic mends
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/exactMath/pointAnswer.mjs.json         | 4 +---
+ .../switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json | 6 +-----
+ .../switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json | 4 +---
+ .../src/tools/vectorGrid/vectorDrawing.js.json              | 5 +----
+ 4 files changed, 4 insertions(+), 15 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+index fab4b4e890297ef92d181f20463724caeb7d2822..58bc29b907bf05c940ff81c54c1d734a1b9783dc 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"425dc1048cd6d0bc","at":"+14","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"5ec55cc04496c3a2","at":"+84,3","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"f1dbe2db279bd5d3","at":"+1,92 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"6365946ead252a91","at":"+1,94 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json
+index 93dfc697323cd4167db639fb7261c6ea348e377d..f3b9dc39ae19f2df97c7888695d19715427e6cd9 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"30af59dc335d5660","at":"+28,0","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"5d863b8cfaa3f483","at":"+121","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"85fda06d08c6fe46","at":"+32","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"e9653c9d3563b7c3","at":"+1,134 (added)","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"ed5663065c139f6f","at":"+15","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"6487d14883551177","at":"+1,126 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+index a8514503e20b065a6310231e3cb2ea3d902002c3..6267368ead767e2a6cb68aa2d98ba874eb2a7ddb 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"192a710e4e181f2d","at":"+61","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"8f134094a7444e17","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"b8097d4bda4c5842","at":"+14","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"0d3fd288aa7728e0","at":"+1,107 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index 8624440ccd97587dec11115167ffc53d0d6cc986..39a4f1d0f9c507ac4716e260bed376df0d55a273 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"753b42f0752d121d","at":"+55,22","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"d63505d154302d6c","at":"+78","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"efc6b3c311656e0d","at":"+1,98 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"f02f0f5270b5bf4b","at":"+118,12","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"b4274f7247ee09cd","at":"+1,129 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+-- 
+2.43.0
+

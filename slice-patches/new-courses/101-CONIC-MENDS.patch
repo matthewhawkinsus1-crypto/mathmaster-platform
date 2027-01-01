@@ -1,0 +1,350 @@
+From 71cab6278b5d90aa2c7eaa756559f2e599c9b12e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 18:20:25 +0000
+Subject: [PATCH] Precalculus: a hint by the directrix, an arrow on every path,
+ and a key that always prints
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/pointAnswer.mjs.json     |  2 +
+ .../src/tools/vectorGrid/ConicPoints.jsx.json |  6 ++-
+ .../src/tools/vectorGrid/MovingPoint.jsx.json |  4 +-
+ .../src/tools/vectorGrid/conicHints.js.json   |  3 ++
+ .../tools/vectorGrid/vectorDrawing.js.json    |  5 ++-
+ functions/shared/exactMath/pointAnswer.mjs    |  6 ++-
+ src/tools/vectorGrid/ConicPoints.jsx          | 14 ++-----
+ src/tools/vectorGrid/MovingPoint.jsx          |  4 +-
+ src/tools/vectorGrid/conicHints.js            | 13 +++++++
+ src/tools/vectorGrid/vectorDrawing.js         | 39 +++++++++++++++++--
+ tests/platform/conicPoints.test.mjs           | 19 +++++++++
+ tests/platform/movingPoint.test.mjs           | 34 +++++++++++++++-
+ tests/platform/newCourseWorksheet.test.mjs    |  5 +++
+ 13 files changed, 131 insertions(+), 23 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/tools/vectorGrid/conicHints.js.json
+ create mode 100644 src/tools/vectorGrid/conicHints.js
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+index bdb80fc19c56daaf383fbdfc89095149cf69899f..fab4b4e890297ef92d181f20463724caeb7d2822 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"425dc1048cd6d0bc","at":"+14","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"5ec55cc04496c3a2","at":"+84,3","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"f1dbe2db279bd5d3","at":"+1,92 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json
+index 33bc43bf5b94b7de25d39bf0091161656158bc90..93dfc697323cd4167db639fb7261c6ea348e377d 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/ConicPoints.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"e9653c9d3563b7c3","at":"+1,134 (added)","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"}
++{"key":"30af59dc335d5660","at":"+28,0","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"5d863b8cfaa3f483","at":"+121","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"85fda06d08c6fe46","at":"+32","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"e9653c9d3563b7c3","at":"+1,134 (added)","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
++{"key":"ed5663065c139f6f","at":"+15","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+index cebed0ff89792553cdbd860c3d49854500d09ce0..a8514503e20b065a6310231e3cb2ea3d902002c3 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"8f134094a7444e17","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"192a710e4e181f2d","at":"+61","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"8f134094a7444e17","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"b8097d4bda4c5842","at":"+14","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/conicHints.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/conicHints.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7fcaeacc76e892d1b46e420f9d4bc45d6cf0f5b3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/conicHints.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"291b625f49b29925","at":"+1,13 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index 276add2f3cc26e02ed86c36844700dc9ff3f2d5b..8624440ccd97587dec11115167ffc53d0d6cc986 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"efc6b3c311656e0d","at":"+1,98 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"753b42f0752d121d","at":"+55,22","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"d63505d154302d6c","at":"+78","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"efc6b3c311656e0d","at":"+1,98 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"f02f0f5270b5bf4b","at":"+118,12","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/functions/shared/exactMath/pointAnswer.mjs b/functions/shared/exactMath/pointAnswer.mjs
+index 3caecaeb2f6ae583d191dcc067a483662972254f..5868e0859a5feddb59ad0a921aed09b635aadc7f 100644
+--- a/functions/shared/exactMath/pointAnswer.mjs
++++ b/functions/shared/exactMath/pointAnswer.mjs
+@@ -11,7 +11,7 @@
+  * An angle is a number of half turns (π) or of degrees, held exactly, so nothing here is
+  * decided by decimals but the sign of r.
+  */
+-import { asSum, rAdd, rEq, rMod, rat, ZERO, notRead } from './exactAlgebra.mjs';
++import { NotRead, asSum, rAdd, rEq, rMod, rat, ZERO, notRead } from './exactAlgebra.mjs';
+ import { nearValue } from './nearValue.mjs';
+ import { nodesOf, readExpression } from './readExact.mjs';
+ import { sameTree, settingFor, valueOf } from './exactValue.mjs';
+@@ -81,7 +81,9 @@ export const pointSettingProblems = ({ ask, r, oneTurn }) => [
+ /** The same point with r the other way, for an answer key: (√2, π/4) is also (−√2, 5π/4). '' where the question takes only one name. */
+ export const otherName = (key, spec) => {
+   if (spec?.ask !== 'polar' || spec.r) return '';
+-  const { angle } = readPoint(key, spec);
++  let angle;
++  // The key checks refuse a key that cannot be read; the sheet prints without this line.
++  try { ({ angle } = readPoint(key, spec)); } catch (error) { if (error instanceof NotRead) return ''; throw error; }
+   const r = /\(([^,]*),/.exec(key)[1].trim();
+   // "√2 − 1" has no short opposite, and the pole has no other way to go.
+   if (/.[-+−]/.test(r) || !nearValue(readExpression(r), {}, spec.angles)) return '';
+diff --git a/src/tools/vectorGrid/ConicPoints.jsx b/src/tools/vectorGrid/ConicPoints.jsx
+index 1a69111f0e821bf6df21de5738d6e077a8bc0cd6..5e4aef6184f9808e11e63ed4deebed1f5f57b660 100644
+--- a/src/tools/vectorGrid/ConicPoints.jsx
++++ b/src/tools/vectorGrid/ConicPoints.jsx
+@@ -12,6 +12,7 @@ import { vectorGridGrader } from '../../../functions/shared/serverGrading/tools/
+ import { MOST_REACH } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs';
+ import { pointIn, pointWords } from '../../../functions/shared/toolMath/vectorGrid/movingPoint.mjs';
+ import { conicLines } from '../../../functions/shared/toolMath/vectorGrid/conicPoints.mjs';
++import { conicHints } from './conicHints.js';
+ import { SIZE, fociPlaces, spotOf } from './vectorDrawing.js';
+ import { Marker, MoveButtons, SquareGrid, checkButton, chosen, GRID_WORDS, faded, plainButton, useMarker } from './gridPieces.jsx';
+ 
+@@ -25,19 +26,10 @@ import { Marker, MoveButtons, SquareGrid, checkButton, chosen, GRID_WORDS, faded
+ const normalizePoints = draftNormalizer(s.list(s.nullable(s.list(s.number({ integer: true, min: -MOST_REACH, max: MOST_REACH }), { max: 2 })), { max: 6 }));
+ const blue = 'var(--mm-primary)';
+ const strong = 'var(--mm-text-strong)';
+-const POINT_HINTS = {
+-  sum: ['For each point, find its distance from F₁ and its distance from F₂. Then add them.', 'Start with points on the line through the foci, and points on the line halfway between them.', 'The curve is the same on both sides of each of those lines.'],
+-  difference: ['For each point, find its distance from F₁ and its distance from F₂. Then subtract.', 'Start with points on the line through the foci, between them.', 'The curve has two branches, and one is the mirror image of the other.'],
+-  directrix: ['Each point is as far from F as it is from the dashed line.', 'Start with the point halfway between F and the dashed line.', 'Then look at the points level with F.'],
+-};
+-const FOCUS_HINTS = {
+-  foci: ['For an ellipse, c² = a² − b², where a² is the larger number under a square.', 'For a hyperbola, c² = a² + b².', 'Each focus is c from the center, along the axis that the curve crosses at a.'],
+-  focus: ['Write the equation as (x − h)² = 4p(y − k), or as (y − k)² = 4p(x − h).', 'The vertex is (h, k). The focus is p from the vertex, inside the curve.'],
+-};
+ 
+ export default function ConicPoints({ questionData, read, onAction }) {
+   const { asked, rule, shown, line, reach, mode } = read;
+-  const forFoci = Object.hasOwn(FOCUS_HINTS, rule);
++  const forFoci = rule === 'foci' || rule === 'focus';
+   const [saved, setSaved] = usePersistentToolState('points', [], { normalize: normalizePoints });
+   const points = asked.map((_, index) => pointIn(saved[index], reach));
+   const [holding, setHolding] = useState(() => Math.max(0, points.indexOf(null)));
+@@ -126,7 +118,7 @@ export default function ConicPoints({ questionData, read, onAction }) {
+           </div>
+           <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
+           {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? right : wrong(feedback)}</ResultPill></div> : null}
+-          <HintPanel hints={forFoci ? FOCUS_HINTS[rule] : POINT_HINTS[rule]} onHintUsed={() => onAction?.('HINT_USED')} />
++          <HintPanel hints={conicHints(rule, line)} onHintUsed={() => onAction?.('HINT_USED')} />
+         </Panel>
+       </ToolSplit>
+     </ToolShell>
+diff --git a/src/tools/vectorGrid/MovingPoint.jsx b/src/tools/vectorGrid/MovingPoint.jsx
+index 362114016b22af4155a1a27fd812e796662c3027..45793c715e37e66909b0beec8c9555f6b45454cf 100644
+--- a/src/tools/vectorGrid/MovingPoint.jsx
++++ b/src/tools/vectorGrid/MovingPoint.jsx
+@@ -11,7 +11,7 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { vectorGridGrader } from '../../../functions/shared/serverGrading/tools/vectorGrid.mjs';
+ import { MOST_REACH } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs';
+ import { STEPS, pointIn, pointWords } from '../../../functions/shared/toolMath/vectorGrid/movingPoint.mjs';
+-import { SIZE, pathMarks, spotOf, wayMark } from './vectorDrawing.js';
++import { SIZE, joinMarks, pathMarks, spotOf } from './vectorDrawing.js';
+ import { Marker, MoveButtons, SquareGrid, checkButton, chosen, faded, plainButton, useMarker } from './gridPieces.jsx';
+ 
+ /*
+@@ -58,7 +58,7 @@ export default function MovingPoint({ questionData, read, onAction }) {
+   const joined = points.slice(1).map((to, index) => [points[index], to]).filter(([from, to]) => from && to);
+   // A question from the server does not have its path: there the points stay joined as they are.
+   const whole = feedback?.isCorrect && read.path;
+-  const ways = whole ? pathMarks(read.path, STEPS, reach) : joined.map(([from, to]) => wayMark(from, to, reach)).filter(Boolean);
++  const ways = whole ? pathMarks(read.path, STEPS, reach) : joinMarks(joined, reach);
+   // The point being moved is drawn last, on top of any in the same place.
+   const order = [...points.keys()].filter((index) => index !== holding).concat(holding);
+   return (
+diff --git a/src/tools/vectorGrid/conicHints.js b/src/tools/vectorGrid/conicHints.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e9914b3ed7dca5a1127dce563b221f2bfab6ec7
+--- /dev/null
++++ b/src/tools/vectorGrid/conicHints.js
+@@ -0,0 +1,13 @@
++/*
++ * THE HINTS FOR A CONIC SECTION (ConicPoints.jsx), by what its question asks: the kind of
++ * rule, or the foci (conicPoints.mjs `rule`). Loads nothing.
++ */
++const HINTS = /* @__PURE__ */ Object.freeze({
++  sum: ['For each point, find its distance from F₁ and its distance from F₂. Then add them.', 'Start with points on the line through the foci, and points on the line halfway between them.', 'The curve is the same on both sides of each of those lines.'],
++  difference: ['For each point, find its distance from F₁ and its distance from F₂. Then subtract.', 'Start with points on the line through the foci, between them.', 'The curve has two branches, and one is the mirror image of the other.'],
++  directrix: ['Each point is as far from F as it is from the dashed line.', 'Start with the point halfway between F and the dashed line.'],
++  foci: ['For an ellipse, c² = a² − b², where a² is the larger number under a square.', 'For a hyperbola, c² = a² + b².', 'Each focus is c from the center, along the axis that the curve crosses at a.'],
++  focus: ['Write the equation as (x − h)² = 4p(y − k), or as (y − k)² = 4p(x − h).', 'The vertex is (h, k). The focus is p from the vertex, inside the curve.'],
++});
++/** `line` is a parabola's directrix, { axis, at }: the easy points are to either side of the focus, along it. */
++export const conicHints = (rule, line) => [...HINTS[rule], ...(line ? [`Then look at the points ${line.axis === 'y' ? 'level with' : 'straight above and below'} F.`] : [])];
+diff --git a/src/tools/vectorGrid/vectorDrawing.js b/src/tools/vectorGrid/vectorDrawing.js
+index bc35a85e4b8af23723318dadec165b50953fda13..14b5fcb580cf9986a2b07521703b9951fe3a0d30 100644
+--- a/src/tools/vectorGrid/vectorDrawing.js
++++ b/src/tools/vectorGrid/vectorDrawing.js
+@@ -52,9 +52,30 @@ const markOn = (line) => {
+   return [[x - across * along7 - down * out8, y - down * along7 + across * out8], [x + across * along7, y + down * along7], [x - across * along7 + down * out8, y - down * along7 - across * out8]];
+ };
+ export const wayMark = (from, to, reach) => markOn([from, to].map((place) => spotOf(place, reach)));
++/** A small whole arrow beside a line, for a path with no room on it: on the side with more room from every dot, and above or to the right, off the axis numbers, where both have as much. */
++const markBeside = (from, to, dots) => {
++  const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
++  const [across, down] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
++  const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
++  const sides = [[down, -across], [-down, across]].sort((a, b) => (b[0] - b[1]) - (a[0] - a[1])).map(([right, below]) => [x + right * 20, y + below * 20]);
++  const room = ([x2, y2]) => (Math.min(x2, y2, SIZE - x2, SIZE - y2) < 14 ? 0 : gap([x2, y2], dots));
++  const [x3, y3] = room(sides[1]) > room(sides[0]) + 1 ? sides[1] : sides[0];
++  const at = (ahead, aside) => [x3 + across * ahead - down * aside, y3 + down * ahead + across * aside];
++  return [at(-12, 0), at(12, 0), at(4, 7), at(12, 0), at(4, -7)];
++};
++/** One mark for each of these lines that has room for it. The way is always shown: where none has room, one arrow goes beside the longest. */
++const marksOn = (lines) => {
++  const marks = lines.map(markOn).filter(Boolean);
++  if (marks.length) return marks;
++  const far = (line) => Math.hypot(line.at(-1)[0] - line[0][0], line.at(-1)[1] - line[0][1]);
++  // The first of those as long, so that it does not move from one to another by a hair's rounding.
++  const longest = lines.find((line) => far(line) > 1e-9 && lines.every((other) => far(other) < far(line) + 0.01));
++  return longest ? [markBeside(longest[0], longest.at(-1), lines.flatMap((line) => [line[0], line.at(-1)]))] : [];
++};
++/** The way marks of points joined by straight lines, [from, to] for each. */
++export const joinMarks = (joins, reach) => marksOn(joins.map((ends) => ends.map((place) => spotOf(place, reach))));
+ /** The way marks of a whole path (movingPoint.mjs), one between each t and the next. */
+-export const pathMarks = (path, steps, reach) => Array.from({ length: (path.length - 1) / steps }, (_, index) => path.slice(index * steps, (index + 1) * steps + 1))
+-  .map((part) => markOn(part.map((place) => spotOf(place, reach)))).filter(Boolean);
++export const pathMarks = (path, steps, reach) => marksOn(Array.from({ length: (path.length - 1) / steps }, (_, index) => path.slice(index * steps, (index + 1) * steps + 1).map((place) => spotOf(place, reach))));
+ const half = (text, size) => Math.max(0.58 * size * text.length, size * 0.7) / 2;
+ /** How far two boxes [x, y, half width, half height] run into each other. */
+ const over = ([x, y, w, h], [x2, y2, w2, h2]) => Math.max(0, Math.min(w + w2 - Math.abs(x - x2), h + h2 - Math.abs(y - y2)));
+@@ -94,5 +115,15 @@ export const namePlaces = (arrows, reach, size = 22) => {
+     return best;
+   });
+ };
+-/** Where the name of each focus goes: up and to the right of it, off the numbers of both axes; below it at the top edge, and to the left at the right one. */
+-export const fociPlaces = (foci, reach) => foci.map((place) => { const [x, y] = spotOf(place, reach); return [x + (x + 36 > SIZE ? -20 : 20), y + (y < 32 ? 20 : -20)]; });
++/**
++ * Where the name of each focus goes: up and to the right of it, off the numbers of both axes; below it at the top edge, and
++ * to the left at the right one. Of two foci too close for that, the left one's name goes to the left, or the lower one's below.
++ */
++export const fociPlaces = (foci, reach) => {
++  const spots = foci.map((place) => spotOf(place, reach));
++  return spots.map(([x, y], index) => {
++    const [x2, y2] = spots[1 - index] || [x, y];
++    const close = Math.abs(x - x2) + Math.abs(y - y2) < 32;
++    return [x + (x + 36 > SIZE || (close && x < x2) ? -20 : 20), y + (y < 32 || (close && y > y2) ? 20 : -20)];
++  });
++};
+diff --git a/tests/platform/conicPoints.test.mjs b/tests/platform/conicPoints.test.mjs
+index 7ba62cc4f57b008337f5713da7003b5fb85e75ed..ffe77ef3102e2768ed0e80ccd5ed1bddb550d618 100644
+--- a/tests/platform/conicPoints.test.mjs
++++ b/tests/platform/conicPoints.test.mjs
+@@ -43,6 +43,7 @@ const { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse, isPa
+ const { auditPathQuestionQuality } = await import('../../functions/shared/pathQuestionQuality.mjs');
+ const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
+ const { arrowWorksheet } = await import('../../src/platform/resources/newCourseWorksheet.js');
++const { conicHints } = await import('../../src/tools/vectorGrid/conicHints.js');
+ const { fociPlaces, spotOf, SIZE } = await import('../../src/tools/vectorGrid/vectorDrawing.js');
+ 
+ /** The lesson's verdict, once the server and My Math Path have given the same one for the same work. */
+@@ -174,6 +175,24 @@ test('on paper: the grid with what the question gives; the key has the curve, ev
+   }
+ });
+ 
++test('the hints fit what is asked, and a parabola\'s easy points are where the hint says', () => {
++  for (const item of Object.values(ITEMS)) assert.equal(conicHints(readVectorGrid(item).rule, readVectorGrid(item).line).length, 3 - (item.conic?.includes('-4(x') ? 1 : 0));
++  for (const [directrix, says, along] of [['y = -1', 'level with', 1], ['x = -1', 'straight above and below', 0]]) {
++    const read = readVectorGrid(question({ focus: '(1, 1)', directrix, count: 3 }));
++    assert.equal(conicHints(read.rule, read.line).at(-1), `Then look at the points ${says} F.`);
++    assert.equal(read.right.filter((place) => place[along] === 1).length, 2, directrix);
++  }
++});
++
++test('the names of two foci never touch, however close the foci are', () => {
++  for (let reach = 4; reach <= 12; reach += 1) for (let apart = 1; apart <= 4; apart += 1) for (let x = -reach; x <= reach - 2 - apart; x += 1) for (const turned of [false, true]) for (const back of [false, true]) {
++    const foci = [[x, 0], [x + apart, 0]].map(([a, b]) => (turned ? [b, a] : [a, b]));
++    const [[x1, y1], [x2, y2]] = fociPlaces(back ? [...foci].reverse() : foci, reach);
++    // "F₁" at 24 is about 26 wide and 20 high.
++    assert.ok(Math.abs(x1 - x2) >= 28 || Math.abs(y1 - y2) >= 22, `${JSON.stringify(foci)} on ${reach}: ${[x1, y1, x2, y2]}`);
++  }
++});
++
+ test('assigned: ten questions import with no error, and the server marks each; the answers are worked by hand', () => {
+   const { model, questions, semantic } = compileTeacherImport(text);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+diff --git a/tests/platform/movingPoint.test.mjs b/tests/platform/movingPoint.test.mjs
+index 7c3662a2dfb271446b5efdfbd625e14dffd2a227..193e42e27c0c91e0c30c744a0e5f4827228b69c6 100644
+--- a/tests/platform/movingPoint.test.mjs
++++ b/tests/platform/movingPoint.test.mjs
+@@ -41,7 +41,7 @@ const { gradeServerResponse } = await import('../../functions/shared/serverGradi
+ const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
+ const { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse, isPathEligible } = await import('../../functions/shared/pathToolContracts.mjs');
+ const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
+-const { pathMarks, spotOf, wayMark } = await import('../../src/tools/vectorGrid/vectorDrawing.js');
++const { SIZE, joinMarks, pathMarks, spotOf, wayMark } = await import('../../src/tools/vectorGrid/vectorDrawing.js');
+ 
+ /** The lesson's verdict, once the server and My Math Path have given the same one for the same work. */
+ const mark = (question, points) => {
+@@ -197,6 +197,38 @@ test('a mark keeps clear of the dots, and of the mark that comes back', () => {
+   }
+ });
+ 
++test('a path with no room for a mark on it still shows the way, with one arrow beside it', () => {
++  const along = (parts) => parts.slice(1).map((to, index) => [parts[index], to]);
++  const four = [[0, 8], [1, 8], [2, 8], [3, 8]];
++  // Audit ten's: x = t, y = 8, one square at a time, on every grid that is too fine for a mark between two dots.
++  for (const reach of [9, 10, 11, 12]) for (const [points, name] of [[four, 'right'], [[...four].reverse(), 'left'], [four.map(([x, y]) => [-y, -x]), 'down'], [four.map(([x]) => [reach - x, reach]), 'along the top edge'], [four.map(([x]) => [reach, x - reach]), 'up the right edge'], [four.map(([x]) => [x - reach, -reach]), 'along the bottom edge']]) {
++    const lines = along(points);
++    const marks = joinMarks(lines, reach);
++    assert.equal(marks.length, 1, `${reach} ${name}`);
++    marks.flat().forEach((corner) => assert.ok(corner.every((part) => part > 2 && part < SIZE - 2), `${reach} ${name}: off the drawing`));
++    const [[tail, tip, one, again, two]] = marks;
++    assert.deepEqual(again, tip);
++    const first = [0, 1].map((part) => (spotOf(points[0], reach)[part] + spotOf(points[1], reach)[part]) / 2);
++    assert.ok(Math.hypot((tail[0] + tip[0]) / 2 - first[0], (tail[1] + tip[1]) / 2 - first[1]) < 20.01, `${reach} ${name}: beside the first of them`);
++    const [from, to] = [points[0], points[3]].map((place) => spotOf(place, reach));
++    const way = [to[0] - from[0], to[1] - from[1]];
++    for (const back of [tail, one, two]) assert.ok((tip[0] - back[0]) * way[0] + (tip[1] - back[1]) * way[1] > 0, `${reach} ${name}: the way the point moves`);
++    marks.flat().forEach((corner) => points.forEach((place) => { const dot = spotOf(place, reach); assert.ok(Math.hypot(corner[0] - dot[0], corner[1] - dot[1]) > 11, `${reach} ${name}: on a dot`); }));
++  }
++  // The same as the whole path is drawn once it is right, and nothing for a point that stands still.
++  const read = readVectorGrid({ mode: 'movingPoint', parametric: 'x = t, y = 8', at: ['0', '1', '2', '3'], reach: 9 });
++  assert.equal(pathMarks(read.path, STEPS, 9).length, 1);
++  assert.deepEqual([joinMarks([[[2, 2], [2, 2]]], 6), joinMarks([], 6)], [[], []]);
++  // One line with room is enough: no arrow beside the others.
++  assert.deepEqual(joinMarks([[[0, 0], [1, 0]], [[1, 0], [6, 0]]], 12), [wayMark([1, 0], [6, 0], 12)]);
++  // Beside a bend it goes to the open side.
++  const open = spotOf([0, 0], 12)[0];
++  const [bend] = joinMarks([[[0, 1], [0, 0]], [[0, 0], [1, 0]]], 12);
++  assert.ok(bend.every(([x]) => x < open), 'left of a corner that turns right');
++  const [other] = joinMarks([[[0, 1], [0, 0]], [[0, 0], [-1, 0]]], 12);
++  assert.ok(other.every(([x]) => x > open), 'right of a corner that turns left');
++});
++
+ test('assigned: ten questions import with no error, and the server marks each; the answers are worked by hand', () => {
+   const { model, questions, semantic } = compileTeacherImport(text);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index bf000fb86a3d2cf405f127d3222a294537ebc1f3..88618ae665cc62c2543706e5d1d770a5cacb6e99 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -260,6 +260,11 @@ test('a typed polar point: the key says that another name is right too, where th
+   // Worked by hand: (1, 1), (0, −5) and (−3, 0), and none for the two questions that ask for one name.
+   assert.deepEqual(lines, [[], says('(−√2, 5π/4)'), [], says('(−5, 90°)'), [], [], says('(−3, 0)'), [], [], []]);
+   assert.deepEqual([paper.flat(), off.flat()], [[], []]);
++  // A key no check would pass, should one be there: the whole answer key still prints, without the line.
++  const bad = run('globalThis.__NEW_COURSES__ = true;', `
++    const { questions } = compileTeacherImport(readFileSync('docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json', 'utf8'));
++    return ['√2, π/4', '(√2, x)', '(√2)', ''].map((answer) => (key({ ...questions[1], answerFields: questions[1].answerFields.map((field) => ({ ...field, answer })) }).answerLines ?? []).filter((line) => /other name/.test(line)));`);
++  assert.deepEqual(bad, [[], [], [], []]);
+ });
+ test('the unit circle: a student\'s copy has the circle and nothing of the answer; the key draws it and says it', () => {
+   const found = run(ON, 'return ["turn", "back", "wheel", "side", "sine", "reference"].map((name) => [student(C[name]), key(C[name])]);');
+-- 
+2.43.0
+

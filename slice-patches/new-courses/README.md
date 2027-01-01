@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 100 patches, in order
+# Geometry and Precalculus: 102 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 100. Applied in order, they give the last tree below.
-- **98 to 100 are new, and with both audits** (items 50 and 51 below): small mends to vectors and parametric graphs, and conic sections.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 102. Applied in order, they give the last tree below.
+- **101 and 102 are new, and with both audits** (item 52 below): what the audits asked for on 98 and 99.
+- **98 to 100** (items 50 and 51 below): small mends to vectors and parametric graphs, and conic sections. Audit eight: TAKE, **98 only together with 100**, one mend owed. Audit ten: TAKE with two small changes. All three are in 101.
 - **96 and 97** (item 49 below): points changed between polar and rectangular coordinates. Both audits: TAKE, full run clean.
 - **92 to 95** (items 47 and 48 below): parametric graphs, and the small list audit eight left on vectors. Both audits: TAKE, and **92 only together with 94.**
 - **87 to 91** (items 44 to 46 below): two small polar points, and vectors as arrows, a new tool. Both audits: TAKE, and **88 only together with 90.**
@@ -132,6 +133,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 98 | Precalculus: small mends to the arrows, the moving point and the key for polar points | `c4ae24e1cab5d2a5c4bd58e657f445c1cb66f03f` | `1acefddb366dd6dc562852beacd060d2f1da18cb` | `535472bdbcd011367b5330b4c7a491b02cfbc28075207726f0af958aebac1e4d` |
 | 99 | Precalculus: conic sections, points from the rule and the foci (P.3G) | `4d945baae1ba80cbe02c0a3989c7cf1b313a46c7` | `beab3126dbb1d05fa84e55bfe0ed05a0a9375108` | `1349c197e18964f3f53428347bd3f7361e2821fdb083a45c2ca33a6b903bd2a8` |
 | 100 | The switch ledger, counted over the whole set | `470af87a0582785e00329e916a3706ec682ddc54` | `3a87aed176c3d94c52fd044c6d8b5c3e321b260e` | `ef519b3f905986d3afff045b339804aac161f127153d1566bc85e322768abae2` |
+| 101 | Precalculus: a hint by the directrix, an arrow on every path, and a key that always prints | `71cab6278b5d90aa2c7eaa756559f2e599c9b12e` | `ef2e4b1ec125e9ee19e7ce22fe7e9dad3e769d2a` | `b809761fe3c4ef1471ac4ceb49e90013f6160e5682519669c221fa45425fa951` |
+| 102 | The switch ledger, counted over the whole set | `1be27faaaac4c5ff484ed922da97f80396e65a10` | `8cfe32337f8dc6a8637de5942b58bb10a40df2c9` | `3b27bc853e18cfd4771f8b0e96d4c243094b0bd46516f6fae61ef8eb3302aed0` |
 
 ## What is not as the audits read it
 
@@ -292,6 +295,12 @@ Everything not named here is the audited code, moved.
     - For the teacher's AI: `plotConic`. Ten example questions in `docs/plans/new-courses/teacher-import/Conic_Sections_and_Foci.json`.
     - The tool's name in the lists is now "Vectors, Parametric Graphs and Conics".
     - Its words for students are on the plan page, piece H. They wait for the owner.
+52. **What the audits asked for on 98 and 99** (101; the ledger is 102):
+    - The hint "Then look at the points level with F" was wrong where the directrix goes up and down. There it now says "straight above and below F".
+    - On a grid of 9 or more, a path whose points are all one square apart had no arrow at all. One small arrow now goes beside it.
+    - The printed answer key with a polar key that cannot be read stopped the whole sheet. Now it prints, without the line about another name. The key checks refuse such a key, so none was found in a lesson.
+    - The names of two foci one or two squares apart no longer run together.
+    - Left as it is: a curve, a dashed line or a dot can cover an axis number.
 
 ## Checks
 
@@ -366,8 +375,11 @@ Everything not named here is the audited code, moved.
 | Patch 98: tests and browser | 8 faults planted, all red after cases were added for some; `movingPoint.mjs` and `vectorGrid.mjs` pass; printed worksheet: 99 questions, nothing cut off |
 | Patch 99: tests | over 500 rules of distances, each compared with every crossing of the grid, worked out apart; twelve equations; ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path. 38 faults planted, 34 red at once, the other 4 after cases were added |
 | Patch 99: browser | `conicPoints.mjs` (new) passes at 1366, 390 and 320 wide, by press, by keyboard and by button, and with the question issued by the server. Printed worksheet: 104 questions, student 102 pages, answer key 101, teacher 101, nothing cut off. That driver now also stops when a drawing cannot be read |
-| Patches 98 to 100: switch ledger, lint, build | ledger exit 0 for 98 and 99 from the tree under each and over the whole set with 100; lint 0; switches off, built, the same as the base, file by file |
-| Patches 98 to 100: full run | on the joined tree c2b13fe780ad: going |
+| Patches 98 to 100: switch ledger, lint, build | ledger exit 0 for 99 from the tree under it and over the whole set with 100; **1 for 98 from 97**, seven lines without a box, which 100 fills (audit eight found this; this page said 0); lint 0; switches off, built, the same as the base, file by file |
+| Patches 98 to 100: full run | on the joined tree c2b13fe780ad: 26,040 tests, 26,037 pass, 2 skipped, 1 fails (the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 860 checks; switches off, built, the same as the base |
+| Patch 101: tests and browser | 10 faults planted, 10 red. `conicPoints.mjs` passes; `movingPoint.mjs` and `vectorGrid.mjs` passed before the last small change to which gap the arrow goes beside. Dark mode, high contrast and the new arrow looked at by eye, good. The printed worksheet was not run again |
+| Patches 101 and 102: switch ledger, lint, build | ledger exit 0 for 101 from 100 and over the whole set with 102; lint 0; switches off, built, the same as the base, file by file |
+| Patches 101 and 102: full run | on the joined tree 987385598d18: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |
