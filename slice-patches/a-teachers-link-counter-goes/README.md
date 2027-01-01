@@ -38,12 +38,15 @@ counter too (a teacher who has left never signs in again); the sign-in does
 one plain read first and opens no transaction when there is nothing to clear;
 a district of null or empty is "no district", as the export has it.
 
-Run on it: the two unit files 21 of 21; eleven faults planted one at a time,
+Run on it: the two unit files 17 of 17; eleven faults planted one at a time,
 each red; `test:callable-boundaries:emulator` 170 of 170;
 `test:district-export-purge:emulator` 7 of 7; lint 0; the ledger's own tests
 14 of 14, and the ledger says of this set nothing new (the two hunks without
 a box and the five gone that it lists are the candidate's own, the same
-without this set). The full suite: being run as this is written.
+without this set). The full suite, four shards: 25,273 tests, 25,271 pass, 0 fail, 2
+skipped (skips the candidate already has, none of this set's).
+
+Audit four on cut 3: TAKE, on the owner's yes by number; nothing owed.
 
 ## Cut 2, on Monday's candidate
 
