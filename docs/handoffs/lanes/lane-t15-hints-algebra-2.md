@@ -136,4 +136,5 @@ Audited, owner-gated, not applied.
 First load: the 17 change it by 0 / 0 / 0 from this `main`. 
 **The full set on it, after `main`'s own run was green. The join is READY on `39c9edb0c258` too:** the whole suite 27,295 tests, none
 failed, 2 skipped; the Algebra I certification; 15 emulator suites; 37 browser jobs with both switches off and 12 with them on. The
-list is in the join's README. The same set on the 21 files as one commit has begun.
+list is in the join's README. The same set on the 21 files as one commit, `b1ba58b652b6`, is green too: 27,298 tests, none
+failed, 2 skipped; the certification; 15 emulator suites; 37 and 12 browser jobs.
