@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 95 patches, in order
+# Geometry and Precalculus: 97 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 95. Applied in order, they give the last tree below.
-- **92 to 95 are new** (items 47 and 48 below): parametric graphs, and the small list audit eight left on vectors. Audit ten: TAKE WITH CHANGES for 92 and 93. The change is 94. **Take 92 only together with 94.** Audit eight is still to say.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 97. Applied in order, they give the last tree below.
+- **96 and 97 are new, and with both audits** (item 49 below): points changed between polar and rectangular coordinates.
+- **92 to 95** (items 47 and 48 below): parametric graphs, and the small list audit eight left on vectors. Both audits: TAKE, and **92 only together with 94.**
 - **87 to 91** (items 44 to 46 below): two small polar points, and vectors as arrows, a new tool. Both audits: TAKE, and **88 only together with 90.**
 - **79 to 86** (items 39 to 43 below): polar points and graphs, a new tool, and two checks. Both audits: TAKE, and 81 only together with 82, 83 and 85.
 - **80** (item 40 below): tests only. Audit ten: TAKE.
@@ -125,6 +126,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 93 | The switch ledger, counted over the whole set | `ce963d59ffe83b720e83319a48f8b4446260c327` | `2f665122b909db705899928fcd4d097003fc0630` | `854ea93e0d9428d9b9e0bf63fa52539e140c5ae84b37f2ccd8810a7bdea16a50` |
 | 94 | Parametric graphs: the question's own letter, and no path drawn as another | `3c763c434ea4da99a72b993ef73faa0405464ef6` | `24f9e7fe1ad9fb6783db600fa2e76b14552d9cc3` | `41f620859ab7726aeb287827747987ad737678fd282b0b0309397cdf857fd442` |
 | 95 | The switch ledger, counted over the whole set | `3321ab38f83b31479e2bae9efd5fc9413b962d67` | `ba7031210088bb4dd08046ed1a706e2f1fabedba` | `31c034bbd6dfdf1a5d8079a62818a4ad12a7a1bde27c006db84e1c7d90065eec` |
+| 96 | Precalculus: points between polar and rectangular coordinates (P.3D) | `3d520698bf158ca7cb35c76d336d0798ddd2de9e` | `95dbc149720494f24cbc82403aed65093ffef89d` | `0ded90d20f0814030a1cd92ae2dacc0d485a665babff29f17ecbe359dff417e6` |
+| 97 | The switch ledger, counted over the whole set | `d8e45236a31e8c2a2c8a0fae9b8de2199c0855fa` | `e72ed7c90d80917960577ceb878559dc42ff8f7b` | `58d999ef10657e665edd2611f6c24fa3c0851919b14ecdf036c0b61540a247de` |
 
 ## What is not as the audits read it
 
@@ -260,6 +263,14 @@ Everything not named here is the audited code, moved.
     - A question written in θ, such as x = 4cos(θ), y = 3sin(θ), was taken, and the screen still said t. Now the buttons, steps, hints, part names and the printed table use the letter the question uses. The server sends it with the values.
     - Between two points the path is drawn in short straight pieces. One that turns too quickly for that, such as y = 4sin(40πt), would have been drawn as a straight line once right. It is refused now, and says why.
     - Left as it is: x = 3sqrt(sin(t)) is refused at t = π, because the sine comes out a hair below 0 there.
+    - From audit eight, small and still to do: a key's arrow over part of a given one; way marks that touch the dots, or cross, where there is little room; a refusal that names the turns when the path leaves the grid; one line of the names' placing that no test holds.
+49. **Points between polar and rectangular coordinates** (96; the ledger is 97): the rest of P.3D.
+    - Two more kinds of exact answer in the ordinary typed box, not a new tool: `point`, such as (1, √3), and `polar`, such as (2, π/3).
+    - Every name of a polar point is right: (2, π/3), (-2, 4π/3) and (2, -5π/3) are one point. At the pole every angle is right.
+    - A question may ask for one name, with `"r": "positive"` or `"negative"`, and `"oneTurn": true` for an angle from 0 up to one whole turn. Another name of the right point is then held at the box, which says what to use. No try is spent.
+    - The angle has to be an exact number of degrees, or of π. The angle of (3, 4) is not one, so such a question is refused.
+    - Ten example questions in `docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json`.
+    - In parametric equations the word theta is now read as θ. Audit ten found that it was not.
 
 ## Checks
 
@@ -327,7 +338,10 @@ Everything not named here is the audited code, moved.
 | Patches 92 and 93: full run | on the joined tree 075dd35a5158: 26,021 tests, 26,018 pass, 2 skipped, 1 fails (the base's own); tool tests 2,165 of 2,165. Stopped there, before the screens, for 94 |
 | Patch 94: tests and browser | 7 faults planted, 7 red. `movingPoint.mjs` now has a question in θ and looks for a stray t; it and `vectorGrid.mjs` pass. Printed worksheet: 99 questions, nothing cut off. Dark mode and high contrast looked at by eye, good |
 | Patches 94 and 95: switch ledger, lint | ledger exit 0 for 94 from the tree under it and over the whole set with 95; lint 0 |
-| Patches 94 and 95: full run, and the build with the switches off | on the joined tree ee93183b8689: going |
+| Patches 94 and 95: full run, and the build with the switches off | on the joined tree ee93183b8689: 26,022 tests, 26,019 pass, 2 skipped, 1 fails (the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 817 checks; switches off, built, the same as the base |
+| Patch 96: tests and browser | over 4,000 pairs of polar points compared with their x and y worked out apart: no two disagree. Ten imported questions worked by hand, marked alike by the lesson, its screen, the server and My Math Path. 18 faults planted, 17 red at once, the other after a case was added. `compositeAnswer.mjs` passes: 23 typed on a laptop, 7 tapped on a phone's pad, 8 held |
+| Patches 96 and 97: switch ledger, lint | ledger exit 0 for 96 from the tree under it and over the whole set with 97; lint 0 |
+| Patches 96 and 97: full run, and the build with the switches off | on the joined tree c0043c6fa7c7: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

@@ -1,0 +1,70 @@
+From d8e45236a31e8c2a2c8a0fae9b8de2199c0855fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 15:01:36 +0000
+Subject: [PATCH] Switch ledger: the new courses set with points as answers
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/exactMath/exactAnswer.mjs.json   | 11 +----------
+ .../shared/exactMath/parametricAnswer.mjs.json        |  3 +--
+ .../src/platform/contract/newCourseIntents.js.json    |  4 +---
+ .../src/platform/interaction/exactAnswerKeys.js.json  |  8 +-------
+ 4 files changed, 4 insertions(+), 22 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index c861e89bceae139a05b161cba2388c8135758cdb..d006131379b41061e069d26bf359c8e706c0d58b 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,12 +1,3 @@
+ [
+-{"key":"143b07a1d6ce65da","at":"+148,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"18ba6c8d4d947eaf","at":"+236","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"1b421ebd046c0d6a","at":"+221","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"4009392c6247a776","at":"+157","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"4997d803aff48aad","at":"+18,3","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"8e5fcf122edd4b2d","at":"+190,6","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"a39b062b20dd08cc","at":"+40","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"d4ea53d35218ad7f","at":"+143","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"d732749ba63c962f","at":"+42,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"f07a6492fddad21f","at":"+1,228 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
++{"key":"bf861eaab7b273d0","at":"+1,244 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+index e67da131c75339983290bc1cbc58d882042637b2..72b736ef6e36f5b845d47647fdff38f5f3426bc8 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"6c0f89c5ca23848c","at":"+28","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"ea382c92abdd4bec","at":"+1,238 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"8101061160da049e","at":"+1,238 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 54788b43bb7e446614b4f2810f04378d64067ddf..2093526930d9303e1793a0864ebf33e598a20ffb 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"01a9654f800da440","at":"+39","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"28794af3cefa0e93","at":"+35","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"d217d5fc70dc6bc3","at":"+1,58 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"57a474b83db18d9e","at":"+1,59 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+index 493c3ca1e0801ef29b376ef409aeb8755bf6c63f..443b92c176fe0a6be05c5e77b8044eee1581f487 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"0876a6c75357ae6e","at":"+1,115 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
+-{"key":"14fd5151caa02dfc","at":"+28","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"2ba73320f7b48e9f","at":"+30","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"38054a3195a1b10a","at":"+100,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"736f23647eca07ad","at":"+92","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"756db74fc45613e4","at":"+45","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"9bfa11f0ffddabb5","at":"+25,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
++{"key":"dc8aa237f20f0222","at":"+1,118 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
+ ]
+-- 
+2.43.0
+

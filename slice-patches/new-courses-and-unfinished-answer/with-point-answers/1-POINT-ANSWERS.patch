@@ -1,0 +1,894 @@
+From ad632bc7064b3473291f9507f071e748f84af5b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 15:01:25 +0000
+Subject: [PATCH] Precalculus: points between polar and rectangular coordinates
+ (P.3D)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |   6 +-
+ .../Polar_and_Rectangular_Points.json         | 286 ++++++++++++++++++
+ .../new-courses/teacher-import/README.md      |   1 +
+ .../shared/exactMath/exactAnswer.mjs.json     |   9 +
+ .../exactMath/parametricAnswer.mjs.json       |   1 +
+ .../shared/exactMath/pointAnswer.mjs.json     |   3 +
+ .../contract/newCourseIntents.js.json         |   2 +
+ .../interaction/exactAnswerKeys.js.json       |   8 +-
+ functions/shared/exactMath/exactAnswer.mjs    |  20 +-
+ .../shared/exactMath/parametricAnswer.mjs     |   2 +-
+ functions/shared/exactMath/pointAnswer.mjs    |  79 +++++
+ src/platform/contract/newCourseIntents.js     |   3 +-
+ src/platform/interaction/exactAnswerKeys.js   |  13 +-
+ tests/browser/compositeAnswer.mjs             |  11 +-
+ tests/browser/planeFiguresMain.jsx            |   3 +-
+ tests/platform/movingPoint.test.mjs           |   2 +-
+ tests/platform/pointAnswer.test.mjs           | 141 +++++++++
+ 17 files changed, 571 insertions(+), 19 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+ create mode 100644 functions/shared/exactMath/pointAnswer.mjs
+ create mode 100644 tests/platform/pointAnswer.test.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index d26baad979c8a5b049db80b67134d155ca8aae00..c8cd744cba4521b83eeeaa644726df24745ad9d9 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -12,8 +12,8 @@ name: New Courses Browser Checks
+ #                       in a window that has room for it
+ #   exactAnswers        sin x, ln 40 and the rest typed on a laptop and made on
+ #                       the phone's pad, in a lesson, My Math Path, Corrections
+-#   compositeAnswer     one function written as two or three, and parametric
+-#                       equations, typed and tapped
++#   compositeAnswer     one function written as two or three, parametric
++#                       equations, and points, typed and tapped
+ #   newCourseWorksheet  the printed PDF, all three copies: no word cut off
+ #   diagramLooks        every geometry diagram in every theme and on paper
+ #   the budget          a build with the courses on still fits the first load's
+@@ -53,7 +53,7 @@ jobs:
+       - name: Exact answers
+         if: ${{ !cancelled() }}
+         run: node tests/browser/exactAnswers.mjs
+-      - name: One function from two, and parametric equations
++      - name: One function from two, parametric equations, and points
+         if: ${{ !cancelled() }}
+         run: node tests/browser/compositeAnswer.mjs
+       - name: Unit Circle
+diff --git a/docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json b/docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1150e6777fe892be7f633fc664b1a37bb8dc597
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json
+@@ -0,0 +1,286 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — Polar and rectangular coordinates",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Polar and rectangular coordinates",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "pr-01",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(2, \\frac{\\pi}{3})$ is in polar coordinates. Write it in rectangular coordinates.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(1, √3)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "point"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-02",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(1, 1)$ is in rectangular coordinates. Write it in polar coordinates $(r, \\theta)$, with $\\theta$ in radians.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(√2, π/4)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "polar"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-03",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(4, 150^{\\circ})$ is in polar coordinates. Write it in rectangular coordinates.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(-2√3, 2)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "degrees",
++                "ask": "point"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-04",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(0, -5)$ is in rectangular coordinates. Write it in polar coordinates $(r, \\theta)$, with $\\theta$ in degrees.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(5, 270°)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "degrees",
++                "ask": "polar"
++              }
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "pr-05",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(-2, \\frac{\\pi}{4})$ is in polar coordinates. Write it in rectangular coordinates.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(-√2, -√2)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "point"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-06",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(6, \\frac{3\\pi}{2})$ is in polar coordinates. Write it in rectangular coordinates.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(0, -6)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "point"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-07",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(-3, 0)$ is in rectangular coordinates. Write it in polar coordinates $(r, \\theta)$, with $\\theta$ in radians.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(3, π)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "polar"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-08",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "The point $(-\\sqrt{3}, 1)$ is in rectangular coordinates. Write it in polar coordinates $(r, \\theta)$ with $r > 0$ and $0 \\le \\theta < 2\\pi$.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(2, 5π/6)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "polar",
++                "r": "positive",
++                "oneTurn": true
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-09",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "Write another name for the polar point $(3, \\frac{\\pi}{6})$. Use $r < 0$ and $0 \\le \\theta < 2\\pi$.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(-3, 7π/6)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "polar",
++                "r": "negative",
++                "oneTurn": true
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "pr-10",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.3D",
++          "prompt": "A radar is at $(0, 0)$, and the positive $x$-axis points east. It finds a boat at the polar point $(10, 120^{\\circ})$, with $r$ in miles. Write the boat's place in rectangular coordinates.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "(-5, 5√3)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "degrees",
++                "ask": "point"
++              }
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index 35224a8aab6fbfbf5a95dc8c3d9cf6c6bd638195..fa7b18ac5f2518e80e19905e630f4cf8f4b8e233 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -5,6 +5,7 @@
+ - `Exact_Answers.json`: ten Precalculus questions, typed in an ordinary answer box: exact trig values, simplified trig, logs written as one log or expanded, every solution of a trig equation, a sum written with ∑. Marked by `tests/platform/exactAnswerSurfaces.test.mjs`.
+ - `One_Function_from_Two.json`: six Precalculus questions, two for Classwork and four for Practice: write two or three functions that make a given one, as f(g(x)). Any that do are right. Marked by `tests/platform/compositeAnswer.test.mjs`.
+ - `Writing_Parametric_Equations.json`: six Precalculus questions, two for Classwork and four for Practice: write x and y with t for a line, a parabola, a circle or an ellipse. Any that give the whole graph are right. Marked by `tests/platform/parametricAnswer.test.mjs`.
++- `Polar_and_Rectangular_Points.json`: ten Precalculus questions, four for Classwork and six for Practice: change a point from polar to rectangular coordinates or back, and give a polar point another name. Every name of the same point is right, unless the question asks for one. Marked by `tests/platform/pointAnswer.test.mjs`.
+ - `Unit_Circle.json`: ten Precalculus questions, four for Classwork and six for Practice: turn to an angle in degrees or radians, show the turn of a wheel or a clock hand, mark every angle with a trig value or a reference angle. Marked by `tests/platform/unitCircleAssign.test.mjs`.
+ - `Step_and_Piecewise_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a step or piecewise function from its rule, from words, or from a parking price or a water tank. Marked by `tests/platform/pieceGraph.test.mjs`.
+ - `Reading_a_Piecewise_Graph.json`: eight Precalculus questions, two for Classwork and six for Practice: read the domain, range, where the graph goes up, down or stays level, zeros, greatest and least values, relative maximums and minimums, and symmetry. Marked by `tests/platform/pieceReading.test.mjs`.
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index 7e4486d847879a753604229dc2cd4c2ccfebdd9a..c861e89bceae139a05b161cba2388c8135758cdb 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,3 +1,12 @@
+ [
++{"key":"143b07a1d6ce65da","at":"+148,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"18ba6c8d4d947eaf","at":"+236","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"1b421ebd046c0d6a","at":"+221","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"4009392c6247a776","at":"+157","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"4997d803aff48aad","at":"+18,3","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"8e5fcf122edd4b2d","at":"+190,6","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"a39b062b20dd08cc","at":"+40","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"d4ea53d35218ad7f","at":"+143","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"d732749ba63c962f","at":"+42,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+ {"key":"f07a6492fddad21f","at":"+1,228 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+index 2cfe42d1322449550b4b187a02f14e224c90d0b3..e67da131c75339983290bc1cbc58d882042637b2 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"6c0f89c5ca23848c","at":"+28","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+ {"key":"ea382c92abdd4bec","at":"+1,238 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c9d759aea831496dcfb1c63b80f84f2ce83b3ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"437809ed67df8bc8","at":"+1,79 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 17e8e0b7ec56d0668ca55f8bef6d31859b89469c..54788b43bb7e446614b4f2810f04378d64067ddf 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"01a9654f800da440","at":"+39","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"28794af3cefa0e93","at":"+35","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+ {"key":"d217d5fc70dc6bc3","at":"+1,58 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+index a26d3e3d39dec7e7788f9275a6af6d40c1719a65..493c3ca1e0801ef29b376ef409aeb8755bf6c63f 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"0876a6c75357ae6e","at":"+1,115 (added)","box":"b","what":"New courses, switch off: counted over the whole set"}
++{"key":"0876a6c75357ae6e","at":"+1,115 (added)","box":"b","what":"New courses, switch off: counted over the whole set"},
++{"key":"14fd5151caa02dfc","at":"+28","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"2ba73320f7b48e9f","at":"+30","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"38054a3195a1b10a","at":"+100,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"736f23647eca07ad","at":"+92","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"756db74fc45613e4","at":"+45","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"9bfa11f0ffddabb5","at":"+25,2","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
+ ]
+diff --git a/functions/shared/exactMath/exactAnswer.mjs b/functions/shared/exactMath/exactAnswer.mjs
+index 9346c89be0330101aff494157be078fb12d2407d..0cea1419ad82b274fbe86420146860ef14d96644 100644
+--- a/functions/shared/exactMath/exactAnswer.mjs
++++ b/functions/shared/exactMath/exactAnswer.mjs
+@@ -15,6 +15,9 @@
+  *                           g(x) = x + 1 for f(g(x)) (compositeAnswer.mjs)
+  *           'parametric'    x and y in t for the equation in `relation`, such as
+  *                           x = t, y = 2t + 1 (parametricAnswer.mjs)
++ *           'point'         (x, y), such as (1, √3)
++ *           'polar'         (r, θ): any name of the point, or the one that `r` and
++ *                           `oneTurn` ask for (pointAnswer.mjs)
+  *   functions  optional: the only function names it may use, such as ['sin']
+  *   inside     optional: the only thing a function may act on, such as 'x', so
+  *              that sin(2x) typed back is not 2 sin(x) cos(x)
+@@ -34,8 +37,10 @@ import { nodesOf, readExpression } from './readExact.mjs';
+ import { sameTree, settingFor, valueOf } from './exactValue.mjs';
+ import { givesRelation, readParametric, readRelation } from './parametricAnswer.mjs';
+ import { hasAlone, readFunctions, sameComposite } from './compositeAnswer.mjs';
++import { pointRequest, pointSettingProblems, readPoint, samePoint } from './pointAnswer.mjs';
+ 
+-export const EXACT_ASKS = /* @__PURE__ */ Object.freeze(['anyForm', 'value', 'simplified', 'oneLog', 'expandedLogs', 'sum', 'solutions', 'composite', 'parametric']);
++export const EXACT_ASKS = /* @__PURE__ */ Object.freeze(['anyForm', 'value', 'simplified', 'oneLog', 'expandedLogs', 'sum', 'solutions', 'composite', 'parametric', 'point', 'polar']);
++const isPoint = (spec) => spec?.ask === 'point' || spec?.ask === 'polar';
+ const FUNCTIONS = /* @__PURE__ */ Object.freeze(['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'ln', 'log']);
+ const functionsIn = (tree) => nodesOf(tree).filter((node) => node.t === 'function');
+ 
+@@ -135,11 +140,13 @@ export const exactAnswerProblems = /* @__PURE__ */ bounded((spec, keys = []) =>
+     try { readExpression(spec.inside); } catch (error) { if (!(error instanceof NotRead)) throw error; problems.push(`has "inside" written in a way it does not read: it ${error.message}`); }
+   }
+   if (spec.positive !== undefined && typeof spec.positive !== 'boolean') problems.push('has "positive" that is not true or false');
+-  if (['composite', 'parametric'].includes(spec.ask) && (spec.functions !== undefined || spec.inside !== undefined)) problems.push(`has "functions" or "inside", which "${spec.ask}" does not use`);
++  if (['composite', 'parametric', 'point', 'polar'].includes(spec.ask) && (spec.functions !== undefined || spec.inside !== undefined)) problems.push(`has "functions" or "inside", which "${spec.ask}" does not use`);
+   if (spec.ask === 'parametric') {
+     if (spec.positive !== undefined) problems.push('has "positive", which "parametric" does not use');
+     try { readRelation(spec.relation); } catch (error) { if (!(error instanceof NotRead)) throw error; problems.push(`needs "relation", the equation in x and y: it ${error.message}`); }
+   }
++  problems.push(...pointSettingProblems(spec));
++  if (isPoint(spec) && spec.positive !== undefined) problems.push(`has "positive", which "${spec.ask}" does not use`);
+   if (problems.length) return problems;
+   if (!keys.length) return ['has no answer to check against'];
+   keys.forEach((key) => {
+@@ -147,6 +154,7 @@ export const exactAnswerProblems = /* @__PURE__ */ bounded((spec, keys = []) =>
+       if (spec.ask === 'solutions') { const read = readSolutions(key, spec); sameSolutions(read, read); return; }
+       if (spec.ask === 'composite') { const read = readFunctions(key); if (hasAlone(read, spec) || sameComposite(read, read, spec) !== true) problems.push(`has the key "${key}", where one of the functions is x alone`); return; }
+       if (spec.ask === 'parametric') { const read = readParametric(key); if (givesRelation(read, read, spec) !== true) problems.push(`has the key "${key}", which does not give the relation, or not all of it`); return; }
++      if (isPoint(spec)) { const read = readPoint(key, spec); if (samePoint(read, read, spec) !== true || pointRequest(read, spec)) problems.push(`has the key "${key}", which is not in the form it asks for`); return; }
+       const tree = readExpression(key);
+       sameTree(tree, tree, spec);
+       if (!inForm(tree, tree, spec)) problems.push(`has the key "${key}", which is not in the form it asks for`);
+@@ -179,6 +187,12 @@ export const judgeExactAnswer = /* @__PURE__ */ bounded((typed, keys, spec) => {
+       if (gives.includes(true)) return { status: 'right' };
+       return gives.includes(null) ? { status: 'unread', why: 'has something MathMaster cannot settle exactly' } : { status: 'wrong' };
+     }
++    if (isPoint(spec)) {
++      const read = readPoint(typed, spec);
++      const same = against.map((key) => samePoint(read, readPoint(key, spec), spec));
++      if (same.includes(true)) return { status: pointRequest(read, spec) ? 'form' : 'right' };
++      return same.includes(null) ? { status: 'unread', why: 'has something MathMaster cannot settle exactly' } : { status: 'wrong' };
++    }
+     const tree = readExpression(typed);
+     let status = 'wrong';
+     for (const key of against.map(readExpression)) {
+@@ -204,6 +218,7 @@ const ASKS = /* @__PURE__ */ Object.freeze({
+ export const exactFormRequest = /* @__PURE__ */ bounded((typed, spec) => {
+   if (spec?.ask === 'solutions' || spec?.ask === 'parametric') return '';
+   if (spec?.ask === 'composite') return hasAlone(readFunctions(typed), spec) ? 'None of the functions may be x alone.' : '';
++  if (isPoint(spec)) return pointRequest(readPoint(typed, spec), spec);
+   const tree = readExpression(typed);
+   // Whether it is simplified depends on the key, so nothing is said here.
+   if (inForm(tree, null, { ...spec, ask: spec?.ask === 'simplified' ? 'anyForm' : spec?.ask })) return '';
+@@ -218,6 +233,7 @@ export const unreadExactAnswer = /* @__PURE__ */ bounded((typed, spec) => {
+     if (spec?.ask === 'solutions') readSolutions(typed, spec);
+     else if (spec?.ask === 'composite') { const read = readFunctions(typed); sameComposite(read, read, spec); }
+     else if (spec?.ask === 'parametric') { const read = readParametric(typed); if (spec.relation) givesRelation(read, null, spec); }
++    else if (isPoint(spec)) { const read = readPoint(typed, spec); samePoint(read, read, spec); }
+     else { const tree = readExpression(typed); sameTree(tree, tree, spec); }
+     return '';
+   } catch (error) {
+diff --git a/functions/shared/exactMath/parametricAnswer.mjs b/functions/shared/exactMath/parametricAnswer.mjs
+index f7995db478f0ba8611925a8283d3755cbf7fe233..81a5fc59236f974f5c4fe10f784f121d4215dab5 100644
+--- a/functions/shared/exactMath/parametricAnswer.mjs
++++ b/functions/shared/exactMath/parametricAnswer.mjs
+@@ -25,7 +25,7 @@ const hasSum = (tree) => nodesOf(tree).some((node) => node.t === 'sum');
+ 
+ /** { x, y, letter }: two trees in one letter, which is called x in both, as readExact names it, and the letter itself. */
+ export const readParametric = (text) => {
+-  const pieces = String(text ?? '').replaceAll('θ', '\\theta ').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
++  const pieces = String(text ?? '').replace(/θ|(?<![A-Za-z\\])theta(?![A-Za-z])/g, '\\theta ').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
+   if (pieces.some((piece) => !piece)) notRead('is not finished');
+   if (pieces.length !== 2) notRead(BOTH);
+   const read = {};
+diff --git a/functions/shared/exactMath/pointAnswer.mjs b/functions/shared/exactMath/pointAnswer.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a32780525ce09869c9ab3555176c448fed2f9ee2
+--- /dev/null
++++ b/functions/shared/exactMath/pointAnswer.mjs
+@@ -0,0 +1,79 @@
++/*
++ * A POINT AS AN ANSWER (P.3D): (1, √3), or the same point by a polar name, (2, π/3).
++ *
++ *   point   (x, y): each number equal to the key's
++ *   polar   (r, θ): the same place as the key. (2, π/3), (−2, 4π/3) and (2, −5π/3) are
++ *           one point, and with r = 0 every angle is the pole. A question that wants
++ *           one of those names says which:
++ *             r        'positive' or 'negative'
++ *             oneTurn  true: the angle is from 0 up to one whole turn, not the turn itself
++ *
++ * An angle is a number of half turns (π) or of degrees, held exactly, so nothing here is
++ * decided by decimals but the sign of r.
++ */
++import { asSum, rAdd, rEq, rMod, rat, ZERO, notRead } from './exactAlgebra.mjs';
++import { nearValue } from './nearValue.mjs';
++import { nodesOf, readExpression } from './readExact.mjs';
++import { sameTree, settingFor, valueOf } from './exactValue.mjs';
++
++const SHAPE = Object.freeze({ point: 'needs parentheses and a comma, such as (3, -√2)', polar: 'needs parentheses and a comma: (r, θ)' });
++const NOTHING = /* @__PURE__ */ Object.freeze({ t: 'number', value: ZERO });
++const minus = (tree) => ({ t: 'negative', of: tree });
++/** Every whole turn is the same direction, and half of one is the opposite. */
++const halfTurn = (angles) => rat(angles === 'degrees' ? 180 : 1);
++const wholeTurn = (angles) => rat(angles === 'degrees' ? 360 : 2);
++
++const angleOf = (tree, angles) => {
++  const terms = asSum(valueOf(tree, settingFor([tree], { angles }))) || notRead('has an angle this box does not read');
++  return terms.reduce((all, { coef, mono: { pi, ...others } }) => {
++    if (Object.keys(others).length || (pi && !rEq(pi, rat(1)))) notRead('has an angle this box does not read');
++    if ((angles === 'radians') !== Boolean(pi)) notRead(angles === 'radians' ? 'has an angle with no π. This question is in radians' : 'has an angle in radians. This question is in degrees');
++    return rAdd(all, coef);
++  }, ZERO);
++};
++
++/** "(1, √3)" as its two trees, and for a polar point its angle too. */
++export const readPoint = (text, { ask, angles }) => {
++  const inside = /^\s*(?:\\left)?\s*\((.*)\)\s*$/s.exec(String(text ?? '').replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''))?.[1] ?? notRead(SHAPE[ask]);
++  const pieces = inside.replace(/\\right\s*$/, '').split(',');
++  if (pieces.length !== 2) notRead(SHAPE[ask]);
++  if (pieces.some((piece) => !piece.replace(/\\[ ,;:!]/g, '').trim())) notRead('is not finished');
++  const parts = pieces.map(readExpression);
++  if (parts.flatMap(nodesOf).some(({ t }) => t === 'letter' || t === 'sum')) notRead('has a letter where a number belongs');
++  return ask === 'polar' ? { parts, angle: angleOf(parts[1], angles) } : { parts };
++};
++
++/** Is it the same point? true, false, or null where that cannot be settled. */
++export const samePoint = (typed, key, { ask, angles }) => {
++  const [a, b] = [typed.parts, key.parts];
++  if (ask === 'point') {
++    const same = a.map((part, index) => sameTree(part, b[index], { angles }));
++    return same.includes(false) ? false : same.includes(null) ? null : true;
++  }
++  const [pole, keyPole] = [a[0], b[0]].map((r) => sameTree(r, NOTHING, { angles }));
++  if (pole === null || keyPole === null) return null;
++  if (pole || keyPole) return pole === keyPole;
++  const turn = wholeTurn(angles);
++  const along = (more) => rEq(rMod(rAdd(typed.angle, more), turn), rMod(key.angle, turn));
++  if (along(ZERO)) return sameTree(a[0], b[0], { angles });
++  return along(halfTurn(angles)) ? sameTree(a[0], minus(b[0]), { angles }) : false;
++};
++
++/** What its form still has to be, as a sentence for the student, or ''. The entry alone shows it. */
++export const pointRequest = ({ parts, angle }, { ask, angles, r, oneTurn }) => {
++  if (parts.some((part) => nodesOf(part).some(({ t }) => t === 'function'))) return 'Work it out: write each number with no function left in it.';
++  if (ask !== 'polar') return '';
++  if (r) {
++    const near = sameTree(parts[0], NOTHING, { angles }) ? 0 : nearValue(parts[0], {}, angles);
++    if (near === null || Number.isNaN(near)) notRead('has something MathMaster cannot settle exactly');
++    if (r === 'positive' ? near <= 0 : near >= 0) return `Use a ${r} r.`;
++  }
++  return oneTurn && !rEq(rMod(angle, wholeTurn(angles)), angle) ? `Use an angle from 0 up to ${angles === 'degrees' ? '360°' : '2π'}, not ${angles === 'degrees' ? '360°' : '2π'} itself.` : '';
++};
++
++/** What is wrong with the settings only a polar point has, in the author's terms. */
++export const pointSettingProblems = ({ ask, r, oneTurn }) => [
++  ...(ask !== 'polar' && (r !== undefined || oneTurn !== undefined) ? ['has "r" or "oneTurn", which only "polar" uses'] : []),
++  ...(r !== undefined && !['positive', 'negative'].includes(r) ? ['has "r" that is not "positive" or "negative"'] : []),
++  ...(oneTurn !== undefined && typeof oneTurn !== 'boolean' ? ['has "oneTurn" that is not true or false'] : []),
++];
+diff --git a/src/platform/contract/newCourseIntents.js b/src/platform/contract/newCourseIntents.js
+index 0d395513d1d09595508bb41f6dd7597e75724cbe..14f0bf784c3c5dd62b8b4a06e16f1431388ecc1b 100644
+--- a/src/platform/contract/newCourseIntents.js
++++ b/src/platform/contract/newCourseIntents.js
+@@ -32,10 +32,11 @@ const exactAnswerContractLines = () => [
+   '## Exact answers (Precalculus and Calculus — trig, logarithms, exact values, all solutions, sums)',
+   '- A typed box whose answer has sin, ln, log, π or ∑ in it, or a root that must stay exact, is an ordinary answerFields box (inputProfile "expression") with `"answerForm": "exactAnswer"` and `"exactAnswer": { "angles": "radians", "ask": "value" }`. Every equal answer is accepted, however it is written; a decimal is not an exact value.',
+   '- `angles` is always written: "radians" or "degrees", and the prompt says which.',
+-  '- `ask` is one of "anyForm" (any equal expression), "value" (a number with no function left: √3/2), "simplified" (no more functions than your key: sin(x)), "oneLog", "expandedLogs", "sum" (written with ∑), "solutions" (a list), "composite" (two or more functions that make the given one, P.2C; any that do are right, and none may be x alone), "parametric" (x and y in t for a given equation, P.3B). Optional `"functions": ["sin"]` names the only functions the answer may use, and `"inside": "x"` the only thing they may act on. √(x²) is |x|, never x: where the prompt says its letters are positive, add `"positive": true`. "anyForm" also takes the question\'s own expression typed back, so say one of these whenever the task is to rewrite something.',
++  '- `ask` is one of "anyForm" (any equal expression), "value" (a number with no function left: √3/2), "simplified" (no more functions than your key: sin(x)), "oneLog", "expandedLogs", "sum" (written with ∑), "solutions" (a list), "composite" (two or more functions that make the given one, P.2C; any that do are right, and none may be x alone), "parametric" (x and y in t for a given equation, P.3B), "point" (x and y as an exact pair: (1, √3)), "polar" (a point as (r, θ), P.3D). Optional `"functions": ["sin"]` names the only functions the answer may use, and `"inside": "x"` the only thing they may act on. √(x²) is |x|, never x: where the prompt says its letters are positive, add `"positive": true`. "anyForm" also takes the question\'s own expression typed back, so say one of these whenever the task is to rewrite something.',
+   '- Write the key as a student would: "sqrt(3)/2", "sin(2x)", "log_2(5)", "2ln(x) + ln(y)", "∑_{k=1}^{n} k^2". All solutions: "π/6 + 2πn, 5π/6 + 2πn". Always put brackets around what a function acts on. The key must be in the form it asks for.',
+   '- For "composite" the prompt gives the function and the names, such as: Write h(x) = √(x² + 1) as f(g(x)). The key is one right answer, outermost function first: "f(x) = sqrt(x), g(x) = x^2 + 1".',
+   '- For "parametric" add `"relation": "y = 2x + 1"`, the equation the prompt gives. The key is one right answer that covers the whole graph: "x = t, y = 2t + 1". Any that give the equation and cover as much are right.',
++  '- For "polar" the key is one name of the point: "(2, π/3)". Every name of that point is right: (-2, 4π/3) and (2, -5π/3) too. To ask for one of them, say so in the prompt and add `"r": "positive"` or `"r": "negative"`, and `"oneTurn": true` for an angle from 0 up to one whole turn. The angle has to be an exact number of degrees, or of π.',
+   '- Not for inverse trig answers, i, infinity or a system. Not on a secure Test yet.',
+   '',
+ ];
+diff --git a/src/platform/interaction/exactAnswerKeys.js b/src/platform/interaction/exactAnswerKeys.js
+index 9f03b6c92f0e3ffe72d3c05be22e0d97133b3065..9b5d8fc266502b0db3ba08d670fe082cf0f1f1c1 100644
+--- a/src/platform/interaction/exactAnswerKeys.js
++++ b/src/platform/interaction/exactAnswerKeys.js
+@@ -22,11 +22,12 @@ const FUNCTION_KEYS = () => ({
+ const SUM = '\\sum_{k=#?}^{#?}';
+ const SUM_KEY = /* @__PURE__ */ Object.freeze({ label: '∑', command: SUM, ariaLabel: 'Insert summation sign', typesAs: 'sum' });
+ const LOGS = ['ln', 'log'];
+-const NO_FUNCTIONS = ['value', 'solutions', 'sum'];
++const NO_LETTERS = ['value', 'point', 'polar'];
++const NO_FUNCTIONS = [...NO_LETTERS, 'solutions', 'sum'];
+ 
+-/** The letters this box may use (none for a value): x and y, n for a list or a sum, and those the student reads in its label and question. */
++/** The letters this box may use (none for a value or a point): x and y, n for a list or a sum, and those the student reads in its label and question. */
+ const lettersOf = ({ ask }, words) => {
+-  if (ask === 'value') return [];
++  if (NO_LETTERS.includes(ask)) return [];
+   const read = [...String(words ?? '').replace(/\\(?:left|right)/g, '').matchAll(/(?<![\p{L}\\])[a-zA-Z](?![\p{L}])/gu)].map(([letter]) => letter);
+   const letters = new Set(['x', 'y', ...(ask === 'parametric' ? ['t'] : []), ...(NO_FUNCTIONS.includes(ask) ? ['n'] : []), ...(ask === 'sum' ? ['k'] : []), ...read.filter((letter) => !['a', 'A', 'I', 'e'].includes(letter))]);
+   return [...letters].slice(0, 8).map((letter) => key(letter, letter, `Insert ${/[A-Z]/.test(letter) ? 'capital ' : ''}${letter}`));
+@@ -41,7 +42,7 @@ const makeKeys = (spec, words) => {
+     ...(functions.includes(all.log) ? [key('logₐ', '\\log_{#?}\\left(#0\\right)', 'Insert logarithm with a base')] : []),
+     spec.angles === 'degrees' ? key('°', '^{\\circ}', 'Insert degree sign') : key('π', '\\pi', 'Insert pi'),
+     key('e', 'e', 'Insert e'),
+-    ...(/θ|\\theta/.test(String(words)) ? [key('θ', '\\theta', 'Insert theta')] : []),
++    ...(!NO_LETTERS.includes(spec.ask) && /θ|\\theta/.test(String(words)) ? [key('θ', '\\theta', 'Insert theta')] : []),
+     ...(spec.ask === 'sum' ? [SUM_KEY] : []),
+     ...(spec.ask === 'solutions' ? [{ ...key('±', '\\pm', 'Insert plus or minus'), dropsShortcut: 'in' }] : []),
+     ...lettersOf(spec, words),
+@@ -88,7 +89,7 @@ export const equalInAnotherForm = (field, entry, keys, problem) => {
+ 
+ /** What the box says above it: how to write the kind of answer it asks for, never the answer. */
+ export const exactAnswerHint = (field) => {
+-  const { ask, angles, functions, inside } = field?.exactAnswer || {};
++  const { ask, angles, functions, inside, r, oneTurn } = field?.exactAnswer || {};
+   const say = {
+     value: 'Give the exact value, with no decimals. Roots, fractions and π are fine.',
+     simplified: 'Simplify as far as you can.',
+@@ -96,6 +97,8 @@ export const exactAnswerHint = (field) => {
+     expandedLogs: 'Expand it into logarithms of single numbers and letters.',
+     sum: 'Write it with ∑.',
+     composite: 'Write each function, with a comma between them, such as f(x) = 2x, g(x) = x + 5. None may be x alone.',
++    point: 'Write the point as (x, y), with exact values and no decimals.',
++    polar: `Write the point as (r, θ).${r ? ` Use a ${r} r.` : ''}${oneTurn ? ` Use an angle from 0 up to ${angles === 'degrees' ? '360°' : '2π'}.` : ''}`,
+     parametric: 'Write x and y with t, and a comma between them, such as x = 2t, y = t + 5.',
+     solutions: `Give every solution, with commas between them. Write + ${angles === 'degrees' ? '360n' : '2πn'} for one that repeats every turn.`,
+   }[ask] || '';
+diff --git a/tests/browser/compositeAnswer.mjs b/tests/browser/compositeAnswer.mjs
+index b070a094a9435fe4ee60b875c56790c6a254917d..e1c55036f74d741e475c9822b0c7c6b63ce67238 100644
+--- a/tests/browser/compositeAnswer.mjs
++++ b/tests/browser/compositeAnswer.mjs
+@@ -1,6 +1,6 @@
+ /*
+- * ONE FUNCTION WRITTEN AS TWO, AND PARAMETRIC EQUATIONS, IN A REAL BROWSER, WITH
+- * THE SWITCH ON: One_Function_from_Two.json and Writing_Parametric_Equations.json, typed on a laptop and tapped on a phone's pad.
++ * ONE FUNCTION WRITTEN AS TWO, PARAMETRIC EQUATIONS, AND POINTS, IN A REAL BROWSER, WITH
++ * THE SWITCH ON: One_Function_from_Two.json, Writing_Parametric_Equations.json and Polar_and_Rectangular_Points.json, typed on a laptop and tapped on a phone's pad.
+  *
+  *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
+  *   node tests/browser/compositeAnswer.mjs            (SHOTS=<folder> to write the pictures)
+@@ -22,6 +22,7 @@ const TYPED = [
+   ['co-02', 'f(x)=x^3→,g(x)=2x-5', true], ['co-03', 'f(x)=4/x→,g(x)=x+3', true], ['co-04', 'f(x)=sinx,g(x)=x^2', true], ['co-04', 'f(x)=x^2→,g(x)=sinx', false],
+   ['co-05', 'f(x)=lnx,g(x)=3x+1', true], ['co-06', 'f(x)=sqrtx→,g(x)=x^2→+9,h(x)=x-2', true],
+   ['pa-01', 'x=t,y=2t+1', true], ['pa-01', 'x=t^2→,y=2t^2→+1', false], ['pa-02', 'x=t-1,y=t^2→-2t-3', true], ['pa-03', 'x=3sint,y=3cost', true], ['pa-04', 'x=3cost,y=2sint', false], ['pa-06', 'x=1+2cost,y=-2+2sint', true],
++  ['pr-01', '(1,sqrt3→)', true], ['pr-01', '(sqrt3→,1)', false], ['pr-02', '(sqrt2→,pi/4→)', true], ['pr-02', '(-sqrt2→,5pi/4→)', true], ['pr-03', '(-2sqrt3→,2)', true], ['pr-04', '(5,-90)', true], ['pr-08', '(2,5pi/6→)', true], ['pr-09', '(-3,7pi/6→)', true],
+ ];
+ const OUT = 'move out →';
+ /* [question, the keys tapped on the phone] */
+@@ -29,11 +30,13 @@ const TAPPED = [
+   ['co-01', ['f', '(', 'x', ')', '=', '√', 'x', OUT, ',', 'g', '(', 'x', ')', '=', 'x', 'x²', '+', '1']],
+   ['co-02', ['f', '(', 'x', ')', '=', 'x', 'xⁿ', '3', OUT, ',', 'g', '(', 'x', ')', '=', '2', 'x', '−', '5']],
+   ['pa-02', ['x', '=', 't', ',', 'y', '=', 't', 'x²', '−', '4']], ['pa-03', ['x', '=', '3', 'cos', 't', OUT, ',', 'y', '=', '3', 'sin', 't', OUT]],
++  ['pr-01', ['(', '1', ',', '√', '3', OUT, ')']], ['pr-04', ['(', '5', ',', '2', '7', '0', ')']], ['pr-07', ['(', '3', ',', 'π', ')']],
+ ];
+ /* [question, what is typed, the sentence at the box] */
+ const HELD = [
+   ['co-01', 'f(x)=sqrtx', /needs at least two functions/], ['co-01', 'sqrtx→,x^2→+1', /needs each function named/], ['co-01', 'f(x)=x,g(x)=x^2', /None of the functions may be x alone\./],
+   ['pa-01', 'x=t', /needs both x = and y =/], ['pa-01', 'x=t,y=2x+1', /each written with t, not with x or y/],
++  ['pr-01', '1,2', /needs parentheses and a comma, such as/], ['pr-02', '(1,45)', /has an angle with no π/], ['pr-09', '(3,pi/6→)', /Use a negative r\./],
+ ];
+ 
+ const errors = [];
+@@ -65,7 +68,7 @@ try {
+   const phone = { width: 390, height: 844, touch: true };
+   for (const [item, text, right] of TYPED) {
+     const view = await open(item, laptop);
+-    await view.page.getByText(/^Write (?:each function, with a comma between them|x and y with t, and a comma between them)/).first().waitFor({ timeout: 5000 });
++    await view.page.getByText(/^Write (?:each function, with a comma between them|x and y with t, and a comma between them|the point as \()/).first().waitFor({ timeout: 5000 });
+     await type(view.page, text);
+     const at = `${item} "${text}" → ${await view.value()}`;
+     if (right) await view.shot(`${item}-laptop`);
+@@ -97,5 +100,5 @@ try {
+     await view.close();
+   }
+   assert.deepEqual(errors, []);
+-  console.log(`One function from two, and parametric equations: ${TYPED.length} typed, ${TAPPED.length} on the phone's pad, ${HELD.length} held in a lesson and on My Math Path. All as they should be.`);
++  console.log(`One function from two, parametric equations, and points: ${TYPED.length} typed, ${TAPPED.length} on the phone's pad, ${HELD.length} held in a lesson and on My Math Path. All as they should be.`);
+ } finally { await browser.close(); }
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index a6d1915db73dd235f4689ca61ae298ead65bce33..0c18dc92056a892fcbaa2a197f889b1e890ce92b 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -26,6 +26,7 @@ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import COMPOSITE_SET from '../../docs/plans/new-courses/teacher-import/One_Function_from_Two.json';
+ import PARAMETRIC_SET from '../../docs/plans/new-courses/teacher-import/Writing_Parametric_Equations.json';
++import POINT_SET from '../../docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json';
+ import EXACT_SET from '../../docs/plans/new-courses/teacher-import/Exact_Answers.json';
+ import PathResponseFields from '../../src/components/student/PathResponseFields.jsx';
+ import { withQuestionWords } from '../../src/platform/interaction/exactAnswerKeys.js';
+@@ -34,7 +35,7 @@ import ProofLinesSetting, { ProofCheckNote } from '../../src/components/teacher/
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+-const EXACT_ITEMS = Object.fromEntries([...EXACT_SET.sections, ...COMPOSITE_SET.sections, ...PARAMETRIC_SET.sections].flatMap((section) => section.questions).map((question) => [question.questionId, { type: 'multiAnswer', ...question }]));
++const EXACT_ITEMS = Object.fromEntries([...EXACT_SET.sections, ...COMPOSITE_SET.sections, ...PARAMETRIC_SET.sections, ...POINT_SET.sections].flatMap((section) => section.questions).map((question) => [question.questionId, { type: 'multiAnswer', ...question }]));
+ // The same question in θ, its box still called "Answer": the pad has to read the question.
+ EXACT_ITEMS['ex-theta'] = { ...EXACT_ITEMS['ex-05'], questionId: 'ex-theta', prompt: 'Simplify $\\tan\\theta\\,\\cos\\theta$.' };
+ /** One exact box as My Math Path draws it: the field without its key. */
+diff --git a/tests/platform/movingPoint.test.mjs b/tests/platform/movingPoint.test.mjs
+index d164c5dc5a7a4533ea549abd2aec85634142eb92..7487a29a950d606553ec2d65635e1a8f78ec113b 100644
+--- a/tests/platform/movingPoint.test.mjs
++++ b/tests/platform/movingPoint.test.mjs
+@@ -122,7 +122,7 @@ test('a question that cannot be drawn is refused, and says why', () => {
+ });
+ 
+ test('the question\'s own letter is used for t, wherever the student reads it', () => {
+-  for (const [parametric, letter] of [['x = 4cos(θ), y = 3sin(θ)', 'θ'], ['x = 4cos(\\theta), y = 3sin(\\theta)', 'θ'], ['x = 4cos(s), y = 3sin(s)', 's'], ['x = 4cos(t), y = 3sin(t)', 't']]) {
++  for (const [parametric, letter] of [['x = 4cos(θ), y = 3sin(θ)', 'θ'], ['x = 4cos(\\theta), y = 3sin(\\theta)', 'θ'], ['x = 4cos(theta), y = 3sin(theta)', 'θ'], ['x = 4cos(s), y = 3sin(s)', 's'], ['x = 4cos(t), y = 3sin(t)', 't']]) {
+     const read = readVectorGrid({ ...ITEMS.ellipse, parametric });
+     assert.equal(read.letter, letter, parametric);
+     assert.equal(mark({ ...ITEMS.ellipse, parametric }, RIGHT.ellipse).parts[1].label, `The point for ${letter} = π/2`);
+diff --git a/tests/platform/pointAnswer.test.mjs b/tests/platform/pointAnswer.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1274a79d9aabd23a14a0785ca3418eac1727de5
+--- /dev/null
++++ b/tests/platform/pointAnswer.test.mjs
+@@ -0,0 +1,141 @@
++/*
++ * A POINT AS AN ANSWER (P.3D): the "point" and "polar" kinds of exact answer
++ * (functions/shared/exactMath/pointAnswer.mjs), and
++ * docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json through
++ * the import, the lesson grader, the lesson screen, My Math Path and the box.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++const { exactAnswerProblems, exactFormRequest, judgeExactAnswer, unreadExactAnswer } = await import('../../functions/shared/exactMath/exactAnswer.mjs');
++const { readParametric } = await import('../../functions/shared/exactMath/parametricAnswer.mjs');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { loadPreflightAnswerForms, validateQuestionGradingContracts } = await import('../../src/platform/grading/gradingContract.js');
++await loadPreflightAnswerForms();
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { gradeMultiAnswerResponse } = await import('../../functions/shared/ordinaryResponseGrading.mjs');
++const { loadAnswerForms, withAnswerFormsApplied } = await import('../../src/platform/interaction/useAnswerFormRules.js');
++const { formatProblemForResponse } = await import('../../src/platform/interaction/answerShapeGuard.js');
++const { pathEntryProblem } = await import('../../src/platform/path/pathResponseEntry.js');
++const { exactAnswerHint, exactAnswerKeys } = await import('../../src/platform/interaction/exactAnswerKeys.js');
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++await loadAnswerForms();
++
++const POLAR = { angles: 'radians', ask: 'polar' };
++const DEGREES = { angles: 'degrees', ask: 'polar' };
++const POINT = { angles: 'radians', ask: 'point' };
++/* settings, key, then [typed, verdict] */
++const CASES = [
++  [POLAR, '(2, π/3)', [
++    ['(2,π/3)', 'right'], ['(-2,4π/3)', 'right'], ['(2,-5π/3)', 'right'], ['(-2,-2π/3)', 'right'], ['(2,7π/3)', 'right'], ['(√4,2π/6)', 'right'], ['\\left(-2,\\frac{4\\pi}{3}\\right)', 'right'], [' ( 2 , \\frac{\\pi }{3} ) ', 'right'],
++    ['(2,π/6)', 'wrong'], ['(-2,π/3)', 'wrong'], ['(2,4π/3)', 'wrong'], ['(3,π/3)', 'wrong'], ['(-3,4π/3)', 'wrong'], ['(0,π/3)', 'wrong'], ['(2,0)', 'wrong'], ['(1,√3π)', 'unread'],
++    ['(2cos(0),π/3)', 'form']]],
++  [DEGREES, '(3√2, 135°)', [['(3√2,135)', 'right'], ['(-3√2,315°)', 'right'], ['(√18,495°)', 'right'], ['(6/√2,-225)', 'right'], ['(4.24,135°)', 'wrong'], ['(3√2,45°)', 'wrong'], ['(-3√2,135°)', 'wrong'], ['(3√2,3π/4)', 'unread']]],
++  // At the pole every angle is right, and nowhere else is.
++  [POLAR, '(0, 0)', [['(0,π)', 'right'], ['(0,0)', 'right'], ['(1,0)', 'wrong'], ['(√2-√2,π/7)', 'right']]],
++  // One name of the point, where the question asks for it.
++  [{ ...POLAR, r: 'negative', oneTurn: true }, '(-2, 4π/3)', [['(-2,4π/3)', 'right'], ['(2,π/3)', 'form'], ['(-2,-2π/3)', 'form'], ['(-2,10π/3)', 'form'], ['(-2,π/3)', 'wrong']]],
++  [{ ...POLAR, r: 'positive' }, '(2, π/3)', [['(2,7π/3)', 'right'], ['(-2,4π/3)', 'form']]],
++  // A whole turn is not in one turn; 0 is.
++  [{ ...POLAR, oneTurn: true }, '(2, 0)', [['(2,0)', 'right'], ['(-2,π)', 'right'], ['(2,2π)', 'form']]],
++  [{ ...DEGREES, oneTurn: true }, '(2, 0°)', [['(2,0)', 'right'], ['(-2,180)', 'right'], ['(2,360°)', 'form']]],
++  [POINT, '(1, √3)', [['(1,√3)', 'right'], ['(2/2,3/√3)', 'right'], ['(2cos(π/3),2sin(π/3))', 'form'], ['(√3,1)', 'wrong'], ['(-1,√3)', 'wrong'], ['(1,-√3)', 'wrong'], ['(1,1.732)', 'wrong'], ['(2,π/3)', 'wrong']]],
++  [POINT, '(-5√2/2, 0)', [['(-5/√2,0)', 'right'], ['(0,-5/√2)', 'wrong']]],
++];
++test('a point is right by any of its names, and no other point is', () => {
++  for (const [spec, key, tries] of CASES) {
++    assert.deepEqual(exactAnswerProblems(spec, [key]), [], key);
++    for (const [typed, want] of tries) assert.equal(judgeExactAnswer(typed, [key], spec).status, want, `${key}   |   ${typed}`);
++  }
++});
++
++test('over many polar points: the same place exactly when its x and y are the same', () => {
++  // Worked out here in decimals, apart from the checker: whole r, and every twelfth of π out to two turns each way.
++  const spot = (r, step) => [r * Math.cos((step * Math.PI) / 12), r * Math.sin((step * Math.PI) / 12)];
++  let [right, wrong] = [0, 0];
++  for (const [r, step] of [[2, 4], [-3, 7], [1, 0], [5, -11]]) for (let tryR = -5; tryR <= 5; tryR += 1) for (let tryStep = -48; tryStep <= 48; tryStep += 1) {
++    const [a, b] = [spot(r, step), spot(tryR, tryStep)];
++    const same = Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9;
++    assert.equal(judgeExactAnswer(`(${tryR},${tryStep}π/12)`, [`(${r}, ${step}π/12)`], POLAR).status, same ? 'right' : 'wrong', `(${r}, ${step}π/12) and (${tryR}, ${tryStep}π/12)`);
++    if (same) right += 1; else wrong += 1;
++  }
++  assert.ok(right >= 32 && wrong > 4000, `${right} right and ${wrong} wrong`);
++});
++
++test('the student is told why a point is not read or not the name asked for, and an author why a question is not set up right', () => {
++  for (const [spec, typed, why] of [
++    [POLAR, '2,π/3', /needs parentheses and a comma: \(r, θ\)/], [POLAR, '(2,π/3', /needs parentheses/], [POLAR, '(2,π/3,1)', /needs parentheses/], [POLAR, '(2,)', /is not finished/], [POLAR, '(,π)', /is not finished/],
++    [POLAR, '(2,1.047)', /no π\. This question is in radians/], [POLAR, '(2,60°)', /in degrees\. This question is in radians/], [DEGREES, '(2,π/3)', /in radians\. This question is in degrees/],
++    [POLAR, '(2,π/3+2πn)', /a letter where a number belongs/], [POINT, '(x,y)', /a letter where a number belongs/], [POINT, 'x=1,y=√3', /needs parentheses and a comma, such as \(3, -√2\)/],
++  ]) assert.match(unreadExactAnswer(typed, spec), why, typed);
++  const asks = (spec, typed) => exactFormRequest(typed, spec);
++  assert.equal(asks({ ...POLAR, r: 'negative' }, '(2,π/3)'), 'Use a negative r.');
++  for (const r of ['positive', 'negative']) assert.equal(asks({ ...POLAR, r }, '(0,π/3)'), `Use a ${r} r.`);
++  assert.equal(asks({ ...POLAR, r: 'positive' }, '(√2-1,π/3)'), '');
++  assert.equal(asks({ ...POLAR, oneTurn: true }, '(2,-π/3)'), 'Use an angle from 0 up to 2π, not 2π itself.');
++  assert.equal(asks({ ...DEGREES, oneTurn: true }, '(2,360)'), 'Use an angle from 0 up to 360°, not 360° itself.');
++  assert.match(asks(POINT, '(cos(0),1)'), /no function left in it/);
++  const says = (spec, answer) => exactAnswerProblems(spec, [answer]).join('\n');
++  assert.match(says({ ...POINT, r: 'positive' }, '(1, 2)'), /which only "polar" uses/);
++  assert.match(says({ ...POLAR, r: 'plus' }, '(1, π)'), /"r" that is not/);
++  assert.match(says({ ...POLAR, oneTurn: 'yes' }, '(1, π)'), /"oneTurn" that is not true or false/);
++  assert.match(says({ ...POLAR, positive: true }, '(1, π)'), /"positive", which "polar" does not use/);
++  assert.match(says({ ...POINT, inside: 'x' }, '(1, 2)'), /which "point" does not use/);
++  assert.match(says({ ...POLAR, r: 'negative' }, '(1, π)'), /not in the form it asks for/);
++  assert.match(says(POINT, '1, 2'), /needs parentheses/);
++});
++
++const { model, questions, semantic } = compileTeacherImport(readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json', import.meta.url), 'utf8'));
++/* Each question, worked by hand: answers as the answer box writes them that are right, and that are not. */
++const TRIES = {
++  'pr-01': { right: ['\\left(1,\\sqrt{3}\\right)', '(1,\\sqrt{3})'], wrong: ['(\\sqrt{3},1)', '(2,\\frac{\\pi}{3})'] },
++  'pr-02': { right: ['(\\sqrt{2},\\frac{\\pi}{4})', '(-\\sqrt{2},\\frac{5\\pi}{4})'], wrong: ['(2,\\frac{\\pi}{4})', '(\\sqrt{2},\\frac{3\\pi}{4})'] },
++  'pr-03': { right: ['(-2\\sqrt{3},2)'], wrong: ['(2\\sqrt{3},2)', '(2,-2\\sqrt{3})'] },
++  'pr-04': { right: ['(5,270^{\\circ})', '(5,-90)', '(-5,90^{\\circ})'], wrong: ['(5,90^{\\circ})', '(-5,270^{\\circ})'] },
++  'pr-05': { right: ['(-\\sqrt{2},-\\sqrt{2})'], wrong: ['(\\sqrt{2},\\sqrt{2})', '(-\\sqrt{2},\\sqrt{2})'] },
++  'pr-06': { right: ['(0,-6)'], wrong: ['(0,6)', '(-6,0)'] },
++  'pr-07': { right: ['(3,\\pi)', '(-3,0)'], wrong: ['(3,0)', '(-3,\\pi)'] },
++  'pr-08': { right: ['(2,\\frac{5\\pi}{6})'], wrong: ['(2,\\frac{2\\pi}{3})', '(2,\\frac{11\\pi}{6})'] },
++  'pr-09': { right: ['(-3,\\frac{7\\pi}{6})'], wrong: ['(-3,\\frac{\\pi}{6})', '(-3,\\frac{5\\pi}{6})'] },
++  'pr-10': { right: ['(-5,5\\sqrt{3})'], wrong: ['(5,5\\sqrt{3})', '(-5\\sqrt{3},5)'] },
++};
++const lesson = (question, value) => gradeServerResponse({ question, response: { kind: 'fields', fields: [{ id: 'answer', value }] } });
++const pathItem = (question) => ({ id: question.questionId, prompt: question.prompt, questionType: 'response', responseFields: question.answerFields.map(({ answer, ...field }) => ({ ...field, expected: answer })) });
++
++test('ten questions import clean, and the lesson, its screen and My Math Path agree on every try', async () => {
++  assert.deepEqual([model.errors, model.warnings, semantic.errors, model.isValid], [[], [], [], true]);
++  assert.deepEqual(questions.map(({ questionId }) => questionId), Object.keys(TRIES));
++  assert.deepEqual(questions.flatMap((question) => validateQuestionGradingContracts(question).errors), []);
++  for (const question of questions) {
++    const [{ answer: _key, ...shown }] = question.answerFields;
++    const plan = await mathPath.buildIssuePlan(pathItem(question));
++    for (const [list, want] of [[TRIES[question.questionId].right, true], [TRIES[question.questionId].wrong, false]]) for (const typed of list) {
++      const at = `${question.questionId} ${typed}`;
++      assert.deepEqual([formatProblemForResponse(question.answerFields[0], typed), pathEntryProblem(shown, typed)], ['', ''], `${at}: the box lets it go`);
++      const server = lesson(question, typed);
++      assert.deepEqual([server.graded, server.isCorrect, server.score], [true, want, want ? 1 : 0], at);
++      assert.equal(withAnswerFormsApplied(question, gradeMultiAnswerResponse(question, { answer: typed })).isCorrect, want, `${at} on the screen`);
++      const path = await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { answer: typed } });
++      assert.deepEqual([path.isCorrect, path.rejected], [want, false], `${at} on the Path`);
++    }
++  }
++});
++
++test('a point that is not finished, or not the name asked for, is held at the box; the pad has no functions; the line above says how to write it', () => {
++  const field = (id) => questions.find(({ questionId }) => questionId === id).answerFields[0];
++  assert.match(formatProblemForResponse(field('pr-01'), '(1,)'), /^Your answer is not finished/);
++  assert.match(formatProblemForResponse(field('pr-09'), '(3,\\frac{\\pi}{6})'), /^Use a negative r\./);
++  const labels = (id) => exactAnswerKeys(field(id), 'Write it in polar coordinates $(r, \\theta)$').map(({ label }) => label);
++  assert.deepEqual([labels('pr-02').includes('π'), labels('pr-04').includes('°'), labels('pr-02').includes('('), labels('pr-02').includes('sin'), labels('pr-02').includes('r'), labels('pr-02').includes('θ')], [true, true, true, false, false, false]);
++  assert.equal(exactAnswerHint(field('pr-01')), 'Write the point as (x, y), with exact values and no decimals.');
++  assert.equal(exactAnswerHint(field('pr-02')), 'Write the point as (r, θ).');
++  assert.equal(exactAnswerHint(field('pr-09')), 'Write the point as (r, θ). Use a negative r. Use an angle from 0 up to 2π.');
++});
++
++test('the word theta is read as θ in parametric equations', () => {
++  const [word, sign] = ['x = 4cos(theta), y = 3sin(theta)', 'x = 4cos(θ), y = 3sin(θ)'].map((text) => readParametric(text));
++  assert.deepEqual([word.letter, word.x, word.y], [sign.letter, sign.x, sign.y]);
++});
+-- 
+2.43.0
+

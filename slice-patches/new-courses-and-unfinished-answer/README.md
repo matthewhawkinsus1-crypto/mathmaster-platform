@@ -139,6 +139,13 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 3 | 94, on this tree; its code is the same | `3fa808969439a4a5e8a6a18863453dce73a86ef9` | `4b19ed42de31a5e638613fe26d4e5e71514cf8a6` | `7bd072f7f7ec6aefc9c0d93c04f34b044b499f20c41634fa6f4a80b31d3bd85a` |
 | 4 | The points still to plot are named in the question's letter, and the switch ledger | `1ae2a2d17e0c059d91785d23d301ebb8c028b346` | `ee93183b8689ad810f24341f039bd4a5844e8a50` | `efe6a24d361e46a1d0d29ef0ec88f8c3e1f9ec054dba77d55af96f0b79b8e3f7` |
 
+**With 96 and 97 too** (points as answers), after those: the two in [`with-point-answers/`](with-point-answers/), not 96 and 97.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | 96, on this tree; its code is the same | `ad632bc7064b3473291f9507f071e748f84af5b9` | `eee71e42c43c7b6da4e7f38c2c9f265507f2d8fd` | `699044429cbc0ef3b9a5467275ac30716eaf98ceaa2b78d6188b6c03080e4b0f` |
+| 2 | The switch ledger | `a5d1e021e2d0d01d651c510746e22615291b934c` | `c0043c6fa7c7b7ddc4b14c3ea7532d27348aa676` | `6adb038b555141f781daa160a4e0bc5d665afb40b3f36a198e72c4d694598316` |
+
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
 **With 49 too** (tangent and cotangent graphs), after those: `git am` 1 of [`with-tangent-graphs/`](with-tangent-graphs/) in place of 49, then 50 as it is, then 2 in place of 51, 3 in place of 52 and 4 in place of 53.
