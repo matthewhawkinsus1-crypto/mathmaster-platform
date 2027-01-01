@@ -295,6 +295,35 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Vectors as arrows (new courses lane, 87 to 89, at `78dc35b742`): TAKE, five small things owed
+
+A new screen: the student draws vectors as arrows on a square grid, one arrow, or several tip to tail and then their sum. 87 mends the two small things I asked for in the polar tool. The trees match: `1d9190a32ba5` for the set, `e2436e6abcf3` for the join. Switched off, and both off builds are the same as the base in all 830 files.
+
+| Check | Result |
+|---|---|
+| The maths, against my own sums | 20,000 random questions, 9,791 taken: every key right, every wrong arrow I tried marked wrong, nothing sent to the browser that gives the answer |
+| `vectorGrid.mjs`, 1366, 390 and 320 wide, press, keyboard and buttons | pass, on Chrome 140 too |
+| My own runs of the screen | a tail alone is not an answer; a tip on its tail is refused; Undo and Start again work; the keyboard alone gets a right answer |
+| Dark, high contrast, 320 and 390 wide, a grid of 12 | nothing goes sideways; every button 44 pixels or more; a five-arrow answer drawn by press at 320 is marked right |
+| Printed pages, three copies | 95 questions, nothing cut off. I looked at eight pages: no answer on the student's |
+| Switch ledger | 0 for the whole set and the whole join, for 87 and 88 alone, and for the join's 1 alone |
+| Lint, set and join | exit 0 |
+| Related tests, folder scans and fingerprints, on 89 | 569 files, 6,359 tests: 6,357 pass, 2 fail |
+| The same on the join | 573 files, 6,404 tests: 6,402 pass, the same 2 fail, red on the base too |
+| `unfinishedAnswer.mjs --new-courses` on the join | 774 of 774 |
+| Faults I planted | 26 of 28 caught; the one for 87 is caught too |
+| The workflow | the same jobs, one more step. One test has a longer name, as it covers vectors too; none removed |
+
+**Owed, none a reason to wait:**
+
+1. On a key for tip to tail, the first arrow is often drawn exactly on top of the arrow the question gives, as u is in "Show u − 2v". The two look like one arrow with two names. It happens when no place to start is named and the first term is a plain u.
+2. When the vectors lie on one line, the sum covers the arrows it is made of, on the screen and on the key. The names and the written answer are still right.
+3. On a grid of 12, the −12 and the −10 on the across axis touch.
+4. Names touched a number, an arrow or another name in about 9 of 120 random sets, nearly all with five arrows close together on a grid of 12.
+5. Nothing goes red when ", drawn" is taken out of an arrow's button, or when `reach` is lost on the way from the teacher's file.
+
+Like the other new tools, it is not for a DOL, a quiz or a test yet. **Not run:** the whole suite, the tool tests and `polish-screens`.
+
 ### Polar points and graphs on a round grid (new courses lane, 79 to 86, at `8f7f452bb3`): TAKE, 81 only with 83 and 85
 
 A new screen: the student plots polar points, or a polar equation point by point, on a round grid. 79 and 80 change browser checks only. Patches 1 to 78 are the files I read before. The trees match: `1de537d518f1` for the set, `30c4af8acf29` for the join. Switched off, and both off builds are the same as the base in all 830 files.
