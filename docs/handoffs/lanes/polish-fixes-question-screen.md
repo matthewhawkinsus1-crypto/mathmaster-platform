@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 16:30 UTC: EX3, examples whole on a phone: cut, and its first TAKE
+
+- **`slice-patches/examples-whole-on-a-phone/`, sha256 `99845493ff55`, on main.** It waits for the integrator's yes to `WorkedExamplePlayer.jsx` and the owner's yes (EX3). Numbers, limits and order with the other patches: its README.
+- **Track 13's auditor: TAKE.** "No change is owed before it lands. It still waits for your own final checks, the integrator's yes and the owner's yes." Three points, all in the README now: the "Why" box is not covered (no example today needs it); in forced colours the fade does not show; on main the problem above the slide can be reached by moving the pop-up sideways, only what is in the slide cannot.
+- **Track 6's auditor:** has it; not in yet.
+- **Running:** the last three of eight CI browser jobs (five pass), then the whole suite, then the patch with the moving mend and with 01 to 28.
+- **One run was thrown away:** the CI jobs first ran on plain main by a fault of mine. They were started again on the right commit.
+- **Lead, 09:44 UTC:** row 129 is the moving mend, `37f912f9e40f`; test EX3 with it and with 01 to 28. **Lead, 14:36 UTC:** send to both auditors before the runs end. Done.
+- **Correction:** the 20 questions at 390 px are 13 Classwork, 5 Practice and 2 Warm-Up.
+
 ## 1 January 2027, 10:15 UTC: examples cut on main today: counted, and far more than three slides
 
 - **On a phone at ordinary text, 390 px wide, the example of 20 questions in 10 lessons can be cut off; at 200% text, 176 questions in 26 lessons.** On a Chromebook at ordinary text, none. The count, how it was checked and the picture: `polish-fixes-question-screen-cut-examples.md`.

@@ -4,7 +4,7 @@
 
 ## What is wrong
 
-In a worked example, a formula in the problem, in a written step or in the answer is drawn in one piece. Where it is wider than the slide, its end is cut off and cannot be scrolled to. It is not only large text: **on a phone at ordinary text some students cannot see the end of the answer.** On a Chromebook at 1366 by 768 and ordinary text nothing is cut.
+In a worked example, a formula in the problem, in a written step or in the answer is drawn in one piece. Where it is wider than the slide, its end is cut off and cannot be scrolled to. (Put right at 16:30 UTC: the problem kept in sight above the slide can be reached by moving the whole pop-up sideways; a step or an answer cannot.) It is not only large text: **on a phone at ordinary text some students cannot see the end of the answer.** On a Chromebook at 1366 by 768 and ordinary text nothing is cut.
 
 ## How many
 
