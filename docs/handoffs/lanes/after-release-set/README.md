@@ -285,7 +285,9 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For main, Monday's list, after `main-8`: `main-7`, the example's title and button at large text
 
-`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, sha256 `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`. On the set above, after `main-8` (`ac7ae5b9bf62`): tree `4b5f75cb343e`, same patch. A fix, no switch, no workflow. Found by audit seven. TAKE by audit ten (five title and button pairs, 15 widths, 100% to 300% text: 20 of 525 bad without, 0 with). The owner said yes: **Q947, on Monday's list after `main-8`**. The full run on `4b5f75cb343e` is under way, 1 Jan.
+`main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch`, sha256 `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`. On the set above, after `main-8` (`ac7ae5b9bf62`): tree `4b5f75cb343e`, same patch. A fix, no switch, no workflow. Found by audit seven. TAKE by audit ten (five title and button pairs, 15 widths, 100% to 300% text: 20 of 525 bad without, 0 with). The owner said yes: **Q947, on Monday's list after `main-8`**. Audit ten: TAKE on this sum and this end tree, 1 Jan.
+
+**The full run on Monday's set, `main-7` last (tree `4b5f75cb343e`), 1 Jan, is clean, first time:** platform 25,113 tests, 25,111 passed, 2 skipped, 0 failed; tools 2,165 of 2,165; 21 browser scripts on the dev server (this patch's own in both student views) and 6 checks on the built app, all pass, 0 tries to reach outside; ledger 0. Lint was run by audit ten. Not run on this tree: the emulator tests, the budget gates, Safari, Firefox.
 
 - **Fault:** with the browser's text at 150% or 200% on a phone, "Skip to my question" lay over "A similar problem, worked out", and at 320 wide at 200% it left the screen. The title could shrink to nothing; the button could not.
 - **Mend:** `SupportSheet.css`. The title is never narrower than its longest word; where the button does not fit beside that, it takes a row of its own, and it stays inside the screen. The Notes pop-up has the same header.
