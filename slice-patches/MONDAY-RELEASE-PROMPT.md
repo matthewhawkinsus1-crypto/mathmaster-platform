@@ -1,10 +1,10 @@
 # The Monday release, the new student view and the finished work that was switched off: the prompt for the owner's terminal
 
-**DRAFT of 31 December. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty; the integrator fills it in after the merges. **While one such blank stands on this page: STOP, start nothing.**
+**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 2 to 6, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
 
 **This page is not a yes.** It has two writing steps, the index file and the release, and each has its own typed yes. Not run by anybody yet.
 
-It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), and only when the integrator says that one is closed.
+It comes after the second settings release, which was closed on 1 January 2027.
 
 **By when:** Monday 4 January 2027, with every step and the look an hour later done that day. The release takes about two and a half hours, so step 5 starts by early afternoon. It turns switches, and the owner allows no switch change from Tuesday 5 to Friday 8 January (Q102). **On those four days this page is not started: STOP and ask the integrator.** After them it can go on Saturday 9 January or later.
 
@@ -12,7 +12,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 
 **Students:**
 
-- **Every student opens MathMaster in the new student view.** The same work, grades and saves, on new screens. `<ITEM_14_CONFIRMED>` (The integrator writes `yes` here only when the last journeys found nothing that stops a student, loses work or gives a wrong grade, Q926. Without it this page is measured again.)
+- **Every student opens MathMaster in the new student view.** The same work, grades and saves, on new screens. For every student at once: yes, the integrator confirmed it on 1 January after the last journeys (Q926).
 - **The way back for one student** is a link: the site's address with `?classic=1` at the end. That student then has today's view on that device. `?studentView=new` brings the new one back. There is no button for it. A Chromebook that forgets everything at sign-out forgets this too.
 - **An old browser keeps today's view by itself:** Chrome before 105, Safari before 15.4, Firefox before 121. Nothing is said on the screen, and nothing is wrong.
 - On a phone, closing a worked example no longer brings the keypad up at once, and on the smallest phones the task makes room for the work while the keypad is up.
@@ -40,8 +40,8 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 |---|---|
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
-| Its tree | starts `d7572223fe2a`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | 1. the keypad set `<KEYPAD_PULL_REQUEST>` (14 patches: 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7) · 2. the new student view, with a teacher's Classic choice `<STUDENT_VIEW_PULL_REQUEST>` (22) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
+| Its tree | `<MONDAY_TREE>`; it has to start `d7572223fe2a`, the tree of the closed list. **Another tree means `main` holds something else: this page is measured again first** |
+| Pull requests, in this order | 1. the keypad set #1043 (14 patches: 1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7) · 2. the new student view, with a teacher's Classic choice `<STUDENT_VIEW_PULL_REQUEST>` (22) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
 | How many merges that is | 6 |
 | Program files changed | `133 files changed, 3255 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | 287 functions, every definition the same; no rule, no index and no database rule changes |
@@ -81,7 +81,7 @@ Twelve switches go on. `SCREENS_FOLLOW_DISTRICT` is new and stays **false**.
 
 The owner's yes to these totals: **Q949** (it replaces Q946 and Q938). A different figure goes back to the owner before this page is used.
 
-Measured on 1 January on the closed list: all 57 patches joined on the live commit, tree `d7572223fe2a`. The merged commit has to have that same tree. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` Measured on 1 January on the closed list, before the merges: all 57 patches joined on the live commit, tree `d7572223fe2a`. The merged commit has to have that same tree. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school. In the lanes' runs a whole Live Challenge failed once: at its second lobby the teacher's console did not count a student within 15 seconds. It did not happen again in 10 more tries, and the cause is not known; these changes do not touch the console or its server code.
 
@@ -243,6 +243,8 @@ Expect: `133 files changed, 3255 insertions(+), 668 deletions(-)`; nothing from 
 
 **If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
 
+**My own look, before the release** (I change nothing and save nothing): I open Class settings (or `Class & Bell Schedule`), `A/B Bell Schedule`, and take a picture or write down, **for the A day and for the B day,** every period's tick (does it meet on this day), its start and its end. It is compared in row T17.
+
 STOP here. Tell me the commit, the pull requests, about how long, and the time it would end. **If it would end too late to do step 7 and the look an hour later today, say so; then it does not start.** Then wait until I type exactly:
 
 `yes, the Monday release (<NUMBER>): turn on the twelve switches of the table, the new student view for every student among them`
@@ -338,7 +340,7 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T2 | `CLASSWORK_NOTES` | Before I save it, I tick `Open Classwork with fill-in-the-word notes` and type: `An [[equation]] uses an equals sign to show that two expressions are equal.` | The card with its word shown as a filled blank |
 | T3 | `CLASSWORK_NOTES` | Student two opens Classwork | The note first, with an empty blank. The student can fill it in or go to Classwork at once. It is not graded |
 | T4 | `MOVING_EXPLANATIONS` | Student two goes on to the Classwork question | A worked example on **another** equation opens. Nothing moves until Next or Play is pressed; then each step moves and stops. With `No movement`, or reduced motion on the device, the finished step comes at once: also right |
-| T5 | `TEACHING_SETTINGS` | Setup, Class settings, `How new lessons start`, `Choose`: for `R2 check` I write down one value, change it and save. Then I start a new lesson for that class | The new lesson begins with my value. The lesson of step 6 has not changed. Then I put the value back. **`Your choices could not load`: STOP** |
+| T5 | `TEACHING_SETTINGS` | The steps under this table, "Row T5 by hand" | The new lesson begins with my value. The lesson of step 6 has not changed. **`Your choices could not load`: STOP** |
 | T6 | `AUTHORING_CARDS` | In the assignment maker I press `Copy Complete AI Build Request` and paste it into an empty text window. I send it to nobody | It holds the heading `How to write each action`. If something else comes out, it is this computer's clipboard: once more |
 | T7 | `YOUR_SCHOOL` | As the main administrator I open Administration | `Your school` is the first tab. Administration still opens on `Classes & rosters`. The tab opens and shows my school |
 | T8 | `useToolRule` | Student one takes the short Test (below): answers the equation, and on the scatterplot question **only looks, and touches nothing**. Then I go to the last page before turning in | The scatterplot question stands under `No answer yet`. Then the student turns it in |
@@ -350,6 +352,18 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T14 | none | I open the lesson's results | Both students' work and grades |
 | T15 | `SCREENS_FOLLOW_DISTRICT`, off | I sign in as the teacher of `R2 check`, and student one signs in, as always. Both look at Home, the assignments and the grades | Everything as in the rows above. No demo screen and no demo word anywhere. **A sign-in that is refused or hangs: STOP** |
 | T16 | `FOLD_LOOK_ALIKE_CHARACTERS` | Student one does the steps under this table | `５０` is wrong, `４９` is right, on the student's screen and in my results |
+| T17 | none | I open the bell schedule again and compare it with what I took down in step 4: the A day and the B day, every tick, start and end | All the same. **Anything different: STOP** |
+
+**Row T5 by hand:**
+
+1. Setup, Class settings, `How new lessons start`, `Choose`. At `These are for` I choose `R2 check`. At `Days until it is due` I write down the number **and the small line under it:** `Your choice.`, or that it comes from somewhere else.
+2. I put in another number and press Save. **I read the line beside the button at once:** `Saved for R2 check. New lessons start this way. Lessons already made do not change.`
+3. I start a new lesson for `R2 check` and go to its review: it is due after my number of days. I do not save that lesson.
+4. **Putting it back.** If the small line of step 1 did not say `Your choice.`, I press `Go back to …` at that box: typing the old number again would leave a choice of its own. If it did, I put the old number in. Then Save, and the small line reads as in step 1.
+
+**Messages on the screen can go away by themselves.** In every row I read a `Saved` message, or a red one, within a few seconds, or take a picture. If it was gone before I read it, I load the page again and look at the value; I do not save twice.
+
+**What a student sees in these rows is new with the lesson of step 6 and the short Test,** so it shows at once. I use those two and no older lesson. A student's week in My Math Path is fixed when they first open it, so nothing there proves a switch today.
 
 **Row T16 by hand,** on any computer or Chromebook:
 
@@ -464,7 +478,7 @@ Report, then STOP:
 Commit, tree, pull requests:              Switches as printed, all four lists:
 The 14-day rule before / after:           Index file sent, or skipped and why:
 My yeses, word for word, and their times: Release: start, end UTC, last line:
-Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T16, and T9 seen or not:
+Rows S1 to S9 (which Chromebook, phone):  Rows T0 to T17, and T9 seen or not:
 The hour's log: refused / 403 / errors:   Scheduled jobs: with runs / FAILED:
 When may the next start, 1 to 6:          Report files' names:
 ```
