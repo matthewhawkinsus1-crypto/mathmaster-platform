@@ -295,6 +295,36 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Polar points and graphs on a round grid (new courses lane, 79 to 86, at `8f7f452bb3`): TAKE, 81 only with 83 and 85
+
+A new screen: the student plots polar points, or a polar equation point by point, on a round grid. 79 and 80 change browser checks only. Patches 1 to 78 are the files I read before. The trees match: `1de537d518f1` for the set, `30c4af8acf29` for the join. Switched off, and both off builds are the same as the base in all 830 files.
+
+**What I found in 81, all mended in 85:**
+
+- The finished graph could run off the grid and off the picture, as r = 4 + 4cos(θ) did with three angles asked. 176 of the 1,124 equations I tried could do it. Now none of the 1,024 still taken can.
+- Space was said to go to the next point, and it also plotted the point at the pole. Four presses gave "4 of 4 plotted" with Submit on. Now Space only goes on.
+- Equations with every point at the pole were taken. Now they are refused, with a reason.
+- Names covered each other and the angle labels. Now, in 75 random sets of six points on 4 and 8 rings, laptop and phone, no name covers a point, a name or a number.
+- Two tests were red: a label no screen reader reads, and a file of the printed sheet that was not on its list. Both are green.
+
+| Check | Result |
+|---|---|
+| Places, against my own sine and cosine | 2,057 points, none wrong |
+| `polarGrid.mjs`, 1366, 390 and 320 wide, press, keyboard and buttons | pass on 86; 81 passed on Chrome 140 too |
+| Dark, high contrast, 320 and 390 wide | nothing goes sideways; every button 44 pixels or more; Undo works; a turn alone plots nothing |
+| Printed pages, three copies | 89 questions, nothing cut off. I looked at eight polar pages: no answer on the student's |
+| Switch ledger | 0 for the whole set and the whole join, and for 79, 80, 83 and 85 alone. 81 alone exits 1: its rows are in 82 |
+| Lint, on the join | exit 0 |
+| Related tests, folder scans and fingerprints, on 86 | 567 files, 6,339 tests: 6,337 pass, 2 fail |
+| The same on the join | 571 files, 6,384 tests: 6,382 pass, the same 2 fail, red on the base too |
+| `unfinishedAnswer.mjs --new-courses` on the join | 731 of 731 |
+| Faults I planted | 28 of 29 caught, 4 of them by the browser check |
+| The workflow | the same jobs, one more step. One test has a longer name, as it covers polar graphs too; none removed |
+
+**Two small things, neither a reason to wait:** nothing goes red when ", plotted" is taken out of a point's button; and the example "Graph one petal of r = 4sin(2θ)" has a key, and a finished screen, with all four petals.
+
+The server sends the names or the angles and never a place. Like the other new tools, it is not for a DOL, a quiz or a test yet. **Not run:** the whole suite, the tool tests and `polish-screens`.
+
 ### Graphs that start away from zero, in parametric equations (new courses lane, 77 and 78, at `72632f87d6`): TAKE, nothing owed
 
 These mend the two small things I left on 75, and the older one about √(−x). Patches 1 to 76 are the files I read before. The trees match: `ab0f063ecf5f` for the set, `51935068dd5a` for the join. All still switched off, and both off builds are the same as the base in all 830 files.
