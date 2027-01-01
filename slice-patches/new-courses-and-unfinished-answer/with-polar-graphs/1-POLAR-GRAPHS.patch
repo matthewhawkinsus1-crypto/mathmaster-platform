@@ -1,0 +1,2475 @@
+From 22e7038518bf47495c6b6c379d0e5e53e22e8315 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:11:07 +0000
+Subject: [PATCH] Polar points and graphs on a round grid (P.3D, P.3E)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |   3 +
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../Polar_Points_and_Graphs.json              | 183 ++++++++++++++++
+ .../new-courses/teacher-import/README.md      |   1 +
+ functions/shared/newCoursesSwitch.mjs         |   4 +-
+ functions/shared/pathPolarGridGrading.mjs     |  30 +++
+ functions/shared/pathQuestionQuality.mjs      |   3 +-
+ functions/shared/pathToolContracts.mjs        |   4 +-
+ functions/shared/pathToolIds.mjs              |   2 +-
+ functions/shared/secureToolCertification.mjs  |  12 ++
+ functions/shared/serverGrading/blankRules.mjs |   2 +-
+ .../serverGrading/declarations/polarGrid.mjs  |  25 +++
+ .../shared/serverGrading/gradingManifest.mjs  |   3 +-
+ .../shared/serverGrading/toolGraders.mjs      |   3 +-
+ .../shared/serverGrading/tools/polarGrid.mjs  |  31 +++
+ .../toolMath/polarGrid/polarGridMarks.mjs     |  28 +++
+ .../toolMath/polarGrid/polarGridMath.mjs      | 153 +++++++++++++
+ scripts/lib/ciAreas.mjs                       |   6 +
+ src/platform/contract/newCourseIntents.js     |  13 +-
+ src/platform/contract/polarGridIntent.js      |  25 +++
+ .../resources/assignmentWorksheetPdf.js       |   2 +-
+ .../resources/assignmentWorksheetPdfModel.js  |   3 +-
+ .../resources/assignmentWorksheetVisuals.js   |  28 +++
+ src/platform/resources/newCourseWorksheet.js  |  21 +-
+ src/platform/supports/toolSupportMatrix.js    |   4 +-
+ src/tools/polarGrid/PolarGrid.jsx             | 202 ++++++++++++++++++
+ src/tools/polarGrid/polarDrawing.js           |  37 ++++
+ src/tools/polarGrid/polarGridLoader.js        |   6 +
+ src/tools/toolCapabilities.js                 |   1 +
+ src/tools/toolCatalog.js                      |   2 +-
+ src/tools/toolRegistry.js                     |   2 +
+ src/tools/toolSchemas.js                      |   3 +
+ src/tools/toolStatePersistence.js             |   5 +
+ tests/browser/newCourseWorksheet.mjs          |  16 +-
+ tests/browser/newCourseWorksheetMain.jsx      |  20 +-
+ tests/browser/planeFiguresMain.jsx            |   5 +-
+ tests/browser/polarGrid.mjs                   | 146 +++++++++++++
+ tests/browser/polarGridItems.mjs              |  12 ++
+ tests/fixtures/secureRichToolAnswers.mjs      |   4 +
+ .../platform/fixtures/capturedPolarGrid.json  | 168 +++++++++++++++
+ tests/platform/fixtures/toolDraftScenes.mjs   |   3 +
+ .../platform/forcedColorsStylesheet.test.mjs  |   2 +
+ tests/platform/newCourseWorksheet.test.mjs    |  22 +-
+ tests/platform/newCoursesBrowserCi.test.mjs   |   6 +
+ tests/platform/newCoursesLeftOut.test.mjs     |  10 +-
+ tests/platform/newCoursesSwitch.test.mjs      |   6 +-
+ tests/platform/pathToolContracts.test.mjs     |   4 +
+ tests/platform/pathToolGraders.test.mjs       |   6 +
+ tests/platform/polarGrid.test.mjs             | 187 ++++++++++++++++
+ tests/platform/polarGridMath.test.mjs         |  94 ++++++++
+ tests/platform/pxFontSizeRatchet.test.mjs     |   1 +
+ tests/platform/shapesToolSwitch.test.mjs      |   2 +-
+ tests/platform/toolResponseContracts.test.mjs |   9 +-
+ vite.config.js                                |   2 +-
+ 54 files changed, 1538 insertions(+), 36 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json
+ create mode 100644 functions/shared/pathPolarGridGrading.mjs
+ create mode 100644 functions/shared/serverGrading/declarations/polarGrid.mjs
+ create mode 100644 functions/shared/serverGrading/tools/polarGrid.mjs
+ create mode 100644 functions/shared/toolMath/polarGrid/polarGridMarks.mjs
+ create mode 100644 functions/shared/toolMath/polarGrid/polarGridMath.mjs
+ create mode 100644 src/platform/contract/polarGridIntent.js
+ create mode 100644 src/tools/polarGrid/PolarGrid.jsx
+ create mode 100644 src/tools/polarGrid/polarDrawing.js
+ create mode 100644 src/tools/polarGrid/polarGridLoader.js
+ create mode 100644 tests/browser/polarGrid.mjs
+ create mode 100644 tests/browser/polarGridItems.mjs
+ create mode 100644 tests/platform/fixtures/capturedPolarGrid.json
+ create mode 100644 tests/platform/polarGrid.test.mjs
+ create mode 100644 tests/platform/polarGridMath.test.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index 785b4c5dad56a2bb694d5bb00f4a90f9b60ea382..a0183413539a30a46b6a15257569beefece380d9 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -68,6 +68,9 @@ jobs:
+       - name: Sine and cosine graphs
+         if: ${{ !cancelled() }}
+         run: node tests/browser/waveGraph.mjs
++      - name: Polar points and graphs
++        if: ${{ !cancelled() }}
++        run: node tests/browser/polarGrid.mjs
+       - name: Arcsine and arccosine graphs
+         if: ${{ !cancelled() }}
+         run: node tests/browser/inverseGraph.mjs
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index dc6d9ed47b831fc41e2885b277a018b4c02a24c7..cba12a8e0856e81e86cb9281c5eb19911728dca4 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -188,7 +188,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
+ | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
+ | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
+-| `NEW_COURSES` | `functions/shared/newCoursesSwitch.mjs` (Geometry, Precalculus and Calculus, plan `docs/plans/2026-12-22-geometry-precalculus-calculus.md`; the build defines `globalThis.__NEW_COURSES__` from it, `vite.config.js`) | off | register the `planeFigures` tool (Shapes on the Plane: move a figure on the grid, find the figure before the moves, list the moves, write the rule), for Geometry and grade 8's 8.10C, the `unitCircle` tool (turn to an angle, mark every angle that fits), the `pieceGraph` tool (draw a step or piecewise graph, or read one that is drawn) and the `waveGraph` tool (draw a sine or cosine graph, or read one that is drawn), for Precalculus | `newCoursesSwitch.test.mjs` (the build's value is the constant; registered nowhere; a question in the tool cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/GEOMETRY-A-SHAPES-ON-THE-PLANE.md` on `claude/lane-new-courses-geometry-precalc-calculus`) |
++| `NEW_COURSES` | `functions/shared/newCoursesSwitch.mjs` (Geometry, Precalculus and Calculus, plan `docs/plans/2026-12-22-geometry-precalculus-calculus.md`; the build defines `globalThis.__NEW_COURSES__` from it, `vite.config.js`) | off | register the `planeFigures` tool (Shapes on the Plane: move a figure on the grid, find the figure before the moves, list the moves, write the rule), for Geometry and grade 8's 8.10C, the `unitCircle` tool (turn to an angle, mark every angle that fits), the `pieceGraph` tool (draw a step or piecewise graph, or read one that is drawn), the `waveGraph` tool (draw a sine or cosine graph, or read one that is drawn) and the `polarGrid` tool (plot polar points, or a polar equation point by point, on a round grid), for Precalculus | `newCoursesSwitch.test.mjs` (the build's value is the constant; registered nowhere; a question in the tool cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/GEOMETRY-A-SHAPES-ON-THE-PLANE.md` on `claude/lane-new-courses-geometry-precalc-calculus`) |
+ | `SHAPES_TOOL` | `functions/shared/newCoursesSwitch.mjs` (one tool of the new courses on its own, for the courses taught now; the build defines `globalThis.__SHAPES_TOOL__` from it, `vite.config.js`) | off | register the `planeFigures` tool (Shapes on the Plane) with `NEW_COURSES` still off: no new course, no proof, no exact answer | `shapesToolSwitch.test.mjs` (the tool alone, and nothing else of the new courses) and `newCoursesSwitch.test.mjs` (both off); the build's every file is `main`'s (`slice-patches/GEOMETRY-A6-SHAPES-SWITCH.md` on `claude/lane-new-courses-geometry-precalc-calculus`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+diff --git a/docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json b/docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..25b7f1abd21051d1776ad41817ba08b030a2f25f
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json
+@@ -0,0 +1,183 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — Polar points and graphs",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Polar points and graphs",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "po-01",
++          "studentActions": [
++            "plotPolarPoints"
++          ],
++          "standard": "P.3D",
++          "prompt": "Plot A(3, π/6), B(2, 3π/4) and C(4, π).",
++          "dok": 1,
++          "difficultyBand": 1,
++          "points": [
++            "(3, π/6)",
++            "(2, 3π/4)",
++            "(4, π)"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-02",
++          "studentActions": [
++            "graphPolarEquation"
++          ],
++          "standard": "P.3E",
++          "prompt": "Graph r = 3.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "equation": "r = 3",
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-03",
++          "studentActions": [
++            "plotPolarPoints"
++          ],
++          "standard": "P.3D",
++          "prompt": "Plot A(2, −π/3), B(3, 5π/2) and C(1, −3π/4).",
++          "dok": 1,
++          "difficultyBand": 1,
++          "points": [
++            "(2, -π/3)",
++            "(3, 5π/2)",
++            "(1, -3π/4)"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-04",
++          "studentActions": [
++            "plotPolarPoints"
++          ],
++          "standard": "P.3D",
++          "prompt": "Plot A(−3, π/4), B(−2, 5π/6) and C(−4, −π/2).",
++          "dok": 2,
++          "difficultyBand": 2,
++          "points": [
++            "(-3, π/4)",
++            "(-2, 5π/6)",
++            "(-4, -π/2)"
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "po-05",
++          "studentActions": [
++            "plotPolarPoints"
++          ],
++          "standard": "P.3D",
++          "prompt": "Plot A(5, 120°) and B(−5, −60°). Are they the same point?",
++          "dok": 2,
++          "difficultyBand": 2,
++          "points": [
++            "(5, 120°)",
++            "(-5, -60°)"
++          ],
++          "rings": 6,
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-06",
++          "studentActions": [
++            "graphPolarEquation"
++          ],
++          "standard": "P.3E",
++          "prompt": "Graph r = 4sin(θ). What shape is it?",
++          "dok": 2,
++          "difficultyBand": 2,
++          "equation": "r = 4sin(θ)",
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-07",
++          "studentActions": [
++            "graphPolarEquation"
++          ],
++          "standard": "P.3E",
++          "prompt": "Graph r = 2 + 2cos(θ).",
++          "dok": 2,
++          "difficultyBand": 2,
++          "equation": "r = 2 + 2cos(θ)",
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-08",
++          "studentActions": [
++            "graphPolarEquation"
++          ],
++          "standard": "P.3E",
++          "prompt": "Graph r = 1 + 2sin(θ). Watch for negative values of r.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "equation": "r = 1 + 2sin(θ)",
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-09",
++          "studentActions": [
++            "graphPolarEquation"
++          ],
++          "standard": "P.3E",
++          "prompt": "Graph one petal of r = 4cos(2θ), for θ from −π/4 to π/4.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "equation": "r = 4cos(2θ)",
++          "at": [
++            "-π/4",
++            "-π/6",
++            "0",
++            "π/6",
++            "π/4"
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "po-10",
++          "studentActions": [
++            "graphPolarEquation"
++          ],
++          "standard": "P.3E",
++          "prompt": "Graph r = 4cos(3θ). How many petals does it have?",
++          "dok": 3,
++          "difficultyBand": 3,
++          "equation": "r = 4cos(3θ)",
++          "at": [
++            "0",
++            "π/6",
++            "π/3",
++            "π/2",
++            "2π/3",
++            "5π/6"
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index a00c7e0a3de9ea672eda68463a44ac803c660c36..5a91a2b37be1ec83557d6d7eedd6af958886817b 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -16,6 +16,7 @@
+ - `Reading_a_Tangent_or_Cotangent_Graph.json`: six Precalculus questions, two for Classwork and four for Practice: read the period, asymptotes, zeros, range, where the graph goes up or down, and symmetry. Marked by `tests/platform/tangentReading.test.mjs`.
+ - `Arctangent_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph an arctangent from its equation, or read its domain, range, asymptotes, zeros and more. Marked by `tests/platform/arctanGraph.test.mjs`.
+ - `Secant_and_Cosecant_Graphs.json`: six Precalculus questions, two for Classwork and four for Practice: graph a secant or a cosecant from its equation, or read its period, asymptotes, range, relative maximum and minimum, zeros and more. Marked by `tests/platform/secantGraph.test.mjs`.
++- `Polar_Points_and_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: plot points on a round grid, with negative and turned angles and a negative r, and graph a circle, a cardioid, a limaçon or a rose from its equation. Marked by `tests/platform/polarGrid.test.mjs`.
+ - `Reading_a_Wave.json`: eight Precalculus questions, two for Classwork and six for Practice: read the highest and lowest values, midline, amplitude, period, zeros, and where the wave goes up or down. Marked by `tests/platform/waveReading.test.mjs`.
+ 
+ They are examples and need a teacher's review before a class sees them. For the proofs, check the names of the reasons, and that every way you would accept is stored.
+diff --git a/functions/shared/newCoursesSwitch.mjs b/functions/shared/newCoursesSwitch.mjs
+index 97f725b9cd15a6cb42d856f2f78c6078aed2da74..d48efee584b15c47a062fd9780e870f9bd28c062 100644
+--- a/functions/shared/newCoursesSwitch.mjs
++++ b/functions/shared/newCoursesSwitch.mjs
+@@ -36,7 +36,7 @@ export const newCoursesOn = () => (globalThis.__NEW_COURSES__ ?? NEW_COURSES) ==
+ export const shapesToolOn = () => newCoursesOn() || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL) === true;
+ 
+ /** The registry tools that exist only for a new course. */
+-export const NEW_COURSE_TOOLS = /* @__PURE__ */ Object.freeze(['planeFigures', 'proofBuilder', 'unitCircle', 'pieceGraph', 'waveGraph']);
++export const NEW_COURSE_TOOLS = /* @__PURE__ */ Object.freeze(['planeFigures', 'proofBuilder', 'unitCircle', 'pieceGraph', 'waveGraph', 'polarGrid']);
+ 
+ /** Has this question a box marked by the exact checker (`answerForm: 'exactAnswer'`)? */
+ export const hasExactAnswerBox = (question) => ['answerFields', 'responseFields', 'responses', 'fields']
+@@ -49,4 +49,4 @@ export const isNewCourseToolItem = (question) => Boolean(question) && typeof que
+ const namesTool = (question, toolId) => question?.toolId === toolId || question?.type === toolId;
+ /** Does this question need a switch that is off? Shapes on the Plane needs either one; everything else, NEW_COURSES. */
+ export const newCourseItemIsOff = (question) => isNewCourseToolItem(question) && !newCoursesOn()
+-  && !(shapesToolOn() && namesTool(question, 'planeFigures') && !namesTool(question, 'proofBuilder') && !namesTool(question, 'unitCircle') && !namesTool(question, 'pieceGraph') && !namesTool(question, 'waveGraph') && !hasExactAnswerBox(question));
++  && !(shapesToolOn() && namesTool(question, 'planeFigures') && !namesTool(question, 'proofBuilder') && !namesTool(question, 'unitCircle') && !namesTool(question, 'pieceGraph') && !namesTool(question, 'waveGraph') && !namesTool(question, 'polarGrid') && !hasExactAnswerBox(question));
+diff --git a/functions/shared/pathPolarGridGrading.mjs b/functions/shared/pathPolarGridGrading.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d55af361ea01e6a8a26e262a0f98de7f5bb94a1
+--- /dev/null
++++ b/functions/shared/pathPolarGridGrading.mjs
+@@ -0,0 +1,30 @@
++/*
++ * POLAR POINTS AND GRAPHS, ISSUED BY THE SERVER: its Path Tool Contract
++ * (pathToolContracts.mjs), behind NEW_COURSES (newCoursesSwitch.mjs).
++ *
++ * The browser gets issuedPolarGrid's named fields. The server keeps the points or the
++ * equation, and marks with the marks every other screen uses.
++ */
++import { issuedPolarGrid, readPolarGrid } from './toolMath/polarGrid/polarGridMath.mjs';
++import { polarGridParts } from './toolMath/polarGrid/polarGridMarks.mjs';
++import { marksOf } from './toolMath/partMarks.mjs';
++
++const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'points', 'equation', 'at', 'unit', 'labels', 'rings']);
++
++export const polarGridDefinitionIsGradable = (definition) => readPolarGrid(definition || {}).ok;
++
++export const polarGridContract = /* @__PURE__ */ Object.freeze({
++  serverGradingVersion: 1,
++  responseShape: 'polarGrid',
++  sanitizePublicQuestion: issuedPolarGrid,
++  buildPrivateGradingDefinition: (question = {}) => Object.fromEntries(KEPT.filter((key) => question[key] != null).map((key) => [key, question[key]])),
++  validateStudentResponse: (raw) => (Boolean(raw) && typeof raw === 'object' && Array.isArray(raw.places)
++    ? { valid: true, reason: null }
++    : { valid: false, reason: 'A polar grid response needs the points the student plotted.' }),
++  gradeStudentResponse: (definition, raw) => {
++    const read = readPolarGrid(definition);
++    if (!read.ok) return { isCorrect: false, score: 0, parts: [] };
++    const { isCorrect, score, parts } = marksOf(polarGridParts(read, raw));
++    return { isCorrect, score, parts };
++  },
++});
+diff --git a/functions/shared/pathQuestionQuality.mjs b/functions/shared/pathQuestionQuality.mjs
+index d87f4c78c4068a717e65ae8e3bea7796622152f5..98216acd60ee470c1e624a46ee37f80043c84fd8 100644
+--- a/functions/shared/pathQuestionQuality.mjs
++++ b/functions/shared/pathQuestionQuality.mjs
+@@ -98,7 +98,8 @@ const newCourseToolAnswer = (tool, question) => (tool === 'planeFigures' && list
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'proofBuilder' && list(question.statements).length > 0)
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'unitCircle' && Boolean(question.angle || question.where))
+   || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'pieceGraph' && Boolean(question.pieces))
+-  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'waveGraph' && Boolean(question.wave || question.inverse || question.tangent || question.secant));
++  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'waveGraph' && Boolean(question.wave || question.inverse || question.tangent || question.secant))
++  || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && tool === 'polarGrid' && Boolean(question.points || question.equation));
+ 
+ const hasExpectedAnswer = (question = {}) => {
+   // Points placed on a number line: where each belongs is the key.
+diff --git a/functions/shared/pathToolContracts.mjs b/functions/shared/pathToolContracts.mjs
+index 4b32e9bb516fcb708e07ffc3746e3d337aa2f43b..60cba32329cb8ef9ea3eae4be03f3f42d450546c 100644
+--- a/functions/shared/pathToolContracts.mjs
++++ b/functions/shared/pathToolContracts.mjs
+@@ -96,6 +96,7 @@ import { proofBuilderContract, proofDefinitionIsGradable } from './pathProofBuil
+ import { unitCircleContract, unitCircleDefinitionIsGradable } from './pathUnitCircleGrading.mjs';
+ import { pieceDefinitionIsGradable, pieceGraphContract } from './pathPieceGraphGrading.mjs';
+ import { waveDefinitionIsGradable, waveGraphContract } from './pathWaveGraphGrading.mjs';
++import { polarGridContract, polarGridDefinitionIsGradable } from './pathPolarGridGrading.mjs';
+ 
+ export { resolvePathToolId };
+ 
+@@ -1231,7 +1232,7 @@ const CONTRACTS = {
+   // Shapes on the Plane (Geometry, grade 8) and the Proof Builder (Geometry), each while its switch is on (newCoursesSwitch.mjs).
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? { planeFigures: planeFiguresContract } : null),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { proofBuilder: proofBuilderContract } : null),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: unitCircleContract, pieceGraph: pieceGraphContract, waveGraph: waveGraphContract } : null), // Precalculus
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: unitCircleContract, pieceGraph: pieceGraphContract, waveGraph: waveGraphContract, polarGrid: polarGridContract } : null), // Precalculus
+ };
+ 
+ /**
+@@ -1472,6 +1473,7 @@ export const hasGradableDefinition = (toolId, definition) => {
+       if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'unitCircle') return unitCircleDefinitionIsGradable(definition);
+       if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'pieceGraph') return pieceDefinitionIsGradable(definition);
+       if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'waveGraph') return waveDefinitionIsGradable(definition);
++      if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'polarGrid') return polarGridDefinitionIsGradable(definition);
+       return ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) && toolId === 'planeFigures' ? planeFiguresDefinitionIsGradable(definition) : false;
+   }
+ };
+diff --git a/functions/shared/pathToolIds.mjs b/functions/shared/pathToolIds.mjs
+index a01ea49c710767701a61afd164aea302142f12ef..f5d5bb954fa122019e16c1711b67aef52ff4140c 100644
+--- a/functions/shared/pathToolIds.mjs
++++ b/functions/shared/pathToolIds.mjs
+@@ -37,7 +37,7 @@ export const PATH_CONTRACT_TOOL_IDS = Object.freeze([
+   'multiAnswer',
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? ['planeFigures'] : []),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['proofBuilder'] : []),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['unitCircle', 'pieceGraph', 'waveGraph'] : []),
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['unitCircle', 'pieceGraph', 'waveGraph', 'polarGrid'] : []),
+ ]);
+ 
+ // Authoring names that mean the same tool. `functionGraph` and
+diff --git a/functions/shared/secureToolCertification.mjs b/functions/shared/secureToolCertification.mjs
+index 315b8dee7290124fd1c3e66a436bc0a39dd08f59..b0688ea3a054999e630e8f6d8a61c236c7320baf 100644
+--- a/functions/shared/secureToolCertification.mjs
++++ b/functions/shared/secureToolCertification.mjs
+@@ -368,6 +368,18 @@ export const SECURE_TOOL_CERTIFICATIONS = Object.freeze({
+     devices: Object.freeze({ ...BOTH_TOUCH, phone: true }),
+     secureSettings: Object.freeze({}),
+   }) } : null),
++  // Polar points and graphs: arrow keys and buttons, or a press on the round grid.
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { polarGrid: Object.freeze({
++    label: 'Polar Graphs',
++    category: 'coordinatePlane',
++    representation: 'graph',
++    responseShape: 'polarGrid',
++    requiresGraphing: false,
++    requiresCalculator: false,
++    modes: ALL_MODES,
++    devices: Object.freeze({ ...BOTH_TOUCH, phone: true }),
++    secureSettings: Object.freeze({}),
++  }) } : null),
+ });
+ 
+ /*
+diff --git a/functions/shared/serverGrading/blankRules.mjs b/functions/shared/serverGrading/blankRules.mjs
+index e131a29975b6b888a6959d2b90b5ed3d97e8297c..b7eeb81dac7fa7521ed538a88863a74d37966250 100644
+--- a/functions/shared/serverGrading/blankRules.mjs
++++ b/functions/shared/serverGrading/blankRules.mjs
+@@ -128,7 +128,7 @@ export const BLANK_RULES = Object.freeze({
+   // the Plane Space switch off drops this line; the server always holds it.
+   ...(globalThis.__PLANE_SPACE__ !== false ? { planeSpace: planeSpaceBlankRule() } : null),
+   // The new courses' tools open with nothing filled in. A browser build with their switches off drops this; the server always holds it.
+-  ...(globalThis.__NEW_COURSES__ !== false || globalThis.__SHAPES_TOOL__ !== false ? { planeFigures: ANY_ENTRY, proofBuilder: ANY_ENTRY, unitCircle: ANY_ENTRY, pieceGraph: ANY_ENTRY, waveGraph: ANY_ENTRY } : null),
++  ...(globalThis.__NEW_COURSES__ !== false || globalThis.__SHAPES_TOOL__ !== false ? { planeFigures: ANY_ENTRY, proofBuilder: ANY_ENTRY, unitCircle: ANY_ENTRY, pieceGraph: ANY_ENTRY, waveGraph: ANY_ENTRY, polarGrid: ANY_ENTRY } : null),
+ });
+ 
+ // "Submit it unfinished" adds a mark to the work it sends (SUBMITTED_UNFINISHED),
+diff --git a/functions/shared/serverGrading/declarations/polarGrid.mjs b/functions/shared/serverGrading/declarations/polarGrid.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9d14ec6a9fdaaf862535b789fc2614c5ffb52be
+--- /dev/null
++++ b/functions/shared/serverGrading/declarations/polarGrid.mjs
+@@ -0,0 +1,25 @@
++/*
++ * Grading declaration for the `polarGrid` registry tool, polar points and graphs
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G).
++ *
++ * Every mode is marked by the shared grader (../tools/polarGrid.mjs) from the
++ * question's own points, or from its equation.
++ *
++ * Built on first use, not at import: a build with NEW_COURSES off never calls
++ * this, so the minifier drops it whole (as planeFigures.mjs).
++ */
++import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
++
++let built = null;
++export const polarGridDeclaration = () => {
++  if (!built) {
++    built = declareTool({
++      // Work shape v1, both modes: { places: [[2, 4], null] }, one for each point asked, as
++      // [ring, mark of 15°] (toolMath/polarGrid/polarGridMath.mjs); null until it is plotted.
++      contractVersion: 1,
++      defaultMode: 'plotPoints',
++      modes: { plotPoints: SHARED, plotCurve: SHARED },
++    });
++  }
++  return built;
++};
+diff --git a/functions/shared/serverGrading/gradingManifest.mjs b/functions/shared/serverGrading/gradingManifest.mjs
+index a5697a81b1512e2833adb2123fd03f27aac1c1e8..900f22b011c5d041f7bbea5e4e976a732262415a 100644
+--- a/functions/shared/serverGrading/gradingManifest.mjs
++++ b/functions/shared/serverGrading/gradingManifest.mjs
+@@ -70,6 +70,7 @@ import { proofBuilderDeclaration } from './declarations/proofBuilder.mjs';
+ import { unitCircleDeclaration } from './declarations/unitCircle.mjs';
+ import { pieceGraphDeclaration } from './declarations/pieceGraph.mjs';
+ import { waveGraphDeclaration } from './declarations/waveGraph.mjs';
++import { polarGridDeclaration } from './declarations/polarGrid.mjs';
+ import { NEW_COURSES, SHAPES_TOOL } from '../newCoursesSwitch.mjs';
+ 
+ const text = (value) => String(value ?? '');
+@@ -113,7 +114,7 @@ export const TOOL_GRADING_DECLARATIONS = Object.freeze({
+   // The new courses' tools: each only while its switch is on. Off, ingestion holds a submission of one.
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? { planeFigures: planeFiguresDeclaration() } : null),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { proofBuilder: proofBuilderDeclaration() } : null),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: unitCircleDeclaration(), pieceGraph: pieceGraphDeclaration(), waveGraph: waveGraphDeclaration() } : null),
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: unitCircleDeclaration(), pieceGraph: pieceGraphDeclaration(), waveGraph: waveGraphDeclaration(), polarGrid: polarGridDeclaration() } : null),
+ });
+ 
+ export const REGISTRY_TOOL_IDS = Object.freeze(Object.keys(TOOL_GRADING_DECLARATIONS));
+diff --git a/functions/shared/serverGrading/toolGraders.mjs b/functions/shared/serverGrading/toolGraders.mjs
+index e1d5e4db75c682942cb0c2dae4100911d85f9f94..165cad7c3cbe244b714b7127eba325ffe4a844f3 100644
+--- a/functions/shared/serverGrading/toolGraders.mjs
++++ b/functions/shared/serverGrading/toolGraders.mjs
+@@ -53,6 +53,7 @@ import { proofBuilderGrader } from './tools/proofBuilder.mjs';
+ import { unitCircleGrader } from './tools/unitCircle.mjs';
+ import { pieceGraphGrader } from './tools/pieceGraph.mjs';
+ import { waveGraphGrader } from './tools/waveGraph.mjs';
++import { polarGridGrader } from './tools/polarGrid.mjs';
+ import { NEW_COURSES, SHAPES_TOOL } from '../newCoursesSwitch.mjs';
+ 
+ /** Structured question types — keyed by the surface id they grade. */
+@@ -104,7 +105,7 @@ export const REGISTRY_TOOL_GRADERS = Object.freeze({
+   // The new courses' tools: only while the switch is on (see gradingManifest.mjs).
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? { planeFigures: planeFiguresGrader() } : null),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { proofBuilder: proofBuilderGrader() } : null),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: unitCircleGrader(), pieceGraph: pieceGraphGrader(), waveGraph: waveGraphGrader() } : null),
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: unitCircleGrader(), pieceGraph: pieceGraphGrader(), waveGraph: waveGraphGrader(), polarGrid: polarGridGrader() } : null),
+ });
+ 
+ /** Every structured-response grader, keyed by grading surface id. */
+diff --git a/functions/shared/serverGrading/tools/polarGrid.mjs b/functions/shared/serverGrading/tools/polarGrid.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..12b84058488e5aee57a87a7454b7d8884ccfaf09
+--- /dev/null
++++ b/functions/shared/serverGrading/tools/polarGrid.mjs
+@@ -0,0 +1,31 @@
++/*
++ * Shared grader for the `polarGrid` registry tool: run by the tool for its
++ * feedback, by QuestionEngine for the recorded verdict, and by the server as
++ * the authority. See ../toolGraderDefinition.mjs.
++ *
++ * What is right, part by part: toolMath/polarGrid/polarGridMarks.mjs.
++ *
++ * While NEW_COURSES is off nothing is graded ('new-courses-off').
++ */
++import { polarGridDeclaration } from '../declarations/polarGrid.mjs';
++import { bindToolGrader } from '../toolGraderBinding.mjs';
++import { gradedResult, ungradedResult } from '../gradingResult.mjs';
++import { newCoursesOn } from '../../newCoursesSwitch.mjs';
++import { readPolarGrid } from '../../toolMath/polarGrid/polarGridMath.mjs';
++import { polarGridParts } from '../../toolMath/polarGrid/polarGridMarks.mjs';
++
++const marked = (question, work) => {
++  if (!newCoursesOn()) return ungradedResult('new-courses-off');
++  const read = readPolarGrid(question);
++  return read.ok ? gradedResult({ parts: polarGridParts(read, work) }) : ungradedResult('invalid-question', { detail: read.reason });
++};
++
++/*
++ * Bound on first use, as its declaration is, and nothing here is called at
++ * import: a build with the switch off drops this file whole.
++ */
++let bound = null;
++export const polarGridGrader = () => {
++  if (!bound) bound = bindToolGrader(polarGridDeclaration(), 'polarGrid', { plotPoints: marked, plotCurve: marked });
++  return bound;
++};
+diff --git a/functions/shared/toolMath/polarGrid/polarGridMarks.mjs b/functions/shared/toolMath/polarGrid/polarGridMarks.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..862ab18fb3e01c2a89ce0f5ba71f41bd66b96f88
+--- /dev/null
++++ b/functions/shared/toolMath/polarGrid/polarGridMarks.mjs
+@@ -0,0 +1,28 @@
++/*
++ * POLAR POINTS AND GRAPHS: WHAT IS RIGHT, POINT BY POINT.
++ *
++ * The work is { places: [[2, 4], null, …] }, one for each point asked, in order; null is
++ * not plotted yet. Each is right when it is the place its name or its θ leads to. A point
++ * put where another one belongs is wrong: for a curve, which θ it is for is the question.
++ *
++ * Beside the maths, not in the lesson's grader (serverGrading/tools/polarGrid.mjs), so
++ * My Math Path marks with it without loading the graders.
++ */
++import { MARKS } from '../unitCircle/unitCircleMath.mjs';
++import { placeText, samePlace } from './polarGridMath.mjs';
++
++/** A place on this grid as the work holds it, or null. */
++export const placeIn = (value, rings) => (Array.isArray(value) && value.length === 2 && value.every(Number.isInteger)
++  && value[0] >= 0 && value[0] <= rings && value[1] >= 0 && value[1] < MARKS ? value : null);
++
++/** The parts of a student's work on a question readPolarGrid has read. */
++export const polarGridParts = ({ asked, wanted, unit, rings }, work) => {
++  const places = Array.isArray(work?.places) ? work.places : [];
++  return asked.map(({ name, angle }, index) => {
++    const place = placeIn(places[index], rings);
++    return {
++      id: `point-${index + 1}`, label: name ? `Point ${name}` : `The point for θ = ${angle}`,
++      isComplete: place !== null, isCorrect: samePlace(place, wanted[index]), response: place ? placeText(place, unit) : '',
++    };
++  });
++};
+diff --git a/functions/shared/toolMath/polarGrid/polarGridMath.mjs b/functions/shared/toolMath/polarGrid/polarGridMath.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d169369ec2562022da2245d72e971b6c45dc4585
+--- /dev/null
++++ b/functions/shared/toolMath/polarGrid/polarGridMath.mjs
+@@ -0,0 +1,153 @@
++/*
++ * POLAR POINTS AND GRAPHS: THE MATHEMATICS (registry tool `polarGrid`: P.3D and P.3E),
++ * behind NEW_COURSES (newCoursesSwitch.mjs).
++ *
++ * The grid has 24 directions, 15° apart, and rings one unit apart. A place on it is
++ * [ring, mark]: 4 rings out on the π/3 line is [4, 4], and the pole is [0, 0] whatever
++ * the angle. A point has many names and one place: (2, π/3), (−2, 4π/3) and (2, −5π/3)
++ * are all [2, 4]. So an answer is marked by place, with no decimals and no tolerance.
++ *
++ *   plotPoints  { points: ['(2, π/3)', '(-3, 135°)'] }           plot each one
++ *   plotCurve   { equation: 'r = 2 + 2cos(θ)', at: ['0', …] }    plot the point for each θ
++ *
++ * Pure: run by the browser tool, the question checks and the server's grader.
++ * The lists are marked __PURE__ so a build with NEW_COURSES off drops this file whole.
++ */
++import { MARKS, angleText, markOf, readAngle } from '../unitCircle/unitCircleMath.mjs';
++
++export const POLAR_GRID_MODES = /* @__PURE__ */ Object.freeze(['plotPoints', 'plotCurve']);
++export const MAX_RINGS = 8;
++const DEFAULT_RINGS = 4;
++const MOST_POINTS = /* @__PURE__ */ Object.freeze({ plotPoints: 6, plotCurve: 12 });
++const LABELS = /* @__PURE__ */ Object.freeze(['radians', 'degrees', 'quarters', 'none']);
++const LETTERS = 'ABCDEF';
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const plain = (value) => String(value).replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/\\?theta/gi, 'θ');
++
++/** The place of (r, θ): a negative r goes the other way, and every angle with r = 0 is the pole. */
++export const placeOf = (r, steps) => (r === 0 ? [0, 0] : [Math.abs(r), markOf(r < 0 ? steps + MARKS / 2 : steps)]);
++export const samePlace = (a, b) => Boolean(a && b) && a[0] === b[0] && (a[0] === 0 || a[1] === b[1]);
++
++/** An angle as in the Unit Circle, and 0 with no unit. */
++const angleOf = (text) => (text === '0' || text === '-0' ? { steps: 0, unit: null } : readAngle(text));
++
++/** "(-2, 4π/3)" as { r, steps, unit, place }, or null. */
++export const readPolarPoint = (value) => {
++  const found = typeof value === 'string' ? /^\((-?\d{1,2}),([^,()]+)\)$/.exec(plain(value)) : null;
++  const angle = found && angleOf(found[2]);
++  return angle ? { r: Number(found[1]) + 0, steps: angle.steps, unit: angle.unit, place: placeOf(Number(found[1]), angle.steps) } : null;
++};
++
++const number = (sign) => (sign === '' || sign === '+' ? 1 : sign === '-' ? -1 : Number(sign));
++/**
++ * "r = 2 + 2cos(θ)" as { plus, times, fn, of }: r = plus + times · fn(of · θ), or null.
++ * A circle around the pole is { plus: 3, times: 0 }. So circles, cardioids, limaçons and roses.
++ */
++export const readPolarEquation = (value) => {
++  const text = typeof value === 'string' ? plain(value) : '';
++  const circle = /^r=(-?\d{1,2})$/.exec(text);
++  if (circle) return Number(circle[1]) ? { plus: Number(circle[1]), times: 0, fn: 'cos', of: 1 } : null;
++  const wave = /^r=(?:(-?\d{1,2})(?=[+-]))?([+-]?\d{0,2})(sin|cos)(?:\((\d?)θ\)|(\d?)θ)$/.exec(text);
++  if (!wave) return null;
++  const read = { plus: Number(wave[1] || 0), times: number(wave[2]), fn: wave[3], of: Number(wave[4] || wave[5] || 1) };
++  return read.times && read.of ? read : null;
++};
++/** r at a mark, or null where it is not a whole number of rings. */
++export const radiusAt = ({ plus, times, fn, of }, steps) => {
++  const r = plus + (times ? times * Math[fn]((of * steps * Math.PI) / (MARKS / 2)) : 0);
++  const whole = Math.round(r);
++  return Math.abs(r - whole) < 1e-9 ? whole + 0 : null;
++};
++/** r at any angle, for drawing. */
++export const radiusOf = ({ plus, times, fn, of }, angle) => plus + times * Math[fn](of * angle);
++/** How far θ goes before the curve repeats: half a turn for r = 4cos θ or a rose with an odd number of petals. */
++const wholeCurve = ({ plus, times, of }) => (times && !plus && of % 2 === 1 ? MARKS / 2 : MARKS);
++
++/** The θ's a curve is plotted at: the author's, or every one on a mark where r is whole. */
++const stepsFor = (curve, at) => {
++  if (at === undefined) {
++    if (!curve.times) return [0, 6, 12, 18];
++    return Array.from({ length: wholeCurve(curve) }, (_, steps) => steps).filter((steps) => radiusAt(curve, steps) !== null);
++  }
++  if (!Array.isArray(at)) return 'needs `at` as a list of angles, such as ["0", "π/3", "π/2"]';
++  const read = at.map((value) => (typeof value === 'string' ? angleOf(plain(value)) : value === 0 ? angleOf('0') : null));
++  const bad = read.findIndex((angle) => !angle);
++  return bad >= 0 ? `has an angle it cannot read in \`at\`: ${String(at[bad])}. Use one on a mark, every 15° or π/12` : read.map(({ steps }) => steps);
++};
++
++/**
++ * The question as the tool, the checks and the grader read it, or the first thing wrong
++ * with it.
++ *
++ *   asked   one for each point: { name } in plotPoints, { angle } in plotCurve
++ *   wanted  the place of each, in the same order
++ *   rings   how many the grid has        labels  what is written around it, in `unit` or not
++ *   closed  plotCurve: the points go all the way round, so the last is joined to the first
++ *   curve   plotCurve: the equation read, to draw the graph once it is right; radii: r for each θ, with its sign
++ *
++ * `issued` reads the question the server sends (issuedPolarGrid, below), which has the
++ * names or the angles and never a place. Only the tool's screen asks for it.
++ */
++export const readPolarGrid = (question = {}, { issued = false } = {}) => {
++  const fail = (reason) => ({ ok: false, reason });
++  const mode = POLAR_GRID_MODES.includes(question.mode) ? question.mode : 'plotPoints';
++  const ringsAsked = question.rings;
++  if (ringsAsked !== undefined && !(Number.isInteger(ringsAsked) && ringsAsked >= 2 && ringsAsked <= MAX_RINGS)) return fail(`needs \`rings\` as a whole number from 2 to ${MAX_RINGS}`);
++  if (question.labels !== undefined && !LABELS.includes(question.labels)) return fail(`has labels that are not one of ${LABELS.join(', ')}`);
++  if (issued && question.points === undefined && question.equation === undefined) {
++    const { asked, unit, labels, closed } = question;
++    const whole = Array.isArray(asked) && asked.length > 0 && asked.every((one) => isObject(one) && typeof (one.name ?? one.angle) === 'string');
++    return whole && ringsAsked && labels && ['degrees', 'radians'].includes(unit) ? { ok: true, mode, asked, unit, labels, rings: ringsAsked, closed: closed === true } : fail('did not arrive whole');
++  }
++  let asked;
++  let wanted;
++  let unit;
++  let curve = null;
++  let radii;
++  if (mode === 'plotPoints') {
++    if (!Array.isArray(question.points) || !question.points.length) return fail('needs `points`, such as ["(2, π/3)", "(-3, 135°)"]');
++    const read = question.points.map(readPolarPoint);
++    const bad = read.findIndex((point) => !point);
++    if (bad >= 0) return fail(`has a point it cannot read: ${String(question.points[bad])}. Use a whole number and an angle on a mark (every 15°, or π/12), such as "(-2, 4π/3)"`);
++    asked = read.map((_, index) => ({ name: LETTERS[index] }));
++    wanted = read.map(({ place }) => place);
++    unit = read.find((point) => point.unit)?.unit || 'radians';
++  } else {
++    curve = readPolarEquation(question.equation);
++    if (!curve) return fail('needs an equation such as "r = 3", "r = 4cos(θ)", "r = 2 + 2sin(θ)" or "r = 4sin(2θ)", with whole numbers');
++    if (question.unit !== undefined && !['degrees', 'radians'].includes(question.unit)) return fail('has a unit that is not degrees or radians');
++    const steps = stepsFor(curve, question.at);
++    if (typeof steps === 'string') return fail(steps);
++    unit = question.unit || (Array.isArray(question.at) && question.at.some((angle) => String(angle).includes('°')) ? 'degrees' : 'radians');
++    if (steps.length < 3) return fail('has fewer than 3 points to plot, which do not show the curve');
++    if (new Set(steps).size < steps.length) return fail('asks for the same angle twice');
++    const off = steps.find((step) => radiusAt(curve, step) === null);
++    if (off !== undefined) return fail(`asks for ${angleText(off, unit)}, where r is not a whole number, so the point is between two rings`);
++    asked = steps.map((step) => ({ angle: angleText(step, unit) }));
++    radii = steps.map((step) => radiusAt(curve, step));
++    wanted = steps.map((step, index) => placeOf(radii[index], step));
++  }
++  if (wanted.length > MOST_POINTS[mode]) return fail(`has ${wanted.length} points to plot. The most is ${MOST_POINTS[mode]}${mode === 'plotCurve' ? ': choose the angles with `at`' : ''}`);
++  const furthest = Math.max(...wanted.map(([ring]) => ring));
++  if (furthest > (ringsAsked ?? MAX_RINGS)) return fail(`has a point ${furthest} from the pole, off a grid of ${ringsAsked ?? MAX_RINGS} rings`);
++  return { ok: true, mode, asked, wanted, unit, labels: question.labels ?? unit, rings: ringsAsked ?? Math.min(MAX_RINGS, Math.max(DEFAULT_RINGS, furthest)), closed: Boolean(curve) && question.at === undefined, ...(curve ? { curve, radii } : null) };
++};
++
++/** Problems with an authored question, in words its author can act on. */
++export const polarGridQuestionProblems = (question = {}) => {
++  const problems = [];
++  if (question.mode != null && !POLAR_GRID_MODES.includes(question.mode)) problems.push(`polarGrid mode must be ${POLAR_GRID_MODES.join(' or ')}.`);
++  const read = readPolarGrid(question);
++  if (!read.ok) problems.push(`polarGrid ${read.reason}.`);
++  return problems;
++};
++
++/** What the server sends of a question, by name: the points' names or the angles, never a place. */
++export const issuedPolarGrid = (question = {}) => {
++  const read = readPolarGrid(question);
++  return read.ok ? { prompt: String(question.prompt || ''), mode: read.mode, asked: read.asked, unit: read.unit, labels: read.labels, rings: read.rings, closed: read.closed } : {};
++};
++
++/** A place in words, for a screen reader and a stored answer. */
++export const placeText = (place, unit) => (place[0] === 0 ? 'the pole' : `(${place[0]}, ${angleText(place[1], unit)})`);
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 8954fb51ac3ea8fb08a156658e2bd05b517f1c83..4be08dca38ca837a6c148ff6665e1f2abf6ae7d8 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -190,6 +190,7 @@ export const CI_AREAS = {
+     'functions/shared/toolMath/unitCircle/**',
+     'functions/shared/toolMath/pieceGraph/**',
+     'functions/shared/toolMath/waveGraph/**',
++    'functions/shared/toolMath/polarGrid/**',
+     'functions/shared/toolMath/partMarks.mjs',
+     'functions/shared/exactMath/**',
+     'functions/shared/pathPlaneFiguresGrading.mjs',
+@@ -197,21 +198,25 @@ export const CI_AREAS = {
+     'functions/shared/pathUnitCircleGrading.mjs',
+     'functions/shared/pathPieceGraphGrading.mjs',
+     'functions/shared/pathWaveGraphGrading.mjs',
++    'functions/shared/pathPolarGridGrading.mjs',
+     'functions/shared/serverGrading/declarations/planeFigures.mjs',
+     'functions/shared/serverGrading/declarations/proofBuilder.mjs',
+     'functions/shared/serverGrading/declarations/unitCircle.mjs',
+     'functions/shared/serverGrading/declarations/pieceGraph.mjs',
+     'functions/shared/serverGrading/declarations/waveGraph.mjs',
++    'functions/shared/serverGrading/declarations/polarGrid.mjs',
+     'functions/shared/serverGrading/tools/planeFigures.mjs',
+     'functions/shared/serverGrading/tools/proofBuilder.mjs',
+     'functions/shared/serverGrading/tools/unitCircle.mjs',
+     'functions/shared/serverGrading/tools/pieceGraph.mjs',
+     'functions/shared/serverGrading/tools/waveGraph.mjs',
++    'functions/shared/serverGrading/tools/polarGrid.mjs',
+     'src/tools/planeFigures/**',
+     'src/tools/proofBuilder/**',
+     'src/tools/unitCircle/**',
+     'src/tools/pieceGraph/**',
+     'src/tools/waveGraph/**',
++    'src/tools/polarGrid/**',
+     'src/tools/shared/CoordinatePlane.jsx',
+     'src/tools/shared/ToolRuntimeContext.jsx',
+     'src/tools/shared/ToolShell*',
+@@ -232,6 +237,7 @@ export const CI_AREAS = {
+     'tests/browser/unitCircle*',
+     'tests/browser/pieceGraph*',
+     'tests/browser/waveGraph*',
++    'tests/browser/polarGrid*',
+     'tests/browser/pieceReading*',
+     'tests/browser/inverseGraph*',
+     'tests/browser/tangentGraph*',
+diff --git a/src/platform/contract/newCourseIntents.js b/src/platform/contract/newCourseIntents.js
+index 72083d096851ce4666ba2def8ceb7896c6194fd0..1d94ba53286ae50a089b89a7ce21e3aa6ad156d0 100644
+--- a/src/platform/contract/newCourseIntents.js
++++ b/src/platform/contract/newCourseIntents.js
+@@ -1,6 +1,6 @@
+ /*
+  * ASSIGNING THE NEW COURSES' TOOLS: one door to planeFiguresIntent.js,
+- * proofBuilderIntent.js, unitCircleIntent.js, pieceGraphIntent.js and waveGraphIntent.js for the compiler, the teacher's AI instructions and
++ * proofBuilderIntent.js, unitCircleIntent.js, pieceGraphIntent.js, waveGraphIntent.js and polarGridIntent.js for the compiler, the teacher's AI instructions and
+  * Pre-Flight.
+  *
+  * Used only with NEW_COURSES or SHAPES_TOOL on (functions/shared/newCoursesSwitch.mjs);
+@@ -14,8 +14,9 @@ import { proofActions, proofContractLines, proofFields, proofModeFor } from './p
+ import { circleActions, circleContractLines, circleFields, circleModeFor } from './unitCircleIntent.js';
+ import { pieceActions, pieceContractLines, pieceFields, pieceModeFor } from './pieceGraphIntent.js';
+ import { waveActions, waveContractLines, waveFields, waveModeFor } from './waveGraphIntent.js';
++import { polarActions, polarContractLines, polarFields, polarModeFor } from './polarGridIntent.js';
+ 
+-export const newCourseActions = () => [...planeFigureActions(), ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [...proofActions(), ...circleActions(), ...pieceActions(), ...waveActions()] : [])];
++export const newCourseActions = () => [...planeFigureActions(), ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [...proofActions(), ...circleActions(), ...pieceActions(), ...waveActions(), ...polarActions()] : [])];
+ // The one question field these courses add: a drawn diagram (src/platform/figures/diagramFigure.js).
+ const diagramContractLines = () => [
+   '## Diagrams (Geometry — the picture for a question with typed answers or choices, or for a proof)',
+@@ -37,16 +38,16 @@ const exactAnswerContractLines = () => [
+   '- Not for inverse trig answers, i, infinity or a system. Not on a secure Test yet.',
+   '',
+ ];
+-export const newCourseContractLines = () => [...planeFigureContractLines(), ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [...diagramContractLines(), ...proofContractLines(), ...exactAnswerContractLines(), ...circleContractLines(), ...pieceContractLines(), ...waveContractLines()] : [])];
++export const newCourseContractLines = () => [...planeFigureContractLines(), ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [...diagramContractLines(), ...proofContractLines(), ...exactAnswerContractLines(), ...circleContractLines(), ...pieceContractLines(), ...waveContractLines(), ...polarContractLines()] : [])];
+ 
+ /** The tool these studentActions name, or null. */
+-export const newCourseTypeFor = (actions) => (planeFigureModeFor(actions) ? 'planeFigures' : !(globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? null : proofModeFor(actions) ? 'proofBuilder' : circleModeFor(actions) ? 'unitCircle' : pieceModeFor(actions) ? 'pieceGraph' : waveModeFor(actions) ? 'waveGraph' : null);
++export const newCourseTypeFor = (actions) => (planeFigureModeFor(actions) ? 'planeFigures' : !(globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? null : proofModeFor(actions) ? 'proofBuilder' : circleModeFor(actions) ? 'unitCircle' : pieceModeFor(actions) ? 'pieceGraph' : waveModeFor(actions) ? 'waveGraph' : polarModeFor(actions) ? 'polarGrid' : null);
+ /** The question's own fields for a tool of these courses, or null for any other type. */
+-export const newCourseFields = (type, q, actions) => (type === 'planeFigures' ? planeFigureFields(q, actions) : !(globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? null : type === 'proofBuilder' ? proofFields(q, actions) : type === 'unitCircle' ? circleFields(q, actions) : type === 'pieceGraph' ? pieceFields(q, actions) : type === 'waveGraph' ? waveFields(q, actions) : null);
++export const newCourseFields = (type, q, actions) => (type === 'planeFigures' ? planeFigureFields(q, actions) : !(globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? null : type === 'proofBuilder' ? proofFields(q, actions) : type === 'unitCircle' ? circleFields(q, actions) : type === 'pieceGraph' ? pieceFields(q, actions) : type === 'waveGraph' ? waveFields(q, actions) : type === 'polarGrid' ? polarFields(q, actions) : null);
+ 
+ // Where the answer must not be readable from the page: until these can be issued there, nowhere here.
+ const HELD_ROLES = /* @__PURE__ */ Object.freeze({ dol: 'a DOL', quiz: 'a quiz', test: 'a test' });
+-const NAMES = /* @__PURE__ */ Object.freeze({ planeFigures: 'Shapes on the Plane', proofBuilder: 'Proof Builder', unitCircle: 'Unit Circle', pieceGraph: 'Step and Piecewise Graphs', waveGraph: 'Sine and Cosine Graphs' });
++const NAMES = /* @__PURE__ */ Object.freeze({ planeFigures: 'Shapes on the Plane', proofBuilder: 'Proof Builder', unitCircle: 'Unit Circle', pieceGraph: 'Step and Piecewise Graphs', waveGraph: 'Sine and Cosine Graphs', polarGrid: 'Polar Graphs' });
+ 
+ /** What stops these questions from being given, in words a teacher can act on. */
+ export const newCoursePreflightErrors = (questions = []) => questions.flatMap((question, index) => {
+diff --git a/src/platform/contract/polarGridIntent.js b/src/platform/contract/polarGridIntent.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ef85a8f1300ed4dd7017d05af8c5fa33f206c32
+--- /dev/null
++++ b/src/platform/contract/polarGridIntent.js
+@@ -0,0 +1,25 @@
++/*
++ * ASSIGNING POLAR POINTS AND GRAPHS (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
++ * piece G). Two studentActions, one for each mode of the `polarGrid` tool, and the lines
++ * the teacher's AI is told. Used only through newCourseIntents.js.
++ */
++const MODE_OF_ACTION = /* @__PURE__ */ Object.freeze({ plotPolarPoints: 'plotPoints', graphPolarEquation: 'plotCurve' });
++export const polarActions = () => Object.keys(MODE_OF_ACTION);
++export const polarModeFor = (actions) => MODE_OF_ACTION[actions.find((action) => Object.hasOwn(MODE_OF_ACTION, action))] || null;
++
++/** The question's own fields, as the tool reads them (polarGridMath.mjs readPolarGrid). */
++export const polarFields = (q, actions) => {
++  const mode = q.mode || polarModeFor(actions) || 'plotPoints';
++  return { type: 'polarGrid', toolId: 'polarGrid', mode, ...(mode === 'plotCurve' ? { equation: q.equation, at: q.at, unit: q.unit } : { points: q.points }), labels: q.labels, rings: q.rings };
++};
++
++export const polarContractLines = () => [
++  '## Polar Graphs (Precalculus P.3D and P.3E — points and curves on a round grid)',
++  '- The grid has a direction every 15° (π/12) and rings one unit apart. Every angle must be on a direction, and every r a whole number. Points are marked by place, so any name of the point is right.',
++  '- `plotPolarPoints`: the student plots up to six points. `"points": ["(2, π/3)", "(-3, 135°)"]`. The screen calls them A, B, C and so on, and does not show their coordinates, so the prompt must: "Plot A(2, π/3) and B(−3, 135°)." A negative r and an angle past one turn are good questions.',
++  '- `graphPolarEquation`: the student works out r for each θ and plots that point. `"equation": "r = 2 + 2cos(θ)"`. The forms are r = a, r = a cos(nθ), r = a sin(nθ), r = a + b cos(nθ) and r = a + b sin(nθ), with whole numbers: circles, cardioids, limaçons and roses. Write the equation in the prompt.',
++  '- The platform asks for every θ where r is a whole number. To choose them, add `"at": ["0", "π/6", "π/2"]`: 3 to 12 angles, each with a whole r. A rose with an even number in front of θ has too many, so choose some: r = 4sin(2θ) with `["0", "π/12", "π/4", "5π/12", "π/2"]` is one petal.',
++  '- `rings` is how many the grid has, 2 to 8 (4 unless a point is further out). `labels` is what is written around it: "radians" or "degrees" (the unit of the question is the default), "quarters" or "none".',
++  '- Do not author an answer: the platform works it out. Not on a DOL, a quiz or a test yet.',
++  '',
++];
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 004cc082736ac365d81e59a28ebd0116942c292c..463b45ff9cd63c703930e3624d965cff55dbaee4 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -534,7 +534,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+   } else if (roomForWork && !roomInColumn) {
+     const type = String(question.type || '').toLowerCase();
+     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
+-    const hasConstructionWorkspace = ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['blankGraph', 'numberLine', 'mapping', 'unitCircle', 'pieceGrid', 'waveGrid'] : ['blankGraph', 'numberLine', 'mapping']).some((kind) => visualKinds.has(kind));
++    const hasConstructionWorkspace = ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['blankGraph', 'numberLine', 'mapping', 'unitCircle', 'pieceGrid', 'waveGrid', 'polarGrid'] : ['blankGraph', 'numberLine', 'mapping']).some((kind) => visualKinds.has(kind));
+     const tableCarriesResponseSpace = visualKinds.has('table');
+     if (!hasConstructionWorkspace && !tableCarriesResponseSpace) {
+       const height = type.includes('step') || type.includes('system') || type.includes('literal')
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index a9da5774a8e826ce746a74445c0227ab37cb8200..6aa209fce14ff6d85a635a72939810d077abce22 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -3,7 +3,7 @@ import { PRINT_OUTPUT_MODES } from './printOutputModes.js';
+ import { matrixLabAnswerLines } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
+ import { polynomialWorkshopAnswerLines } from '../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
+ import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
+-import { circleWorksheet, pieceWorksheet, proofWorksheet, shapesWorksheet, waveWorksheet } from './newCourseWorksheet.js';
++import { circleWorksheet, pieceWorksheet, polarWorksheet, proofWorksheet, shapesWorksheet, waveWorksheet } from './newCourseWorksheet.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+@@ -468,6 +468,7 @@ const newCoursePrint = (question, includeAnswers) => {
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'unitCircle') return circleWorksheet(question, { includeAnswers });
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'pieceGraph') return pieceWorksheet(question, { includeAnswers });
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'waveGraph') return waveWorksheet(question, { includeAnswers });
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'polarGrid') return polarWorksheet(question, { includeAnswers });
+   return { givens: [], visuals: [], answerLines: [] };
+ };
+ 
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index e2d73860a690203e0b5f1f58718b93b48dc7d317..7faa81f2e598e084e7183c0f75fbaef045472237 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -16,6 +16,7 @@ import { cellWords, tableSetting } from './worksheetLongContent.js';
+ import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
+ import { inverseEnds, inversePoints, levelAsymptotes, secantAsymptotes, secantCurves, tangentAsymptotes, tangentBranches, waveGridParts, wavePoints } from '../../tools/waveGraph/waveDrawing.js';
+ import { MIDDLE, RADIUS, SIZE, at, labelPlace, turnPath } from '../../tools/unitCircle/circleDrawing.js';
++import * as polarPlan from '../../tools/polarGrid/polarDrawing.js';
+ import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
+ import { BOTTOM, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, gridParts, placeAt, spanShape } from '../../tools/pieceGraph/pieceDrawing.js';
+ 
+@@ -715,6 +716,32 @@ const unitCircleVisual = ({ circle }) => {
+   return wrap;
+ };
+ 
++// The round grid for polar points and graphs (newCourseWorksheet.js): the screen's, in ink, and on a key its points and its graph.
++const polarGridVisual = ({ polar }) => {
++  const { MIDDLE: pole, RADIUS: reach, SIZE: across } = polarPlan;
++  const { rings, labels, points = [], curve } = polar;
++  const svg = svgNode(across, across, 'Round grid');
++  const ink = '#202124';
++  for (let mark = 0; mark < 12; mark += 1) {
++    const [[x1, y1], [x2, y2]] = [polarPlan.spot(mark), polarPlan.spot(mark + 12)];
++    addSvg(svg, 'line', { x1, y1, x2, y2, stroke: mark % 6 ? '#b4bac2' : ink, 'stroke-width': mark % 6 ? 1 : 1.8 });
++  }
++  for (let ring = 1; ring <= rings; ring += 1) addSvg(svg, 'circle', { cx: pole, cy: pole, r: (ring * reach) / rings, fill: 'none', stroke: '#b4bac2', 'stroke-width': 1.4, 'data-polar-ring': ring });
++  if (curve) addSvg(svg, 'polyline', { points: polarPlan.curvePoints(curve, rings), fill: 'none', stroke: ink, 'stroke-width': 3, 'data-polar-curve': '' });
++  const words = { 'font-size': 18, 'font-weight': 700, fill: ink, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' };
++  labels.forEach(([mark, text]) => { const { x, y, anchor } = polarPlan.anglePlace(mark); addSvg(svg, 'text', { x, y: y + 6, 'text-anchor': anchor, ...words, 'data-polar-label': '' }, text); });
++  polarPlan.ringNumbers(rings).forEach((ring) => addSvg(svg, 'text', { x: pole + (ring * reach) / rings - 3, y: pole + 20, 'text-anchor': 'end', ...words, 'data-polar-label': '' }, String(ring)));
++  points.forEach(({ place, name }, index) => {
++    const [cx, cy] = polarPlan.placeSpot(place, rings);
++    addSvg(svg, 'circle', { cx, cy, r: 6.5, fill: ink, stroke: '#fff', 'stroke-width': 2, 'data-polar-dot': '' });
++    const shares = points.slice(0, index).filter((other) => other.place.join() === place.join()).length;
++    if (name) addSvg(svg, 'text', { x: cx + 12 + 17 * shares, y: cy - 12, ...words, 'font-size': 20, 'data-polar-name': '' }, name);
++  });
++  const wrap = make('div', { margin: '10px auto 4px', maxWidth: '360px', breakInside: 'avoid' });
++  wrap.appendChild(svg);
++  return wrap;
++};
++
+ // The grid for a graph drawn by hand (newCourseWorksheet.js): the screen's, in ink, and `draw` adds a key's graph.
+ const drawingGrid = ({ name, grid, parts, mark, draw }) => {
+   const svg = svgNode(WIDTH, HEIGHT, name);
+@@ -790,6 +817,7 @@ export const renderWorksheetVisual = (visual = {}) => {
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visual.kind === 'unitCircle') return unitCircleVisual(visual);
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visual.kind === 'pieceGrid') return pieceGridVisual(visual);
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visual.kind === 'waveGrid') return waveGridVisual(visual);
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visual.kind === 'polarGrid') return polarGridVisual(visual);
+   return null;
+ };
+ 
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 97ce2f580d866d006bc06f15c311e06d3948b2a6..1867890e3c8491a132cdb6dab33a2e2ec719e84e 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -1,6 +1,6 @@
+ /*
+- * A PROOF, A FIGURE TO MOVE, THE UNIT CIRCLE, PIECEWISE GRAPHS AND WAVES, ON THE PRINTED WORKSHEET
+- * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, pieces A, B and F).
++ * A PROOF, A FIGURE TO MOVE, THE UNIT CIRCLE, PIECEWISE GRAPHS, WAVES AND POLAR GRAPHS, ON THE PRINTED WORKSHEET
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, pieces A, B, F and G).
+  *
+  * On screen the tool shows what the question is about: a proof's lines and
+  * reasons, a figure on a grid and the moves. The worksheet printed the prompt
+@@ -12,6 +12,7 @@
+  * student's copy never holds a move, a rule or a step the student must find.
+  */
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
++import { placeText, readPolarGrid } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
+ import { angleText, circleLabels, readUnitCircle, turnText } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ import { inverseText } from '../../../functions/shared/toolMath/waveGraph/inverseMath.mjs';
+ import { secantText } from '../../../functions/shared/toolMath/waveGraph/secantMath.mjs';
+@@ -164,6 +165,22 @@ export const circleWorksheet = (question, { includeAnswers = false } = {}) => {
+   };
+ };
+ 
++/** What polar points or a polar equation print: the round grid, with a table of θ and r for an equation, and on a key the points, the graph and every r. */
++export const polarWorksheet = (question, { includeAnswers = false } = {}) => {
++  const read = readPolarGrid(question);
++  if (!read.ok) return NOTHING;
++  const { asked, wanted, unit, rings, curve, radii } = read;
++  const points = wanted.map((place, index) => ({ place, name: asked[index].name || '' }));
++  const grid = { kind: 'polarGrid', polar: { rings, labels: circleLabels(read), ...(includeAnswers ? { points, ...(curve ? { curve } : {}) } : {}) } };
++  if (!curve) {
++    return { givens: ['Each ring is one unit from the next. Name each point you plot.'], visuals: [grid], answerLines: [points.map(({ name, place }) => `${name}: ${place[0] ? `the same place as ${placeText(place, unit)}` : 'the pole'}`).join('; ')] };
++  }
++  const minus = (number) => String(number).replace('-', '−');
++  // θ across the top, as a book sets it, so that the table and its grid stay on one page.
++  const table = { rowHeight: WRITING_ROW, columns: ['θ', ...asked.map(({ angle }) => angle)].map((label, index) => ({ key: `c${index + 1}`, label, width: 'auto' })), rows: [['r', ...radii.map((r) => (includeAnswers ? minus(r) : ' '))]] };
++  return { givens: ['Each ring is one unit from the next. Find r for each θ, plot the points, and join them with a smooth curve.'], visuals: [{ kind: 'table', table }, grid], answerLines: [asked.map(({ angle }, index) => `θ = ${angle}: r = ${minus(radii[index])}`).join('; ')] };
++};
++
+ /** What a step or piecewise graph prints: its empty grid, and on a key the graph, drawn and in words. One to read has its graph drawn on every copy, and a student's has a table to write the answers in. */
+ export const pieceWorksheet = (question, { includeAnswers = false } = {}) => {
+   const read = readPieces(question);
+diff --git a/src/platform/supports/toolSupportMatrix.js b/src/platform/supports/toolSupportMatrix.js
+index cb6cf0a136db0ab7cf5191e812769674f74dfbf6..1fac3b384e342a064bc57ed44c018d070da6083f 100644
+--- a/src/platform/supports/toolSupportMatrix.js
++++ b/src/platform/supports/toolSupportMatrix.js
+@@ -76,7 +76,7 @@ export const KEYBOARD_OPERABLE = Object.freeze([
+   // buttons and drop-downs (tests/browser/proofBuilder.mjs).
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? ['planeFigures'] : []),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['proofBuilder'] : []),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['unitCircle', 'pieceGraph', 'waveGraph'] : []), // tests/browser/unitCircle.mjs, pieceGraph.mjs, waveGraph.mjs
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['unitCircle', 'pieceGraph', 'waveGraph', 'polarGrid'] : []), // tests/browser/unitCircle.mjs, pieceGraph.mjs, waveGraph.mjs, polarGrid.mjs
+ ]);
+ 
+ /** Tools that draw their own mathematics and need their own contrast handling. */
+@@ -85,7 +85,7 @@ const CANVAS_TOOLS = Object.freeze([
+   'systemsWorkspace', 'relationMapping', 'transformationsLab',
+   'parabolaGeometryLab', 'complexPlaneLab',
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? ['planeFigures'] : []),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['unitCircle', 'pieceGraph', 'waveGraph'] : []),
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['unitCircle', 'pieceGraph', 'waveGraph', 'polarGrid'] : []),
+ ]);
+ 
+ /** Tools where the computation IS the assessed construct often enough to matter. */
+diff --git a/src/tools/polarGrid/PolarGrid.jsx b/src/tools/polarGrid/PolarGrid.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..a338d799a8e98093c90d325cc87cdc968694afa0
+--- /dev/null
++++ b/src/tools/polarGrid/PolarGrid.jsx
+@@ -0,0 +1,202 @@
++import React, { useState } from 'react';
++import usePersistentToolState from '../shared/usePersistentToolState.js';
++import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
++import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
++import useToolSubmission from '../shared/useToolSubmission';
++import useReportToolWork from '../shared/useReportToolWork.js';
++import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
++import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { SubmitText } from '../shared/ToolRuntimeContext';
++import { polarGridGrader } from '../../../functions/shared/serverGrading/tools/polarGrid.mjs';
++import { MARKS, circleLabels, markOf } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
++import { readPolarGrid } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
++import { placeIn } from '../../../functions/shared/toolMath/polarGrid/polarGridMarks.mjs';
++import { MIDDLE, RADIUS, SIZE, anglePlace, curvePoints, nearestPlace, placeSpot, pointsOf, ringNumbers, spot } from './polarDrawing.js';
++
++/*
++ * POLAR POINTS AND GRAPHS (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G).
++ * A round grid: 24 directions, 15° apart, and rings one unit apart.
++ *
++ *   plotPoints  the student plots the points the prompt names
++ *   plotCurve   the student plots the point for each θ, and the points are joined in order
++ *
++ * Where a point is, is told in rings and marks, never as (r, θ): naming the point would
++ * say when it is right. Every verdict is the shared grader's, the one the server runs.
++ */
++const normalizePlaces = draftNormalizer(s.list(s.nullable(s.list(s.number({ integer: true, min: 0, max: MARKS - 1 }), { max: 2 })), { max: 12 }));
++
++const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
++const chosen = { ...plainButton, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
++const faded = (off) => (off ? { ...plainButton, opacity: 0.5, cursor: 'default' } : plainButton);
++const checkButton = { ...plainButton, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
++const count = (number, one) => `${number} ${one}${number === 1 ? '' : 's'}`;
++
++const KINDS = {
++  plotPoints: {
++    task: 'Plot each point on the round grid.',
++    steps: ['Press the grid where a point goes. The next point is chosen for you.', 'To move a point, choose it, then press the grid again or use the buttons.'],
++    right: 'Every point is in the right place.',
++    hints: ['The angle says which way to face from the pole. Count it from the positive x-axis, counterclockwise when it is positive.', 'Then r says how many rings to go out.', 'When r is negative, face the angle and go backward: the point is on the opposite side of the pole.'],
++  },
++  plotCurve: {
++    task: 'For each θ, work out r and plot the point. The points are joined in order.',
++    steps: ['Choose a θ, work out r, then press the grid where that point goes. The next θ is chosen for you.', 'To move a point, choose its θ, then press the grid again or use the buttons.'],
++    right: 'That is the graph.',
++    hints: ['Put θ into the equation to find r. Then face the angle θ and go out r rings.', 'When r is negative, face the angle and go backward, to the opposite side of the pole.', 'When r is 0, the point is the pole, whatever the angle is.'],
++  },
++};
++
++/** Where a point is, in what a student who sees the grid can count. */
++const where = (place, read) => {
++  if (!place) return 'not plotted yet';
++  if (place[0] === 0) return 'at the pole';
++  const label = circleLabels(read).find(([mark]) => mark === place[1]);
++  return `ring ${place[0]}, ${place[1] === 0 ? 'on the positive x-axis' : `${count(place[1], 'mark')} counterclockwise`}${label ? `, on the line labeled ${label[1]}` : ''}`;
++};
++
++/* The rings, the directions and what is written around them. */
++function RoundGrid({ read }) {
++  const line = { stroke: 'var(--mm-graph-grid)' };
++  const axis = { stroke: 'var(--mm-graph-axis)' };
++  const words = { fill: 'var(--mm-text-strong)', fontSize: 19, fontWeight: 700 };
++  const ring = RADIUS / read.rings;
++  return (
++    <>
++      {Array.from({ length: MARKS / 2 }, (_, mark) => {
++        const [[x1, y1], [x2, y2]] = [spot(mark), spot(mark + MARKS / 2)];
++        return <line key={mark} x1={x1} y1={y1} x2={x2} y2={y2} style={mark % 6 ? line : axis} strokeWidth={mark % 6 ? 1 : 2} data-mm-plane-part={mark % 6 ? 'grid' : 'axis'} />;
++      })}
++      {Array.from({ length: read.rings }, (_, index) => <circle key={index} cx={MIDDLE} cy={MIDDLE} r={(index + 1) * ring} fill="none" style={line} strokeWidth="1.5" data-mm-plane-part="grid" />)}
++      {circleLabels(read).map(([mark, text]) => { const { x, y, anchor } = anglePlace(mark); return <text key={mark} x={x} y={y} textAnchor={anchor} dominantBaseline="central" style={words}>{text}</text>; })}
++      {ringNumbers(read.rings).map((number) => <text key={number} x={MIDDLE + number * ring - 3} y={MIDDLE + 15} textAnchor="end" dominantBaseline="central" style={{ ...words, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }}>{number}</text>)}
++    </>
++  );
++}
++
++export default function PolarGrid({ questionData = {}, onAction }) {
++  const read = readPolarGrid(questionData, { issued: true });
++  if (!read.ok) {
++    return <ToolShell title="Polar Graphs"><p role="alert">This question cannot be shown: it {read.reason}. Tell your teacher.</p></ToolShell>;
++  }
++  return <Plot questionData={questionData} read={read} onAction={onAction} />;
++}
++
++function Plot({ questionData, read, onAction }) {
++  const { asked, rings, mode } = read;
++  const kind = KINDS[mode];
++  const [saved, setSaved] = usePersistentToolState('places', [], { normalize: normalizePlaces });
++  const places = asked.map((_, index) => placeIn(saved[index], rings));
++  const [holding, setHolding] = useState(() => Math.max(0, places.indexOf(null)));
++  const [facing, setFacing] = useState(0);
++  const hold = (index) => { setHolding(index); setFacing(0); };
++  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  const work = { places };
++  useReportToolWork(work);
++  useFieldUndoHistory({ questionData, fields: { places: [saved, setSaved] }, onRestore: clearFeedback });
++
++  const nameOf = (index) => (asked[index].name ? `Point ${asked[index].name}` : `θ = ${asked[index].angle}`);
++  const put = (place) => { clearFeedback(); setSaved(places.map((old, index) => (index === holding ? place : old))); };
++  const press = (event) => {
++    const box = event.currentTarget.getBoundingClientRect();
++    // A screen reader's press says nothing of where it is.
++    if (!box.width || !(event.clientX || event.clientY)) return;
++    const place = nearestPlace(((event.clientX - box.left) / box.width) * SIZE, ((event.clientY - box.top) / box.height) * SIZE, rings);
++    if (!place) return;
++    put(place);
++    // The first press of a point goes on to the next one that has none.
++    const empty = places.findIndex((old, index) => !old && index !== holding);
++    if (!places[holding] && empty >= 0) hold(empty);
++  };
++  // Before a point is plotted, and at the pole, a turn only changes the way it faces: it goes out that way.
++  const now = places[holding];
++  const turnBy = (by) => {
++    const mark = markOf((now?.[0] ? now[1] : facing) + by);
++    setFacing(mark);
++    if (now?.[0]) put([now[0], mark]);
++  };
++  const goOut = (by) => {
++    const ring = Math.max(0, Math.min(rings, (now?.[0] ?? 0) + by));
++    const mark = now?.[0] ? now[1] : facing;
++    setFacing(mark);
++    put(ring ? [ring, mark] : [0, 0]);
++  };
++  const KEYS = { ArrowLeft: () => turnBy(1), ArrowRight: () => turnBy(-1), ArrowUp: () => goOut(1), ArrowDown: () => goOut(-1) };
++  const onKeyDown = (event) => {
++    if (event.altKey || event.ctrlKey || event.metaKey) return;
++    if (Object.hasOwn(KEYS, event.key)) KEYS[event.key]();
++    else if (event.key === ' ' || event.key === 'Enter') { if (!now) put([0, 0]); hold((holding + 1) % asked.length); } else return;
++    event.preventDefault();
++    event.stopPropagation();
++  };
++
++  const check = () => {
++    const result = gradeToolCheck(polarGridGrader(), questionData, work);
++    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode, parts: result.parts, isComplete: result.isComplete });
++  };
++  const wrong = ({ metadata }) => {
++    if (!metadata?.isComplete) return 'Plot every point first.';
++    const parts = metadata.parts || [];
++    const good = parts.filter((part) => part.isCorrect).length;
++    return `${good} of the ${count(parts.length, 'point')} ${good === 1 ? 'is' : 'are'} in the right place.`;
++  };
++
++  const faces = now?.[0] ? now[1] : facing;
++  const plotted = places.filter(Boolean).length;
++  // Joined in order, as far as the points beside each other are plotted; all the way round when the θ's are.
++  const joined = mode !== 'plotCurve' ? [] : asked.map((_, index) => [places[index], places[(index + 1) % asked.length], index + 1 < asked.length || read.closed]).filter(([from, to, join]) => from && to && join);
++  const moveButton = (label, name, act) => <button type="button" aria-label={name} data-polar-move={name} onClick={act} style={plainButton}>{label}</button>;
++  return (
++    <ToolShell title="Polar Graphs" subtitle="Every ring is one unit from the next. The pole is in the middle.">
++      <TaskCard question={questionData} task={kind.task} steps={[...kind.steps, 'From the keyboard: focus the grid. Left and right turn the point, up and down move it out and in, and Space goes to the next one.']} />
++      <ToolSplit>
++        <div data-polar-frame="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
++          <svg
++            role="application"
++            tabIndex={0}
++            aria-label={`Round grid. Left and right arrows turn, up and down move out and in. ${nameOf(holding)}: ${where(now, read)}.`}
++            viewBox={`0 0 ${SIZE} ${SIZE}`}
++            onClick={press}
++            onKeyDown={onKeyDown}
++            style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)', cursor: 'pointer' }}
++            data-polar-grid=""
++            data-mm-drawing=""
++          >
++            <g aria-hidden="true">
++              <RoundGrid read={read} />
++              {feedback?.isCorrect && read.curve ? <polyline points={curvePoints(read.curve, rings)} fill="none" style={{ stroke: 'var(--mm-primary)' }} strokeWidth="3.5" strokeLinejoin="round" data-polar-curve="" data-mm-plane-part="line" />
++                : joined.map(([from, to], index) => <polyline key={index} points={pointsOf([placeSpot(from, rings), placeSpot(to, rings)])} fill="none" style={{ stroke: 'var(--mm-primary)' }} strokeWidth="2.5" strokeDasharray="7 5" data-polar-join="" data-mm-plane-part="line" />)}
++              {now?.[0] ? null : <line x1={MIDDLE} y1={MIDDLE} x2={spot(faces, RADIUS / rings)[0]} y2={spot(faces, RADIUS / rings)[1]} style={{ stroke: 'var(--mm-text-strong)' }} strokeWidth="3" data-polar-facing="" data-mm-plane-part="cursor" />}
++              {places.map((place, index) => {
++                if (!place) return null;
++                const [cx, cy] = placeSpot(place, rings);
++                // Two points at one place share it, and their names stand side by side.
++                const shares = places.slice(0, index).filter((other) => other && other[0] === place[0] && other[1] === place[1]).length;
++                return (
++                  <g key={index}>
++                    <circle cx={cx} cy={cy} r={index === holding ? 9 : 7} strokeWidth="2.5" style={{ fill: 'var(--mm-primary)', stroke: 'var(--mm-graph-bg)' }} data-polar-point={index + 1} data-mm-plane-part="closed" />
++                    {asked[index].name ? <text x={cx + 12 + 17 * shares} y={cy - 13} style={{ fill: 'var(--mm-text-strong)', fontSize: 20, fontWeight: 800, stroke: 'var(--mm-graph-bg)', strokeWidth: 5, paintOrder: 'stroke' }}>{asked[index].name}</text> : null}
++                  </g>
++                );
++              })}
++            </g>
++          </svg>
++        </div>
++        <Panel title={mode === 'plotCurve' ? 'A point for each θ' : 'Your points'}>
++          <div style={{ textAlign: 'left' }}>
++            <div role="group" aria-label="Which point to plot or move" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 8 }}>
++              {asked.map((_, index) => <button key={index} type="button" aria-pressed={holding === index} data-polar-hold={index + 1} onClick={() => hold(index)} style={holding === index ? chosen : plainButton}>{nameOf(index)}{places[index] ? <span aria-label=", plotted"> ✓</span> : null}</button>)}
++            </div>
++            <p role="status" data-polar-words="" style={{ margin: '10px 0', fontWeight: 700 }}>{nameOf(holding)}: {where(now, read)}{now?.[0] || !facing ? '' : `, facing ${count(facing, 'mark')} counterclockwise`}. {plotted} of {asked.length} plotted.</p>
++            <div role="group" aria-label={`Move ${nameOf(holding)}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
++              {moveButton('↺ Turn', 'Turn counterclockwise', () => turnBy(1))}{moveButton('↻ Turn', 'Turn clockwise', () => turnBy(-1))}{moveButton('+ Out', 'Move out one ring', () => goOut(1))}{moveButton('− In', 'Move in one ring', () => goOut(-1))}
++            </div>
++            <button type="button" data-polar-clear="" disabled={!plotted} onClick={() => { clearFeedback(); setSaved([]); hold(0); }} style={{ ...faded(!plotted), marginTop: 10 }}>Start again</button>
++          </div>
++          <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
++          {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? kind.right : wrong(feedback)}</ResultPill></div> : null}
++          <HintPanel hints={kind.hints} onHintUsed={() => onAction?.('HINT_USED')} />
++        </Panel>
++      </ToolSplit>
++    </ToolShell>
++  );
++}
+diff --git a/src/tools/polarGrid/polarDrawing.js b/src/tools/polarGrid/polarDrawing.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..326e098a1f221c983708fe3cd042dd7cd19140c5
+--- /dev/null
++++ b/src/tools/polarGrid/polarDrawing.js
+@@ -0,0 +1,37 @@
++/*
++ * WHERE THE ROUND GRID IS DRAWN, on the screen (PolarGrid.jsx). In the units of a drawing
++ * SIZE wide. Pure: no React.
++ */
++import { MARKS } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
++import { radiusOf } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
++
++export const SIZE = 470;
++export const MIDDLE = SIZE / 2;
++export const RADIUS = 165;
++
++/** `distance` from the pole, `steps` marks round (counterclockwise is up the page). */
++export const spot = (steps, distance = RADIUS) => {
++  const angle = (steps * Math.PI) / 12;
++  return [MIDDLE + distance * Math.cos(angle), MIDDLE - distance * Math.sin(angle)];
++};
++/** Where a place [ring, mark] is on a grid of `rings`. */
++export const placeSpot = ([ring, mark], rings) => spot(mark, (ring * RADIUS) / rings);
++/** The place nearest a spot on the drawing, or null outside the grid. */
++export const nearestPlace = (x, y, rings) => {
++  const [right, up] = [x - MIDDLE, MIDDLE - y];
++  const ring = Math.round((Math.hypot(right, up) * rings) / RADIUS);
++  if (ring > rings) return null;
++  const mark = Math.round((Math.atan2(up, right) * 12) / Math.PI);
++  return ring === 0 ? [0, 0] : [ring, ((mark % MARKS) + MARKS) % MARKS];
++};
++/** Where an angle is written: outside the grid, away from it. */
++export const anglePlace = (mark) => {
++  const [x, y] = spot(mark, RADIUS + 14);
++  return { x, y, anchor: Math.abs(x - MIDDLE) < 1 ? 'middle' : x < MIDDLE ? 'end' : 'start' };
++};
++/** The ring numbers that have room: every one, or every other on a grid of more than five. */
++export const ringNumbers = (rings) => Array.from({ length: rings }, (_, index) => index + 1).filter((ring) => rings <= 5 || (rings - ring) % 2 === 0);
++
++export const pointsOf = (spots) => spots.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
++/** The whole graph of an equation, for one turn of θ. */
++export const curvePoints = (curve, rings) => pointsOf(Array.from({ length: 361 }, (_, degree) => spot(degree / 15, (radiusOf(curve, (degree * Math.PI) / 180) * RADIUS) / rings)));
+diff --git a/src/tools/polarGrid/polarGridLoader.js b/src/tools/polarGrid/polarGridLoader.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..556533ad94f9968a8e54a7a1dd51931336d0851b
+--- /dev/null
++++ b/src/tools/polarGrid/polarGridLoader.js
+@@ -0,0 +1,6 @@
++/*
++ * The loader for polar points and graphs, kept out of toolRegistry.js, which calls it
++ * only while NEW_COURSES is on (functions/shared/newCoursesSwitch.mjs), as
++ * unitCircleLoader.js.
++ */
++export const polarToolLoaders = () => ({ polarGrid: () => import('./PolarGrid.jsx') });
+diff --git a/src/tools/toolCapabilities.js b/src/tools/toolCapabilities.js
+index 53e485e4c9202b2f8e20a9eeed33ca2fbfe6f287..c441401a27204437facd66d4c42cae7d88c7ebeb 100644
+--- a/src/tools/toolCapabilities.js
++++ b/src/tools/toolCapabilities.js
+@@ -62,5 +62,6 @@ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_CAPABILITIES.proofBuilder
+ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_CAPABILITIES.unitCircle = TOOL_CAPABILITIES.planeFigures;
+ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_CAPABILITIES.pieceGraph = TOOL_CAPABILITIES.planeFigures;
+ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_CAPABILITIES.waveGraph = TOOL_CAPABILITIES.planeFigures;
++if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_CAPABILITIES.polarGrid = TOOL_CAPABILITIES.planeFigures;
+ 
+ export const getToolCapabilities = (toolId) => TOOL_CAPABILITIES[toolId] || {};
+diff --git a/src/tools/toolCatalog.js b/src/tools/toolCatalog.js
+index cfc322fb11bf614023e6a1f49d998db347d7a38e..4956117692ba263595afee57c1f430a73f1aa2ec 100644
+--- a/src/tools/toolCatalog.js
++++ b/src/tools/toolCatalog.js
+@@ -44,7 +44,7 @@ export const TOOL_CATALOG = Object.freeze({
+   // Shapes on the Plane, for Geometry and grade 8's 8.10C (functions/shared/newCoursesSwitch.mjs): only while the switch is on.
+   ...(((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) ? { planeFigures: { label: 'Shapes on the Plane', courses: (globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['Grade 8', 'Geometry'] : ['Grade 8'] } } : null),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { proofBuilder: { label: 'Proof Builder', courses: ['Geometry'] } } : null),
+-  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: { label: 'Unit Circle', courses: ['Precalculus'] }, pieceGraph: { label: 'Step and Piecewise Graphs', courses: ['Precalculus'] }, waveGraph: { label: 'Sine and Cosine Graphs', courses: ['Precalculus'] } } : null),
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { unitCircle: { label: 'Unit Circle', courses: ['Precalculus'] }, pieceGraph: { label: 'Step and Piecewise Graphs', courses: ['Precalculus'] }, waveGraph: { label: 'Sine and Cosine Graphs', courses: ['Precalculus'] }, polarGrid: { label: 'Polar Graphs', courses: ['Precalculus'] } } : null),
+ });
+ 
+ export const TOOL_CATALOG_IDS = Object.freeze(Object.keys(TOOL_CATALOG));
+diff --git a/src/tools/toolRegistry.js b/src/tools/toolRegistry.js
+index f0693df32491acd9d231e854fe44542780f14207..bb9713a7998a76b5bdd6fb77b3bc802500dc5b0e 100644
+--- a/src/tools/toolRegistry.js
++++ b/src/tools/toolRegistry.js
+@@ -14,6 +14,7 @@ import { proofToolLoaders } from './proofBuilder/proofBuilderLoader.js';
+ import { circleToolLoaders } from './unitCircle/unitCircleLoader.js';
+ import { pieceToolLoaders } from './pieceGraph/pieceGraphLoader.js';
+ import { waveToolLoaders } from './waveGraph/waveGraphLoader.js';
++import { polarToolLoaders } from './polarGrid/polarGridLoader.js';
+ 
+ const REGISTRY_WORK_VIEW_IDS = new Set([...STAGE_3D_WORK_VIEW_IDS, 'dataModelingLab', 'regressionCalculator']);
+ 
+@@ -57,6 +58,7 @@ const TOOL_LOADERS = {
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? circleToolLoaders() : null),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? pieceToolLoaders() : null),
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? waveToolLoaders() : null),
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? polarToolLoaders() : null),
+ };
+ // "Place a point" too, with its switch on (functions/shared/placePointSwitch.mjs).
+ if (globalThis.__PLACE_A_POINT__) TOOL_LOADERS.intervalNumberLine = () => import('./intervalNumberLine/NumberLineByMode.jsx');
+diff --git a/src/tools/toolSchemas.js b/src/tools/toolSchemas.js
+index ee636c1be5e99eda0003851119aa853985d2ebae..ee563695b435c67e5862dcd69713adaf89ec41d0 100644
+--- a/src/tools/toolSchemas.js
++++ b/src/tools/toolSchemas.js
+@@ -29,6 +29,7 @@ import { proofQuestionProblems } from '../../functions/shared/toolMath/proofBuil
+ import { unitCircleQuestionProblems } from '../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ import { pieceQuestionProblems } from '../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+ import { waveQuestionProblems } from '../../functions/shared/toolMath/waveGraph/waveMath.mjs';
++import { polarGridQuestionProblems } from '../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
+ const TOOL_IDS = new Set([
+   'dataModelingLab','regressionCalculator','inverseCompositionLab','functionOperationsLab','systemsWorkspace','parabolaGeometryLab','polynomialWorkshop',
+   'signSolutionAnalyzer','sequenceExplorer','complexPlaneLab','exponentialLogBridge','transformationsLab',
+@@ -46,6 +47,7 @@ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_IDS.add('proofBuilder');
+ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_IDS.add('unitCircle');
+ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_IDS.add('pieceGraph');
+ if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_IDS.add('waveGraph');
++if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_IDS.add('polarGrid');
+ 
+ const isPositiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) >= 1;
+ const isValidLogBase = (value) => Number.isFinite(Number(value)) && Number(value) > 0 && Math.abs(Number(value) - 1) > 1e-6;
+@@ -213,6 +215,7 @@ export const validateToolQuestion = (question = {}) => {
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'unitCircle') errors.push(...unitCircleQuestionProblems(question));
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'pieceGraph') errors.push(...pieceQuestionProblems(question));
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'waveGraph') errors.push(...waveQuestionProblems(question));
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'polarGrid') errors.push(...polarGridQuestionProblems(question));
+ 
+   if (toolId === 'dataModelingLab') {
+     if (question.points && (!Array.isArray(question.points) || question.points.length < 3)) errors.push('dataModelingLab requires at least 3 data points.');
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 70a9f65257d4fd574a9eec9658063c94af88370e..75598875ba53ba252e8cbd98a23cd44b7d384856 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -233,6 +233,11 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { waveGraph: entry(['waveGraph/WaveGraph.jsx', 'waveGraph/DescribeWave.jsx', 'waveGraph/DescribeInverse.jsx', 'waveGraph/DescribeTangent.jsx', 'waveGraph/DescribeSecant.jsx'], {
+     holding: 'Which of the two points the next press or arrow key moves. Selection, not an answer; both points are draft-backed.',
+   }) } : null),
++  // Polar points and graphs (only in a build with the switch on).
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { polarGrid: entry(['polarGrid/PolarGrid.jsx'], {
++    holding: 'Which point the next press or arrow key moves. Selection, not an answer; every plotted point is draft-backed.',
++    facing: 'Which way a point not plotted yet, or at the pole, will go out. No part of the answer until it does.',
++  }) } : null),
+   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
+     activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
+     confirmed: 'Whether Check is asking "check the matrix as it was given?" after one press. A prompt, not work; it asks again after a reload.',
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 1be1c3bca3d836c86ddf2073993d21d59f026522..ba25b1ac59d0f588c123c16d9087866bcc43ced0 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -36,6 +36,16 @@ const CIRCLES = {
+   '0 ≤ θ < 2π, with reference angle π/3.': { marks: [4, 8, 16, 20] },
+ };
+ 
++// Each round grid's dots, worked by hand as [units from the pole, degrees round], and its graph at θ = 90°, 180° and 270°.
++const POLAR = {
++  'Plot A(3, π/3), B(−2, 3π/4)': { rings: 4, names: 'ABCD', places: [[3, 60], [2, 315], [4, 270], [0, 0]], along: null },
++  'Plot A(5, 30°) and B(−5, 210°)': { rings: 6, names: 'AB', places: [[5, 30], [5, 30]], along: null },
++  'Graph r = 4cos(θ)': { rings: 4, names: '', places: [[4, 0], [2, 60], [0, 0], [2, 300]], along: [[0, 0], [4, 0], [0, 0]] },
++  'Graph r = 2 + 2sin(θ)': { rings: 4, names: '', places: [[2, 0], [3, 30], [4, 90], [3, 150], [2, 180], [1, 210], [0, 0], [1, 330]], along: [[4, 90], [2, 180], [0, 0]] },
++  'Graph one petal of r = 4sin(2θ)': { rings: 4, names: '', places: [[0, 0], [2, 15], [4, 45], [2, 75], [0, 0]], along: [[0, 0], [0, 0], [0, 0]] },
++  'Graph r = 1 − 2cos(θ)': { rings: 4, names: '', places: [[1, 180], [0, 0], [1, 90], [2, 120], [3, 180], [2, 240], [1, 270], [0, 0]], along: [[1, 90], [3, 180], [1, 270]] },
++};
++
+ // Each graph's lines from left to right, its dots, and its arrowheads: where the tip is on the grid's edge, and −1 for left.
+ const GRAPHS = {
+   'y = x + 2 when x < 1, and y = −1 when x ≥ 1.': { drawn: [[[-8, -6], [1, 3]], [[1, -1], [8, -1]]], dots: [[1, 3, 'open'], [1, -1, 'filled']], heads: [[-8, -6, -1], [8, -1, 1]] },
+@@ -151,7 +161,7 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+   assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
+   // Every circle and piecewise graph, found by its question's own words.
+-  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length + Object.keys(INVERSES_READ).length + Object.keys(TANGENTS).length + Object.keys(SECANTS).length + Object.keys(SECANTS_READ).length + Object.keys(TANGENTS_READ).length + Object.keys(ARCTANGENTS).length + Object.keys(ARCTANGENTS_READ).length, `${mode}: a drawing for each question`);
++  assert.equal(drawings.length, Object.keys(CIRCLES).length + Object.keys(POLAR).length + Object.keys(GRAPHS).length + Object.keys(DESCRIBED).length + Object.keys(WAVES).length + Object.keys(READ).length + Object.keys(INVERSES).length + Object.keys(INVERSES_READ).length + Object.keys(TANGENTS).length + Object.keys(SECANTS).length + Object.keys(SECANTS_READ).length + Object.keys(TANGENTS_READ).length + Object.keys(ARCTANGENTS).length + Object.keys(ARCTANGENTS_READ).length, `${mode}: a drawing for each question`);
+   const showing = (prompt) => { const found = drawings.filter(({ says }) => says.includes(prompt)); assert.equal(found.length, 1, `${mode}: ${prompt}`); return found[0]; };
+   drawings.forEach(({ says, width, lines }) => { assert.ok(width >= 300, `${mode}: ${width}px wide: ${says}`); assert.equal(lines, 0, `${mode}: the drawing is the place to answer, with no empty box under it: ${says}`); });
+   for (const [prompt, { turn, marks }] of Object.entries(CIRCLES)) {
+@@ -166,6 +176,10 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+       assert.ok(tip < 0.1 && points === Math.sign(turn), `${mode}: the arrow is at the curve's end and points the way it turns: ${prompt}`);
+     }
+   }
++  for (const [prompt, wanted] of Object.entries(POLAR)) {
++    const { rings, names, places, along } = showing(prompt);
++    assert.deepEqual({ rings, names, places, along }, mode === 'student' ? { rings: wanted.rings, names: '', places: [], along: null } : wanted, `${mode}: ${prompt}`);
++  }
+   for (const [prompt, wanted] of Object.entries({ ...GRAPHS, ...DESCRIBED })) {
+     const { drawn, dots, heads, curves } = showing(prompt);
+     const { curves: rules = [], ...straight } = wanted;
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index 6526e6f2d9046a0e96ce3324dcf1eb78a3360a1e..ce3f61de16373db38a4e7247474e2ffeb09ec113 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -10,6 +10,7 @@ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
++import { POLAR_ITEMS } from './polarGridItems.mjs';
+ import '../../src/index.css';
+ 
+ const outputMode = new URLSearchParams(window.location.search).get('mode') || 'student';
+@@ -19,7 +20,7 @@ const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text:
+ const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
+ // Figures that reach far from the origin: the paper's grid is wider than the screen's.
+ const reaching = (far) => ({ ...PLANE_FIGURE_ITEMS.rule, questionId: `far-${far}`, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
+-const everyQuestion = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), ...Object.values(INVERSE_READING_ITEMS), ...Object.values(TANGENT_ITEMS), ...Object.values(TANGENT_READING_ITEMS), ...Object.values(ARCTANGENT_ITEMS), ...Object.values(ARCTANGENT_READING_ITEMS), ...Object.values(SECANT_ITEMS), ...Object.values(SECANT_READING_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++const everyQuestion = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), ...Object.values(POLAR_ITEMS), ...Object.values(PIECE_ITEMS), ...Object.values(PIECE_READING_ITEMS), ...Object.values(WAVE_ITEMS), ...Object.values(WAVE_READING_ITEMS), ...Object.values(INVERSE_ITEMS), ...Object.values(INVERSE_READING_ITEMS), ...Object.values(TANGENT_ITEMS), ...Object.values(TANGENT_READING_ITEMS), ...Object.values(ARCTANGENT_ITEMS), ...Object.values(ARCTANGENT_READING_ITEMS), ...Object.values(SECANT_ITEMS), ...Object.values(SECANT_READING_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
+ 
+ // Printed as two papers, ?part=1 and ?part=2: one of them all takes minutes to make.
+ const half = Math.ceil(everyQuestion.length / 2);
+@@ -41,6 +42,19 @@ const questions = new URLSearchParams(window.location.search).get('part') === '2
+   const markOf = ([x, y]) => (Math.atan2(200 - y, x - 200) * 12) / Math.PI;
+   /** The marks gone through from place to place, whole turns and direction counted. */
+   const turned = (places) => places.slice(1).reduce((sum, place, index) => { const by = markOf(place) - markOf(places[index]); return sum + (by > 12 ? by - 24 : by < -12 ? by + 24 : by); }, 0);
++  /** Each dot on a round grid as [units from the pole, degrees round], and where the graph is a quarter, half and three quarters of the way. */
++  const polarShows = (svg) => {
++    const rings = [...svg.querySelectorAll('[data-polar-ring]')].map((node) => node.r.baseVal.value);
++    const middle = svg.querySelector('[data-polar-ring]').cx.baseVal.value;
++    const polar = ([x, y]) => { const far = Math.hypot(x - middle, middle - y) / rings[0]; return [Math.round(far * 100) / 100, far < 0.01 ? 0 : Math.round(((Math.atan2(middle - y, x - middle) * 180) / Math.PI + 360) % 360)]; };
++    const graph = svg.querySelector('[data-polar-curve]');
++    const along = graph && graph.getAttribute('points').split(' ').map((pair) => pair.split(',').map(Number));
++    return {
++      rings: rings.length, names: [...svg.querySelectorAll('[data-polar-name]')].map((node) => node.textContent).join(''),
++      places: [...svg.querySelectorAll('[data-polar-dot]')].map((node) => polar([node.cx.baseVal.value, node.cy.baseVal.value])),
++      along: along ? [90, 180, 270].map((index) => polar(along[index])) : null,
++    };
++  };
+   const circleShows = (svg) => {
+     const side = svg.querySelector('[data-circle-side]');
+     const [curve, arrow] = [...svg.querySelectorAll('polyline')].map(spots);
+@@ -107,8 +121,8 @@ const questions = new URLSearchParams(window.location.search).get('part') === '2
+         const over = numbers.slice(index + 1).find(({ box: other }) => box.left < other.right && other.left < box.right && box.top + 2 < other.bottom - 2 && other.top + 2 < box.bottom - 2);
+         if (over) wrong.add(`printed over each other: ${says} and ${over.says}`);
+       });
+-      const labels = [...svg.querySelectorAll('[data-circle-label], [data-piece-number], [data-wave-number]')].map((node) => ({ says: node.textContent, box: node.getBoundingClientRect() }));
+-      const shows = { 'Unit circle': circleShows, 'Grid for a piecewise graph': piecesShow, 'Grid marked for a wave': waveShows }[svg.getAttribute('aria-label')];
++      const labels = [...svg.querySelectorAll('[data-circle-label], [data-piece-number], [data-wave-number], [data-polar-label]')].map((node) => ({ says: node.textContent, box: node.getBoundingClientRect() }));
++      const shows = { 'Unit circle': circleShows, 'Grid for a piecewise graph': piecesShow, 'Grid marked for a wave': waveShows, 'Round grid': polarShows }[svg.getAttribute('aria-label')];
+       const card = svg.closest('article');
+       if (shows && card && board.width) drawings.set(card.textContent, { says: card.textContent, width: Math.round(board.width), lines: [...card.querySelectorAll('div')].filter((node) => node.style.backgroundImage.startsWith('repeating-linear-gradient')).length, ...shows(svg) });
+       labels.forEach(({ says, box }, index) => {
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 185a7ef0aab8a27325ae6ed3f933e90b36718e55..e3b4ca0ab0d81bf0ba624bf6b3ab8bf55521b137 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -1,6 +1,6 @@
+ // THE NEW COURSES' TOOLS (Shapes on the Plane, the Proof Builder, the Unit Circle, step and piecewise graphs, sine and cosine graphs), mounted through the real QuestionEngine the way App.jsx
+ // mounts a student's question, in a dev server whose build constant has
+-// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs, tangentGraph.mjs, waveReading.mjs, inverseReading.mjs, tangentReading.mjs, arctanGraph.mjs and secantGraph.mjs.
++// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, pieceReading.mjs, waveGraph.mjs, inverseGraph.mjs, tangentGraph.mjs, waveReading.mjs, inverseReading.mjs, tangentReading.mjs, arctanGraph.mjs, secantGraph.mjs and polarGrid.mjs.
+ //
+ //   &tries=1    the question already tried once: its second hint opens after a try
+ //   ?setting=1  Pre-Flight's setting for written proofs, on its own
+@@ -20,6 +20,7 @@ import { questionFromToolPayload } from '../../src/platform/path/pathToolRespons
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS, freeOf } from './proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
++import { POLAR_ITEMS } from './polarGridItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import COMPOSITE_SET from '../../docs/plans/new-courses/teacher-import/One_Function_from_Two.json';
+@@ -51,7 +52,7 @@ function Setting() {
+ }
+ const params = new URLSearchParams(window.location.search);
+ const item = params.get('item') || 'image';
+-const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, question]) => [`tangent-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, question]) => [`level-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, question]) => [`secant-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, question]) => [`secant-read-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
++const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...UNIT_CIRCLE_ITEMS, ...Object.fromEntries(Object.entries(POLAR_ITEMS).map(([name, question]) => [`polar-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_ITEMS).map(([name, question]) => [`piece-${name}`, question])), ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, question]) => [`describe-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, question]) => [`tangent-${name}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, question]) => [`branch-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, question]) => [`level-${name}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, question]) => [`level-read-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, question]) => [`secant-${name}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, question]) => [`secant-read-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_ITEMS).map(([name, question]) => [`inverse-${name}`, question])), ...Object.fromEntries(Object.entries(INVERSE_READING_ITEMS).map(([name, question]) => [`angle-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_ITEMS).map(([name, question]) => [`wave-${name}`, question])), ...Object.fromEntries(Object.entries(WAVE_READING_ITEMS).map(([name, question]) => [`read-${name}`, question])), ...EXACT_ITEMS }[item];
+ if (params.get('asks')) authored.asks = params.get('asks').split(',');
+ const issued = params.get('issued') === '1' ? buildPublicToolPayload(authored) : null;
+ window.__mmGraded = [];
+diff --git a/tests/browser/polarGrid.mjs b/tests/browser/polarGrid.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a2095920cd3233776c6593723ab2ac8f3c6532d
+--- /dev/null
++++ b/tests/browser/polarGrid.mjs
+@@ -0,0 +1,146 @@
++/*
++ * POLAR POINTS AND GRAPHS, IN A REAL BROWSER, WITH THE SWITCH ON
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G). Real Chromium at
++ * 1366x768 and 390x844, each question mounted through QuestionEngine on a dev server
++ * whose build constant turns NEW_COURSES on:
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/polarGrid.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ * By press, by the arrow keys and by the buttons. Where each point belongs is worked out
++ * here from the sine and cosine of its angle, and compared with where it is drawn. Then
++ * again as My Math Path sends the question: never a point's place, marked by its contract.
++ * CAPTURE=<file> writes the last raw work of each, which tests/platform/polarGrid.test.mjs marks.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++const GRID = '[data-polar-grid]';
++const RADIUS = 165 / 470;
++const PI = Math.PI;
++/* [question, rings, r and θ of each point, as a student would work them out] */
++const RIGHT = {
++  points: [4, [[3, PI / 3], [-2, (3 * PI) / 4], [4, (-5 * PI) / 2], [0, PI / 6]]],
++  twins: [6, [[5, PI / 6], [-5, (7 * PI) / 6]]],
++  circle: [4, [0, PI / 3, PI / 2, (2 * PI) / 3].map((t) => [4 * Math.cos(t), t])],
++  cardioid: [4, [0, 1, 3, 5, 6, 7, 9, 11].map((n) => (n * PI) / 6).map((t) => [2 + 2 * Math.sin(t), t])],
++  petal: [4, [0, 1, 3, 5, 6].map((n) => (n * PI) / 12).map((t) => [4 * Math.sin(2 * t), t])],
++  loop: [4, [0, 60, 90, 120, 180, 240, 270, 300].map((d) => (d * PI) / 180).map((t) => [1 - 2 * Math.cos(t), t])],
++};
++const errors = [];
++const captured = {};
++const size = (page) => page.locator(GRID).boundingBox();
++/** Where (r, θ) is on the screen. */
++const spot = async (page, rings, [r, theta]) => {
++  await page.locator(GRID).scrollIntoViewIfNeeded();
++  const box = await size(page);
++  const out = (r / rings) * RADIUS * box.width;
++  return [box.x + box.width / 2 + out * Math.cos(theta), box.y + box.height / 2 - out * Math.sin(theta)];
++};
++const drawnAt = async (page, index) => {
++  const box = await page.locator(`[data-polar-point="${index + 1}"]`).boundingBox();
++  return [box.x + box.width / 2, box.y + box.height / 2];
++};
++const words = (page) => page.locator('[data-polar-words]').textContent();
++const check = async (page, count) => {
++  await page.waitForFunction(() => !document.querySelector('[data-mm-enter-action="submit"]').hasAttribute('data-mm-blank-submit'));
++  await page.locator('[data-mm-enter-action="submit"]').click();
++  await page.waitForFunction((wanted) => window.__mmGraded.length === wanted, count, { timeout: 10000 });
++  return page.evaluate(() => window.__mmGraded.at(-1));
++};
++
++try {
++  for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true]]) {
++    const at = (item) => `${item} at ${width}x${height}${issued ? ', issued by the server' : ''}`;
++    const touch = device === 'phone';
++    const open = async (item) => {
++      const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, deviceScaleFactor: shots ? 2 : 1 });
++      const page = await context.newPage();
++      page.on('pageerror', (error) => errors.push(`${at(item)}: ${error?.message || error}`));
++      page.on('console', (message) => { if (message.type() === 'error' && !/favicon\.ico$|\/@fs\/.*\.woff2$/.test(message.location().url || '')) errors.push(`${at(item)}: ${message.text()}`); });
++      await page.goto(`${origin}/tests/browser/planeFigures.html?item=polar-${item}${issued ? '&issued=1' : ''}`, { waitUntil: 'networkidle' });
++      await page.locator(GRID).waitFor();
++      return page;
++    };
++    const shot = async (page, name) => { if (shots && !issued) await screenshotKeepingTouch(page, { path: path.join(shots, `polar-${name}-${device}.png`) }); };
++    const press = async (page, ...place) => (touch ? page.touchscreen.tap(...place) : page.mouse.click(...place));
++
++    for (const [item, [rings, points]] of Object.entries(RIGHT)) {
++      const page = await open(item);
++      if (issued) {
++        assert.deepEqual(await page.evaluate(() => Object.keys(window.__mmIssued.tool).sort()), ['asked', 'closed', 'labels', 'mode', 'prompt', 'rings', 'unit'], `${at(item)}: only the named fields are sent`);
++      }
++      assert.equal(await page.locator('[data-polar-hold]').count(), points.length, at(item));
++      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++      assert.ok(wide <= 0, `${at(item)}: the page scrolls sideways by ${wide}px`);
++      // Each written number and angle can be read, and stays on the drawing.
++      for (const text of await page.locator(`${GRID} text`).evaluateAll((all) => all.map((one) => { const [box, grid] = [one, one.ownerSVGElement].map((each) => each.getBoundingClientRect()); return { says: one.textContent, px: (parseFloat(getComputedStyle(one).fontSize) * grid.width) / 470, inside: box.left >= grid.left && box.right <= grid.right && box.top >= grid.top && box.bottom <= grid.bottom }; }))) assert.ok(text.px >= 12 && text.inside, `${at(item)}: ${JSON.stringify(text)}`);
++      for (const [index, point] of points.entries()) {
++        const place = await spot(page, rings, point);
++        // A little off: the nearest place is taken. Near the pole the directions are close together (on a
++        // phone 7 px at the first ring), so a finger there may need the Turn buttons, used further down.
++        const apart = (Math.max(1, Math.abs(point[0])) / rings) * RADIUS * (await size(page)).width * (PI / 12);
++        const off = Math.min(4, apart / 3);
++        await press(page, place[0] + off * 0.8, place[1] - off * 0.6);
++        const drawn = await drawnAt(page, index);
++        const wanted = await spot(page, rings, point);
++        assert.ok(Math.hypot(drawn[0] - wanted[0], drawn[1] - wanted[1]) < 1.5, `${at(item)}: point ${index + 1} is drawn where it belongs`);
++        assert.doesNotMatch(await words(page), /\(\d/, 'the screen does not name the point');
++      }
++      if (item !== 'points' && item !== 'twins') assert.equal(await page.locator('[data-polar-join]').count(), item === 'petal' ? points.length - 1 : points.length, `${at(item)}: the points are joined in order`);
++      await shot(page, item);
++      const graded = await check(page, 1);
++      assert.equal(graded.isCorrect, true, at(item));
++      if (issued) captured[item] = { pathToolId: 'polarGrid', rawWork: graded.raw };
++      if (!issued && RIGHT[item][1].length > 2 && item !== 'points') { await page.locator('[data-polar-curve]').waitFor({ timeout: 3000 }); await shot(page, `${item}-right`); }
++      await page.context().close();
++    }
++
++    // From the keyboard alone: 3 rings out at π/3; a negative r, the other way; down and round; and the pole by Space.
++    const page = await open('points');
++    await press(page, ...await spot(page, 4, [1, 0]));
++    assert.match(await words(page), /Point B: not plotted yet\. 1 of 4/, at('the next point is chosen'));
++    await page.locator('[data-polar-clear]').click();
++    assert.match(await words(page), /Point A: not plotted yet\. 0 of 4/, at('start again'));
++    assert.equal(await page.locator('[data-polar-point]').count(), 0);
++    await page.locator(GRID).focus();
++    const many = async (key, times) => { for (let i = 0; i < times; i += 1) await page.keyboard.press(key); };
++    await many('ArrowLeft', 4);
++    assert.match(await words(page), /Point A: not plotted yet, facing 4 marks counterclockwise\. 0 of 4 plotted/, at('keyboard'));
++    await many('ArrowUp', 3);
++    assert.match(await words(page), /Point A: ring 3, 4 marks counterclockwise, on the line labeled π\/3\. 1 of 4/, at('keyboard'));
++    await page.keyboard.press(' ');
++    await many('ArrowRight', 3); await many('ArrowUp', 6); await many('ArrowDown', 2);
++    assert.match(await words(page), /Point B: ring 2, 21 marks/, at('keyboard: no further out than the last ring'));
++    await page.keyboard.press('Enter');
++    await many('ArrowUp', 4); await many('ArrowRight', 6);
++    await page.keyboard.press(' '); await page.keyboard.press(' ');
++    assert.match(await words(page), /Point A: .* 4 of 4 plotted/, at('keyboard'));
++    // A wrong one is not said to be which, then put right with the buttons.
++    await page.locator('[data-polar-hold="2"]').click();
++    await page.locator('[data-polar-move="Turn counterclockwise"]').click();
++    const wrong = await check(page, 1);
++    assert.equal(wrong.isCorrect, false, at('keyboard'));
++    if (!issued) await page.getByText('3 of the 4 points are in the right place.').first().waitFor({ timeout: 3000 });
++    await shot(page, 'wrong');
++    await page.locator('[data-polar-move="Turn clockwise"]').click();
++    await page.locator('[data-polar-move="Move out one ring"]').click();
++    await page.locator('[data-polar-move="Move in one ring"]').click();
++    assert.equal((await check(page, 2)).isCorrect, true, at('buttons'));
++    await page.context().close();
++  }
++  assert.deepEqual(errors, []);
++  if (process.env.CAPTURE) writeFileSync(process.env.CAPTURE, `${JSON.stringify(captured, null, 2)}\n`);
++  console.log(`Polar points and graphs: ${Object.keys(RIGHT).length} questions by press, by keyboard and by button, on a laptop and a phone, here and as the server sends them. All as they should be.`);
++} finally { await browser.close(); }
+diff --git a/tests/browser/polarGridItems.mjs b/tests/browser/polarGridItems.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0f2b663f0ebbbec0ba1ec57c67ec88989218237
+--- /dev/null
++++ b/tests/browser/polarGridItems.mjs
+@@ -0,0 +1,12 @@
++/* Polar points and graphs, one question of each kind: for polarGrid.mjs in a browser and the tests in tests/platform. */
++const base = { type: 'polarGrid', toolId: 'polarGrid' };
++export const POLAR_ITEMS = {
++  // A negative r, an angle past one turn, and the pole.
++  points: { ...base, questionId: 'po-points', mode: 'plotPoints', points: ['(3, π/3)', '(-2, 3π/4)', '(4, -5π/2)', '(0, π/6)'], prompt: 'Plot A(3, π/3), B(−2, 3π/4), C(4, −5π/2) and D(0, π/6).' },
++  // Two names of one place, in degrees.
++  twins: { ...base, questionId: 'po-twins', mode: 'plotPoints', points: ['(5, 30°)', '(-5, 210°)'], rings: 6, labels: 'quarters', prompt: 'Plot A(5, 30°) and B(−5, 210°). What do you notice?' },
++  circle: { ...base, questionId: 'po-circle', mode: 'plotCurve', equation: 'r = 4cos(θ)', prompt: 'Graph r = 4cos(θ).' },
++  cardioid: { ...base, questionId: 'po-cardioid', mode: 'plotCurve', equation: 'r = 2 + 2sin(θ)', prompt: 'Graph r = 2 + 2sin(θ).' },
++  petal: { ...base, questionId: 'po-petal', mode: 'plotCurve', equation: 'r = 4sin(2θ)', at: ['0', 'π/12', 'π/4', '5π/12', 'π/2'], prompt: 'Graph one petal of r = 4sin(2θ), for θ from 0 to π/2.' },
++  loop: { ...base, questionId: 'po-loop', mode: 'plotCurve', equation: 'r = 1 - 2cos(θ)', unit: 'degrees', prompt: 'Graph r = 1 − 2cos(θ).' },
++};
+diff --git a/tests/fixtures/secureRichToolAnswers.mjs b/tests/fixtures/secureRichToolAnswers.mjs
+index 47e4375cab3d5bb268d10907dc61bd6b36acb241..6cf1505fffbe0d9d10250db2cfd4243245af686e 100644
+--- a/tests/fixtures/secureRichToolAnswers.mjs
++++ b/tests/fixtures/secureRichToolAnswers.mjs
+@@ -23,6 +23,7 @@ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { WAVE_ITEMS } from '../browser/waveGraphItems.mjs';
++import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
+ 
+ // Solve a linear relation in x by checking candidates — from the public text only.
+ const latexToMath = (text) => String(text)
+@@ -153,6 +154,8 @@ export const RICH_TOOL_ANSWERS = Object.freeze({
+   ...(newCoursesOn() ? { pieceGraph: { answer: () => ({ pieces: [{ a: { x: -2, y: 0, end: 'arrow' }, b: { x: 1, y: 3, end: 'open' } }, { a: { x: 1, y: -1, end: 'closed' }, b: { x: 4, y: -1, end: 'arrow' } }] }), wrong: () => ({ pieces: [{ a: { x: -2, y: 0, end: 'arrow' }, b: { x: 1, y: 3, end: 'closed' } }, { a: { x: 1, y: -1, end: 'open' }, b: { x: 4, y: -1, end: 'arrow' } }] }) } } : null),
+   // y = 2 sin x + 1, π/4 to a step: up through (0, 1), high at (π/2, 3).
+   ...(newCoursesOn() ? { waveGraph: { answer: () => ({ middle: { x: 0, y: 1 }, turn: { x: 2, y: 3 } }), wrong: () => ({ middle: { x: 0, y: 0 }, turn: { x: 2, y: 2 } }) } } : null),
++  // r = 4cos θ: (4, 0), (2, π/3), the pole, and r = −2 at 2π/3, which is down and to the right. Wrong: −2 taken as 2.
++  ...(newCoursesOn() ? { polarGrid: { answer: () => ({ places: [[4, 0], [2, 4], [0, 0], [2, 20]] }), wrong: () => ({ places: [[4, 0], [2, 4], [0, 0], [2, 8]] }) } } : null),
+   regressionCalculator: {
+     // The data is the question; running the regression on it is the process
+     // the item assesses, and the calculator does that for the student.
+@@ -197,6 +200,7 @@ export const AUTHORED_RICH_ITEMS = Object.freeze({
+   unitCircle: { ...UNIT_CIRCLE_ITEMS.sine, id: 'matrix-unit-circle' },
+   pieceGraph: { ...PIECE_ITEMS.rays, id: 'matrix-piece-graph' },
+   waveGraph: { ...WAVE_ITEMS.sine, id: 'matrix-wave-graph' },
++  polarGrid: { ...POLAR_ITEMS.circle, id: 'matrix-polar-grid' },
+   algebra: { id: 'matrix-algebra', type: 'algebra', prompt: 'Solve 4x - 3 = 9.', equationLatex: '4x - 3 = 9', variable: 'x', answer: 3 },
+ });
+ 
+diff --git a/tests/platform/fixtures/capturedPolarGrid.json b/tests/platform/fixtures/capturedPolarGrid.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9af500935d86e039f28d09682062c09f5efe4c1e
+--- /dev/null
++++ b/tests/platform/fixtures/capturedPolarGrid.json
+@@ -0,0 +1,168 @@
++{
++  "points": {
++    "pathToolId": "polarGrid",
++    "rawWork": {
++      "places": [
++        [
++          3,
++          4
++        ],
++        [
++          2,
++          21
++        ],
++        [
++          4,
++          18
++        ],
++        [
++          0,
++          0
++        ]
++      ]
++    }
++  },
++  "twins": {
++    "pathToolId": "polarGrid",
++    "rawWork": {
++      "places": [
++        [
++          5,
++          2
++        ],
++        [
++          5,
++          2
++        ]
++      ]
++    }
++  },
++  "circle": {
++    "pathToolId": "polarGrid",
++    "rawWork": {
++      "places": [
++        [
++          4,
++          0
++        ],
++        [
++          2,
++          4
++        ],
++        [
++          0,
++          0
++        ],
++        [
++          2,
++          20
++        ]
++      ]
++    }
++  },
++  "cardioid": {
++    "pathToolId": "polarGrid",
++    "rawWork": {
++      "places": [
++        [
++          2,
++          0
++        ],
++        [
++          3,
++          2
++        ],
++        [
++          4,
++          6
++        ],
++        [
++          3,
++          10
++        ],
++        [
++          2,
++          12
++        ],
++        [
++          1,
++          14
++        ],
++        [
++          0,
++          0
++        ],
++        [
++          1,
++          22
++        ]
++      ]
++    }
++  },
++  "petal": {
++    "pathToolId": "polarGrid",
++    "rawWork": {
++      "places": [
++        [
++          0,
++          0
++        ],
++        [
++          2,
++          1
++        ],
++        [
++          4,
++          3
++        ],
++        [
++          2,
++          5
++        ],
++        [
++          0,
++          0
++        ]
++      ]
++    }
++  },
++  "loop": {
++    "pathToolId": "polarGrid",
++    "rawWork": {
++      "places": [
++        [
++          1,
++          12
++        ],
++        [
++          0,
++          0
++        ],
++        [
++          1,
++          6
++        ],
++        [
++          2,
++          8
++        ],
++        [
++          3,
++          12
++        ],
++        [
++          2,
++          16
++        ],
++        [
++          1,
++          18
++        ],
++        [
++          0,
++          0
++        ]
++      ]
++    }
++  }
++}
+diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
+index 83c61605acfd891decaaebc0a44d9d1bf488185a..fdec2cbe20563b708792e2043b3a85c782fcead1 100644
+--- a/tests/platform/fixtures/toolDraftScenes.mjs
++++ b/tests/platform/fixtures/toolDraftScenes.mjs
+@@ -17,6 +17,7 @@ import { PLANE_FIGURE_ITEMS } from '../../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../../browser/pieceGraphItems.mjs';
++import { POLAR_ITEMS } from '../../browser/polarGridItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../../browser/waveGraphItems.mjs';
+ 
+ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
+@@ -105,6 +106,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   ...Object.entries(UNIT_CIRCLE_ITEMS).map(([id, question]) => ({ id: `unitCircle-${id}`, switchOn: 'NEW_COURSES', ...question })),
+   // Step and piecewise graphs: the ends placed, or what is typed.
+   ...Object.entries({ ...PIECE_ITEMS, ...PIECE_READING_ITEMS }).map(([id, question]) => ({ id: `pieceGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
++  // Polar points and graphs: the places plotted.
++  ...Object.entries(POLAR_ITEMS).map(([id, question]) => ({ id: `polarGrid-${id}`, switchOn: 'NEW_COURSES', ...question })),
+   // Sine and cosine graphs: the two points.
+   ...Object.entries({ ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([id, question]) => [`drawn-${id}`, question])), ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([id, question]) => [`branch-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([id, question]) => [`level-${id}`, question])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([id, question]) => [`level-read-${id}`, question])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([id, question]) => [`secant-${id}`, question])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([id, question]) => [`secant-read-${id}`, question])) }).map(([id, question]) => ({ id: `waveGraph-${id}`, switchOn: 'NEW_COURSES', ...question })),
+ ].map((question) => Object.freeze(question)));
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index cb7ba90c6f775d56cd045726101c20e9f67c4e7f..a919c520ee87568492bdeee2dbc95c40cf40d3fd 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -444,6 +444,7 @@ const NOT_A_BOARD = {
+   'src/tools/pieceGraph/PieceLines.jsx': 'the grid and the pieces, inside the drawings of PieceGraph.jsx and ReadGraph.jsx (DRAWINGS, below)',
+   'src/tools/pieceGraph/ReadGraph.jsx': 'the grid a piecewise graph, an arcsine or an arccosine to read is drawn on, with its own edges and numbers: one of the other drawings (DRAWINGS, below)',
+   'src/tools/waveGraph/WaveLines.jsx': 'the grid a wave is drawn on, marked in π, inside the drawings of WaveGraph.jsx and DescribeWave.jsx (DRAWINGS, below)',
++  'src/tools/polarGrid/PolarGrid.jsx': 'the round grid of polar points and graphs, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+   'src/tools/unitCircle/UnitCircle.jsx': 'the unit circle and its axes, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+   'src/components/liveChallenge/InequalityNumberLine.jsx': 'a number line, not a plane: one of the other drawings (DRAWINGS, below)',
+   'src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx': 'three planes in a 3D model, not a coordinate plane: one of the other drawings (DRAWINGS, below)',
+@@ -492,6 +493,7 @@ const DRAWINGS = [
+   ['src/tools/pieceGraph/ReadGraph.jsx', 'svg', "{...{ [`data-${mark}-grid`]: '' }}", ''],
+   ['src/tools/waveGraph/WaveGraph.jsx', 'svg', 'data-wave-grid=""', ''],
+   ['src/tools/waveGraph/DescribeWave.jsx', 'svg', 'data-wave-grid=""', ''],
++  ['src/tools/polarGrid/PolarGrid.jsx', 'svg', 'data-polar-grid=""', ''],
+   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
+   ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 001d0c5b37a49c845c5a51b6b1ed167c0e20e3a6..0253174d27f379647d5e33bc534c731a02260c78 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -17,6 +17,7 @@ const run = (switches, body) => {
+     const { PROOF_ITEMS: P } = await import('${new URL('tests/browser/proofBuilderItems.mjs', root)}');
+     const { PLANE_FIGURE_ITEMS: F } = await import('${new URL('tests/browser/planeFiguresItems.mjs', root)}');
+     const { UNIT_CIRCLE_ITEMS: C } = await import('${new URL('tests/browser/unitCircleItems.mjs', root)}');
++    const { POLAR_ITEMS: O } = await import('${new URL('tests/browser/polarGridItems.mjs', root)}');
+     const { PIECE_ITEMS: G, PIECE_READING_ITEMS: D } = await import('${new URL('tests/browser/pieceGraphItems.mjs', root)}');
+     const { WAVE_ITEMS: V, WAVE_READING_ITEMS: R, INVERSE_ITEMS: I, INVERSE_READING_ITEMS: A, TANGENT_ITEMS: T, TANGENT_READING_ITEMS: B } = await import('${new URL('tests/browser/waveGraphItems.mjs', root)}');
+     const { compileTeacherImport } = await import('${new URL('scripts/check-teacher-import.mjs', root)}');
+@@ -37,9 +38,9 @@ test('off: a proof, a figure to move, the unit circle and a piecewise graph and
+   found.forEach((counts) => assert.deepEqual(counts, [0, 0, 0]));
+ });
+ 
+-test('Shapes on the Plane alone: it prints, and a proof, the unit circle, a piecewise graph and a wave do not', () => {
+-  const [shape, proof, circle, piece, wave] = run('globalThis.__SHAPES_TOOL__ = true;', 'return [Boolean(graphOf(student(F.image))), student(P.order).givens.length, student(C.sine).visuals.length, student(G.rays).visuals.length, student(V.sine).visuals.length];');
+-  assert.deepEqual([shape, proof, circle, piece, wave], [true, 0, 0, 0, 0]);
++test('Shapes on the Plane alone: it prints, and a proof, the unit circle, a piecewise graph, a wave and a polar graph do not', () => {
++  const [shape, proof, circle, piece, wave, polar] = run('globalThis.__SHAPES_TOOL__ = true;', 'return [Boolean(graphOf(student(F.image))), student(P.order).givens.length, student(C.sine).visuals.length, student(G.rays).visuals.length, student(V.sine).visuals.length, student(O.circle).visuals.length];');
++  assert.deepEqual([shape, proof, circle, piece, wave, polar], [true, 0, 0, 0, 0, 0]);
+ });
+ 
+ test('a proof to write: what to choose from and empty lines; the key is one right proof', () => {
+@@ -213,6 +214,21 @@ test('the example proofs print their lines once a teacher imports them', () => {
+   counts.forEach(([paper, answer]) => assert.ok(paper >= 3 && answer >= 3, String([paper, answer])));
+ });
+ 
++test('polar points and graphs: a student\'s copy has the round grid, and for an equation each θ to work out r for; the key has the points, the graph and every r', () => {
++  const [[paper, full], [table, answers]] = run(ON, 'return [[student(O.points), key(O.points)], [student(O.loop), key(O.loop)]];');
++  assert.deepEqual([paper.visuals.length, paper.visuals[0].kind, Object.keys(paper.visuals[0].polar).sort(), 'answerLines' in paper], [1, 'polarGrid', ['labels', 'rings'], false], 'only the grid travels to a student\'s copy');
++  assert.deepEqual(full.visuals[0].polar.points, [{ place: [3, 4], name: 'A' }, { place: [2, 21], name: 'B' }, { place: [4, 18], name: 'C' }, { place: [0, 0], name: 'D' }]);
++  assert.deepEqual(full.answerLines, ['A: the same place as (3, π/3); B: the same place as (2, 7π/4); C: the same place as (4, 3π/2); D: the pole']);
++  const angles = ['0°', '60°', '90°', '120°', '180°', '240°', '270°', '300°'];
++  assert.deepEqual(table.visuals.map(({ kind }) => kind), ['table', 'polarGrid']);
++  assert.deepEqual([table, answers].map(({ visuals }) => visuals[0].table.columns.map(({ label }) => label)), [['θ', ...angles], ['θ', ...angles]]);
++  assert.deepEqual(table.visuals[0].table.rows, [['r', ...angles.map(() => ' ')]]);
++  assert.deepEqual(Object.keys(table.visuals[1].polar).sort(), ['labels', 'rings']);
++  assert.ok(!('answerLines' in table));
++  assert.deepEqual(answers.visuals[0].table.rows, [['r', '−1', '0', '1', '2', '3', '2', '1', '0']]);
++  assert.match(answers.answerLines[0], /^θ = 0°: r = −1; θ = 60°: r = 0; θ = 90°: r = 1;/);
++  assert.deepEqual(answers.visuals[1].polar.curve, { plus: 1, times: -2, fn: 'cos', of: 1 });
++});
+ test('the unit circle: a student\'s copy has the circle and nothing of the answer; the key draws it and says it', () => {
+   const found = run(ON, 'return ["turn", "back", "wheel", "side", "sine", "reference"].map((name) => [student(C[name]), key(C[name])]);');
+   const answers = [
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+index 3d36e5a8f4b011e1fb7797c9bbe27faf71607fa4..23898a932f7a95ad6a8316d9a40cad5d4f710a5e 100644
+--- a/tests/platform/newCoursesBrowserCi.test.mjs
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -73,6 +73,12 @@ test('a change to one of the tools runs it; a change elsewhere in the app waits
+     'functions/shared/serverGrading/declarations/waveGraph.mjs',
+     'functions/shared/serverGrading/tools/waveGraph.mjs',
+     'tests/browser/waveGraph.mjs',
++    'src/tools/polarGrid/PolarGrid.jsx',
++    'functions/shared/toolMath/polarGrid/polarGridMath.mjs',
++    'functions/shared/pathPolarGridGrading.mjs',
++    'functions/shared/serverGrading/declarations/polarGrid.mjs',
++    'functions/shared/serverGrading/tools/polarGrid.mjs',
++    'tests/browser/polarGrid.mjs',
+     'functions/shared/toolMath/unitCircle/unitCircleMath.mjs',
+     'functions/shared/serverGrading/tools/unitCircle.mjs',
+     'src/platform/figures/figureSvg.js',
+diff --git a/tests/platform/newCoursesLeftOut.test.mjs b/tests/platform/newCoursesLeftOut.test.mjs
+index c4c3c581fd65bfc12f76c3346f28df6b4dea7a07..2586e82fdaef979c77dbcae7ed4cf9909976b9dc 100644
+--- a/tests/platform/newCoursesLeftOut.test.mjs
++++ b/tests/platform/newCoursesLeftOut.test.mjs
+@@ -5,7 +5,8 @@
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { NEW_COURSES } from '../../functions/shared/newCoursesSwitch.mjs';
++import { readdirSync } from 'node:fs';
++import { NEW_COURSES, NEW_COURSE_TOOLS } from '../../functions/shared/newCoursesSwitch.mjs';
+ 
+ const NAME = 'new-courses-left-out';
+ 
+@@ -21,6 +22,13 @@ test('the switch ships off, and both builds have the rule', async () => {
+   assert.equal(handler('export {}').moduleSideEffects, false);
+   ['functions/shared/pathPlaneFiguresGrading.mjs', 'functions/shared/toolMath/planeFigures/planeFigureMath.mjs', 'functions/shared/exactMath/exactAnswerField.mjs',
+     'functions/shared/serverGrading/declarations/proofBuilder.mjs', 'src/tools/waveGraph/WaveGraph.jsx', 'src/tools/unitCircle/unitCircleLoader.js'].forEach((file) => assert.match(`/repo/${file}`, id));
++  // Every file of every tool on the list, so that a new tool cannot be forgotten.
++  const all = ['functions/shared', 'src'].flatMap((folder) => readdirSync(new URL(`../../${folder}/`, import.meta.url), { recursive: true }).map((file) => `/repo/${folder}/${file}`)).filter((file) => /\.(?:mjs|js|jsx)$/.test(file));
++  NEW_COURSE_TOOLS.forEach((tool) => {
++    const own = all.filter((file) => file.toLowerCase().includes(tool.toLowerCase()));
++    assert.ok(own.length >= 6, `${tool}: ${own.length} files`);
++    assert.deepEqual(own.filter((file) => !id.test(file)), [], tool);
++  });
+   // Nothing a class uses today is told the same.
+   ['src/QuestionEngine.jsx', 'functions/shared/serverGrading/gradingManifest.mjs', 'functions/shared/texasStandards.mjs', 'src/tools/graphing2/Graphing2.jsx', 'src/main.jsx', 'src/index.css']
+     .forEach((file) => assert.doesNotMatch(`/repo/${file}`, id));
+diff --git a/tests/platform/newCoursesSwitch.test.mjs b/tests/platform/newCoursesSwitch.test.mjs
+index f04efb4b48632e0f040c13a9c094931b4723f2aa..242061efd2c4aa4d42dee2dae565c77119326bb4 100644
+--- a/tests/platform/newCoursesSwitch.test.mjs
++++ b/tests/platform/newCoursesSwitch.test.mjs
+@@ -15,6 +15,7 @@ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { WAVE_ITEMS } from '../browser/waveGraphItems.mjs';
++import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
+ 
+ const ITEM = PLANE_FIGURE_ITEMS.image;
+ const RIGHT = Object.freeze({ points: { A: [-1, -1], B: [-4, -1], C: [-1, 3] } });
+@@ -34,7 +35,7 @@ test('off: a new course\'s tool is registered nowhere', async () => {
+   const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
+   const { GRADING_MANIFEST, REGISTRY_TOOL_IDS } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
+   const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
+-  assert.deepEqual([...NEW_COURSE_TOOLS], ['planeFigures', 'proofBuilder', 'unitCircle', 'pieceGraph', 'waveGraph']);
++  assert.deepEqual([...NEW_COURSE_TOOLS], ['planeFigures', 'proofBuilder', 'unitCircle', 'pieceGraph', 'waveGraph', 'polarGrid']);
+   NEW_COURSE_TOOLS.forEach((toolId) => {
+     [TOOL_CATALOG, TOOL_CAPABILITIES, TOOL_STATE_PERSISTENCE, GRADING_MANIFEST, TOOL_GRADERS].forEach((table) => assert.equal(toolId in table, false));
+     assert.equal(REGISTRY_TOOL_IDS.includes(toolId), false);
+@@ -48,6 +49,7 @@ test('off: a question that names the tool cannot be validated for assignment', a
+   assert.ok(validateToolQuestion(UNIT_CIRCLE_ITEMS.turn).errors.some((error) => /Unknown missing-tool id: unitCircle/.test(error)));
+   assert.ok(validateToolQuestion(PIECE_ITEMS.rays).errors.some((error) => /Unknown missing-tool id: pieceGraph/.test(error)));
+   assert.ok(validateToolQuestion(WAVE_ITEMS.sine).errors.some((error) => /Unknown missing-tool id: waveGraph/.test(error)));
++  assert.ok(validateToolQuestion(POLAR_ITEMS.circle).errors.some((error) => /Unknown missing-tool id: polarGrid/.test(error)));
+ });
+ 
+ test('off: the grader itself marks nothing', async () => {
+@@ -62,6 +64,8 @@ test('off: the grader itself marks nothing', async () => {
+   assert.equal(pieceGraphGrader().grade(PIECE_ITEMS.rays, { pieces: [{ a: { x: -2, y: 0, end: 'arrow' }, b: { x: 1, y: 3, end: 'open' } }, { a: { x: 1, y: -1, end: 'closed' }, b: { x: 4, y: -1, end: 'arrow' } }] }).reason, 'new-courses-off');
+   const { waveGraphGrader } = await import('../../functions/shared/serverGrading/tools/waveGraph.mjs');
+   assert.equal(waveGraphGrader().grade(WAVE_ITEMS.sine, { middle: { x: 0, y: 1 }, turn: { x: 2, y: 3 } }).reason, 'new-courses-off');
++  const { polarGridGrader } = await import('../../functions/shared/serverGrading/tools/polarGrid.mjs');
++  assert.equal(polarGridGrader().grade(POLAR_ITEMS.twins, { places: [[5, 2], [5, 2]] }).reason, 'new-courses-off');
+ });
+ 
+ const ingest = async (question, response) => {
+diff --git a/tests/platform/pathToolContracts.test.mjs b/tests/platform/pathToolContracts.test.mjs
+index 3fa04dc26692c9501390fb19fca32a96a87db93b..59a1f30f04d6bc44090312f4686b5ed55958ac52 100644
+--- a/tests/platform/pathToolContracts.test.mjs
++++ b/tests/platform/pathToolContracts.test.mjs
+@@ -9,6 +9,7 @@ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { WAVE_ITEMS } from '../browser/waveGraphItems.mjs';
++import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
+ 
+ // Authored questions, each carrying its answer the way the authoring contract
+ // actually stores it.
+@@ -82,6 +83,7 @@ const QUESTIONS = {
+   unitCircle: UNIT_CIRCLE_ITEMS.wheel,
+   pieceGraph: PIECE_ITEMS.parking,
+   waveGraph: WAVE_ITEMS.told,
++  polarGrid: POLAR_ITEMS.loop,
+   regressionCalculator: {
+     type: 'regressionCalculator',
+     prompt: 'Enter the data, run linear regression, and interpret r.',
+@@ -131,6 +133,8 @@ const SECRETS = {
+   pieceGraph: ['"pieces"', '"intercept"', '"open"'],
+   // The wave: its period is what the prompt leaves to be found.
+   waveGraph: ['"wave"', '4π/3', 'amplitude'],
++  // The equation outside the prompt, each r, and where a point goes.
++  polarGrid: ['"equation"', '"wanted"', '"radii"', '"curve"'],
+   stepAlgebra: ['"5"'],
+   // The y-values of the plotted points, and the end-behaviour symbol.
+   functionInvestigation: ['[0,1]', '[2,5]', 'arrow', '(-∞, ∞)'],
+diff --git a/tests/platform/pathToolGraders.test.mjs b/tests/platform/pathToolGraders.test.mjs
+index 7bf848f1832070bb075e80c9eb2eae2121e4e326..a0dcea201b8dabd8aae77b53b738559e128099d6 100644
+--- a/tests/platform/pathToolGraders.test.mjs
++++ b/tests/platform/pathToolGraders.test.mjs
+@@ -24,6 +24,7 @@ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { WAVE_ITEMS } from '../browser/waveGraphItems.mjs';
++import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
+ import { proofKey } from '../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
+ 
+ const proofLines = (...places) => places.map((place) => proofKey(PROOF_ITEMS.order.statements[place].text));
+@@ -110,6 +111,11 @@ const CASES = {
+     correct: { middle: { x: 0, y: 1 }, turn: { x: 2, y: 3 } },
+     variants: [['one cycle along, from the low point', { middle: { x: 8, y: 1 }, turn: { x: 6, y: -1 } }, true], ['upside down', { middle: { x: 0, y: 1 }, turn: { x: 2, y: -1 } }, false], ['blank', { middle: null, turn: null }, false], ['one point as text', { middle: '0,1', turn: null }, 'reject'], ['empty', {}, 'reject']],
+   },
++  polarGrid: {
++    question: POLAR_ITEMS.twins,
++    correct: { places: [[5, 2], [5, 2]] },
++    variants: [['the second on the wrong side', { places: [[5, 2], [5, 14]] }, false], ['one not plotted', { places: [[5, 2], null] }, false], ['off the grid', { places: [[5, 2], [9, 2]] }, false], ['blank', { places: [null, null] }, false], ['places as text', { places: '5,2' }, 'reject'], ['empty', {}, 'reject']],
++  },
+ 
+   regressionCalculator: {
+     question: {
+diff --git a/tests/platform/polarGrid.test.mjs b/tests/platform/polarGrid.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b56c40afbd214204fd4d823aab36c94243445147
+--- /dev/null
++++ b/tests/platform/polarGrid.test.mjs
+@@ -0,0 +1,187 @@
++/*
++ * POLAR POINTS AND GRAPHS (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece G),
++ * WITH NEW_COURSES ON: marked, issued by the server, assigned. What a question means is
++ * tests/platform/polarGridMath.test.mjs. The build constant is set before anything is
++ * imported (this file is its own process).
++ *
++ * A verdict is checked here against Math.sin and Math.cos of the numbers in the question,
++ * as places on a flat grid, never against the tool's own code.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++
++const root = new URL('../../', import.meta.url);
++const SET = 'docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json';
++const text = readFileSync(new URL(SET, root), 'utf8');
++
++test('off (as shipped): nothing issues it, imports it or tells the teacher\'s AI of it', () => {
++  // Child processes: this file's "on" below does not reach them.
++  const { NODE_TEST_CONTEXT: _parent, ...env } = process.env;
++  const child = (args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', env, maxBuffer: 1e8 });
++  const run = child(['--input-type=module', '-e', `
++    const c = await import('./functions/shared/pathToolContracts.mjs');
++    const s = await import('./functions/shared/secureToolCertification.mjs');
++    const { POLAR_ITEMS } = await import('./tests/browser/polarGridItems.mjs');
++    const { buildAuthoringContract } = await import('./src/platform/contract/authoringContract.js');
++    const { AUTHORING_INTENT_V5_ACTIONS } = await import('./src/platform/contract/authoringIntentV5.js');
++    const told = buildAuthoringContract() + AUTHORING_INTENT_V5_ACTIONS.join();
++    console.log(JSON.stringify([c.PATH_TOOL_IDS.includes('polarGrid'), c.isPathEligible(POLAR_ITEMS.circle), c.buildPublicToolPayload(POLAR_ITEMS.circle), s.secureToolCertification('polarGrid'), told.includes('matchTableGrid'), /plotPolarPoints|graphPolarEquation|polarGrid|Polar/.test(told)]));`]);
++  assert.equal(run.status, 0, run.stderr);
++  assert.deepEqual(JSON.parse(run.stdout), [false, false, null, null, true, false]);
++  const imported = child(['scripts/check-teacher-import.mjs', SET]);
++  assert.equal(imported.status, 1, imported.stdout + imported.stderr);
++  assert.match(imported.stdout, /THREW Error: V5 question 1 does not contain enough mathematical intent to choose a student tool/);
++});
++
++globalThis.__NEW_COURSES__ = true;
++const { POLAR_ITEMS: ITEMS } = await import('../browser/polarGridItems.mjs');
++const { polarGridQuestionProblems, readPolarGrid } = await import('../../functions/shared/toolMath/polarGrid/polarGridMath.mjs');
++const { polarGridGrader } = await import('../../functions/shared/serverGrading/tools/polarGrid.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse, isPathEligible } = await import('../../functions/shared/pathToolContracts.mjs');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const drawing = await import('../../src/tools/polarGrid/polarDrawing.js');
++
++/** The lesson's verdict, once the server and My Math Path have given the same one for the same work. */
++const mark = (question, places) => {
++  const work = { places };
++  const browser = polarGridGrader().grade(question, work);
++  const server = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'polarGrid', work: structuredClone(work) }) });
++  const path = gradePathResponse({ privateGrading: JSON.parse(JSON.stringify(buildPrivateToolGrading(question))), raw: work });
++  assert.deepEqual([server.isComplete, server.isCorrect, server.score], [browser.isComplete, browser.isCorrect, browser.score], 'browser and server agree');
++  assert.deepEqual([path.isCorrect, path.score], [browser.isCorrect, browser.score], 'and My Math Path');
++  return browser;
++};
++/** Across and up from the pole. */
++const flat = (r, angle) => [r * Math.cos(angle), r * Math.sin(angle)];
++const near = ([a, b], [c, d]) => Math.hypot(a - c, b - d) < 1e-6;
++/** Every place on a grid of 4 rings where (r, θ) is: one, by sine and cosine. */
++const placesAt = (r, angle, rings = 4) => [[0, 0], ...Array.from({ length: rings * 24 }, (_, index) => [1 + Math.floor(index / 24), index % 24])].filter(([ring, step]) => near(flat(ring, (step * Math.PI) / 12), flat(r, angle)));
++const PI = Math.PI;
++
++test('each name of a point, everywhere on the grid: right exactly where sine and cosine put it', () => {
++  for (const [r, name, angle] of [[2, 'π/3', PI / 3], [-2, 'π/3', PI / 3], [3, '-3π/4', -3 * PI / 4], [-4, '-5π/2', -5 * PI / 2], [1, '11π/12', 11 * PI / 12], [0, 'π/4', PI / 4], [-3, '405°', 405 * PI / 180]]) {
++    const question = { type: 'polarGrid', toolId: 'polarGrid', mode: 'plotPoints', points: [`(${r}, ${name})`], prompt: 'Plot A.' };
++    const [there, ...more] = placesAt(r, angle);
++    assert.ok(there && !more.length, name);
++    for (let ring = 0; ring <= 4; ring += 1) for (let step = 0; step < 24; step += 1) {
++      const wanted = ring === 0 ? there[0] === 0 : ring === there[0] && step === there[1];
++      assert.equal(polarGridGrader().grade(question, { places: [[ring, step]] }).isCorrect, wanted, `(${r}, ${name}) at ${ring}, ${step}`);
++    }
++  }
++});
++
++test('part by part, and only when every point is plotted; a point put for the wrong θ is wrong', () => {
++  const { circle } = ITEMS;
++  const right = [[4, 0], [2, 4], [0, 0], [2, 20]];
++  assert.deepEqual([mark(circle, right).isCorrect, mark(circle, right).score], [true, 1]);
++  assert.deepEqual(mark(circle, [[4, 0], [2, 4], [0, 0], [2, 8]]).parts.map(({ isCorrect }) => isCorrect), [true, true, true, false], 'a negative r taken as positive');
++  assert.deepEqual(mark(circle, [[4, 0], [2, 20], [0, 0], [2, 4]]).parts.map(({ isCorrect }) => isCorrect), [true, false, true, false], 'two points changed over');
++  const unfinished = mark(circle, [[4, 0], [2, 4], [0, 0], null]);
++  assert.deepEqual([unfinished.isComplete, unfinished.isCorrect], [false, false]);
++  for (const places of [[], [null, null, null, null], [[5, 0], [2, 4], [0, 0], [2, 20]], [[4, 24], [2, 4], [0, 0], [2, 20]], [['4', 0], [2, 4], [0, 0], [2, 20]], [[4, 0, 0], [2, 4], [0, 0], [2, 20]]]) assert.equal(mark(circle, places).isCorrect, false, JSON.stringify(places));
++  assert.equal(mark(circle, [[4, 0], [2, 4], [0, 17], [2, 20]]).isCorrect, true, 'the pole, whichever way it faces');
++});
++
++test('the points join all the way round only when every θ of the graph is asked', () => {
++  assert.deepEqual(Object.entries(ITEMS).map(([name, item]) => [name, readPolarGrid(item).closed]), [['points', false], ['twins', false], ['circle', true], ['cardioid', true], ['petal', false], ['loop', true]]);
++});
++
++test('issued: the prompt and the grid travel, never a place or the equation; a copy is never marked', () => {
++  Object.entries(ITEMS).forEach(([name, item]) => {
++    const { tool } = buildPublicToolPayload({ ...item, answer: 'SECRET', explanation: 'SECRET', wanted: ['SECRET'], radii: ['SECRET'] });
++    assert.doesNotMatch(JSON.stringify(tool), /SECRET/, name);
++    assert.deepEqual(Object.keys(tool).sort(), ['asked', 'closed', 'labels', 'mode', 'prompt', 'rings', 'unit'], name);
++    const [seen, own] = [readPolarGrid(tool, { issued: true }), readPolarGrid(item)];
++    for (const key of ['ok', 'mode', 'asked', 'unit', 'labels', 'rings', 'closed']) assert.deepEqual(seen[key], own[key], `${name} ${key}`);
++    assert.deepEqual([seen.wanted, seen.curve, seen.radii], [undefined, undefined, undefined], name);
++    assert.equal(polarGridGrader().grade({ type: 'polarGrid', ...tool }, { places: own.wanted }).reason, 'invalid-question', name);
++    assert.ok(polarGridQuestionProblems(tool).length > 0, name);
++    assert.deepEqual([isPathEligible(item), isPathEligible({ type: 'polarGrid', ...tool })], [true, false], name);
++    [{ rings: undefined }, { rings: 9 }, { unit: 'grads' }, { labels: undefined }, { asked: [] }, { asked: [{}] }].forEach((change) => assert.equal(readPolarGrid({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
++  });
++});
++
++test('raw work captured from a real browser is marked as the student was told; a claim of being right is not read', () => {
++  const captured = JSON.parse(readFileSync(new URL('./fixtures/capturedPolarGrid.json', import.meta.url), 'utf8'));
++  assert.deepEqual(Object.keys(captured).sort(), Object.keys(ITEMS).sort());
++  Object.entries(captured).forEach(([name, { rawWork }]) => assert.equal(mark(ITEMS[name], rawWork.places).isCorrect, true, name));
++  const privateGrading = buildPrivateToolGrading(ITEMS.twins);
++  assert.equal(gradePathResponse({ privateGrading, raw: { places: [[5, 2], [5, 14]], isCorrect: true, score: 1 } }).isCorrect, false);
++  [null, 5, {}, { places: 'all' }].forEach((raw) => assert.equal(gradePathResponse({ privateGrading, raw }).rejected, true, JSON.stringify(raw)));
++});
++
++test('a press takes the nearest place, none outside the grid; what is drawn is where sine and cosine put it', () => {
++  const { MIDDLE, RADIUS, curvePoints, nearestPlace, placeSpot, ringNumbers } = drawing;
++  for (const rings of [2, 4, 7, 8]) for (let ring = 0; ring <= rings; ring += 1) for (let step = 0; step < 24; step += 1) {
++    const [x, y] = placeSpot([ring, step], rings);
++    const [across, up] = flat((ring * RADIUS) / rings, (step * PI) / 12);
++    assert.ok(near([x, y], [MIDDLE + across, MIDDLE - up]));
++    assert.deepEqual(nearestPlace(x + 1.5, y - 1.5, rings), ring ? [ring, step] : [0, 0], `${rings}: ${ring}, ${step}`);
++  }
++  assert.equal(nearestPlace(4, 4, 4), null);
++  assert.deepEqual([4, 5, 6, 8].map(ringNumbers), [[1, 2, 3, 4], [1, 2, 3, 4, 5], [2, 4, 6], [2, 4, 6, 8]]);
++  const along = curvePoints({ plus: 1, times: -2, fn: 'cos', of: 1 }, 4).split(' ').map((pair) => pair.split(',').map(Number));
++  along.forEach(([x, y], degree) => { const [across, up] = flat(((1 - 2 * Math.cos((degree * PI) / 180)) * RADIUS) / 4, (degree * PI) / 180); assert.ok(Math.hypot(x - MIDDLE - across, MIDDLE - y - up) < 0.02, `${degree}°`); });
++  assert.equal(along.length, 361);
++});
++
++test('assigned: ten questions import with no error, and the server marks each; the answers are worked by hand', () => {
++  const { model, questions, semantic } = compileTeacherImport(text);
++  assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
++  // [ring, mark of 15° counterclockwise from the positive x-axis]
++  const RIGHT = {
++    'po-01': [[3, 2], [2, 9], [4, 12]], 'po-02': [[3, 0], [3, 6], [3, 12], [3, 18]], 'po-03': [[2, 20], [3, 6], [1, 15]], 'po-04': [[3, 15], [2, 22], [4, 6]],
++    'po-05': [[5, 8], [5, 8]], 'po-06': [[0, 0], [2, 2], [4, 6], [2, 10]], 'po-07': [[4, 0], [3, 4], [2, 6], [1, 8], [0, 0], [1, 16], [2, 18], [3, 20]],
++    'po-08': [[1, 0], [2, 2], [3, 6], [2, 10], [1, 12], [0, 0], [1, 6], [0, 0]], 'po-09': [[0, 0], [2, 22], [4, 0], [2, 2], [0, 0]], 'po-10': [[4, 0], [0, 0], [4, 16], [0, 0], [4, 8], [0, 0]],
++  };
++  assert.deepEqual(questions.map((question) => question.questionId), Object.keys(RIGHT));
++  const authored = JSON.parse(text).sections.flatMap((section) => section.questions);
++  questions.forEach((question, index) => {
++    const places = RIGHT[question.questionId];
++    const isCurve = Boolean(authored[index].equation);
++    assert.deepEqual([question.type, question.toolId, question.mode, question.points, question.equation, question.at, question.rings], ['polarGrid', 'polarGrid', isCurve ? 'plotCurve' : 'plotPoints', authored[index].points, authored[index].equation, authored[index].at, authored[index].rings]);
++    assert.equal(mark(question, places).isCorrect, true, question.questionId);
++    assert.equal(mark(question, places.map(([ring, step], at) => (at ? [ring, step] : [ring === 1 ? 2 : Math.max(1, ring - 1), step]))).isCorrect, false, `${question.questionId} one ring off`);
++  });
++});
++
++test('Pre-Flight stops a question that cannot be marked or whose answer would be on the page; every example the AI is told is one the tool takes', async () => {
++  const edited = (edit) => { const set = JSON.parse(text); edit(set.sections[0].questions, set); return compileTeacherImport(JSON.stringify(set)).model.errors.join('\n'); };
++  assert.equal(edited(() => {}), '');
++  assert.match(edited(([first]) => { first.points[0] = '(3, π/7)'; }), /has a point it cannot read/);
++  assert.match(edited(([, second]) => { second.equation = 'r = θ'; }), /needs an equation such as/);
++  assert.match(edited((_, set) => { set.sections[0].role = 'dol'; }), /is a Polar Graphs question on a DOL/);
++  const { buildAuthoringContract } = await import('../../src/platform/contract/authoringContract.js');
++  const told = buildAuthoringContract();
++  const own = told.slice(told.indexOf('## Polar Graphs')).split('\n\n')[0];
++  assert.match(own, /`plotPolarPoints`[\s\S]*`graphPolarEquation`/);
++  assert.match(own, /Not on a DOL, a quiz or a test yet\./);
++  const points = JSON.parse(`{${/`("points": \[[^`]*\])`/.exec(own)[1]}}`);
++  const equation = JSON.parse(`{${/`("equation": "[^`]*")`/.exec(own)[1]}}`);
++  const at = JSON.parse(`{${/`("at": \[[^`]*\])`/.exec(own)[1]}}`);
++  const petal = JSON.parse(/r = 4sin\(2θ\) with `(\[[^`]*\])`/.exec(own)[1]);
++  for (const question of [{ mode: 'plotPoints', ...points }, { mode: 'plotCurve', ...equation }, { mode: 'plotCurve', equation: 'r = 4sin(θ)', ...at }, { mode: 'plotCurve', equation: 'r = 4sin(2θ)', at: petal }]) assert.equal(readPolarGrid(question).reason, undefined, JSON.stringify(question));
++  assert.match(readPolarGrid({ mode: 'plotCurve', equation: 'r = 4sin(2θ)' }).reason, /choose the angles/, 'the even rose does have too many');
++});
++
++test('in every registry, for Precalculus, held to the gates every tool is held to', async () => {
++  const { TOOL_CATALOG } = await import('../../src/tools/toolCatalog.js');
++  const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++  const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
++  const { GRADING_MANIFEST } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++  const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++  assert.deepEqual(TOOL_CATALOG.polarGrid, { label: 'Polar Graphs', courses: ['Precalculus'] });
++  assert.equal(TOOL_CAPABILITIES.polarGrid.supportsAssessmentMode, false);
++  assert.deepEqual([...TOOL_GRADERS.polarGrid.problems], []);
++  assert.equal(TOOL_GRADERS.polarGrid.declaration, GRADING_MANIFEST.polarGrid);
++  assert.ok(Object.values(GRADING_MANIFEST.polarGrid.modes).every((mode) => mode.authority === 'shared-server-authoritative'));
++  const source = readFileSync(new URL('../../src/tools/polarGrid/PolarGrid.jsx', import.meta.url), 'utf8');
++  const transient = [...source.matchAll(/const \[(\w+), \w+\] = useState\(/g)].map((match) => match[1]);
++  assert.deepEqual(transient, Object.keys(TOOL_STATE_PERSISTENCE.polarGrid.transientState));
++  assert.match(source, /gradeToolCheck\(polarGridGrader\(\), questionData, work\)/);
++  assert.match(source, /useReportToolWork\(work\)/);
++});
+diff --git a/tests/platform/polarGridMath.test.mjs b/tests/platform/polarGridMath.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c0db6c9626c8382d987a3d90341bccddf9693bd
+--- /dev/null
++++ b/tests/platform/polarGridMath.test.mjs
+@@ -0,0 +1,94 @@
++/*
++ * POLAR POINTS AND GRAPHS, THE MATHS AND THE MARKS (functions/shared/toolMath/polarGrid):
++ * every name of a point leads to one place, every kind of curve to its own points, and a
++ * question that cannot be asked says why.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { issuedPolarGrid, placeOf, polarGridQuestionProblems, readPolarEquation, readPolarGrid, readPolarPoint, samePlace } from '../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
++import { polarGridParts } from '../../functions/shared/toolMath/polarGrid/polarGridMarks.mjs';
++import { marksOf } from '../../functions/shared/toolMath/partMarks.mjs';
++
++const xy = (r, steps) => [r * Math.cos((steps * Math.PI) / 12), r * Math.sin((steps * Math.PI) / 12)];
++const close = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9;
++
++test('a point is where its name leads, by the sine and cosine of its angle, and two places are the same only there', () => {
++  const named = [];
++  for (let r = -4; r <= 4; r += 1) for (let steps = -30; steps <= 30; steps += 1) named.push([placeOf(r, steps), xy(r, steps)]);
++  for (const [place, spot] of named) assert.ok(close(xy(...place), spot));
++  for (const [one, here] of named.slice(0, 200)) for (const [other, there] of named) assert.equal(samePlace(one, other), close(here, there));
++});
++
++test('points as a teacher writes them', () => {
++  for (const name of ['(2, π/3)', '(−2, 4π/3)', '(2,-5pi/3)', '(-2, -2π/3)', '(2, 60°)', '(-2, 240°)', '(2, 7π/3)']) assert.deepEqual(readPolarPoint(name).place, [2, 4], name);
++  for (const pole of ['(0, 0)', '(0, 3π/4)', '(-0, 15°)']) assert.deepEqual(readPolarPoint(pole).place, [0, 0], pole);
++  for (const bad of ['(2, 20°)', '(1.5, π/3)', '2, π/3', '(2, 3)', '(2, π/7)', '(π/3, 2)', '', null, 4]) assert.equal(readPolarPoint(bad), null, String(bad));
++});
++
++test('a curve asks for the point at each θ, and its r comes from the equation', () => {
++  const cases = {
++    'r = 3': () => 3, 'r = −2': () => -2, 'r = 4cos(θ)': (t) => 4 * Math.cos(t), 'r = 4 cos θ': (t) => 4 * Math.cos(t), 'r = −2sin(θ)': (t) => -2 * Math.sin(t),
++    'r = 2 + 2cos(θ)': (t) => 2 + 2 * Math.cos(t), 'r = 2 - 2sin theta': (t) => 2 - 2 * Math.sin(t), 'r = 1 - 2cos(θ)': (t) => 1 - 2 * Math.cos(t), 'r = -1 + 2sin(θ)': (t) => -1 + 2 * Math.sin(t),
++    'r = 4sin(3θ)': (t) => 4 * Math.sin(3 * t), 'r = 3cos(2θ)': (t) => 3 * Math.cos(2 * t),
++  };
++  for (const [equation, r] of Object.entries(cases)) {
++    const read = readPolarGrid({ mode: 'plotCurve', equation });
++    assert.ok(read.ok && read.asked.length >= 3, `${equation} ${read.reason}`);
++    read.asked.forEach(({ angle }, index) => {
++      const { steps } = angle === '0' ? { steps: 0 } : readPolarPoint(`(1, ${angle})`);
++      assert.ok(close(xy(...read.wanted[index]), xy(r((steps * Math.PI) / 12), steps)), `${equation} at ${angle}`);
++    });
++  }
++  const four = readPolarGrid({ mode: 'plotCurve', equation: 'r = 4sin(2θ)', at: ['0', '15°', '45°', '75°', '90°'] });
++  assert.deepEqual([four.unit, four.wanted], ['degrees', [[0, 0], [2, 1], [4, 3], [2, 5], [0, 0]]]);
++  // All of r = 4cos θ is drawn by half a turn; the curves with a constant need a whole one.
++  assert.deepEqual(readPolarGrid({ mode: 'plotCurve', equation: 'r = 4cos(θ)' }).asked.map(({ angle }) => angle), ['0', 'π/3', 'π/2', '2π/3']);
++  assert.equal(readPolarGrid({ mode: 'plotCurve', equation: 'r = 2 + 2cos(θ)' }).asked.length, 8);
++  for (const bad of ['r = 0', 'r = 4cos(0θ)', 'r = 0 + 0cos(θ)', 'r = 4cos', 'r = 4cos(θ', 'r = 4tan(θ)', 'y = 3', 'r = 2.5', 'r = 4cos(θ) + 1', '', null]) assert.equal(readPolarEquation(bad), null, String(bad));
++});
++
++test('a question that cannot be asked says why', () => {
++  const why = (question) => polarGridQuestionProblems(question).join(' ');
++  assert.match(why({}), /needs `points`/);
++  assert.match(why({ mode: 'draw' }), /mode must be plotPoints or plotCurve/);
++  assert.match(why({ points: ['(2, 20°)'] }), /cannot read: \(2, 20°\)/);
++  assert.match(why({ points: ['(9, 0)'] }), /9 from the pole, off a grid of 8 rings/);
++  assert.match(why({ points: ['(4, 0)'], rings: 3 }), /off a grid of 3 rings/);
++  assert.match(why({ points: ['(2, 0)'], rings: 9 }), /from 2 to 8/);
++  assert.match(why({ points: ['(2, 0)'], labels: 'all' }), /labels that are not one of/);
++  assert.match(why({ points: Array(7).fill('(2, 0)') }), /7 points to plot\. The most is 6/);
++  assert.match(why({ mode: 'plotCurve', equation: 'r = 4sin(2θ)' }), /16 points to plot.*choose the angles with `at`/);
++  assert.match(why({ mode: 'plotCurve', equation: 'r = 2 + 2cos(θ)', at: ['0', 'π/4', 'π/2'] }), /asks for π\/4, where r is not a whole number/);
++  assert.match(why({ mode: 'plotCurve', equation: 'r = 3', at: ['0', 'π'] }), /fewer than 3 points/);
++  assert.match(why({ mode: 'plotCurve', equation: 'r = 3', at: ['0', 'π', '180°'] }), /same angle twice/);
++  assert.match(why({ mode: 'plotCurve', equation: 'r = 3', at: ['0', 'π', '20°'] }), /cannot read in `at`: 20°/);
++  assert.match(why({ mode: 'plotCurve', equation: 'r = 3', at: 'π' }), /`at` as a list/);
++  assert.match(why({ mode: 'plotCurve', equation: 'r = 3', unit: 'turns' }), /unit that is not degrees or radians/);
++  assert.deepEqual(polarGridQuestionProblems({ points: ['(-3, 135°)'] }), []);
++});
++
++test('what the server sends has the names or the angles, and never a place, a point or the equation', () => {
++  for (const question of [{ prompt: 'Plot them.', points: ['(-3, 135°)', '(2, 0)'], rings: 5 }, { prompt: 'Graph r = 4cos(θ).', mode: 'plotCurve', equation: 'r = 4cos(θ)' }]) {
++    const sent = issuedPolarGrid(question);
++    assert.deepEqual(Object.keys(sent), ['prompt', 'mode', 'asked', 'unit', 'labels', 'rings', 'closed']);
++    const { wanted, curve, radii, ...shown } = readPolarGrid(question);
++    assert.deepEqual([Boolean(curve), Boolean(radii)], [question.mode === 'plotCurve', question.mode === 'plotCurve']);
++    assert.deepEqual(readPolarGrid(sent, { issued: true }), shown);
++    assert.ok(wanted.length === sent.asked.length && !readPolarGrid(sent).ok, 'such a copy is never marked');
++    assert.equal(readPolarGrid({ ...sent, asked: [] }, { issued: true }).ok, false);
++  }
++  assert.deepEqual(issuedPolarGrid({ points: [] }), {});
++});
++
++test('each point is marked by its place, for its own name or θ', () => {
++  const read = readPolarGrid({ points: ['(-2, 4π/3)', '(3, π/2)', '(0, π)'] });
++  const marks = (places) => marksOf(polarGridParts(read, { places }));
++  assert.deepEqual([marks([[2, 4], [3, 6], [0, 0]]).isCorrect, marks([[2, 4], [3, 6], [0, 0]]).score], [true, 1]);
++  assert.equal(marks([[2, 4], [3, 6], [0, 7]]).isCorrect, true, 'the pole is the pole at any angle');
++  assert.deepEqual([marks([[2, 16], [3, 6], [0, 0]]).isCorrect, marks([[2, 16], [3, 6], [0, 0]]).score], [false, 2 / 3], 'a negative r plotted as if it were positive');
++  assert.equal(marks([[3, 6], [2, 4], [0, 0]]).score, 1 / 3, 'two points changed round');
++  for (const unfinished of [[[2, 4], [3, 6]], [[2, 4], null, [0, 0]], [[2, 4], [3, 6], [1.5, 0]], [[2, 4], [3, 6], [9, 0]], [[2, 4], [3, 24], [0, 0]], 'x', undefined]) assert.deepEqual([marks(unfinished).isComplete, marks(unfinished).isCorrect], [false, false], JSON.stringify(unfinished));
++  const parts = polarGridParts(read, { places: [[2, 16], null, [0, 0]] });
++  assert.deepEqual(parts.map(({ label, response }) => [label, response]), [['Point A', '(2, 4π/3)'], ['Point B', ''], ['Point C', 'the pole']]);
++  assert.doesNotMatch(JSON.stringify(parts), /wanted|\(3, π\/2\)/);
++});
+diff --git a/tests/platform/pxFontSizeRatchet.test.mjs b/tests/platform/pxFontSizeRatchet.test.mjs
+index 3b23a20de189b46e0bda32899321873f3ce24bac..d5d6d321bb688f7f076adf96008f2b854e77f2e3 100644
+--- a/tests/platform/pxFontSizeRatchet.test.mjs
++++ b/tests/platform/pxFontSizeRatchet.test.mjs
+@@ -28,6 +28,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ const ALLOWED = Object.freeze({
+   'src/components/student/MyMathPathWheel.jsx': { skipped: 4, why: 'SVG <text> labels inside the wheel: SVG text scales with its drawing, not the text setting' },
+   'src/components/student/CCMRReadinessWheel.jsx': { skipped: 2, why: 'SVG <text> labels inside the wheel: SVG text scales with its drawing' },
++  'src/tools/polarGrid/PolarGrid.jsx': { skipped: 2, why: 'SVG <text> angles, ring numbers and point names on the round grid: SVG text scales with its drawing, not the text setting' },
+   'src/tools/unitCircle/UnitCircle.jsx': { skipped: 1, why: 'SVG <text> labels around the circle: SVG text scales with its drawing, not the text setting' },
+   'src/components/assessment/GraphingCalculatorPanel.jsx': { pragma: 1, why: 'JSXGraph tick labels: JSXGraph appends its own px unit to fontSize, so calc() would be invalid; the labels are part of the graph' },
+   'src/components/teacher/caseReview/caseReview.css': { pragma: 1, why: 'the case-review print sheet (@media print): paper, like the PDF generators, not the screen' },
+diff --git a/tests/platform/shapesToolSwitch.test.mjs b/tests/platform/shapesToolSwitch.test.mjs
+index d441aa8af7d1e85a52729f4422a67ce0b96ff184..9230ee8d160a5330b221ae418fe1fd029dd741c7 100644
+--- a/tests/platform/shapesToolSwitch.test.mjs
++++ b/tests/platform/shapesToolSwitch.test.mjs
+@@ -118,7 +118,7 @@ test('a submission is held only when what it needs is off', () => {
+   const box = { answerFields: [{ id: 'a', answerForm: 'exactAnswer' }] };
+   const { image } = PLANE_FIGURE_ITEMS;
+   assert.deepEqual([image, { ...image, toolId: undefined }, { ...image, type: 'numeric' }].map(newCourseItemIsOff), [false, false, false]);
+-  [PROOF_ITEMS.write, ...['proofBuilder', 'unitCircle', 'pieceGraph', 'waveGraph'].flatMap((toolId) => [{ ...image, toolId }, { ...image, type: toolId }]), { type: 'multiAnswer', ...box }, { ...image, ...box }].forEach((question) => assert.equal(newCourseItemIsOff(question), true, JSON.stringify(question).slice(0, 80)));
++  [PROOF_ITEMS.write, ...['proofBuilder', 'unitCircle', 'pieceGraph', 'waveGraph', 'polarGrid'].flatMap((toolId) => [{ ...image, toolId }, { ...image, type: toolId }]), { type: 'multiAnswer', ...box }, { ...image, ...box }].forEach((question) => assert.equal(newCourseItemIsOff(question), true, JSON.stringify(question).slice(0, 80)));
+   for (const ordinary of [null, 'planeFigures', { type: 'numeric' }]) assert.equal(newCourseItemIsOff(ordinary), false);
+   const child = (flags) => {
+     const { NODE_TEST_CONTEXT: _parent, ...env } = process.env;
+diff --git a/tests/platform/toolResponseContracts.test.mjs b/tests/platform/toolResponseContracts.test.mjs
+index 4b342d60fb32177caeeaf809cd515293fbbcc816..a38524aac58e0dec4ea94404e0834ef43b5df025 100644
+--- a/tests/platform/toolResponseContracts.test.mjs
++++ b/tests/platform/toolResponseContracts.test.mjs
+@@ -18,6 +18,7 @@ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { UNIT_CIRCLE_ITEMS } from '../browser/unitCircleItems.mjs';
+ import { PIECE_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { WAVE_ITEMS } from '../browser/waveGraphItems.mjs';
++import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
+ 
+ // Does the server grade what the browser actually sends?
+ //
+@@ -46,7 +47,7 @@ const CAPTURED = JSON.parse(
+   await readFile(new URL('./fixtures/capturedToolResponses.json', import.meta.url), 'utf8'),
+ );
+ 
+-// The new courses' own captures (tests/browser/planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, waveGraph.mjs), while their switch is on.
++// The new courses' own captures (tests/browser/planeFigures.mjs, proofBuilder.mjs, unitCircle.mjs, pieceGraph.mjs, waveGraph.mjs, polarGrid.mjs), while their switch is on.
+ const NEW_COURSE_QUESTIONS = {};
+ if (shapesToolOn()) {
+   const captured = JSON.parse(await readFile(new URL('./fixtures/capturedPlaneFigures.json', import.meta.url), 'utf8'));
+@@ -76,6 +77,11 @@ if (newCoursesOn()) {
+     CAPTURED[`waveGraph-${item}`] = entry;
+     NEW_COURSE_QUESTIONS[`waveGraph-${item}`] = WAVE_ITEMS[item];
+   });
++  const plotted = JSON.parse(await readFile(new URL('./fixtures/capturedPolarGrid.json', import.meta.url), 'utf8'));
++  Object.entries(plotted).forEach(([item, entry]) => {
++    CAPTURED[`polarGrid-${item}`] = entry;
++    NEW_COURSE_QUESTIONS[`polarGrid-${item}`] = POLAR_ITEMS[item];
++  });
+ }
+ 
+ const questionFor = (key) => PATH_TOOL_QUESTIONS[key] || NEW_COURSE_QUESTIONS[key];
+@@ -406,6 +412,7 @@ const SPOILED = {
+     'waveGraph-moved': ({ middle, turn }) => ({ middle, turn: { ...turn, x: 2 * middle.x - turn.x } }),
+     'waveGraph-told': ({ middle, turn }) => ({ middle, turn: { ...turn, y: turn.y + 1 } }),
+     'waveGraph-ferris': ({ middle, turn }) => ({ middle, turn: { ...turn, x: turn.x + Math.sign(turn.x - middle.x) } }),
++    ...Object.fromEntries(Object.keys(POLAR_ITEMS).map((item) => [`polarGrid-${item}`, ({ places: [first, ...rest] }) => ({ places: [[first[0] === 0 ? 1 : first[0] - 1, first[1]], ...rest] })])),
+   } : null),
+   functionInvestigation: (work) => ({ ...work, placements: { ...work.placements, p2: [2, 9] } }),
+ };
+diff --git a/vite.config.js b/vite.config.js
+index da02a179c1a66697da88f5423ce9f8e4e2dc0eb1..c6fbdb02d1a7f498fb1667ddab5907b237b40fad 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -59,7 +59,7 @@ const fillBuildIdentity = () => {
+ const newCoursesLeftOut = {
+   name: 'new-courses-left-out',
+   transform: {
+-    filter: { id: /\/(?:functions\/shared|src)\/.*(?:newCourse|NewCourse|texasHighSchool|exactMath|exactAnswerKeys|partMarks|[pP]laneFigure|[pP]roofBuilder|ProofLines|diagramFigure|[uU]nitCircle|[pP]ieceGraph|[wW]aveGraph)/ },
++    filter: { id: /\/(?:functions\/shared|src)\/.*(?:newCourse|NewCourse|texasHighSchool|exactMath|exactAnswerKeys|partMarks|[pP]laneFigure|[pP]roofBuilder|ProofLines|diagramFigure|[uU]nitCircle|[pP]ieceGraph|[wW]aveGraph|[pP]olarGrid)/ },
+     handler: (code) => ({ code, map: null, moduleSideEffects: false }),
+   },
+ }
+-- 
+2.43.0
+

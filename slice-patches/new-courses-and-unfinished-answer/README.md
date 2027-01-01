@@ -91,7 +91,7 @@ On that last tree: planted faults in the rule: 2 of 3 red. The third, the tangen
 
 On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the full run's numbers are on the other README.
 
-**With 68 to 79 too** (one function from two, and parametric equations), after those: the twelve in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 to 79.
+**With 68 to 80 too** (one function from two, and parametric equations), after those: the thirteen in [`with-one-function-from-two/`](with-one-function-from-two/), not 68 to 80.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -107,6 +107,14 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 10 | 77, on this tree; its code is the same | `d71de91f2772e87ccb92c403afdbef563facc648` | `135650ee4c3488254a00424128254fee2604054c` | `df9cbb124c029414ea2631dd98d14866f69219f0e9496a1f620197d24e19a5a3` |
 | 11 | The switch ledger | `498afac5780cbe214a1a5c00e077b23262f47b81` | `51935068dd5abdbc5935c77fc4ee132ae16739a3` | `acfce37f3b9c60fc8d8d17c739c5e69165e4032f3107760f1bf9ee5870bbcc73` |
 | 12 | 79, on this tree; the same change | `6599dcb8681b1c51b689a7f404ef1f9ddc394dc2` | `fae28a0d68ba83b96eb704de2cf87575a01bfac0` | `00b20b344886de4db20ca2ea695dac016c546ed9c8fdd28aef15504849993468` |
+| 13 | 80, on this tree; the same change | `75d06822810dbc19e61697855aaa144de557da1f` | `acfc7fd3e24711b13fc0f38540c3ff858504ab6d` | `c7898adc3cf31ff1ec81f49c3fef1f0c1c5151dedcc431e4134fa5bf90ef6032` |
+
+**With 81 and 82 too** (polar points and graphs), after those: the two in [`with-polar-graphs/`](with-polar-graphs/), not 81 and 82. 2 has the one new line that names a point still to plot, by the words on its button.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | 81, on this tree; its code is the same, with switch-ledger files joined | `22e7038518bf47495c6b6c379d0e5e53e22e8315` | `ac237a557977ca372ab53e737a93c2ad1b429b93` | `dd08adc7d4c87c47864fa4686fa3b5cfbcf0d256e771475a91f356d515fe1d00` |
+| 2 | The points still to plot are named, and the switch ledger | `50d3a321d12ceaf5a74cd6dd016e52e9b30e254c` | `29a5c78db57fc7c04859e0f9ec0a1bf4d47b145f` | `11a9c7f5f47df273a3fe24101a000632c54b317410dc5f681abfe79036ec6a09` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

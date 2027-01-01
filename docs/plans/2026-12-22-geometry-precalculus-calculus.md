@@ -131,8 +131,8 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.3A | graph | **Not at all** | Nothing draws a curve from x(t) and y(t) | G |
 | P.3B | convert | **In part** | Typed rectangular equation today. Going the other way is built, not turned on: any equations that give the whole graph are right | E |
 | P.3C | model, solve | Suits | Two typed equations, typed numbers |  |
-| P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). No polar grid | G |
-| P.3E | graph | **Not at all** | No polar grid | G |
+| P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). The polar grid is built, switched off | G |
+| P.3E | graph | **Not at all** | The polar grid is built, switched off | G |
 | P.3F | determine | **In part** | Choices in words. No cone can be drawn | H |
 | P.3G | make connections | **In part** | Parabola Geometry Lab, for parabolas only | H |
 | P.3H | write an equation | Suits | Typed equation. Every equal form is read if the question asks for it |  |
@@ -448,6 +448,17 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 - **How it is marked.** *Arrows:* length and direction from tail to tip must match; the arrow may start anywhere unless the question says where. *Polar:* compared by place, so (2, π/3) and (−2, 4π/3) are the same point. *Paths:* each point for its value of t, then the direction.
 - **Keyboard.** As in A. On the round grid, left and right turn, and up and down move in and out.
+- **Built first: polar points and graphs (P.3D, P.3E),** switched off. Two kinds of question: plot the points the prompt names, or graph an equation such as r = 2 + 2cos(θ) by working out r for each θ. Circles, cardioids, limaçons and roses. Arrows and moving points are next.
+- **Two limits.** Every r on the grid is a whole number and every angle a multiple of 15°. On a phone the directions near the middle are close together, so a student may need the Turn buttons there.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *Title:* "Polar Graphs". Under it: "Every ring is one unit from the next. The pole is in the middle."
+  - *Task:* "Plot each point on the round grid." Or: "For each θ, work out r and plot the point. The points are joined in order."
+  - *How to:* "Press the grid where a point goes. The next point is chosen for you." "To move a point, choose it, then press the grid again or use the buttons." Or: "Choose a θ, work out r, then press the grid where that point goes. The next θ is chosen for you." "To move a point, choose its θ, then press the grid again or use the buttons." And: "From the keyboard: focus the grid. Left and right turn the point, up and down move it out and in, and Space goes to the next one."
+  - *Beside the grid:* "Your points" or "A point for each θ"; "Point A"; "θ = π/3"; "Turn", "Out", "In", "Start again". Where a point is: "ring 3, 4 marks counterclockwise, on the line labeled π/3", "on the positive x-axis", "at the pole", "not plotted yet", "facing 4 marks counterclockwise", "1 of 4 plotted".
+  - *After checking:* "Every point is in the right place." "That is the graph." "3 of the 4 points are in the right place." "Plot every point first."
+  - *Hints for points:* "The angle says which way to face from the pole. Count it from the positive x-axis, counterclockwise when it is positive." "Then r says how many rings to go out." "When r is negative, face the angle and go backward: the point is on the opposite side of the pole."
+  - *Hints for a graph:* "Put θ into the equation to find r. Then face the angle θ and go out r rings." "When r is negative, face the angle and go backward, to the opposite side of the pole." "When r is 0, the point is the pole, whatever the angle is."
+  - *On paper:* "Each ring is one unit from the next. Name each point you plot." Or: "Each ring is one unit from the next. Find r for each θ, plot the points, and join them with a smooth curve."
 
 #### As a Live Challenge round
 

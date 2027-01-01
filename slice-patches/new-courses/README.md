@@ -1,9 +1,11 @@
-# Geometry and Precalculus: 79 patches, in order
+# Geometry and Precalculus: 82 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 79. Applied in order, they give the last tree below.
-- **79 is new, and with audit ten** (item 39 below): tests only, asked for by audit ten.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 82. Applied in order, they give the last tree below.
+- **81 and 82 are new, and with both audits** (item 41 below): polar points and graphs, a new tool.
+- **80 is new, and with audit ten** (item 40 below): tests only, asked for by audit ten.
+- **79** (item 39 below): tests only. Audit ten: TAKE. So 68 to 79 are all TAKE.
 - **77 and 78** (item 38 below): a second, smaller repair of 73. Audits eight and ten: TAKE, joined too, nothing owed. So 68 to 78 are TAKE as one set.
 - **75 and 76** (item 37 below): the repair both asked for on 73. Take 73 only with 75 and 77 on top. Audit eight: TAKE. Audit ten: with the repair in 77.
 - **72 to 74** (items 35 and 36 below). Audits eight and ten: 72 TAKE; 73 with the repair.
@@ -105,6 +107,9 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 77 | Parametric equations: graphs that begin or end, and e^t far to the left | `b608bace29699cb219345a631f314efcf0e709a2` | `f1c76c10b998ccbb88f07e3696408519c22359b5` | `41d86b02f4a02e9422bc860bf66709285a660f5dddc472a6881f1fd002b0f2ca` |
 | 78 | The switch ledger, counted over the whole set | `5d261c83ad48374ac33432c76dcf3088b8e51b05` | `ab0f063ecf5f71e6efa361dd39445e547aaa8bb5` | `8c962d40331642460f0f1bd601edffb760451efe184eeb5a2879e22e26ce25bc` |
 | 79 | Tests only: the browser check taps an empty place that stays | `9e827911cba941fbcefedf0cbbd12fd8a5d5b6a0` | `e20d1ed8bf51a34700f5aac013120934c8ccf336` | `b7471df36dd8c698317a078771a7033644499844d071d212ea6069818779a31c` |
+| 80 | Tests only: the browser checks wait for Submit to go off | `14f5e73b5dde83ac668d00f7caa487148383526d` | `fe1d66d9b6270ccc90fc05c3d270a5e971a44b53` | `75da9e15c86ec41fddc1d0b503d6a0d8ef0190e94b55e7bf220cc2626fe530c5` |
+| 81 | Precalculus: polar points and polar equations on a round grid (P.3D, P.3E) | `4ee1b0dc2d578b025338a1905f92359a5557685e` | `537fec9bf9ccf102e19a6c727164e79dd1c78e32` | `9cb4bace3372c77fd90898bbc12a8f30947562ec96baecf5a24bf246b26d4c8e` |
+| 82 | The switch ledger, counted over the whole set | `07767114b72983ad19753fcec1cb2d4ebc470a89` | `b9eea23bf75b0fa4308e78c675c9739a6dcf9aec` | `c8540a89a7b715b711b1a20307bfdda4ae0c8fdedff083d109785795e08ba50f` |
 
 ## What is not as the audits read it
 
@@ -193,6 +198,16 @@ Everything not named here is the audited code, moved.
     - 1/t⁵ is soon as good as 0 and never 0, so that goes to the teacher.
     - √(−5 − x) is still not read, and now says "has a root this box does not read".
 39. **`tests/browser/exactAnswers.mjs` failed now and then** (79) at its tap on an empty place, with "Element is not visible". MathLive draws the line again a moment after each key, and the tap could be on the line before. It now waits for an empty place that has stayed for 150 ms, then taps once. It is not tried again, so a real fault still fails.
+40. **The same check, and `compositeAnswer.mjs`, asked once whether Submit was off** (80), as soon as the sentence showed. Submit goes off a few milliseconds later. They now wait for it, up to five seconds, and still fail by name. It was only the check's fault: audit ten pressed 58 times in that moment, and nothing was sent and no try was used.
+41. **Polar points and graphs** (81; the ledger over the whole set is 82). A new tool, `polarGrid`, on a round grid of 24 directions, 15° apart, and 2 to 8 rings.
+    - *Plot the points the prompt names.* (2, π/3), (−2, 4π/3) and (2, −5π/3) are one place, so any name of it is right. Up to six points, with negative r, and angles past one turn, in degrees or radians.
+    - *Graph an equation:* r = a, a cos(nθ), a sin(nθ), a + b cos(nθ), a + b sin(nθ). The student works out r for each θ, plots it, and the points are joined in order. When all are right, the smooth graph is drawn.
+    - Press the grid, or use the arrow keys, or the buttons. The screen says "ring 3, 4 marks counterclockwise", never (r, θ), so it does not give the answer away.
+    - The server sends the names or the θ's, never a place or the equation apart from the prompt.
+    - On paper: the grid, and for an equation a table of θ and r to fill in. The key has every r, the points and the graph.
+    - For the teacher's AI: two new actions, `plotPolarPoints` and `graphPolarEquation`. Ten example questions in `docs/plans/new-courses/teacher-import/Polar_Points_and_Graphs.json`.
+    - The build's leave-out rule names each tool, and the first build with the switch off had five bytes more in one file because the new name was not there. It is now, and a test reads the files of every tool on the list, so the next one cannot be forgotten.
+    - Not in it yet: arrows (P.4I, P.4J), a moving point (P.3A), and questions made from a seed.
 
 ## Checks
 
@@ -240,7 +255,13 @@ Everything not named here is the audited code, moved.
 | Patches 68 to 76: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 3326db344fbe: 25,964 tests, 25,961 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 645 checks |
 | Patch 79 | before it, 1 of 6 runs failed here; with it, 12 of 12 passed. Ledger exit 0, lint 0, 322 tests about the browser checks pass |
 | Patches 68 to 78: full platform suite | on the joined tree 51935068dd5a: 25,965 tests, 25,962 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own) |
-| Patches 68 to 78: tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the same tree: going |
+| Patches 68 to 78: tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the same tree: tool tests 2,165 of 2,165; 59 of 59 screens; 645 checks |
+| Patch 80 | `exactAnswers.mjs` passed 11 of 12 on the joined tree, then 5 of 5, four of those with the computer kept busy. The one that failed was the first, and its words were not kept, so its cause is not known. `compositeAnswer.mjs` passed 2 of 2. A planted fault is still caught by name. Ledger exit 0, lint 0 |
+| Patch 81: planted faults | 34 planted: 32 red at once, and the other 2 after a check was added for each |
+| Patch 81: tests | seven points, each tried at every place on the grid, against `Math.sin` and `Math.cos`; ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path; 1,356 tests of the tool lists, all but two passing at first, and those two are lists where a new drawing says why it is there |
+| Patch 81: browser | `polarGrid.mjs` (new) passes at 1366 and 390 wide, by press, by keyboard and by button, and with the question issued by the server. Printed worksheet: 89 questions, student 87 pages, answer key 86, teacher 86, nothing cut off |
+| Patches 81 and 82: switch ledger, lint, build | ledger exit 0 for 81 from the tree under it and over the whole set with 82; lint 0; switches off, built, the same as the base, file by file |
+| Patches 81 and 82: full platform suite, tool tests, `polish-screens`, `unfinishedAnswer.mjs` | on the joined tree 29a5c78db57f: not run yet |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

@@ -1,0 +1,42 @@
+From 14f5e73b5dde83ac668d00f7caa487148383526d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 04:44:14 +0000
+Subject: [PATCH] Exact answers: the browser checks wait for Submit to go off
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/compositeAnswer.mjs | 3 ++-
+ tests/browser/exactAnswers.mjs    | 3 ++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tests/browser/compositeAnswer.mjs b/tests/browser/compositeAnswer.mjs
+index 086ce2fc7da1cf1ae2dda24c1132fbcfc218bdde..b070a094a9435fe4ee60b875c56790c6a254917d 100644
+--- a/tests/browser/compositeAnswer.mjs
++++ b/tests/browser/compositeAnswer.mjs
+@@ -88,7 +88,8 @@ try {
+     await type(view.page, text);
+     await view.page.getByText(words).first().waitFor({ timeout: 5000 }).catch(() => assert.fail(`${item}${query} "${text}": no sentence ${words}`));
+     if (!query) {
+-      assert.ok(await SUBMIT(view.page).isDisabled(), `${item} "${text}": Submit waits`);
++      // Submit goes off a few milliseconds after the sentence shows; until then a press sends nothing.
++      await SUBMIT(view.page).and(view.page.locator(':disabled')).waitFor({ timeout: 5000 }).catch(() => assert.fail(`${item} "${text}": Submit waits`));
+       await view.page.keyboard.press('Enter');
+       assert.equal(await view.page.evaluate(() => window.__mmGraded.length), 0, `${item} "${text}": nothing is sent, no try is used`);
+       await view.shot('held');
+diff --git a/tests/browser/exactAnswers.mjs b/tests/browser/exactAnswers.mjs
+index 308667848056c82ad3d8c86fec979073ecb00ee2..39fe796ef079aa669a911fe2e383f4f12f3e7acc 100644
+--- a/tests/browser/exactAnswers.mjs
++++ b/tests/browser/exactAnswers.mjs
+@@ -148,7 +148,8 @@ try {
+     await type(view.page, text);
+     await view.page.getByText(words).first().waitFor({ timeout: 5000 }).catch(() => assert.fail(`${item}${query} "${text}": no sentence ${words}`));
+     if (!query) {
+-      assert.ok(await SUBMIT(view.page).isDisabled(), `${item} "${text}": Submit waits`);
++      // Submit goes off a few milliseconds after the sentence shows; until then a press sends nothing.
++      await SUBMIT(view.page).and(view.page.locator(':disabled')).waitFor({ timeout: 5000 }).catch(() => assert.fail(`${item} "${text}": Submit waits`));
+       await view.page.keyboard.press('Enter');
+       assert.equal(await view.page.evaluate(() => window.__mmGraded.length), 0, `${item} "${text}": nothing is sent, no try is used`);
+     }
+-- 
+2.43.0
+
