@@ -10,7 +10,7 @@
 // item under the same engine. In both, the new module is not the one that
 // failed: the work area must be closed again for a closed question, and live
 // for an open one. Through rendered controls only, at 1366x768 and 390x844.
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const launch = { args: ['--no-sandbox'] };
 if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;

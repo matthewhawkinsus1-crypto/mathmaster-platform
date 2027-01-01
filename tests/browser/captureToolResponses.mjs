@@ -29,8 +29,7 @@
 // The browser binary is the one this environment ships; override with
 // CHROMIUM_PATH and PLAYWRIGHT_MODULE if yours live elsewhere.
 
-const playwrightModule = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
-const { chromium } = await import(playwrightModule);
+const { chromium } = await import('./guardedBrowser.mjs');
 import { writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 

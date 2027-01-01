@@ -1,5 +1,10 @@
 [
+{"key":"58b1e09d12dcfa75","at":"+57,2","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
+{"key":"6c3960995c7a4fd1","at":"+28","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
+{"key":"6db57b148b3cb661","at":"+33,19","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
+{"key":"6e7f610daa85c46d","at":"+61,6","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
 {"key":"9c792be4eea95577","at":"+10,4","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
 {"key":"b564b80b74983a41","at":"+37,6","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+{"key":"b6de6b38a3e36c6d","at":"+17,9","box":"d","what":"On a phone, closing the worked example leaves the cursor on the step's heading, not in the first box, so no keypad opens unasked (owner decision Q905); a laptop and a Chromebook are unchanged"},
 {"key":"d289af40793c2f1f","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
 ]

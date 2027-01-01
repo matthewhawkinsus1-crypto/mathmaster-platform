@@ -14,7 +14,7 @@
 //   RECORD=before|now writes that column instead of checking it.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 const FILE = process.env.FIXTURE || new URL('../fixtures/numberBoxTyping.json', import.meta.url);
 const RECORD = process.env.RECORD || '';

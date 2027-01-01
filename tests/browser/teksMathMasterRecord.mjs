@@ -9,14 +9,13 @@
 // above and the record on its own line below; nothing scrolls the page sideways. Screenshots:
 // tests/browser/artifacts/teksMathMasterRecord (ARTIFACTS_DIR to change), named by width.
 import { mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/teksMathMasterRecord');
 mkdirSync(ARTIFACTS, { recursive: true });
-const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(process.env.PLAYWRIGHT_MODULE) : createRequire(import.meta.url)('playwright');
+const { chromium } = await import('./guardedBrowser.mjs');
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };

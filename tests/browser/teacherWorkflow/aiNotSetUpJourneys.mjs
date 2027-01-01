@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const { callOpenAiAssignmentAuthor } = createRequire(import.meta.url)('../../../functions/lib/assignmentAi.js');
 const { callGeminiAssignmentAuthor } = createRequire(import.meta.url)('../../../functions/lib/geminiAssignmentAi.js');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';

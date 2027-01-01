@@ -19,7 +19,7 @@
 //
 // Run one at a time with no edits in flight; exits non-zero on any failure.
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5498';
 const ONLY = (process.argv.find((arg) => arg.startsWith('--only=')) || '').slice('--only='.length) || null;
 

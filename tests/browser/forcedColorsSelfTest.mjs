@@ -253,7 +253,7 @@ const expectedFor = (name, scheme) => [...(Array.isArray(PAGES[name].expect) ? P
 
 const THEMES = CONTRAST_THEMES;
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const launchOptions = {};
 if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';

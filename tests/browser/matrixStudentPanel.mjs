@@ -19,14 +19,13 @@
 // table is still on the page, the panel still follows it, no sideways scroll).
 // Screenshots: tests/browser/artifacts/matrixStudentPanel (ARTIFACTS_DIR to change).
 import { mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/matrixStudentPanel');
 mkdirSync(ARTIFACTS, { recursive: true });
-const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(process.env.PLAYWRIGHT_MODULE) : createRequire(import.meta.url)('playwright');
+const { chromium } = await import('./guardedBrowser.mjs');
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const failures = [];
 let passed = 0;

@@ -50,7 +50,7 @@ import {
 import { dataModelingPoints, dataModelingStartingLine } from '../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
 import { fitAdjustmentPlan, stepFitControl } from '../../src/platform/graph/graphScaleService.js';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5505';
 const launchOptions = { args: ['--no-sandbox'] };
 if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;

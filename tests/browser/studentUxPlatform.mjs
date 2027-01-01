@@ -61,6 +61,11 @@
 //                 and the box being typed into is wholly on screen; Done
 //                 unfolds it; at 390×844 the chrome does not fold; and on a
 //                 768×1024 tablet the row of actions sits above the keys.
+//   keypad-slow   the same typing with the processor slowed 20×, at 390×664 and
+//                 375×667: the box ends above the keys, though the step's room
+//                 changes after the keypad opened (then once more at full
+//                 speed, from under the keys); at 768×1024 and 844×390 the
+//                 box is moved once and no more.
 //   rail          where Graphing 2's seven Work View actions sit (PH08, PH11):
 //                 on a phone on its side, all on screen at 844×390, 740×360
 //                 and 667×375, and with two more the rail scrolls and shows a
@@ -79,7 +84,7 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '../..');
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(ROOT, 'tests/browser/artifacts/studentUxPlatform');
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const { sanitizeWorkspaceDraftValue } = await import(path.join(ROOT, 'functions/shared/workspaceDraftSchema.mjs'));
 
 const LAPTOP = { viewport: { width: 1366, height: 768 } };
@@ -1005,6 +1010,75 @@ const JOURNEYS = {
       await settle(page, 500);
       const after = await view();
       check(after.height === 'regular' && after.body >= closed.body - 1, `${where}: after Done the Work View stayed ${after.height} with ${after.body}px (was ${closed.body}px)`);
+      await context.close();
+    }
+  },
+
+  async 'keypad-slow'(browser) {
+    // The same typing on a slow phone. Folded, a step with too little room is
+    // laid out at its full height, which moves its boxes down. A slow phone does
+    // that after the opening keypad has brought the box into view, and at
+    // 390×664 the box ended at y 566-610 with the keys from 390 and stayed there.
+    // The tablet held upright and the phone on its side have room: the opening
+    // keypad brings the box up once there, and nothing moves it again.
+    for (const [width, height, small] of [[390, 664, true], [375, 667, true], [768, 1024, false], [844, 390, false]]) {
+      const where = `${width}×${height}, slow`;
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+      const page = await context.newPage();
+      await page.goto(`${ORIGIN}/tests/browser/studentUxPlatform.html?q=ux-staged-table&identity=1&staged=1&run=keypad-slow-${width}x${height}-${Date.now()}`, { timeout: 120000 });
+      await page.waitForFunction(() => window.__ux && document.querySelector('[data-question-id="ux-staged-table"] .workflow-focus'), null, { timeout: 120000 });
+      await settle(page, 2000);
+      await openWorkViewAsHeld(page, width, height);
+      const cells = page.locator('.mathmaster-work-view-host[data-open="true"] input[aria-label^="Row "]');
+      const last = cells.nth((await cells.count()) - 1);
+      await last.evaluate((element) => element.scrollIntoView({ block: 'end' }));
+      await settle(page, 150);
+      // Every place the box has from the tap on, frame by frame.
+      await page.evaluate(() => {
+        window.__boxPlaces = [];
+        const read = () => {
+          const keys = document.querySelector('.mathmaster-mobile-numeric-keypad')?.getBoundingClientRect();
+          const box = document.activeElement?.matches?.('input') ? document.activeElement.getBoundingClientRect() : null;
+          if (keys && box) {
+            const beside = keys.left >= box.right || keys.right <= box.left;
+            const place = { top: Math.round(box.top), bottom: Math.round(box.bottom), clear: box.top >= 0 && (beside ? box.bottom <= window.innerHeight : box.bottom <= keys.top + 1) };
+            const before = window.__boxPlaces.at(-1);
+            if (!before || before.top !== place.top || before.clear !== place.clear) window.__boxPlaces.push(place);
+          }
+          window.__boxFrame = requestAnimationFrame(read);
+        };
+        read();
+      });
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
+      await last.tap();
+      await page.waitForSelector('.mathmaster-mobile-numeric-keypad', { timeout: 30000 });
+      await settle(page, 4000);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+      const places = await page.evaluate(() => { cancelAnimationFrame(window.__boxFrame); return window.__boxPlaces; });
+      const end = places.at(-1);
+      const said = places.map((place) => `${place.top}-${place.bottom}${place.clear ? '' : ' (under)'}`).join(', then ');
+      check(end?.clear, `${where}: the box being typed into ended under the keypad (${said})`);
+      if (!small) check(places.length <= 2, `${where}: the box was moved more than once (${said})`);
+      note(`${where}: ${said}`);
+      if (small) {
+        // The same without the race, at full speed. The box is put under the
+        // keys, and only then is the step's room said again: it comes back up.
+        const again = await page.evaluate(async () => {
+          const keys = document.querySelector('.mathmaster-mobile-numeric-keypad').getBoundingClientRect();
+          const under = () => document.activeElement.getBoundingClientRect().bottom > keys.top + 1;
+          const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+          const step = document.activeElement.closest('.workflow-focus');
+          document.querySelector('.mathmaster-work-view-host[data-open="true"] .mathmaster-work-view-surface').scrollTop = 0;
+          await wait(400);
+          const before = under();
+          step.setAttribute('data-step-room', 'flow');
+          await wait(400);
+          return { before, after: under() };
+        });
+        check(again.before, `${where}: scrolled back to the top, the box is not under the keypad, so the next check would say nothing`);
+        check(!again.after, `${where}: the step's room changed and the box stayed under the keypad`);
+      }
       await context.close();
     }
   },

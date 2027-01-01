@@ -120,7 +120,7 @@ import { writeFileSync } from 'node:fs';
 import { newSchoolContext } from './schoolClock.mjs';
 import { FULL_CLASS } from './fixture.js';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 
 const ORIGIN = process.env.PROBE_ORIGIN || 'http://127.0.0.1:5304';
 const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;

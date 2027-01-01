@@ -32,7 +32,7 @@
 // student presses it again. That is not checked here.) Exit code 1 if not.
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 const STUDENT = '910004';
 const STALL_MS = 1200;

@@ -11,7 +11,7 @@
 // `--slow` adds 6× CPU throttling (a Chromebook).
 //
 // Exit code 1 on any finding.
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium, answerNothing } = await import('./guardedBrowser.mjs');
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
 const SLOW = process.argv.includes('--slow');
@@ -27,6 +27,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 
 const open = async (query) => {
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  await answerNothing(context);
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));

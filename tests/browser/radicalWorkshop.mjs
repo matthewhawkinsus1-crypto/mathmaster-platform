@@ -42,7 +42,6 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '../..');
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(ROOT, 'tests/browser/artifacts/radicalWorkshop');
-const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || undefined;
 
 const JOURNEYS = ['lesson', 'solves', 'simplest', 'blocker', 'keyboard', 'phone', 'resume', 'dol', 'translate'];
@@ -54,7 +53,7 @@ if (unknown.length) {
 }
 const RUN = asked.length ? JOURNEYS.filter((name) => asked.includes(name)) : JOURNEYS;
 
-const { chromium } = await import(PLAYWRIGHT_MODULE);
+const { chromium } = await import('./guardedBrowser.mjs');
 mkdirSync(ARTIFACTS, { recursive: true });
 
 const findings = [];

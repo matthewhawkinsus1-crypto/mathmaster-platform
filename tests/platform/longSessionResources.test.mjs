@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { positionalHookSource } from './helpers/appScreens.mjs';
+import { keypadBoxes } from '../../src/platform/interaction/numberEntry.js';
 
 const read = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
 
@@ -23,6 +24,16 @@ test('the walkthrough timer closes the AudioContext it opens for its beep', () =
 
 test('the mobile keypad container forgets inputs that left the page', () => {
   const container = read('src/components/student/MobileViewportContainer.jsx');
-  const prepare = region(container, 'const prepareNumericInputs = (scope) => {', 'input.setAttribute(\'inputmode\', \'none\');', 'prepareNumericInputs');
-  assert.match(prepare, /originals\.forEach\(\(_, input\) => \{ if \(!input\.isConnected\) originals\.delete\(input\); \}\);/);
+  assert.match(container, /mutation\.addedNodes\]\.forEach\(\(node\) => node\.nodeType === 1 && boxes\.take\(node\)\)/, 'each arrival goes through take()');
+  const input = () => { const held = new Map(); return { isConnected: true, matches: () => true, getAttribute: (name) => held.get(name) ?? null, hasAttribute: (name) => held.has(name), setAttribute: (name, value) => held.set(name, value), removeAttribute: (name) => held.delete(name) }; };
+  const [left, stays] = [input(), input()];
+  const boxes = keypadBoxes('input');
+  boxes.take(left);
+  left.isConnected = false;
+  boxes.take(stays);
+  // Were it still held, giving back would reach it now that it is on the page.
+  left.isConnected = true;
+  boxes.giveBack();
+  assert.equal(left.getAttribute('inputmode'), 'none', 'the input that left was dropped when the next one arrived');
+  assert.equal(stays.getAttribute('inputmode'), null, 'the one on the page is given back');
 });

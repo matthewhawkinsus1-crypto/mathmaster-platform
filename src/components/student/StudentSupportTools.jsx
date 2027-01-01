@@ -1,10 +1,45 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { studentSupportTools } from '../../studentSupport.js';
-import { SUPPORT_TOOLS } from '../../platform/student/studentWords.js';
+import { LANGUAGE_TOOLS, SUPPORT_TOOLS } from '../../platform/student/studentWords.js';
 
 // The per-question tray (language tools) is its own chunk: a student with no
 // language support never downloads it, its vocabulary or its language packs.
 const SupportToolsTray = lazy(() => import('./supportTools/SupportToolsTray.jsx'));
+// Set once a tray has been drawn: from then on it is on the page with its question.
+let trayHasCome = false;
+function TrayArrived({ children }) {
+  // An effect: a render that is still waiting for the file never gets this far.
+  useEffect(() => { trayHasCome = true; }, []);
+  return children;
+}
+
+/*
+ * THE TRAY'S PLACE IS KEPT WHILE ITS FILE IS ON THE WAY (2026-12-31).
+ *
+ * On a slow phone the row came after the question and moved the work under it
+ * down 44px: a finger already on an operation came up on something else, and
+ * the tap was lost. So the question that has to wait for the file holds a row
+ * the size of the one that is coming, with the same names in it so that it
+ * wraps where that one will. It is kept until the question changes, even if no
+ * tool turns out to apply: giving the room back would move the work again.
+ * Say it and Break it down are not counted: only the tray knows whether a
+ * question has them.
+ *
+ * Unseen, unread and not buttons: hidden buttons in the page once trapped a
+ * maths field's Shift+Tab (MobileViewportContainer.jsx).
+ */
+const PLACE = { gridArea: '1 / 1', visibility: 'hidden', pointerEvents: 'none', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', alignSelf: 'start' };
+const PLACE_NAME = { fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.04em' };
+const PLACE_TOOL = { display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box', minHeight: 44, padding: '7px 13px', fontFamily: 'Arial, sans-serif', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, lineHeight: 'normal', letterSpacing: 'normal' };
+const canSpeak = () => typeof window !== 'undefined' && Boolean(window.speechSynthesis);
+
+/** The names of the tools the coming row will most likely show, in its order. */
+export const trayPlaceNames = ({ tools = [] } = {}, { includeReadAloud = true, readingParts = null, speech = canSpeak() } = {}) => [
+  ...(tools.includes('translate') ? ['文A Translate'] : []),
+  ...(tools.includes('vocabulary') ? ['📖 Vocabulary'] : []),
+  ...(tools.includes('read-aloud') && speech && includeReadAloud ? ['🔊 Read aloud'] : []),
+  ...(tools.includes('read-aloud') && speech && !includeReadAloud && readingParts?.length > 1 ? ['🔊 Read a part'] : []),
+];
 
 /*
  * SUPPORT TOOLS — what this student can use, in plain words.
@@ -39,11 +74,24 @@ const WHERE = {
  * the resource behind it (see the tray).
  */
 export function StudentSupportTray({ entitlement = null, ...props }) {
+  // Whether this question had to wait for the tray: decided as it opens.
+  const waited = useMemo(() => !trayHasCome, [props.itemKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!entitlement?.tools?.length) return null;
+  const names = waited ? trayPlaceNames(entitlement, props) : [];
   return (
-    <Suspense fallback={null}>
-      <SupportToolsTray entitlement={entitlement} {...props} />
-    </Suspense>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
+      {names.length > 0 && (
+        <div aria-hidden="true" data-support-tray-place="" style={PLACE}>
+          <span className="mathmaster-support-tray-name" style={PLACE_NAME}>{LANGUAGE_TOOLS}</span>
+          {names.map((name) => <span key={name} style={PLACE_TOOL}>{name}</span>)}
+        </div>
+      )}
+      <div style={{ gridArea: '1 / 1', minWidth: 0 }}>
+        <Suspense fallback={null}>
+          <TrayArrived><SupportToolsTray entitlement={entitlement} {...props} /></TrayArrived>
+        </Suspense>
+      </div>
+    </div>
   );
 }
 

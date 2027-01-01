@@ -39,6 +39,7 @@
 
 .mm-support-sheet__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px 14px 12px 18px;
@@ -52,8 +53,8 @@
 }
 
 .mm-support-sheet__title {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min-content; /* never narrower than its longest word: the button then takes a row of its own (200% text) */
   margin: 0;
   font-size: calc(18 * var(--mm-px));
   font-weight: 800;
@@ -64,7 +65,9 @@
 .mm-support-sheet__close {
   flex: 0 0 auto;
   min-width: 44px;
+  max-width: 100%;
   min-height: 44px;
+  margin-left: auto;
   padding: 8px 14px;
   border-radius: 999px;
   border: 2px solid currentColor;

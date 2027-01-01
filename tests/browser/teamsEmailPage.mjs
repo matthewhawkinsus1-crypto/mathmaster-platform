@@ -11,12 +11,12 @@
 // Nothing here reaches TEAMS. Exits non-zero on any failure.
 import { teamsEmailPage } from '../../extensions/teams-sync/lib/teamsEmailPage.js';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium, answerHere } = await import('./guardedBrowser.mjs');
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const page = await browser.newPage();
 // Each fake page is served at the address TEAMS uses, so relative links resolve as they do there.
 let html = '';
-await page.route('https://desoto.teams.hosting/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: html }));
+await answerHere(page, 'https://desoto.teams.hosting/', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: html }));
 const show = async (content, path) => { html = content; await page.goto(`https://desoto.teams.hosting${path}`); };
 const failures = [];
 const check = (ok, label, detail = '') => {

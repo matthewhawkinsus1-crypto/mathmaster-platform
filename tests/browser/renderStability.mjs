@@ -31,7 +31,7 @@
 
 import { balancedMove, chooseOperation, settle, visibleEquation } from './stepAlgebraDriver.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 const IDLE_WINDOW_MS = Number(process.env.IDLE_WINDOW_MS || 1500);
 const IDLE_COMMIT_LIMIT = 3;

@@ -25,9 +25,8 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '../..');
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(ROOT, 'tests/browser/artifacts/algebra2PolynomialsLesson');
-const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || undefined;
-const { chromium } = await import(PLAYWRIGHT_MODULE);
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const LAPTOP = { width: 1366, height: 768 };
 const PHONE = { width: 390, height: 844 };

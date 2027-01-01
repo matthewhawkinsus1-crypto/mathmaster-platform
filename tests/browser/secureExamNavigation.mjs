@@ -82,7 +82,7 @@ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 import { answerParts, openPart, partValues } from './support/partByPart.mjs';
 import { solveLinearInEquationWorkspace } from './equationWorkspacePlanner.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');

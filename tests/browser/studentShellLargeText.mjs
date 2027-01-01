@@ -85,7 +85,7 @@ const origins = {
   app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188',
   audit: process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199',
 };
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium, answerNothing } = await import('./guardedBrowser.mjs');
 const launchOptions = {};
 if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
@@ -108,6 +108,7 @@ const newPage = async ({ width, height, mobile = false, textScale = 1, fixedTime
     if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
     return route.abort();
   });
+  await answerNothing(context, { inPlaceOf: /\/emulator\/firebaseEmulator\.js$/ });
   const page = await context.newPage();
   // The teacher harness writes its schedule from the clock ("closes 2:44
   // PM"): screenshots compared across runs need one fixed time.

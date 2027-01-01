@@ -63,7 +63,7 @@ import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 // The server's own sentences: the screen must show them word for word.
 import { NOTHING_TO_SHOW, PROJECTED_DISCLAIMER, SEND_REASONS, WHAT_IF_DISCLAIMER } from '../../../functions/shared/myTeamsGrades.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;

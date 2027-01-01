@@ -30,7 +30,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium, answerNothing } = await import('./guardedBrowser.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -121,6 +121,7 @@ await context.route('**/*', (route) => {
   return route.abort();
 });
 
+await answerNothing(context);
 const page = await context.newPage();
 const consoleErrors = [];
 const pageErrors = [];

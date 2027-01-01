@@ -3,6 +3,7 @@
  *
  *   npx vite --config tests/browser/forcedColors.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &   # stubbed harnesses
  *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &                                          # the real app, in memory
+ *   # and, for --check=room, a built copy as well: TEACHER_HARNESS_ORIGIN at vite.production.config.mjs's page (its header)
  *   node tests/browser/workViewOpenerCover.mjs [--check=cover,badges,room,scroll,staged,settle,hint] [--only=<surface>,...] [--sizes=<size>,...]
  *
  *   AUDIT_ORIGIN (default http://127.0.0.1:5198: any server of the repository with its services stubbed, as the
@@ -505,7 +506,7 @@ export const ROOM_SCENES = Object.freeze([
   { kind: 'typed', question: 'Classwork Q1', shows: 'math-field' },
   { kind: 'choice', question: 'Classwork Q2', shows: '[role="radio"]' },
   { kind: 'graph', question: 'Classwork Q3', shows: 'svg.mathmaster-responsive-canvas, svg[data-mm-plane]', workView: true },
-  { kind: 'staged', question: 'Classwork Q4', shows: '.workflow-focus', workView: true },
+  { kind: 'staged', question: 'Classwork Q4', shows: '.workflow-focus', workView: true, arrival: true },
 ].map(Object.freeze));
 // The least of the screen a question keeps for its work at a large text size: a fifth (114px at 320x568, 169px at
 // 390x844). After the fix the least is 140px, a choice at 320x568 with 200% text.
@@ -698,10 +699,63 @@ export const barProblems = (bars, where) => bars.flatMap((bar) => [
   ]),
 ]);
 
+/*
+ * THE QUESTION AS IT OPENS, before anything is scrolled or pressed.
+ *
+ * A phone puts no cursor in an answer box as a question opens (shouldFocusAnswerOnOpen): the keypad would cover work the
+ * student has not read. One way in does: closing the example that opened by itself puts the cursor in the first box, and
+ * on a phone the keypad comes up over the action bar, Submit with it. That is what a student meets today, so it is
+ * read and said on every run ("arrival" in the report). With the keys up, Done and the box being typed into must be
+ * whole and in reach; with no keys, the action bar and its Submit must be.
+ *
+ * Read a BUILT copy too (the workflow does): the dev server runs every effect twice, which has hidden a keypad a
+ * student gets.
+ */
+const READ_ARRIVAL = () => {
+  const reach = (element) => {
+    if (!element) return { found: false };
+    const box = element.getBoundingClientRect();
+    if (!box.width || !box.height || getComputedStyle(element).visibility === 'hidden') return { found: false };
+    const whole = box.top >= -1 && box.bottom <= window.innerHeight + 1 && box.left >= -1 && box.right <= document.documentElement.clientWidth + 1;
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return { found: true, top: Math.round(box.top), bottom: Math.round(box.bottom), reached: whole && Boolean(hit && (element === hit || element.contains(hit))) };
+  };
+  const keypad = document.querySelector('.mathmaster-mobile-numeric-keypad');
+  const active = document.activeElement?.matches?.('input, textarea, math-field, [contenteditable="true"]') ? document.activeElement : null;
+  const submit = [...document.querySelectorAll('.mathmaster-question-stage button')].find((button) => (button.getAttribute('aria-label') || button.textContent).trim().startsWith('Submit') && button.getBoundingClientRect().width > 0);
+  return {
+    keys: Boolean(keypad),
+    heading: document.activeElement?.matches?.('h1, h2, h3, h4, h5, h6, [role="heading"]') && document.activeElement.closest('.mathmaster-question-tool-workspace') ? document.activeElement.textContent.trim() : null,
+    keysTop: keypad ? Math.round(keypad.getBoundingClientRect().top) : null,
+    box: active ? { name: active.getAttribute('aria-label') || active.tagName.toLowerCase(), ...reach(active) } : null,
+    done: reach(document.querySelector('.mathmaster-mobile-numeric-keypad .mathmaster-keypad-done')),
+    submit: reach(submit),
+  };
+};
+/*
+ * LEFT FOR THE OWNER, AND SAID SO ON EVERY RUN: nothing now. At 320x568 the task and the keys left 12px between them, so
+ * a tapped box could not be seen; the task's area now folds while the keypad is up there (Q911, taskGivesRoomPhone.mjs).
+ * An entry (a scene's kind: sizes) is reported instead of failed, and fails the run once the box is in sight.
+ */
+export const KNOWN_ARRIVAL = Object.freeze({});
+const BOX_UNSEEN = 'is not in sight above it';
+const arrivalProblems = (arrival, where) => {
+  if (!arrival.keys) return arrival.submit.reached ? [] : [`${where}: no keypad, and Submit is ${arrival.submit.found ? 'not in reach' : 'not there'}`];
+  return [
+    ...(arrival.done.reached ? [] : [`${where}: the keypad is up and its Done is not in reach`]),
+    ...(!arrival.box ? [`${where}: the keypad is up with no box to type in`]
+      : arrival.box.reached && arrival.box.bottom <= arrival.keysTop ? [] : [`${where}: the keypad is up and the box being typed into (${arrival.box.name}) ${BOX_UNSEEN}`]),
+  ];
+};
+const arrivalWords = (arrival) => (arrival.keys
+  ? `keypad up, ${arrival.box ? `cursor in "${arrival.box.name}"` : 'no cursor'}, Submit ${arrival.submit.reached ? 'in reach' : 'away until Done'}`
+  : `no keypad, Submit ${arrival.submit.reached ? 'in reach' : 'NOT in reach'}`);
+
 const runRoom = async (browser, origins, size) => {
   const { context, page, errors } = await newPage(browser, size, { school: true });
   const problems = [];
   const scenes = {};
+  const arrivals = {};
   const large = size.textScale > 1;
   const least = Math.round(size.height * WORK_ROOM_SHARE);
   try {
@@ -720,6 +774,53 @@ const runRoom = async (browser, origins, size) => {
       await page.waitForFunction((shows) => Boolean(document.querySelector('.mathmaster-question-stage .math-tool-workspace')?.querySelector(shows)), scene.shows, { timeout: 60_000 })
         .catch(() => problems.push(`${scene.kind}: ${scene.question} does not show its ${scene.kind} work (${scene.shows})`));
       await settled(page, 900);
+      if (scene.arrival && !size.side) {
+        const arrival = {};
+        // First, as the example that opened by itself is skipped (the harness presses "Skip to my question").
+        arrival.skipped = await page.evaluate(READ_ARRIVAL);
+        // Q905: on a phone it leaves the cursor on the step's heading, with nothing over the work.
+        if (arrival.skipped.keys) problems.push(`${scene.kind}, the example skipped: the keypad is up before the student asked to type`);
+        if (!arrival.skipped.heading) problems.push(`${scene.kind}, the example skipped: the cursor is not on the step's heading`);
+        problems.push(...arrivalProblems(arrival.skipped, `${scene.kind}, the example skipped`));
+        // Then the student scrolls to the first box and taps it.
+        const spot = await page.locator('.mathmaster-question-stage .workflow-focus input:visible:enabled').first().evaluate((box) => {
+          const work = box.closest('.math-tool-workspace');
+          const at = box.getBoundingClientRect();
+          const room = work.getBoundingClientRect();
+          const bar = document.querySelector('.portrait-action-bar')?.getBoundingClientRect();
+          work.scrollBy(0, (at.top + at.bottom) / 2 - (room.top + Math.min(room.bottom, bar?.top || Infinity)) / 2);
+          const now = box.getBoundingClientRect();
+          return { x: now.left + now.width / 2, y: now.top + now.height / 2 };
+        });
+        await page.touchscreen.tap(spot.x, spot.y);
+        await settled(page, 700);
+        arrival.tapped = await page.evaluate(READ_ARRIVAL);
+        if (!arrival.tapped.keys) problems.push(`${scene.kind}, the first box tapped: no keypad`);
+        for (const finding of arrivalProblems(arrival.tapped, `${scene.kind}, the first box tapped`)) {
+          if (finding.endsWith(BOX_UNSEEN) && KNOWN_ARRIVAL[scene.kind]?.includes(size.id)) arrival.known = finding;
+          else problems.push(finding);
+        }
+        if (KNOWN_ARRIVAL[scene.kind]?.includes(size.id) && arrival.tapped.keys && !arrival.known) problems.push(`${scene.kind}: the box is in sight with the keypad up now; take ${size.id} out of KNOWN_ARRIVAL`);
+        const keypad = page.locator('.mathmaster-mobile-numeric-keypad');
+        if (arrival.tapped.keys) {
+          await keypad.locator('.mathmaster-keypad-done').evaluate((button) => button.click());
+          await keypad.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
+          await settled(page, 500);
+          arrival.done = await page.evaluate(READ_ARRIVAL);
+          if (arrival.done.keys) problems.push(`${scene.kind}, after Done: the keypad is still up`);
+          problems.push(...arrivalProblems(arrival.done, `${scene.kind}, after Done`));
+        }
+        // Then as the same question opens with no example before it: by the navigator, from another question.
+        await choose.evaluate((select, label) => { select.value = [...select.options].find((option) => option.textContent.trim().startsWith(label)).value; select.dispatchEvent(new Event('change', { bubbles: true })); }, ROOM_SCENES.find((entry) => entry.kind === 'choice').question);
+        await settled(page, 900);
+        await choose.evaluate((select, next) => { select.value = next; select.dispatchEvent(new Event('change', { bubbles: true })); }, value);
+        await page.waitForFunction((shows) => Boolean(document.querySelector('.mathmaster-question-stage .math-tool-workspace')?.querySelector(shows)), scene.shows, { timeout: 60_000 });
+        await settled(page, 900);
+        arrival.plain = await page.evaluate(READ_ARRIVAL);
+        if (arrival.plain.keys) problems.push(`${scene.kind}, opened with no example: the keypad is up before the student asked to type`);
+        problems.push(...arrivalProblems(arrival.plain, `${scene.kind}, opened with no example`));
+        arrivals[scene.kind] = arrival;
+      }
       const reading = {};
       for (const state of ['focus view', 'progress shown']) {
         const folded = state === 'focus view';
@@ -799,7 +900,7 @@ const runRoom = async (browser, origins, size) => {
   } finally {
     await context.close();
   }
-  return { check: 'room', surface: 'assignment-screen', size: size.id, scenes, problems: [...problems, ...errors.map((message) => `page error: ${message}`)] };
+  return { check: 'room', surface: 'assignment-screen', size: size.id, scenes, arrivals, problems: [...problems, ...errors.map((message) => `page error: ${message}`)] };
 };
 
 // ------------------------------------------------------------------------------------------------ scroll (R10)
@@ -1395,6 +1496,7 @@ const say = (result) => {
       ? `${Object.keys(result.steps).length} steps, ${Object.values(result.steps).filter((step) => step.flow).length} in a view that scrolls as one, ${Object.values(result.steps).filter((step) => step.plane).length} with a plane, the counter under its heading (no room beside it) on ${Object.values(result.steps).filter((step) => step.headingRow?.page?.counterBelow).length} on the page and ${Object.values(result.steps).filter((step) => step.headingRow?.view?.counterBelow).length} in Work View${result.scrolling.length ? `; taller than the room it has, so it scrolls (left as it is): ${result.scrolling.join(', ')}` : ''}`
     : result.check === 'room'
       ? `the question's work: ${Object.entries(result.scenes).map(([kind, scene]) => `${kind} ${scene['focus view']?.room?.seen ?? '?'}px in Focus view (its bar ${scene['focus view']?.bars?.map((bar) => `${bar.rows} row${bar.rows === 1 ? '' : 's'}, ${Math.round(bar.height)}px`).join(' + ') || 'none'}), ${scene['progress shown']?.room?.seen ?? '?'}px with progress shown${scene['work view'] ? `, Work View ${scene['work view'].view}px` : ''}`).join('; ')}`
+        + Object.entries(result.arrivals || {}).map(([kind, ways]) => `\n       ${kind}, as it opens: the example skipped: ${arrivalWords(ways.skipped)}; with no example: ${arrivalWords(ways.plain)}${ways.known ? `\n       LEFT FOR THE OWNER: ${ways.known}` : ''}`).join('')
     : result.check === 'scroll'
       ? `${Object.keys(result.scenes).length} Work Views${Object.values(result.scenes).some((scene) => scene.sideways?.length) ? `; sideways: ${[...new Set(Object.values(result.scenes).flatMap((scene) => scene.sideways || []))].join(', ')}` : ''}${result.known?.length ? `; left for the owner: ${result.known.join('; ')}` : ''}`
       : `${Object.keys(result.readings).length} states${result.workRoom?.['progress shown'] != null ? `; the question's work: ${result.workRoom['progress shown']}px with progress shown, ${result.workRoom['focus view']}px in Focus view` : ''}`;
@@ -1414,7 +1516,7 @@ const main = async () => {
   };
   const artifacts = process.env.OPENER_COVER_ARTIFACTS || path.join(repo, 'tests/browser/artifacts/workViewOpenerCover');
   mkdirSync(artifacts, { recursive: true });
-  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+  const { chromium } = await import('./guardedBrowser.mjs');
   const launchOptions = {};
   if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';

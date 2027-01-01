@@ -37,7 +37,7 @@ const origins = { app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5
 const screen = TEACHER_SCREENS.find((entry) => entry.id === 'teacher-home');
 if (!screen) throw new Error('accessibilityTeacherScreens.mjs no longer has a teacher-home screen');
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const launchOptions = {};
 if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';

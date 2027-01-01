@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
 const SHOTS = process.env.SHOTS || '';

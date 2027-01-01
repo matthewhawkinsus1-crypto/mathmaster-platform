@@ -20,7 +20,7 @@ import path from 'node:path';
 // the bell schedule from the browser's clock, so the numbers mean the same thing on every run.
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = `http://127.0.0.1:${process.env.TEACHER_HARNESS_PORT || 5188}`;
 const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1${process.argv.includes('--full-load') ? '&load=full' : ''}`;
 const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';

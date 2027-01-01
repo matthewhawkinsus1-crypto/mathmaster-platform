@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PORT = 5249;
 const ORIGIN = `http://localhost:${PORT}`;

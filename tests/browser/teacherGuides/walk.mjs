@@ -21,7 +21,7 @@ import { GUIDE_NAMES } from '../../../src/platform/teacher/guides/guideNames.js'
 import { guideName, guideTokens, liveNames } from '../../../src/platform/teacher/guides/guideText.js';
 import { TROUBLES, WALKS } from './walks.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const args = process.argv.slice(2);
 const USUAL = args.includes('--usual');
 const PICTURES = args.includes('--pictures') && !USUAL;

@@ -21,7 +21,7 @@ import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
 import { RECOVERY_ASSIGNMENT_TITLE } from './recoveryFixture.js';
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ARTIFACTS = process.env.SHOTS_DIR || path.resolve(here, '../artifacts/newTeacherViewParity');
 const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;

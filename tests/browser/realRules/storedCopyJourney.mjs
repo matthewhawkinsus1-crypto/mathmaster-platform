@@ -20,7 +20,7 @@
 import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
 import { PIN, newSchoolPage, openRealRulesSchool, signInStudent } from './realRulesSchool.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const PASSWORD = 'harness-only';
 const MOVED = '910002';
 const STUDENT = '910003';

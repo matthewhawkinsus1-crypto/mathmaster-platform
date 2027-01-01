@@ -36,6 +36,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isSdkProbe } from '../guardedBrowser.mjs';
 import { commitWrites, createPageRefusals } from '../../support/realRulesPageRefusals.mjs';
 import { newSchoolContext, schoolNow } from '../teacherWorkflow/schoolClock.mjs';
 import { buildTeacherWorkflowFixture } from '../teacherWorkflow/fixture.js';
@@ -134,13 +135,14 @@ export async function openRealRulesSchool({ rulesFile = 'firestore.rules', quest
 
 /**
  * A school Chromebook's page: the school's clock and zone, and no request leaves this machine
- * (anything else is refused and recorded in `page.realRules.blocked`).
+ * (anything else is refused and recorded in `page.realRules.blocked`; `askedOutside` is that list without the
+ * Firestore SDK's own question to Google, which no page asks: isSdkProbe in guardedBrowser.mjs).
  */
 export async function newSchoolPage(browser, options = {}) {
   const context = await newSchoolContext(browser, { viewport: { width: 1280, height: 800 }, ...options });
   const page = await context.newPage();
   const judged = createPageRefusals();
-  const seen = { blocked: [], pageErrors: [], get refusals() { return judged.refusals; } };
+  const seen = { blocked: [], pageErrors: [], get refusals() { return judged.refusals; }, get askedOutside() { return this.blocked.filter((address) => !isSdkProbe(address)); } };
   await context.route(() => true, (route) => {
     const { hostname } = new URL(route.request().url());
     if (hostname === '127.0.0.1' || hostname === 'localhost') return route.continue();

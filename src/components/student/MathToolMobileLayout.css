@@ -702,6 +702,20 @@
     padding-bottom: calc(var(--mm-mobile-keypad, 0px) + 12px);
   }
 
+  /* NO ROOM FOR A BOX: THE TASK GIVES ITS SPACE TO THE WORK (Q911).
+     On a 320x568 phone the task and the keys left 12px of the work, and the
+     box being typed into was behind the task. While the keypad is up there
+     (MobileViewportContainer sets the class, noRoomAboveKeypad) the task's
+     area is folded away; Done brings it back. Folded, not removed: a screen
+     reader still reads it in its place, and focus going into it opens it. */
+  .mathmaster-question-container.mode-portrait.numeric-keypad-open.task-gives-room > .question-prompt-panel:not(:focus-within) {
+    min-height: 0;
+    max-height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    overflow: hidden;
+  }
+
   .mathmaster-calculator-drawer {
     right: max(8px, env(safe-area-inset-right)) !important;
     bottom: max(8px, env(safe-area-inset-bottom)) !important;
@@ -762,6 +776,13 @@
     height: 100%;
     min-height: 0;
     padding: 6px max(8px, env(safe-area-inset-right)) 6px 8px;
+  }
+
+  /* The number keypad lies over the lower right of the work here, not beside
+     it. Without this the last rows could not be scrolled clear of it: at
+     844x390 a box at the end of the work stayed behind the keys. As upright. */
+  .mathmaster-question-container.mode-landscape.numeric-keypad-open .math-tool-workspace {
+    padding-bottom: calc(var(--mm-mobile-keypad, 0px) + 12px);
   }
 
   .mathmaster-question-container.mode-landscape .mathmaster-function-workspace-grid {

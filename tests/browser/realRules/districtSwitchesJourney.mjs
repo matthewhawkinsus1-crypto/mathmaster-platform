@@ -40,7 +40,7 @@ import { OWN_SETTINGS } from '../../../src/platform/district/ownSettingsSwitch.j
 import { DISTRICT_FIELD, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 
 // The position the built app runs in (vite.config.mjs).
 const POSITION = process.env.REAL_RULES_OWN_SETTINGS || OWN_SETTINGS;
@@ -260,9 +260,9 @@ try {
       }
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${rules.key}-${who}.png` }).catch(() => {});
       await page.realRules.settled();
-      const { refusals, pageErrors, blocked } = page.realRules;
+      const { refusals, pageErrors, askedOutside } = page.realRules;
       say(refusals.length === 0, `${who}: nothing refused`, [...new Set(refusals)].slice(0, 5).join(' | '));
-      say(pageErrors.length === 0 && blocked.length === 0, `${who}: no error on a page, and nothing asked for off this machine`, [...pageErrors, ...blocked].slice(0, 5).join(' | '));
+      say(pageErrors.length === 0 && askedOutside.length === 0, `${who}: no error on a page, and nothing asked for off this machine`, [...pageErrors, ...askedOutside].slice(0, 5).join(' | '));
       await context.close();
     }));
     const records = await everyRecord();

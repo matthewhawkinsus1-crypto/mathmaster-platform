@@ -46,7 +46,7 @@ import { auditFailures, auditTheme } from './themeAudit.mjs';
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 import { openCompletedSection } from './accessibilityCertification.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const origin = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 const appOrigin = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';

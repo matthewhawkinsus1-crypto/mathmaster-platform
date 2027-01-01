@@ -45,7 +45,7 @@ import { ACTIVITY_POLICIES, resolveQuestionActivityRole } from '../../src/platfo
 import { getQuestionCredit, normalizeQuestionRecord, recordQuestionAttempt } from '../../functions/shared/attemptPolicy.mjs';
 import { buildStudentMasteryProfile, collectStudentEvidence } from '../../src/masteryEngine.js';
 import { EXAMPLE_SHOWN_LABEL, analyzeAssignmentQuestions } from '../../src/platform/caseReview/attemptAnalysis.js';
-import { focusAfterYourTurn } from '../../src/platform/supports/workedExample/yourTurnFocus.js';
+import { focusAfterYourTurn, phoneStartOfWork } from '../../src/platform/supports/workedExample/yourTurnFocus.js';
 import { splitGrade } from '../../src/platform/teacher/gradeEvidence.js';
 import { WORKED_EXAMPLE_SHOWN_AUTO, attemptSupportUsageFrom, rememberSupportUse, restoredSupportUse, supportUseFromRecord } from '../../src/platform/supports/supportUseMemory.js';
 import { similarExampleIsSafe } from '../../src/platform/supports/workedExample/similarProblem.js';
@@ -360,7 +360,47 @@ test('"Your turn" puts focus where the student can act: the answer, the next emp
   assert.equal(focusAfterYourTurn(null), null);
   // QuestionEngine hands over through it.
   const engine = executableSource(read('src/QuestionEngine.jsx'));
-  assert.match(region(engine, 'const exampleYourTurn = () => {', '\n  };', 'Your turn'), /if \(focusAuthority\.isLive\(ticket\)\) focusAfterYourTurn\(questionEngineRef\.current\);/);
+  assert.match(region(engine, 'const exampleYourTurn = () => {', '\n  };', 'Your turn'), /if \(focusAuthority\.isLive\(ticket\)\) focusAfterYourTurn\(questionEngineRef\.current, \{ onPhone: isMobileQuestionViewport\(\) \}\);/);
+});
+
+test('on a phone "Your turn" puts the cursor on the step\'s heading, never in a box that opens the keypad (Q905)', () => {
+  const doc = { activeElement: null };
+  let order = 0;
+  const node = (name, { width = 200, height = 24 } = {}) => {
+    const at = order += 1;
+    return { name, at, focus() { doc.activeElement = this; }, getClientRects: () => (width ? [{ width, height }] : []), compareDocumentPosition: (other) => (other.at > at ? 4 : 2) };
+  };
+  // `inWork`: the work's headings in page order; `step`: the current step's own heading.
+  const question = ({ step = [], inWork = [], prompt = [], work = true }) => ({
+    contains: () => true,
+    querySelector: (selector) => (work && selector === '.mathmaster-question-tool-workspace' ? { querySelectorAll: () => inWork } : null),
+    querySelectorAll: (selector) => (selector.startsWith('.workflow-focus') ? step : selector === '.mathmaster-question-prompt' ? prompt : []),
+  });
+  const title = node('tool title, for a screen reader alone', { width: 1, height: 16 });
+  const first = node('Construct the line');
+  const part = node('Part 1 of 2');
+  const box = node('box');
+  const later = node('Part 2 of 2');
+  const step = node('Step 1. Complete the table');
+  const closed = node('Step 3, not open', { width: 0 });
+  const task = node('the task');
+  const start = (parts, control = box) => phoneStartOfWork(question(parts), { firstControl: () => control });
+  assert.equal(start({ step: [closed, step], inWork: [first, part] }), step, 'the open step\'s own heading');
+  assert.equal(start({ inWork: [title, first, part, later] }), part, 'else the heading the first box is under');
+  assert.equal(start({ inWork: [title, first, part] }, null), first, 'nothing to type in: the first heading a student can see');
+  assert.equal(start({ inWork: [title], prompt: [task] }), task, 'no heading in sight: the task');
+  assert.equal(start({ inWork: [], work: false }), null);
+  // It takes the cursor before any box does, and is reached by the hand-over only.
+  let typed = 0;
+  const turn = (options) => { doc.activeElement = null; return focusAfterYourTurn({ contains: () => true, querySelector: () => null }, { doc, focusFirst: () => { typed += 1; doc.activeElement = box; return true; }, startOfWork: () => step, ...options }); };
+  assert.equal(turn({ onPhone: true }), 'work-start');
+  assert.equal(doc.activeElement, step);
+  assert.equal(step.tabIndex, -1);
+  assert.equal(typed, 0, 'no box was given the cursor on the way');
+  // A laptop and a Chromebook: the first box, as before. So does a phone with nothing to land on.
+  assert.equal(turn({}), 'answer');
+  assert.equal(doc.activeElement, box);
+  assert.equal(turn({ onPhone: true, startOfWork: () => null }), 'answer');
 });
 
 test('an example that opens by itself is announced: a polite region, empty on mount, then filled', () => {

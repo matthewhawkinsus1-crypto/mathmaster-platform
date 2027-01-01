@@ -26,7 +26,7 @@
 import { writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const only = process.argv.slice(2).find((arg) => !arg.startsWith('--')) || null;
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 

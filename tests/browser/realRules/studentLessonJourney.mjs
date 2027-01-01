@@ -33,7 +33,7 @@
 import { mkdirSync } from 'node:fs';
 import { newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 
 const SHOTS = process.env.REAL_RULES_SHOTS || '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -106,7 +106,7 @@ try {
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${state.narrowed ? 'on' : 'off'}-lesson.png` });
 
       check(page.realRules.pageErrors.length === 0, `${state.name}: no error on the page`, page.realRules.pageErrors.slice(0, 3).join(' | '));
-      check(page.realRules.blocked.length === 0, `${state.name}: the page asked for nothing off this machine`, page.realRules.blocked.slice(0, 3).join(' | '));
+      check(page.realRules.askedOutside.length === 0, `${state.name}: the page asked for nothing off this machine`, page.realRules.askedOutside.slice(0, 3).join(' | '));
       await page.realRules.settled();
       refusalsSeen[state.name] = [...new Set(page.realRules.refusals)].sort();
       console.log(`     refusals the app logged: ${refusalsSeen[state.name].length ? '' : 'none'}`);

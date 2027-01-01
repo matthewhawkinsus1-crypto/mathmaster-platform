@@ -172,6 +172,27 @@ const visibleBand = (windowObject) => {
 };
 
 /*
+ * WHAT MOVES THE QUESTION'S FRAME: the page, or the fixed layer it is in.
+ *
+ * A control in a fixed layer does not move with the page, and the page beneath
+ * one must not move (review of #463). A layer that scrolls is itself the page
+ * of what it holds: the watched re-check opens a question in one, and at
+ * 390x844 a box stayed at y 635 to 679 under keys from 570, its work scrolled
+ * to the end and 293px of the layer's own scroll unused. So there the layer
+ * moves. Null where nothing may: a layer that does not scroll, or one that is
+ * the question's own scroller (Work View), which has then done what it can.
+ */
+const frameMover = (node, scroller, windowObject) => {
+  for (let at = node; at; at = at.parentElement) {
+    const style = windowObject.getComputedStyle?.(at);
+    if (style?.position === 'fixed') {
+      return at !== scroller && /^(auto|scroll|overlay)$/.test(style.overflowY || '') && typeof at.scrollBy === 'function' ? at : null;
+    }
+  }
+  return windowObject;
+};
+
+/*
  * WHAT THE LOCAL SCROLLER CANNOT DO, THE PAGE DOES (WCAG 2.4.11).
  *
  * The phone's question frame is a screen tall. Where a page puts something
@@ -185,22 +206,53 @@ const visibleBand = (windowObject) => {
  * only and never past the control's own top edge. Nothing moves when the local
  * scroll was enough, which is every question on the assignment screen (its
  * frame fits the screen). A control in a fixed layer (Work View, a tool's
- * drawer) does not move with the page, and the page beneath one must not move
- * (review of #463), so it is left alone, and so is a pinch-zoomed page (a
- * magnifying glass).
+ * drawer) never moves the page beneath it (frameMover above), and a
+ * pinch-zoomed page (a magnifying glass) is left alone.
  */
-const revealBelowByPage = (target, { screenBottom, screenTop, windowObject }) => {
+const revealBelowByPage = (target, { scroller, screenBottom, screenTop, windowObject }) => {
   if (typeof windowObject?.scrollBy !== 'function' || pinchZoomed(windowObject)) return false;
-  for (let node = target; node; node = node.parentElement) {
-    if (windowObject.getComputedStyle?.(node)?.position === 'fixed') return false;
-  }
+  const mover = frameMover(target, scroller, windowObject);
+  if (!mover) return false;
   const rect = target.getBoundingClientRect?.();
   if (!rect) return false;
   const short = numberOrZero(rect.bottom) - screenBottom;
   if (!(short > 0.5)) return false;
   const step = Math.min(short, Math.max(0, numberOrZero(rect.top) - screenTop));
   if (!(step > 0.5)) return false;
-  windowObject.scrollBy({ top: step, left: 0, behavior: 'auto' });
+  mover.scrollBy({ top: step, left: 0, behavior: 'auto' });
+  return true;
+};
+
+// The inequality builder's graph, where it stays pinned over the steps below it
+// (InequalityControls.jsx says so, data-pin): in one column a box can be inside
+// the scroller, clear of the keys, and behind the graph (a tablet held upright).
+const pinnedStageBottom = (target, targetRect, scrollerRect) => {
+  const stage = target.closest?.('.mm-ineq-layout[data-pin="true"]')?.querySelector?.('.mm-ineq-graph-stage');
+  const rect = stage && !stage.contains(target) ? stage.getBoundingClientRect() : null;
+  if (!rect?.height || rect.left >= targetRect.right || rect.right <= targetRect.left) return scrollerRect.top;
+  return Math.max(scrollerRect.top, Math.min(scrollerRect.bottom, rect.bottom));
+};
+
+/*
+ * A FRAME WITH NO ROOM ABOVE THE KEYS IS BROUGHT UP BY THE PAGE FIRST.
+ *
+ * On a short phone My Math Path's own header puts the top of the question's
+ * scroller below or just above the keypad's top edge: at 360x640 the work
+ * showed from y 385 and the keys from 366. No scroll inside that frame can
+ * show a box, and the two rules below undid each other: up, clear of the
+ * keys and out of sight behind the task; then down again, under the keys.
+ * So the page moves the frame up by what the box is short of, no further
+ * than the top of the screen, and the frame's own scroll does the rest. In a
+ * fixed layer that scrolls, the layer does it (frameMover). A pinch-zoomed page
+ * is left alone, and a page with nothing left to scroll stays where it is.
+ */
+const bringFrameUpByPage = (scroller, { short, band, windowObject }) => {
+  if (typeof windowObject?.scrollBy !== 'function' || pinchZoomed(windowObject)) return false;
+  const mover = frameMover(scroller, scroller, windowObject);
+  if (!mover) return false;
+  const step = Math.min(short, numberOrZero(scroller.getBoundingClientRect().top) - Math.max(0, band.top));
+  if (!(step > 0.5)) return false;
+  mover.scrollBy({ top: step, left: 0, behavior: 'auto' });
   return true;
 };
 
@@ -221,35 +273,49 @@ export const scrollFocusedControlVertically = (
     return false;
   }
 
-  const targetRect = target.getBoundingClientRect();
-  const scrollerRect = scroller.getBoundingClientRect();
   const safeMargin = Math.max(0, numberOrZero(margin));
+  const measure = () => {
+    const targetRect = target.getBoundingClientRect();
+    const scrollerRect = scroller.getBoundingClientRect();
 
-  // While editing in mobile Work View the first split panel can be a sticky
-  // graph/reference. Do not scroll the active field underneath that reference:
-  // reserve the visible sticky panel's bottom edge as the top of the safe area.
-  const workViewSurface = target.closest?.('.mathmaster-work-view-surface');
-  const stickyReference = workViewSurface?.querySelector?.('.mathmaster-tool-split > .mathmaster-tool-panel:first-child');
-  const stickyStyle = stickyReference && windowObject?.getComputedStyle?.(stickyReference);
-  const stickyRect = stickyReference?.getBoundingClientRect?.();
-  const stickyBottom = stickyReference
-    && !stickyReference.contains(target)
-    && stickyStyle?.position === 'sticky'
-    && stickyRect?.height > 0
-    ? Math.min(scrollerRect.bottom, stickyRect.bottom)
-    : scrollerRect.top;
-  const band = visibleBand(windowObject);
-  const safeTop = Math.max(scrollerRect.top, stickyBottom, band.top) + safeMargin;
+    // While editing in mobile Work View the first split panel can be a sticky
+    // graph/reference. Do not scroll the active field underneath that reference:
+    // reserve the visible sticky panel's bottom edge as the top of the safe area.
+    const workViewSurface = target.closest?.('.mathmaster-work-view-surface');
+    const stickyReference = workViewSurface?.querySelector?.('.mathmaster-tool-split > .mathmaster-tool-panel:first-child');
+    const stickyStyle = stickyReference && windowObject?.getComputedStyle?.(stickyReference);
+    const stickyRect = stickyReference?.getBoundingClientRect?.();
+    const stickyBottom = stickyReference
+      && !stickyReference.contains(target)
+      && stickyStyle?.position === 'sticky'
+      && stickyRect?.height > 0
+      ? Math.min(scrollerRect.bottom, stickyRect.bottom)
+      : pinnedStageBottom(target, targetRect, scrollerRect);
+    const band = visibleBand(windowObject);
+    const safeTop = Math.max(scrollerRect.top, stickyBottom, band.top) + safeMargin;
 
-  // MathMaster's number keypad is fixed over the bottom of the screen, on top
-  // of the workspace. A box "inside the scroller" can still be under the keys:
-  // measured at 390×844, Linear Table Workbench's slope box sat 5px under the
-  // keypad's top edge while the student typed into it. When the keypad covers
-  // the box's column, the safe bottom is the keypad's top, not the scroller's.
-  const keypadRect = documentObject?.querySelector?.('.mathmaster-mobile-numeric-keypad')?.getBoundingClientRect?.();
-  const keypadCoversColumn = keypadRect && keypadRect.height > 0
-    && keypadRect.left < targetRect.right && keypadRect.right > targetRect.left;
-  const safeBottom = Math.min(scrollerRect.bottom, keypadCoversColumn ? keypadRect.top : scrollerRect.bottom, band.bottom) - safeMargin;
+    // MathMaster's number keypad is fixed over the bottom of the screen, on top
+    // of the workspace. A box "inside the scroller" can still be under the keys:
+    // measured at 390×844, Linear Table Workbench's slope box sat 5px under the
+    // keypad's top edge while the student typed into it. When the keypad covers
+    // the box's column, the safe bottom is the keypad's top, not the scroller's.
+    const keypadRect = documentObject?.querySelector?.('.mathmaster-mobile-numeric-keypad')?.getBoundingClientRect?.();
+    const keypadCoversColumn = keypadRect && keypadRect.height > 0
+      && keypadRect.left < targetRect.right && keypadRect.right > targetRect.left;
+    const safeBottom = Math.min(scrollerRect.bottom, keypadCoversColumn ? keypadRect.top : scrollerRect.bottom, band.bottom) - safeMargin;
+    return { targetRect, band, safeTop, safeBottom, keypadRect, keypadCoversColumn };
+  };
+  let place = measure();
+  if (place.keypadCoversColumn) {
+    // Whole between the frame's top and the keys, the box is in sight: nothing the student did not ask for moves.
+    const inSight = place.targetRect.top >= place.safeTop - safeMargin && place.targetRect.bottom <= place.safeBottom + safeMargin;
+    const height = place.targetRect.bottom - place.targetRect.top;
+    const short = height - (place.safeBottom - place.safeTop);
+    // Taller than all there is above the keys, no place for the frame shows it whole: the rule below lifts it to its top.
+    const fits = height <= place.keypadRect.top - Math.max(0, place.band.top);
+    if (!inSight && fits && short > 0.5 && bringFrameUpByPage(scroller, { short, band: place.band, windowObject })) place = measure();
+  }
+  const { targetRect, band, safeTop, safeBottom, keypadRect, keypadCoversColumn } = place;
 
   let deltaY = 0;
   if (targetRect.top < safeTop) {
@@ -272,7 +338,7 @@ export const scrollFocusedControlVertically = (
         band.bottom,
         numberOrZero(windowObject?.innerHeight) || Infinity,
       ) - safeMargin;
-      revealBelowByPage(target, { screenBottom, screenTop: Math.max(0, band.top) + safeMargin, windowObject });
+      revealBelowByPage(target, { scroller, screenBottom, screenTop: Math.max(0, band.top) + safeMargin, windowObject });
     }
   }
 
@@ -300,6 +366,39 @@ export const revealFocusedControlAfterResize = ({
   const active = documentObject?.activeElement;
   if (!active || !root?.contains?.(active) || !active.matches?.(TYPING_SURFACE)) return false;
   return scrollFocusedControlVertically(active, { root, windowObject, documentObject });
+};
+
+/*
+ * TYPING CAN PUT THE BOX BACK UNDER THE KEYS.
+ *
+ * A box near the end of the work is brought up by scrolling to the end. When
+ * a digit in the last empty box takes a line away below it ("Type x and y for
+ * the solution."), the work is shorter, the browser pulls the scroll back, and the box drops:
+ * 19 of the 44px of the matrix system's second box at 390x664. Asked after
+ * each key of the keypad, and only of a box the keys then cover.
+ */
+export const boxUnderKeypad = (box, keypad) => {
+  const at = box?.getBoundingClientRect?.();
+  const keys = keypad?.getBoundingClientRect?.();
+  return Boolean(at && keys && keys.height > 0 && keys.left < at.right && keys.right > at.left && at.bottom > keys.top + 0.5);
+};
+
+/*
+ * NO ROOM FOR A BOX BETWEEN THE TASK AND THE KEYS (owner decision Q911, 2026-12-31).
+ *
+ * On a 320x568 phone the task ended at y 282 and the keys began at 294: no
+ * scroll could show the 44px box being typed into. Asked once the reveal has
+ * done what it can. True only where the box is taller than all the room its
+ * frame leaves above the keys, so a phone where a box fits is never changed
+ * (360x640 leaves 66px). The task's area then folds until the keypad closes
+ * (MobileViewportContainer, MathToolMobileLayout.css).
+ */
+export const noRoomAboveKeypad = (box, keypad, windowObject = typeof window !== 'undefined' ? window : null) => {
+  const at = box?.getBoundingClientRect?.();
+  const keys = keypad?.getBoundingClientRect?.();
+  const frame = nearestVerticalScroller(box, windowObject)?.getBoundingClientRect?.();
+  if (!at?.height || !keys?.height || !frame || keys.left >= at.right || keys.right <= at.left) return false;
+  return Math.min(frame.bottom, keys.top) - Math.max(frame.top, visibleBand(windowObject).top) < at.height;
 };
 
 /*

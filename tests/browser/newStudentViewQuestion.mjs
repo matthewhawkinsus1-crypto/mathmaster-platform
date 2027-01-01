@@ -60,7 +60,7 @@ if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
   if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
 }
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const launchOptions = {};
 if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
@@ -836,7 +836,9 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
     row('the worked example', { where: 'classwork/1', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
       check(await inSight(page, '[data-example-dialog]') && await page.evaluate(() => document.querySelector('[data-example-dialog]').contains(document.activeElement)), `${label}, opens over the frame with focus in it`);
       await page.keyboard.press('Escape'); await page.waitForTimeout(500);
-      check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('math-field')), `${label}, closes by keyboard and the cursor is in the answer box`, await active(page));
+      // On a phone, on the step's heading, with no keypad over it (owner decision Q905).
+      const [landed, where] = device === 'phone' ? ['h1, h2, h3, h4, h5, h6', "step's heading"] : ['math-field', 'answer box'];
+      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), landed) && !(device === 'phone' && await opened(page, '.mathmaster-mobile-numeric-keypad')), `${label}, closes by keyboard and the cursor is ${device === 'phone' ? 'on' : 'in'} the ${where}`, await active(page));
     }),
     row('Tips, in Notes', { where: 'classwork/3' }, async (page, label) => {
       if (device === 'phone') await press(page, '[data-question-tools]');
@@ -884,10 +886,11 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
       await page.keyboard.press('Escape'); await page.waitForTimeout(700);
       check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('[data-work-heading]')), `${label}, gives focus to the work's own heading`, await active(page));
     }),
-    row('an example closed on work with no cursor and no heading', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
+    row('an example closed on work with no cursor and no heading marked for it', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
       await page.evaluate(() => document.querySelectorAll('[data-work-heading]').forEach((heading) => heading.removeAttribute('data-work-heading')));
       await page.keyboard.press('Escape'); await page.waitForTimeout(700);
-      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '[data-question-tools]' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? 'Tools' : 'Hint'}`, await active(page));
+      // A phone goes to the first heading of the work it draws, marked or not (owner decision Q905).
+      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '.mathmaster-question-tool-workspace :is(h1, h2, h3, h4, h5, h6, [role="heading"])' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? "the work's first heading" : 'Hint'}`, await active(page));
     }),
     row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
       await tabTo(page, '.math-tool-workspace [role="radio"]');
