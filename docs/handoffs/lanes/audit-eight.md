@@ -295,6 +295,28 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Mends to conic sections (new courses lane, 101 and 102, at `6f3b400d03`): TAKE, one small thing
+
+The mend I asked for is made: an answer key with a badly written polar point prints again, without the extra line. I ran my own two bad keys through the whole worksheet, and the lane's new test has those two and two more. The three other changes are for audit ten: the last hint for a parabola goes by the directrix's direction, a path with no room for its marks gets one arrow beside it, and the names of two close foci are kept apart. The trees match: `8cfe32337f8d` for the set, `987385598d18` for the join. Switched off, and both off builds are the same as the base in all 830 files.
+
+| Check | Result |
+|---|---|
+| The marking, by my probe of 30,000 random rules | as before, no disagreement |
+| Where the names of the foci go, in 59,912 questions | never off the drawing; 87 pairs touch (below) |
+| The arrow beside a path, and two foci one square apart, on screen | both read well |
+| `conicPoints.mjs`, `movingPoint.mjs`, `vectorGrid.mjs` | pass |
+| Switch ledger, whole set and whole join | 0 and 0 |
+| Lint, set and join | exit 0 |
+| Related tests, folder scans and fingerprints, on 102 | 575 files, 6,433 tests: 6,431 pass, 2 fail |
+| The same on the join | 579 files, 6,478 tests: 6,476 pass, the same 2 fail, red on the base too |
+| `unfinishedAnswer.mjs --new-courses` on the join | 860 of 860 |
+| Faults I planted | 10 of 10 caught |
+| Test names removed | none |
+
+**Small, no reason to wait:** on the finest grids, the names touch when one focus is on the top or right edge and the other is three squares inside it, as with (9, 3) and (12, 3). The name at the edge turns back toward the other. The lane's test, which says the names never touch, stops two squares short of that edge.
+
+**Not run:** the whole suite, the tool tests, `polish-screens`, the long print check, and Chrome 140 for these two.
+
 ### Small mends, and conic sections (new courses lane, 98 to 100, at `6bbb387f18`): TAKE, 98 only with 100; one mend owed before the switch goes on
 
 98 mends most of my lists on vectors, parametric graphs and typed points. 99 is a new screen: the student plots points of an ellipse, a hyperbola or a parabola from its rule of distances, or finds the foci from the equation. The trees match: `3a87aed176c3` for the set, `c2b13fe780ad` for the join. Switched off, and both off builds are the same as the base in all 830 files.
