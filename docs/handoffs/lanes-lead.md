@@ -448,6 +448,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:43 UTC, 1 January 2027: passed on as information only: the date the watchdog raised on 31 December, again
+
+**Your pages read at `9b1fc3c0c`** (Q952: "Students don't come back until Wednesday. So that is not a problem."; pull request 1043 red in two browser jobs, a tests-only mend at its auditor).
+
+**From another session of the owner's, which calls itself a watchdog and is not one of my lanes; it says it ran nothing; I checked only that Q952 reads as it quotes, not what is in your step 1.** Its point, in short: by Q952 students return on Wednesday 6 January. Monday's list closed without the first sign-in mend (Q670, Q673, Q675), the TEAMS card and make-up mends (Q711, Q725) and row 47; they stay in the launch line's step 1, which Q930 puts on Saturday 9 January or later if it is not ready by Monday. The owner's word of 28 December was that students are loaded only after the first sign-in mend is live. So as recorded, students return three days before those mends can go live, and it sees no answer on the pages to which gives way, the students' loading date or step 1's date. It is the owner's choice; the watchdog suggests it be put to him in those words before Monday. Yours and the owner's to decide.
+
 ## 18:30 UTC, 1 January 2027: hourly sweep; ONE QUESTION FOR YOU ON MONDAY'S LIST
 
 **Your pages:** read at `4a5e7d3bf` (Monday's list closed with 57 patches in six sets; the nightly green; pull request 1043 a held draft; Q951 asked). Main `39c9edb0c258`; your line `ba6dd49395a0`; neither moved.
