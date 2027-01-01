@@ -24,6 +24,10 @@ const playwright = () => import(process.env.PLAYWRIGHT_MODULE || (existsSync(INS
 
 const NO_PROXY_THERE = 'http://127.0.0.1:9';
 const THIS_MACHINE = new Set(['127.0.0.1', 'localhost', '[::1]']);
+// '<-loopback>' takes away Chromium's own exceptions, and the last rule wins,
+// so it goes first and this machine after it. Without it here, Playwright 1.55
+// (CI's) adds it last, and this machine too is sent to the proxy.
+const GOES_STRAIGHT = ['<-loopback>', ...THIS_MACHINE].join(',');
 
 /** Is this address on another machine? data:, blob: and about: have none. */
 export const isOutside = (address) => {
@@ -121,6 +125,6 @@ export const chromium = {
       // A call between two pages (WebRTC) goes past a proxy unless told not to.
       '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
     ],
-    proxy: { server: NO_PROXY_THERE, bypass: '127.0.0.1,localhost,[::1]' },
+    proxy: { server: NO_PROXY_THERE, bypass: GOES_STRAIGHT },
   })),
 };

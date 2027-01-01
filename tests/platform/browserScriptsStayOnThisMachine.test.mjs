@@ -93,7 +93,7 @@ const makePage = (context) => { const page = new EventEmitter(); page.context = 
   page.goto = async (url) => context.emit('request', { url: () => url });
   page.socket = (url) => page.emit('websocket', { url: () => url });
   context.emit('page', page); return page; };
-export const chromium = { launch: async (options) => { console.log('proxy ' + options.proxy.server + ' args ' + options.args + ' without ' + options.ignoreDefaultArgs);
+export const chromium = { launch: async (options) => { console.log('proxy ' + options.proxy.server + ' args ' + options.args + ' without ' + options.ignoreDefaultArgs + '\\nbypass ' + options.proxy.bypass);
   const asked = (kind, options) => console.log(kind + ' proxy ' + options?.proxy?.server);
   return { newContext: async (options) => { asked('context', options); return makeContext(); }, newPage: async (options) => { asked('page', options); return makePage(makeContext()); }, browserType: () => 'the real one' }; } };
 `;
@@ -115,6 +115,8 @@ test('a run that stays on this machine passes, behind the proxy that is not ther
   const result = run('process.exit(0);');
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /proxy http:\/\/127\.0\.0\.1:9 args --kept,--force-webrtc-ip-handling-policy=disable_non_proxied_udp without undefined\n/, 'and every argument about proxies is taken out');
+  // The last rule wins, and Playwright 1.55 adds '<-loopback>' at the end of a list without it: this machine went to the proxy.
+  assert.match(result.stdout, /^bypass <-loopback>,127\.0\.0\.1,localhost,\[::1\]$/m, 'this machine is named after the rule that would block it');
 });
 
 test('a context brings no proxy of its own, and a browser leads back to no other launch', () => {
