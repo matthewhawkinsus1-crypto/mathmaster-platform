@@ -77,9 +77,9 @@ The first column is main's nightly run of 31 December; the second adds each jour
 
 ## Checks
 
-On the tree after 19. **With the real rules, sign-in and callables, in the new view, 31 December: all six journeys pass** (a student signs in, opens a lesson, answers, submits and leaves the teacher a question; two students on one Chromebook; a late sign-in answer; a class made today; what a browser keeps; two districts). No refusal the app logged. Everything ran with no way out to the internet.
+**All of this is on the end tree with `main-8`, `5345eedd37a9`, in a clean install, finished 1 January 2027 at 01:38 UTC. Nothing is red.** **With the real rules, sign-in and callables, in the new view: all six journeys pass** (a student signs in, opens a lesson, answers, submits and leaves the teacher a question; two students on one Chromebook; a late sign-in answer; a class made today; what a browser keeps; two districts). No refusal the app logged. Everything ran with no way out to the internet.
 
-**The 20 journeys, on the tree after 19.** The new view, then today's by `?classic=1`:
+**The 20 journeys.** The new view, then today's by `?classic=1`:
 
 | Journey | New view | Today's view |
 | --- | --- | --- |
@@ -104,13 +104,18 @@ On the tree after 19. **With the real rules, sign-in and callables, in the new v
 | `practicePassSwitchJourneys` (teacher's) | runs once: pass | |
 | `studentNameJourneys` (teacher's) | runs once: pass | |
 
-`phoneSaveLineJourneys` is on the recut 15; the others ran on the tree before it, which differs only in that journey's two lines.
-
-**The checks that open a student page and name no view**, on the third cut of 15 with `main-8`: 45 of the 46 on GitHub's lists pass, each in a clean install or on its own where the first run clashed with another's port. The last, `workViewOpenerCover`, is running. These see today's view, as before.
+**The checks that open a student page and name no view:** all 46 on GitHub's lists pass, and so do the nightly dark mode and endurance runs. Where a first run clashed with another's port, it was run again on its own.
 
 **First-load bytes**, gzip, against main (`measure.mjs`): nothing until 13. Then sign-in +322, student Home **+588**, teacher Home -29,782. By patch, student Home: 13 +433, 14 +73, 12b +83 (counted only once the switch is on). 15 to 19 add nothing. An earlier figure of +463 was too low. The budget check: within baseline. Build, theme colours and lint pass.
 
-The whole suite, before `main-8` and the last cuts of 15 and 18: 25,207 tests, 25,205 pass, none fail, 2 skipped; the new view's seven drivers, the school heights and blank submit pass. The suite, the drivers and the 20 journeys are running once more on the end tree with `main-8`.
+**The whole suite:** 25,211 tests, 25,209 pass, none fail, 2 skipped. **The new view's seven drivers:** question 309 of 309, frame 145, grades 139, secure test 193, and the bar at every text size, the screens and the places all pass. School Chromebook heights and blank submit pass.
+
+### Which view each of GitHub's checks sees after 14
+
+- **Both views:** the 17 student journeys above, `blankSubmitJourneys` and the school Chromebook heights.
+- **The new view only:** its seven drivers, and the six journeys with the real rules (19).
+- **Today's view only:** about 40, so they say nothing about the new one. They are `accessibilityTeacherStudentDetailTabs`, `liveChallengeShellQa`, `scratchpadKept`, `appUrl`, `caseReview`, `districtId`, `districtLists`, `draftCrossDevice`, `endurance`, `familyListReload`, `familyPinCrossDevice`, `findWork`, `labelBesideItsBox`, `longGame`, `noDatabaseText`, `oneColourMenu`, `oneNextButton`, `prerequisiteEarly`, `privateControls`, `radicalServerGrading`, `recoveryDraftCrossDevice`, `recoveryHold`, `referenceCloseFits`, `resizeLoop`, `reviewClaimsNoRecentWork`, `stepAlgebraOperandDraft`, `studentName`, `supportEvidence`, `teacherSignals`, the `teams` checks, `warmupReopen`, `weeklyCountAsSet`, `weeklyPathReadySkills`, the `testCycle` checks and `workViewOpenerCover`. Eleven of the older ones were tried in the new view as they are: each stopped waiting for a button only today's view has, which proves nothing either way. To teach them the new view's buttons is work for after Monday.
+- **Never tried:** a real student device, Safari or Firefox, a real old browser, and the real server with a full class.
 
 ## Teacher: the classic choice is saved (57x)
 
