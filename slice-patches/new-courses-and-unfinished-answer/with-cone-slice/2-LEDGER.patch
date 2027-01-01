@@ -1,0 +1,500 @@
+From 87750abedbd2858ac49873d04400c2b75c270370 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 19:47:07 +0000
+Subject: [PATCH] Both sets: cuts of a cone still to set or name are listed,
+ and the switch ledger
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/newCoursesSwitch.mjs.json        |  4 +---
+ .../functions/shared/pathQuestionQuality.mjs.json     |  3 +--
+ .../functions/shared/pathToolContracts.mjs.json       | 11 ++++-------
+ .../functions/shared/pathToolIds.mjs.json             |  5 ++---
+ .../functions/shared/secureToolCertification.mjs.json |  5 ++---
+ .../shared/serverGrading/blankRules.mjs.json          |  3 +--
+ .../shared/serverGrading/gradingManifest.mjs.json     |  8 +++-----
+ .../shared/serverGrading/toolGraders.mjs.json         |  6 ++----
+ .../serverGrading/unfinishedNewCourses.mjs.json       |  2 +-
+ .../src/platform/contract/newCourseIntents.js.json    |  9 +--------
+ .../platform/resources/assignmentWorksheetPdf.js.json |  3 +--
+ .../resources/assignmentWorksheetPdfModel.js.json     |  8 +++-----
+ .../resources/assignmentWorksheetVisuals.js.json      |  9 +++------
+ .../src/platform/resources/newCourseWorksheet.js.json |  4 +---
+ .../src/platform/supports/toolSupportMatrix.js.json   |  8 +++-----
+ .../switch-ledger/src/tools/toolCapabilities.js.json  |  5 ++---
+ .../plans/switch-ledger/src/tools/toolCatalog.js.json |  3 +--
+ .../switch-ledger/src/tools/toolRegistry.js.json      |  8 +++-----
+ .../plans/switch-ledger/src/tools/toolSchemas.js.json |  9 +++------
+ .../src/tools/toolStatePersistence.js.json            |  3 +--
+ .../shared/serverGrading/unfinishedNewCourses.mjs     |  7 ++++++-
+ tests/browser/unfinishedAnswer.mjs                    | 10 +++++++++-
+ tests/platform/unfinishedNewCourses.test.mjs          |  9 +++++++--
+ 23 files changed, 61 insertions(+), 81 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+index bd873b8306225572753fdea5dfe27c7759ae1a83..eee63f1152f045e0e67afe71e87b6276ca0300bf 100644
+--- a/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"6db378b5e91363cf","at":"+1,52 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"71198500ea023120","at":"+52","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"f415a9a40dcdc7d5","at":"+39","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"4db9bc4ed59e617f","at":"+1,52 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index c652e0761e635bf1aa75fed859f0b18db7c4de32..74cc15be9c3fa0218d363e16dccec3037e2c9c17 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -1,9 +1,8 @@
+ [
+-{"key":"0fae780946f713f5","at":"+95,10","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"7adc30d8b77ba6c4","at":"+95,11","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"cdd8e8da096d9bec","at":"+136","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+-{"key":"e5acc63508d927b3","at":"+103,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+index cea62e240fcb5bca0235983b7eacde4988b1f28d..8160b22f317378910bfa0cdce83f66235e8562ac 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+@@ -1,16 +1,13 @@
+ [
+-{"key":"0cba33add911f9f7","at":"+99","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"288f1059f44bfd34","at":"+1232,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"40627897ec00bfe7","at":"+1473,7","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"39a7a81337ee6300","at":"+93,9","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"447084e9b83bc17c","at":"+894,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"51c2be3e534d0da3","at":"+1441","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"63b56552234524af","at":"+1479","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"9f1bd33271feb914","at":"+1233,5","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"a543cb9f7a6db087","at":"+898,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"acf73376ccaf5bd9","at":"+90,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"add03db5b1803f55","at":"+916,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"c8968ef45dd89324","at":"+1474,8","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"dd9db6ffd344d792","at":"+1513,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: My Math Path marks work sent unfinished on purpose."},
+ {"key":"e40f794a36f54618","at":"+909,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"e72c66e68162ec0d","at":"+93,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"e75b3e136fd36cf2","at":"+41","box":"c","what":"The name of the second button's mark, or an import for it."},
+-{"key":"ef5f0b41ffd24f9a","at":"+1236","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"e75b3e136fd36cf2","at":"+41","box":"c","what":"The name of the second button's mark, or an import for it."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
+index 7112aede0a099ad31c750d04aaf6d976cdc23e64..1a8efb0a01b7bd811c98aed181957357488e3c8f 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
+@@ -1,6 +1,5 @@
+ [
+-{"key":"720b0bb967dc7589","at":"+40","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"83bef6eacb025195","at":"+22","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"9cf8a8ec24bd2a58","at":"+20","box":"b","what":"Shapes on the Plane issued by the server (My Math Path, secure tests) without its answer, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, the tool has no contract, no certificate and no support row; planeFiguresIssued.test.mjs (off and on)"},
+-{"key":"fc78ddd79d6662e4","at":"+38,3","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"847d0c5997591833","at":"+38,3","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"9cf8a8ec24bd2a58","at":"+20","box":"b","what":"Shapes on the Plane issued by the server (My Math Path, secure tests) without its answer, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, the tool has no contract, no certificate and no support row; planeFiguresIssued.test.mjs (off and on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+index 212a19df2884598f199ee7224780abc9be072fe6..0abe382146c277674a3beb0f5e8a6dc05ebd29ce 100644
+--- a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+@@ -1,7 +1,6 @@
+ [
+-{"key":"a3c5ed93a25fb2a5","at":"+311,84","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"b1c82bdef5a7cb64","at":"+395,12","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"d36fa4eef5283595","at":"+401,5","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"da7450b0b058592d","at":"+397","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+-{"key":"db2c64f88b8335d6","at":"+51","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"}
++{"key":"db2c64f88b8335d6","at":"+51","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"e53edfaa1dab4e51","at":"+311,96","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+index f0aeb9c31b754a211464588a8bf2172953aa32a7..b117baef7d4686a0a1e157d0fa47cbcdb7d74426 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+@@ -1,7 +1,6 @@
+ [
++{"key":"0d5d0858f51c04b7","at":"+130,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"1d0e38ae2228de3d","at":"+132,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+-{"key":"867008584dc91286","at":"+130,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"c6d5adfcfd0e17cc","at":"+131","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"d4ee2b689c9fde23","at":"+147","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+index 8ae0506272a211d0d00a0c47a2cd7f8cdcdbdcb5..55b6e0a8248e9f11af867d1d3e6d5f4dcf667053 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+@@ -1,8 +1,6 @@
+ [
+-{"key":"245beafb05d4fb88","at":"+74","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"7f5de23557c7e2fc","at":"+105,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceDeclaration() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"ae9bc9e7a28394a0","at":"+119","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"b608864c1d30f34f","at":"+115,4","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"cbc51dabbad8de37","at":"+66,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"dab49dda59e6faee","at":"+68,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"aad28338d8e4598c","at":"+116,4","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"bba6c05d4f2aff6e","at":"+68,9","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"cbc51dabbad8de37","at":"+66,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+index 0a66a07e01fedcaccc5b8af85e9b576565801f8d..fc61310aa86822a787978553fee6e25f28fd3b81 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+@@ -1,8 +1,6 @@
+ [
++{"key":"0d82a774861f69ad","at":"+51,9","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"17bbbe93b67c27eb","at":"+49,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"397793af8e289fb7","at":"+96,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"5fec7ce91ce93904","at":"+106,4","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"b6419f501e1dc455","at":"+51,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"c9c23c2d473cb8f2","at":"+57","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"e262cd6066f9aa70","at":"+110","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"4489e79030960388","at":"+107,4","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index 88e79d431a28001e74feca7743c1de4e4aaedd90..34ed9eaae21b6cdafcde9801d1956cce67b9ede4 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"82411ee152d50e84","at":"+1,120 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"c80af364cce57fe2","at":"+1,125 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index f505bc4b73e9def86d42338e47c5414af533cab0..3a471eebdb236f5bf40daecee7cc8e85ecc68e10 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"020e2647cb22c7fc","at":"+18","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"036e9a98ac3f6ca0","at":"+49","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"212400a9e540805b","at":"+44","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"277cdb58eb9a26e0","at":"+21","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"92ee51ce79d87d5e","at":"+53","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"c358003f8a08846a","at":"+1,59 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"c7c1b2b1de6602db","at":"+3","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"f41a77d7433dd62a","at":"+47","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"918ebd9eccb3790d","at":"+1,60 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 54fa0dd8dd15f6fef855e4a24fd9a08263c97828..6865ee44ec6bede3429f065944adcb23fd8bc2ed 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -23,14 +23,13 @@
+ {"key":"7cc06ae72d1b684b","at":"+436,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"868415eba2a287c0","at":"+368","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+-{"key":"88c1c29f305a7abd","at":"+537","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"9313bb4a0558900d","at":"+542,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a3ae0cc2b03158c1","at":"+339,96","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"ac2eb01ffef3e9b8","at":"+612,11","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"beea8dfb3a160a32","at":"+298,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"c6ed44cb509255d0","at":"+537","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"db933de2037d6942","at":"+556","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+-{"key":"e0e5758240806e5b","at":"+537","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"e8dc5bcc6055a6b1","at":"+508,8","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"eb5273a511eef53f","at":"+105,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f3607745c100807e","at":"+528,6","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 488c605882ea08059938c292783204312a716c54..c6a57ffbbe1ae6c4ba2bb167520b92e76a9e58f6 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -1,22 +1,20 @@
+ [
+ {"key":"02add630d2faae2a","at":"+360,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"08ef715f0a74e7e2","at":"+495,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"16d6dca87a7db8f1","at":"+6","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"1a2b645d8092cc32","at":"+489,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"21edeb27cd7c8de1","at":"+473","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"25f87755256cbeb7","at":"+544,8","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"297a24816878bf14","at":"+5,2","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"3632980ff634ef85","at":"+277,2","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"3796d6a0292270c2","at":"+482,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"39ee1c431cc10a3d","at":"+286,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"4a11e9db6a90d6b7","at":"+282,3","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"4d6c4dc81a6d6329","at":"+452,9","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"5312c3ea5e803bef","at":"+5,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"57b0368bdb2a896d","at":"+397","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"6f53722b36225ecb","at":"+463,24","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"6f6cfbcfe2deead1","at":"+415,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"a38ca3f6fa87482c","at":"+524,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a5e39f413949bceb","at":"+507,4","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"b533f81c07656196","at":"+468,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"ceb8ba0c82e12771","at":"+463,23","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"b533f81c07656196","at":"+468,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index a5275be601a005693d1a4a277bcc091ae4d602ee..595ae80b968591a88e60b7812829dad8c10a2b72 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,6 +1,5 @@
+ [
+ {"key":"06d4a081c6113b66","at":"+202","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+-{"key":"0819531830fa5ba7","at":"+16,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -9,7 +8,6 @@
+ {"key":"227e551019bcba9e","at":"+396","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"286488563222fa4c","at":"+341,14","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"29c5f397e04a4910","at":"+398","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"2ae7d1079044e2a2","at":"+897","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"2b364d7c08384093","at":"+371,18","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"2e07bb63befbad83","at":"+360,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"33b62559ed0e956d","at":"+179","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+@@ -28,6 +26,7 @@
+ {"key":"74852d2ae0b71b70","at":"+400","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"75549551d63d5206","at":"+390,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"7aaaf60f4e1486d3","at":"+20","box":"b","what":"Curved pieces in a piecewise graph (P.2F, P.2I), behind NEW_COURSES, off as shipped"},
++{"key":"7ccacc9df11d4b91","at":"+892,6","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"7e05452ddd6f3f69","at":"+411,2","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"7e35d58ba724a871","at":"+385","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"7fbd19c217822e8c","at":"+489,5","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -35,8 +34,7 @@
+ {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"8e5964748764ca03","at":"+20","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"95f03ca3aebacd5c","at":"+690,163","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"8f3c950f3538207b","at":"+691,190","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9fe66ed91e909846","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -45,8 +43,6 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"aa32584a7f397c15","at":"+748,27","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"b1c6fedc8dac9422","at":"+850,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+@@ -61,6 +57,7 @@
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e5ec3b525fc3f243","at":"+504,4","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"f1db85c6e73817cb","at":"+16,6","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"f6cc3137142337d6","at":"+250,51","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 5e7bdf59dcccdc807e8f0a2997673a1f2cc9dedc..14ca3a0bd4193fec16449e6946e874737ec72ee4 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"0cbeaa03faba9c90","at":"+1,312 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+-{"key":"6b07a33ad9adec63","at":"+17","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"a3976f3a44e04bc9","at":"+220,18","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"0ba2e3c28820a32a","at":"+1,331 (added)","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json b/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
+index 296a667aef44e5b6b9e7a0f6471a4f45fe6cc1c8..3af2ce45b5d6c882b83d06f9e05a7a5e4b5adcae 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
+@@ -1,7 +1,5 @@
+ [
+-{"key":"402e2e401a9de01e","at":"+87,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"59bdaace78fcda38","at":"+79","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"68344672b2c978ea","at":"+88","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"f5d192c3ec4fa330","at":"+21","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"fb7c5af37b9d860c","at":"+75,5","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"1da96d48bd6848f1","at":"+87,2","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"cfb98d8df585cd69","at":"+75,5","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"f5d192c3ec4fa330","at":"+21","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+index b34cbd6e542f05aaaf780c91d54e6da0de512f55..4da92b98064f17e22e02762d9c5e3b98b49c5ba1 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+@@ -1,7 +1,6 @@
+ [
++{"key":"36f535c4b1a6cc9a","at":"+58,9","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"43a9a25d1e4df0ba","at":"+16","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"5df5cbdcf3b2fd0f","at":"+58,9","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"9527cfea6e35365c","at":"+54,3","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"ebcc68541847674e","at":"+66","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
++{"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+index 77610245d5e33c08703a811fe8d4c5e8a2869a73..bdad33d75875098dd261723184dc069f4707b716 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"149638a483e603e9","at":"+6","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"3708b06fe91d0b62","at":"+47","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"94812fa6722dffbd","at":"+5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"aa45765a51cb97e6","at":"+44,4","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
++{"key":"dea5d829189ad9ac","at":"+44,4","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+index eccc696a60a4ee94d830d46d9c4d33d455f05208..9f9d521c7a3ff84b6da8aff28f1311fdba74cf3b 100644
+--- a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+@@ -1,10 +1,8 @@
+ [
+-{"key":"0636579923973539","at":"+64","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"063b089e56d2a33b","at":"+10","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"382e8a829d08cd78","at":"+11,9","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"4ae962103c07a18a","at":"+57,8","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"63b9dc0eedcafa0a","at":"+8","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"6721ef401eaedc30","at":"+18","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"736435dda66078e7","at":"+56,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"ac9939030e733fae","at":"+49,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"fbcab68716bd5c43","at":"+11,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+index ed71f5a53c12cd6baffbf5db856cb22d6c1ce44a..42bee3b5ae1c004254ac275869ec126e3efc7869 100644
+--- a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -1,14 +1,11 @@
+ [
+-{"key":"03c38c1993ed3041","at":"+33","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"10b8bb4c888b9d6d","at":"+35,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"19271e6025e14156","at":"+25","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"3fb1b3110ea5b3a2","at":"+46,8","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+-{"key":"775deed3fd0910f1","at":"+45,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"906f4fe022034c49","at":"+26,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"9078cdcd697027d4","at":"+223","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+-{"key":"942957ddcec510ca","at":"+53","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
++{"key":"8683c989560739a6","at":"+26,9","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"9a89ce6e244fb220","at":"+214,8","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"ccc28452101c54f8","at":"+215,9","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 56f9e73496caa9639373e477362c12719fcda8a5..30e9799a1f1460c623ab5a5e312ecc0c9c196a28 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"5a22f0a0a72846b1","at":"+247,4","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"b6411b05efe7749b","at":"+216,31","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
++{"key":"a96dcbf26a10374e","at":"+216,35","box":"b","what":"The plane through a double cone (P.3F), behind NEW_COURSES"}
+ ]
+diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+index 5c1943669164345f2b9399d268d64d93eb3ad603..669c92aa9c66823448e0a602d113092d98de3f67 100644
+--- a/functions/shared/serverGrading/unfinishedNewCourses.mjs
++++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+@@ -21,6 +21,7 @@ import { askLabel as pieceAskLabel, readPieceAnswer } from '../toolMath/pieceGra
+ import { readVectorGrid } from '../toolMath/vectorGrid/vectorGridMath.mjs';
+ import { pointIn } from '../toolMath/vectorGrid/movingPoint.mjs';
+ import { arrowIn } from '../toolMath/vectorGrid/vectorGridMarks.mjs';
++import { cutIn, planeIn, readConeSlice } from '../toolMath/coneSlice/coneSliceMath.mjs';
+ import { readPolarGrid } from '../toolMath/polarGrid/polarGridMath.mjs';
+ import { placeIn } from '../toolMath/polarGrid/polarGridMarks.mjs';
+ import { readProof } from '../toolMath/proofBuilder/proofMath.mjs';
+@@ -117,4 +118,8 @@ const vectorGrid = (question, mode, work) => {
+   return asked.map(({ name }, index) => made(`arrow-${index + 1}`, name, arrowIn(list(work.arrows)[index], reach) !== null));
+ };
+ 
+-export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph, polarGrid, vectorGrid });
++/* ---------- Slicing a Cone ---------- */
++// Each curve to cut, or each plane whose cut is to be named, by the name on its button.
++const coneSlice = (question, mode, work) => readConeSlice(question).asked.map(({ name }, index) => made(`cut-${index + 1}`, name, (mode === 'nameSlice' ? cutIn(list(work.names)[index]) : planeIn(list(work.planes)[index])) !== null));
++
++export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph, polarGrid, vectorGrid, coneSlice });
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index 1d9a04ff52046ca610824e63ec4f5819c004a338..50aabe9f156dd17160ec6918661d17169d752e5f 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -29,6 +29,7 @@ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from './pieceGraphItems.mjs';
+ import { POLAR_ITEMS } from './polarGridItems.mjs';
++import { CONE_ITEMS } from './coneSliceItems.mjs';
+ import { CONIC_ITEMS, PATH_ITEMS, VECTOR_ITEMS } from './vectorGridItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from './waveGraphItems.mjs';
+ import { UNFINISHED_RULES } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
+@@ -67,7 +68,7 @@ const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { v
+ const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
+ const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
+ await renderer.close();
+-const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceCurves: [PIECE_ITEMS.bowl], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual], secantGraph: [SECANT_ITEMS.secant], secantReading: [SECANT_READING_ITEMS.usual], polarPoints: [POLAR_ITEMS.points], polarCurve: [POLAR_ITEMS.circle], vectors: [VECTOR_ITEMS.difference], movingPoint: [PATH_ITEMS.robot], conicPoints: [CONIC_ITEMS.ellipse] } : {};
++const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], pieceCurves: [PIECE_ITEMS.bowl], pieceReading: [PIECE_READING_ITEMS.usual], waveGraph: [WAVE_ITEMS.sine], waveReading: [WAVE_READING_ITEMS.stretch], inverseGraph: [INVERSE_ITEMS.arcsine], tangentGraph: [TANGENT_ITEMS.tangent], inverseReading: [INVERSE_READING_ITEMS.basic], tangentReading: [TANGENT_READING_ITEMS.usual], arctanGraph: [ARCTANGENT_ITEMS.plain], arctanReading: [ARCTANGENT_READING_ITEMS.usual], secantGraph: [SECANT_ITEMS.secant], secantReading: [SECANT_READING_ITEMS.usual], polarPoints: [POLAR_ITEMS.points], polarCurve: [POLAR_ITEMS.circle], vectors: [VECTOR_ITEMS.difference], movingPoint: [PATH_ITEMS.robot], conicPoints: [CONIC_ITEMS.ellipse], coneSlice: [CONE_ITEMS.four], coneNames: [CONE_ITEMS.names] } : {};
+ if (!NEW) for (const entry of FINISHED_TOOL_WORK) {
+   const question = entry.question || scenes.get(entry.scene);
+   if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
+@@ -124,6 +125,13 @@ const enterOne = async (page, stage, waits) => {
+     await wait(300);
+     if (await waits()) return 'an arrow on the grid';
+   }
++  const cone = stage.locator('[data-cone-grid][tabindex]');
++  if (await cone.count()) {
++    await cone.focus();
++    await page.keyboard.press('ArrowRight');
++    await wait(300);
++    if (await waits()) return 'a plane through the cone';
++  }
+   const boxes = stage.locator(BOXES);
+   for (let index = 0; index < Math.min(await boxes.count(), 3); index += 1) {
+     const field = boxes.nth(index);
+diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
+index cdad88d1b92cbdb8c0aa84ef255310be50edf04f..1548df3201dba106b8cac6a8188db359d78b9d8a 100644
+--- a/tests/platform/unfinishedNewCourses.test.mjs
++++ b/tests/platform/unfinishedNewCourses.test.mjs
+@@ -11,6 +11,7 @@ import { PLANE_FIGURE_ITEMS } from '../browser/planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
+ import { PIECE_ITEMS, PIECE_READING_ITEMS } from '../browser/pieceGraphItems.mjs';
+ import { POLAR_ITEMS } from '../browser/polarGridItems.mjs';
++import { CONE_ITEMS } from '../browser/coneSliceItems.mjs';
+ import { CONIC_ITEMS, PATH_ITEMS, VECTOR_ITEMS } from '../browser/vectorGridItems.mjs';
+ import { ARCTANGENT_ITEMS, ARCTANGENT_READING_ITEMS, INVERSE_ITEMS, INVERSE_READING_ITEMS, SECANT_ITEMS, SECANT_READING_ITEMS, TANGENT_ITEMS, TANGENT_READING_ITEMS, WAVE_ITEMS, WAVE_READING_ITEMS } from '../browser/waveGraphItems.mjs';
+ 
+@@ -28,7 +29,7 @@ before(async () => {
+   grading = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
+   blank = await import('../../functions/shared/serverGrading/blankRules.mjs');
+   renderer = await openToolDraftRenderer({ cacheName: 'unfinished-new-courses' });
+-  for (const [tool, file] of [['planeFigures', 'PlaneFigures'], ['proofBuilder', 'ProofBuilder'], ['pieceGraph', 'PieceGraph'], ['waveGraph', 'WaveGraph'], ['polarGrid', 'PolarGrid'], ['vectorGrid', 'VectorGrid']]) {
++  for (const [tool, file] of [['planeFigures', 'PlaneFigures'], ['proofBuilder', 'ProofBuilder'], ['pieceGraph', 'PieceGraph'], ['waveGraph', 'WaveGraph'], ['polarGrid', 'PolarGrid'], ['vectorGrid', 'VectorGrid'], ['coneSlice', 'ConeSlice']]) {
+     captured[tool] = JSON.parse(await readFile(new URL(`./fixtures/captured${file}.json`, import.meta.url), 'utf8'));
+   }
+   Object.entries(JSON.parse(await readFile(new URL('./fixtures/capturedMovingPoint.json', import.meta.url), 'utf8'))).forEach(([name, item]) => { captured.vectorGrid[`path-${name}`] = item; });
+@@ -43,7 +44,7 @@ after(() => {
+   return renderer?.close();
+ });
+ 
+-const ITEMS = { polarGrid: POLAR_ITEMS, vectorGrid: { ...VECTOR_ITEMS, ...Object.fromEntries(Object.entries(PATH_ITEMS).map(([name, item]) => [`path-${name}`, item])), ...Object.fromEntries(Object.entries(CONIC_ITEMS).map(([name, item]) => [`conic-${name}`, item])) }, planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, item]) => [`branch-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, item]) => [`level-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, item]) => [`level-read-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, item]) => [`secant-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, item]) => [`secant-read-${name}`, item])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
++const ITEMS = { coneSlice: CONE_ITEMS, polarGrid: POLAR_ITEMS, vectorGrid: { ...VECTOR_ITEMS, ...Object.fromEntries(Object.entries(PATH_ITEMS).map(([name, item]) => [`path-${name}`, item])), ...Object.fromEntries(Object.entries(CONIC_ITEMS).map(([name, item]) => [`conic-${name}`, item])) }, planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: { ...PIECE_ITEMS, ...Object.fromEntries(Object.entries(PIECE_READING_ITEMS).map(([name, item]) => [`read-${name}`, item])) }, waveGraph: { ...WAVE_ITEMS, ...WAVE_READING_ITEMS, ...INVERSE_ITEMS, ...INVERSE_READING_ITEMS, ...Object.fromEntries(Object.entries(TANGENT_READING_ITEMS).map(([name, item]) => [`branch-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_ITEMS).map(([name, item]) => [`level-${name}`, item])), ...Object.fromEntries(Object.entries(ARCTANGENT_READING_ITEMS).map(([name, item]) => [`level-read-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_ITEMS).map(([name, item]) => [`secant-${name}`, item])), ...Object.fromEntries(Object.entries(SECANT_READING_ITEMS).map(([name, item]) => [`secant-read-${name}`, item])), ...Object.fromEntries(Object.entries(TANGENT_ITEMS).map(([name, item]) => [`tangent-${name}`, item])) } };
+ const missing = (tool, question, work) => rules.unfinishedParts(tool, manifest.TOOL_GRADING_DECLARATIONS[tool], question, work).map(({ name, state }) => (state === 'half' ? `${name} (half)` : name));
+ const complete = (tool, question, work) => grading.gradeToolWork({ toolId: tool, question, work }).isComplete;
+ const each = (visit) => Object.keys(ITEMS).forEach((tool) => Object.entries(captured[tool]).forEach(([item, { rawWork }]) => visit(tool, ITEMS[tool][item], rawWork, `${tool} ${item}`)));
+@@ -105,6 +106,8 @@ const CASES = () => {
+     ['polarGrid', POLAR_ITEMS.circle, { places: [null, [2, 4], [0, 0], [9, 0]] }, ['θ = 0', 'θ = 2π/3']],
+     ['vectorGrid', VECTOR_ITEMS.difference, { arrows: [null, [2, 3, 4, 1], [0, 0]] }, ['u', 'u − 2v']],
+     ['vectorGrid', CONIC_ITEMS.ellipse, { points: [[5, 0], null, [5, 0], [20, 0]] }, ['Point 2', 'Point 4']],
++    ['coneSlice', CONE_ITEMS.four, { planes: [[0, 2], null, [61, 2], [90, 1]] }, ['Ellipse (not a circle)', 'Parabola']],
++    ['coneSlice', CONE_ITEMS.names, { names: ['circle', 'oval'] }, ['Plane 2', 'Plane 3']],
+     ['vectorGrid', CONIC_ITEMS.foci, { points: [] }, ['Focus 1', 'Focus 2']],
+     ['vectorGrid', PATH_ITEMS.ellipse, { points: [[4, 0], null, [9, 0], [0, 0]] }, ['θ = π/2', 'θ = π', 'θ = 2π']],
+     ['vectorGrid', VECTOR_ITEMS.boat, { arrows: [[0, 0, 0, 0]] }, ['Your arrow']],
+@@ -176,6 +179,8 @@ test('the question as the server hands it out, with no answer in it, gets the sa
+   const { issuedPolarGrid } = await import('../../functions/shared/toolMath/polarGrid/polarGridMath.mjs');
+   Object.values(POLAR_ITEMS).forEach((question) => assert.deepEqual(missing('polarGrid', issuedPolarGrid(question), { places: [[1, 0]] }), missing('polarGrid', question, { places: [[1, 0]] })));
+   const { issuedVectorGrid } = await import('../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs');
++  const { issuedConeSlice } = await import('../../functions/shared/toolMath/coneSlice/coneSliceMath.mjs');
++  Object.values(CONE_ITEMS).forEach((question) => assert.deepEqual(missing('coneSlice', issuedConeSlice(question), { planes: [[0, 1]], names: ['circle'] }), missing('coneSlice', question, { planes: [[0, 1]], names: ['circle'] })));
+   Object.values(CONIC_ITEMS).forEach((question) => assert.deepEqual(missing('vectorGrid', issuedVectorGrid(question), { points: [[1, 0]] }), missing('vectorGrid', question, { points: [[1, 0]] })));
+   Object.values(PATH_ITEMS).forEach((question) => assert.deepEqual(missing('vectorGrid', issuedVectorGrid(question), { points: [[1, 0]] }), missing('vectorGrid', question, { points: [[1, 0]] })));
+   Object.values(VECTOR_ITEMS).forEach((question) => assert.deepEqual(missing('vectorGrid', issuedVectorGrid(question), { arrows: [[1, 0, 2, 2]] }), missing('vectorGrid', question, { arrows: [[1, 0, 2, 2]] })));
+-- 
+2.43.0
+

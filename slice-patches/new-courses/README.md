@@ -135,6 +135,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 100 | The switch ledger, counted over the whole set | `470af87a0582785e00329e916a3706ec682ddc54` | `3a87aed176c3d94c52fd044c6d8b5c3e321b260e` | `ef519b3f905986d3afff045b339804aac161f127153d1566bc85e322768abae2` |
 | 101 | Precalculus: a hint by the directrix, an arrow on every path, and a key that always prints | `71cab6278b5d90aa2c7eaa756559f2e599c9b12e` | `ef2e4b1ec125e9ee19e7ce22fe7e9dad3e769d2a` | `b809761fe3c4ef1471ac4ceb49e90013f6160e5682519669c221fa45425fa951` |
 | 102 | The switch ledger, counted over the whole set | `1be27faaaac4c5ff484ed922da97f80396e65a10` | `8cfe32337f8dc6a8637de5942b58bb10a40df2c9` | `3b27bc853e18cfd4771f8b0e96d4c243094b0bd46516f6fae61ef8eb3302aed0` |
+| 103 | A plane through a double cone: cut a named curve, or name the cut (P.3F) | `e8b03c86aab2e300961d157f87de9189b6cc79ff` | `3401504eb6b90e97f5bc18117fc86f0b64f0e2cf` | `67672344b8669cfc559979ba9393094aeeb1d290e43753ffc6c5c7d01eea6134` |
+| 104 | The switch ledger, counted over the whole set | `6ceeb536ae7333f16540399ab1df684cdae36172` | `6d5d1b4764a9ad8ce1e3e0065939819fdb882aca` | `9c4d8239f0442af4d89bd0eb1531aea9b8915c94bf0ffa1da85c62bde1107bfe` |
 
 ## What is not as the audits read it
 
@@ -301,6 +303,15 @@ Everything not named here is the audited code, moved.
     - The printed answer key with a polar key that cannot be read stopped the whole sheet. Now it prints, without the line about another name. The key checks refuse such a key, so none was found in a lesson.
     - The names of two foci one or two squares apart no longer run together.
     - Left as it is: a curve, a dashed line or a dot can cover an axis number.
+53. **A plane through a double cone** (103; the ledger is 104): P.3F, a new tool, `coneSlice`.
+    - To cut: the student tilts a plane and moves it away from the tip until it cuts the curve asked: a circle, an ellipse, a parabola, a hyperbola, or, through the tip, a point, a line or two lines. One to four curves in a question. Any plane that cuts the curve is right.
+    - To name: one to four planes are drawn, and the student names each cut from the seven names.
+    - The cone's side is at 60°, and the plane tilts in steps of 15°, so each cut is exact. A level plane is a circle and is not taken for the ellipse: the button says "Ellipse (not a circle)".
+    - The cut is drawn on the cone once every answer is right. By the buttons under the cone, or by the arrow keys.
+    - The server sends the prompt and the curves to cut, or the planes that are drawn. It never sends the name of a cut that is asked for.
+    - On paper: an empty cone for each curve, to sketch a plane on, or the planes with a line under each for its name. The key has both.
+    - For the teacher's AI: `sliceCone` and `nameConeSlice`. Ten example questions in `docs/plans/new-courses/teacher-import/Slicing_a_Cone.json`.
+    - Its words for students are on the plan page, piece H. They wait for the owner.
 
 ## Checks
 
@@ -380,6 +391,10 @@ Everything not named here is the audited code, moved.
 | Patch 101: tests and browser | 10 faults planted, 10 red. `conicPoints.mjs` passes; `movingPoint.mjs` and `vectorGrid.mjs` passed before the last small change to which gap the arrow goes beside. Dark mode, high contrast and the new arrow looked at by eye, good. The printed worksheet was not run again |
 | Patches 101 and 102: switch ledger, lint, build | ledger exit 0 for 101 from 100 and over the whole set with 102; lint 0; switches off, built, the same as the base, file by file |
 | Patches 101 and 102: full run | on the joined tree 987385598d18: 26,043 tests, 26,040 pass, 2 skipped, 1 fails (the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 860 checks; switches off, built, the same as the base |
+| Patch 103: tests | all 28 planes: each cut's name compared with the one its equation gives, worked out apart; every cut is drawn on its plane and inside the drawing, in as many pieces as its name says; ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path. 37 faults planted, 36 red at once, the other after a case was added |
+| Patch 103: browser | `coneSlice.mjs` (new) passes at 1366, 390 and 320 wide, by button and by keyboard, and with the question issued by the server; dark mode and high contrast looked at by eye, good. Printed worksheet: 109 questions, 107 pages each for the student, the answer key and the teacher, nothing cut off |
+| Patches 103 and 104: switch ledger, lint, build | ledger exit 0 for 103 from 102 and over the whole set with 104; lint 0; switches off, built, the same as the base, file by file; switches on, built: student Home 652.2 KB (limit 693.0), teacher Home 775.6 KB (limit 809.3) |
+| Patches 103 and 104: full run | on the joined tree 305e91328b56: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |
