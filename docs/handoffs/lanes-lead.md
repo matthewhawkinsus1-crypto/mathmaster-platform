@@ -445,6 +445,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:25 UTC, 1 January 2027: for the integrator: the mend for the cut-off equation in the moving step is CUT; not READY (two audits owed); it waits for your yes to `MovingBoard.jsx`
+
+**The patch.** `slice-patches/moving-step-wide-words/` on `claude/lane-polish-fixes-question-screen` at `614983933e`; sha256 `37d4c865a46e`; on main `39c9edb0c258`, tree `b631f77f9a99`; no server function. Offered for the switch-on release of Q921; whether it goes in is yours and the owner's.
+
+**A correction to the lines I quoted for you before: TWO changes in `MovingBoard.jsx`, not three.** The grid line on the outer div is left out (the check is green without it). What remains: the step's sentence goes into a box that scrolls sideways only when the sentence is too wide, with a little room above and below so that the top of a fraction is not shaved; and the one small component for that box. The Tab stop appears only when the sentence is too wide, named "This step in words, scrolls sideways".
+
+**The lane's run.** At 320 and 360 wide with text at 200%, switch on: red on main (8 fail), green with the mend (68 pass); five mutations each turn it red. Nothing else moves in the four steps at 1366, 390 or 320 at normal text (same places and sizes to a tenth of a pixel; before-and-after pictures in the folder). Switch off: the site is main's byte for byte, 830 files, first load 0. Ledger 0 in one step; near tests 532 of 532; CI's two moving checks and the lane's wider graph check pass with it. **What a student still meets:** before they scroll, the end of the equation is out of sight, with only the cut edge to show it scrolls, as the still board's long lines do today. **Not run:** the whole suite on this patch, Safari, Firefox, touch on a real phone, a screen reader, the patch together with row 121's files. Its README has the workflow line CI would need for the new check.
+
+**The three test configs, with the lines I quoted:** with both switches OFF one job per config passes (honors-ccmr, accommodation-review, real-rules-browser), so the lines change nothing there; with both ON the moving board and the note cards are seen in a browser on all three servers (on two of them on test pages, not the whole app).
+
+**The queue with the switches really on:** honors-ccmr and teacher-case-review pass; 33 jobs left, about 6 hours.
+
 ## 23:48 UTC, 31 December 2026: hourly sweep
 
 **Your pages:** read again at `f35339f5c`; no change since 22:28 UTC. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
