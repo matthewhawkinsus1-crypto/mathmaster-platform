@@ -8,3 +8,15 @@
   gets no new skill, with the rule or without it; opened on Monday the 18th, the week still has its two. The comment in the test says this of the whole week: put it right when the patch goes on.
 - **If step 1 is late and the date is not moved, nobody meets anything on 10 January:** the rule is not in the live site. The release tool and the site's build then refuse to put step 1 up until the date is a later Sunday.
 - **What a week's delay costs:** students who answer many course-level questions wrong keep getting Challenge and college test sessions, and harder new work and review, for one more week. No grade, past week or number of sessions changes.
+
+# Step 1 with Monday's release: what the rehearsal found
+
+Rehearsed 1 January with this lane's own copy of Monday's candidate (without the export's mend). Not a candidate to release; the real join is made when Monday's release is on main.
+
+- **16 files clash:** 11 ledger records and five files where both sides stay, with Monday's switch values. Two ledger records are written again.
+- **22 browser scripts of step 1 must start the guarded browser** that Monday's release brings. Without it `browserScriptsStayOnThisMachine` is red. The lines are those of step 3's `57z8`, which audit ten took.
+- **Two test files count what a scheduled job reads and writes:** `maintenanceHold` and `districtFeatureGate`. With `recordScheduledRuns` on, each run also writes its record, so they ask for it off by name
+  (`helpers/runsNotRecorded.mjs`), as the candidate's own tests do.
+- **One is the candidate's own:** `teacherWorkflow/lessonLinksJourneys.mjs` needs the guarded browser too. Told to the integrator.
+
+The mends, tests only: `REHEARSAL-STEP-1-WITH-MONDAY-MENDS.patch`, sha256 `8658bd76d1ed30c7096c5991893e967d1c546e5bcd5c8078409117c6d656f47d`. No audit has read it yet.
