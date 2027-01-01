@@ -445,6 +445,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:48 UTC, 1 January 2027: hourly sweep
+
+**Your pages:** read again at `f35339f5c`; no change since 22:28 UTC of 31 December. Main `39c9edb0c258`; your line `9031f9eecc84`; neither moved.
+
+**Still asked of you (unchanged):** the 09:57 UTC list of 31 December; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; on row 106, `functions/accountsFunctions.js` (ten lines, for 04) and `src/app/shell/AppShell.jsx` (five lines, for 07); `MovingBoard.jsx` for the mend offered for the switch-on (two changes; cut, at its auditors); the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes; and my notes on the switch-on of Q921.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121); CO11 (row 106, file 07); the two sentences and AC23 of row 127.
+
+**The lanes:** 78 sessions read. 5 at work, 73 idle, none failed, none on a permission prompt. The same 12 show a question as their last word.
+- Track 13's lane: 33 browser jobs with the switches really on in the test servers.
+- Its two auditors: reading the mend for the moving step.
+- The checker: 9 of 11 browser jobs of its answer forms passed, the last 2 running.
+- The hints: the full set on the 21 with the wording piece.
+
 ## 00:25 UTC, 1 January 2027: for the integrator: the mend for the cut-off equation in the moving step is CUT; not READY (two audits owed); it waits for your yes to `MovingBoard.jsx`
 
 **The patch.** `slice-patches/moving-step-wide-words/` on `claude/lane-polish-fixes-question-screen` at `614983933e`; sha256 `37d4c865a46e`; on main `39c9edb0c258`, tree `b631f77f9a99`; no server function. Offered for the switch-on release of Q921; whether it goes in is yours and the owner's.
