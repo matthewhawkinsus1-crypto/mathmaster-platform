@@ -2,7 +2,7 @@
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 104. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 105. Applied in order, they give the last tree below.
 - **101 and 102 are new, and with both audits** (item 52 below): what the audits asked for on 98 and 99.
 - **98 to 100** (items 50 and 51 below): small mends to vectors and parametric graphs, and conic sections. Audit eight: TAKE, **98 only together with 100**, one mend owed. Audit ten: TAKE with two small changes. All three are in 101.
 - **96 and 97** (item 49 below): points changed between polar and rectangular coordinates. Both audits: TAKE, full run clean.
@@ -137,6 +137,7 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 102 | The switch ledger, counted over the whole set | `1be27faaaac4c5ff484ed922da97f80396e65a10` | `8cfe32337f8dc6a8637de5942b58bb10a40df2c9` | `3b27bc853e18cfd4771f8b0e96d4c243094b0bd46516f6fae61ef8eb3302aed0` |
 | 103 | A plane through a double cone: cut a named curve, or name the cut (P.3F) | `e8b03c86aab2e300961d157f87de9189b6cc79ff` | `3401504eb6b90e97f5bc18117fc86f0b64f0e2cf` | `67672344b8669cfc559979ba9393094aeeb1d290e43753ffc6c5c7d01eea6134` |
 | 104 | The switch ledger, counted over the whole set | `6ceeb536ae7333f16540399ab1df684cdae36172` | `6d5d1b4764a9ad8ce1e3e0065939819fdb882aca` | `9c4d8239f0442af4d89bd0eb1531aea9b8915c94bf0ffa1da85c62bde1107bfe` |
+| 105 | The names of two foci stay apart at the edges of the grid | `41cd26a43d03ed9acc86c77e453be012690aab5e` | `bee7634cf373e067868a2cf46a1bcfa2440226e7` | `077e276d6e69d76543a329bcbcbcb7b36d6293c80a2a8c6fe3f71d569590230b` |
 
 ## What is not as the audits read it
 
@@ -312,6 +313,7 @@ Everything not named here is the audited code, moved.
     - On paper: an empty cone for each curve, to sketch a plane on, or the planes with a line under each for its name. The key has both.
     - For the teacher's AI: `sliceCone` and `nameConeSlice`. Ten example questions in `docs/plans/new-courses/teacher-import/Slicing_a_Cone.json`.
     - Its words for students are on the plan page, piece H. They wait for the owner.
+54. **One small thing audit eight found in 101** (105): with one focus on the right or top edge of a fine grid and the other three squares in, their names could touch. Now the first pair of places is taken where neither name covers the other, or the other's focus. Most names stay where they were.
 
 ## Checks
 
@@ -395,6 +397,7 @@ Everything not named here is the audited code, moved.
 | Patch 103: browser | `coneSlice.mjs` (new) passes at 1366, 390 and 320 wide, by button and by keyboard, and with the question issued by the server; dark mode and high contrast looked at by eye, good. Printed worksheet: 109 questions, 107 pages each for the student, the answer key and the teacher, nothing cut off |
 | Patches 103 and 104: switch ledger, lint, build | ledger exit 0 for 103 from 102 and over the whole set with 104; lint 0; switches off, built, the same as the base, file by file; switches on, built: student Home 652.2 KB (limit 693.0), teacher Home 775.6 KB (limit 809.3) |
 | Patches 103 and 104: full run | on the joined tree 305e91328b56: going |
+| Patch 105 | every pair of foci one to six squares apart, across and up, on every grid from 4 to 12: 55,332, edges and corners too: no name touches the other name or a focus. 11 faults planted, 11 red after a case was added. Ledger exit 0 from 104; the whole set is counted again with the next ledger patch. Lint 0. Not run yet: `conicPoints.mjs`, the printed worksheet and the full suite |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

@@ -1,0 +1,88 @@
+From 41cd26a43d03ed9acc86c77e453be012690aab5e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 19:56:19 +0000
+Subject: [PATCH] Precalculus: the names of two foci stay apart at the edges of
+ the grid
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/tools/vectorGrid/vectorDrawing.js.json  |  3 +++
+ src/tools/vectorGrid/vectorDrawing.js           | 17 ++++++++++-------
+ tests/platform/conicPoints.test.mjs             | 17 ++++++++++++++---
+ 3 files changed, 27 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index 39a4f1d0f9c507ac4716e260bed376df0d55a273..834b4f4e0d7fe115999bc07212458690c0c269d8 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"3511dd6584569d91","at":"+118,4","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
++{"key":"64971d0a1cc3f17d","at":"+128,4","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
++{"key":"96b0fb2f931dfba5","at":"+123,2","box":"b","what":"Conic sections (P.3G), behind NEW_COURSES: where the names of the foci go"},
+ {"key":"b4274f7247ee09cd","at":"+1,129 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/src/tools/vectorGrid/vectorDrawing.js b/src/tools/vectorGrid/vectorDrawing.js
+index 14b5fcb580cf9986a2b07521703b9951fe3a0d30..c08fe561f104cd5808d75c6a52d2c858aab4fe4a 100644
+--- a/src/tools/vectorGrid/vectorDrawing.js
++++ b/src/tools/vectorGrid/vectorDrawing.js
+@@ -115,15 +115,18 @@ export const namePlaces = (arrows, reach, size = 22) => {
+     return best;
+   });
+ };
++/** Where a focus's name may go from its focus, the first choice first: up and to the right, off the numbers of both axes. */
++const NAME_PLACES = /* @__PURE__ */ [[20, 20], [40, 20], [20, 40]].flatMap(([x, y]) => [[x, -y], [-x, -y], [x, y], [-x, y]]);
++/** Would these two touch? "F₁" is about 26 wide and 20 high, and a focus's mark 14 across. */
++const touch = ([x, y], [x2, y2], wide, high) => Math.abs(x - x2) < wide && Math.abs(y - y2) < high;
+ /**
+- * Where the name of each focus goes: up and to the right of it, off the numbers of both axes; below it at the top edge, and
+- * to the left at the right one. Of two foci too close for that, the left one's name goes to the left, or the lower one's below.
++ * Where the name of each focus goes: the first place inside the drawing, and for two foci the first pair of places where
++ * neither name covers the other, or the other's focus.
+  */
+ export const fociPlaces = (foci, reach) => {
+   const spots = foci.map((place) => spotOf(place, reach));
+-  return spots.map(([x, y], index) => {
+-    const [x2, y2] = spots[1 - index] || [x, y];
+-    const close = Math.abs(x - x2) + Math.abs(y - y2) < 32;
+-    return [x + (x + 36 > SIZE || (close && x < x2) ? -20 : 20), y + (y < 32 || (close && y > y2) ? 20 : -20)];
+-  });
++  const [firsts, seconds] = [0, 1].map((index) => (spots[index] ? NAME_PLACES.map(([x, y]) => [spots[index][0] + x, spots[index][1] + y]).filter(([x, y]) => x >= 16 && x <= SIZE - 16 && y >= 12 && y <= SIZE - 10) : []));
++  if (spots.length < 2) return firsts.slice(0, 1);
++  const pairs = firsts.flatMap((one, a) => seconds.map((two, b) => ({ at: [one, two], far: a + b }))).sort((p, q) => p.far - q.far);
++  return (pairs.find(({ at: [one, two] }) => !touch(one, two, 28, 22) && !touch(one, spots[1], 20, 17) && !touch(two, spots[0], 20, 17)) || pairs[0]).at;
+ };
+diff --git a/tests/platform/conicPoints.test.mjs b/tests/platform/conicPoints.test.mjs
+index ffe77ef3102e2768ed0e80ccd5ed1bddb550d618..f1b0d042abb64ccf598bf55df5a74c76a71bc2e9 100644
+--- a/tests/platform/conicPoints.test.mjs
++++ b/tests/platform/conicPoints.test.mjs
+@@ -184,12 +184,23 @@ test('the hints fit what is asked, and a parabola\'s easy points are where the h
+   }
+ });
+ 
+-test('the names of two foci never touch, however close the foci are', () => {
+-  for (let reach = 4; reach <= 12; reach += 1) for (let apart = 1; apart <= 4; apart += 1) for (let x = -reach; x <= reach - 2 - apart; x += 1) for (const turned of [false, true]) for (const back of [false, true]) {
+-    const foci = [[x, 0], [x + apart, 0]].map(([a, b]) => (turned ? [b, a] : [a, b]));
++test('the names of two foci never touch, nor cover a focus, however close the foci are and however near the edge', () => {
++  for (let reach = 4; reach <= 12; reach += 1) for (let apart = 1; apart <= 6; apart += 1) for (let x = -reach; x <= reach - apart; x += 1) for (let level = -reach; level <= reach; level += 1) for (const turned of [false, true]) for (const back of [false, true]) {
++    const foci = [[x, level], [x + apart, level]].map(([a, b]) => (turned ? [b, a] : [a, b]));
+     const [[x1, y1], [x2, y2]] = fociPlaces(back ? [...foci].reverse() : foci, reach);
+     // "F₁" at 24 is about 26 wide and 20 high.
+     assert.ok(Math.abs(x1 - x2) >= 28 || Math.abs(y1 - y2) >= 22, `${JSON.stringify(foci)} on ${reach}: ${[x1, y1, x2, y2]}`);
++    assert.ok([x1, x2].every((across) => across >= 16 && across <= SIZE - 16) && [y1, y2].every((down) => down >= 10 && down <= SIZE - 10), `${JSON.stringify(foci)} on ${reach}: inside the drawing`);
++    // And neither is over the other's focus, whose mark is 14 across.
++    const [[a, b], [c, d]] = (back ? [...foci].reverse() : foci).map((place) => spotOf(place, reach));
++    assert.ok((Math.abs(x1 - c) >= 20 || Math.abs(y1 - d) >= 17) && (Math.abs(x2 - a) >= 20 || Math.abs(y2 - b) >= 17), `${JSON.stringify(foci)} on ${reach}`);
++  }
++  // At the left edge, one above the other: each is beside its own focus, and neither is sent farther off.
++  assert.deepEqual(fociPlaces([[-11, 0], [-11, 1]], 11).map(([x, y], index) => { const [a, b] = spotOf([-11, index], 11); return [Math.round(x - a), Math.round(y - b)]; }), [[20, 20], [20, -20]]);
++  // Away from the edges each name is as near its focus as a name alone is, and of two that are close only one leaves its usual place.
++  for (const other of [[1, 0], [0, 1], [3, 0], [0, -2]]) {
++    const [near, far] = fociPlaces([[0, 0], other], 12).map(([x, y], index) => { const [a, b] = spotOf([[0, 0], other][index], 12); return [Math.round(x - a), Math.round(y - b)]; });
++    assert.ok([near, far].every((by) => by.every((part) => Math.abs(part) === 20)) && [near, far].some((by) => String(by) === '20,-20'), `${other}: ${near} and ${far}`);
+   }
+ });
+ 
+-- 
+2.43.0
+
