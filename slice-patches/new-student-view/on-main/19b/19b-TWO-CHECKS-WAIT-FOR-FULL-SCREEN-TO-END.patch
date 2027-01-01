@@ -16,21 +16,29 @@ index ab986a16d32ded130b0f6b85386bbf841437862a..ec58d9abfc2d2a4a5dda0584b09516aa
        check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`, JSON.stringify([after, errors]));
        await close();
 diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
-index 6c1604c835912638eb1378b3207ffa45d3280551..8bd18c5924057efc91caa6b3ccd8b26b5a240350 100644
+index 6c1604c835912638eb1378b3207ffa45d3280551..b3c1b3aff6b9de0ddc30737154abe12f8cc3f360 100644
 --- a/tests/browser/newStudentViewSecureTest.mjs
 +++ b/tests/browser/newStudentViewSecureTest.mjs
-@@ -169,6 +169,11 @@ const play = async ({ view, width, kind }) => {
+@@ -169,8 +169,18 @@ const play = async ({ view, width, kind }) => {
      await page.goto(`${origin}${address}`, { timeout: 8000 }).catch(() => {});
    }
    page.off('dialog', stay);
+-  seen.typed = { asked, still: await still() };
 +  // The browser's own question about a typed address ends full screen, a moment after it is answered, and that is one
-+  // integrity event. Read at once, one view was read before it and the other after: so it is waited for, 3 seconds at
-+  // most, and then the count is read and held as before.
++  // integrity event. Read at once, one view was read before it was saved and the other after. So the saved count is
++  // read once full screen has ended and the count has stood still for a second; 3 and 5 seconds at most, and then it
++  // is compared as it stands.
 +  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 3000 }).catch(() => {});
-+  await page.waitForTimeout(500);
-   seen.typed = { asked, still: await still() };
    seen.eventsAfterTries = await events();
++  for (let now, since = Date.now(), end = since + 5000; Date.now() - since < 1000 && Date.now() < end;) {
++    await page.waitForTimeout(100);
++    now = await events();
++    if (now !== seen.eventsAfterTries) { seen.eventsAfterTries = now; since = Date.now(); }
++  }
++  seen.typed = { asked, still: await still() };
  
+   await exam(page, 'proctorExamAction', { examSessionId: id, action: 'lock' });
+   seen.teacherPaused = await waitFor(page, async () => /paused/i.test(await page.evaluate(() => document.querySelector('[role="alertdialog"], [role="dialog"]')?.innerText || '')));
 diff --git a/tests/platform/logOutCheckWaitsForFullScreen.test.mjs b/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..64b2c1dc188cbdaca1136ee5b27d87cffe79a7e8
