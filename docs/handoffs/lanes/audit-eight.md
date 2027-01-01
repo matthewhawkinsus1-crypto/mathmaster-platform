@@ -295,6 +295,38 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A plane through a double cone (new courses lane, 103 and 104, at `684eaa381c`): TAKE, two mends to the drawing owed before the switch goes on
+
+A new screen. The student tilts and moves a plane until it cuts the curve asked, or names the cut of a plane that is drawn. The marking is right. The trees match: `6d5d1b4764a9` for the set, `305e91328b56` for the join. Switched off, and both off builds are the same as the base in all 830 files.
+
+**Owed before the switch goes on, both about what the student sees once the answer is right:**
+
+1. **Only one cut is ever seen.** The cuts are drawn once every answer is right, one plane at a time. But a right answer locks the whole question, and the buttons that change planes lock with it. A student who sets four planes sees the cut of the last one they had chosen, and never the other three. The screen's driver looks only at the plane that is showing, so it passes.
+2. **Close to the tip, a circle looks like a dot.** At 320 wide, the circle one step from the tip is a solid blob about 12 by 3, drawn with a line nearly 4 thick. It is hard to tell from "one point". The ellipse at 15° is nearly as small.
+
+| Check | Result |
+|---|---|
+| The name of the cut, all 28 planes, against my own working | no disagreement |
+| The cut as drawn, all 28, against points I worked out on the cone | on the curve, with no part missing, on its plane and inside the drawing |
+| Where a plane starts | never at a right answer |
+| What the server sends | the prompt and the curves to cut, or the planes drawn; never a name that is asked for |
+| `coneSlice.mjs`, Chrome 140 too | pass |
+| 320 light, 390 dark, 1366 dark and high contrast | nothing goes sideways, every button at least 44 by 44, the plane is hatched in high contrast |
+| Telling planes apart by eye | tilts are clear. Distance 0 and distance 1 look almost the same, but the words beside the cone always give both numbers |
+| Keyboard | set every plane in my pictures; the driver goes past both ends |
+| On paper, four of the five questions | nothing cut off, no answer on the student copy |
+| Switch ledger | 0 for the whole set, the whole join and 103 alone |
+| Lint, set and join | exit 0 |
+| Related tests, folder scans and fingerprints, on 104 | 576 files, 6,442 tests: 6,440 pass, 2 fail |
+| The same on the join | 580 files, 6,487 tests: 6,485 pass, the same 2 fail, red on the base too |
+| `unfinishedAnswer.mjs --new-courses` on the join | 946 of 946 |
+| Faults I planted | 22 of 22 caught |
+| The workflow | the same three jobs, one step more; no test name removed |
+
+**Small, no reason to wait:** on paper, three or four cones fill most of a page. In one sheet the question stood alone on page 1 with its cones on page 2, and in another the key's answer went to a page of its own.
+
+Not for a secure test yet. **Not run:** the whole suite, the tool tests, `polish-screens` and the long print check.
+
 ### Mends to conic sections (new courses lane, 101 and 102, at `6f3b400d03`): TAKE, one small thing
 
 The mend I asked for is made: an answer key with a badly written polar point prints again, without the extra line. I ran my own two bad keys through the whole worksheet, and the lane's new test has those two and two more. The three other changes are for audit ten: the last hint for a parabola goes by the directrix's direction, a path with no room for its marks gets one arrow beside it, and the names of two close foci are kept apart. The trees match: `8cfe32337f8d` for the set, `987385598d18` for the join. Switched off, and both off builds are the same as the base in all 830 files.
