@@ -77,7 +77,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | A student's Home | 667,382 | 669,247 | +1,865 |
 | A teacher's Home | 788,058 | 760,306 | −27,752 |
 
-The owner's yes to these totals: **Q946** (it replaces Q938). **With the look-alike set they are more:** 138,086 / 669,577 / 760,636, so +340 / +2,195 / −27,422. Q946 does not cover that: asked as Q949, `<ANSWER_TO_Q949>`. All is measured again on the merged commit, and a different figure there goes back to the owner before this page is used.
+The owner's yes to these totals: **Q946** (it replaces Q938). **With the look-alike set they are more:** 138,086 / 669,577 / 760,636, so +340 / +2,195 / −27,422. The owner's yes to that: **Q949**. If the set is not taken, Q946 counts. All is measured again on the merged commit, and a different figure there goes back to the owner before this page is used.
 
 `<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `c4f141c24c7c`; with the look-alike set `d2be595a9ad9`; with the demo's two patches on top `8ffd3010dd50` and `7f01064137d2`, which add no bytes). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
