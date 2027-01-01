@@ -73,7 +73,7 @@ It comes after the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), a
 | A student's Home | 667,382 | 669,247 | +1,865 |
 | A teacher's Home | 788,058 | 760,306 | −27,752 |
 
-**These are provisional.** The owner's yes, Q938, was to +340 / +1,840 / −27,753. A student's Home is now 25 bytes more, from `main-8`: asked as Q946, `<ANSWER_TO_Q946>`. They are measured again on the merged commit, and a difference of more than about ten bytes goes back to the owner before this page is used.
+The owner's yes to these totals: **Q946** (it replaces Q938). They are measured again on the merged commit, and a different figure there goes back to the owner before this page is used.
 
 `<BYTES_MEASURED_ON_THE_COMMIT>` The figures above are from a trial on 1 January: all the sets joined on the live commit (provisional tree `9ad985cba5cf`; with the demo's two patches `a247b5fbd31a`, the same bytes). **The integrator closes the list on Friday 1 January at 18:00 UTC; then tree and bytes are measured again.** A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. In that trial the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
