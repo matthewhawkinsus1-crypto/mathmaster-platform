@@ -1595,6 +1595,15 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Raised only: the fifth fault, dropping `margin-left: auto`, is seen by no test (the button would sit at the left of its own row); and no workflow runs `exampleHeaderLargeText.mjs`, so in CI only the stylesheet's text is held.
 - Not run by me: the full suite, and Safari or Firefox.
 
+## For step 3's line, tests only: one more stand-in (1 January)
+
+`57z9c-LIST-14A-THE-ACCOMMODATION-PAGE-STAND-IN.patch` (`e72bc4f16b30`), after `57z9b`: `3aae24212e70` gives `a6aa5810cfdb`. It matches. One browser script only, four lines.
+
+- **TAKE.** The whole `accommodation-review` job: without it every check passes and then the guard stops the run (4 tries at Google's picture address); with it, exit 0 and no try. Put on the context and not the page, it is red again, so the place it is put matters, as the lane says.
+- No check leans on a read that now fails: the page takes its records only from the script's own bridge, and its emulator was never at the page's port, so those reads failed before too. With the words "questions required" changed in the app the script still goes red.
+- `browserScriptsStayOnThisMachine` 9 of 9. Nothing is skipped or loosened. Full suite not run.
+- Raised only, and there before this patch: the script says twice that "Approved grade:" is **not** on the student's page, and never that it **is** there before the grade is hidden. With those words changed in `WorkloadReceipt.jsx` it still passes. One line before "Hide grade" would mend it.
+
 ## For main, tests only: two patches from the CI repair lane (31 December): TAKE the recuts, both
 
 **The recuts, `1b` (`c697097f404a`, tree `f838b7685138`) and `3b` (`ce3e17def514`, tree `819b94bb8e62`), at `040fc2634`: TAKE, both.** They replace 1 and 3 below; nothing is owed.
