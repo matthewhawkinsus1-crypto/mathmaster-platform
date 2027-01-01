@@ -1,5 +1,17 @@
 # Audit: a worked example's long equation is never cut off on a phone (EX3)
 
+## The recut, 1 January 2027, 20:03 UTC: TAKE still stands
+
+Take **this** file: `EXAMPLES-ARE-WHOLE-ON-A-PHONE.patch`, sha256 `f4cdbb6f4472`, at `5c7cf3bc2`. Tree after: `8d317838b262`. For the posted series after 01 to 28: `edab794bbae3`, tree `316789289bd9`. Both trees rebuilt here, the lane's.
+
+- **The only difference from the cut below,** in both files: four lines in `tests/platform/reducedMotionSites.test.mjs`. What a student gets is the same, byte for byte, so the findings below hold.
+- **Why it was needed:** that test reads every source file for movement, and was red on the first cut. I had not run it: it does not name the changed files, so my list of tests missed it.
+- **Nothing is loosened.** The new file is listed with its reason, as four others are, and a check that it only ever turns movement off. With a real movement put in, the test is red.
+- **Run here:** the 282 unit test files that read folders of source, or name the changed files: 2,902 of 2,902, none skipped. The test files that need the emulators were not run.
+- **The README** now says the three things asked for below.
+
+# The first cut, `99845493ff55`, replaced
+
 **1 January 2027, 16:25 UTC.** `EXAMPLES-ARE-WHOLE-ON-A-PHONE.patch`, sha256 `99845493ff55`, at `1e403f301`, on main `39c9edb0c258`. Tree after: `076ffaeb2df7`, rebuilt here, the lane's.
 
 ## Verdict: TAKE
