@@ -21,6 +21,35 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The classic view is really checked (records lane, 1 January)
+
+`slice-patches/classic-view-checks/CLASSIC-VIEW-IS-CHECKED.patch`, `1b9bb9c56bb2`, at `950005150a`. Built on Monday's whole list, `7f01064137d2`, it gives `a87b3492e4f5`, as stated. Ledger clean. **TAKE.** Tests only.
+
+- Both scripts whole on that tree: 217 checks, with today's view seen on 16 pages, and 522, seen on 36.
+- With the address taken out, all 16 pages of the blank Submit check turn red, and 23 of the 36 in the other script. Most of the rest are My Path sessions, which that fault cannot reach, as the README says.
+- The signs hold: no part of the new frame, and a button only today's view shows. Nothing is loosened: no wait changed, no check removed.
+- The line in `newStudentViewPlacesMain.jsx` changes no result and may stay: the page then asks for what it says it shows.
+- No other script found that opens today's view without asking for it by name.
+- Not run: the whole suite.
+
+## The checks that saw only today's student view, 20 to 22, after Monday (polish fixes lane, 1 January)
+
+`on-main/after-monday/`, at `85dbf43678`. Trees match on `5345eedd37a9`: `e8069805bba2`, `1b40ba32f2e8`, `093bda51b5f6`. Ledger clean. Tests and one workflow file.
+
+| Patch | Sum | Verdict |
+| --- | --- | --- |
+| 20, cut again | `d4ff306e225b` | TAKE |
+| 21 | `e321a166affa` | TAKE |
+| 22 | `a88fa36ad930` | TAKE, if the owner says yes to dividing the job |
+
+- **All 33 checks run here in both views, on the first cut.** All pass but three. `recoveryHoldJourneys` and `recoveryDraftCrossDeviceJourneys` fail here only on web fonts this machine may not fetch. The third is the next line.
+- **The first 20 (`a6ebaf480af4`) had two faults, both mended.** `familyListReloadJourneys` was red in 3 of 5 runs in the new view: it pressed "Show progress" in the moment before a laptop's list hides it. And `prerequisiteEarlyJourneys` looked on the new Home for "OPEN NOW", which that Home never says: with a lesson offered to a student who had not met its prerequisite, it stayed green. On the new cut that fault turns it red, and the other passes 3 of 3.
+- **Faults of mine in the app turn the checks that differ by view red:** the TEAMS number gone, the first student's initials kept for the second, a reopened row without its words.
+- **22 loosens nothing.** Four steps move to `app-urls-2` with the same limit. A step dropped turns its test red.
+- To watch: `student-grade-journeys` reached 11.6 minutes in its last 33 green runs, so about 18 of its 20 after 21.
+- `noDatabaseTextJourneys` watches a little less in the new view, as its comment says. I accept it.
+- Not run: the whole suite; on GitHub's own machines.
+
 ## Patch 15, cut again (polish fixes lane, 1 January)
 
 `a3f1f9176495`, pushed at `bc65969eef`. **TAKE.** With it the whole set, 01 to 19 with 12b, is taken; 16 to 19 are the files I took on 31 December. On the keypad set with `main-8` the trees are `858496087eb2` after 15 and `5345eedd37a9` at the end, as stated. Ledger clean after each.
