@@ -309,7 +309,7 @@ change together, or a due date on screen and the server's differ.
 `37d4c865a46e`, on main `39c9edb0c258`, tree after it `b631f77f9a99` (rebuilt by me, equal). It waits for the integrator's yes to `MovingBoard.jsx`.
 
 - **It does what it says and nothing else.** Switch off: main's built site, byte for byte, 830 files. Ledger 0. 249 of 249 tests near it, none skipped.
-- **The new check tests it:** 68 ok with the patch; on main's file 8 fail; 5 of my 5 breaks red, with CI's fonts. CI's two older moving checks: all passed.
+- **The new check tests it:** 68 ok with the patch; on main's file 8 fail; my 4 breaks red. One of them, the room above and below a fraction, is red only with CI's fonts. CI's two older moving checks: all passed.
 - **On the sealed rig** ("proved"): a finger scrolls the line to its end, on the formula and on the words; the arrow key too, and the slide does not change. It becomes a Tab stop when the text is made bigger while the step is open, and stops being one when it is made small again.
 - **To be added to its README:** at 320 px and 200% text the edge cuts the plus sign, so that before scrolling "(x + 2)" looks like "(x −". It is whole once scrolled.
 - **Not run by me:** the whole suite, Safari, Firefox, a real phone, a screen reader.
