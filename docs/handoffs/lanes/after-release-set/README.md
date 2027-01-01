@@ -112,6 +112,7 @@ Tree of that main: `64c2a6711931`. Apply in this order; the third column is the 
 | `main-6-TASK-GIVES-ITS-SPACE.patch` | `9a1aebf5e880f2840677e6a62a48cfa8ecc21e938c1473a88f3bed9d142ba84b` | `d8c454e61115` |
 | `main-8-LANGUAGE-TOOLS-KEEP-THEIR-PLACE.patch` (Q942) | `96c1c337190af0a1bc414c77de0d20b7abdae471d09af94e0306a83bd3bfefe1` | `ac7ae5b9bf62` |
 | `main-7-EXAMPLE-HEADER-AT-LARGE-TEXT.patch` (Q947) | `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56` | `4b5f75cb343e` |
+| `main-9-GUARD-ON-CI-PLAYWRIGHT.patch` (pull request 1043's red) | `961564c3f34c0e30da3d1f741af41f1579d7c72a4bd93cf1536bb8315d9a26df` | `3ff47d4cb7aa` |
 
 - **`main-1` changed:** three context lines in `districtSwitchesJourney.mjs`, which that main rewrote just below the line the patch changes. The lines it adds and takes away are the same.
 - **`main-5` changed:** `exampleClosesPhone.mjs` loads the guarded browser the way `main-1`'s test asks (that test was red without it), and `newStudentViewQuestion.mjs` (in CI) looks on a phone for what Q905 decides: two checks named the answer box and Tools, now the step's heading, with no keypad up, and the work's first heading. A laptop's two are as they were. No code of the app changed.
@@ -282,6 +283,16 @@ The new student view had the same fault, and the same code mends it. Full run: p
 - `KNOWN_ARRIVAL` in the opener check is empty now.
 
 **Raised by audit ten, not owed, for a later patch in these files:** the new view's first check could name the work's area before its heading; no scene has the step's heading out of sight as the example closes; no node test holds `taskAboveWork` (the browser check does).
+
+## For pull request 1043: `main-9`, the guard on CI's Playwright
+
+`main-9-GUARD-ON-CI-PLAYWRIGHT.patch`, sha256 `961564c3f34c0e30da3d1f741af41f1579d7c72a4bd93cf1536bb8315d9a26df`, on `4b5f75cb343e`: tree `3ff47d4cb7aa`. Tests only, no app code, no workflow. Not yet audited.
+
+- **Fault, mine, in `main-1`:** CI installs Playwright 1.55.0; every run of mine used 1.63.0. 1.55.0 adds `<-loopback>` at the end of the guard's bypass list, Chromium's last matching rule wins, and this machine's own address goes to the proxy that is not there. Every guarded script fails on its first page, every time. 1.63.0 leaves the rule off when the list names 127.0.0.1.
+- **Mend:** the list begins with `<-loopback>`, and this machine comes after it. Neither version then adds its own.
+- **Measured,** ten tries each, Chromium 153: with 1.55.0, 127.0.0.1 and localhost opened 0 of 10 before and 10 of 10 after. With 1.63.0, 10 of 10 both ways. example.com is blocked 10 of 10 in all four. 127.0.0.2 and 169.254.1.1, which 1.63.0 let past the proxy, are now blocked too.
+- `everyQuestionRenders.mjs --self-test` on 1.55.0: GitHub's own error before, passes after. A new check in `browserScriptsStayOnThisMachine.test.mjs` is red without the mend.
+- **Not run:** GitHub's own browser build (Chromium 140): its download is blocked here. `[::1]`: this machine has no IPv6.
 
 ## For main, Monday's list, after `main-8`: `main-7`, the example's title and button at large text
 

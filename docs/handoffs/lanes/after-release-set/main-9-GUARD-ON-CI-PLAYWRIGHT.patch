@@ -1,0 +1,45 @@
+diff --git a/tests/browser/guardedBrowser.mjs b/tests/browser/guardedBrowser.mjs
+index d7a02d603a..c24d626b3f 100644
+--- a/tests/browser/guardedBrowser.mjs
++++ b/tests/browser/guardedBrowser.mjs
+@@ -24,6 +24,10 @@ const playwright = () => import(process.env.PLAYWRIGHT_MODULE || (existsSync(INS
+ 
+ const NO_PROXY_THERE = 'http://127.0.0.1:9';
+ const THIS_MACHINE = new Set(['127.0.0.1', 'localhost', '[::1]']);
++// '<-loopback>' takes away Chromium's own exceptions, and the last rule wins,
++// so it goes first and this machine after it. Without it here, Playwright 1.55
++// (CI's) adds it last, and this machine too is sent to the proxy.
++const GOES_STRAIGHT = ['<-loopback>', ...THIS_MACHINE].join(',');
+ 
+ /** Is this address on another machine? data:, blob: and about: have none. */
+ export const isOutside = (address) => {
+@@ -121,6 +125,6 @@ export const chromium = {
+       // A call between two pages (WebRTC) goes past a proxy unless told not to.
+       '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+     ],
+-    proxy: { server: NO_PROXY_THERE, bypass: '127.0.0.1,localhost,[::1]' },
++    proxy: { server: NO_PROXY_THERE, bypass: GOES_STRAIGHT },
+   })),
+ };
+diff --git a/tests/platform/browserScriptsStayOnThisMachine.test.mjs b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
+index bfa3f2f937..93fc97a57b 100644
+--- a/tests/platform/browserScriptsStayOnThisMachine.test.mjs
++++ b/tests/platform/browserScriptsStayOnThisMachine.test.mjs
+@@ -93,7 +93,7 @@ const makePage = (context) => { const page = new EventEmitter(); page.context =
+   page.goto = async (url) => context.emit('request', { url: () => url });
+   page.socket = (url) => page.emit('websocket', { url: () => url });
+   context.emit('page', page); return page; };
+-export const chromium = { launch: async (options) => { console.log('proxy ' + options.proxy.server + ' args ' + options.args + ' without ' + options.ignoreDefaultArgs);
++export const chromium = { launch: async (options) => { console.log('proxy ' + options.proxy.server + ' args ' + options.args + ' without ' + options.ignoreDefaultArgs + '\\nbypass ' + options.proxy.bypass);
+   const asked = (kind, options) => console.log(kind + ' proxy ' + options?.proxy?.server);
+   return { newContext: async (options) => { asked('context', options); return makeContext(); }, newPage: async (options) => { asked('page', options); return makePage(makeContext()); }, browserType: () => 'the real one' }; } };
+ `;
+@@ -115,6 +115,8 @@ test('a run that stays on this machine passes, behind the proxy that is not ther
+   const result = run('process.exit(0);');
+   assert.equal(result.status, 0, result.stderr);
+   assert.match(result.stdout, /proxy http:\/\/127\.0\.0\.1:9 args --kept,--force-webrtc-ip-handling-policy=disable_non_proxied_udp without undefined\n/, 'and every argument about proxies is taken out');
++  // The last rule wins, and Playwright 1.55 adds '<-loopback>' at the end of a list without it: this machine went to the proxy.
++  assert.match(result.stdout, /^bypass <-loopback>,127\.0\.0\.1,localhost,\[::1\]$/m, 'this machine is named after the rule that would block it');
+ });
+ 
+ test('a context brings no proxy of its own, and a browser leads back to no other launch', () => {
