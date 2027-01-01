@@ -8,6 +8,28 @@ merges. Not audited yet.
 
 A guess counter that can hold a district's deletion.
 
+## Cut 2, on Monday's candidate
+
+`a-teachers-link-counter-goes-2.patch`, sha256
+`bdbb3eb480d762bf71ddd3f3bf139052a92259ee047b353da8761b2c79b16998`, 64,479 bytes.
+Base: the candidate, tree `7f01064137d2` (main `39c9edb0c258` and the ordered
+list in `claude/lane-support-records`,
+`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv`, rebuilt here with every
+sum and tree checked). Tree after: `3b3ab33f02f94f4dcc1f028019d27f570b7ef22d`.
+
+Beyond cut 1: a test of the two real callables against the emulator
+(`tests/integration/callableBoundaries/teachersLinkCounterGoes.test.mjs`);
+the sign-in's clearing moved to sit apart from the candidate's own change
+there; the export's words in three short sentences. Two kinds of counter, as
+the candidate has.
+
+Run on it: `test:callable-boundaries:emulator` 170 of 170;
+`test:district-export-purge:emulator` 7 of 7; lint 0; the ledger says of this
+set nothing new (what it lists is the candidate's own). The full suite: being
+run as this is written; its result follows here.
+
+Cut 1 below is kept for the record; take cut 2.
+
 ## The patch
 
 `a-teachers-link-counter-goes-1.patch`, sha256
