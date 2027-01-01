@@ -14,7 +14,7 @@
 | With the demo's patches 1 and 2 on top | `7f01064137d2` | `8ffd3010dd50` |
 | Fallback without 0009 and 0011b | `2e29f43f3bbc` | `5952198fc553` |
 
-The demo's new patch 1 (`90023b582ba5`) still waits for audit four. No clash anywhere; the switch ledger is clean at each end. After `main-7` the tree is `4b5f75cb343e`, as on the keypad set's page; after patch 19, `952a2808bc54`; after `0012`, `e8c91fdd7115`; after the look-alike set, `2dd35d297bda`. To leave the look-alike set out, skip its four patches: the export patch applies the same either way.
+Audit four takes the demo's new patch 1 (`90023b582ba5`) if the demo lane's runs are clean. No clash anywhere; the switch ledger is clean at each end. After `main-7` the tree is `4b5f75cb343e`, as on the keypad set's page; after patch 19, `952a2808bc54`; after `0012`, `e8c91fdd7115`; after the look-alike set, `2dd35d297bda`. To leave the look-alike set out, skip its four patches: the export patch applies the same either way.
 
 **First load** against main, sign-in / student Home / teacher Home, compressed: +340 / +2,195 / -27,422 bytes; without the look-alike set +340 / +1,865 / -27,752. `main-7` and the demo add nothing. The release's own budget check passes: 134.9 / 653.9 / 742.7 KB, students' Home 28.2 KB and teachers' Home 51.0 KB below the baseline.
 
