@@ -306,7 +306,9 @@ change together, or a due date on screen and the server's differ.
 
 ## For the polish lane, EX3: a worked example's long equation is not cut off on a phone (1 January 2027): TAKE
 
-`99845493ff55`, on main `39c9edb0c258`, tree after it `076ffaeb2df7` (rebuilt by me, equal). For the posted series: `64022882f4ec`. **It has no switch: it changes what students see today,** so it waits for the owner's yes (EX3) and the integrator's.
+**Cut again the same day, and the TAKE stands:** `f4cdbb6f4472`, on main `39c9edb0c258`, tree after it `8d317838b262`; for the posted series `edab794bbae3`. Both rebuilt by me. The only difference from what is told of here is four lines in one test file, `reducedMotionSites.test.mjs`; no line of the app changed. That test was red in the whole suite on the first cut; it is green now, and red when I put a real animation in.
+
+The first cut: `99845493ff55`, on main `39c9edb0c258`, tree after it `076ffaeb2df7` (rebuilt by me, equal). For the posted series: `64022882f4ec`. **It has no switch: it changes what students see today,** so it waits for the owner's yes (EX3) and the integrator's.
 
 - **My own sweep, in the real question engine:** every sixth question, 141 with an example, each slide at 390 px, at 1366 px, and at 320 px with 200% text. On main 6, 0 and 172 of 964 slides are cut in the problem or the words; with it, none, in any part of the slide.
 - **Where it fits, nothing moves:** the same places and sizes as on main on all the slides it does not draw anew.
