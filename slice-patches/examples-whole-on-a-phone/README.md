@@ -5,12 +5,14 @@
 | | |
 |---|---|
 | Patch | `EXAMPLES-ARE-WHOLE-ON-A-PHONE.patch` |
-| sha256 | `99845493ff55b1d43e4efeb8b100942b7f315b8f53c77bd82019ca2877add5c4` |
+| sha256 | `f4cdbb6f4472cec8f54a7af776f4ec7600084938975c0f9284673bc29a47e96b` |
 | Base | main `39c9edb0c258` (tree `64c2a6711931`) |
-| Tree after it | `076ffaeb2df7df4174687fdb320ed86186c6c7e4` |
+| Tree after it | `8d317838b262bf12e79db7c7e38fdaadda9c30be` |
 | Server functions | none |
 | Switch | none: it changes what students see today, on narrow screens or with large text |
 | Ledger | one step, exit 0; 4 hunks, all box (a), proposed |
+
+**It replaces the first cut, sha256 `99845493ff55` (joined file `64022882f4ec`), which both auditors read.** The product code is the same, byte for byte. The whole suite was red on the first cut, by one test: `reducedMotionSites` wants every file that sets an animation to follow the reduced-motion setting or to be listed with a reason. `WholeWords.jsx` sets one only to turn it off. It is listed now, with a check that is red if the file ever starts a real one. That is the only difference: four lines in one test file.
 
 ## What is wrong on main
 
@@ -24,6 +26,8 @@ In the problem, the written steps and the answer, in a new file, `WholeWords.jsx
 2. **Where an equation does not fit, it goes on to a new line after each equals sign.** It is not broken inside brackets, `\left … \right` or `\begin … \end`, nor at `>=`, `<=`, `!=` or `==`. Where a dollar sign could be a price, nothing is broken.
 3. **What is still too wide scrolls inside its own line.** That line is then a named Tab stop ("Step 3 of 4, scrolls sideways"), and its cut end fades.
 4. **A screen reader is given the words as on main**, each equation whole and once.
+
+Pictures, before and after, are in `pictures/`.
 
 ## How many examples
 
@@ -46,7 +50,7 @@ Where a text fits on main, none changed, at any of the eight.
 
 - **The "Why" box is not covered.** A long formula there would still be cut. It would also widen the slide's grid, so the step above it would be cut too, with no scroll and no fade. No example today does this: none of 1,201 Whys has a marked formula. A teacher's own example could. Found by track 13's auditor, for a later patch.
 - **In forced colours the fade does not show.** A line that is still too wide scrolls, but nothing marks its cut end: at 320 px and 200% text a cut plus can read as a minus.
-- **Where one side of an equation is itself too long, the fade hides more than an end.** In question `m3l1h-cw-6` at 320 px and 200% text, "1.4(9x − 5) − 1.4x = 0.25(x + 3) + 47" rests as "1.4(9x − 5)" over "0.25(x + 3)". Both look almost complete, and the equals sign is out of sight until the line is scrolled. On main that end cannot be reached. Two ways on, for a later patch: a narrower fade, or a second break before a plus or minus where a side does not fit, which would also spare many of the 163 questions that scroll. Found by track 6's auditor.
+- **Where one side of an equation is itself too long, the fade hides more than an end.** In question `m3l1h-cw-6` at 320 px and 200% text, "1.4(9x − 5) − 1.4x = 0.25(x + 3) + 47" rests as "1.4(9x − 5)" over "0.25(x + 3)". Both look almost complete, and the equals sign is out of sight until the line is scrolled. On main that end cannot be reached. Two ways on, for a later patch: a narrower fade, or a second break before a plus or minus where a side does not fit, which would also spare many of the 163 questions that scroll. Found by track 6's auditor; see `pictures/both-sides-too-long-320-at-200-percent.png`.
 - **A line that scrolls is an empty region to a screen reader.** Its Tab stop has a name, but its words are hidden, because the spoken copy stands beside it. The moving mend keeps the spoken copy inside. Track 6's auditor made no condition of it.
 - **The new browser check is in no CI job.** `every-question-renders` already has the right server; it would need `node tests/browser/wholeWords.mjs`, about four minutes. That file is the integrator's.
 
@@ -54,14 +58,14 @@ Where a text fits on main, none changed, at any of the eight.
 
 | With | Result |
 |---|---|
-| The moving mend (row 129, `37f912f9e40f`), on main | either order, tree `f66bce11dcee` |
-| 01 to 28 | **use the joined file** in `on-the-posted-series/`, sha256 `64022882f4ec21aef70773cf0d578131e6b1ab750448bb1fb826c44a87439734` |
+| The moving mend (row 129, `37f912f9e40f`), on main | either order, tree `e0a6c5cd00e7` |
+| 01 to 28 | **use the joined file** in `on-the-posted-series/`, sha256 `edab794bbae3bdd21ae811f821d8247e4d43f3c1353c206869d8fa7acddff6ab` |
 
-The order is: the posted end (tree `d2941fbe7e47`), 01 to 28, then the joined file, tree `bed1954fb3d1`. The moving mend goes before or after it, tree `bdea599af2b8`. The joined file does not apply without 01 to 28, and the main patch does not apply there. The product change is the same in both.
+The order is: the posted end (tree `d2941fbe7e47`), 01 to 28, then the joined file, tree `316789289bd9`. The moving mend goes before or after it, tree `f1c8b446e543`. The joined file does not apply without 01 to 28, and the main patch does not apply there. The product change is the same in both.
 
 ## What ran
 
-Browser runs are on the shared sealed rig, in Chromium, on test pages, not the whole app.
+Browser runs and builds were made on the first cut, whose product code is the same. They are on the shared sealed rig, in Chromium, on test pages, not the whole app.
 
 | Run | Result |
 |---|---|
@@ -77,10 +81,12 @@ Browser runs are on the shared sealed rig, in Chromium, on test pages, not the w
 | Mutation: not put back when it fits again | red, 1 fail |
 | Mutation: no room above and below for a fraction | red, 1 fail |
 | Mutation: the fade covers the answer's edge | red, 8 fail |
-| CI jobs `student-replays`, `student-teaching`, `every-question-renders`, `pass3-student-screens`, `pass3-student-screens-2`, with the patch | all pass |
-| CI jobs `student-runtime-2`, `browser-accessibility-ratchet`, `teacher` | RUNNING or next |
-| The whole suite, with lint | NEXT |
-| With the moving mend, and with 01 to 28, in a browser | NEXT |
+| CI jobs `student-replays`, `student-teaching`, `every-question-renders`, `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime-2`, `browser-accessibility-ratchet`, `teacher`, with the patch | all 8 pass |
+| With the moving mend, on main: the new check with moving off and on, and the moving mend's own check | 264 ok, 0 fail; CI's `student-replays` passes |
+| With 01 to 28 and the moving mend, on the posted end: the same | 278 ok, 0 fail; CI's `student-replays` passes |
+| The whole suite and lint, on the first cut | 27,251 tests: 27,248 pass, 2 skipped, **1 fail** (above); lint exit 0 |
+| That test on this patch and on the joined file | 4 pass, 0 fail; red when the new file starts an animation |
+| The whole suite on this patch, and on this patch with the moving mend | RUNNING |
 | Near tests on the joined file | 143 pass, 0 fail |
 | First load (sign-in, student Home, teacher Home), moving off | -1, 0, +1 bytes |
 | First load, moving on | 0, 0, 0 bytes |

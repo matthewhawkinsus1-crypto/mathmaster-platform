@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 19:50 UTC: EX3 recut: one test was red, no product code changed
+
+- **The whole suite found one red, caused by the patch:** `reducedMotionSites` wants a file that sets an animation to be listed with a reason. The new file only turns one off. It is listed, with a check.
+- **New sha256 `f4cdbb6f4472`** (tree `8d317838b262`); joined file `edab794bbae3`. The only difference from the files both auditors read is four lines in that test. They have been told.
+- **Passed:** all eight CI browser jobs; the patch with the moving mend on main; the patch with 01 to 28 and the moving mend.
+- **Running:** the whole suite again on the new patch, then on it with the moving mend, which had never had a whole-suite run.
+
 ## 1 January 2027, 16:58 UTC: EX3 has both TAKEs
 
 - **Track 6's auditor: TAKE on the main patch `99845493ff55` and on the joined file `64022882f4ec`.** "No change owed in the patch; one addition to the README." They also ran the joined file with 01 to 28 and the moving mend in a browser: all pass.

@@ -1,6 +1,6 @@
-From 316edcbae91db9732332ef860f75ee70e434009b Mon Sep 17 00:00:00 2001
+From 55d819cffc118656425c7ec370e18958dd0b5bb8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 1 Jan 2027 13:02:37 +0000
+Date: Fri, 1 Jan 2027 19:39:13 +0000
 Subject: [PATCH] A worked example's long equation is never cut off on a phone
 
 In a worked example a formula is drawn in one piece and does not wrap.
@@ -25,11 +25,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/browser/wholeWords.mjs                  | 320 ++++++++++++++++++
  tests/platform/planeReplay.test.mjs           |   3 +-
  tests/platform/radicalReplay.test.mjs         |   3 +-
+ tests/platform/reducedMotionSites.test.mjs    |   4 +
  tests/platform/stepAlgebraReplay.test.mjs     |   3 +-
  tests/platform/wholeWords.test.mjs            |  47 +++
  tests/platform/workedExampleChecks.test.mjs   |   3 +-
  tests/platform/workedExamplePlayer.test.mjs   |   5 +-
- 12 files changed, 625 insertions(+), 9 deletions(-)
+ 13 files changed, 629 insertions(+), 9 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/examples-whole-on-a-phone.md
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/WholeWords.jsx.json
  create mode 100644 src/platform/supports/workedExample/WholeWords.jsx
@@ -701,6 +702,21 @@ index 395f30f445..99061e7aa9 100644
      assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
    } finally {
      await server.close();
+diff --git a/tests/platform/reducedMotionSites.test.mjs b/tests/platform/reducedMotionSites.test.mjs
+index 398d4ab034..e5afe0cda2 100644
+--- a/tests/platform/reducedMotionSites.test.mjs
++++ b/tests/platform/reducedMotionSites.test.mjs
+@@ -53,6 +53,10 @@ const filesThatMove = () => walk(new URL(root).pathname)
+ // Files that start motion and say nothing about the preference, each with why.
+ // `check` proves a claim that the guard lives in another file; `open` marks a gap.
+ const SAYS_NOTHING = {
++  'platform/supports/workedExample/WholeWords.jsx': {
++    why: 'it only turns motion off: the words of an example are drawn anew where a formula does not fit, and must not slide in a second time',
++    check: () => assert.deepEqual([...new Set(read('platform/supports/workedExample/WholeWords.jsx').match(/@keyframes|\.animate\(|smooth|animation[\w-]*\s*:\s*[^,;}]*/g).map((site) => site.trim()))], ["animation: 'none'"]),
++  },
+   'components/liveChallenge/ChallengeShellParts.jsx': {
+     why: 'the results confetti: its pieces are .mm-shell-confetti, which challengeShellCss.js hides under reduced motion',
+     check: () => assert.match(region(read('components/liveChallenge/challengeShellCss.js'), '@media (prefers-reduced-motion: reduce) {', '\n}', 'the shell\'s reduced-motion rules'), /\.mm-shell-confetti \{ display: none; \}/),
 diff --git a/tests/platform/stepAlgebraReplay.test.mjs b/tests/platform/stepAlgebraReplay.test.mjs
 index 6b9df50fa4..2f151e38ed 100644
 --- a/tests/platform/stepAlgebraReplay.test.mjs
