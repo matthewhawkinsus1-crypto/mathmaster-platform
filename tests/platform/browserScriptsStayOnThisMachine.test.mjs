@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isOutside } from '../browser/guardedBrowser.mjs';
+import { isOutside, isSdkProbe } from '../browser/guardedBrowser.mjs';
 
 /*
  * The plain dev server serves the app's real firebase.js. A test page on it
@@ -139,6 +139,36 @@ test('an attempt fails the run, whichever way the page was opened and however th
     assert.equal(result.status, 1, way);
     assert.match(result.stderr, /FAIL a page tried to reach outside this machine[^]*1 x (?:https|wss):\/\/outside\.example\/read$/m, way);
   }
+});
+
+const SDK_PROBE = 'https://www.google.com/images/cleardot.gif?zx=47f0nn8tb2qr';
+const NOT_THE_PROBE = [
+  'https://www.google.com/images/cleardot.gif', 'https://www.google.com/images/cleardot.gif?zx=', 'https://www.google.com/images/cleardot.gif?zx=a1&student=910002',
+  'https://www.google.com/images/cleardot.gif?id=a1', 'https://www.google.com/images/other.gif?zx=a1', 'https://www.google.com/search?zx=a1', 'https://google.com/images/cleardot.gif?zx=a1',
+  'https://www.google.com.example.com/images/cleardot.gif?zx=a1', 'http://www.google.com/images/cleardot.gif?zx=a1', 'https://firestore.googleapis.com/x?zx=a1',
+];
+
+test('the Firestore SDK\'s own question to Google is said and fails nothing; every other address still fails the run', () => {
+  const alone = run(`await page.goto('${SDK_PROBE}'); await page.goto('${SDK_PROBE}');`);
+  assert.equal(alone.status, 0, alone.stderr);
+  assert.match(alone.stderr, /^note the Firestore SDK asked Google whether the network is up \(blocked\): 2 x$/m);
+  for (const address of NOT_THE_PROBE) {
+    assert.equal(isSdkProbe(address), false, address);
+    const both = run(`await page.goto('${SDK_PROBE}'); await page.goto('${address}'); process.exit(0);`);
+    assert.equal(both.status, 1, address);
+    assert.match(both.stderr, /FAIL a page tried to reach outside this machine/, address);
+  }
+});
+
+test('that address is the one the installed SDK asks for', () => {
+  const sdk = readFileSync(new URL('../../node_modules/@firebase/webchannel-wrapper/dist/webchannel-blob/esm/webchannel_blob_es2018.js', import.meta.url), 'utf8');
+  assert.deepEqual([...new Set(sdk.match(/\/\/[\w.]+\.google\.com[\w./]*/g))], ['//www.google.com/images/cleardot.gif']);
+});
+
+test('the real-rules journeys keep their own list of every blocked address, and judge it without the SDK\'s question', () => {
+  const read = (name) => code(readFileSync(path.join(BROWSER, 'realRules', name), 'utf8'));
+  assert.match(read('realRulesSchool.mjs'), /get askedOutside\(\) \{ return this\.blocked\.filter\(\(address\) => !isSdkProbe\(address\)\); \}/);
+  for (const journey of ['districtSwitchesJourney.mjs', 'studentLessonJourney.mjs']) assert.match(read(journey), /askedOutside\.length === 0/, journey);
 });
 
 test('a script that already failed keeps its own exit code', () => {

@@ -9,6 +9,7 @@
  *     a proxy that is not there, WebSockets and workers included);
  *   - a page that TRIES an outside address fails the run, even when every
  *     check passed. The addresses are listed, without their query strings.
+ *     One address is listed and fails nothing: isSdkProbe below.
  *
  * Blocked but not named: a SharedWorker's requests and WebTransport, which
  * Playwright does not report.
@@ -36,12 +37,28 @@ export const isOutside = (address) => {
   return /^(https?|wss?):$/.test(url.protocol) && !THIS_MACHINE.has(url.hostname);
 };
 
+/**
+ * The Firestore SDK's own question "is the network up?", asked of Google once
+ * each time a channel request fails for good. The emulator sets it off by
+ * chance: now and then it answers 400 on a channel opened at a sign-in.
+ * No page asks for it, so it is blocked and said like the rest, but fails no
+ * run. A channel that leaves this machine is an attempt of its own. Only the
+ * SDK's exact address: anything else at Google is an attempt.
+ */
+export const isSdkProbe = (address) => /^https:\/\/www\.google\.com\/images\/cleardot\.gif\?zx=[a-z0-9]+$/.test(address);
+
+let sdkProbes = 0;
 const attempts = new Map();
 const answered = new Set();
 const note = (address) => {
   if (!isOutside(address)) return;
   const url = new URL(address);
   if ([...answered].some((known) => url.href.startsWith(known))) return;
+  if (isSdkProbe(address)) {
+    if (!sdkProbes) console.error('blocked: the Firestore SDK asked Google whether the network is up (fails nothing)');
+    sdkProbes += 1;
+    return;
+  }
   const place = `${url.origin}${url.pathname}`;
   // Said at once too: a run stopped for taking too long never reaches the list.
   if (!attempts.has(place)) console.error(`blocked: a page tried ${place}`);
@@ -63,6 +80,7 @@ const watchContext = (context) => {
 };
 
 process.on('exit', () => {
+  if (sdkProbes) console.error(`note the Firestore SDK asked Google whether the network is up (blocked): ${sdkProbes} x`);
   if (!attempts.size) return;
   console.error(`FAIL a page tried to reach outside this machine (blocked):\n${outsideAttempts().map(({ place, count }) => `  ${count} x ${place}`).join('\n')}`);
   if (!process.exitCode) process.exitCode = 1;
