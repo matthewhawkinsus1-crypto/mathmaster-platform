@@ -1,0 +1,51 @@
+From 3ce33c85f51acbdb7cf8a5472be0fdb7d0b77e96 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 10:54:19 +0000
+Subject: [PATCH] Both sets: the switch ledger with the vector mends
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/vectorGrid/vectorGridMarks.mjs.json    | 4 +---
+ .../shared/toolMath/vectorGrid/vectorGridMath.mjs.json     | 4 +---
+ .../src/tools/vectorGrid/vectorDrawing.js.json             | 7 +------
+ 3 files changed, 3 insertions(+), 12 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+index 22e76036bdca7e11d11779f0f8692a752d683358..db261c560d639c3835fe0204196d623bd336b536 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"61f3a4e9d569ea76","at":"+1,61 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"6da289e5d6ca1da0","at":"+7","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"f45ffb80e1ddac62","at":"+44","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"b381b242d532e168","at":"+1,61 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+index b97de6ec3811e06113994703ac2f3920914d0574..e3efc4cb35c965862963d3b060669db6d6dd112d 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"1ae4efb6ff2348ea","at":"+55,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"7fa265e8a9829bdb","at":"+118,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"95e6f762a3aa9396","at":"+1,142 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"691c41b94ac9142a","at":"+1,144 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index 5821261525f09ac869c0e5ad1619b1cfd064a086..f5a03967f429ac66a9d644a36aeabc181a9191a6 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"0763fb5a71a87d54","at":"+41","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"0e2ed28249db2da9","at":"+45,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"b85486bf68468c0c","at":"+31,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"d4fe7b27564493f0","at":"+1,65 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"f169614812da202f","at":"+62,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+-{"key":"fa098efc980f5471","at":"+58","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"0ebae876667bef65","at":"+1,71 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+-- 
+2.43.0
+

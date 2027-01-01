@@ -1,0 +1,205 @@
+From ea0c68bfbd924b102fa279bc0988ba34cd20a2b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 10:53:55 +0000
+Subject: [PATCH] Vectors: room for every order, and a start that counts only
+ for the right arrow
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../toolMath/vectorGrid/vectorGridMarks.mjs.json |  4 +++-
+ .../toolMath/vectorGrid/vectorGridMath.mjs.json  |  2 ++
+ .../src/tools/vectorGrid/vectorDrawing.js.json   |  7 ++++++-
+ .../toolMath/vectorGrid/vectorGridMarks.mjs      |  4 ++--
+ .../toolMath/vectorGrid/vectorGridMath.mjs       |  6 ++++--
+ src/tools/vectorGrid/vectorDrawing.js            | 10 ++++++++--
+ tests/platform/vectorGrid.test.mjs               | 10 ++++++++++
+ tests/platform/vectorGridMath.test.mjs           | 16 +++++++++++++++-
+ 8 files changed, 50 insertions(+), 9 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+index f554a901fb1e32faa9de25ee53851d7661cb81c9..22e76036bdca7e11d11779f0f8692a752d683358 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"61f3a4e9d569ea76","at":"+1,61 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"61f3a4e9d569ea76","at":"+1,61 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"6da289e5d6ca1da0","at":"+7","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"f45ffb80e1ddac62","at":"+44","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+index dbe915cc24c6ca816e198737509dc211f2a28bc0..b97de6ec3811e06113994703ac2f3920914d0574 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"1ae4efb6ff2348ea","at":"+55,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"7fa265e8a9829bdb","at":"+118,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"95e6f762a3aa9396","at":"+1,142 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index d0becd0ec99dcb66ab3f5340f8637ad9fb4b344b..5821261525f09ac869c0e5ad1619b1cfd064a086 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"d4fe7b27564493f0","at":"+1,65 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"0763fb5a71a87d54","at":"+41","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"0e2ed28249db2da9","at":"+45,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"b85486bf68468c0c","at":"+31,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"d4fe7b27564493f0","at":"+1,65 (added)","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"f169614812da202f","at":"+62,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
++{"key":"fa098efc980f5471","at":"+58","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
+ ]
+diff --git a/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs b/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
+index a22e779ab532f62136e7b8df829030a0c0da2f8f..8b270cd949c300ae38946af68beba199efc20f03 100644
+--- a/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
++++ b/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
+@@ -4,7 +4,7 @@
+  * The work is { arrows: [[x, y, x, y], null, …] }, one for each arrow asked, tail then tip;
+  * null is not drawn yet. An arrow is right when it goes as far, and the same way, as its
+  * vector, wherever it is. Where it is has a mark of its own: the place the question names,
+- * and, in tipToTail, that each arrow starts where the one before it ends and the sum goes
++ * which counts only for the right arrow, and, in tipToTail, that each arrow starts where the one before it ends and the sum goes
+  * from the first tail to the last tip. u then v, or v then u: both show the sum.
+  *
+  * Beside the maths, not in the lesson's grader (serverGrading/tools/vectorGrid.mjs), so
+@@ -41,7 +41,7 @@ export const vectorGridParts = ({ mode, asked, wanted, from, reach }, work) => {
+       isCorrect: all && (!from || same(tail(sum), from)) && follows(arrows.slice(0, -1), tail(sum), tip(sum)), response: all ? arrows.map(arrowWords).join(', then ') : '',
+     });
+   } else if (from) {
+-    parts.push({ id: 'start', label: `Starts at ${placeWords(from)}`, isComplete: all, isCorrect: all && same(tail(arrows[0]), from), response: all ? placeWords(tail(arrows[0])) : '' });
++    parts.push({ id: 'start', label: `The right arrow, starting at ${placeWords(from)}`, isComplete: all, isCorrect: parts[0].isCorrect && same(tail(arrows[0]), from), response: all ? placeWords(tail(arrows[0])) : '' });
+   }
+   return parts;
+ };
+diff --git a/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs b/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
+index 2145b1f8e4fa4248e689afb26456916be4714299..a63990ce64ba7d590372f89c1fe495c40350c8f2 100644
+--- a/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
++++ b/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
+@@ -52,6 +52,8 @@ export const vectorOf = ([x, y, x2, y2]) => [x2 - x + 0, y2 - y + 0];
+ 
+ /** The places a chain of arrows visits, from its first tail. */
+ const visited = (start, steps) => steps.reduce((places, [x, y]) => [...places, [places.at(-1)[0] + x, places.at(-1)[1] + y]], [start]);
++/** Every order the steps of a sum may be drawn in: each shows the same sum, so each needs room. */
++const orders = (steps) => (steps.length < 2 ? [steps] : steps.flatMap((step, index) => orders(steps.filter((_, other) => other !== index)).map((rest) => [step, ...rest])));
+ /** The reach a set of places needs, when they may all be moved together (`free`) or not. */
+ const reachOf = (places, free) => Math.max(...[0, 1].map((axis) => {
+   const along = places.map((place) => place[axis]);
+@@ -113,8 +115,8 @@ export const readVectorGrid = (question = {}, { issued = false } = {}) => {
+ 
+   const given = question.show === false ? [] : names.map((name) => ({ name, by: vectors[name], from: readPlace(question.tails?.[name]) || [0, 0] }));
+   const shown = given.flatMap(({ by, from: tail }) => visited(tail, [by]));
+-  const drawn = visited(from || [0, 0], mode === 'tipToTail' ? steps : [sum]);
+-  const needed = Math.max(reachOf(drawn, !from), shown.length ? reachOf(shown, false) : 0);
++  const chains = mode === 'tipToTail' ? orders(steps) : [[sum]];
++  const needed = Math.max(...chains.map((chain) => reachOf(visited(from || [0, 0], chain), !from)), shown.length ? reachOf(shown, false) : 0);
+   if (needed > (reachAsked ?? MOST_REACH)) return fail(`needs a grid that reaches ${needed}, more than ${reachAsked ?? MOST_REACH}`);
+   return {
+     ok: true, mode, given, from, reach: reachAsked ?? Math.min(MOST_REACH, Math.max(USUAL_REACH, needed + 1)),
+diff --git a/src/tools/vectorGrid/vectorDrawing.js b/src/tools/vectorGrid/vectorDrawing.js
+index 15cc771cba84c32af1ca157877c9190365d58229..18b4ece31866b2552a029b7d7ca5037f8e9b17b1 100644
+--- a/src/tools/vectorGrid/vectorDrawing.js
++++ b/src/tools/vectorGrid/vectorDrawing.js
+@@ -28,6 +28,8 @@ export const arrowShape = ([x, y, x2, y2], reach) => {
+   const wide = long * 0.45;
+   return { from, to: [to[0] - along[0] * long * 0.7, to[1] - along[1] * long * 0.7], head: [to, [back[0] - along[1] * wide, back[1] + along[0] * wide], [back[0] + along[1] * wide, back[1] - along[0] * wide]] };
+ };
++/** Closer than this to another arrow, a name could be taken for that arrow's. */
++const NEAR = 16;
+ const half = (text, size) => Math.max(0.58 * size * text.length, size * 0.7) / 2;
+ /** How far two boxes [x, y, half width, half height] run into each other. */
+ const over = ([x, y, w, h], [x2, y2, w2, h2]) => Math.max(0, Math.min(w + w2 - Math.abs(x - x2), h + h2 - Math.abs(y - y2)));
+@@ -36,10 +38,12 @@ const along = ([x, y], [x2, y2]) => { const count = Math.ceil(Math.hypot(x2 - x,
+ /**
+  * The middle of each arrow's name, [x, y]: beside its arrow, nearest halfway along, on the side and
+  * at the distance that keeps it off the other names, every arrow, the axis numbers and the edge.
++ * Of the clear spots, one that is not close by another arrow comes first: a name there reads as that arrow's.
+  */
+ export const namePlaces = (arrows, reach, size = 22) => {
+   const ends = arrows.map(({ arrow }) => [spotOf(arrow.slice(0, 2), reach), spotOf(arrow.slice(2), reach)]);
+-  const lines = ends.flatMap(([from, to]) => along(from, to).map((spot) => [...spot, 3, 3]));
++  const spots = ends.map(([from, to]) => along(from, to));
++  const lines = spots.flat().map((spot) => [...spot, 3, 3]);
+   const taken = axisNumbers(reach).flatMap((number) => {
+     const wide = number < 0 ? 12 : 6;
+     return [[spotOf([number, 0], reach)[0], MIDDLE + 15, wide, 9], [MIDDLE - 6 - wide, spotOf([0, number], reach)[1], wide, 9]];
+@@ -51,10 +55,12 @@ export const namePlaces = (arrows, reach, size = 22) => {
+     const [wide, tall] = [half(name, size), size * 0.42];
+     // Far enough out that the word, however long, does not touch its own arrow.
+     const out = Math.abs(side[0]) * wide + Math.abs(side[1]) * tall + 6;
++    const others = spots.filter((_, other) => other !== index).flat();
+     const cost = ([x, y]) => {
+       const box = [x, y, wide, tall];
+       return taken.reduce((sum, other) => sum + over(box, other), 0) + lines.reduce((sum, other) => sum + over(box, other), 0) / 2
+-        + Math.max(0, wide - x, x + wide - SIZE, tall - y, y + tall - SIZE) * 100;
++        + Math.max(0, wide - x, x + wide - SIZE, tall - y, y + tall - SIZE) * 100
++        + Math.max(0, ...others.map((spot) => over(box, [...spot, NEAR, NEAR]))) / 20;
+     };
+     const [[, best]] = [0, 8, 18, 30, 44].flatMap((more) => [0.5, 0.4, 0.6, 0.28, 0.72, 0.15, 0.85].flatMap((part) => [-1, 1].map((way) => [
+       from[0] + (to[0] - from[0]) * part + side[0] * way * (out + more), from[1] + (to[1] - from[1]) * part + side[1] * way * (out + more),
+diff --git a/tests/platform/vectorGrid.test.mjs b/tests/platform/vectorGrid.test.mjs
+index bf69cdc78fac66456bb71e5ce6135ad6c1f75c9a..fce2b70650f9ccbe0668decd82829da98d1537dd 100644
+--- a/tests/platform/vectorGrid.test.mjs
++++ b/tests/platform/vectorGrid.test.mjs
+@@ -163,6 +163,16 @@ test('the name of each arrow stays on the drawing, and off the other names, ever
+   assert.ok(names > 80, `${names}`);
+ });
+ 
++test('a name is not written at the tip of another arrow, where it reads as that arrow\'s', () => {
++  const { namePlaces, spotOf } = drawing;
++  const read = readVectorGrid(ITEMS.three);
++  const shown = [...read.given.map(({ name, by, from: tail }) => ({ name, arrow: [...tail, tail[0] + by[0], tail[1] + by[1]] })), ...rightArrows(read).map((arrow, index) => ({ name: read.asked[index].name, arrow }))];
++  namePlaces(shown, read.reach).forEach(([x, y], index) => shown.forEach(({ arrow, name }, other) => {
++    const [x2, y2] = spotOf(arrow.slice(2), read.reach);
++    if (other !== index) assert.ok(Math.hypot(x - x2, y - y2) > 24, `${shown[index].name} (${index}) is by the tip of ${name} (${other}): ${Math.hypot(x - x2, y - y2)}`);
++  }));
++});
++
+ test('assigned: ten questions import with no error, and the server marks each; the answers are worked by hand', () => {
+   const { model, questions, semantic } = compileTeacherImport(text);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+diff --git a/tests/platform/vectorGridMath.test.mjs b/tests/platform/vectorGridMath.test.mjs
+index f12605d9355925a1ec79cda7c16bfd032528a436..0a3576da12820402e1a2e57405d358d3f2578ddd 100644
+--- a/tests/platform/vectorGridMath.test.mjs
++++ b/tests/platform/vectorGridMath.test.mjs
+@@ -43,7 +43,7 @@ test('an arrow is right anywhere on the grid, by how far and which way it goes',
+ 
+ test('where it must start has a mark of its own', () => {
+   const question = { draw: '<3, 4>', from: '(1, -2)' };
+-  assert.deepEqual([marks(question, [1, -2, 4, 2]), marks(question, [0, 0, 3, 4]), marks(question, [1, -2, 4, 3]), marks(question, null)], ['11', '10', '01', '00']);
++  assert.deepEqual([marks(question, [1, -2, 4, 2]), marks(question, [0, 0, 3, 4]), marks(question, [1, -2, 4, 3]), marks(question, null)], ['11', '10', '00', '00'], 'the start counts only for the right arrow');
+ });
+ 
+ test('tip to tail: either order shows the sum, and arrows left apart do not', () => {
+@@ -56,6 +56,7 @@ test('tip to tail: either order shows the sum, and arrows left apart do not', ()
+   assert.equal(marks(SUM, [1, 1, 4, 2], [3, 1, 2, 3], [0, 0, 2, 3]), '1110', 'u apart, though v ends where the sum does');
+   assert.equal(marks(SUM, u, [3, 1, 2, 3], [2, 3, 0, 0]), '1100', 'the sum turned about');
+   assert.equal(marks(SUM, [0, 0, 3, 2], [3, 2, 2, 4], [0, 0, 2, 4]), '0101', 'one wrong, and still joined');
++  assert.equal(marks(SUM, u, [3, 1, 2, 3], [0, 0, 4, 4]), '1100', 'from the right place, to another end');
+   assert.equal(marks(SUM, u, [3, 1, 2, 3], null), '1100');
+   assert.equal(marks({ ...SUM, from: '(1, 1)' }, u, [3, 1, 2, 3], [0, 0, 2, 3]), '1110', 'not from where it says');
+   // Three terms, in any order, each used once.
+@@ -92,6 +93,19 @@ test('there is always room for the answer', () => {
+   }
+ });
+ 
++test('the terms may go in any order, so there is room for every order', () => {
++  const order = { mode: 'tipToTail', vectors: { u: '<-4, 2>', v: '<0, -5>' }, draw: 'u + v', from: '(-1, -3)' };
++  const read = readVectorGrid(order);
++  assert.equal(read.reach, 9, 'v first goes down to -8');
++  assert.equal(marks(order, [-1, -8, -5, -6], [-1, -3, -1, -8], [-1, -3, -5, -6]), '1111');
++  assert.match(vectorGridQuestionProblems({ ...order, reach: 7 }).join(' '), /reaches 8, more than 7/);
++  // With no place to start, the whole chain may be moved, and it still has to fit: 18 across, one way or the other.
++  const free = { mode: 'tipToTail', vectors: { u: '<9, 0>', v: '<-9, 0>', w: '<1, 1>' }, draw: 'u + u + v + w' };
++  assert.equal(readVectorGrid(free).reach, 11);
++  assert.equal(readVectorGrid({ ...free, draw: 'u + v + u + w' }).reach, 11, 'however it is written');
++  assert.match(vectorGridQuestionProblems({ ...free, draw: 'u + u + w', reach: 9 }).join(' '), /reaches 10, more than 9/);
++});
++
+ test('the question sent to a student never says how far an answer goes', () => {
+   const sent = issuedVectorGrid({ prompt: 'A boat goes 3 km east and 4 km north.', draw: '<3, 4>', from: '(0, 0)', note: 'x' });
+   assert.deepEqual(sent, { prompt: 'A boat goes 3 km east and 4 km north.', mode: 'drawVector', given: [], asked: [{ name: 'Your arrow' }], reach: 6, from: [0, 0] });
+-- 
+2.43.0
+

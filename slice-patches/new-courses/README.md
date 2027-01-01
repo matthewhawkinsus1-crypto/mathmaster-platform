@@ -1,9 +1,9 @@
-# Geometry and Precalculus: 89 patches, in order
+# Geometry and Precalculus: 91 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 89. Applied in order, they give the last tree below.
-- **87 to 89 are new, and with both audits** (items 44 and 45 below): two small polar points, and vectors as arrows, a new tool.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 91. Applied in order, they give the last tree below.
+- **87 to 91 are new** (items 44 to 46 below): two small polar points, and vectors as arrows, a new tool. Audit ten: TAKE for 87, and TAKE WITH CHANGES for 88 and 89. The changes are 90. **Take 88 only together with 90.** Audit eight is still to say.
 - **79 to 86** (items 39 to 43 below): polar points and graphs, a new tool, and two checks. Both audits: TAKE, and 81 only together with 82, 83 and 85.
 - **80** (item 40 below): tests only. Audit ten: TAKE.
 - **79** (item 39 below): tests only. Audit ten: TAKE. So 68 to 79 are all TAKE.
@@ -118,6 +118,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 87 | Polar graphs: a plotted point is heard as plotted, and a petal's question says the rest is drawn | `5f9eea920d238fe318992f467f8437f00e0f8c56` | `6fd4039093eb00079b77e9d12814f60605e5b605` | `04d204f8a62a5ad770dca34fe20fe252515e0bc521f8b9c211ef43bb56b05ef2` |
 | 88 | Precalculus: vectors as arrows (P.4I, P.4J) | `ccf3d742eef51b9fb477665e19f5b1b98a486466` | `e046edb9b73e571475446903c07d6df2a1f40cb2` | `b9cacd9c981c4dd254f84b0ba3a8d8826264a632962ddcfb63ea845456db4921` |
 | 89 | The switch ledger, counted over the whole set | `7253fd88c40606298890e4b4f64a491fb5fb11f7` | `1d9190a32ba5d22695b66117b65103a71f1193d1` | `77684d296f06bf0a031cb36129c9308bf4d0b901fb67d90e8e82d460f1f5c81f` |
+| 90 | Vectors: room for every order, and a start that counts only for the right arrow | `ea0c68bfbd924b102fa279bc0988ba34cd20a2b7` | `4561dd7fc148536628eb6588c17f6550c2c754dc` | `b8143ee1f2e854e36c2aa5ce6c8758c1f04a3a0681bfaea35a22188c8b495ac6` |
+| 91 | The switch ledger, counted over the whole set | `61c4a6e87e5b498e141c2bbd3b495ef971a5d798` | `a8647a85ece06d3a51a6aff049c1d13409b42c12` | `10a26d69176fb476259d83188de45c8f688e71ebb83acf8006bef42b462841bd` |
 
 ## What is not as the audits read it
 
@@ -234,6 +236,11 @@ Everything not named here is the audited code, moved.
     - For the teacher's AI: `drawVector` and `addVectorsTipToTail`. Ten example questions in `docs/plans/new-courses/teacher-import/Vectors_as_Arrows.json`.
     - It was first named `arrowGrid`. The build takes screens in the order of their names, so a new one early in the alphabet moved two import lines in two files of the build with the switch off. Under this name that build is the same, file by file.
     - Not in it: vectors given by size and angle, and parts that are not whole numbers. A moving point (P.3A) is next.
+46. **Vector mends** (90; the ledger is 91), from audit ten.
+    - The terms of a sum may be drawn in any order, but the room was measured only for the order as written. With a named place to start, another right order could run off the grid. Every order now has room, or the question is refused and says how far the grid would have to reach.
+    - When one arrow must start at a named place, the start now counts only for the right arrow. Before, a wrong arrow from that place got half the credit.
+    - Two tests: the sum has to end at the last tip, and a sum with no named start still has to fit its grid.
+    - A name no longer sits by the tip of another arrow, where it read as that arrow's.
 
 ## Checks
 
@@ -293,7 +300,9 @@ Everything not named here is the audited code, moved.
 | Patch 88: tests | every arrow on a grid of 13 by 13 for one sum; the key's own answer marked right for more than 150 questions; ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path; 32 faults planted, 31 red at once, and the last after a case was added |
 | Patch 88: browser | `vectorGrid.mjs` (new) passes at 1366, 390 and 320 wide, by press, by keyboard and by button, and with the question issued by the server; dark mode and high contrast looked at. Printed worksheet: 95 questions, student 94 pages, answer key 92, teacher 92, nothing cut off |
 | Patches 87 to 89: switch ledger, lint, build | ledger exit 0 for 87 and 88 from the tree under each and over the whole set with 89; lint 0; switches off, built, the same as the base, file by file; with the courses on it builds |
-| Patches 87 to 89: full run | on the joined tree e2436e6abcf3: going |
+| Patches 87 to 89: full run | on the joined tree e2436e6abcf3: 26,005 tests, 26,002 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; 59 of 59 screens |
+| Patch 90 | 5 of 5 planted faults red; `vectorGrid.mjs` and the printed worksheet pass again; ledger exit 0 for 90 and, with 91, for the whole set; lint 0 |
+| Patches 90 and 91: full run, and the build with the switches off | on the joined tree d39c09dea3a7: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |
