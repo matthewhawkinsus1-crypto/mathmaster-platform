@@ -3,7 +3,7 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 86. Applied in order, they give the last tree below.
-- **81 to 86 are new** (items 41 to 43 below): polar points and graphs, a new tool. Audit ten: TAKE WITH CHANGES for 81 and 82, TAKE for 83 and 84. The changes, with audit eight's, are 85 and 86, **with both audits.**
+- **81 to 86 are new** (items 41 to 43 below): polar points and graphs, a new tool. The changes both audits asked for are 85 and 86. Audit ten: TAKE for all six. **Audit eight is still to say.**
 - **80** (item 40 below): tests only. Audit ten: TAKE.
 - **79** (item 39 below): tests only. Audit ten: TAKE. So 68 to 79 are all TAKE.
 - **77 and 78** (item 38 below): a second, smaller repair of 73. Audits eight and ten: TAKE, joined too, nothing owed. So 68 to 78 are TAKE as one set.
