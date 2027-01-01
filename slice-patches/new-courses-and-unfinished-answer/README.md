@@ -130,12 +130,14 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 4 | 90, on this tree; its code is the same | `c0f180cf61318047383c73641ec075d0a08c6ead` | `88533caca55354aedc989b3f0bdef7270b31d8b3` | `6fa62c0c32987e6426c7b6643a5592eea0d1c07fcab8b5ed8c2c7b8afce148b3` |
 | 5 | The switch ledger | `3ce33c85f51acbdb7cf8a5472be0fdb7d0b77e96` | `d39c09dea3a7e8e0585f5c1decd4120d3f660cd9` | `febbfd516a8dd637153b994b8d570f3be8719cb629d35494afb15a09203268fe` |
 
-**With 92 and 93 too** (parametric graphs), after those: the two in [`with-parametric-graphs/`](with-parametric-graphs/), not 92 and 93. 2 has the lines that name a point still to plot.
+**With 92 to 95 too** (parametric graphs), after those: the four in [`with-parametric-graphs/`](with-parametric-graphs/), not 92 to 95. 2 has the lines that name a point still to plot.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
 | 1 | 92, on this tree; its code is the same | `c6c0f5a143bb12e70868aefe9b39cdfb9f7b5c59` | `06b80c2d6a853b0512226be17ff0292b2def229e` | `a48e81be92a73a6067ba2b29d3c64089144deaa8df236f2156aaa5b6a708d072` |
 | 2 | The points still to plot are named, and the switch ledger | `d7f2e2b7a5d982ace6c7e986279d18776692d8a6` | `075dd35a515873332d49de732370ed529276fc60` | `5535e8127800b50469df59969d8a759e523d940e2fcf0c06842c161cc53fd24b` |
+| 3 | 94, on this tree; its code is the same | `3fa808969439a4a5e8a6a18863453dce73a86ef9` | `4b19ed42de31a5e638613fe26d4e5e71514cf8a6` | `7bd072f7f7ec6aefc9c0d93c04f34b044b499f20c41634fa6f4a80b31d3bd85a` |
+| 4 | The points still to plot are named in the question's letter, and the switch ledger | `1ae2a2d17e0c059d91785d23d301ebb8c028b346` | `ee93183b8689ad810f24341f039bd4a5844e8a50` | `efe6a24d361e46a1d0d29ef0ec88f8c3e1f9ec054dba77d55af96f0b79b8e3f7` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

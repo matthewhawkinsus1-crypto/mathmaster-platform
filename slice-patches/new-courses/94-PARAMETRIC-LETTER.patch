@@ -1,0 +1,436 @@
+From 3c763c434ea4da99a72b993ef73faa0405464ef6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:53:20 +0000
+Subject: [PATCH] Parametric graphs: the question's own letter, and no path
+ drawn as another
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../exactMath/parametricAnswer.mjs.json       |  4 ++-
+ .../toolMath/vectorGrid/movingPoint.mjs.json  | 13 ++++++++-
+ .../vectorGrid/vectorGridMath.mjs.json        |  3 +-
+ .../contract/vectorGridIntent.js.json         |  3 +-
+ .../resources/newCourseWorksheet.js.json      |  6 +++-
+ .../src/tools/vectorGrid/MovingPoint.jsx.json |  7 ++++-
+ .../shared/exactMath/parametricAnswer.mjs     |  4 +--
+ .../toolMath/vectorGrid/movingPoint.mjs       | 29 +++++++++++++------
+ .../toolMath/vectorGrid/vectorGridMath.mjs    |  2 +-
+ src/platform/contract/vectorGridIntent.js     |  2 +-
+ src/platform/resources/newCourseWorksheet.js  |  8 ++---
+ src/tools/vectorGrid/MovingPoint.jsx          | 12 ++++----
+ tests/browser/movingPoint.mjs                 |  7 ++++-
+ tests/browser/newCourseWorksheet.mjs          |  4 +--
+ tests/browser/vectorGridItems.mjs             |  4 +--
+ tests/platform/movingPoint.test.mjs           | 21 ++++++++++----
+ tests/platform/newCourseWorksheet.test.mjs    |  3 +-
+ 17 files changed, 92 insertions(+), 40 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+index d4ae08e1bfea989fd0ee185cfbda562765660448..587c981d7c851ce7c338913b6d45c43e53d820a2 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"518ebb7ce91b99da","at":"+1,238 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."}
++{"key":"351d276af5c83527","at":"+26","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"518ebb7ce91b99da","at":"+1,238 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."},
++{"key":"d2c457cf121c16d4","at":"+44","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+index 8d1dbe91f146a93425f5a69d26bb5dfdfec5a537..01ffbb345bd59d7500feb72a869299ca50ee6181 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+@@ -1,3 +1,14 @@
+ [
+-{"key":"1d925b3e6c110fd0","at":"+1,94 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"0360f7300fcf7dc8","at":"+82","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"067211ed50324f83","at":"+95","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"1d925b3e6c110fd0","at":"+1,94 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"3a37c7a0ccf1c1fc","at":"+23,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"66ae7340649cfb58","at":"+46","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"8840610f4ffc92f6","at":"+58,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"8bbfbf9bfaa6762a","at":"+67","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"90ac91e728939099","at":"+79","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"c9587a23b3feab43","at":"+84,8","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"e5c2e64fc6007c98","at":"+77","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"ef71edf975196f4c","at":"+99","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"fba74a2dc7736b6b","at":"+102","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+index 625b2cc705fc56eeae58ab30ffa98ec8f2f32ffe..51e7a02f2a8d591b70a2e7119564a38c3795d68a 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"00518f61c49c71be","at":"+1,150 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"00518f61c49c71be","at":"+1,150 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"460263dca7026fd8","at":"+145","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+index acc8d217740057c8c7cd28a6801df54d082f1cc5..6a18066d60da690771d384ead1e162f0a4b83e2d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"be1a8cbdcf236be0","at":"+1,32 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"be1a8cbdcf236be0","at":"+1,32 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"e2ab40bca5bcbf46","at":"+29","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 7820d8ef6e9c3bc3d1f4cb10f7376d44e4dd0a38..04e2bd04f65608bff5a5ba37c553e60252c0bd8c 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"89ef252f2d56a8a5","at":"+1,281 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"03a41877519e1bf1","at":"+195","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"11994d608b4e1f19","at":"+190","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"793fe553a002b34b","at":"+193","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"89ef252f2d56a8a5","at":"+1,281 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"afdbcd1e807a9238","at":"+188","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+index 73d6d2ab4e89ea9d498f8ec741be6c374d87a39d..efc3577ee8dc94c027f944876fb916934d3aad70 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"7dc43dde7c6fdd45","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"075d0359fd9cb846","at":"+102","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"4d43ef9040b0adbc","at":"+88","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"7dc43dde7c6fdd45","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"bf8c6d69194be636","at":"+65,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"c1121ab13bd6a5ff","at":"+28","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"ddd581176c9c0137","at":"+55","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/functions/shared/exactMath/parametricAnswer.mjs b/functions/shared/exactMath/parametricAnswer.mjs
+index d672380ae273eab1cd0905be1d0a7b374df338ba..f7995db478f0ba8611925a8283d3755cbf7fe233 100644
+--- a/functions/shared/exactMath/parametricAnswer.mjs
++++ b/functions/shared/exactMath/parametricAnswer.mjs
+@@ -23,7 +23,7 @@ const PIECE = /^\s*([xy])\s*(?:(?:\\left)?\s*\(\s*(?:[A-Za-z]|\\theta)\s*(?:\\ri
+ const lettersIn = (tree) => [...new Set(nodesOf(tree).filter((node) => node.t === 'letter').map((node) => node.name))];
+ const hasSum = (tree) => nodesOf(tree).some((node) => node.t === 'sum');
+ 
+-/** { x, y }: two trees in one letter, which is called x in both, as readExact names it. */
++/** { x, y, letter }: two trees in one letter, which is called x in both, as readExact names it, and the letter itself. */
+ export const readParametric = (text) => {
+   const pieces = String(text ?? '').replaceAll('θ', '\\theta ').split(BETWEEN).map((piece) => piece.replace(/^(?:\\[ ,;:!]|\s)+|(?:\\[ ,;:!]|\s)+$/g, ''));
+   if (pieces.some((piece) => !piece)) notRead('is not finished');
+@@ -41,7 +41,7 @@ export const readParametric = (text) => {
+   if (letters.length > 1) notRead('needs the same letter in both, such as t');
+   if (!letters.length) notRead('needs a letter such as t in it');
+   const same = (tree) => put(tree, letters[0], { t: 'letter', name: 'x' });
+-  return { x: same(read.x), y: same(read.y) };
++  return { x: same(read.x), y: same(read.y), letter: letters[0] };
+ };
+ 
+ /** The two sides of the relation. */
+diff --git a/functions/shared/toolMath/vectorGrid/movingPoint.mjs b/functions/shared/toolMath/vectorGrid/movingPoint.mjs
+index 9116a3e03ba3f5ef41e7a24fa6f6e225388bff4e..0691a681ae19a0d46d024a82b16bc6dbcc1398b7 100644
+--- a/functions/shared/toolMath/vectorGrid/movingPoint.mjs
++++ b/functions/shared/toolMath/vectorGrid/movingPoint.mjs
+@@ -20,6 +20,8 @@ const FEWEST_TIMES = 3;
+ const MOST_TIMES = 9;
+ /** Steps looked at between one t and the next, to draw the path and to see that it stays on the grid. */
+ export const STEPS = 40;
++/** How far along from one of those places to the next the path is looked at once more. */
++const OFF = 0.37;
+ 
+ const TIME = /^(-)?(?:(\d{1,2}(?:\.\d{1,2})?)?(π)|(\d{1,2}(?:\.\d{1,2})?))(?:\/(\d{1,2}))?$/;
+ /** A value of t, "-2", "1/2", "0.5" or "3π/2", as { says, is }, or null. */
+@@ -41,6 +43,7 @@ export const pointWords = ([x, y]) => `(${x}, ${y})`.replace(/-/g, '−');
+  * with it.
+  *
+  *   asked   one for each t, { t }: as it is written on its button
++ *   letter  what the question calls t: another author writes θ
+  *   wanted  the point of each, in the same order
+  *   path    the way from the first point to the last, STEPS places from each to the next
+  *   reach   the grid goes from −reach to reach, both ways
+@@ -52,8 +55,8 @@ export const readMovingPoint = (question, { issued, usual, least, most }) => {
+   const reachAsked = question.reach;
+   if (reachAsked !== undefined && !(Number.isInteger(reachAsked) && reachAsked >= least && reachAsked <= most)) return fail(`needs \`reach\` as a whole number from ${least} to ${most}`);
+   if (issued && question.parametric === undefined) {
+-    const { asked } = question;
+-    return Array.isArray(asked) && asked.length > 0 && asked.every((one) => typeof one?.t === 'string') && reachAsked ? { ok: true, mode: 'movingPoint', asked, reach: reachAsked } : fail('did not arrive whole');
++    const { asked, letter } = question;
++    return Array.isArray(asked) && asked.length > 0 && asked.every((one) => typeof one?.t === 'string') && typeof letter === 'string' && letter && reachAsked ? { ok: true, mode: 'movingPoint', asked, letter, reach: reachAsked } : fail('did not arrive whole');
+   }
+   let curve;
+   try { curve = readParametric(question.parametric); } catch (error) {
+@@ -61,6 +64,7 @@ export const readMovingPoint = (question, { issued, usual, least, most }) => {
+     return fail(`needs \`parametric\`, such as "x = t - 2, y = t^2 - 3". It ${error.message}`);
+   }
+   if (!Array.isArray(question.at)) return fail('needs `at` as a list of values of t, such as ["-1", "0", "1", "2"]');
++  const letter = curve.letter === '\\theta' || curve.letter === 'theta' ? 'θ' : curve.letter;
+   const times = question.at.map(readTime);
+   const lost = times.findIndex((time) => !time);
+   if (lost >= 0) return fail(`has a value of t it cannot read in \`at\`: ${String(question.at[lost])}. Use one such as "-2", "1/2" or "3π/2"`);
+@@ -70,25 +74,32 @@ export const readMovingPoint = (question, { issued, usual, least, most }) => {
+   const wanted = [];
+   for (const { says, is } of times) {
+     const found = point(is);
+-    if (!found.every(Number.isFinite)) return fail(`has no point at t = ${says}`);
++    if (!found.every(Number.isFinite)) return fail(`has no point at ${letter} = ${says}`);
+     const place = found.map((part) => Math.round(part) + 0);
+-    if (found.some((part, axis) => Math.abs(part - place[axis]) > 1e-9)) return fail(`asks for t = ${says}, where the point is not on a crossing of the grid: choose values of t that give whole numbers`);
++    if (found.some((part, axis) => Math.abs(part - place[axis]) > 1e-9)) return fail(`asks for ${letter} = ${says}, where the point is not on a crossing of the grid: choose values of ${letter} that give whole numbers`);
+     wanted.push(place);
+   }
+-  if (new Set(wanted.map(String)).size < FEWEST_TIMES) return fail('has fewer than 3 different points, which do not show the path: choose other values of t');
++  if (new Set(wanted.map(String)).size < FEWEST_TIMES) return fail(`has fewer than 3 different points, which do not show the path: choose other values of ${letter}`);
+   const path = times.slice(1).flatMap(({ is }, index) => Array.from({ length: STEPS }, (_, step) => point(times[index].is + ((is - times[index].is) * step) / STEPS))).concat([wanted.at(-1)]);
+-  if (!path.flat().every(Number.isFinite)) return fail(`has a t between ${times[0].says} and ${times.at(-1).says} with no point, so its path has a gap`);
++  if (!path.flat().every(Number.isFinite)) return fail(`has a value of ${letter} between ${times[0].says} and ${times.at(-1).says} with no point, so its path has a gap`);
++  // Between two of those places it is drawn straight: a path that is not nearly straight there, as y = 4sin(40πt), would be drawn as another.
++  const strays = path.slice(1).some(([x, y], index) => {
++    const step = Math.floor(index / STEPS);
++    const at = point(times[step].is + ((times[step + 1].is - times[step].is) * (index % STEPS + OFF)) / STEPS);
++    return !at.every(Number.isFinite) || Math.hypot(at[0] - path[index][0] - (x - path[index][0]) * OFF, at[1] - path[index][1] - (y - path[index][1]) * OFF) > 0.5;
++  });
++  if (strays) return fail(`turns too quickly between its points to be drawn: choose values of ${letter} closer together`);
+   // The whole path is drawn once it is right, so it needs room for all of it, not only its points.
+   const needed = Math.ceil(Math.max(...path.flat().map(Math.abs)) - 1e-9);
+   if (needed > (reachAsked ?? most)) return fail(`needs a grid that reaches ${needed}, more than ${reachAsked ?? most}`);
+-  return { ok: true, mode: 'movingPoint', asked: times.map(({ says }) => ({ t: says })), wanted, path, reach: reachAsked ?? Math.min(most, Math.max(usual, needed + 1)) };
++  return { ok: true, mode: 'movingPoint', asked: times.map(({ says }) => ({ t: says })), letter, wanted, path, reach: reachAsked ?? Math.min(most, Math.max(usual, needed + 1)) };
+ };
+ 
+ /** The parts of a student's work on a question readMovingPoint has read. */
+-export const movingPointParts = ({ asked, wanted, reach }, work) => asked.map(({ t }, index) => {
++export const movingPointParts = ({ asked, letter, wanted, reach }, work) => asked.map(({ t }, index) => {
+   const point = pointIn(Array.isArray(work?.points) ? work.points[index] : null, reach);
+   return {
+-    id: `point-${index + 1}`, label: `The point for t = ${t}`, isComplete: point !== null,
++    id: `point-${index + 1}`, label: `The point for ${letter} = ${t}`, isComplete: point !== null,
+     isCorrect: point !== null && point.every((part, axis) => part === wanted[index][axis]), response: point ? pointWords(point) : '',
+   };
+ });
+diff --git a/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs b/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
+index 24e429bfce17e476a7fdfd610abf31773b9d6866..eab0362d581ee9a4697d1a14fd725d5209c2eb20 100644
+--- a/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
++++ b/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs
+@@ -142,7 +142,7 @@ export const vectorGridQuestionProblems = (question = {}) => {
+ /** What the server sends of a question, by name: the arrows already drawn and what to draw, or the values of t, never how far an answer goes or where a point is. */
+ export const issuedVectorGrid = (question = {}) => {
+   const read = readVectorGrid(question);
+-  if (read.ok && read.mode === 'movingPoint') return { prompt: String(question.prompt || ''), mode: read.mode, asked: read.asked, reach: read.reach };
++  if (read.ok && read.mode === 'movingPoint') return { prompt: String(question.prompt || ''), mode: read.mode, asked: read.asked, letter: read.letter, reach: read.reach };
+   return read.ok ? { prompt: String(question.prompt || ''), mode: read.mode, given: read.given, asked: read.asked, reach: read.reach, ...(read.from ? { from: read.from } : null) } : {};
+ };
+ 
+diff --git a/src/platform/contract/vectorGridIntent.js b/src/platform/contract/vectorGridIntent.js
+index fd57c214ab3f73c9790b9f602a2bfc576a1b7b31..69b1d01bbf0a7d208477dc20ace6f6f4d94ee94d 100644
+--- a/src/platform/contract/vectorGridIntent.js
++++ b/src/platform/contract/vectorGridIntent.js
+@@ -26,7 +26,7 @@ export const arrowContractLines = () => [
+   '## Parametric Graphs (Precalculus P.3A — a point that moves, on a square grid)',
+   '- `plotParametric`: the student works out x and y for each t and plots that point. `"parametric": "x = t - 2, y = t^2 - 3", "at": ["-1", "0", "1", "2", "3"]`. The points are joined in the order of t, and the whole path is drawn once it is right.',
+   '- `at` has 3 to 9 values of t, smallest first. Each must give a whole number for x and for y: for `"x = 4cos(t), y = 3sin(t)"` use `"at": ["0", "π/2", "π", "3π/2", "2π"]`. Angles are in radians.',
+-  '- Write both equations and the values of t in the prompt: the student reads them there. The whole path must fit on the grid, which goes at most 12 from 0. `reach` sets how far, 4 to 12.',
++  '- Write both equations and the values of t in the prompt: the student reads them there. Use the same letter there as in `parametric`, t or θ: the screen uses it too. The whole path must fit on the grid, which goes at most 12 from 0. `reach` sets how far, 4 to 12.',
+   '- Do not author an answer: the platform works it out. Not on a DOL, a quiz or a test yet.',
+   '',
+ ];
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index e5d5da1c49019a90cdf4618f541ebc6e5679ca6a..7f4e672286d9818ef3fa58142497a2c6e9831897 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -185,14 +185,14 @@ export const polarWorksheet = (question, { includeAnswers = false } = {}) => {
+ };
+ 
+ /** What a point that moves prints: a table of t, x and y and the square grid, and on a key the numbers, the points and the path. */
+-const pathWorksheet = ({ asked, wanted, path, reach }, includeAnswers) => {
++const pathWorksheet = ({ asked, letter, wanted, path, reach }, includeAnswers) => {
+   const minus = (number) => String(number).replace('-', '−');
+-  const columns = ['t', ...asked.map(({ t }) => t)].map((label, index) => ({ key: `c${index + 1}`, label, width: 'auto' }));
++  const columns = [letter, ...asked.map(({ t }) => t)].map((label, index) => ({ key: `c${index + 1}`, label, width: 'auto' }));
+   const rows = ['x', 'y'].map((name, axis) => [name, ...wanted.map((place) => (includeAnswers ? minus(place[axis]) : ' '))]);
+   return {
+-    givens: ['Find x and y for each t, plot the points, and join them in the order of t. Draw small arrows that show which way the point moves.'],
++    givens: [`Find x and y for each ${letter}, plot the points, and join them in the order of ${letter}. Draw small arrows that show which way the point moves.`],
+     visuals: [{ kind: 'table', table: { rowHeight: WRITING_ROW, columns, rows } }, { kind: 'vectorGrid', arrows: { reach, given: [], ...(includeAnswers ? { points: wanted, path, steps: STEPS } : {}) } }],
+-    answerLines: [asked.map(({ t }, index) => `t = ${t}: ${pointWords(wanted[index])}`).join('; ')],
++    answerLines: [asked.map(({ t }, index) => `${letter} = ${t}: ${pointWords(wanted[index])}`).join('; ')],
+   };
+ };
+ 
+diff --git a/src/tools/vectorGrid/MovingPoint.jsx b/src/tools/vectorGrid/MovingPoint.jsx
+index e5ced8fe7928a0defa7d164a6732cd5e5a45e50e..362114016b22af4155a1a27fd812e796662c3027 100644
+--- a/src/tools/vectorGrid/MovingPoint.jsx
++++ b/src/tools/vectorGrid/MovingPoint.jsx
+@@ -25,7 +25,7 @@ const spots = (places, reach) => places.map((place) => spotOf(place, reach).join
+ const blue = 'var(--mm-primary)';
+ 
+ export default function MovingPoint({ questionData, read, onAction }) {
+-  const { asked, reach, mode } = read;
++  const { asked, letter, reach, mode } = read;
+   const [saved, setSaved] = usePersistentToolState('points', [], { normalize: normalizePoints });
+   const points = asked.map((_, index) => pointIn(saved[index], reach));
+   const [holding, setHolding] = useState(() => Math.max(0, points.indexOf(null)));
+@@ -52,7 +52,7 @@ export default function MovingPoint({ questionData, read, onAction }) {
+     return `${good} of the ${asked.length} points ${good === 1 ? 'is' : 'are'} in the right place.`;
+   };
+ 
+-  const nameOf = (index) => `t = ${asked[index].t}`;
++  const nameOf = (index) => `${letter} = ${asked[index].t}`;
+   const where = points[holding] ? pointWords(points[holding]) : 'not plotted yet';
+   const plotted = points.filter(Boolean).length;
+   const joined = points.slice(1).map((to, index) => [points[index], to]).filter(([from, to]) => from && to);
+@@ -62,8 +62,8 @@ export default function MovingPoint({ questionData, read, onAction }) {
+   // The point being moved is drawn last, on top of any in the same place.
+   const order = [...points.keys()].filter((index) => index !== holding).concat(holding);
+   return (
+-    <ToolShell title="Parametric Graphs" subtitle="Each value of t gives one point (x, y).">
+-      <TaskCard question={questionData} task="Plot the point for each t." steps={['Work out x and y for a value of t. Choose that t, then press the grid at the point.', 'The points are joined in the order of t. The small arrows show which way the point moves.', 'From the keyboard: focus the grid. The arrow keys move the marker, and Space plots the point there.']} />
++    <ToolShell title="Parametric Graphs" subtitle={`Each value of ${letter} gives one point (x, y).`}>
++      <TaskCard question={questionData} task={`Plot the point for each ${letter}.`} steps={[`Work out x and y for a value of ${letter}. Choose that ${letter}, then press the grid at the point.`, `The points are joined in the order of ${letter}. The small arrows show which way the point moves.`, 'From the keyboard: focus the grid. The arrow keys move the marker, and Space plots the point there.']} />
+       <ToolSplit>
+         <div data-path-frame="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
+           <svg
+@@ -85,7 +85,7 @@ export default function MovingPoint({ questionData, read, onAction }) {
+             </g>
+           </svg>
+         </div>
+-        <Panel title="A point for each t">
++        <Panel title={`A point for each ${letter}`}>
+           <div style={{ textAlign: 'left' }}>
+             <div role="group" aria-label="Which point to plot or move" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 8 }}>
+               {asked.map((_, index) => <button key={index} type="button" aria-pressed={holding === index} data-path-hold={index + 1} onClick={() => setHolding(index)} style={holding === index ? chosen : plainButton}>{nameOf(index)}{points[index] ? <><span aria-hidden="true"> ✓</span><span style={SR_ONLY_STYLE}>, plotted</span></> : null}</button>)}
+@@ -99,7 +99,7 @@ export default function MovingPoint({ questionData, read, onAction }) {
+           </div>
+           <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
+           {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Every point is in the right place.' : wrong(feedback)}</ResultPill></div> : null}
+-          <HintPanel hints={['Put the value of t into both equations. One gives x, and the other gives y.', 'x says how far across from (0, 0), and y says how far up.', 'Two values of t can give the same point.']} onHintUsed={() => onAction?.('HINT_USED')} />
++          <HintPanel hints={[`Put the value of ${letter} into both equations. One gives x, and the other gives y.`, 'x says how far across from (0, 0), and y says how far up.', `Two values of ${letter} can give the same point.`]} onHintUsed={() => onAction?.('HINT_USED')} />
+         </Panel>
+       </ToolSplit>
+     </ToolShell>
+diff --git a/tests/browser/movingPoint.mjs b/tests/browser/movingPoint.mjs
+index 9b6c3c1aa716d45baa98c8c994a16cc39aeb29b8..57f726c2389a69652cdaffedca2be7c062568082 100644
+--- a/tests/browser/movingPoint.mjs
++++ b/tests/browser/movingPoint.mjs
+@@ -84,7 +84,7 @@ try {
+ 
+     for (const [item, points] of Object.entries(RIGHT)) {
+       const page = await open(item);
+-      if (issued) assert.deepEqual(Object.keys(await page.evaluate(() => window.__mmIssued.tool)).sort(), ['asked', 'mode', 'prompt', 'reach'], `${at(item)}: only the named fields are sent`);
++      if (issued) assert.deepEqual(Object.keys(await page.evaluate(() => window.__mmIssued.tool)).sort(), ['asked', 'letter', 'mode', 'prompt', 'reach'], `${at(item)}: only the named fields are sent`);
+       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+       assert.ok(wide <= 0, `${at(item)}: the page scrolls sideways by ${wide}px`);
+       for (const [index, place] of points.entries()) {
+@@ -105,6 +105,11 @@ try {
+         assert.ok(Math.hypot(head[0] - to[0], head[1] - to[1]) < Math.hypot(back[0] - to[0], back[1] - to[1]) && near(head, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 14), `${at(item)}: mark ${index + 1} shows the way`);
+       });
+       for (const text of await page.locator(`${GRID} text`).evaluateAll((all) => all.map((one) => { const [box, grid] = [one, one.ownerSVGElement].map((each) => each.getBoundingClientRect()); return { says: one.textContent, px: (parseFloat(getComputedStyle(one).fontSize) * grid.width) / 470, inside: box.left >= grid.left && box.right <= grid.right && box.top >= grid.top && box.bottom <= grid.bottom }; }))) assert.ok(text.px >= 12 && text.inside, `${at(item)}: ${JSON.stringify(text)}`);
++      // Everything it says of t is in the question's own letter.
++      if (item === 'ellipse') {
++        const said = await page.locator('body').innerText();
++        assert.ok(/θ = π\/2/.test(said) && /A point for each θ/.test(said) && !/\bt = |\b(?:each|of) t\b/.test(said), at('θ, and no t'));
++      }
+       await shot(page, item);
+       const graded = await check(page, 1);
+       assert.equal(graded.isCorrect, true, at(item));
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 8bd5979701699d3c8dfd1b56448671632dfc688a..be974e65e7ce7094d9cc50437f0100d63e957ec4 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -59,7 +59,7 @@ const ARROWS = {
+ // Each grid for a point that moves: how far it reaches, and on a key the point for each t and how many marks show the way, worked by hand.
+ const PATHS = {
+   'Graph x = t − 2, y = t² − 3': { reach: 7, points: [[-3, -2], [-2, -3], [-1, -2], [0, 1], [1, 6]] },
+-  'Graph x = 4cos(t), y = 3sin(t)': { reach: 6, points: [[4, 0], [0, 3], [-4, 0], [0, -3], [4, 0]] },
++  'Graph x = 4cos(θ), y = 3sin(θ)': { reach: 6, points: [[4, 0], [0, 3], [-4, 0], [0, -3], [4, 0]] },
+   'Graph x = 4 − 2t, y = 4t − 2': { reach: 12, points: [[4, -2], [3, 0], [2, 2], [-2, 10]] },
+   'After t seconds a robot is at': { reach: 6, points: [[0, 0], [-3, 1], [-4, 2], [-3, 3], [0, 4]] },
+ };
+@@ -211,7 +211,7 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+     const { says, points: shown, ways, curve, across, numbers } = showing(prompt);
+     assert.equal(numbers, 4 * Math.floor(reach / (reach > 10 ? 4 : reach > 6 ? 2 : 1)), `${mode}: ${prompt}`);
+     assert.deepEqual([shown, ways, curve > 50, across], mode === 'student' ? [[], 0, false, 0] : [points, points.length - 1, true, reach], `${mode}: ${prompt}`);
+-    assert.match(says, /join them in the order of t/, `${mode}: ${prompt}`);
++    assert.match(says, prompt.includes('θ') ? /join them in the order of θ/ : /join them in the order of t/, `${mode}: ${prompt}`);
+   }
+   for (const [prompt, wanted] of Object.entries({ ...GRAPHS, ...DESCRIBED })) {
+     const { drawn, dots, heads, curves } = showing(prompt);
+diff --git a/tests/browser/vectorGridItems.mjs b/tests/browser/vectorGridItems.mjs
+index e21aba25106248dbc3ecf63f78037acbb785515f..dc84f1d4899b6aaf9389a19483659f188f6b3505 100644
+--- a/tests/browser/vectorGridItems.mjs
++++ b/tests/browser/vectorGridItems.mjs
+@@ -16,8 +16,8 @@ export const VECTOR_ITEMS = {
+ /* A point that moves, its equations and its values of t: for movingPoint.mjs in a browser and the tests. */
+ export const PATH_ITEMS = {
+   parabola: { ...base, questionId: 'mp-parabola', mode: 'movingPoint', parametric: 'x = t - 2, y = t^2 - 3', at: ['-1', '0', '1', '2', '3'], prompt: 'Graph x = t − 2, y = t² − 3 for t = −1, 0, 1, 2 and 3.' },
+-  // Two values of t at one point, and angles.
+-  ellipse: { ...base, questionId: 'mp-ellipse', mode: 'movingPoint', parametric: 'x = 4cos(t), y = 3sin(t)', at: ['0', 'π/2', 'π', '3π/2', '2π'], prompt: 'Graph x = 4cos(t), y = 3sin(t) for t = 0, π/2, π, 3π/2 and 2π.' },
++  // Two angles at one point, in θ: the screen says what the question says.
++  ellipse: { ...base, questionId: 'mp-ellipse', mode: 'movingPoint', parametric: 'x = 4cos(θ), y = 3sin(θ)', at: ['0', 'π/2', 'π', '3π/2', '2π'], prompt: 'Graph x = 4cos(θ), y = 3sin(θ) for θ = 0, π/2, π, 3π/2 and 2π.' },
+   // Moving to the left and up, with a fraction, on the largest grid.
+   line: { ...base, questionId: 'mp-line', mode: 'movingPoint', parametric: 'x = 4 - 2t, y = 4t - 2', at: ['0', '1/2', '1', '3'], reach: 12, prompt: 'Graph x = 4 − 2t, y = 4t − 2 for t = 0, 1/2, 1 and 3.' },
+   // A situation: the path turns back.
+diff --git a/tests/platform/movingPoint.test.mjs b/tests/platform/movingPoint.test.mjs
+index 4d4545c479e46dcda064cd0fffdf2529dd03708a..d164c5dc5a7a4533ea549abd2aec85634142eb92 100644
+--- a/tests/platform/movingPoint.test.mjs
++++ b/tests/platform/movingPoint.test.mjs
+@@ -90,7 +90,7 @@ test('each kind of question is marked alike in the lesson, by the server and on
+   assert.deepEqual([off.isComplete, off.parts[0].isComplete, off.score], [false, false, 0.8]);
+   // The right points for the wrong t's: the parabola walked the other way keeps only the one in the middle.
+   assert.equal(mark(ITEMS.parabola, [...RIGHT.parabola].reverse()).parts.filter(({ isCorrect }) => isCorrect).length, 1);
+-  assert.deepEqual(mark(ITEMS.ellipse, RIGHT.ellipse).parts.map(({ label }) => label)[3], 'The point for t = 3π/2');
++  assert.deepEqual(mark(ITEMS.ellipse, RIGHT.ellipse).parts.map(({ label }) => label)[3], 'The point for θ = 3π/2');
+ });
+ 
+ test('the path goes through every point in order, and has room: what leaves the grid between two points is refused', () => {
+@@ -117,21 +117,32 @@ test('a question that cannot be drawn is refused, and says why', () => {
+     [{ at: ['0', '1'] }, /3 to 9 values/], [{ at: Array.from({ length: 10 }, (_, t) => t) }, /3 to 9 values/], [{ at: ['0', '2', '1'] }, /in order, smallest first/], [{ at: ['0', '1', '1'] }, /in order, smallest first/],
+     [{ at: ['0', '1/2', '1'] }, /t = 1\/2, where the point is not on a crossing/], [{ parametric: 'x = t, y = sqrt(t)', at: ['-1', '0', '1'] }, /no point at t = −1/],
+     [{ parametric: 'x = t, y = 4/t', at: ['-2', '-1', '1', '2'] }, /a grid that reaches|so its path has a gap/], [{ parametric: 'x = 2, y = t^2', at: ['-1', '0', '1'] }, /fewer than 3 different points/],
+-    [{ parametric: 'x = 5t, y = t', at: ['0', '1', '3'] }, /reaches 15, more than 12/], [{ reach: 3 }, /whole number from 4 to 12/], [{ reach: '8' }, /whole number from 4 to 12/],
++    [{ parametric: 'x = 5t, y = t', at: ['0', '1', '3'] }, /reaches 15, more than 12/], [{ parametric: 'x = t, y = 4sin(40πt)', at: ['0', '1', '2'] }, /turns too quickly between its points/], [{ parametric: 'x = 5θ, y = θ', at: ['0', '1/3', '1'] }, /asks for θ = 1\/3.*values of θ/], [{ reach: 3 }, /whole number from 4 to 12/], [{ reach: '8' }, /whole number from 4 to 12/],
+   ]) assert.match(why(more), words, JSON.stringify(more));
+ });
+ 
++test('the question\'s own letter is used for t, wherever the student reads it', () => {
++  for (const [parametric, letter] of [['x = 4cos(θ), y = 3sin(θ)', 'θ'], ['x = 4cos(\\theta), y = 3sin(\\theta)', 'θ'], ['x = 4cos(s), y = 3sin(s)', 's'], ['x = 4cos(t), y = 3sin(t)', 't']]) {
++    const read = readVectorGrid({ ...ITEMS.ellipse, parametric });
++    assert.equal(read.letter, letter, parametric);
++    assert.equal(mark({ ...ITEMS.ellipse, parametric }, RIGHT.ellipse).parts[1].label, `The point for ${letter} = π/2`);
++  }
++  // A screen with "t" written in it would say t under a question about θ.
++  const screen = readFileSync(new URL('src/tools/vectorGrid/MovingPoint.jsx', root), 'utf8').split('export default')[1];
++  assert.doesNotMatch(screen.replace(/\/\/.*/g, ''), /\b(?:value of|values of|each|order of|that) t\b|[`'"]t = /);
++});
++
+ test('issued: the prompt and the values of t travel, never a point or the equations; a copy is never marked', () => {
+   Object.entries(ITEMS).forEach(([name, item]) => {
+     const { tool } = buildPublicToolPayload({ ...item, answer: 'SECRET', explanation: 'SECRET', wanted: ['SECRET'], path: 'SECRET' });
+     assert.doesNotMatch(JSON.stringify(tool), /SECRET/, name);
+-    assert.deepEqual(Object.keys(tool).sort(), ['asked', 'mode', 'prompt', 'reach'], name);
++    assert.deepEqual(Object.keys(tool).sort(), ['asked', 'letter', 'mode', 'prompt', 'reach'], name);
+     const [seen, own] = [readVectorGrid(tool, { issued: true }), readVectorGrid(item)];
+-    for (const key of ['ok', 'mode', 'asked', 'reach']) assert.deepEqual(seen[key], own[key], `${name} ${key}`);
++    for (const key of ['ok', 'mode', 'asked', 'letter', 'reach']) assert.deepEqual(seen[key], own[key], `${name} ${key}`);
+     assert.deepEqual([seen.wanted, seen.path], [undefined, undefined], name);
+     assert.equal(vectorGridGrader().grade({ type: 'vectorGrid', ...tool }, { points: RIGHT[name] }).reason, 'invalid-question', name);
+     assert.deepEqual([isPathEligible(item), isPathEligible({ type: 'vectorGrid', ...tool })], [true, false], name);
+-    [{ reach: undefined }, { asked: undefined }, { asked: [] }, { asked: [{}] }].forEach((change) => assert.equal(readVectorGrid({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
++    [{ reach: undefined }, { letter: undefined }, { asked: undefined }, { asked: [] }, { asked: [{}] }].forEach((change) => assert.equal(readVectorGrid({ ...tool, ...change }, { issued: true }).ok, false, `${name} ${JSON.stringify(change)}`));
+   });
+   const kept = JSON.stringify(buildPrivateToolGrading(ITEMS.line));
+   for (const field of ['mode', 'parametric', 'at', 'reach']) assert.ok(kept.includes(`"${field}":${JSON.stringify(ITEMS.line[field])}`), field);
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 855ce0d3bfb2f3ab6bee51413a1b2402be213b84..bf6a0125a3b5bef61fc44a21ab7106dd441a8312 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -242,7 +242,8 @@ test('vectors: a student\'s copy has the grid and the arrows the question gives;
+   assert.deepEqual(route.visuals[0].arrows.drawn, [{ name: '', arrow: [0, 0, 3, 4] }]);
+ });
+ test('a point that moves: a student\'s copy has an empty table and an empty grid; the key has the numbers, the points and the path', () => {
+-  const [paper, full] = run(ON, 'return [student(N.robot), key(N.robot)];');
++  const [paper, full, angles] = run(ON, 'return [student(N.robot), key(N.robot), key(N.ellipse)];');
++  assert.deepEqual([angles.visuals[0].table.columns[0].label, angles.answerLines[0].slice(0, 13)], ['θ', 'θ = 0: (4, 0)']);
+   assert.deepEqual(paper.visuals[0].table.columns.map(({ label }) => label), ['t', '0', '1', '2', '3', '4']);
+   assert.deepEqual(paper.visuals[0].table.rows, [['x', ' ', ' ', ' ', ' ', ' '], ['y', ' ', ' ', ' ', ' ', ' ']]);
+   assert.deepEqual(paper.visuals[1], { kind: 'vectorGrid', arrows: { reach: 6, given: [] } });
+-- 
+2.43.0
+

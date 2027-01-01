@@ -474,6 +474,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 - **Built third: a point that moves (P.3A),** switched off. The student works out x and y for each value of t and plots that point. The points are joined in the order of t, and small arrows show which way the point moves. The whole path is drawn once every point is right.
 - **Two limits.** Each value of t must give whole numbers for x and y. The direction is shown to the student; it is not a question they answer.
 - **For you to decide when the switch is about to go on: may students see these words too?** I recommend yes.
+  - Where a question is written in θ, each of these says θ in place of t.
   - *Title:* "Parametric Graphs". Under it: "Each value of t gives one point (x, y)."
   - *Task:* "Plot the point for each t."
   - *How to:* "Work out x and y for a value of t. Choose that t, then press the grid at the point." "The points are joined in the order of t. The small arrows show which way the point moves." "From the keyboard: focus the grid. The arrow keys move the marker, and Space plots the point there."

@@ -1,0 +1,137 @@
+From 1ae2a2d17e0c059d91785d23d301ebb8c028b346 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:54:16 +0000
+Subject: [PATCH] Both sets: points still to plot are named in the question's
+ letter, and the switch ledger
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/parametricAnswer.mjs.json      |  4 +---
+ .../serverGrading/unfinishedNewCourses.mjs.json     |  2 +-
+ .../shared/toolMath/vectorGrid/movingPoint.mjs.json | 13 +------------
+ .../toolMath/vectorGrid/vectorGridMath.mjs.json     |  3 +--
+ .../src/platform/contract/vectorGridIntent.js.json  |  3 +--
+ .../platform/resources/newCourseWorksheet.js.json   |  6 +-----
+ .../src/tools/vectorGrid/MovingPoint.jsx.json       |  7 +------
+ .../shared/serverGrading/unfinishedNewCourses.mjs   |  4 ++--
+ tests/platform/unfinishedNewCourses.test.mjs        |  2 +-
+ 9 files changed, 10 insertions(+), 34 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+index 587c981d7c851ce7c338913b6d45c43e53d820a2..2cfe42d1322449550b4b187a02f14e224c90d0b3 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/parametricAnswer.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"351d276af5c83527","at":"+26","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"518ebb7ce91b99da","at":"+1,238 (added)","box":"b","what":"Nothing for the current district: behind the new courses switch."},
+-{"key":"d2c457cf121c16d4","at":"+44","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"ea382c92abdd4bec","at":"+1,238 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index a7aacbcee798c87dc1dabdff79f1cdd75460ceb5..db9223bc6a0261fe44cdf23692c7b5c3fe779dd7 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"75174cd361566169","at":"+1,119 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"9573688bbe11a469","at":"+1,119 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+index 01ffbb345bd59d7500feb72a869299ca50ee6181..3457e8f219011ea082fa06c0b6d93c9b7cf8bc04 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+@@ -1,14 +1,3 @@
+ [
+-{"key":"0360f7300fcf7dc8","at":"+82","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"067211ed50324f83","at":"+95","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"1d925b3e6c110fd0","at":"+1,94 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"3a37c7a0ccf1c1fc","at":"+23,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"66ae7340649cfb58","at":"+46","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"8840610f4ffc92f6","at":"+58,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"8bbfbf9bfaa6762a","at":"+67","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"90ac91e728939099","at":"+79","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"c9587a23b3feab43","at":"+84,8","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"e5c2e64fc6007c98","at":"+77","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"ef71edf975196f4c","at":"+99","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"fba74a2dc7736b6b","at":"+102","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"c0797c27eea5f0a2","at":"+1,105 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+index 51e7a02f2a8d591b70a2e7119564a38c3795d68a..d07bc501e4e0ca327b4857021952ccd1fcadb615 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"00518f61c49c71be","at":"+1,150 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"460263dca7026fd8","at":"+145","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"cbdbaef5179a00e0","at":"+1,150 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+index 6a18066d60da690771d384ead1e162f0a4b83e2d..41e73f86e46ff4c8e4f703a4c043dc2973352ce5 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"be1a8cbdcf236be0","at":"+1,32 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"e2ab40bca5bcbf46","at":"+29","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"c3885b752f23016f","at":"+1,32 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 04e2bd04f65608bff5a5ba37c553e60252c0bd8c..ed1b27dc80c589e0c992de78d89f73693981408c 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"03a41877519e1bf1","at":"+195","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"11994d608b4e1f19","at":"+190","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"793fe553a002b34b","at":"+193","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"89ef252f2d56a8a5","at":"+1,281 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"afdbcd1e807a9238","at":"+188","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"9d51a9cbf3379acd","at":"+1,281 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+index efc3577ee8dc94c027f944876fb916934d3aad70..cebed0ff89792553cdbd860c3d49854500d09ce0 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/MovingPoint.jsx.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"075d0359fd9cb846","at":"+102","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"4d43ef9040b0adbc","at":"+88","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"7dc43dde7c6fdd45","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"bf8c6d69194be636","at":"+65,2","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"c1121ab13bd6a5ff","at":"+28","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"ddd581176c9c0137","at":"+55","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"8f134094a7444e17","at":"+1,107 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
+ ]
+diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+index 5c4c0eae6ff29d76a0c0d0343a36c60e35302ddd..bcc3ae039e5764ed49acf1011eddb50dce894277 100644
+--- a/functions/shared/serverGrading/unfinishedNewCourses.mjs
++++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+@@ -111,8 +111,8 @@ const polarGrid = (question, mode, work) => {
+ /* ---------- Vectors ---------- */
+ // Each arrow, by the name on its button. One with only its tail is not drawn. For a point that moves, each t.
+ const vectorGrid = (question, mode, work) => {
+-  const { asked, reach } = readVectorGrid(question, { issued: true });
+-  if (mode === 'movingPoint') return asked.map(({ t }, index) => made(`point-${index + 1}`, `t = ${t}`, pointIn(list(work.points)[index], reach) !== null));
++  const { asked, letter, reach } = readVectorGrid(question, { issued: true });
++  if (mode === 'movingPoint') return asked.map(({ t }, index) => made(`point-${index + 1}`, `${letter} = ${t}`, pointIn(list(work.points)[index], reach) !== null));
+   return asked.map(({ name }, index) => made(`arrow-${index + 1}`, name, arrowIn(list(work.arrows)[index], reach) !== null));
+ };
+ 
+diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
+index 93828ca71f6511f0d7d6352afa0092e043871cc8..0966af927470e3e8caead9481a8bd1f4b20e6055 100644
+--- a/tests/platform/unfinishedNewCourses.test.mjs
++++ b/tests/platform/unfinishedNewCourses.test.mjs
+@@ -104,7 +104,7 @@ const CASES = () => {
+     ['polarGrid', POLAR_ITEMS.points, { places: [[3, 4], null, [4, 18]] }, ['Point B', 'Point D']],
+     ['polarGrid', POLAR_ITEMS.circle, { places: [null, [2, 4], [0, 0], [9, 0]] }, ['θ = 0', 'θ = 2π/3']],
+     ['vectorGrid', VECTOR_ITEMS.difference, { arrows: [null, [2, 3, 4, 1], [0, 0]] }, ['u', 'u − 2v']],
+-    ['vectorGrid', PATH_ITEMS.ellipse, { points: [[4, 0], null, [9, 0], [0, 0]] }, ['t = π/2', 't = π', 't = 2π']],
++    ['vectorGrid', PATH_ITEMS.ellipse, { points: [[4, 0], null, [9, 0], [0, 0]] }, ['θ = π/2', 'θ = π', 'θ = 2π']],
+     ['vectorGrid', VECTOR_ITEMS.boat, { arrows: [[0, 0, 0, 0]] }, ['Your arrow']],
+     ['waveGraph', WAVE_ITEMS.sine, { middle: { x: 0, y: 1 }, turn: null }, ['High or low point']],
+     ['waveGraph', INVERSE_ITEMS.arcsine, { middle: null, turn: null }, ['Middle point', 'End point']],
+-- 
+2.43.0
+
