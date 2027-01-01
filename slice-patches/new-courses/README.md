@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 97 patches, in order
+# Geometry and Precalculus: 100 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 97. Applied in order, they give the last tree below.
-- **96 and 97 are new, and with both audits** (item 49 below): points changed between polar and rectangular coordinates.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 100. Applied in order, they give the last tree below.
+- **98 to 100 are new, and with both audits** (items 50 and 51 below): small mends to vectors and parametric graphs, and conic sections.
+- **96 and 97** (item 49 below): points changed between polar and rectangular coordinates. Both audits: TAKE, full run clean.
 - **92 to 95** (items 47 and 48 below): parametric graphs, and the small list audit eight left on vectors. Both audits: TAKE, and **92 only together with 94.**
 - **87 to 91** (items 44 to 46 below): two small polar points, and vectors as arrows, a new tool. Both audits: TAKE, and **88 only together with 90.**
 - **79 to 86** (items 39 to 43 below): polar points and graphs, a new tool, and two checks. Both audits: TAKE, and 81 only together with 82, 83 and 85.
@@ -128,6 +129,9 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 95 | The switch ledger, counted over the whole set | `3321ab38f83b31479e2bae9efd5fc9413b962d67` | `ba7031210088bb4dd08046ed1a706e2f1fabedba` | `31c034bbd6dfdf1a5d8079a62818a4ad12a7a1bde27c006db84e1c7d90065eec` |
 | 96 | Precalculus: points between polar and rectangular coordinates (P.3D) | `3d520698bf158ca7cb35c76d336d0798ddd2de9e` | `95dbc149720494f24cbc82403aed65093ffef89d` | `0ded90d20f0814030a1cd92ae2dacc0d485a665babff29f17ecbe359dff417e6` |
 | 97 | The switch ledger, counted over the whole set | `d8e45236a31e8c2a2c8a0fae9b8de2199c0855fa` | `e72ed7c90d80917960577ceb878559dc42ff8f7b` | `58d999ef10657e665edd2611f6c24fa3c0851919b14ecdf036c0b61540a247de` |
+| 98 | Precalculus: small mends to the arrows, the moving point and the key for polar points | `c4ae24e1cab5d2a5c4bd58e657f445c1cb66f03f` | `1acefddb366dd6dc562852beacd060d2f1da18cb` | `535472bdbcd011367b5330b4c7a491b02cfbc28075207726f0af958aebac1e4d` |
+| 99 | Precalculus: conic sections, points from the rule and the foci (P.3G) | `4d945baae1ba80cbe02c0a3989c7cf1b313a46c7` | `beab3126dbb1d05fa84e55bfe0ed05a0a9375108` | `1349c197e18964f3f53428347bd3f7361e2821fdb083a45c2ca33a6b903bd2a8` |
+| 100 | The switch ledger, counted over the whole set | `470af87a0582785e00329e916a3706ec682ddc54` | `3a87aed176c3d94c52fd044c6d8b5c3e321b260e` | `ef519b3f905986d3afff045b339804aac161f127153d1566bc85e322768abae2` |
 
 ## What is not as the audits read it
 
@@ -271,6 +275,23 @@ Everything not named here is the audited code, moved.
     - The angle has to be an exact number of degrees, or of π. The angle of (3, 4) is not one, so such a question is refused.
     - Ten example questions in `docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json`.
     - In parametric equations the word theta is now read as θ. Audit ten found that it was not.
+50. **Small mends** (98), from audit eight's lists on 90, 92 and 96:
+    - A key's arrow no longer lies along any part of one the question gives, as −1/2u or 2u did over u.
+    - The small arrows that show the way on a path sit a little past halfway, get smaller where two points are close, and are left out where there is no room. They no longer touch the dots.
+    - A path that leaves the grid is now refused for that, before it is refused for turning too quickly.
+    - The printed key for a polar or a rectangular point says "Another name of this point is right too, such as (−√2, 5π/4)." It does so only for a polar answer, and only where the question does not ask for one name.
+    - Two checks it found missing: how a name's distance from its arrow counts, and π²/3 and √π/3, which are not angles.
+    - Still on the list: when vectors lie on one line, their sum covers its terms.
+51. **Conic sections** (99; the ledger is 100): P.3G, a fourth mode of the arrows' tool.
+    - From the rule: the foci are drawn, or a focus and its directrix, and the student plots 2 to 6 points that fit. An ellipse, a hyperbola or a parabola. Any points of the curve are right, in any order, each place once.
+    - From the equation: the student plots the foci, or a parabola's one focus. Any equal form of the equation is read.
+    - The curve is drawn once every point is right.
+    - Refused, with the reason: a circle, a tilted curve, a focus off the crossings, distances no point has, and a curve that meets too few crossings of the grid for the points asked.
+    - The server sends the prompt, the kind of rule and what is drawn. It never sends the curve, a right place, or the foci when those are the answer.
+    - On paper: the grid with what the question gives. The key has the curve and every right point.
+    - For the teacher's AI: `plotConic`. Ten example questions in `docs/plans/new-courses/teacher-import/Conic_Sections_and_Foci.json`.
+    - The tool's name in the lists is now "Vectors, Parametric Graphs and Conics".
+    - Its words for students are on the plan page, piece H. They wait for the owner.
 
 ## Checks
 
@@ -341,7 +362,12 @@ Everything not named here is the audited code, moved.
 | Patches 94 and 95: full run, and the build with the switches off | on the joined tree ee93183b8689: 26,022 tests, 26,019 pass, 2 skipped, 1 fails (the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 817 checks; switches off, built, the same as the base |
 | Patch 96: tests and browser | over 4,000 pairs of polar points compared with their x and y worked out apart: no two disagree. Ten imported questions worked by hand, marked alike by the lesson, its screen, the server and My Math Path. 18 faults planted, 17 red at once, the other after a case was added. `compositeAnswer.mjs` passes: 23 typed on a laptop, 7 tapped on a phone's pad, 8 held |
 | Patches 96 and 97: switch ledger, lint | ledger exit 0 for 96 from the tree under it and over the whole set with 97; lint 0 |
-| Patches 96 and 97: full run, and the build with the switches off | on the joined tree c0043c6fa7c7: going |
+| Patches 96 and 97: full run, and the build with the switches off | on the joined tree c0043c6fa7c7: 26,028 tests, 26,025 pass, 2 skipped, 1 fails (the base's own); tool tests 2,165 of 2,165; 59 of 59 screens; 817 checks; switches off, built, the same as the base |
+| Patch 98: tests and browser | 8 faults planted, all red after cases were added for some; `movingPoint.mjs` and `vectorGrid.mjs` pass; printed worksheet: 99 questions, nothing cut off |
+| Patch 99: tests | over 500 rules of distances, each compared with every crossing of the grid, worked out apart; twelve equations; ten imported questions worked by hand, marked alike by the lesson, the server and My Math Path. 38 faults planted, 34 red at once, the other 4 after cases were added |
+| Patch 99: browser | `conicPoints.mjs` (new) passes at 1366, 390 and 320 wide, by press, by keyboard and by button, and with the question issued by the server. Printed worksheet: 104 questions, student 102 pages, answer key 101, teacher 101, nothing cut off. That driver now also stops when a drawing cannot be read |
+| Patches 98 to 100: switch ledger, lint, build | ledger exit 0 for 98 and 99 from the tree under each and over the whole set with 100; lint 0; switches off, built, the same as the base, file by file |
+| Patches 98 to 100: full run | on the joined tree c2b13fe780ad: going |
 | Patches 64 and 65 | made after the full run on 63, with the checks near them: a test of more than 400 curves that turn on an edge, red with either half of the mend taken out; `pieceGraph.mjs` and `pieceReading.mjs` pass at every size; the tests near it 116 of 116 on the joined tree; ledger 0, lint 0; switches off, built, alone and joined: the same as the base, file by file |
 | Patches 60 to 63: switches on, built | student Home 651.3 KB, teacher Home 774.7 KB: as before |
 | Patches 60 to 63: full platform suite, tool tests, `polish-screens`, switches-off build | on the joined tree 09af78c7305b: 25,946 tests, 25,943 pass, 2 skipped, 1 fails (`recordsWithoutDistrict`, the base's own); tool tests 2,165 of 2,165; `polish-screens` 59 of 59; the unfinished-answer browser check, 645 of 645. Switches off, built, 60 to 63 alone and joined: the same as the base, file by file |

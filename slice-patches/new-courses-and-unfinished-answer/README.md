@@ -146,6 +146,14 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 1 | 96, on this tree; its code is the same | `ad632bc7064b3473291f9507f071e748f84af5b9` | `eee71e42c43c7b6da4e7f38c2c9f265507f2d8fd` | `699044429cbc0ef3b9a5467275ac30716eaf98ceaa2b78d6188b6c03080e4b0f` |
 | 2 | The switch ledger | `a5d1e021e2d0d01d651c510746e22615291b934c` | `c0043c6fa7c7b7ddc4b14c3ea7532d27348aa676` | `6adb038b555141f781daa160a4e0bc5d665afb40b3f36a198e72c4d694598316` |
 
+**With 98 to 100 too** (small mends and conic sections), after those: the three in [`with-conic-points/`](with-conic-points/), not 98 to 100.
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | 98, on this tree; its code is the same | `32f5489306e9926c96d041b5285a4d234af2bd72` | `65795e04ffdc4694862184e01ddba5eabed05a1c` | `ab93a06dc29dfc2643a1fc3331d63336ed1bb90e494da15fd1df3143cf25dcbf` |
+| 2 | 99, on this tree; its code is the same | `c32f453bd24fa871c5062ba4bb2dc31ade7a0dee` | `bde80fb227c1af4739e2a5ce4ee0e8ab52d9d95a` | `007e81f0c1f98cccb4501707cafe36b923b79bac4fab23cdfb7da77074f9e935` |
+| 3 | Points of a conic section still to plot are named, and the switch ledger | `7e269fb25ac5b661fed5725f7c96833cbc525767` | `c2b13fe780ade48fe6eab6cb7e22554ac0aa2b3e` | `7a85aa7b3b8c1ed786300ff72063a514c07b674e8178e846378bf32f32c9742a` |
+
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 
 **With 49 too** (tangent and cotangent graphs), after those: `git am` 1 of [`with-tangent-graphs/`](with-tangent-graphs/) in place of 49, then 50 as it is, then 2 in place of 51, 3 in place of 52 and 4 in place of 53.

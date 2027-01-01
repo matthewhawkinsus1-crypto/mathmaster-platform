@@ -134,7 +134,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). The polar grid is built, switched off, and so is a box that takes every name | G |
 | P.3E | graph | **Not at all** | The polar grid is built, switched off | G |
 | P.3F | determine | **In part** | Choices in words. No cone can be drawn | H |
-| P.3G | make connections | **In part** | Parabola Geometry Lab, for parabolas only | H |
+| P.3G | make connections | **In part** | Parabola Geometry Lab, for parabolas only. Points of an ellipse, a hyperbola or a parabola from its rule of distances, and the foci from an equation, are built, switched off | H |
 | P.3H | write an equation | Suits | Typed equation. Every equal form is read if the question asks for it |  |
 | P.3I | write an equation | Suits | The same as 3H |  |
 | P.4A | determine, evaluate | **In part** | Typed values. No unit circle | F |
@@ -453,6 +453,7 @@ There is an example set of ten questions, which needs a teacher's review before 
 - **For you to decide when the switch is about to go on: may students see these words at that box?** I recommend yes.
   - *Above it:* "Write the point as (x, y), with exact values and no decimals." Or: "Write the point as (r, θ)." Where the question asks for one name: "Use a negative r." "Use an angle from 0 up to 2π."
   - *Held, with no try spent:* "Your answer needs parentheses and a comma, such as (3, -√2)." Or: "Your answer needs parentheses and a comma: (r, θ)." "Your answer has a letter where a number belongs." "Your answer has an angle this box does not read." "Use a negative r." "Use an angle from 0 up to 2π, not 2π itself." "Work it out: write each number with no function left in it."
+  - *On the printed answer key, for the teacher only,* where the question does not ask for one name: "Another name of this point is right too, such as (−√2, 5π/4)."
 - **Two limits.** Every r on the grid is a whole number and every angle a multiple of 15°. On a phone the directions near the middle are close together, so a student may need the Turn buttons there.
 - **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
   - *Title:* "Polar Graphs". Under it: "Every ring is one unit from the next. The pole is in the middle."
@@ -513,8 +514,23 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 > *"P is a point where the distances to the two foci add to 10. Place two more points like it. What is the equation?"*
 
-- **How it is marked.** Distances to the foci must add (ellipse) or differ (hyperbola) by the stated amount, within 0.02. The equation is read in any equal form; the checker does this today.
+- **How it is marked.** Distances to the foci must add (ellipse) or differ (hyperbola) by the stated amount. The points are crossings of the grid, so each one fits exactly or does not. The equation is read in any equal form; the checker does this today.
 - **Keyboard.** As in A.
+- **Built first: points of the curve, and the foci (P.3G),** switched off. Two kinds of question. From the rule: the foci are drawn, or the focus and the directrix, and the student plots two to six points that fit. Any points of the curve are right, in any order. From the equation: the student plots the foci, or a parabola's one focus. The curve is drawn once every point is right.
+- **Three limits.** The axes of the curve run along the grid, so there is no tilted ellipse. The foci are at whole numbers. A rule whose curve meets too few crossings of the grid is refused when the lesson is written, and the teacher is told why.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *Title:* "Conic Sections". Under it: "Every point of the curve fits one rule about distances."
+  - *Task:* "Plot 4 points that fit the rule." Or: "Plot the two foci." Or: "Plot the focus."
+  - *How to:* "Choose a point, then press the grid at its place." "The points may go in any order. Each needs its own place." "From the keyboard: focus the grid. The arrow keys move the marker, and Space plots the point there."
+  - *Beside the grid:* "Your points" or "Where is each focus?"; "Point 1", "Focus 1", "Focus"; "Plot the point", "Start again". Where a point is: "Point 1: (5, 0)", "not plotted yet", "2 of 4 plotted", "Marker at (2, 1)". On the grid: "F₁", "F₂", "F".
+  - *After checking:* "Every point fits the rule." "Both foci are in the right place." "The focus is in the right place." "Plot every point first." "3 of the 4 points fit the rule. Each point needs its own place." "1 of the 2 foci is in the right place." "The focus is not there."
+  - *Hints, distances that add:* "For each point, find its distance from F₁ and its distance from F₂. Then add them." "Start with points on the line through the foci, and points on the line halfway between them." "The curve is the same on both sides of each of those lines."
+  - *Hints, distances that differ:* "For each point, find its distance from F₁ and its distance from F₂. Then subtract." "Start with points on the line through the foci, between them." "The curve has two branches, and one is the mirror image of the other."
+  - *Hints, a focus and a line:* "Each point is as far from F as it is from the dashed line." "Start with the point halfway between F and the dashed line." "Then look at the points level with F."
+  - *Hints for two foci:* "For an ellipse, c² = a² − b², where a² is the larger number under a square." "For a hyperbola, c² = a² + b²." "Each focus is c from the center, along the axis that the curve crosses at a."
+  - *Hints for one focus:* "Write the equation as (x − h)² = 4p(y − k), or as (y − k)² = 4p(x − h)." "The vertex is (h, k). The focus is p from the vertex, inside the curve."
+  - *On paper:* "F₁ and F₂ are the foci. Mark the points on the grid, then sketch the curve through them." For a hyperbola: "… then sketch the two branches of the curve." For a parabola: "F is the focus, and the dashed line is the directrix. Mark the points on the grid, then sketch the curve through them." Or: "Mark the two foci on the grid." "Mark the focus on the grid."
+  - *On the printed answer key, for the teacher only:* "Any 4 of these: (0, −4), (0, 4), …"
 
 #### As a Live Challenge round
 

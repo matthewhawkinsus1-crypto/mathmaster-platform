@@ -1,0 +1,293 @@
+From 470af87a0582785e00329e916a3706ec682ddc54 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 17:01:21 +0000
+Subject: [PATCH] Switch ledger: the new courses set with conic sections
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/exactMath/pointAnswer.mjs.json        | 3 +--
+ .../functions/shared/pathQuestionQuality.mjs.json          | 3 +--
+ .../functions/shared/pathVectorGridGrading.mjs.json        | 3 +--
+ .../functions/shared/secureToolCertification.mjs.json      | 3 +--
+ .../shared/serverGrading/declarations/vectorGrid.mjs.json  | 4 +---
+ .../shared/serverGrading/tools/vectorGrid.mjs.json         | 3 +--
+ .../shared/toolMath/vectorGrid/movingPoint.mjs.json        | 2 +-
+ .../shared/toolMath/vectorGrid/vectorGridMarks.mjs.json    | 4 +---
+ .../shared/toolMath/vectorGrid/vectorGridMath.mjs.json     | 6 +-----
+ .../src/platform/contract/newCourseIntents.js.json         | 3 +--
+ .../src/platform/contract/vectorGridIntent.js.json         | 6 +-----
+ .../platform/resources/assignmentWorksheetPdfModel.js.json | 6 ++----
+ .../platform/resources/assignmentWorksheetVisuals.js.json  | 4 +---
+ .../src/platform/resources/newCourseWorksheet.js.json      | 7 +------
+ docs/plans/switch-ledger/src/tools/toolCatalog.js.json     | 3 +--
+ .../switch-ledger/src/tools/toolStatePersistence.js.json   | 5 ++---
+ .../switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json | 6 +-----
+ .../switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json | 5 +----
+ .../src/tools/vectorGrid/vectorDrawing.js.json             | 3 +--
+ 19 files changed, 21 insertions(+), 58 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+index 425ba59e28f73f086bf0a68dc008d9d6a0a2180e..bdb80fc19c56daaf383fbdfc89095149cf69899f 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"437809ed67df8bc8","at":"+1,79 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"51667f22d64202dd","at":"+80,13","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"}
++{"key":"f1dbe2db279bd5d3","at":"+1,92 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index 78a7dabfdf4ba6cf6894afb15822ccee0f73e4e8..fa45dc3583c59fa532132bf124e9db6d09bbadb0 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -1,6 +1,5 @@
+ [
+-{"key":"39fe1af211794ffa","at":"+95,10","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"40d3fa314c761feb","at":"+103","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
++{"key":"0fae780946f713f5","at":"+95,10","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json
+index 1b242543e67e0ac4857485ef3ad3787a016108dd..27ee13c3c7b78744b728fbb29e1121f680c46242 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathVectorGridGrading.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"be4a47ec2ff0dfe4","at":"+1,30 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"dd20bc163496cf34","at":"+12","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"}
++{"key":"ae1d225f9a4841f4","at":"+1,30 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+index a29d350f54f01405eba7a807bbee5b23c451bf20..44ea083b23278f4a09b28c90ecbc6c85b1733853 100644
+--- a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+@@ -1,6 +1,5 @@
+ [
+-{"key":"0fcfd49449d5ca53","at":"+385","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"b50f7eb7ee7f6424","at":"+311,84","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
++{"key":"a3c5ed93a25fb2a5","at":"+311,84","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"d36fa4eef5283595","at":"+401,5","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"da7450b0b058592d","at":"+397","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"db2c64f88b8335d6","at":"+51","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"}
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json
+index 04b76c0e8fd0207d6273aa21f05748a12b4932b1..01432631606f076cdd7b7052243df4d5102c47b5 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/vectorGrid.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"7479c8dac44117f7","at":"+23","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"e1415ba34e6ffcc9","at":"+1,26 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"f9a4a201485f3275","at":"+18,2","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"}
++{"key":"01de4fa8f5086a99","at":"+1,27 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json
+index 045ad871a0925761212b596714b42c349e96bd53..3687036d52bf27c6fed223c97712487bd7d29c71 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/vectorGrid.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"4486e9361fb0f2a0","at":"+29","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"d42a4d8f0a7ebbfc","at":"+1,31 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"7cdf979c06109e3f","at":"+1,31 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+index 3457e8f219011ea082fa06c0b6d93c9b7cf8bc04..721d233651d82ff00d9da0c8d8a75b855d2d1f1e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/movingPoint.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c0797c27eea5f0a2","at":"+1,105 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"618beed2d38dfc95","at":"+1,105 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+index dc48ef5aa00da6381e083255ac435438279d4227..f41fa2955309c9da099a206fb2b57720f9609b92 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"08bb8a0d94013e04","at":"+13","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"598a4f73937d8c44","at":"+35","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"8b8870194aeb21c0","at":"+1,73 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"ca7822a8e950924e","at":"+1,82 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+index 9e794f4daf58471ee16495aee36b9b7ebb545029..a9217701b32ebd1899cfd96e363b9acd075fc48b 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/vectorGrid/vectorGridMath.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"1642357184d85ef5","at":"+22","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"316b44e45d5995b0","at":"+19","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"4dc249dfd4c25ea2","at":"+84,3","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"cbdbaef5179a00e0","at":"+1,150 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"d991d6e554bf789b","at":"+149","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"}
++{"key":"1b1255143cb7b944","at":"+1,154 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 25d383d76d74ae9ede1a4e4726bc1999047e663b..3138659174f71b540f451bc600ed0e2c0e86059d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"57a474b83db18d9e","at":"+1,59 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
+-{"key":"d3f3731b286120a4","at":"+52","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"}
++{"key":"c358003f8a08846a","at":"+1,59 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+index 6e36e41e1477fd67fda68dd747f54b842e9aedc8..858b27f95e06d87cbc5d66d38e2366805961f5c4 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/vectorGridIntent.js.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"6fdf5ee77458c2da","at":"+33,6","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"747e83e8afe54db8","at":"+6","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"7fccf23108114163","at":"+3","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"c3885b752f23016f","at":"+1,32 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"c3c8c3271284a30d","at":"+13,2","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"}
++{"key":"822e8a3577bd3c37","at":"+1,39 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 98f24610409143215361260ef12c3ec7d2ff1e84..cc5169c226ef2e34da6585fe84a43c9c3ee6d1ef 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -1,9 +1,9 @@
+ [
+-{"key":"0197e69df167740e","at":"+6","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"},
+ {"key":"02add630d2faae2a","at":"+360,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"08ef715f0a74e7e2","at":"+495,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"1a2b645d8092cc32","at":"+489,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"25f87755256cbeb7","at":"+544,8","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"297a24816878bf14","at":"+5,2","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"3632980ff634ef85","at":"+277,2","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"3796d6a0292270c2","at":"+482,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"39ee1c431cc10a3d","at":"+286,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+@@ -12,11 +12,9 @@
+ {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"57b0368bdb2a896d","at":"+397","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6f6cfbcfe2deead1","at":"+415,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+-{"key":"766a5d290b3256e0","at":"+473","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"},
+-{"key":"77bf846a2e671f65","at":"+463,22","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"a38ca3f6fa87482c","at":"+524,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a5e39f413949bceb","at":"+507,4","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"b533f81c07656196","at":"+468,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"ca9b329056bd85f7","at":"+5,2","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"}
++{"key":"ceb8ba0c82e12771","at":"+463,23","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index b1a781219565da3442bab9a0cbbb122b0d29aa3b..57e1c980c136e29b34c6e44a75a27dc1e834a3e2 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -17,7 +17,6 @@
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"4de2b77cdf3d7283","at":"+690,154","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -35,6 +34,7 @@
+ {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"95f03ca3aebacd5c","at":"+690,163","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9fe66ed91e909846","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -50,14 +50,12 @@
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"c47536f8196705ba","at":"+11,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"ce17412e304807c9","at":"+748","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+-{"key":"e0f47e3c4d144240","at":"+768,9","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+ {"key":"e5ec3b525fc3f243","at":"+504,4","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 87a00e5c1779fe546bfda5707f1fb893598e2bad..826ed4105c6db19810804a5c96307fc55d22737e 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"447053665a7e5a5c","at":"+201,18","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"5de39b8732d80f98","at":"+224","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"9d51a9cbf3379acd","at":"+1,281 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
+-{"key":"b73fc1922b1e0a79","at":"+17","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"ef13ce864100af3b","at":"+16","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"},
+-{"key":"f9613a9ba4ac62ab","at":"+283,10","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"}
++{"key":"0cbeaa03faba9c90","at":"+1,312 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+index 029753eae76dc64ecfcca18d8392d04ac4ff68ef..b64997ee6e4b51d28f5a32b22dad70e06181daff 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"149638a483e603e9","at":"+6","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"570e32607aab694e","at":"+44,4","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"94812fa6722dffbd","at":"+5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"c74e3af9abd8c527","at":"+47","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
++{"key":"aa45765a51cb97e6","at":"+44,4","box":"b","what":"the new courses, drawn only with NEW_COURSES on"},
+ {"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index f9efc2b7d11025d160cbc0eb1b90c632b3498434..cfc6f9590ba2857ecb1d6c88236fb1cbf4f3f319 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+-{"key":"512d0c29b9dafa3e","at":"+242","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"8cc6f6626db034de","at":"+216,31","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"b6411b05efe7749b","at":"+216,31","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json
+index b69fcd3cf896d60c0b0dcea01b09a59945a6ad1b..0c92e836976a210a5c7556ac972a9e597e9504b1 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/VectorGrid.jsx.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"697bf7f32c50bc9e","at":"+61","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"6f9cb50b336ac3e3","at":"+16","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"84840ecb32c7778d","at":"+25","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"9e5c414cec23e717","at":"+64","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"de505c2570804f32","at":"+1,161 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"ad9eff5acbd71e18","at":"+1,164 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json b/docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json
+index 89a71669e9237e4f70aa15b8878333ee5613a4b0..15b86a5404efcfbc60d61b27777bbcdc067c6e8a 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/gridPieces.jsx.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"0b4a1286b0403955","at":"+13,3","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"8861458cda52a278","at":"+18","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"b387fc88f32c4031","at":"+5","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"},
+-{"key":"fb6533d7a24550d2","at":"+1,67 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"}
++{"key":"3ba20b58ec95984e","at":"+1,70 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+index 79210d05a7223951857f350d2dc0e79615633cb1..276add2f3cc26e02ed86c36844700dc9ff3f2d5b 100644
+--- a/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/vectorGrid/vectorDrawing.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"52158e8ab707a6c4","at":"+1,83 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point on the square grid, one more kind of question of Precalculus"},
+-{"key":"5457fdd59c0c94f9","at":"+97,2","box":"b","what":"conic sections, a fourth mode of the arrows' tool, drawn only with NEW_COURSES on"}
++{"key":"efc6b3c311656e0d","at":"+1,98 (added)","box":"b","what":"the new courses, drawn only with NEW_COURSES on"}
+ ]
+-- 
+2.43.0
+

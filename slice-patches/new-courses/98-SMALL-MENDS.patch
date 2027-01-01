@@ -1,0 +1,391 @@
+From c4ae24e1cab5d2a5c4bd58e657f445c1cb66f03f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 16:31:29 +0000
+Subject: [PATCH] Precalculus: small mends to the arrows, the moving point and
+ the key for polar points
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/pointAnswer.mjs.json     |  3 +-
+ .../assignmentWorksheetPdfModel.js.json       |  2 ++
+ .../resources/newCourseWorksheet.js.json      |  4 ++-
+ functions/shared/exactMath/pointAnswer.mjs    | 13 ++++++++
+ .../toolMath/vectorGrid/movingPoint.mjs       |  6 ++--
+ .../toolMath/vectorGrid/vectorGridMarks.mjs   | 13 ++++++--
+ .../resources/assignmentWorksheetPdfModel.js  |  3 +-
+ src/platform/resources/newCourseWorksheet.js  | 11 +++++++
+ src/tools/vectorGrid/vectorDrawing.js         | 33 +++++++++++++------
+ tests/browser/movingPoint.mjs                 |  2 +-
+ tests/platform/movingPoint.test.mjs           | 26 ++++++++++++---
+ tests/platform/newCourseWorksheet.test.mjs    |  9 +++++
+ tests/platform/pointAnswer.test.mjs           | 10 +++++-
+ tests/platform/vectorGrid.test.mjs            | 17 +++++++++-
+ 14 files changed, 126 insertions(+), 26 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+index 6c9d759aea831496dcfb1c63b80f84f2ce83b3ed..425ba59e28f73f086bf0a68dc008d9d6a0a2180e 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/pointAnswer.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"437809ed67df8bc8","at":"+1,79 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"}
++{"key":"437809ed67df8bc8","at":"+1,79 (added)","box":"b","what":"behind NEW_COURSES: an exact answer box that takes a point, in rectangular or polar coordinates"},
++{"key":"51667f22d64202dd","at":"+80,13","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index c997548f9bb14103046c13a5dd66d10dab98ef2d..98f24610409143215361260ef12c3ec7d2ff1e84 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0197e69df167740e","at":"+6","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"},
+ {"key":"02add630d2faae2a","at":"+360,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"08ef715f0a74e7e2","at":"+495,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"1a2b645d8092cc32","at":"+489,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+@@ -11,6 +12,7 @@
+ {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"57b0368bdb2a896d","at":"+397","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6f6cfbcfe2deead1","at":"+415,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
++{"key":"766a5d290b3256e0","at":"+473","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"},
+ {"key":"77bf846a2e671f65","at":"+463,22","box":"b","what":"behind NEW_COURSES: vectors drawn as arrows on a square grid, one more tool of Precalculus"},
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"a38ca3f6fa87482c","at":"+524,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index ed1b27dc80c589e0c992de78d89f73693981408c..8f4641efdc747319755040d6f91362819bc8ef26 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"9d51a9cbf3379acd","at":"+1,281 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"}
++{"key":"9d51a9cbf3379acd","at":"+1,281 (added)","box":"b","what":"behind NEW_COURSES: a pair of parametric equations plotted point by point, asked in the question's own letter"},
++{"key":"ef13ce864100af3b","at":"+16","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"},
++{"key":"f9613a9ba4ac62ab","at":"+283,10","box":"b","what":"small mends to vectors, parametric graphs and the printed key for polar points, drawn only with NEW_COURSES on"}
+ ]
+diff --git a/functions/shared/exactMath/pointAnswer.mjs b/functions/shared/exactMath/pointAnswer.mjs
+index a32780525ce09869c9ab3555176c448fed2f9ee2..3caecaeb2f6ae583d191dcc067a483662972254f 100644
+--- a/functions/shared/exactMath/pointAnswer.mjs
++++ b/functions/shared/exactMath/pointAnswer.mjs
+@@ -77,3 +77,16 @@ export const pointSettingProblems = ({ ask, r, oneTurn }) => [
+   ...(r !== undefined && !['positive', 'negative'].includes(r) ? ['has "r" that is not "positive" or "negative"'] : []),
+   ...(oneTurn !== undefined && typeof oneTurn !== 'boolean' ? ['has "oneTurn" that is not true or false'] : []),
+ ];
++
++/** The same point with r the other way, for an answer key: (√2, π/4) is also (−√2, 5π/4). '' where the question takes only one name. */
++export const otherName = (key, spec) => {
++  if (spec?.ask !== 'polar' || spec.r) return '';
++  const { angle } = readPoint(key, spec);
++  const r = /\(([^,]*),/.exec(key)[1].trim();
++  // "√2 − 1" has no short opposite, and the pole has no other way to go.
++  if (/.[-+−]/.test(r) || !nearValue(readExpression(r), {}, spec.angles)) return '';
++  const { n, d } = rMod(rAdd(angle, halfTurn(spec.angles)), wholeTurn(spec.angles));
++  const degrees = spec.angles === 'degrees';
++  const turn = `${!degrees && n === 1n ? '' : n}${degrees || n === 0n ? '' : 'π'}${d === 1n ? '' : `/${d}`}${degrees ? '°' : ''}`;
++  return `(${/^[-−]/.test(r) ? r.slice(1).trim() : `−${r}`}, ${turn})`;
++};
+diff --git a/functions/shared/toolMath/vectorGrid/movingPoint.mjs b/functions/shared/toolMath/vectorGrid/movingPoint.mjs
+index 0691a681ae19a0d46d024a82b16bc6dbcc1398b7..b2b00b431e23e829288c242b044ec98fdb53c8a5 100644
+--- a/functions/shared/toolMath/vectorGrid/movingPoint.mjs
++++ b/functions/shared/toolMath/vectorGrid/movingPoint.mjs
+@@ -82,6 +82,9 @@ export const readMovingPoint = (question, { issued, usual, least, most }) => {
+   if (new Set(wanted.map(String)).size < FEWEST_TIMES) return fail(`has fewer than 3 different points, which do not show the path: choose other values of ${letter}`);
+   const path = times.slice(1).flatMap(({ is }, index) => Array.from({ length: STEPS }, (_, step) => point(times[index].is + ((is - times[index].is) * step) / STEPS))).concat([wanted.at(-1)]);
+   if (!path.flat().every(Number.isFinite)) return fail(`has a value of ${letter} between ${times[0].says} and ${times.at(-1).says} with no point, so its path has a gap`);
++  // The whole path is drawn once it is right, so it needs room for all of it, not only its points.
++  const needed = Math.ceil(Math.max(...path.flat().map(Math.abs)) - 1e-9);
++  if (needed > (reachAsked ?? most)) return fail(`needs a grid that reaches ${needed}, more than ${reachAsked ?? most}`);
+   // Between two of those places it is drawn straight: a path that is not nearly straight there, as y = 4sin(40πt), would be drawn as another.
+   const strays = path.slice(1).some(([x, y], index) => {
+     const step = Math.floor(index / STEPS);
+@@ -89,9 +92,6 @@ export const readMovingPoint = (question, { issued, usual, least, most }) => {
+     return !at.every(Number.isFinite) || Math.hypot(at[0] - path[index][0] - (x - path[index][0]) * OFF, at[1] - path[index][1] - (y - path[index][1]) * OFF) > 0.5;
+   });
+   if (strays) return fail(`turns too quickly between its points to be drawn: choose values of ${letter} closer together`);
+-  // The whole path is drawn once it is right, so it needs room for all of it, not only its points.
+-  const needed = Math.ceil(Math.max(...path.flat().map(Math.abs)) - 1e-9);
+-  if (needed > (reachAsked ?? most)) return fail(`needs a grid that reaches ${needed}, more than ${reachAsked ?? most}`);
+   return { ok: true, mode: 'movingPoint', asked: times.map(({ says }) => ({ t: says })), letter, wanted, path, reach: reachAsked ?? Math.min(most, Math.max(usual, needed + 1)) };
+ };
+ 
+diff --git a/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs b/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
+index a076223229ab123f0e007c54189254da77ef8a0d..7fc1ebe2afbff67507920011f24b6fa20591be47 100644
+--- a/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
++++ b/functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs
+@@ -49,10 +49,17 @@ export const vectorGridParts = (read, work) => {
+   return parts;
+ };
+ 
++/* Do two arrows lie on one line, with more than a point of it in both? */
++const covers = ([x1, y1, x2, y2], [x3, y3, x4, y4]) => {
++  const [across, up] = [x2 - x1, y2 - y1];
++  if (across * (y4 - y3) !== up * (x4 - x3) || across * (y3 - y1) !== up * (x3 - x1)) return false;
++  const [start, end] = [[x3, y3], [x4, y4]].map(([x, y]) => (x - x1) * across + (y - y1) * up).sort((a, b) => a - b);
++  return start < across * across + up * up && end > 0;
++};
+ /* Where a key's arrows may be moved to: not at all, then about two squares away, then wherever. */
+ const MOVES = /* @__PURE__ */ Object.freeze(Array.from({ length: 81 }, (_, index) => [(index % 9) - 4, Math.floor(index / 9) - 4])
+   .sort(([x, y], [x2, y2]) => (x || y ? Math.abs(Math.hypot(x, y) - 2) + 1 : 0) - (x2 || y2 ? Math.abs(Math.hypot(x2, y2) - 2) + 1 : 0)));
+-/** One right answer, for an answer key: from where the question says, or from (0, 0), or wherever it fits; and not on top of an arrow that is already drawn, when there is room beside it. */
++/** One right answer, for an answer key: from where the question says, or from (0, 0), or wherever it fits; and not along an arrow that is already drawn, when there is room beside it. */
+ export const rightArrows = ({ mode, given = [], wanted, from, reach }) => {
+   const steps = mode === 'tipToTail' ? wanted.slice(0, -1) : wanted;
+   const places = steps.reduce((all, [x, y]) => [...all, [all.at(-1)[0] + x, all.at(-1)[1] + y]], [[0, 0]]);
+@@ -68,6 +75,6 @@ export const rightArrows = ({ mode, given = [], wanted, from, reach }) => {
+     return mode === 'tipToTail' ? [...arrows, [...places[0], ...places.at(-1)]] : arrows;
+   };
+   if (from) return arrowsOf([0, 0]);
+-  const taken = given.map(({ by, from: [x, y] }) => String([x, y, x + by[0], y + by[1]]));
+-  return MOVES.map(arrowsOf).find((arrows) => arrows.every((arrow) => arrowIn(arrow, reach) && !taken.includes(String(arrow)))) || arrowsOf([0, 0]);
++  const taken = given.map(({ by, from: [x, y] }) => [x, y, x + by[0], y + by[1]]);
++  return MOVES.map(arrowsOf).find((arrows) => arrows.every((arrow) => arrowIn(arrow, reach) && !taken.some((other) => covers(arrow, other)))) || arrowsOf([0, 0]);
+ };
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 9ceed0f13f0e3620a2186a79ec1abf792ceedf2e..d6585eb78f892d2e7cf4b0b0e47b81eb5c5c6ba1 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -3,7 +3,7 @@ import { PRINT_OUTPUT_MODES } from './printOutputModes.js';
+ import { matrixLabAnswerLines } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
+ import { polynomialWorkshopAnswerLines } from '../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
+ import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
+-import { arrowWorksheet, circleWorksheet, pieceWorksheet, polarWorksheet, proofWorksheet, shapesWorksheet, waveWorksheet } from './newCourseWorksheet.js';
++import { arrowWorksheet, circleWorksheet, pieceWorksheet, pointWorksheet, polarWorksheet, proofWorksheet, shapesWorksheet, waveWorksheet } from './newCourseWorksheet.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+@@ -470,6 +470,7 @@ const newCoursePrint = (question, includeAnswers) => {
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'waveGraph') return waveWorksheet(question, { includeAnswers });
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'polarGrid') return polarWorksheet(question, { includeAnswers });
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'vectorGrid') return arrowWorksheet(question, { includeAnswers });
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && Array.isArray(question.answerFields)) return pointWorksheet(question, { includeAnswers });
+   return { givens: [], visuals: [], answerLines: [] };
+ };
+ 
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 7f4e672286d9818ef3fa58142497a2c6e9831897..7eeb234050a7bd61e5baa82b7e854df1ca4edbb2 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -13,6 +13,7 @@
+  */
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
+ import { readVectorGrid, vectorOf, vectorText } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMath.mjs';
++import { otherName } from '../../../functions/shared/exactMath/pointAnswer.mjs';
+ import { STEPS, pointWords } from '../../../functions/shared/toolMath/vectorGrid/movingPoint.mjs';
+ import { rightArrows } from '../../../functions/shared/toolMath/vectorGrid/vectorGridMarks.mjs';
+ import { placeText, readPolarGrid } from '../../../functions/shared/toolMath/polarGrid/polarGridMath.mjs';
+@@ -279,3 +280,13 @@ export const waveWorksheet = (question, { includeAnswers = false } = {}) => {
+     answerLines: [waveText(wave)],
+   };
+ };
++
++/** What a box that takes a polar point adds to the key: another name of the point, where the question takes any. */
++export const pointWorksheet = (question, { includeAnswers = false } = {}) => ({
++  ...NOTHING,
++  answerLines: !includeAnswers ? [] : (question.answerFields || []).flatMap(({ answer, answerForm, exactAnswer }) => {
++    if (answerForm !== 'exactAnswer' || typeof answer !== 'string') return [];
++    const other = otherName(answer, exactAnswer);
++    return other ? [`Another name of this point is right too, such as ${other}.`] : [];
++  }),
++});
+diff --git a/src/tools/vectorGrid/vectorDrawing.js b/src/tools/vectorGrid/vectorDrawing.js
+index e43198799cfdce6ddbb90dd566b9264f5e4c9b20..1dc30a0402ada4103abaee53f17447a81e4a119f 100644
+--- a/src/tools/vectorGrid/vectorDrawing.js
++++ b/src/tools/vectorGrid/vectorDrawing.js
+@@ -31,17 +31,30 @@ export const arrowShape = ([x, y, x2, y2], reach) => {
+ /** How far a place is from the nearest of these, and how much nearer its own arrow a name should be than any other. */
+ const gap = ([x, y], all) => Math.min(...all.map(([x2, y2]) => Math.hypot(x - x2, y - y2)));
+ const CLEAR = 16;
+-/** An open head that shows the way from one place to another, at the middle between them; null when they are one place. */
+-export const wayMark = (from, to, reach, at = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]) => {
+-  const [[x1, y1], [x2, y2], [x, y]] = [from, to, at].map((place) => spotOf(place, reach));
+-  const far = Math.hypot(x2 - x1, y2 - y1);
+-  if (far < 1e-9) return null;
+-  const [across, down] = [(x2 - x1) / far, (y2 - y1) / far];
+-  return [[x - across * 7 - down * 8, y - down * 7 + across * 8], [x + across * 7, y + down * 7], [x - across * 7 + down * 8, y - down * 7 - across * 8]];
++/** Room a mark leaves for the dot at each end of its line, and the least size it is drawn at. */
++const DOT = 9;
++const LEAST = 0.45;
++/**
++ * A small open arrowhead on a line through these spots, [x, y] on the screen, which shows the way along it. It is a little
++ * past halfway, so that a path that comes back on its own line has two marks beside each other, and smaller between two
++ * dots close together. null where the line goes nowhere or has no room for one.
++ */
++const markOn = (line) => {
++  const pieces = line.slice(1).map((to, index) => ({ from: line[index], to, long: Math.hypot(to[0] - line[index][0], to[1] - line[index][1]) })).filter(({ long }) => long > 1e-9);
++  const room = pieces.reduce((sum, { long }) => sum + long, 0) - 2 * DOT;
++  const size = Math.min(1, room / 16);
++  if (size < LEAST) return null;
++  let left = DOT + room / 2 + Math.min(8 * size, room / 2 - 7 * size);
++  const { from, to, long } = pieces.find((piece) => { left -= piece.long; return left <= 0; }) || pieces.at(-1);
++  const [across, down] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
++  const [x, y] = [to[0] + across * left, to[1] + down * left];
++  const [along7, out8] = [7 * size, 8 * size];
++  return [[x - across * along7 - down * out8, y - down * along7 + across * out8], [x + across * along7, y + down * along7], [x - across * along7 + down * out8, y - down * along7 - across * out8]];
+ };
+-/** The way marks of a whole path (movingPoint.mjs), one halfway from each t to the next. */
+-export const pathMarks = (path, steps, reach) => Array.from({ length: (path.length - 1) / steps }, (_, index) => index * steps + steps / 2)
+-  .map((middle) => wayMark(path[middle - 1], path[middle + 1], reach, path[middle])).filter(Boolean);
++export const wayMark = (from, to, reach) => markOn([from, to].map((place) => spotOf(place, reach)));
++/** The way marks of a whole path (movingPoint.mjs), one between each t and the next. */
++export const pathMarks = (path, steps, reach) => Array.from({ length: (path.length - 1) / steps }, (_, index) => path.slice(index * steps, (index + 1) * steps + 1))
++  .map((part) => markOn(part.map((place) => spotOf(place, reach)))).filter(Boolean);
+ const half = (text, size) => Math.max(0.58 * size * text.length, size * 0.7) / 2;
+ /** How far two boxes [x, y, half width, half height] run into each other. */
+ const over = ([x, y, w, h], [x2, y2, w2, h2]) => Math.max(0, Math.min(w + w2 - Math.abs(x - x2), h + h2 - Math.abs(y - y2)));
+diff --git a/tests/browser/movingPoint.mjs b/tests/browser/movingPoint.mjs
+index 57f726c2389a69652cdaffedca2be7c062568082..c1d10209d54283c4da864e9353f325df96c58cb5 100644
+--- a/tests/browser/movingPoint.mjs
++++ b/tests/browser/movingPoint.mjs
+@@ -102,7 +102,7 @@ try {
+       ways.forEach(([one, head, two], index) => {
+         const [from, to] = [points[index], points[index + 1]].map((place) => spot(where, place));
+         const back = [(one[0] + two[0]) / 2, (one[1] + two[1]) / 2];
+-        assert.ok(Math.hypot(head[0] - to[0], head[1] - to[1]) < Math.hypot(back[0] - to[0], back[1] - to[1]) && near(head, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 14), `${at(item)}: mark ${index + 1} shows the way`);
++        assert.ok(Math.hypot(head[0] - to[0], head[1] - to[1]) < Math.hypot(back[0] - to[0], back[1] - to[1]) && near(head, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 24), `${at(item)}: mark ${index + 1} shows the way`);
+       });
+       for (const text of await page.locator(`${GRID} text`).evaluateAll((all) => all.map((one) => { const [box, grid] = [one, one.ownerSVGElement].map((each) => each.getBoundingClientRect()); return { says: one.textContent, px: (parseFloat(getComputedStyle(one).fontSize) * grid.width) / 470, inside: box.left >= grid.left && box.right <= grid.right && box.top >= grid.top && box.bottom <= grid.bottom }; }))) assert.ok(text.px >= 12 && text.inside, `${at(item)}: ${JSON.stringify(text)}`);
+       // Everything it says of t is in the question's own letter.
+diff --git a/tests/platform/movingPoint.test.mjs b/tests/platform/movingPoint.test.mjs
+index 7487a29a950d606553ec2d65635e1a8f78ec113b..8d2a555966f3ad7247d2c5299b6e141f99f77043 100644
+--- a/tests/platform/movingPoint.test.mjs
++++ b/tests/platform/movingPoint.test.mjs
+@@ -117,7 +117,7 @@ test('a question that cannot be drawn is refused, and says why', () => {
+     [{ at: ['0', '1'] }, /3 to 9 values/], [{ at: Array.from({ length: 10 }, (_, t) => t) }, /3 to 9 values/], [{ at: ['0', '2', '1'] }, /in order, smallest first/], [{ at: ['0', '1', '1'] }, /in order, smallest first/],
+     [{ at: ['0', '1/2', '1'] }, /t = 1\/2, where the point is not on a crossing/], [{ parametric: 'x = t, y = sqrt(t)', at: ['-1', '0', '1'] }, /no point at t = −1/],
+     [{ parametric: 'x = t, y = 4/t', at: ['-2', '-1', '1', '2'] }, /a grid that reaches|so its path has a gap/], [{ parametric: 'x = 2, y = t^2', at: ['-1', '0', '1'] }, /fewer than 3 different points/],
+-    [{ parametric: 'x = 5t, y = t', at: ['0', '1', '3'] }, /reaches 15, more than 12/], [{ parametric: 'x = t, y = 4sin(40πt)', at: ['0', '1', '2'] }, /turns too quickly between its points/], [{ parametric: 'x = 5θ, y = θ', at: ['0', '1/3', '1'] }, /asks for θ = 1\/3.*values of θ/], [{ reach: 3 }, /whole number from 4 to 12/], [{ reach: '8' }, /whole number from 4 to 12/],
++    [{ parametric: 'x = 5t, y = t', at: ['0', '1', '3'] }, /reaches 15, more than 12/], [{ parametric: 'x = t, y = 4sin(40πt)', at: ['0', '1', '2'] }, /turns too quickly between its points/], [{ parametric: 'x = t, y = 4/(3t - 2)', at: ['0', '1', '2'] }, /needs a grid that reaches 160/], [{ parametric: 'x = 5θ, y = θ', at: ['0', '1/3', '1'] }, /asks for θ = 1\/3.*values of θ/], [{ reach: 3 }, /whole number from 4 to 12/], [{ reach: '8' }, /whole number from 4 to 12/],
+   ]) assert.match(why(more), words, JSON.stringify(more));
+ });
+ 
+@@ -168,17 +168,35 @@ test('the marks show the way the point moves, one for each step, and none where
+   for (const [name, points] of Object.entries(RIGHT)) {
+     const { path, reach } = readVectorGrid(ITEMS[name]);
+     const marks = pathMarks(path, STEPS, reach);
+-    const halfway = spotOf(path[STEPS / 2], reach);
+-    assert.ok(Math.hypot(marks[0][1][0] - halfway[0], marks[0][1][1] - halfway[1]) < 7.5, `${name}: halfway from one t to the next`);
+     assert.equal(marks.length, points.length - 1, name);
+     marks.forEach(([tail, tip, other], index) => {
+-      const [from, to] = [path[index * STEPS + STEPS / 2 - 1], path[index * STEPS + STEPS / 2 + 1]].map((place) => spotOf(place, reach));
+       const back = [(tail[0] + other[0]) / 2, (tail[1] + other[1]) / 2];
++      const middle = [(tip[0] + back[0]) / 2, (tip[1] + back[1]) / 2];
++      const spots = path.slice(index * STEPS, (index + 1) * STEPS + 1).map((place) => spotOf(place, reach));
++      const gaps = spots.map((spot) => Math.hypot(spot[0] - middle[0], spot[1] - middle[1]));
++      const at = gaps.indexOf(Math.min(...gaps));
++      assert.ok(gaps[at] < 2 && at > STEPS / 4 && at < 0.8 * STEPS, `${name}: on the path, near halfway from one t to the next: ${gaps[at]} at ${at}`);
++      const [from, to] = [spots[at - 1], spots[at + 1]];
+       assert.ok((tip[0] - back[0]) * (to[0] - from[0]) + (tip[1] - back[1]) * (to[1] - from[1]) > 0, `${name} ${index}`);
+     });
+   }
+ });
+ 
++test('a mark keeps clear of the dots, and of the mark that comes back', () => {
++  const at = ([x, y]) => spotOf([x, y], 12);
++  for (let x = 0; x <= 6; x += 1) for (let y = 0; y <= 6; y += 1) {
++    const [from, to] = [at([0, 0]), at([x, y])];
++    const mark = wayMark([0, 0], [x, y], 12);
++    if (x + y < 2 || (x === 1 && y === 1)) { assert.equal(mark, null, `no room from (0, 0) to (${x}, ${y})`); continue; }
++    if (x + y > 2) assert.ok(mark, `${x}, ${y}`);
++    mark?.forEach((corner) => [from, to].forEach((dot) => assert.ok(Math.hypot(corner[0] - dot[0], corner[1] - dot[1]) >= 8.9, `(${x}, ${y}): a mark on a dot`)));
++    const back = wayMark([x, y], [0, 0], 12);
++    // Measured along the line: where one ends the other has not begun.
++    const along = (corners) => corners.map((corner) => ((corner[0] - from[0]) * (to[0] - from[0]) + (corner[1] - from[1]) * (to[1] - from[1])) / Math.hypot(to[0] - from[0], to[1] - from[1]));
++    if (x + y > 4) assert.ok(Math.min(...along(mark)) > Math.max(...along(back)), `(${x}, ${y}): the two marks cross`);
++  }
++});
++
+ test('assigned: ten questions import with no error, and the server marks each; the answers are worked by hand', () => {
+   const { model, questions, semantic } = compileTeacherImport(text);
+   assert.deepEqual([model.errors, semantic.errors, model.warnings, model.isValid], [[], [], [], true]);
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index bf6a0125a3b5bef61fc44a21ab7106dd441a8312..bf000fb86a3d2cf405f127d3222a294537ebc1f3 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -252,6 +252,15 @@ test('a point that moves: a student\'s copy has an empty table and an empty grid
+   assert.deepEqual([full.visuals[1].arrows.points, full.visuals[1].arrows.path.length, full.visuals[1].arrows.steps], [[[0, 0], [-3, 1], [-4, 2], [-3, 3], [0, 4]], 161, 40]);
+   assert.deepEqual(full.answerLines, ['t = 0: (0, 0); t = 1: (−3, 1); t = 2: (−4, 2); t = 3: (−3, 3); t = 4: (0, 4)']);
+ });
++test('a typed polar point: the key says that another name is right too, where the question takes any', () => {
++  const [lines, paper, off] = ['globalThis.__NEW_COURSES__ = true;', 'globalThis.__NEW_COURSES__ = true;', ''].map((on, index) => run(on, `
++    const { questions } = compileTeacherImport(readFileSync('docs/plans/new-courses/teacher-import/Polar_and_Rectangular_Points.json', 'utf8'));
++    return questions.map((question) => (${index === 1} ? student(question) : key(question)).answerLines?.filter((line) => /other name/.test(line)) ?? []);`));
++  const says = (name) => [`Another name of this point is right too, such as ${name}.`];
++  // Worked by hand: (1, 1), (0, −5) and (−3, 0), and none for the two questions that ask for one name.
++  assert.deepEqual(lines, [[], says('(−√2, 5π/4)'), [], says('(−5, 90°)'), [], [], says('(−3, 0)'), [], [], []]);
++  assert.deepEqual([paper.flat(), off.flat()], [[], []]);
++});
+ test('the unit circle: a student\'s copy has the circle and nothing of the answer; the key draws it and says it', () => {
+   const found = run(ON, 'return ["turn", "back", "wheel", "side", "sine", "reference"].map((name) => [student(C[name]), key(C[name])]);');
+   const answers = [
+diff --git a/tests/platform/pointAnswer.test.mjs b/tests/platform/pointAnswer.test.mjs
+index e1274a79d9aabd23a14a0785ca3418eac1727de5..c14a1630e08c3308df65d6141a47d53a123420a6 100644
+--- a/tests/platform/pointAnswer.test.mjs
++++ b/tests/platform/pointAnswer.test.mjs
+@@ -31,7 +31,7 @@ const POINT = { angles: 'radians', ask: 'point' };
+ const CASES = [
+   [POLAR, '(2, π/3)', [
+     ['(2,π/3)', 'right'], ['(-2,4π/3)', 'right'], ['(2,-5π/3)', 'right'], ['(-2,-2π/3)', 'right'], ['(2,7π/3)', 'right'], ['(√4,2π/6)', 'right'], ['\\left(-2,\\frac{4\\pi}{3}\\right)', 'right'], [' ( 2 , \\frac{\\pi }{3} ) ', 'right'],
+-    ['(2,π/6)', 'wrong'], ['(-2,π/3)', 'wrong'], ['(2,4π/3)', 'wrong'], ['(3,π/3)', 'wrong'], ['(-3,4π/3)', 'wrong'], ['(0,π/3)', 'wrong'], ['(2,0)', 'wrong'], ['(1,√3π)', 'unread'],
++    ['(2,π/6)', 'wrong'], ['(-2,π/3)', 'wrong'], ['(2,4π/3)', 'wrong'], ['(3,π/3)', 'wrong'], ['(-3,4π/3)', 'wrong'], ['(0,π/3)', 'wrong'], ['(2,0)', 'wrong'], ['(1,√3π)', 'unread'], ['(2,π^2/3)', 'unread'], ['(2,√π/3)', 'unread'],
+     ['(2cos(0),π/3)', 'form']]],
+   [DEGREES, '(3√2, 135°)', [['(3√2,135)', 'right'], ['(-3√2,315°)', 'right'], ['(√18,495°)', 'right'], ['(6/√2,-225)', 'right'], ['(4.24,135°)', 'wrong'], ['(3√2,45°)', 'wrong'], ['(-3√2,135°)', 'wrong'], ['(3√2,3π/4)', 'unread']]],
+   // At the pole every angle is right, and nowhere else is.
+@@ -139,3 +139,11 @@ test('the word theta is read as θ in parametric equations', () => {
+   const [word, sign] = ['x = 4cos(theta), y = 3sin(theta)', 'x = 4cos(θ), y = 3sin(θ)'].map((text) => readParametric(text));
+   assert.deepEqual([word.letter, word.x, word.y], [sign.letter, sign.x, sign.y]);
+ });
++
++test('the other name of a point, for a key, is the same point', async () => {
++  const { otherName } = await import('../../functions/shared/exactMath/pointAnswer.mjs');
++  for (const [key, spec, other] of [['(2, π/3)', POLAR, '(−2, 4π/3)'], ['(-3, 7π/6)', POLAR, '(3, π/6)'], ['(4, 0)', POLAR, '(−4, π)'], ['(3√2, 135°)', DEGREES, '(−3√2, 315°)'], ['(0, 0)', POLAR, ''], ['(√2-1, π)', POLAR, ''], ['(2, π/3)', { ...POLAR, r: 'positive' }, ''], ['(1, √3)', POINT, '']]) {
++    assert.equal(otherName(key, spec), other, key);
++    if (other) assert.equal(judgeExactAnswer(other, [key], spec).status, 'right', key);
++  }
++});
+diff --git a/tests/platform/vectorGrid.test.mjs b/tests/platform/vectorGrid.test.mjs
+index 8815b5e3866e9d1187bdfd9b5894d8d6b4c2d195..3f780246a0bbd616658593320a2772066ed837a8 100644
+--- a/tests/platform/vectorGrid.test.mjs
++++ b/tests/platform/vectorGrid.test.mjs
+@@ -80,6 +80,18 @@ test('the key\'s own answer is right, on the grid, for every question the tool t
+   // Its first arrow is the u that is already drawn: the key starts two squares away, and does not lie on it.
+   assert.deepEqual(rightArrows(readVectorGrid(ITEMS.difference)), [[0, -2, 2, 1], [2, 1, 4, -1], [0, -2, 4, -1]]);
+   assert.deepEqual(rightArrows(readVectorGrid({ ...ITEMS.difference, from: '(0, 0)' })), RIGHT.difference, 'unless the question says where it starts');
++  // Nor does it lie along part of one: twice the u that is drawn from (0, 0) would cover all of it.
++  for (const draw of ['2u', '1/2u', '-u', '2u + v']) {
++    const read = readVectorGrid({ ...ITEMS.difference, mode: draw === '2u + v' ? 'tipToTail' : 'drawVector', vectors: { u: '<2, 2>', v: '<1, -3>' }, draw });
++    assert.ok(read.ok, read.reason);
++    const inside = ([x, y], [x1, y1, x2, y2]) => (x - x1) * (y2 - y1) === (y - y1) * (x2 - x1) && x >= Math.min(x1, x2) && x <= Math.max(x1, x2) && y >= Math.min(y1, y2) && y <= Math.max(y1, y2);
++    // Quarters of the way along each, so that two arrows that only meet at an end share one place and not two.
++    const quarters = ([x1, y1, x2, y2]) => [0, 1, 2, 3, 4].map((part) => [x1 + ((x2 - x1) * part) / 4, y1 + ((y2 - y1) * part) / 4]);
++    rightArrows(read).forEach((arrow) => read.given.forEach(({ by, from: [x, y] }) => assert.ok(quarters(arrow).filter((spot) => inside(spot, [x, y, x + by[0], y + by[1]])).length < 2, `${draw}: ${arrow} along ${[x, y, x + by[0], y + by[1]]}`)));
++  }
++  // One that only meets a given arrow, end to end on one line, stays where it is.
++  const meets = (draw, tails) => rightArrows(readVectorGrid({ type: 'vectorGrid', toolId: 'vectorGrid', mode: 'drawVector', vectors: { u: '<2, 2>' }, tails, draw, prompt: 'Draw it.' }));
++  assert.deepEqual([meets('-u'), meets('u', { u: '(2, 2)' })], [[[0, 0, -2, -2]], [[0, 0, 2, 2]]]);
+   let taken = 0;
+   for (let a = -12; a <= 12; a += 3) for (let b = -12; b <= 12; b += 4) for (const draw of ['u + v', 'u - 2v', '-u']) for (const from of [undefined, '(2, -1)']) for (const mode of ['drawVector', 'tipToTail']) {
+     const question = { type: 'vectorGrid', toolId: 'vectorGrid', mode, vectors: { u: `<${a}, ${b}>`, v: '<-3, 2>' }, draw, from, prompt: 'Draw it.' };
+@@ -182,7 +194,7 @@ test('with many arrows, nearly every name is nearer to its own arrow than to ano
+   const { namePlaces, spotOf } = drawing;
+   const gap = ([x, y], arrow, reach) => { const [[x1, y1], [x2, y2]] = [spotOf(arrow.slice(0, 2), reach), spotOf(arrow.slice(2), reach)]; const part = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2))); return Math.hypot(x - x1 - part * (x2 - x1), y - y1 - part * (y2 - y1)); };
+   // Three arrows given and four drawn, tip to tail. Where they are bunched together some name has no better place.
+-  let [names, astray] = [0, 0];
++  let [names, astray, away] = [0, 0, 0];
+   for (let a = -4; a <= 4; a += 1) for (let b = -4; b <= 4; b += 2) for (const reach of [8, 12]) {
+     const steps = [[a, b], [b + 1, 3], [2, -a - 1]];
+     if (!a && !b) continue;
+@@ -193,10 +205,13 @@ test('with many arrows, nearly every name is nearer to its own arrow than to ano
+     namePlaces(all, reach).forEach((place, index) => {
+       names += 1;
+       const own = gap(place, all[index].arrow, reach);
++      away += own;
+       if (all.some(({ arrow }, other) => other !== index && gap(place, arrow, reach) < own - 4)) astray += 1;
+     });
+   }
+   assert.ok(names > 500 && astray < names * 0.1, `${astray} of ${names}`);
++  // And no further from its arrow than it has to be.
++  assert.ok(away / names < 23.4, `${away / names} away`);
+ });
+ 
+ test('a name is not written at the tip of another arrow, where it reads as that arrow\'s', () => {
+-- 
+2.43.0
+
