@@ -12,7 +12,7 @@ index 5f8cc4682d..fb989f0a4a 100644
  | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | on | for every signed-in student, unless `?classic=1` was opened on the device (a setting on the device; `?studentView=new` gives the new view back), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
 diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
-index 2acb193511..463c5ba652 100644
+index 613adf691a..84816ab42f 100644
 --- a/docs/plans/switch-ledger/notes/screens-follow-district.md
 +++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
 @@ -1,8 +1,10 @@
@@ -28,15 +28,33 @@ index 2acb193511..463c5ba652 100644
  
  **With the switch on,** a teacher of another district is told their own list of tools when they sign in, and the teacher's screens start on it:
  
-@@ -14,6 +16,8 @@ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the
+@@ -16,6 +18,10 @@ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the
  
  **A teacher's last sentences** (patch 8, gap 17): what the screens say of a Test's grade, Recovery, a question's weight, a student's district ID, an integrity review, the lesson check, an evidence report and one guide leaves out TEAMS where the district has no gradebook sync, and Google Classroom where it has none. The preview of a Classroom post and the button that asks for a sync are not drawn there. Each sentence is asked for as it is drawn; the current district's stay word for word.
  
++**A teacher whose question failed** (the integrator's ruling, 1 January 2027): one of another district is shown what a student without an answer is, with every connected tool hidden (`screensFor`, `src/platform/district/studentScreens.js`). One of the current district sees today's screens.
++
 +**Grades asks for no TEAMS grade there** (`src/platform/student/useMyTeamsGrades.js`): where the district has no gradebook sync the call is never made, in today's Grades or the new one, so a dropped connection cannot say "Your TEAMS grade did not load".
 +
  It hides screens and guards nothing: the server refuses a tool that is off whatever the screen shows.
  
  Held by `tests/platform/screensFollowDistrict.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index cfb65e0b64..4f957f8398 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"14c93185d17b5586","at":"+23","box":"a","what":"A teacher of another district whose question of their screens failed sees no connected tool, as a student without an answer does; a teacher of the current district sees today's screens. Behind SCREENS_FOLLOW_DISTRICT, which this change turns on (the owner's own yes). Test: tests/platform/screensFollowDistrict.test.mjs."},
+ {"key":"19a874b91d0781e6","at":"+50","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"20058e993f723f35","at":"+123","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"757a83c8ca950727","at":"+172","box":"a","what":"A teacher of another district whose question of their screens failed sees no connected tool, as a student without an answer does; a teacher of the current district sees today's screens. Behind SCREENS_FOLLOW_DISTRICT, which this change turns on (the owner's own yes). Test: tests/platform/screensFollowDistrict.test.mjs."},
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"9f18e88b291cdc5e","at":"+120,3","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
 index 70365a2b5d..abc5404908 100644
 --- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
@@ -71,13 +89,15 @@ index 9c8499c3e2..5753799e87 100644
 +{"key":"f74d6d01fe384ecd","at":"+20","box":"c","what":"A comment only: the switch SCREENS_FOLLOW_DISTRICT is on as shipped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
-index b52fdfbd2b..2937a0c4ba 100644
+index b52fdfbd2b..0fb497d1d2 100644
 --- a/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
 +++ b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
  [
+-{"key":"e43f3f8841c96279","at":"+1,36 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 +{"key":"61e781d39e45b1c7","at":"+2","box":"c","what":"A comment only: the switch SCREENS_FOLLOW_DISTRICT is on as shipped"},
- {"key":"e43f3f8841c96279","at":"+1,36 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"e43f3f8841c96279","at":"+1,36 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"e8c85a8482f9409f","at":"+37,11","box":"a","what":"A teacher of another district whose question of their screens failed sees no connected tool, as a student without an answer does; a teacher of the current district sees today's screens. Behind SCREENS_FOLLOW_DISTRICT, which this change turns on (the owner's own yes). Test: tests/platform/screensFollowDistrict.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
 index 1ebc048c5c..2abb23eaa6 100644
@@ -99,6 +119,30 @@ index 0000000000..c3c83bb10d
 +{"key":"f30a29d38bd2029b","at":"+145,3","box":"a","what":"A student whose district has no gradebook sync is never asked for on TEAMS, in either Grades, so a failed call cannot speak of TEAMS there. Behind SCREENS_FOLLOW_DISTRICT, which this change turns on (the owner's own yes). For the current district, and with the switch off, the question is asked as before. Test: tests/platform/newStudentViewGrades.test.mjs."},
 +{"key":"f945b00b9bb22250","at":"+3","box":"a","what":"A student whose district has no gradebook sync is never asked for on TEAMS, in either Grades, so a failed call cannot speak of TEAMS there. Behind SCREENS_FOLLOW_DISTRICT, which this change turns on (the owner's own yes). For the current district, and with the switch off, the question is asked as before. Test: tests/platform/newStudentViewGrades.test.mjs."}
 +]
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 966eb19bfe..55db3d4a83 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -20,7 +20,7 @@ import {
+ import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
+ import { clearAccountTabStorage } from './accountTabStorage.js';
+ import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
+-import { studentScreens } from '../platform/district/studentScreens.js';
++import { screensFor } from '../platform/district/studentScreens.js';
+ import { markStartupStage } from '../platform/runtime/startupStages.js';
+ // From the shared resolver itself, which src/platform/studentName.js
+ // re-exports to every screen: the same function, without the name formatting,
+@@ -169,9 +169,7 @@ export function AuthProvider({ children }) {
+       // Another district's teacher or student sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
+       if (globalThis.__SCREENS_FOLLOW_DISTRICT__) {
+         // A student signs in without asking for a role, so one of another district asks here, for a few seconds at most (studentScreens.js).
+-        const { role, district } = toSession(firebaseUser, claims, resolution);
+-        const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
+-        const screens = ofAnother ? await studentScreens(resolveSignedInRole) : resolution?.screens || null;
++        const screens = await screensFor(toSession(firebaseUser, claims, resolution), globalThis.__SCREENS_DISTRICT__, resolution, resolveSignedInRole);
+         // Somebody else signed in, or this one signed out, during that wait: the page is no longer theirs.
+         if (resolvingRef.current !== firebaseUser.uid) return;
+         const before = globalThis.mathmasterDistrict;
 diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
 index def4cc579c..a787d696c6 100644
 --- a/src/platform/district/browserCarriesDistrict.js
@@ -142,7 +186,7 @@ index 8f63f9bdf7..f6eac5f10e 100644
  /** The current district's feature switches: a copy the tests hold equal to its profile; or the signed-in teacher's own district's. */
  export const CURRENT_DISTRICT_SWITCHES = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features) || Object.freeze({
 diff --git a/src/platform/district/studentScreens.js b/src/platform/district/studentScreens.js
-index 4b174c68f5..b680d4bf08 100644
+index 4b174c68f5..43622fc9a8 100644
 --- a/src/platform/district/studentScreens.js
 +++ b/src/platform/district/studentScreens.js
 @@ -1,5 +1,5 @@
@@ -152,6 +196,21 @@ index 4b174c68f5..b680d4bf08 100644
   * AuthProvider's use is folded away; gap 18 of docs/plans/2026-12-26-demo-district-rehearsal.md).
   *
   * The question never holds a student up: after SCREENS_WAIT_MS, or with no answer, they go in with every connected tool
+@@ -34,3 +34,14 @@ export const studentScreens = async (ask, waitMs = SCREENS_WAIT_MS) => {
+   clearTimeout(timer);
+   return answer?.screens || withoutTools();
+ };
++
++/**
++ * The list the signed-in person's screens start on, or null for the current district's (`here`) own. A teacher is told
++ * theirs with their role, and asks nothing more; if that failed (the sign-in goes on without it), a teacher of another
++ * district is shown what a student without an answer is: never a tool of the current district's.
++ */
++export const screensFor = async ({ role, district }, here, resolution, ask) => {
++  const ofAnother = Boolean(district) && district !== here;
++  if (ofAnother && role === 'student') return studentScreens(ask);
++  return resolution?.screens || (ofAnother ? withoutTools() : null);
++};
 diff --git a/src/platform/rewards/practicePassWords.js b/src/platform/rewards/practicePassWords.js
 index 48c9a1831c..aa2703d988 100644
 --- a/src/platform/rewards/practicePassWords.js
@@ -246,7 +305,7 @@ index d5bcda38bd..b02fff6b68 100644
 +  }
 +});
 diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
-index 31ed439b64..7dde1854a9 100644
+index 096f3500fc..e5eebc5ece 100644
 --- a/tests/platform/screensFollowDistrict.test.mjs
 +++ b/tests/platform/screensFollowDistrict.test.mjs
 @@ -5,7 +5,7 @@
@@ -258,7 +317,16 @@ index 31ed439b64..7dde1854a9 100644
  //
  // The browser modules read the list once, as they start, so each case is a process of its own.
  
-@@ -42,8 +42,8 @@ const signIn = (auth, district) => runServerCallable('resolveSignedInRole', {
+@@ -23,7 +23,7 @@ import { DISTRICT_FEATURE_IDS, resolveDistrictProfile } from '../../functions/sh
+ import { DistrictTenancyError, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
+ import { SCREENS_FOLLOW_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+ import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
+-import { SCREENS_WAIT_MS, studentScreens } from '../../src/platform/district/studentScreens.js';
++import { SCREENS_WAIT_MS, screensFor, studentScreens } from '../../src/platform/district/studentScreens.js';
+ 
+ const require = createRequire(import.meta.url);
+ const { screensOfAnotherDistrict } = require('../../functions/lib/districtScreens.js');
+@@ -43,8 +43,8 @@ const signIn = (auth, district) => runServerCallable('resolveSignedInRole', {
  });
  const PLAIN = { role: 'teacher', email: TEACHER, accessLevel: 'teacher', rootAdmin: false, assignmentRepairer: false };
  
@@ -269,6 +337,48 @@ index 31ed439b64..7dde1854a9 100644
    assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_FOLLOW_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT\)/);
  });
  
+@@ -161,13 +161,12 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
+   assert.ok(at > 0);
+   const block = provider.slice(at, provider.indexOf('writeLoginHints(', at));
+   // A student's sign-in asks for no role: one of another district asks, for a time, and no answer never stops them.
+-  assert.match(block, /const ofAnother = role === 'student' && district && district !== globalThis\.__SCREENS_DISTRICT__;/);
+-  assert.match(block, /const screens = ofAnother \? await studentScreens\(resolveSignedInRole\) : resolution\?\.screens \|\| null;/);
++  assert.match(block, /const screens = await screensFor\(toSession\(firebaseUser, claims, resolution\), globalThis\.__SCREENS_DISTRICT__, resolution, resolveSignedInRole\);/);
+   assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
+   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
+   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
+   // A second account on the same page during the wait keeps the page: checked after the wait, before anything of the first one's is kept.
+-  assert.match(block, /await studentScreens\(resolveSignedInRole\)[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(resolvingRef\.current !== firebaseUser\.uid\) return;\n\s*const before = globalThis\.mathmasterDistrict;/);
++  assert.match(block, /await screensFor\([^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(resolvingRef\.current !== firebaseUser\.uid\) return;\n\s*const before = globalThis\.mathmasterDistrict;/);
+   assert.ok(provider.indexOf("status: 'ready'", at) > at, 'before the session is ready');
+ });
+ 
+@@ -209,6 +208,25 @@ test('a student whose district has no record still signs in, with the usual word
+   assert.deepEqual(await studentAsks('no-such-district'), { role: 'student', studentId: STUDENT, classPeriod: '3' });
+ });
+ 
++test('a teacher of another district whose question failed sees no connected tool, as a student does; the current district\'s see today\'s screens', async () => {
++  const never = () => assert.fail('a teacher was answered with their role: nothing more is asked');
++  const theirs = { features: { lmsSync: true }, gradebook: { name: 'A Book' }, settings: {} };
++  const answered = { role: 'teacher', email: TEACHER };
++  const hidden = await studentScreens(async () => null);
++  const teacher = { role: 'teacher', district: OTHER };
++  assert.equal(await screensFor(teacher, CURRENT_DISTRICT_ID, { ...answered, screens: theirs }, never), theirs, 'an answer is theirs');
++  for (const resolution of [answered, { ...answered, screens: null }, undefined]) assert.deepEqual(await screensFor(teacher, CURRENT_DISTRICT_ID, resolution, never), hidden);
++  for (const district of [CURRENT_DISTRICT_ID, null]) assert.equal(await screensFor({ role: 'teacher', district }, CURRENT_DISTRICT_ID, answered, never), null);
++  // A student: one of the current district is never asked about; one of another asks, and the answer is theirs.
++  assert.equal(await screensFor({ role: 'student', district: CURRENT_DISTRICT_ID }, CURRENT_DISTRICT_ID, undefined, never), null);
++  assert.equal(await screensFor({ role: 'student', district: OTHER }, CURRENT_DISTRICT_ID, undefined, async () => ({ screens: theirs })), theirs);
++  // What the hidden list draws: no TEAMS, no Classroom, and nothing asked of the server for a tool that may not be there.
++  const page = inAPage(hidden);
++  assert.ok(Object.values(page.switches).every((on) => on === false));
++  assert.deepEqual([page.tabs.classroom, page.tabs.discipline, page.ai, page.sync, page.asked], [false, false, false, false, []]);
++  assert.doesNotMatch(JSON.stringify([page.words, page.exportWords, page.places]), /TEAMS|Classroom/);
++});
++
+ test('a student of another district waits a few seconds at most, and with no answer goes in with every tool hidden', { timeout: 10_000 }, async (t) => {
+   assert.ok(SCREENS_WAIT_MS >= 3000 && SCREENS_WAIT_MS <= 8000);
+   const theirs = { features: { lmsSync: true }, gradebook: { name: 'A Book' }, settings: {} };
 diff --git a/vite.config.js b/vite.config.js
 index 616ebe182c..a1d5ba4626 100644
 --- a/vite.config.js
