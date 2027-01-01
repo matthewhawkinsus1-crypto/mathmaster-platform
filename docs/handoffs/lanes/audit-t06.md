@@ -304,6 +304,19 @@ change together, or a due date on screen and the server's differ.
 7. The screen and the server give the same due date for the same district and school.
 8. A bad value (a wrong date, an end before its start, an unknown course) is refused, not read as "no closed days".
 
+## For the polish lane, EX3: a worked example's long equation is not cut off on a phone (1 January 2027): TAKE
+
+`99845493ff55`, on main `39c9edb0c258`, tree after it `076ffaeb2df7` (rebuilt by me, equal). For the posted series: `64022882f4ec`. **It has no switch: it changes what students see today,** so it waits for the owner's yes (EX3) and the integrator's.
+
+- **My own sweep, in the real question engine:** every sixth question, 141 with an example, each slide at 390 px, at 1366 px, and at 320 px with 200% text. On main 6, 0 and 172 of 964 slides are cut in the problem or the words; with it, none, in any part of the slide.
+- **Where it fits, nothing moves:** the same places and sizes as on main on all the slides it does not draw anew.
+- **It does not go back and forth:** four examples, 300 to 470 px in steps of 3, narrower and wider again, came to rest at every width. Changing the text size with a slide open tells a screen reader nothing.
+- **The break:** in all 1,836 lesson texts with mathematics nothing is lost and no bracket is cut. Prices and cases blocks are left alone.
+- **Checks:** its own 73 ok; seven older browser checks 2,467 ok, none failed; 199 of 199 tests near it. My breaks 5 of 5 red. Ledger 0. By content, only the player's own file differs in the build.
+- **Together with track 13's 01 to 28 and the moving equation below:** 295 of 295 tests, and the four browser checks of these passed.
+- **For the owner to see first:** at 320 px and 200% text, a side that is still too long fades where it is cut, and the fade can hide the equals sign. "1.4(9x − 5) − 1.4x = 0.25(x + 3) + 47" rests as "1.4(9x − 5)" over "0.25(x + 3)". The rest is there when the line is scrolled; on main it cannot be reached.
+- **Not run by me:** the whole suite (the lane's, still to end), Safari, Firefox, a real phone, a real screen reader, the posted end itself.
+
 ## For the polish lane, cut again: a moving graph step's equation is never cut off on a small phone (1 January 2027): TAKE
 
 `37f912f9e40f`, on main `39c9edb0c258`, tree after it `116c50c8b674` (rebuilt by me, equal). It replaces the cut below. It waits for the integrator's yes to `MovingBoard.jsx`.
