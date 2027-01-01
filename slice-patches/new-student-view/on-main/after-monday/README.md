@@ -10,7 +10,7 @@ Tests only. No line of the app, a rule, a function or a stored record. Not for t
 
 - **20, the riskiest first.** Unfinished answers on another Chromebook, Warm-Up reopened, a family's numbers, the question list after a reload, Recovery answers saved and held, radical grading by the server, half-typed algebra, supports and own due dates, private accommodations on a shared Chromebook, a prerequisite met early.
 - **21.** Teacher signals, the student's TEAMS grade (five checks), "My year", district IDs and lists, case review, My Math Path in words, the week as the teacher set it, and five checks of the question's screen. The nightly endurance run too.
-- **22, needs the owner's yes: it divides a job.** Addresses, sign-in and sign-out, late and reopened work, the scratchpad, the weekly Path.
+- **22 divides a job. The owner's yes: Q950.** Addresses, sign-in and sign-out, late and reopened work, the scratchpad, the weekly Path.
 
 **Result: every one passes in the new view, and passes in today's view after the edits. No fault in the app was found.** Each failure on the way was the check looking for a button or words only today's view has.
 
@@ -51,4 +51,4 @@ Without the division `app-urls` would take about 32 minutes. Four of its steps m
 
 **Whole test set on the last tree:** 25,211 tests, 25,209 pass, none fail, 2 skipped. Lint 0, switch ledger 0. (Before the second cut of 20, which changed two browser checks only; the 218 tests that read those files pass after it.)
 
-**Audit six, 1 January:** 21 and 22 TAKE (22 if the owner says yes to the division). 20 was cut again for two things they found: the question list's check raced the laptop's list (it waits for the list now), and "OPEN NOW" can never be on the new Home, so the check of a prerequisite not met looks for the new Home's own words, "○ Due …".
+**Audit six, 1 January:** all three TAKE. 20 was cut again for two things they found: the question list's check raced the laptop's list (it waits for the list now), and "OPEN NOW" can never be on the new Home, so the check of a prerequisite not met looks for the new Home's own words, "○ Due …".
