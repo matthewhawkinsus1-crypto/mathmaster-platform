@@ -352,10 +352,12 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 **Row T16 by hand,** on any computer or Chromebook, only if the look-alike set is taken:
 
 1. Made-up student one opens the lesson of step 6, section Practice, the question `What is 7 times 7?`. The wide digits `５０` and `４９` stand in the question itself, so nothing has to come from this page or from another device.
-2. The student marks `５０` in the question with the mouse or touchpad, copies it (Ctrl and C), clicks in the answer box and pastes (Ctrl and V). **The digits in the box are wider than usual ones.** If something else stands there, empty the box and copy once more.
-3. Submit: **wrong.** That is right, as 50 is wrong.
-4. The same with `４９`: **right.** Before this release it was wrong.
+2. The student marks `５０` in the question (a double-click on the number marks it), copies it (Ctrl and C), clicks in the answer box and pastes (Ctrl and V). **The digits in the box are wider than usual ones.** If something else stands there, empty the box and copy once more.
+3. Submit: **wrong**, `Not quite. You have 2 tries left.` That is right, as 50 is wrong.
+4. The page can move after Submit, so wait until it stands still. Empty the box first (Ctrl and A, then Backspace). Then the same with `４９`: **right**, `Correct! This question is complete.` Before this release it was wrong. If the box refuses the text as too long, too much was copied: empty it and copy only the number. No try is used.
 5. I open the lesson's results as the teacher: the same marks. **If the student's screen and my results differ: STOP.**
+
+(Tried on 1 January in a browser on a made-up school, in the new view and in today's: steps 1 to 4 as written. Step 5 was not looked at.)
 
 If the digits cannot be marked or pasted on that device, the student uses another one. If it works on none, write `T16 NOT DONE` and why. Typing an ordinary 49 shows nothing about this switch.
 
