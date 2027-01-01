@@ -131,7 +131,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.3A | graph | **Not at all** | Nothing today draws a curve from x(t) and y(t). Plotting it point by point is built, switched off | G |
 | P.3B | convert | **In part** | Typed rectangular equation today. Going the other way is built, not turned on: any equations that give the whole graph are right | E |
 | P.3C | model, solve | Suits | Two typed equations, typed numbers |  |
-| P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). The polar grid is built, switched off | G |
+| P.3D | graph points, convert | **In part** | Typed conversion, but one name only: (−2, 4π/3) is refused for (2, π/3). The polar grid is built, switched off, and so is a box that takes every name | G |
 | P.3E | graph | **Not at all** | The polar grid is built, switched off | G |
 | P.3F | determine | **In part** | Choices in words. No cone can be drawn | H |
 | P.3G | make connections | **In part** | Parabola Geometry Lab, for parabolas only | H |
@@ -449,6 +449,10 @@ There is an example set of ten questions, which needs a teacher's review before 
 - **How it is marked.** *Arrows:* length and direction from tail to tip must match; the arrow may start anywhere unless the question says where. *Polar:* compared by place, so (2, π/3) and (−2, 4π/3) are the same point. *Paths:* each point for its value of t, then the direction.
 - **Keyboard.** As in A. On the round grid, left and right turn, and up and down move in and out.
 - **Built first: polar points and graphs (P.3D, P.3E),** switched off. Two kinds of question: plot the points the prompt names, or graph an equation such as r = 2 + 2cos(θ) by working out r for each θ. Circles, cardioids, limaçons and roses.
+- **Also built, switched off: changing a point from polar to rectangular, or back (P.3D).** It is a typed answer, such as (1, √3) or (2, π/3). Every name of the same point is right, unless the question asks for one, such as "use r < 0".
+- **For you to decide when the switch is about to go on: may students see these words at that box?** I recommend yes.
+  - *Above it:* "Write the point as (x, y), with exact values and no decimals." Or: "Write the point as (r, θ)." Where the question asks for one name: "Use a negative r." "Use an angle from 0 up to 2π."
+  - *Held, with no try spent:* "Your answer needs parentheses and a comma, such as (3, -√2)." Or: "Your answer needs parentheses and a comma: (r, θ)." "Your answer has a letter where a number belongs." "Your answer has an angle this box does not read." "Use a negative r." "Use an angle from 0 up to 2π, not 2π itself." "Work it out: write each number with no function left in it."
 - **Two limits.** Every r on the grid is a whole number and every angle a multiple of 15°. On a phone the directions near the middle are close together, so a student may need the Turn buttons there.
 - **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
   - *Title:* "Polar Graphs". Under it: "Every ring is one unit from the next. The pole is in the middle."
