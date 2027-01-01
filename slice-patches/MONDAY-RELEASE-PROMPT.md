@@ -1,6 +1,6 @@
 # The Monday release, the new student view and the finished work that was switched off: the prompt for the owner's terminal
 
-**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 2 to 6, the number of the owner's yes, the owner's answer about finishing on 5 January, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
+**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 2 to 6, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
 
 **This page is not a yes.** It has two writing steps, the index file and the release, and each has its own typed yes. Not run by anybody yet.
 
@@ -8,7 +8,7 @@ It comes after the second settings release, which was closed on 1 January 2027.
 
 **By when:** Monday 4 January 2027, with every step and the look an hour later done that day. The release takes about two and a half hours, so step 5 starts by early afternoon. It turns switches, and the owner allows no switch change from Tuesday 5 to Friday 8 January (Q102). **On those four days this page is not started: STOP and ask the integrator.** After them it can go on Saturday 9 January or later.
 
-**A release that began on Monday and is not complete at midnight** has its functions out and the old website. May it be finished on Tuesday 5 January? My answer, given before the yes of step 4: Q952, `<FINISH_ON_5_JANUARY_YES_OR_NO>`. With a yes: it is finished on Tuesday as early as possible, before students are in class, with the command step 5 names and no other part. With a no: it stays as it is, nothing more is run, and the integrator asks me about the way back. The old website works with the new functions, but until the website is out a pasted look-alike answer can be marked wrong on the screen and right by the server.
+**A release that began on Monday and is not complete at midnight** has its functions out and the old website. It may be finished on Tuesday 5 January (Q952; my words: "Students don't come back until Wednesday. So that is not a problem."). It is finished as early that day as possible, with the command step 5 names and no other part, and the walk and the look an hour later are done that day too. **Only a release that began on Monday under its own yes:** none is begun on Tuesday. **If it is not complete by Tuesday evening: STOP and ask the integrator;** students are back on Wednesday 6 January. The old website works with the new functions, but until the website is out a pasted look-alike answer can be marked wrong on the screen and right by the server.
 
 ## For the owner: what changes
 
@@ -48,7 +48,7 @@ It comes after the second settings release, which was closed on 1 January 2027.
 | Program files changed | `133 files changed, 3255 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | 287 functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q947 (`main-7`), Q948 (the look-alike set), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934, Q945 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q902 (export), Q943 and Q904 (the demo's two patches). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q947 (`main-7`), Q948 (the look-alike set), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934, Q945 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q952 (finishing on Tuesday), Q902 (export), Q943 and Q904 (the demo's two patches). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
 
 **The look-alike set is in this release,** with its switch `FOLD_LOOK_ALIKE_CHARACTERS` on. **It changes how answers are marked:** a letter or digit that looks right but was pasted, or typed on another keyboard, as a different character (`４９` for `49`) gets the mark its plain spelling gets, right or wrong. Work already marked is not marked again. Functions and website must hold it together: between the two, a screen can say one thing and the server another.
 
@@ -425,14 +425,14 @@ At least one hour after `release-end.txt`, and not before:
 
 Expect: no refusal and no error with words. In the table the jobs that run every few minutes have runs. **`MISSING` or `TOO FEW` is right today** for the jobs of the night, the week, and all that have not had a full day. STOP on `FAILED`, or if no job at all has a run.
 
-**The day after,** in the morning. This only reads, so it is allowed on 5 January:
+**The day after,** in the morning. This only reads, so it is allowed from 5 to 8 January:
 
 ```
 . ~/mathmaster-monday/names.sh && node scripts/scheduled-runs-report.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/runs-day.txt"
 . ~/mathmaster-monday/names.sh && gcloud firestore fields ttls list --project "$LIVE" | tee "$NOTES/ttl-day.txt"
 ```
 
-**In the morning a healthy night looks broken in this table. Right on Tuesday morning are:**
+**In the morning a healthy night looks broken in this table. Right on Tuesday morning are** (if the release was finished on Tuesday, this look is on Wednesday morning, and the table is shown to the integrator as it is)**:**
 
 - `TOO FEW` at the jobs that repeat through the day: they have not had a full day yet.
 - `MISSING` at `publishWeeklyPathGrades`: it runs on Mondays at 7:00, which was before the release. It stays `MISSING` until Monday 11 January.
@@ -442,7 +442,7 @@ Tell the integrator if one of those four is not `OK`, at any `FAILED`, at a repe
 
 ## The way back
 
-Always on a new yes from me and through the integrator. **From 5 to 8 January turning back one faulty switch is allowed, on my own yes for that one fault (Q937).** Nothing else is: no switch is turned on, and the way back of the whole release is a STOP and a question to me. For one student there is the link: `SITE/?classic=1` on their device. It needs no release.
+Always on a new yes from me and through the integrator. **From 5 to 8 January turning back one faulty switch is allowed, on my own yes for that one fault (Q937).** Nothing else is, but for finishing on Tuesday a release begun on Monday (Q952): no switch is turned on, and the way back of the whole release is a STOP and a question to me. For one student there is the link: `SITE/?classic=1` on their device. It needs no release.
 
 **The whole release:** the old commit `39c9edb0c258` itself cannot be sent again: the release tool refuses a commit that does not hold all of `main`. The way round that it prints is a `MATHMASTER_DEPLOY_ALLOW_…` variable, and that is never used. So the integrator puts the old program back on `main` as a **new** commit, its checks pass, and that commit is released on its own page. **How long:** about 45 minutes for the checks, then the website alone, or about two and a half hours with the functions. **The website may go back first:** the old website works with the new functions. Nobody uses the release history in the Firebase console for this unless the integrator says so. No work and no grade is lost. What teachers chose in "How new lessons start", the notes on a lesson and the jobs' records stay stored and are not read. **Never the new website with the old functions.**
 
