@@ -295,6 +295,34 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Mends to the cone and to the names of foci (new courses lane, 105 to 110, at `c3fdc0dc91`): TAKE, 105 only with 109, nothing owed
+
+Both mends I asked for on the cone are made, and so is my small find on the names of foci. The trees match: `9063d0afabcf` for the set, `ff6701120e2c` for the join. Switched off, and both off builds are the same as the base in all 830 files.
+
+- **Every cut is seen.** Once the answer is right, each cut asked for stands on its own cone with its name under it.
+- **The smallest circle is a ring.** At 320 wide it is clearly open now, and so is the smallest ellipse. The plane stops at 2 steps from the tip, not 3, and each step is drawn larger.
+- **Names of foci.** 105 alone put a name nearer the other focus in 4,978 of my 59,912 questions. With 109 there are none, and no two names touch.
+- **On paper** all five cone questions now fit on one page each, answers included.
+
+| Check | Result |
+|---|---|
+| The cut as named and as drawn, all 21 planes, against my own working | no disagreement; on the curve, no part missing, on its plane |
+| `coneSlice.mjs` (Chrome 140 too), on 108 | pass |
+| `conicPoints.mjs`, `vectorGrid.mjs`, `movingPoint.mjs`, on 110 | pass |
+| By eye: 320 light, 390 dark, 1366 light, dark and high contrast | reads well, nothing goes sideways |
+| Switch ledger | 0 for the whole set, the whole join, and 105, 106, 107 and 109 alone |
+| Lint, set and join | exit 0 |
+| Related tests, folder scans and fingerprints, on 108 | 576 files, 6,442 tests: 6,440 pass, 2 fail |
+| The same on the join at 108 | 580 files, 6,487 tests: 6,485 pass, the same 2 fail, red on the base too |
+| The tests that name this drawing, on 110 and its join | 27 files, 328 tests: 322 pass. 28 files, 338 tests: 332 pass. The same 6 fail, and all 6 fail on the base in my folder |
+| `unfinishedAnswer.mjs --new-courses` on the join at 108 | 946 of 946 |
+| Faults I planted | 10 of 10 caught |
+| Test names | two reworded, as one now covers 21 planes and the other checks more; none removed |
+
+Five of those six are in `anthropicProvider.test.mjs`, which I had not run here before. This work does not touch that file or what it tests.
+
+**Not run:** the whole suite, the tool tests, `polish-screens` and the long print check.
+
 ### A plane through a double cone (new courses lane, 103 and 104, at `684eaa381c`): TAKE, two mends to the drawing owed before the switch goes on
 
 A new screen. The student tilts and moves a plane until it cuts the curve asked, or names the cut of a plane that is drawn. The marking is right. The trees match: `6d5d1b4764a9` for the set, `305e91328b56` for the join. Switched off, and both off builds are the same as the base in all 830 files.
