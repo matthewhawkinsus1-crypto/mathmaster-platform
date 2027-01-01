@@ -12,6 +12,7 @@ import { typedFractionKeyStep, typedFractionValueStep } from '../platform/math/t
 import { climbToDepth } from '../platform/math/typedRootEntry.js';
 import { insertIntoPower, rejoinDigitExponent, typedExponentKeyStep } from '../platform/math/typedExponentEntry.js';
 import { revealMathFieldHost } from '../platform/layout/pinchZoomReveal.js';
+import { identityStackOffset } from '../platform/layout/stickyReveal.js';
 import CalculatorIcon from './common/CalculatorIcon.jsx';
 import { calculatorButtonsFor, calculatorErrorMessage, calculatorResultAnnouncement, deleteKeyClearsError, keypadGraphingNote, typedKeyReplacesPlaceholder, valueWithoutPlaceholder } from './calculatorKeys.js';
 
@@ -274,6 +275,7 @@ export const CalculatorPanel = ({
         panelHeight: rect.height,
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
+        topInset: identityStackOffset(),
       })) : current));
     });
     return () => window.cancelAnimationFrame(frame);
@@ -292,6 +294,7 @@ export const CalculatorPanel = ({
           panelHeight: rect.height,
           viewportWidth: window.innerWidth,
           viewportHeight: window.innerHeight,
+          topInset: identityStackOffset(),
         }));
       });
     };
@@ -342,6 +345,7 @@ export const CalculatorPanel = ({
       panelHeight: rect?.height ?? 0,
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight,
+      topInset: identityStackOffset(),
     };
   };
 
@@ -498,6 +502,7 @@ export const CalculatorPanel = ({
       panelHeight: drag.panelHeight,
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight,
+      topInset: identityStackOffset(),
     }));
     event.preventDefault();
   };
@@ -587,7 +592,7 @@ export const CalculatorPanel = ({
           style={{
             position: 'fixed',
             width: 'min(320px, calc(100vw - 16px))',
-            maxHeight: 'calc(100vh - 88px)',
+            maxHeight: 'calc(100vh - 80px - var(--mm-student-identity-stack-offset, 0px))',
             overflowY: 'auto',
             background: 'var(--mm-surface)',
             borderRadius: '12px',
@@ -656,7 +661,7 @@ export const CalculatorPanel = ({
                 {resultAnnouncement.text ? `${resultAnnouncement.text}${resultAnnouncement.count % 2 ? '' : '\u00a0'}` : ''}
               </span>
               {graphingNote ? <p data-calculator-graphing-note="" style={{ margin: '-3px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{graphingNote}</p> : null}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--mm-calculator-key-gap, 6px)' }}>
                 {buttons.map((button) => (
                   <button
                     key={`${button.label}-${button.action || button.command}`}
@@ -664,8 +669,8 @@ export const CalculatorPanel = ({
                     onClick={() => handleCalculatorButton(button)}
                     aria-label={button.ariaLabel}
                     style={{
-                      padding: '10px 5px',
-                      minHeight: '42px',
+                      padding: 'var(--mm-calculator-key-pad, 10px) 5px',
+                      minHeight: 'var(--mm-calculator-key, 42px)',
                       fontSize: button.label.length > 3 ? 'calc(12 * var(--mm-px))' : 'calc(15 * var(--mm-px))',
                       fontWeight: 'bold',
                       borderRadius: '6px',

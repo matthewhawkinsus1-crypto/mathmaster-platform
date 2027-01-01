@@ -29,6 +29,7 @@ import {
 import { buildStudentGradeCenter, findGradeCenterEntry } from '../../src/platform/student/studentGradeCenterModel.js';
 import { buildWaysToRaise, entryCanStillRise } from '../../src/platform/student/waysToRaiseModel.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { screenAsShipped } from './helpers/newStudentScreens.mjs';
 import { appFactorySeam, appFactorySource, positionalHookSource } from './helpers/appScreens.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -238,7 +239,7 @@ test('NAV-9: Home opens results and starts with origin Home; the Test Cycle card
   assert.match(popstate, /if \(route\.dashboardMode === 'testCycle'\) \{[\s\S]*?setActiveTestCycleAssignmentId\(testCycleId\);/);
   // The restore reads the address, so the hook that owns it imports the parser.
   assert.match(studentHistory, /^import \{ parseAppPath \} from '\.\.\/routes\/appUrl\.js';$/m);
-  const card = executableSource(read('src/components/student/TestCycleCard.jsx'));
+  const card = screenAsShipped(executableSource(read('src/components/student/TestCycleCard.jsx')));
   assert.match(card, /<button type="button" data-test-cycle-exit onClick=\{onExit\} style=\{quietButtonStyle\}>\s*\{exitLabel\}/);
 });
 

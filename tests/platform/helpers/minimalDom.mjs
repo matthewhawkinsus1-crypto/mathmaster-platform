@@ -256,7 +256,7 @@ export function installMinimalDom({ localStorage, sessionStorage }) {
     SVGElement: class SVGElement {},
     Event,
     CustomEvent: Event,
-    CSS: { escape: (value) => String(value).replace(/["\\]/g, '\\$&'), supports: () => false },
+    CSS: { escape: (value) => String(value).replace(/["\\]/g, '\\$&'), supports: (query) => query === 'selector(:has(a))' },
     customElements: { get: () => undefined, define() {}, whenDefined: () => new Promise(() => {}) },
     performance: globalThis.performance,
   };

@@ -264,8 +264,108 @@ const estimate = async () => {
   await context.close();
 };
 
+// Hidden once, hidden everywhere: pressed on a phone's Home, a grade is gone from the list, the page and Grades too.
+const hideEverywhere = async () => {
+  const view = await open({ width: 390, height: 844, query: '&teamsGrades=latePass' });
+  const { page, context } = view;
+  const numbers = async () => (await page.locator('[data-next-grade="number"], [data-next-home-grade]').allInnerTexts()).filter((text) => /\d/.test(text));
+  await page.waitForSelector('[data-next-home-grade]');
+  const corner = await page.locator('[data-next-hide]').evaluate((button) => {
+    const [card, box] = [button.closest('.svn-glance'), button].map((node) => node.getBoundingClientRect());
+    return { top: Math.round(box.top - card.top), right: Math.round(card.right - box.right) };
+  });
+  check('"Hide" is in the top corner of the grade\'s card', corner.top >= 8 && corner.top <= 14 && corner.right >= 8 && corner.right <= 14, JSON.stringify(corner));
+  const before = (await numbers()).length;
+  await page.getByRole('button', { name: 'Hide grade' }).press('Enter');
+  check('Hide grade on a phone\'s Home hides every number there', before > 0 && (await numbers()).length === 0 && await page.getByRole('button', { name: 'Show grade' }).count() === 1, `${before} before`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/home-phone-hidden.png` });
+  await openList(page);
+  check('and on Assignments', (await numbers()).length === 0 && await page.locator('[data-next-grade="number"]').count() > 0);
+  await page.locator('[data-next-row="a-today"]').first().click();
+  await page.waitForSelector('[data-student-next="assignment"]', { timeout: 20000 });
+  check('and on the assignment\'s page', (await numbers()).length === 0 && await page.locator('[data-next-grade="number"]').count() > 0);
+  await page.locator('[data-place="grades"]').click();
+  await page.waitForSelector('[data-hide-grade]', { timeout: 20000 });
+  check('and Grades knows it is hidden', await page.getByRole('button', { name: 'Show grade' }).count() === 1);
+  await context.close();
+};
+
+// With the switch on, a page fetches the Home it draws and not the other, and asks for it before the student's record is read.
+const oneHome = async () => {
+  for (const [what, view, drawn, mine, other] of [
+    ['on the new view', '', '[data-student-next="home"]', 'StudentNextHome.jsx', 'StudentDashboardView.jsx'],
+    ['sent back with ?classic=1', '&classic=1', '#root nav', 'StudentDashboardView.jsx', 'StudentNextHome.jsx'],
+  ]) {
+    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+    const page = await context.newPage();
+    const asked = [];
+    page.on('request', (request) => asked.push(request.url()));
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${view}`, { waitUntil: 'load', timeout: 180000 });
+    await page.waitForSelector(drawn, { timeout: 90000 });
+    await page.waitForFunction(() => !document.querySelector('[data-student-screen-opening]') && /Systems of Equations/.test(document.body.innerText), null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    const times = (name) => asked.filter((url) => url.includes(`/src/components/student/${name.startsWith('StudentNext') ? 'next/' : ''}${name}`)).length;
+    check(`one Home is fetched, ${what}`, times(mine) === 1 && times(other) === 0, `${times(mine)} and ${times(other)}`);
+    await context.close();
+  }
+};
+
+// Home is drawn with its frame in the first draw: nothing says "Opening…" on the way. And a frame whose file cannot be
+// fetched leaves today's Home, whole.
+const firstDraw = async () => {
+  const watch = () => { window.__said = []; const see = () => { const text = document.body?.innerText || ''; if (/Opening…|Opening Home/.test(text)) window.__said.push(text.slice(0, 80)); requestAnimationFrame(see); }; requestAnimationFrame(see); };
+  const start = async (prepare) => {
+    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+    const page = await context.newPage();
+    await page.addInitScript(watch);
+    await prepare?.(page);
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&studentView=new`, { waitUntil: 'load', timeout: 180000 });
+    return { context, page };
+  };
+  const good = await start();
+  await good.page.waitForSelector('[data-student-next="home"]', { timeout: 90000 });
+  const said = await good.page.evaluate(() => window.__said);
+  check('Home and its frame are drawn together, with no "Opening…" first', said.length === 0, JSON.stringify(said.slice(0, 2)));
+  await good.context.close();
+  const bad = await start((page) => page.route(/StudentFrameChrome/, (route) => route.abort()));
+  await bad.page.getByRole('heading', { name: /^Welcome,/ }).waitFor({ timeout: 90000 });
+  check('a frame that cannot be fetched leaves today\'s Home and its way around', await bad.page.locator('[data-student-next]').count() === 0 && await bad.page.getByRole('button', { name: 'Continue' }).count() === 1 && await bad.page.getByRole('button', { name: 'Tests & Exams' }).count() + await bad.page.getByRole('link', { name: 'Tests & Exams' }).count() === 1);
+  if (SHOTS) await bad.page.screenshot({ path: `${SHOTS}/home-no-frame.png` });
+  await bad.context.close();
+};
+
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
+// Answers that came in after the work closed wait for the teacher, and Home says so as soon as one arrives, by the
+// student's own receipts alone; once the teacher decides, the card is gone.
+const homeLateAnswers = async () => {
+  for (const [name, size, least] of [['laptop', { width: 1366, height: 768 }, 32], ['laptop, dark', { width: 1366, height: 768, dark: true }, 32], ['phone', { width: 390, height: 844 }, 44], ['small phone, 200% text', { width: 360, height: 740, scale: 2 }, 44]]) {
+    const { page, context, errors } = await open(size);
+    const card = page.locator('[data-next-waiting]');
+    check(`Home, ${name}: nothing waits, no card`, await card.count() === 0);
+    await page.evaluate(() => [['one', '910002', 'a-lastweek'], ['two', '910002', 'a-lastweek'], ['three', '910002', 'a-mp1'], ['other', '910005', 'a-p1-ready']]
+      .forEach(([id, studentId, assignmentId]) => window.__mmHarnessStore.set(`studentSubmissionReceipts/${id}`, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId })));
+    await card.waitFor({ timeout: 20000 });
+    const said = (await card.innerText()).replace(/\s+/g, ' ');
+    check(`Home, ${name}: a row for each assignment with an answer that waits`, await card.locator('li').count() === 2 && said.includes('Linear Functions — Review 2 of your answers arrived after this assignment closed. Your teacher will decide if they count.') && said.includes('Unit 1 — Test Review 1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), said);
+    const { small, sideways } = await measure(page, { least });
+    check(`Home, ${name}: the card fits, and its rows are tall enough`, sideways <= 0 && !small.length, `${sideways}px sideways; ${small.join('; ')}`);
+    const { counts } = await auditAccessibility(page, { name: 'home, late answers', viewport: name });
+    check(`Home, ${name}: axe finds nothing with the card there`, !Object.keys(counts).length, Object.keys(counts).join(', '));
+    if (SHOTS) { await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `home-waiting-${name.replace(/[^a-z0-9]+/g, '-')}.png`) }); }
+    await page.evaluate(() => ['one', 'two'].forEach((id) => window.__mmHarnessStore.set(`studentSubmissionReceipts/${id}`, { disposition: 'counted', classId: 'c-alg2-p3', studentId: '910002', assignmentId: 'a-lastweek' })));
+    await page.waitForFunction(() => document.querySelectorAll('[data-next-waiting] li').length === 1, null, { timeout: 20000 }).catch(() => {});
+    check(`Home, ${name}: decided, that row is gone`, await card.locator('li').count() === 1);
+    await card.getByRole('button').press('Enter');
+    await page.waitForSelector('[data-student-next="assignment"]', { timeout: 20000 });
+    check(`Home, ${name}: Enter on the row opens that assignment's page`, /Unit 1 — Test Review/.test(await page.locator('[data-student-next="assignment"]').innerText()));
+    check(`Home, ${name}: no page error`, !errors.length, errors.join('; '));
+    await context.close();
+  }
+};
+
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['home, late answers', homeLateAnswers], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;

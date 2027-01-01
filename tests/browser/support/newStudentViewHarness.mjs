@@ -11,7 +11,8 @@ const PORT = 5289;
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 export const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
 
-export const startNewStudentView = async () => {
+/** `args`: more of the browser's own launch settings, as a larger default text size. */
+export const startNewStudentView = async ({ args = [] } = {}) => {
   const origin = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
   if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
     const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
@@ -28,7 +29,7 @@ export const startNewStudentView = async () => {
     if (!up) { console.error(`the harness did not start on ${origin}`); process.exit(1); }
   }
   const { chromium } = await import('../guardedBrowser.mjs');
-  const launchOptions = {};
+  const launchOptions = { args };
   if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch(launchOptions);

@@ -2328,6 +2328,8 @@ function App() {
           throw new Error('Your signed-in account does not have a MathMaster student ID.');
         }
         const studentId = session.studentId;
+        // The student's Home, and the new view's frame, beside their record: the first draw then holds them (off: null).
+        const homeReady = globalThis.__NEW_STUDENT_VIEW__ ? StudentDashboardView.prefetchFor(studentId) : null;
         holdSignInTarget(doc(db, 'grades', studentId));
         const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
         markStartupStage('record');
@@ -2355,6 +2357,8 @@ function App() {
           // A secure Test this student was added to on their own.
           individualAssignmentIds: individuallyAssignedTestCycleIds(studentData.testCycleGrades),
         });
+        // Before the first of this sign-in's own state changes, so they still reach the screen as they do today.
+        if (globalThis.__NEW_STUDENT_VIEW__) await homeReady;
         if (cancelled) return;
         const studentProfile = normalizeStudentProfile(studentData.profile || studentData);
         studentClassAssignmentsRef.current = fetchedAssignments
@@ -3963,7 +3967,7 @@ function App() {
   // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): this
   // render's routes for its frame, set on this render's shell. Off, the build
   // folds the statement away whole.
-  if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };
+  if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin, studentWaysToRaiseNow };
   const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
     user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
     activeClassroomSectionKey, setActiveClassroomSectionKey, setActiveView, setTeacherTab, liveTeachingSession,
@@ -4543,6 +4547,7 @@ function App() {
               return startAssignment(way.assignmentId, 0, { origin: NAV_LEVEL.GRADES });
             }}
             whatChangedPanel={renderWhatChangedPanel(false)}
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
           />
         </>,
       );
@@ -4680,11 +4685,12 @@ function App() {
           student: studentRecord,
           assignments: studentPathAssignments,
           courseId: studentCourseId,
-          pacing: studentPacingNow(),
-          pathOptions: studentPathOptionsNow(),
+          // The new Home has no such card: with it on they are worked out only if today's is drawn (`next.forToday`).
+          pacing: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPacingNow(),
+          pathOptions: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPathOptionsNow(),
           onChooseSkill: handleChooseSkill,
         }}
-        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
+        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { arriving: Boolean(urlArrival), forToday: () => ({ pacing: studentPacingNow(), pathOptions: studentPathOptionsNow() }), student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
         />
       </>,
     );

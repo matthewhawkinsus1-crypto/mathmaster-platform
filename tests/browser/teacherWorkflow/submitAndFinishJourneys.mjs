@@ -25,6 +25,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newSchoolContext } from './schoolClock.mjs';
+import { openFromHome } from './studentView.mjs';
 
 import { answerParts } from '../support/partByPart.mjs';
 
@@ -55,7 +56,7 @@ const open = async (device) => {
   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&questions=real`, { waitUntil: 'networkidle' });
   await settle(page, 2500);
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(page);
   await page.locator('math-field').first().waitFor({ timeout: 20000 });
   await settle(page, 800);
   return { context, page };
@@ -141,7 +142,7 @@ for (const device of DEVICES) {
   // (the harness does not deliver it).
   await page.reload({ waitUntil: 'networkidle' });
   await settle(page, 2500);
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(page);
   await page.locator('math-field').first().waitFor({ timeout: 20000 });
   await settle(page, 1500);
   const afterReload = await saveLine(page);

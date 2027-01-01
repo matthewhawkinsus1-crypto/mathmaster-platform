@@ -119,14 +119,22 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
     }, { id: assignment, set: settings });
   }
   // `whileLate`: what happens on the page before the frame's own file has come.
-  let comes; const held = new Promise((resolve) => { comes = resolve; });
-  if (whileLate) await page.route(/next\/StudentQuestionFrame\.jsx/, async (route) => { await held; await route.continue(); });
+  // The file is answered at once with one that waits in the page: a request held open here is thrown away by
+  // Playwright 1.55 (CI's) once 10,000 others are alive, as the guarded browser's list of requests makes them.
+  // The real file is asked for after the wait, so its style sheet is late too. The app takes its default export only.
+  if (whileLate) {
+    await page.addInitScript(() => { window.__mmFrameFile = new Promise((resolve) => { window.__mmFrameFileComes = resolve; }); });
+    await page.route(/next\/StudentQuestionFrame\.jsx(?!.*__mmReal)/, (route) => {
+      const real = JSON.stringify(`${route.request().url()}${route.request().url().includes('?') ? '&' : '?'}__mmReal`);
+      return route.fulfill({ contentType: 'text/javascript', body: `await window.__mmFrameFile;\nexport default (await import(${real})).default;` });
+    });
+  }
   await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
   await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
   if (whileLate) {
     check(await page.evaluate(() => !document.documentElement.dataset.questionLayout), 'frame: the page opens without waiting for the frame');
     await whileLate(page);
-    comes();
+    await page.evaluate(() => window.__mmFrameFileComes());
   }
   if (view === 'studentView=new' && !where.startsWith('practice')) await page.waitForSelector('html[data-question-layout]', { timeout: 30_000 });
   await page.waitForTimeout(1800);
@@ -419,6 +427,19 @@ const frame = () => [
     check(errors.length === 0, `${label}, no page error`, errors.join('; '));
     await close();
   }])),
+  ...[768, 650, 633, 600, 560].map((height) => [`frame: the graphing calculator's keys at 1366 by ${height}`, async () => {
+    // A Chromebook's page is 560 to 681 tall under the browser's own bars. The resize corner lies on Enter's corner, as in today's view.
+    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1366, height } } });
+    await press(page, /alculator$/);
+    await page.locator('[data-graphing-keys-toggle]').click();
+    await page.waitForTimeout(700);
+    const keys = await page.locator('[data-graphing-calculator="docked"] .gc-key').evaluateAll((all) => all.map((key) => {
+      const { left, top, bottom, width, height: tall } = key.getBoundingClientRect();
+      return { name: key.getAttribute('aria-label') || key.innerText, tall, whole: [top + 2, bottom - 2].every((y) => key.contains(document.elementFromPoint(left + width / 3, y))) };
+    }));
+    check(keys.length === 35 && keys.every((key) => key.whole && key.tall >= 33), `frame: at 1366 by ${height} every key of the graphing calculator is in sight as its keys come up`, JSON.stringify([keys.length, keys.filter((key) => !key.whole || key.tall < 33)]));
+    await close();
+  }]),
   ['frame: a screen with no strip of its own', async () => {
     // Recovery and My Path show questions with no assignment navigator: the frame must hold there too.
     const { page, errors, close } = await openQuestion('classwork/8', { prepare: (target) => target.addInitScript(() => {
@@ -444,6 +465,27 @@ const frame = () => [
       } });
       const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);
       check(scrolled ? work < strip : work >= strip - 1, scrolled ? 'frame: a frame that comes late does not move a student who has scrolled on' : 'frame: a frame that comes late still opens with the first row below the strip', `strip ends ${Math.round(strip)}, work starts ${Math.round(work)}`);
+      await close();
+    }));
+  }],
+  ['frame: a calculator opened before the frame comes', async () => {
+    // It goes beside the work with the frame, not over Submit and the tools; one the student has moved stays theirs.
+    await Promise.all([false, true].map(async (moved) => {
+      const place = (page) => page.evaluate(() => { const { left, top, right } = document.querySelector('[data-graphing-calculator]').getBoundingClientRect(); return { left, top, right }; });
+      let before = null;
+      const { page, errors, close } = await openQuestion('classwork/1', { whileLate: async (target) => {
+        await target.waitForTimeout(1500);
+        await press(target, /[Gg]raphing calculator/);
+        await target.locator('[data-graphing-calculator="floating"]').waitFor({ timeout: 15_000 });
+        await target.waitForTimeout(1200);
+        if (moved) { await press(target, '[data-graphing-move]', 'ArrowUp'); await keys(target, 'ArrowUp'); await target.waitForTimeout(300); }
+        before = await place(target);
+      } });
+      const after = await place(page);
+      const [work, tools] = await page.evaluate(() => ['.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => document.querySelector(part).getBoundingClientRect().left));
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `calculator-first-${moved ? 'moved' : 'as-opened'}.png`) });
+      if (moved) check(Math.abs(after.top - before.top) <= 1 && errors.length === 0, 'frame: a calculator the student has moved stays where it is when the frame comes', JSON.stringify([before, after, errors]));
+      else check(before.right > tools && after.right <= work && errors.length === 0, 'frame: a calculator opened before the frame comes goes beside the work with it', JSON.stringify([before, after, work, tools, errors]));
       await close();
     }));
   }],
@@ -488,7 +530,11 @@ const frame = () => [
       check(box && box.y >= 0 && box.y + box.height <= device.viewport.height && box.height >= 44, `frame: on ${name}, Log Out is on the screen and 44px tall`, JSON.stringify(box));
       await button.focus();
       await page.keyboard.press('Enter');
-      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace'), null, { timeout: 10_000 }).catch(() => {});
+      // Logged out is: the question gone, full screen ended and the question's layout off the page. The browser
+      // ends full screen a moment after the question is gone (22 to 23 ms where it was measured, 28 December 2026):
+      // read as soon as the question went, a laptop in full screen was still in it, 10 runs of 10. So all three
+      // are waited for, ten seconds at most, and then all three are read and held, as before.
+      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace') && !document.fullscreenElement && !document.documentElement.dataset.questionLayout, null, { timeout: 10_000 }).catch(() => {});
       const after = await page.evaluate(() => ({ question: Boolean(document.querySelector('.math-tool-workspace')), full: Boolean(document.fullscreenElement), layout: document.documentElement.dataset.questionLayout || '' }));
       check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`, JSON.stringify([after, errors]));
       await close();
@@ -778,6 +824,72 @@ const frame = () => [
       const { page, errors, close } = await openQuestion('classwork/1', { device: options, student: '910005' });
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `accommodations-${device}.png`) });
       check(await sideways(page) <= 0 && errors.length === 0, `frame: a student with large text, high contrast and read-aloud, on a ${device}: nothing sideways, no page error`, errors.join('; '));
+      await close();
+    }));
+  }],
+  ['frame: larger text is larger once', async () => {
+    // The page's root is 120% for this student (platform/layout/largerText.js): the frame's own buttons are 1.2 times
+    // another student's, not 1.44, and the strip's status keeps its last word.
+    await Promise.all([['a laptop', LAPTOP], ['the narrowest columns', { viewport: { width: 1200, height: 700 } }], ['a phone', PHONE]].map(async ([name, device]) => {
+      const [plain, large] = await Promise.all(['910004', '910005'].map(async (student) => {
+        const { page, close } = await openQuestion('classwork/1', { device, student });
+        const seen = await page.evaluate(() => {
+          const button = [...document.querySelectorAll('.mathmaster-desktop-action-bar-tools > button, .sv-q-dock')].find((entry) => entry.checkVisibility());
+          const chip = document.querySelector('.mathmaster-assignment-status-chip');
+          return { size: parseFloat(getComputedStyle(button).fontSize), words: chip.innerText, cut: chip.scrollWidth - chip.clientWidth };
+        });
+        await close();
+        return seen;
+      }));
+      check(Math.abs(large.size / plain.size - 1.2) < 0.02, `frame: on ${name}, larger text makes a tool's button 1.2 times the size`, JSON.stringify([plain.size, large.size]));
+      check(large.words && large.cut <= 1 && plain.cut <= 1, `frame: on ${name}, the strip's status is whole`, JSON.stringify([plain, large]));
+    }));
+  }],
+  ['frame: a section closed while a draft is being saved', async () => {
+    // The strip's save line, which only full screen shows, says what the line under the question says, and never "You
+    // may keep working." in a section that has closed (saveStatusModel.js, saveLineWhenClosed). The teacher closes
+    // Classwork at the moment the draft is on the device and on its way.
+    const { page, errors, close } = await openQuestion('classwork/1', { lesson: 'questions=real', prepare: (target) => target.addInitScript(() => {
+      window.__saveLines = [];
+      const words = (selector) => document.querySelector(selector)?.textContent.trim() || '';
+      new MutationObserver(() => {
+        const now = [words('[data-save-line]'), words('.sv-q-saved')];
+        if (window.__saveLines.at(-1)?.join() !== now.join()) window.__saveLines.push(now);
+        if (!window.__closeOnDraft || !/ You may keep working\.$/.test(now[1])) return;
+        const classId = window.__closeOnDraft; window.__closeOnDraft = null;
+        window.__mmHarnessStore.update('assignments/a-today', { sectionAccess: { classwork: { overridesByClassId: { [classId]: { state: 'closed', changedAt: new Date().toISOString() } } } } });
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    }) });
+    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
+    await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
+    // The save waits until the closed section has been drawn, however slow the machine.
+    await page.evaluate(() => { window.__closeOnDraft = window.__mmHarnessStore.get('grades/910004').classId; window.__mmHarnessStore.holdWrites(true); });
+    await typeIn(page, '.mathmaster-question-stage math-field', '8');
+    const DRAFT = 'Draft saved on this device.';
+    await page.waitForFunction((line) => window.__saveLines.some(([, strip]) => strip === line), DRAFT, { timeout: 15_000 }).catch(() => {});
+    const lines = await page.evaluate(() => window.__saveLines);
+    await page.evaluate(() => { window.__mmHarnessStore.holdWrites(false); });
+    const strip = lines.map(([, words]) => words);
+    const open = strip.indexOf(`${DRAFT} You may keep working.`);
+    check(open >= 0 && strip.indexOf(DRAFT) > open, 'frame: in full screen, a section that closes no longer says to keep working', JSON.stringify(lines));
+    check(lines.every(([under, above]) => under === above) && errors.length === 0, 'frame: in full screen, the strip and the line under the question say the same', JSON.stringify([lines, errors]));
+    await close();
+  }],
+  ['frame: a long status in full screen', async () => {
+    // The longest real one, a reopened lesson's (myTeamsGrades.js, describeReopenedWork), written into the chip.
+    await Promise.all([[1366, '910005'], [1200, '910005'], [1200, '910004']].map(async ([width, student]) => {
+      const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width, height: 768 } }, student });
+      await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
+      await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
+      const seen = await page.evaluate(() => {
+        const way = () => [...document.querySelectorAll('[data-question-full-screen="on"]')].find((entry) => entry.checkVisibility()).getBoundingClientRect();
+        const before = way().right;
+        const chip = document.querySelector('.mathmaster-assignment-status-chip');
+        chip.textContent = 'Reopened: earn up to 85 until Fri, Jan 16, 11:59 PM +1';
+        const out = way();
+        return { before, cut: chip.scrollWidth - chip.clientWidth, chip: chip.getBoundingClientRect().right, right: out.right, window: window.innerWidth };
+      });
+      check(seen.cut <= 1 && seen.chip <= seen.window && seen.right <= seen.window && Math.abs(seen.right - seen.before) <= 1, `frame: in full screen ${width} wide, ${student === '910005' ? 'larger text, ' : ''}a long status is whole and "Exit full screen" stays at the right, in the window`, JSON.stringify(seen));
       await close();
     }));
   }],

@@ -169,8 +169,18 @@ const play = async ({ view, width, kind }) => {
     await page.goto(`${origin}${address}`, { timeout: 8000 }).catch(() => {});
   }
   page.off('dialog', stay);
-  seen.typed = { asked, still: await still() };
+  // The browser's own question about a typed address ends full screen, a moment after it is answered, and that is one
+  // integrity event. Read at once, one view was read before it was saved and the other after. So the saved count is
+  // read once full screen has ended and the count has stood still for a second; 3 and 5 seconds at most, and then it
+  // is compared as it stands.
+  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 3000 }).catch(() => {});
   seen.eventsAfterTries = await events();
+  for (let now, since = Date.now(), end = since + 5000; Date.now() - since < 1000 && Date.now() < end;) {
+    await page.waitForTimeout(100);
+    now = await events();
+    if (now !== seen.eventsAfterTries) { seen.eventsAfterTries = now; since = Date.now(); }
+  }
+  seen.typed = { asked, still: await still() };
 
   await exam(page, 'proctorExamAction', { examSessionId: id, action: 'lock' });
   seen.teacherPaused = await waitFor(page, async () => /paused/i.test(await page.evaluate(() => document.querySelector('[role="alertdialog"], [role="dialog"]')?.innerText || '')));

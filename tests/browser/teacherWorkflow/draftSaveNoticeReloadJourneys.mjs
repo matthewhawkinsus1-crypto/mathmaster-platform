@@ -25,6 +25,7 @@
 // refuses a real draft is covered by draftSaveFailureNotice.test.mjs). At
 // 1366×900. Exit code 1 on any failure.
 import { newSchoolContext } from './schoolClock.mjs';
+import { NEW_VIEW, openFromHome, studentSignedIn } from './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -50,11 +51,11 @@ const check = (ok, label, detail = '') => {
 const signedIn = async (page, { reset = false } = {}) => {
   const search = new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'real', ...(reset ? { reset: '1' } : {}) });
   await page.goto(`${PAGE}?${search}`, { timeout: 180000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(page);
   await page.waitForTimeout(800);
 };
 const openAssignment = async (page) => {
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(page);
   await page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
   await page.waitForTimeout(600);
 };
@@ -137,7 +138,7 @@ const WAYS = {
     await list.selectOption({ label: await list.locator('option', { hasText: 'Classwork Q3' }).first().textContent() }); await on(view, 4);
   }],
   'Next, by keyboard': [2, async (view) => { await view.getByRole('button', { name: /^Next/ }).first().press('Enter'); await on(view, 3); }],
-  'the way back to assignments': [2, async (view) => { await view.locator('.mathmaster-assignment-unified-nav button').first().click(); await view.locator('.mathmaster-question-stage').waitFor({ state: 'detached', timeout: 20000 }); }],
+  'the way back to assignments': [2, async (view) => { await view.locator(NEW_VIEW ? '.sv-up[data-student-up="question"]' : '.mathmaster-assignment-unified-nav button').first().click(); await view.locator('.mathmaster-question-stage').waitFor({ state: 'detached', timeout: 20000 }); }],
 };
 for (const [way, [n, leave]] of Object.entries(WAYS)) {
   for (const [when, pause] of [['at once', 0], ['after a pause', 2600]]) {
@@ -145,7 +146,7 @@ for (const [way, [n, leave]] of Object.entries(WAYS)) {
     const view = await school.newPage();
     view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
     await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'real', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
-    await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
+    await studentSignedIn(view);
     await view.waitForTimeout(800);
     await view.evaluate(threeQuestions, { assignment: ASSIGNMENT, student: STUDENT });
     await view.waitForTimeout(600);
@@ -175,7 +176,7 @@ for (const [device, options] of [['Chromebook', { viewport: { width: 1366, heigh
   const view = await school.newPage();
   view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
   await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
-  await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(view);
   await view.waitForTimeout(800);
   await openAssignment(view);
   const prompt = () => view.locator('.mathmaster-question-stage .mathmaster-question-prompt').first().innerText();
@@ -201,7 +202,7 @@ for (const [device, options] of [['Chromebook', { viewport: { width: 1366, heigh
   const view = await school.newPage();
   view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
   await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
-  await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(view);
   await view.waitForTimeout(800);
   await openAssignment(view);
   await view.locator('.mathmaster-question-stage math-field').first().click();

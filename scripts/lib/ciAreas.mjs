@@ -326,6 +326,13 @@ export const CI_AREAS = {
     'tests/browser/newStudentViewQuestion.mjs',
     'tests/browser/teacherWorkflow/questionFormatsLesson.js',
     'tests/browser/newStudentViewFrame.mjs',
+    'tests/browser/newStudentViewGrades.mjs',
+    // My Path, Recovery, the Test Cycle, Tests and Rewards in it (slice 6), and the page a Path session is drawn on.
+    'tests/browser/newStudentViewPlaces.mjs',
+    'tests/browser/newStudentViewPlaces.html',
+    'tests/browser/newStudentViewPlacesMain.jsx',
+    'tests/browser/newStudentGradesQa.html',
+    'tests/browser/newStudentGradesQaMain.jsx',
     'tests/browser/support/newStudentViewHarness.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
@@ -336,6 +343,8 @@ export const CI_AREAS = {
     'scripts/check-teacher-import.mjs',
     'tests/browser/renderStability*',
     'tests/browser/errorRecovery*',
+    // The calculator at a school Chromebook's heights, on the new student view's harness (pass3-student-screens).
+    'tests/browser/newViewsSchoolHeights.mjs',
     'tests/browser/duplicateTabs.mjs',
     'tests/browser/graphPointCheck*',
     'tests/browser/phoneToolPanelReach*',

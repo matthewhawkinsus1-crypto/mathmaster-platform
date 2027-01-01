@@ -1,5 +1,13 @@
 [
+{"key":"04cffbb5098460e5","at":"+15","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
+{"key":"209494987d3532e2","at":"+278","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
+{"key":"227a02343adce5b9","at":"+664","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
+{"key":"4a90ca877292352b","at":"+672,2","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
+{"key":"8e90e5dffc96ce2a","at":"+348","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
+{"key":"8e90e5dffc96ce2a#2","at":"+505","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
 {"key":"966069165b1a635a","at":"+264,2","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+{"key":"a39dbcd2d1b2ef08","at":"+595","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
 {"key":"bfbcd43e8f649057","at":"+70","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+{"key":"e33e4cf02529b9b0","at":"+297","box":"a","what":"Visible in both student views. The owner's own yes: Q744, and Q768 for its CI step."},
 {"key":"fcaf3981486ece34","at":"+321,14","box":"a","what":"NEEDS THE OWNER'S YES. While the keypad calculator is open, Escape pressed on the button that opened it closes the calculator; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). No switch."}
 ]

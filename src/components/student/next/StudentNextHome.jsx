@@ -1,16 +1,14 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
 import { firstOpenLiveQuestionIndex } from '../../../platform/student/liveSectionEntry.js';
 import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
 import { whatChangedUpdatesLabel } from '../../../platform/student/whatChangedModel.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
 import { NEXT_TAB, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
 import { HOME_ROWS, HOME_WAY, nextHomeAction, nextHomeGrade, nextHomePath, nextHomeRows, nextHomeWays, otherLiveWork } from '../../../platform/student/nextView/studentNextHome.js';
-import BuildStamp from '../BuildStamp.jsx';
-import ClassPointsCelebrations from '../ClassPointsCelebrations.jsx';
 import DOLCountdown from '../DOLCountdown.jsx';
 import HiddenGradeMask from '../HiddenGradeMask.jsx';
-import useStudentNextLatePass from './useStudentNextLatePass.js';
+import useStudentNextHomeLater from './useStudentNextHomeLater.js';
 import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
 
 /*
@@ -43,10 +41,10 @@ export default function StudentNextHome({
 }) {
   const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
   const hideCountdowns = supportPresentation.hideCountdowns === true;
-  const hidden = next?.gradesHidden === true;
+  const [hidden, toggleHidden] = useGradesHidden(next?.student?.id);
   const nowValue = dashboard?.nowValue;
-  const latePass = useStudentNextLatePass(next, nowValue, { home: true });
-  const teams = useMyTeamsGrades({ studentId: next?.student?.id || student?.id || null });
+  const { later, teams, windows } = useStudentNextHomeLater({ next, nowValue, studentId: next?.student?.id || student?.id || null });
+  const waiting = later && <later.StudentNextHomeWaiting next={next} phone={phone} onOpenResult={onOpenResult} />;
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const updatesRef = useRef(null);
   useEffect(() => { if (updatesOpen) updatesRef.current?.querySelector('#mm-what-changed-heading')?.focus(); }, [updatesOpen]);
@@ -55,11 +53,11 @@ export default function StudentNextHome({
   const others = otherLiveWork(dashboard, nextAction);
   const toDo = buildNextAssignments({
     dashboard, gradeCenter: next?.gradeCenter || null, gradingPeriodSettings: next?.gradingPeriodSettings || null,
-    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, windows: latePass.windows, hideCountdowns,
+    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, windows, hideCountdowns,
   }).tabs.find((tab) => tab.id === NEXT_TAB.TO_DO).entries;
   const week = nextHomeRows(toDo, { nowValue, most: phone ? HOME_ROWS.phone : HOME_ROWS.wide });
-  const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams: teams.grades, classId: next?.student?.classId || null });
-  const ways = nextHomeWays({ ways: next?.ways || [], windows: latePass.windows, hideCountdowns, nowValue });
+  const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams, classId: next?.student?.classId || null });
+  const ways = nextHomeWays({ ways: next?.ways || [], windows, hideCountdowns, nowValue });
   const path = nextHomePath(next?.weeklyPath || null, { hideCountdowns });
   const updates = whatChangedPanel ? whatChangedUpdatesLabel(whatChangedUnseenCount) : null;
 
@@ -113,9 +111,6 @@ export default function StudentNextHome({
       <WorkAtAGlance dashboard={dashboard} recoveryOpportunities={recoveryOpportunities} reopenedByAssignment={reopenedByAssignment} onOpen={onOpenAttention} />
     </Suspense>
   );
-  const hideButton = next?.onToggleGradesHidden && (
-    <button type="button" className="svn-button" aria-pressed={hidden} onClick={() => next.onToggleGradesHidden()}>Hide grade</button>
-  );
   const number = grade && (grade.score === null ? null : hidden ? <HiddenGradeMask dots="•••" /> : grade.score);
   // It says "estimate" wherever the number is: a phone has no room for the sentence a laptop has under it.
   const projected = grade?.projected && (
@@ -141,10 +136,10 @@ export default function StudentNextHome({
         {grade && (
           <section className="svn-card svn-card--flush svn-glance" aria-label="My grade">
             <button type="button" className="svn-prow" onClick={go(STUDENT_DESTINATION.GRADES)}>
-              <span className="svn-prow__main"><span className="svn-muted">My grade{grade.about ? ` · ${grade.about}` : ''}</span>{numbers}{grade.missing && <span className="svn-warn">{grade.missing}</span>}</span>
+              <span className="svn-prow__main"><span className="svn-muted svn-glance__about">My grade{grade.about ? ` · ${grade.about}` : ''}</span>{numbers}{grade.missing && <span className="svn-warn">{grade.missing}</span>}</span>
               <Chevron />
             </button>
-            {hideButton}
+            <button type="button" className="svn-button" data-next-hide="" aria-label={hidden ? 'Show grade' : 'Hide grade'} onClick={toggleHidden}>{hidden ? 'Show' : 'Hide'}</button>
           </section>
         )}
         {glance}
@@ -169,6 +164,7 @@ export default function StudentNextHome({
             ) : empty}
           </div>
         </section>
+        {waiting}
         <div className="svn-card svn-card--flush">
           <ul className="svn-list">
             {(ways.count > 0 || ways.rows.length > 0) && (
@@ -190,8 +186,8 @@ export default function StudentNextHome({
         </div>
         {updatesButton}
         {updatesPanel}
-        {classPoints && <ClassPointsCelebrations announcements={classPoints.announcements} />}
-        <BuildStamp />
+        {classPoints && later && <later.ClassPointsCelebrations announcements={classPoints.announcements} />}
+        {later && <later.BuildStamp />}
         {action?.live && (
           <section className="svn-dock svn-live" data-next-live-bar="" aria-label={action.live.label}>
             <p className="svn-next__main"><strong className="svn-live__title">{action.live.label}{action.live.endsAt && <> · <Left endsAt={action.live.endsAt} /></>}</strong><span className="svn-muted">{action.live.title}</span></p>
@@ -251,6 +247,7 @@ export default function StudentNextHome({
               </table>
             ) : empty}
           </section>
+          {waiting}
         </div>
         <div className="svn-column">
           {glance}
@@ -260,7 +257,7 @@ export default function StudentNextHome({
               {numbers}
               {grade.missing && <p className="svn-warn">{grade.missing}</p>}
               {grade.projected?.disclaimer && !hidden && <p className="svn-muted">{grade.projected.disclaimer}</p>}
-              <div className="svn-buttons"><button type="button" className="svn-button" onClick={go(STUDENT_DESTINATION.GRADES)}>See all grades <Arrow /></button>{hideButton}</div>
+              <div className="svn-buttons"><button type="button" className="svn-button" onClick={go(STUDENT_DESTINATION.GRADES)}>See all grades <Arrow /></button></div>
             </section>
           )}
           {ways.rows.length > 0 && (
@@ -287,8 +284,8 @@ export default function StudentNextHome({
           {goal && <div data-next-goal="">{goal}</div>}
         </div>
       </div>
-      {classPoints && <ClassPointsCelebrations announcements={classPoints.announcements} />}
-      <BuildStamp />
+      {classPoints && later && <later.ClassPointsCelebrations announcements={classPoints.announcements} />}
+      {later && <later.BuildStamp />}
     </div>
   );
 }

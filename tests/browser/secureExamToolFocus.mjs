@@ -61,6 +61,7 @@
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { dressForStudentView } from './teacherWorkflow/studentView.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const artifacts = path.join(here, 'artifacts/secure-exam-tool-focus');
@@ -376,6 +377,7 @@ try {
       if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
       return route.abort();
     });
+    await dressForStudentView(context);
     // What the integrity logger listens for: the window losing focus, the page being hidden.
     await context.addInitScript(() => {
       window.__mmDepartures = [];

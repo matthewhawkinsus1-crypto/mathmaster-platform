@@ -63,6 +63,8 @@ import {
   INNER_SCREENS_TEST_CYCLE_TITLE,
 } from './innerScreensFixture.js';
 
+import { NEW_VIEW, studentSignedIn } from './studentView.mjs';
+
 const { chromium } = await import('../guardedBrowser.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -111,7 +113,7 @@ const openDevice = async (where, viewport, firstPath) => {
   });
   const unimplemented = watchUnimplementedCallables(page);
   await page.goto(`${ORIGIN}${firstPath}?reset=1&${QUERY}`, { timeout: 300_000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
+  await studentSignedIn(page);
   await page.waitForTimeout(800);
   return { where, context, page, errors, unimplemented };
 };
@@ -137,6 +139,7 @@ const screen = (page) => page.evaluate(() => {
     headings,
     runner: [...document.querySelectorAll('[data-recovery-runner]')].filter(visible).map((element) => element.getAttribute('data-recovery-runner'))[0] || null,
     recoveryPanel: visible(document.querySelector('[data-section-recovery-panel]')),
+    secondChances: [...document.querySelectorAll('[data-student-next="assignment"] button')].some((button) => visible(button) && /^Second chances/.test(button.textContent.trim())),
     card: visible(document.querySelector('[data-test-cycle-stage]')),
     corrections: visible(document.querySelector('[data-test-cycle-corrections="working"]')),
     focused: (document.activeElement?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80),
@@ -149,7 +152,27 @@ const settle = async (page, locator, ms = 30_000) => {
   await locator.first().waitFor({ timeout: ms }).catch(() => {});
   await page.waitForTimeout(600);
 };
-const resultPage = (page) => page.locator('[data-section-recovery-panel]');
+// The new view's own page for an assignment, its results: a phone folds the Recovery panel there under "Second chances".
+const resultPage = (page) => page.locator(NEW_VIEW ? '[data-student-next="assignment"] h1' : '[data-section-recovery-panel]');
+const named = (page, name) => page.getByRole('button', { name }).filter({ visible: true }).first();
+const secondChances = async (page) => {
+  if (!NEW_VIEW || await page.locator('[data-section-recovery-panel]').filter({ visible: true }).count()) return;
+  await named(page, /^Second chances/).click();
+  await page.locator('[data-section-recovery-panel]').filter({ visible: true }).first().waitFor({ timeout: 10_000 });
+};
+// The words each view has for Home, Assignments and Grades, over the page.
+const HOME = NEW_VIEW ? 'Home' : 'Welcome,';
+const LIST = NEW_VIEW ? 'Assignments' : 'My Assignments';
+const GRADES = NEW_VIEW ? 'Grades' : 'My Grades';
+const titled = (page, words) => (NEW_VIEW ? page.getByRole('heading', { level: 1, name: words, exact: true }) : page.getByText(new RegExp(words)));
+// A row of the new view's Home or list, and its button: a phone's row opens the assignment's page, which has the button.
+const openRow = async (page, id, name) => {
+  await page.locator('[data-student-next] button:visible').first().waitFor({ timeout: 30_000 });
+  if (await named(page, name).count()) { await named(page, name).click(); return false; }
+  await page.locator(`[data-next-row="${id}"]:visible`).first().click();
+  await settle(page, resultPage(page));
+  return true;
+};
 const runner = (page) => page.locator('[data-recovery-runner="assessment"]');
 const card = (page) => page.locator('[data-test-cycle-stage="corrections"]');
 const corrections = (page) => page.locator('[data-test-cycle-corrections="working"]');
@@ -157,7 +180,7 @@ const reviewScreen = (page) => page.getByRole('heading', { level: 1, name: INNER
 
 const onResultPage = async (where, page, label) => {
   const now = await screen(page);
-  check(where, now.recoveryPanel && !now.runner, `${label}: the result page, its Recovery panel and no Recovery`, JSON.stringify(now));
+  check(where, (now.recoveryPanel || now.secondChances) && !now.runner, `${label}: the result page, its Recovery panel and no Recovery`, JSON.stringify(now));
   check(where, now.headings.includes(RECOVERY_CROSS_DEVICE_ASSIGNMENT_TITLE), `${label}: titled ${RECOVERY_CROSS_DEVICE_ASSIGNMENT_TITLE}`, now.headings.join(' | '));
   check(where, now.path === RESULT_PATH, `${label}: at ${RESULT_PATH}`, now.path);
 };
@@ -184,11 +207,17 @@ const journeys = {
   async recovery(viewport) {
     const device = await openDevice(`recovery ${viewport.width}x${viewport.height}`, viewport, '/grades');
     const { where, page } = device;
-    await settle(page, page.getByText(/My Grades/));
-    const row = page.locator('article').filter({ has: page.getByRole('heading', { name: RECOVERY_CROSS_DEVICE_ASSIGNMENT_TITLE, exact: true }) }).first();
-    await row.getByRole('button', { name: 'See results' }).click();
+    await settle(page, titled(page, GRADES));
+    if (NEW_VIEW) {
+      await page.locator(`[data-open-grade="${RECOVERY_CROSS_DEVICE_ASSIGNMENT_ID}"]:visible`).first().click();
+      await named(page, 'See results').click();
+    } else {
+      const row = page.locator('article').filter({ has: page.getByRole('heading', { name: RECOVERY_CROSS_DEVICE_ASSIGNMENT_TITLE, exact: true }) }).first();
+      await row.getByRole('button', { name: 'See results' }).click();
+    }
     await settle(page, resultPage(page));
     await onResultPage(where, page, 'from Grades');
+    await secondChances(page);
     await page.locator('[data-section-recovery-panel] [data-recovery-section="dol"]').getByRole('button', { name: 'Continue Exit ticket Recovery' }).click();
     await settle(page, runner(page));
     await inRecovery(where, page, 'Continue');
@@ -207,26 +236,27 @@ const journeys = {
     await settle(page, resultPage(page));
     await onResultPage(where, page, 'Back after the reload');
     await page.goBack();
-    await settle(page, page.getByText(/My Grades/));
+    await settle(page, titled(page, GRADES));
     const grades = await screen(page);
-    check(where, grades.path === '/grades' && grades.headings.includes('My Grades'), 'Back again: Grades, where the student came from', JSON.stringify(grades));
+    check(where, grades.path === '/grades' && grades.headings.includes(GRADES), 'Back again: Grades, where the student came from', JSON.stringify(grades));
     await closeDevice(device);
   },
 
   async home(viewport) {
     const device = await openDevice(`home ${viewport.width}x${viewport.height}`, viewport, '/');
     const { where, page } = device;
-    await settle(page, page.getByText(/Welcome, /));
-    await page.getByRole('button', { name: 'Continue Exit ticket Recovery' }).first().click();
+    await settle(page, titled(page, HOME));
+    if (NEW_VIEW && await openRow(page, RECOVERY_CROSS_DEVICE_ASSIGNMENT_ID, `Open Recovery: ${RECOVERY_CROSS_DEVICE_ASSIGNMENT_TITLE}`)) await secondChances(page);
+    if (!NEW_VIEW || !(await runner(page).waitFor({ timeout: 3000 }).then(() => true, () => false))) await named(page, 'Continue Exit ticket Recovery').click();
     await settle(page, runner(page));
     await inRecovery(where, page, 'Continue, from Home');
     await page.goBack();
     await settle(page, resultPage(page));
     await onResultPage(where, page, 'Back from a Recovery opened on Home');
     await page.goBack();
-    await settle(page, page.getByText(/Welcome, /));
+    await settle(page, titled(page, HOME));
     const home = await screen(page);
-    check(where, home.path === '/' && home.headings.some((heading) => heading.startsWith('Welcome,')), 'Back again: Home', JSON.stringify(home));
+    check(where, home.path === '/' && home.headings.some((heading) => heading.startsWith(HOME)), 'Back again: Home', JSON.stringify(home));
     await closeDevice(device);
   },
 
@@ -242,10 +272,14 @@ const journeys = {
     };
     const onItsResultPage = async (label) => {
       const now = await screen(page);
-      check(where, now.recoveryPanel && !now.runner && now.headings.includes(RECOVERY_SHARED_ASSIGNMENT_TITLE), `${label}: its result page`, JSON.stringify(now));
+      check(where, (now.recoveryPanel || now.secondChances) && !now.runner && now.headings.includes(RECOVERY_SHARED_ASSIGNMENT_TITLE), `${label}: its result page`, JSON.stringify(now));
     };
-    await settle(page, page.getByText(/Welcome, /));
-    await page.locator('article').filter({ hasText: RECOVERY_SHARED_ASSIGNMENT_TITLE }).getByRole('button', { name: 'Practice for Exit ticket Recovery' }).first().click();
+    await settle(page, titled(page, HOME));
+    if (!NEW_VIEW) await page.locator('article').filter({ hasText: RECOVERY_SHARED_ASSIGNMENT_TITLE }).getByRole('button', { name: 'Practice for Exit ticket Recovery' }).first().click();
+    else if (await openRow(page, RECOVERY_SHARED_ASSIGNMENT_ID, `Open Recovery: ${RECOVERY_SHARED_ASSIGNMENT_TITLE}`)) {
+      await secondChances(page);
+      await named(page, 'Practice for Exit ticket Recovery').click();
+    }
     await settle(page, practising);
     await inPractice('Practice for …, from Home');
     await page.goBack();
@@ -268,8 +302,14 @@ const journeys = {
     const device = await openDevice(`corrections ${viewport.width}x${viewport.height}`, viewport, '/assignments');
     const { where, page } = device;
     await settle(page, page.getByText(INNER_SCREENS_TEST_CYCLE_TITLE));
-    const row = page.getByText(INNER_SCREENS_TEST_CYCLE_TITLE, { exact: true }).first().locator('xpath=ancestor::*[.//button][1]');
-    await row.getByRole('button').first().click();
+    let byItsPage = false;
+    if (NEW_VIEW) {
+      byItsPage = await openRow(page, INNER_SCREENS_TEST_CYCLE_ID, `Open Review: ${INNER_SCREENS_TEST_CYCLE_TITLE}`);
+      if (byItsPage) await named(page, /^Open Review/).click();
+    } else {
+      const row = page.getByText(INNER_SCREENS_TEST_CYCLE_TITLE, { exact: true }).first().locator('xpath=ancestor::*[.//button][1]');
+      await row.getByRole('button').first().click();
+    }
     await settle(page, card(page));
     await onCard(where, page, 'opened from Assignments', { focus: false });
     await page.getByRole('button', { name: /^(Start|Continue) Corrections$/ }).click();
@@ -290,9 +330,13 @@ const journeys = {
     await settle(page, card(page));
     await onCard(where, page, 'Back after the reload');
     await page.goBack();
-    await settle(page, page.getByText(/My Assignments/));
+    if (byItsPage) {
+      await settle(page, resultPage(page));
+      await page.goBack();
+    }
+    await settle(page, titled(page, LIST));
     const list = await screen(page);
-    check(where, list.path === '/assignments' && list.headings.includes('My Assignments'), 'Back again: Assignments, where the card was opened', JSON.stringify(list));
+    check(where, list.path === '/assignments' && list.headings.includes(LIST), 'Back again: Assignments, where the card was opened', JSON.stringify(list));
     await closeDevice(device);
   },
 

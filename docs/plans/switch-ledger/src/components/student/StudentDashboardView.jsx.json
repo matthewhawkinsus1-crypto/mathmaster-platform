@@ -9,5 +9,6 @@
 {"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 {"key":"78011f3b1714e32a","at":"+549,6","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 {"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+{"key":"eff979355b961292","at":"+474,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
 ]

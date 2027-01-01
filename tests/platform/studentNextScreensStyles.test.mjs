@@ -2,7 +2,7 @@
 // src/components/student/next/studentNextScreens.css), held by the same rules
 // as the frame's (newStudentViewFrameStyles.test.mjs): it cannot reach today's
 // screens, it draws no width of its own, nothing sits over the bottom bar, its
-// colours are the theme's, and today's two support classes reach its sizes.
+// colours are the theme's, and today's high contrast reaches its edges.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -42,9 +42,8 @@ test('the phone\'s docked button sits on the bar\'s measured height, and the pag
   assert.equal(of("html[data-student-layout='phone'] .svn-page .svn-button")[0].declarations['min-height'].value, '44px');
 });
 
-test('large text reaches every size the page sets for reading, and high contrast still shows the chosen tab', () => {
-  const large = rules.filter((rule) => rule.selectors.some((selector) => selector.includes('mathmaster-support-large-text')) && rule.declarations['font-size']).flatMap((rule) => rule.selectors);
-  for (const part of ['.svn-page.mathmaster-support-large-text', '.svn-button', '.svn-tab', '.svn-chip', '.svn-prow', '.svn-h1', '.svn-h2']) assert.ok(large.some((selector) => selector.endsWith(part)), part);
+// Larger text, once, for every size of this sheet: newStudentViewFrameStyles.test.mjs.
+test('high contrast still shows the chosen tab', () => {
   const chosen = rules.find((rule) => rule.selectors.some((selector) => selector === ".mathmaster-support-high-contrast .svn-tab[aria-selected='true']"));
   assert.ok(chosen.declarations.background && chosen.declarations.color, 'that class gives every button one dark edge, so an underline alone would not tell the chosen tab');
 });

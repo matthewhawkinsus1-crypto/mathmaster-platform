@@ -56,6 +56,7 @@
 // Exit code 1 on any failure.
 
 import { newSchoolContext } from './schoolClock.mjs';
+import { NEW_VIEW, openFromHome, studentSignedIn } from './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -185,10 +186,14 @@ const openDevice = async (label, { server = null, device = 'chromebook', params 
   const search = new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'real', everyPartAtOnce: '1', ...params });
   if (!server) search.set('reset', '1');
   await page.goto(`${PAGE}?${search}`, { timeout: 180000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(page);
   await page.waitForTimeout(800);
   return { context, page, device, touch: Boolean(DEVICES[device].hasTouch) };
 };
+
+// A button of the frame's that stays while questions change: Log Out today, the account button on the new view.
+const STAYS = NEW_VIEW ? /Account/ : /Log Out/;
+const stays = (page) => (NEW_VIEW ? page.locator('.sv-account__me:visible') : page.getByRole('button', { name: /^Log Out$/ })).first();
 
 const stageText = (page) => page.evaluate(() => (document.querySelector('.mathmaster-question-stage')?.innerText || '').replace(/\s+/g, ' '));
 const fields = (page) => page.evaluate(() => [...document.querySelectorAll('.mathmaster-question-stage math-field')].map((field) => field.value));
@@ -222,7 +227,7 @@ const waitFor = async (page, test, ms = 8000, step = 20) => {
 };
 
 const openAssignmentOnLine = async (page) => {
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(page);
   await page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
   await page.waitForTimeout(400);
   for (let step = 0; step < 6 && !Q_LINE.prompt.test(await stageText(page)); step += 1) {
@@ -431,15 +436,15 @@ if (wanted('press')) {
 if (wanted('keys')) {
   const tag = 'keys';
   const B = await openDevice(`${tag} B`, { server: serverAfterA, device: 'chromebook' });
-  await B.page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(B.page);
   await B.page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
   await B.page.waitForTimeout(800);
   // A keyboard user is on the Log Out button (it stays across questions) when
   // another question opens (moved by the app: a synthetic click is not the
   // student) and presses a key there while its opening autofocus is pending.
   // The previous question, which is open (the one after it opens locked).
-  await B.page.getByRole('button', { name: /^Log Out$/ }).first().focus();
-  check(/Log Out/.test(String(await focusedBox(B.page))), `${tag}: the keyboard user is on the Log Out button`, String(await focusedBox(B.page)));
+  await stays(B.page).focus();
+  check(STAYS.test(String(await focusedBox(B.page))), `${tag}: the keyboard user is on the ${NEW_VIEW ? 'account' : 'Log Out'} button`, String(await focusedBox(B.page)));
   const opened = await stageText(B.page);
   await gate.arm(B.page, { frames: true, mathlive: true });
   await B.page.evaluate(() => document.querySelector('[aria-label="Previous question"]')?.click());
@@ -447,7 +452,7 @@ if (wanted('keys')) {
   await B.page.waitForTimeout(100);
   check((await gate.held(B.page)).includes('frame'), `${tag}: the next question's opening autofocus is pending`);
   const before = await focusedBox(B.page);
-  check(/Log Out/.test(String(before)), `${tag}: and still is when the next question has opened`, String(before));
+  check(STAYS.test(String(before)), `${tag}: and still is when the next question has opened`, String(before));
   await B.page.keyboard.press('ArrowDown');
   await gate.release(B.page);
   await B.page.waitForTimeout(150);
@@ -456,10 +461,10 @@ if (wanted('keys')) {
 
   // And with no key in between, the opening still focuses its first box.
   const C = await openDevice(`${tag} C`, { server: serverAfterA, device: 'chromebook' });
-  await C.page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(C.page);
   await C.page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
   await C.page.waitForTimeout(800);
-  await C.page.getByRole('button', { name: /^Log Out$/ }).first().focus();
+  await stays(C.page).focus();
   const openedC = await stageText(C.page);
   await gate.arm(C.page, { frames: true });
   await C.page.evaluate(() => document.querySelector('[aria-label="Previous question"]')?.click());
@@ -529,8 +534,11 @@ if (wanted('typing')) {
 if (wanted('switch')) {
   const leave = {
     question: async (page) => page.evaluate(() => document.querySelector('[aria-label="Next question"]')?.click()),
-    assignment: async (page) => page.evaluate(() => document.querySelector('.mathmaster-unified-nav-back')?.click()),
-    account: async (page) => page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /Log Out/.test(button.textContent))?.click()),
+    assignment: async (page) => page.evaluate((up) => document.querySelector(up)?.click(), NEW_VIEW ? '.sv-up[data-student-up="question"], .mathmaster-unified-nav-back' : '.mathmaster-unified-nav-back'),
+    account: async (page) => {
+      if (NEW_VIEW) await page.evaluate(() => document.querySelector('.sv-account__me')?.click());
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /Log Out/.test(button.textContent))?.click());
+    },
   };
   for (const device of ['chromebook', 'ipad']) {
     for (const [what, go] of Object.entries(leave)) {

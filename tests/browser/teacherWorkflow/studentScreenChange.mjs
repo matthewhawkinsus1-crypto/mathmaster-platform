@@ -37,6 +37,7 @@
 // Exit code 1 on any finding.
 
 import { newSchoolContext } from './schoolClock.mjs';
+import { NEW_VIEW, placeControl } from './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -58,7 +59,17 @@ const expect = (step, condition, detail) => {
   return condition;
 };
 
-const NAV = 'nav[aria-label="Student navigation"]';
+const NAV = NEW_VIEW ? '[data-student-frame-places]' : 'nav[aria-label="Student navigation"]';
+const MORE = NEW_VIEW ? '[data-place="more"]' : 'button.mm-student-nav__more';
+// A phone's places: today's one row over the page; the new view's bar at its foot, an icon over each word.
+const NAV_TALLEST = NEW_VIEW ? 64 : 52;
+const SEARCH = NEW_VIEW ? '#svn-search' : '#assignments-search';
+const PERIOD = NEW_VIEW ? '#svn-period' : '#assignments-period';
+const UNFOLD = NEW_VIEW ? '[aria-controls="svn-filters"]' : 'button.mm-assignments-filters__toggle';
+// What opens an assignment's page (its results) from a list: "See results" today; on the new view its row, a phone's whole and a laptop's "Open".
+const toResults = (page) => (NEW_VIEW
+  ? page.locator('[data-student-next] [data-next-row]:is(button), [data-student-next] button[aria-label^="Open "]:not([aria-label^="Open Re"]):not([aria-label*="Math Path"])')
+  : page.getByRole('button', { name: 'See results' })).filter({ visible: true }).first();
 // Destination label → the screen's name as said (the document title without the suffix).
 const DESTINATIONS = [
   { label: 'Grades', said: 'Grades' },
@@ -104,6 +115,11 @@ const checkScreen = (step, state, said) => {
 };
 
 const pressDestination = async (page, label, phone) => {
+  if (NEW_VIEW) {
+    await (await placeControl(page, label)).focus();
+    await page.keyboard.press('Enter');
+    return;
+  }
   const nav = page.locator(NAV).filter({ visible: true }).first();
   let button = nav.locator('a', { hasText: label }).first();
   if (phone && !(await button.isVisible())) {
@@ -128,7 +144,8 @@ for (const viewport of VIEWPORTS) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${ORIGIN}/?reset=1&${asStudent}`, { timeout: 180_000 });
-  await page.getByText(/Welcome, /).first().waitFor({ timeout: 120_000 });
+  if (NEW_VIEW) await page.locator('[data-student-next="home"] button:visible').first().waitFor({ timeout: 120_000 });
+  else await page.getByText(/Welcome, /).first().waitFor({ timeout: 120_000 });
   await page.waitForTimeout(800);
 
   // S1 — every destination, by keyboard.
@@ -145,7 +162,7 @@ for (const viewport of VIEWPORTS) {
     await settled(page, destination);
     const state = await screenState(page);
     heights[destination] = state.navHeight;
-    expect(`S3 ${tag} ${destination}`, state.navHeight !== null && state.navHeight <= 52, `the nav is ${state.navHeight}px tall (more than one row)`);
+    expect(`S3 ${tag} ${destination}`, state.navHeight !== null && ((NEW_VIEW && !phone) || state.navHeight <= NAV_TALLEST), `the nav is ${state.navHeight}px tall (more than one row)`);
     if (destination === 'Assignments') {
       heights.firstAssignmentTop = await page.evaluate(() => {
         const row = document.querySelector('main article');
@@ -156,24 +173,26 @@ for (const viewport of VIEWPORTS) {
   measures.push(`${tag}: nav ${JSON.stringify(heights)}`);
   if (phone) {
     const nav = page.locator(NAV).filter({ visible: true }).first();
-    const more = nav.locator('button.mm-student-nav__more');
+    const more = nav.locator(MORE);
+    // The new view's More is a sheet over the page, its places outside the bar.
+    const folded = NEW_VIEW ? page.locator('[data-place="rewards"]').first() : nav.locator('a', { hasText: 'My Rewards' });
     expect(`S3 ${tag}`, await more.isVisible(), 'no More button on a phone');
-    expect(`S3 ${tag}`, !(await nav.locator('a', { hasText: 'My Rewards' }).isVisible()), 'My Rewards is not folded on a phone');
+    expect(`S3 ${tag}`, !(await folded.isVisible()), 'My Rewards is not folded on a phone');
     await more.focus();
     await page.keyboard.press('Enter');
     expect(`S3 ${tag}`, (await more.getAttribute('aria-expanded')) === 'true', 'More did not expand');
-    expect(`S3 ${tag}`, await nav.locator('a', { hasText: 'My Rewards' }).isVisible(), 'More did not show My Rewards');
+    expect(`S3 ${tag}`, await folded.isVisible(), 'More did not show My Rewards');
     await page.keyboard.press('Escape');
     expect(`S3 ${tag}`, (await more.getAttribute('aria-expanded')) === 'false', 'Escape did not fold More');
-    expect(`S3 ${tag}`, await page.evaluate(() => document.activeElement?.classList.contains('mm-student-nav__more')), 'Escape did not return focus to More');
+    expect(`S3 ${tag}`, await page.evaluate((selector) => document.activeElement?.matches(selector), MORE), 'Escape did not return focus to More');
   } else {
-    expect(`S3 ${tag}`, !(await page.locator(`${NAV} button.mm-student-nav__more`).first().isVisible()), 'More is drawn on a laptop');
+    expect(`S3 ${tag}`, !(await page.locator(`${NAV} ${MORE}`).first().isVisible()), 'More is drawn on a laptop');
   }
 
   // S2 — the result page and browser Back.
   await pressDestination(page, 'Assignments', phone);
   await settled(page, 'Assignments');
-  const viewResults = page.getByRole('button', { name: 'See results' }).filter({ visible: true }).first();
+  const viewResults = toResults(page);
   if (expect(`S2 ${tag}`, await viewResults.count(), 'no See results on Assignments')) {
     await viewResults.focus();
     await page.keyboard.press('Enter');
@@ -187,15 +206,16 @@ for (const viewport of VIEWPORTS) {
   // S5 — a result opened from Home goes back to Home.
   await pressDestination(page, 'Home', phone);
   await settled(page, 'Home');
+  // (The new Home has no Finished group: its rows open the same page.)
   const finished = page.getByRole('button', { name: /Finished/ }).filter({ visible: true }).first();
-  if (expect(`S5 ${tag}`, await finished.count(), 'no Finished group on Home')) {
-    if ((await finished.getAttribute('aria-expanded')) === 'false') await finished.click();
-    const seeResults = page.getByRole('button', { name: 'See results' }).filter({ visible: true }).first();
+  if (NEW_VIEW || expect(`S5 ${tag}`, await finished.count(), 'no Finished group on Home')) {
+    if (!NEW_VIEW && (await finished.getAttribute('aria-expanded')) === 'false') await finished.click();
+    const seeResults = toResults(page);
     if (expect(`S5 ${tag}`, await seeResults.count(), 'no See results on Home')) {
       await seeResults.click();
       await settled(page, 'Assignment result');
-      const back = page.locator('main button').filter({ hasText: /^← / }).first();
-      expect(`S5 ${tag}`, (await back.innerText()).trim() === '← Home', `the result page's Back reads "${(await back.innerText()).trim()}"`);
+      const back = NEW_VIEW ? page.locator('button.sv-up:visible, .sv-crumbs__link:visible').first() : page.locator('main button').filter({ hasText: /^← / }).first();
+      expect(`S5 ${tag}`, (await back.innerText()).trim() === (NEW_VIEW ? 'Home' : '← Home'), `the result page's Back reads "${(await back.innerText()).trim()}"`);
       await back.click();
       const home = await settled(page, 'Home');
       checkScreen(`S5 ${tag} ← Home`, home, 'Home');
@@ -206,21 +226,27 @@ for (const viewport of VIEWPORTS) {
   // Results and Back, and a fresh visit starts clean.
   await pressDestination(page, 'Assignments', phone);
   await settled(page, 'Assignments');
-  const toggle = page.locator('button.mm-assignments-filters__toggle');
+  const toggle = page.locator(UNFOLD);
   if (await toggle.isVisible()) await toggle.click();
   // Typing in the search reports a finding instead of throwing (a timeout used
   // to end the run with no message, review N4). On a phone an empty search
   // folds the filters: unfold them first.
   const fillSearch = async (value) => {
-    const box = page.locator('#assignments-search');
+    const box = page.locator(SEARCH);
     if (!(await box.isVisible().catch(() => false)) && await toggle.isVisible().catch(() => false)) await toggle.click().catch(() => {});
     return box.fill(value, { timeout: 5000 }).then(() => true, (error) => {
       expect(`S6 ${tag}`, false, `could not type ${JSON.stringify(value)} in the search: ${String(error?.message || error).split('\n')[0]}`);
       return false;
     });
   };
+  // What a filter holds now. (The new view's phone draws none until it is unfolded, or while a search is on.)
+  const held = async (selector) => {
+    const box = page.locator(selector);
+    if (NEW_VIEW && !(await box.count()) && await toggle.isVisible()) await toggle.click();
+    return box.inputValue({ timeout: 5000 }).catch(() => null);
+  };
   // A marking period other than the one shown, and a tab other than Active.
-  const period = page.locator('#assignments-period');
+  const period = page.locator(PERIOD);
   const periodValues = await period.locator('option').evaluateAll((options) => options.map((option) => option.value));
   const startPeriod = await period.inputValue();
   const chosenPeriod = periodValues.find((value) => value !== startPeriod) || startPeriod;
@@ -248,15 +274,15 @@ for (const viewport of VIEWPORTS) {
   }
   await fillSearch('Elimination');
   await page.waitForTimeout(200);
-  const resultsButton = page.getByRole('button', { name: 'See results' }).filter({ visible: true }).first();
+  const resultsButton = toResults(page);
   if (expect(`S6 ${tag}`, await resultsButton.count(), 'no See results after searching')) {
     await resultsButton.click();
     await settled(page, 'Assignment result');
     await page.goBack();
     await settled(page, 'Assignments');
-    const kept = await page.locator('#assignments-search').inputValue().catch(() => null);
+    const kept = await held(SEARCH);
     expect(`S6 ${tag}`, kept === 'Elimination', `the search came back as ${JSON.stringify(kept)}`);
-    const keptPeriod = await page.locator('#assignments-period').inputValue().catch(() => null);
+    const keptPeriod = await held(PERIOD);
     expect(`S6 ${tag}`, keptPeriod === chosenPeriod, `the marking period came back as ${JSON.stringify(keptPeriod)}, not ${JSON.stringify(chosenPeriod)}`);
     // The tabs return once the search is cleared, on the tab that was chosen.
     await fillSearch('');
@@ -273,19 +299,19 @@ for (const viewport of VIEWPORTS) {
     await settled(page, 'Home');
     await pressDestination(page, 'Assignments', phone);
     await settled(page, 'Assignments');
-    const fresh = await page.locator('#assignments-search').inputValue().catch(() => null);
+    const fresh = await held(SEARCH);
     expect(`S6 ${tag}`, fresh === '', `a fresh visit from the nav kept the search ${JSON.stringify(fresh)}`);
-    const freshPeriod = await page.locator('#assignments-period').inputValue().catch(() => null);
+    const freshPeriod = await held(PERIOD);
     expect(`S6 ${tag}`, freshPeriod === startPeriod, `a fresh visit kept the marking period ${JSON.stringify(freshPeriod)}`);
     // …and stays clean through See results → Back, untouched: the old view
     // was left in its own entry, not carried into the ones after it.
-    const freshResults = page.getByRole('button', { name: 'See results' }).filter({ visible: true }).first();
+    const freshResults = toResults(page);
     if (expect(`S6 ${tag}`, await freshResults.count(), 'no See results on a fresh visit')) {
       await freshResults.click();
       await settled(page, 'Assignment result');
       await page.goBack();
       await settled(page, 'Assignments');
-      const after = await page.locator('#assignments-search').inputValue().catch(() => null);
+      const after = await held(SEARCH);
       expect(`S6 ${tag}`, after === '', `Back onto the fresh visit brought back the search ${JSON.stringify(after)}`);
     }
   }
@@ -298,7 +324,7 @@ for (const viewport of VIEWPORTS) {
   const early = page.waitForFunction(() => {
     const shown = [...document.querySelectorAll('.mm-toast')].some((node) => /That question has moved/.test(node.textContent || ''));
     if (!shown) return false;
-    return { workspace: Boolean(document.querySelector('.mathmaster-assignment-unified-nav')), home: /Welcome, /.test(document.body.innerText) };
+    return { workspace: Boolean(document.querySelector('.mathmaster-assignment-unified-nav')), home: /Welcome, /.test(document.body.innerText) || Boolean(document.querySelector('[data-student-next="home"]')?.getClientRects().length) };
   }, null, { timeout: 60_000, polling: 50 }).then((handle) => handle.jsonValue(), () => null);
   if (expect(`S7 ${tag}`, await toast.waitFor({ timeout: 60_000 }).then(() => true, () => false), 'no "That question has moved" toast')) {
     const first = await early;

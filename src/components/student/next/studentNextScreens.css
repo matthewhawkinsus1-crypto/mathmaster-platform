@@ -139,9 +139,11 @@ html[data-student-layout='wide'] .svn-split--home { grid-template-columns: minma
 .svn-way .svn-prow__main { gap: 1px; }
 .svn-meter { display: block; width: 100%; height: 8px; border-radius: 4px; background: var(--mm-surface-control-strong); overflow: hidden; }
 .svn-meter > .svn-meter__fill { display: block; height: 100%; background: var(--mm-primary); }
-.svn-glance { display: flex; align-items: center; }
-.svn-glance > .svn-prow { flex: 1 1 auto; width: auto; }
-.svn-glance > .svn-button { flex: 0 0 auto; margin-right: 12px; }
+.svn-glance { position: relative; }
+/* "Hide" in the card's corner, beside what the grade is for, so the two numbers keep the whole line under it. */
+.svn-glance > .svn-prow + * { position: absolute; top: 10px; right: 10px; }
+.svn-glance .svn-glance__about { min-height: 44px; padding-right: calc(40 * var(--mm-px) + 12px); }
+.svn-glance .svn-chev { align-self: flex-end; margin-bottom: calc(18 * var(--mm-px)); }
 .svn-dock.svn-live { display: flex; align-items: center; gap: 12px; border-top-color: var(--mm-warning-border); background: var(--mm-warning-bg); color: var(--mm-warning-text); }
 .svn-live .svn-muted { color: var(--mm-warning-text); }
 .svn-live .svn-live__title { font-size: calc(16 * var(--mm-px)); }
@@ -171,13 +173,8 @@ html[data-student-layout='phone'] .svn-page .svn-headrow { align-items: center; 
 html[data-student-layout='phone'] .svn-page .svn-big { font-size: calc(30 * var(--mm-px)); }
 html[data-student-layout='phone'] .svn-page .svn-big--words { font-size: calc(18 * var(--mm-px)); }
 
-/* ------------------------------------------------------------ Accommodations: today's two classes, on the page itself */
-.svn-page.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
-.mathmaster-support-large-text .svn-button, .mathmaster-support-large-text .svn-input, .mathmaster-support-large-text .svn-tab, .mathmaster-support-large-text .svn-prow { font-size: calc(17 * var(--mm-px)); }
-html[data-student-layout] .mathmaster-support-large-text .svn-chip, .mathmaster-support-large-text .svn-chip,
-html[data-student-layout] .mathmaster-support-large-text .svn-eyebrow, .mathmaster-support-large-text .svn-table thead th { font-size: calc(15 * var(--mm-px)); }
-.mathmaster-support-large-text .svn-h1 { font-size: calc(24 * var(--mm-px)); }
-.mathmaster-support-large-text .svn-h2, .mathmaster-support-large-text .svn-prow .svn-title { font-size: calc(19 * var(--mm-px)); }
+/* ------------------------------------------------------------ Accommodations: high contrast, on the page itself. Larger text
+   is the page's root (platform/layout/largerText.js), which every size here follows. */
 .mathmaster-support-high-contrast .svn-card, .mathmaster-support-high-contrast .svn-chip { border-color: var(--mm-text-strong); }
 /* App.css gives that class's buttons a black edge, which a dark page hides: the theme's own strong colour instead. */
 .mathmaster-support-high-contrast .svn-button, .mathmaster-support-high-contrast .svn-tab, .mathmaster-support-high-contrast .svn-input { border-color: var(--mm-text-strong) !important; }

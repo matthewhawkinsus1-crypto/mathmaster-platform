@@ -34,6 +34,7 @@
 // student-teacher-journeys.yml's pass3-student-journeys-2, on the teacher harness that job starts (student-keyboard-ci).
 import { mkdirSync } from 'node:fs';
 import { newSchoolContext } from './schoolClock.mjs';
+import { openFromHome, openPhoneTools, studentSignedIn } from './studentView.mjs';
 import { readOpenerCover } from '../support/openerCover.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
@@ -65,9 +66,9 @@ const openLesson = async (device = PHONE) => {
   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
   const search = new URLSearchParams({ reset: '1', as: 'student', studentId: STUDENT, questions: 'matrices', p3StartMin: '40' });
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(page);
   await page.waitForTimeout(800);
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(page);
   await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 });
   await page.waitForTimeout(1800);
   return { context, page };
@@ -76,7 +77,7 @@ const openLesson = async (device = PHONE) => {
 // A question by its section and number, through the navigator a student uses.
 const goTo = async (page, section, number) => {
   const progress = page.locator('.mathmaster-focus-view-button');
-  if (/show progress/i.test(await progress.innerText())) {
+  if (await progress.isVisible() && /show progress/i.test(await progress.innerText())) {
     await progress.click();
     await page.waitForTimeout(500);
   }
@@ -86,7 +87,7 @@ const goTo = async (page, section, number) => {
   await page.waitForTimeout(1800);
   // Back to the compact row a student works under.
   const focus = page.locator('.mathmaster-focus-view-button');
-  if (/focus view/i.test(await focus.innerText())) {
+  if (await focus.isVisible() && /focus view/i.test(await focus.innerText())) {
     await focus.click();
     await page.waitForTimeout(500);
   }
@@ -138,6 +139,7 @@ const firstScreen = (page) => page.evaluate(() => {
     const hasNotes = await page.locator('[data-notes-control]').count() > 0;
     if (hasNotes) {
       check(!screen.hasGoal, `${PHONE.name}, ${label}: with Notes on the bar, "Learning goal" is not a row on the page`);
+      await openPhoneTools(page);
       await page.locator('[data-notes-control]:visible').first().tap();
       await page.locator('[data-notes-sheet]').waitFor({ timeout: 10000 }).catch(() => {});
       const notes = await page.locator('[data-notes-sheet]').innerText().catch(() => '');

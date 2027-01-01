@@ -34,7 +34,7 @@ import { mkdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
-import { newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
+import { STUDENT_HOME, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { OWN_SETTINGS } from '../../../src/platform/district/ownSettingsSwitch.js';
 import { DISTRICT_FIELD, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
@@ -142,7 +142,7 @@ const PEOPLE = {
   },
   asker: async (page, say) => {
     await signInStudent(page, { studentId: ASKER });
-    await page.locator('[data-primary-action="true"]:visible').first().click({ timeout: 60_000 });
+    await page.locator(STUDENT_HOME).getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click({ timeout: 60_000 });
     const help = page.locator('[data-hint-control]:visible').first();
     await help.waitFor({ timeout: 60_000 });
     if ((await help.getAttribute('aria-expanded')) !== 'true') await help.click();

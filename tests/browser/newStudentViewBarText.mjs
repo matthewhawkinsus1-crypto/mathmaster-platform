@@ -12,8 +12,8 @@
  *   - the page's bottom padding is at least the bar's real height, so nothing
  *     of the page is hidden behind the bar;
  *   - the page does not scroll sideways.
- * Also for a student with the large-text accommodation (the frame's own 120%
- * labels), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
+ * Also for a student with the large-text accommodation (the page's root at 120%:
+ * largerText.js), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
  *
  *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
  *

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { parseAst } from 'rolldown/parseAst';
 import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { parseCss } from './helpers/cssRules.mjs';
-import { QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
+import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
 import { QUESTION_FORMATS_LESSON } from '../browser/teacherWorkflow/questionFormatsLesson.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -79,7 +79,7 @@ test('no file of today\'s imports the frame but the workspace: a second importer
 });
 
 test('the slot and its store leave nothing behind with the switch off', () => {
-  const imports = { 'studentQuestionSlot.js': ['./questionCalculatorPlace.js', './questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
+  const imports = { 'studentQuestionSlot.js': ['./questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
   for (const [file, expected] of Object.entries(imports)) {
     const source = raw(NEXT + file);
     const ast = astOf(NEXT + file);
@@ -308,6 +308,59 @@ test('Next and Previous go where the question says, and a closed question leaves
       assert.deepEqual(caught, []);
     });
   } finally { await server.close(); }
+});
+
+test('the strip says a lost connection wherever the top bar is not drawn, and only there', async () => {
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  const css = raw('src/components/student/next/studentQuestion.css');
+  try {
+    for (const [name, matches, inFullScreen] of [
+      ['a phone', [PHONE_QUERY], false],
+      ['a short window', [SHORT_QUERY], false],
+      ['a laptop', [COLUMNS_QUERY], true],
+      ['a narrow laptop', [], true],
+    ]) {
+      await withReact(async ({ React, container, render, caught }) => {
+        let onLine = true;
+        const heard = { online: new Set(), offline: new Set() };
+        Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => onLine });
+        window.addEventListener = (type, run) => { heard[type]?.add(run); };
+        window.removeEventListener = (type, run) => { heard[type]?.delete(run); };
+        window.matchMedia = (query) => ({ matches: matches.includes(query), addEventListener() {}, removeEventListener() {} });
+        globalThis.requestAnimationFrame ??= (run) => setTimeout(run, 0);
+        globalThis.cancelAnimationFrame ??= clearTimeout;
+        const strip = document.createElement('nav');
+        container.parentNode.appendChild(strip);
+        // helpers/minimalDom.mjs finds elements by tag name only; the frame asks for the strip by its class.
+        document.querySelector = (selector) => (selector === '.mathmaster-assignment-unified-top' ? strip : null);
+        const { default: Frame } = await server.ssrLoadModule(`/${NEXT}StudentQuestionFrame.jsx`);
+        const { questionFrameNow } = await server.ssrLoadModule(`/${NEXT}questionFrameStore.js`);
+        const turn = (to) => React.act(async () => { onLine = to; heard[to ? 'online' : 'offline'].forEach((run) => run()); });
+        const said = () => elements(strip).filter((element) => element.getAttribute('role') === 'status').map((element) => element.textContent);
+        const LOST = ['No internet connection'];
+        const host = { number: 1, count: 2, title: 'Lesson', sectionLabel: 'Classwork', backLabel: 'Home', leave() {}, collapsed: true, toggleNavigator() {}, dates: { dueLine: 'Due: Jun 1' } };
+        const draw = (given) => render(React.createElement(Frame, { host: given, touched: { current: true } }));
+        await draw(host);
+        assert.deepEqual(said(), [], name);
+        await turn(false);
+        assert.deepEqual(said(), inFullScreen ? [] : LOST, `${name}: ${inFullScreen ? 'the top bar says it' : 'the top bar is not drawn'}`);
+        await draw({ ...host, dates: { dueLine: null } });
+        assert.deepEqual(said(), inFullScreen ? [] : LOST, `${name}, a lesson with no due date`);
+        await draw(host);
+        if (inFullScreen) {
+          await React.act(async () => { await questionFrameNow().full.toggle(); });
+          assert.deepEqual(said(), LOST, `${name} in full screen`);
+        }
+        await turn(true);
+        assert.deepEqual(said(), [], `${name}: gone when the connection is back`);
+        assert.match(elements(strip).map((element) => element.textContent).join(), /Due: Jun 1/);
+        assert.deepEqual(caught, []);
+      });
+    }
+  } finally { await server.close(); }
+  // The three places the stylesheet takes the top bar away are the three above.
+  assert.equal([...css.matchAll(/^.*\.sv-top\b.*display: none !important;/gm)].length, 3);
 });
 
 test('no file of the frame decides about a calculator, an answer or a grade', () => {

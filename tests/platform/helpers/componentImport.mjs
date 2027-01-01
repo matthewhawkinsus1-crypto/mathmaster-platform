@@ -29,6 +29,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { asShipped } from './newStudentScreens.mjs';
 
 const read = (repoPath) => readFileSync(new URL(`../../../${repoPath}`, import.meta.url), 'utf8');
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -53,7 +54,8 @@ export const importsComponent = (sourcePath, name, componentPath) => {
     if (!imported || !imported[1].split(',').map((entry) => entry.trim()).includes(name)) continue;
     const loaded = escape(relativeSpecifier(modulePath, componentPath));
     const entry = new RegExp(`^export const ${name} = (?:${helpers})\\(\\(\\) => import\\('${loaded}'\\)`, 'm');
-    return entry.test(read(modulePath)) ? 'onDemand' : null;
+    // As it ships: a screen the new student view draws in its own box is chosen in a fold, whose off side is the entry.
+    return entry.test(asShipped(read(modulePath))) ? 'onDemand' : null;
   }
   return null;
 };

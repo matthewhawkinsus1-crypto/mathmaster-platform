@@ -229,3 +229,13 @@ or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
 Tools Lab and the path simulator. They now say the same with no name, in both
 views, so no district check is needed. The walk of a district with every
 feature off keeps no list of exceptions any more.
+
+## Before the switch: the classic view is saved as a choice
+
+Nothing visible changes. Choosing the classic view used to remove the saved
+choice, so a teacher who went back to it looked the same as one who never
+chose. It is now saved as 'off', which reads as the classic view as before.
+
+If the new view later becomes the standard, a teacher who chose the classic
+view AFTER this change keeps it. One who went back before it left no mark, on
+the device or on the server, and cannot be told apart from one who never chose.

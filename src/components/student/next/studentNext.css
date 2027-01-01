@@ -28,6 +28,9 @@ html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
   min-height: 100vh; background: var(--mm-page-bg);
 }
 html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
+/* The frame is already a whole window tall. A window's height again below the top bar, today's inline one, made every page scroll
+   by the bar's height with nothing there; the row stretches to the bottom without it. */
+html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { min-height: 0 !important; }
 html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
   grid-column: 1; padding-bottom: var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom)));
@@ -55,6 +58,15 @@ html[data-student-view='new'][data-student-frame='drawn'] {
   --mm-student-identity-bar-height: var(--sv-top-height) !important;
   --mm-student-identity-stack-offset: var(--sv-stack-height) !important;
 }
+
+/* ------------------------------------------------------------ Under a Live Challenge round */
+/*
+ * A game's round is a full-screen surface below the top bar. The places it covers are hidden, which takes them out of
+ * Tab's reach too, as the game does with its own page (grandPrixTheme.js). The round sits just under the top bar's
+ * layer, not at its own 9000, so the account menu opens over it, and so does a pass timer (1000).
+ */
+html[data-student-view='new']:has(.mm-rush-shell, .mm-line-shell) :is(.sv-rail, .sv-bar) { visibility: hidden; }
+html[data-student-view='new'][data-student-frame='drawn'] :is(.mm-rush-shell, .mm-line-shell) { z-index: 700; }
 
 /* ------------------------------------------------------------ The notice row under the top bar (slice 1c) */
 /*
@@ -110,7 +122,7 @@ html[data-student-view='new'][data-student-notices='one'] [data-authenticated-st
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 16px;
   background: var(--mm-surface); border-bottom: 1px solid var(--mm-border-soft); text-align: left;
 }
-html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; gap: 4px 8px; }
+html[data-student-layout='phone'] .sv-top { position: var(--sv-top-pin, sticky); grid-column: 1; padding: 4px 8px; gap: 4px 8px; }
 .sv-top__grow { flex: 1 1 auto; }
 .sv-saved { font-size: calc(13 * var(--mm-px)); font-weight: 800; color: var(--mm-success-text); }
 .sv-saved[data-save-tone='saving'] { color: var(--mm-text-muted); }
@@ -156,6 +168,15 @@ html[data-student-view='new'][data-student-layout='phone']:has([data-next-live-b
   font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 800; cursor: pointer;
 }
 .sv-tool:hover { background: var(--mm-surface-hover); }
+/* Under the button, so the bar does not move, and it takes no press meant for what is under it. */
+.sv-full { position: relative; display: inline-flex; }
+.sv-full__refused {
+  position: absolute; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(300px, calc(100vw - 32px)); box-sizing: border-box; padding: 8px 12px; pointer-events: none;
+  border: 1px solid var(--mm-border); border-radius: 9px; background: var(--mm-surface-raised, var(--mm-surface)); color: var(--mm-text-strong);
+  font-size: calc(14 * var(--mm-px)); font-weight: 700; line-height: 1.35; box-shadow: var(--mm-shadow-lg);
+}
+/* Empty it has no size, but stays for a screen reader: words put into a part that was not drawn may not be read out. */
+.sv-full__refused:empty { padding: 0; border: 0; box-shadow: none; }
 .sv-live:focus-visible, .sv-tool:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
 @media (forced-colors: active) { .sv-live__dot { background: CanvasText; } }
 
@@ -232,20 +253,10 @@ html[data-student-layout='phone'] .sv-account__confirm {
 /* ------------------------------------------------------------ The frame with an accommodation (studentFrameSupport.js) */
 /*
  * The chrome puts today's support classes on each part of the frame (the rail, the top bar, the bottom bar), so
- * App.css's own rules for them reach the frame as they reach today's screens: 120% text, full-strength words, 2px
- * edges on every control. The frame's sizes are its own, so larger text is written out for them here.
+ * App.css's own rules for them reach the frame as they reach today's screens: full-strength words, 2px edges on every
+ * control. Larger text needs no rule here: it is the page's root (platform/layout/largerText.js), which every size in
+ * this sheet follows.
  */
-.mathmaster-support-large-text .sv-place { font-size: calc(14 * var(--mm-px)); }
-.mathmaster-support-large-text .sv-up { font-size: calc(19 * var(--mm-px)); }
-.mathmaster-support-large-text .sv-up--place { font-size: calc(21.5 * var(--mm-px)); }
-.mathmaster-support-large-text .sv-crumbs ol { font-size: calc(15.5 * var(--mm-px)); }
-.mathmaster-support-large-text .sv-account__me { font-size: calc(17 * var(--mm-px)); }
-.mathmaster-support-large-text .sv-saved,
-.mathmaster-support-large-text .sv-points { font-size: calc(15.5 * var(--mm-px)); }
-.mathmaster-support-large-text .sv-live,
-.mathmaster-support-large-text .sv-tool { font-size: calc(17 * var(--mm-px)); }
-.sv-sheet.mathmaster-support-large-text .sv-sheet__row { font-size: calc(19 * var(--mm-px)); }
-.sv-sheet.mathmaster-support-large-text .sv-sheet__words > span { font-size: calc(17 * var(--mm-px)); }
 .mathmaster-support-high-contrast .sv-place,
 .mathmaster-support-high-contrast .sv-sheet__words > span,
 .mathmaster-support-high-contrast .sv-build,
@@ -258,6 +269,7 @@ html[data-student-layout='phone'] .sv-account__confirm {
 .mathmaster-support-high-contrast .sv-up,
 .mathmaster-support-high-contrast .sv-live,
 .mathmaster-support-high-contrast .sv-tool,
+.mathmaster-support-high-contrast .sv-full__refused,
 .mathmaster-support-high-contrast .sv-account__me,
 .mathmaster-support-high-contrast .sv-account__panel button,
 .mathmaster-support-high-contrast .sv-account__confirm button,

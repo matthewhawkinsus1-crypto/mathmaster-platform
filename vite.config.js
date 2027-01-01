@@ -17,6 +17,7 @@ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js
 import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
 import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
+import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
@@ -121,6 +122,8 @@ export default defineConfig(() => {
       // tests/platform/firstLoadRe2jsAlias.test.mjs).
       alias: [
         { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
+        // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
+        ...(NEW_STUDENT_VIEW ? NEW_STUDENT_VIEW_ON_DEMAND : []),
       ],
     },
   }

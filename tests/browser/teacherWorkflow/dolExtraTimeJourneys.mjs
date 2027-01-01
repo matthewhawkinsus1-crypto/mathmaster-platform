@@ -44,6 +44,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { newSchoolContext } from './schoolClock.mjs';
+import './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 

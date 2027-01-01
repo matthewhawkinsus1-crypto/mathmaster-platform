@@ -3,11 +3,13 @@ import { readAssignmentsView, writeAssignmentsView } from '../../../platform/stu
 import { ALL_PERIODS_ID } from '../../../platform/student/studentAssignmentsCenterModel.js';
 import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
 import { NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
 import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
 import BuildStamp from '../BuildStamp.jsx';
 import useStudentNextLatePass from './useStudentNextLatePass.js';
-import { NextChip, NextGrade, NextLatePassDialog, NextTabs, nextSupportClass } from './StudentNextParts.jsx';
+import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
+import { NextLatePassDialog, NextTabs } from './StudentNextListParts.jsx';
 
 /*
  * ASSIGNMENTS, IN THE NEW STUDENT VIEW (design screens 02 and p02; the
@@ -36,7 +38,7 @@ export default function StudentNextAssignments({
   const phone = layout === STUDENT_LAYOUT.PHONE;
   const nowValue = dashboard?.nowValue;
   const latePass = useStudentNextLatePass(next, nowValue);
-  const hidden = next?.gradesHidden === true;
+  const [hidden] = useGradesHidden(next?.student?.id);
 
   // As the student left them, when they come Back (assignmentsCenterMemory.js).
   const [remembered] = useState(() => readAssignmentsView(studentId));
