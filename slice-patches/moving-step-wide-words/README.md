@@ -19,10 +19,10 @@ With `MOVING_EXPLANATIONS` on, a step of a graph example puts its equation in th
 
 In `src/platform/supports/workedExample/MovingBoard.jsx`, graph steps only:
 
-1. `StepWords`, a new small component: the sentence sits in a line of its own that scrolls sideways when it is too wide. Only then is it a Tab stop, named "This step in words, scrolls sideways". This is the still board's own rule (`BoardMath`).
+1. `StepWords`, a new small component: the sentence sits in a line of its own that scrolls sideways when it is too wide. Only then is it a Tab stop, named "This step in words, scrolls sideways". This is nearly the still board's rule (`BoardMath`), which also has a `MutationObserver`; this has only the `ResizeObserver` and three timed looks. No case was found where that matters.
 2. `MovingPlane` draws its sentence in it.
 
-**What a student still meets:** before they scroll, the end of a too-wide equation is out of sight, and nothing but the cut edge shows that it scrolls. The still board's long lines behave the same way. By touch it scrolls with a finger; by keyboard, with Tab and the arrow keys. Touch was not tried.
+**What a student still meets:** before they scroll, the end of a too-wide equation is out of sight, and nothing but the cut edge shows that there is more. At 320 px and 200% text the edge cuts the upright of the plus sign, so "(x + 2)" looks like "(x −" and can be read as another equation until it is scrolled (`pictures/320-200.png`, steps 1 and 4, after). Main shows the plus there but can never show the rest. The still board's long lines also scroll with no sign at the edge. A sign at the edge that there is more, on both boards, is a wish and is not in this patch. By touch it scrolls with a finger (tried by track 6's auditor with touch events on the rig, not on a real phone); by keyboard, with Tab and the arrow keys.
 
 Two things differ from the plan sent to the lanes lead. The grid line on the outer box is not in the patch: the check is green without it. The scrolling line has 6 px of room above and below, taken back by its margin, because without it the line shaved the top off a fraction by about a pixel.
 
@@ -40,7 +40,7 @@ All browser runs are on the shared sealed rig, in Chromium, on the test page `fe
 | Mutation: the Tab stop always there | red, 12 fail |
 | Mutation: the line does not scroll | red, 4 fail |
 | Mutation: nothing watches for a late formula | red, 1 fail |
-| Mutation: no room above and below | red, 2 fail |
+| Mutation: no room above and below | red, 2 fail; only with CI's fonts, without them it stays green |
 | CI's own moving checks with the patch (`stepAlgebraReplayMoving`, `planeReplayMoving`) | 70 ok, 0 fail |
 | A scratch check of an inequality and a system with the patch: DOL, keyboard, Read aloud, 200% text, light, dark, forced colours | 478 ok, 0 fail |
 | Platform tests near the change (41 files) | 532 pass, 0 fail, 0 skipped |
@@ -53,7 +53,12 @@ All browser runs are on the shared sealed rig, in Chromium, on the test page `fe
 
 **Nothing else in the steps moves at normal text.** At 1366 by 768, 390 by 844 and 320 by 640, in all four steps, the slide, sentence, picture, why, list and buttons have the same place and size before and after, to a tenth of a pixel. The largest difference in any pixel is 22 of 255, the smoothing of an edge. Pictures of all four steps, before over after, are in `pictures/`; the 200% text sizes are there too, where the change shows.
 
-**Not run:** the whole suite on this patch; Safari and Firefox; a real phone or a screen reader; the patch together with 01 to 28 (none of them touches this file).
+**Not run:** the whole suite on this patch; Safari and Firefox; a real phone or a screen reader; the patch together with 01 to 28. Track 6's auditor found that it applies cleanly on 01 to 27, on 28 and on the join with track 14.
+
+## Audits
+
+- Track 6's auditor, 1 January 2027: **TAKE**, with corrections to this README, now made. Their own run: 68 ok with the patch, 8 fail on main's file, four breaks red, 0 of 830 files different with the switch off, 249 of 249 near tests.
+- Track 13's auditor: not in yet.
 
 ## For CI
 

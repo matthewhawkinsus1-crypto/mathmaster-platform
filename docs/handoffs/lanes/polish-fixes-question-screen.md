@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 00:55 UTC: first audit of the mend is in, TAKE
+
+- **Track 6's auditor on `37d4c865a46e`:** "TAKE, with two corrections to the README, none to the patch." Their numbers match ours; touch works with touch events on the rig; it applies cleanly on 01 to 27, on 28, and on the join with track 14.
+- **To correct, now done in the README:** at 320 px and 200% text the cut edge makes "(x + 2)" look like "(x −" before scrolling; "the still board's own rule" is only nearly so (`BoardMath` also has a `MutationObserver`); one break is red only with CI's fonts.
+- **Their wish, no condition:** something at the edge that shows there is more, for the still board's line as well.
+- Track 13's auditor: not in yet.
+
 ## 1 January 2027, 00:35 UTC: the mend for the cut-off equation is cut; the three test servers are proved
 
 - **Lead, 22:24 and 22:32 UTC:** "YES, CUT THE PATCH as you described (the three changes in MovingPlane, one browser check file, no workflow line), on main 39c9edb0c258, in its own folder, marked 'waits for the integrator's yes to MovingBoard.jsx'." Then both auditors. "Also one job per test config with the added lines and both switches OFF, to show they change nothing. Prove the emulator and realRules servers in a browser before counting their jobs."
@@ -2064,6 +2071,8 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- (1 January 2027, from track 6's auditor) A line of maths that scrolls sideways in an example shows no sign at its edge that there is more, on the still board as on the moving one. Raised only.
 
 - (31 December, seen on `39c9edb0c258` with the switches on and off) The example's pop-up on a 390 by 844 phone at 200% text: "Skip to my question" covers part of the title "A similar problem, worked out". Raised only.
 - (31 December, corrected 22:20 UTC) The unreadable point labels in dark forced colours are only on the test page `feedbackTeaches.html`, which does not set the dark theme. In the app they can be read. Nothing to fix for students.
