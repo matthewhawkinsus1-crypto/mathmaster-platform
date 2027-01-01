@@ -299,7 +299,7 @@ The new student view had the same fault, and the same code mends it. Full run: p
 
 ## For pull request 1043: `main-10`, the SDK's own question to Google
 
-`main-10-SDK-PROBE-FAILS-NOTHING.patch`, sha256 `d06523150fe66f92e57e0a99c21afbc01ab7103c565e6ec1239b08a68e8497dd`, on `main-9` (`3ff47d4cb7aa`): tree `1916d77183a1`. Tests only, no app code, no workflow. Not yet audited.
+`main-10-SDK-PROBE-FAILS-NOTHING.patch`, sha256 `d06523150fe66f92e57e0a99c21afbc01ab7103c565e6ec1239b08a68e8497dd`, on `main-9` (`3ff47d4cb7aa`): tree `1916d77183a1`. Tests only, no app code, no workflow. TAKE by audit ten, 1 Jan (raised: its tests put the SDK's question first and the other address second, never the other way round; the patch is right in that order too).
 
 - **What it is:** `https://www.google.com/images/cleardot.gif?zx=...` is asked for in one place, the Firestore SDK's own channel code (`@firebase/webchannel-wrapper`, error 2, "request failed"). It is not a slow line: a channel request failed and is not tried again.
 - **What sets it off:** caught here in 1 of 6 runs without this patch. At a sign-in the emulator answered 400 on a Listen channel just opened; the SDK said "transport errored", asked Google, and opened a new channel at once.
