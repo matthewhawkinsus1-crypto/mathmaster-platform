@@ -1,0 +1,638 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index edb4a730e812ee6f89edd6bbdc8dd8a9b2dc9971..832a3e81843f416bc72e306050de5f1f55dca9a2 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -222,13 +222,13 @@ name: Student and Teacher Journeys
+ #                          & year column, the notice switch and View as
+ #                          student; 1440x900 and 390x844, light and dark)
+ #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
+-#                          (its own job: refresh on every student screen and
++#                          (job app-urls-2: refresh on every student screen and
+ #                          question, Back/Forward Home -> question -> Grades,
+ #                          a deep link through sign-in, another class's or
+ #                          student's address shows nothing, Log Out returns
+ #                          to /, a teacher's tab and monitor; desktop, phone)
+ #   screen changes         tests/browser/teacherWorkflow/studentScreenChange.mjs
+-#                          (same job: focus and the spoken name on a screen
++#                          (job app-urls: focus and the spoken name on a screen
+ #                          change, one main per screen, Back by origin, the
+ #                          one-row phone nav, Assignments' filters kept)
+ #   inner screens          tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+@@ -237,7 +237,7 @@ name: Student and Teacher Journeys
+ #                          result page or the card; a reload mid-test puts that
+ #                          test first in Tests & Exams, focused, never resumed)
+ #   finding the work       tests/browser/teacherWorkflow/findWorkJourneys.mjs
+-#                          (same job: Home's counts of what is late or missing
++#                          (job app-urls-2: Home's counts of what is late or missing
+ #                          and what can still be raised each open Assignments
+ #                          on exactly the rows counted; a reopened row says
+ #                          what it can still earn and until when; the whole
+@@ -1211,16 +1211,10 @@ jobs:
+           npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+           for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+           cat /tmp/teacher-harness.log; exit 1
+-      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-          VIEWPORTS: "1366x768,390x844"
+-        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
+       # Student pass 3 (NAV-3, NAV-9, NAV-13, NAV-15): focus and the spoken
+       # name on every screen change, one main per screen, Back by origin,
+       # the one-row phone nav, Assignments' filters kept for Back.
+       - name: Screen changes, landmarks and the phone nav
+-        if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+@@ -1268,11 +1262,6 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/printFromDarkTheme.mjs
+-      - name: The weekly Path recommends only what it can start
+-        if: ${{ !cancelled() }}
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-        run: node tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+       - name: Start Challenge can be reached at large text
+         if: ${{ !cancelled() }}
+         env:
+@@ -1303,6 +1292,27 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
++
++  # The half of app-urls that runs once on each student view: with them it would pass its limit, so
++  # these four moved here unchanged. No limit is raised.
++  app-urls-2:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',app-urls-2,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 25
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-harness.log; exit 1
++      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          VIEWPORTS: "1366x768,390x844"
++        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+@@ -1319,6 +1329,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/scratchpadKept.mjs
++      - name: The weekly Path recommends only what it can start
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+ 
+   # The student journeys on the plain dev server, in three jobs (one runner took
+   # 17 minutes for them all, then 28): this one, student-teaching and
+diff --git a/tests/browser/scratchpadKept.mjs b/tests/browser/scratchpadKept.mjs
+index 5a512a7df92005353ca1b7b23043839c72b5238e..00abfc84016dd43b0c0584043c0604d97c47b954 100644
+--- a/tests/browser/scratchpadKept.mjs
++++ b/tests/browser/scratchpadKept.mjs
+@@ -11,6 +11,7 @@
+ // the whole app, the drawing is also there after another question and back.
+ // Nothing drawn is in the device's storage. Exit code 1 on any miss.
+ 
++import { NEW_VIEW, gradeButton, openPhoneTools, showRecoveries, studentSignedIn } from './teacherWorkflow/studentView.mjs';
+ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+ import { RECOVERY_ASSIGNMENT_TITLE, SUBMITTING_STUDENT_ID } from './teacherWorkflow/recoveryFixture.js';
+ 
+@@ -33,6 +34,7 @@ const padOn = (page) => {
+     return dark;
+   });
+   const open = async () => {
++    await openPhoneTools(page);
+     await page.getByRole('button', { name: /scratchpad/i }).filter({ visible: true }).first().click();
+     await canvas.waitFor({ timeout: 20_000 });
+     await page.waitForTimeout(700);
+@@ -80,7 +82,8 @@ const walk = async (name, page, next, back = null) => {
+ };
+ 
+ for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+-  for (const surface of ['path', 'corrections', 'recovery']) {
++  // The first two are drawn on a page of their own, the same in both views.
++  for (const surface of NEW_VIEW ? ['recovery'] : ['path', 'corrections', 'recovery']) {
+     const name = `${viewport.width} ${surface}`;
+     const context = await newSchoolContext(browser, { viewport });
+     const page = await context.newPage();
+@@ -89,10 +92,10 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844
+     try {
+       if (surface === 'recovery') {
+         await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&recovery=p0&as=student&studentId=${SUBMITTING_STUDENT_ID}`, { timeout: 180_000 });
+-        await page.getByText('Log Out').first().waitFor({ timeout: 90_000 });
++        await studentSignedIn(page);
+         await page.goto(`${ORIGIN}/grades?recovery=p0&as=student&studentId=${SUBMITTING_STUDENT_ID}`, { timeout: 180_000 });
+-        const row = page.locator('tr, li, article, section').filter({ hasText: RECOVERY_ASSIGNMENT_TITLE }).filter({ has: page.getByRole('button', { name: 'See results' }) }).last();
+-        await row.getByRole('button', { name: 'See results' }).first().click();
++        await (await gradeButton(page, RECOVERY_ASSIGNMENT_TITLE, 'See results')).click();
++        await showRecoveries(page);
+         await page.getByRole('button', { name: 'Continue Exit ticket Recovery' }).first().click();
+         const items = page.locator('[data-recovery-item]');
+         await items.first().waitFor();
+diff --git a/tests/browser/teacherWorkflow/appUrlJourneys.mjs b/tests/browser/teacherWorkflow/appUrlJourneys.mjs
+index 8cbecb0f65141ea870097054f7877465040ae02e..879e16aa54bb7cd3e75a09dcab4e70001bb596d4 100644
+--- a/tests/browser/teacherWorkflow/appUrlJourneys.mjs
++++ b/tests/browser/teacherWorkflow/appUrlJourneys.mjs
+@@ -34,6 +34,7 @@
+ // Exit code 1 on any finding. Screenshots in
+ // tests/browser/artifacts/appUrls/ (git-ignored).
+ 
++import { NEW_VIEW, logOutControl, placeControl, sameViewFor, screenMark, showQuestionList } from './studentView.mjs';
+ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -90,8 +91,10 @@ const toasts = async (page) => squash((await page.locator('[aria-live] > *').all
+ // Wait for the signed-in app: the student nav or the teacher workspace.
+ // Visible only: the phone layout keeps some desktop labels in the DOM, hidden.
+ const shown = (page, pattern) => page.getByText(pattern).filter({ visible: true }).first();
++// A marker is words, or the name of one of the student's places (studentView.mjs).
++const mark = (page, marker) => (typeof marker === 'string' ? screenMark(page, marker) : shown(page, marker));
+ const ready = async (page, marker) => {
+-  await shown(page, marker).waitFor({ timeout: 60_000 });
++  await mark(page, marker).waitFor({ timeout: 60_000 });
+   await page.waitForTimeout(700);
+ };
+ 
+@@ -135,16 +138,27 @@ const quietBeforeNavigating = async (page) => {
+ 
+ // What each student screen shows, read from the page — never from the URL.
+ const SCREENS = [
+-  { path: '/', marker: /Welcome, /, label: 'Home' },
+-  { path: '/assignments', marker: /My Assignments/, label: 'Assignments' },
+-  { path: '/grades', marker: /My Grades/, label: 'Grades' },
+-  { path: '/rewards', marker: /My Rewards/, label: 'Rewards' },
+-  { path: '/path', marker: /Math Path/, label: 'My Math Path' },
+-  { path: '/tests', marker: /Tests & Exams/, label: 'Tests & Exams' },
++  { path: '/', marker: 'Home', label: 'Home' },
++  { path: '/assignments', marker: 'Assignments', label: 'Assignments' },
++  { path: '/grades', marker: 'Grades', label: 'Grades' },
++  { path: '/rewards', marker: 'My Rewards', label: 'Rewards' },
++  { path: '/path', marker: 'My Math Path', label: 'My Math Path' },
++  { path: '/tests', marker: 'Tests & Exams', label: 'Tests & Exams' },
+   { path: '/live', marker: /Live Challenge/, label: 'Live Challenge join' },
+   { path: `/assignments/${TODAY}/results`, marker: new RegExp(TODAY_TITLE), label: 'Assignment result' },
+ ];
+ 
++// Home's Continue. A phone's new Home is a list: a row opens the assignment's page (`between`), which has the button.
++const continueWork = async (page, between = async () => {}) => {
++  const button = page.getByRole('button', { name: /^Continue( |$)/ }).filter({ visible: true }).first();
++  if (NEW_VIEW && !(await button.count())) {
++    await page.locator(`[data-next-row="${TODAY}"]:visible`).first().click();
++    await button.waitFor({ timeout: 30_000 });
++    await between();
++  }
++  await button.click();
++};
++
+ // "Question 2 of 2" (desktop header) or "Classwork, question 2 of 2" (phone).
+ const QUESTION = /[Qq]uestion (\d+) of (\d+)/;
+ const workspaceQuestion = async (page) => {
+@@ -161,7 +175,7 @@ const runStudentJourneys = async (viewport) => {
+   page.on('pageerror', (error) => errors.push(error.message));
+ 
+   await page.goto(`${ORIGIN}/?reset=1&${asStudent}`, { timeout: 180_000 });
+-  await ready(page, /Welcome, /);
++  await ready(page, 'Home');
+ 
+   // U1 — every screen, opened by its address and reloaded.
+   for (const screen of SCREENS) {
+@@ -175,10 +189,14 @@ const runStudentJourneys = async (viewport) => {
+ 
+   // U1 — Home's Resume names the question the workspace and the URL name.
+   await page.goto(`${ORIGIN}/?${asStudent}`);
+-  await ready(page, /Welcome, /);
+-  const resumeLine = (await bodyText(page)).match(/Continue at ([A-Za-z-]+) Question (\d+)/);
++  await ready(page, 'Home');
++  // A phone's new Home is a list; the question is named on the assignment's own page, on its button.
++  const row = page.locator(`button[data-next-row="${TODAY}"]:visible`).first();
++  const phoneList = NEW_VIEW && await row.count() > 0;
++  if (phoneList) { await row.click(); await ready(page, /^Continue /); }
++  const resumeLine = (await bodyText(page)).match(phoneList ? /Continue ([A-Za-z-]+) Q(\d+)/ : /Continue at ([A-Za-z-]+) Question (\d+)/);
+   if (expect(`U1 ${tag}`, resumeLine, 'Home Resume does not name a section and question')) {
+-    await page.getByRole('button', { name: /^Continue$/ }).filter({ visible: true }).first().click();
++    await continueWork(page);
+     await shown(page, QUESTION).waitFor({ timeout: 30_000 });
+     await page.waitForTimeout(500);
+     const section = resumeLine[1].toLowerCase().replace('-', '');
+@@ -210,21 +228,24 @@ const runStudentJourneys = async (viewport) => {
+     if (walk.at(-1)?.path !== at) walk.push({ path: at, marker });
+   };
+   await page.goto(`${ORIGIN}/?${asStudent}`);
+-  await record(/Welcome, /);
+-  await page.getByRole('button', { name: /^Continue$/ }).filter({ visible: true }).first().click();
++  await record('Home');
++  await continueWork(page, () => record(new RegExp(TODAY_TITLE)));
+   await record(QUESTION);
+   // The navigator starts compact (pass 3); its question numbers are behind
+   // "Show progress".
+-  const progress = page.locator('.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button');
+-  if (await progress.count()) await progress.first().click();
++  if (NEW_VIEW) await showQuestionList(page);
++  else {
++    const progress = page.locator('.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button');
++    if (await progress.count()) await progress.first().click();
++  }
+   await page.locator('[title^="Classwork Question 1"]').filter({ visible: true }).first().click();
+   await record(/[Qq]uestion 1 of 2/);
+   await page.locator('[title^="Classwork Question 2"]').filter({ visible: true }).first().click();
+   await record(/[Qq]uestion 2 of 2/);
+   await page.getByRole('button', { name: /^(← )?Back to (Home|dashboard)$/ }).filter({ visible: true }).first().click();
+-  await record(/Welcome, /);
+-  await page.getByRole('link', { name: /^Grades$/ }).filter({ visible: true }).first().click();
+-  await record(/My Grades/);
++  await record('Home');
++  await (await placeControl(page, 'Grades')).click();
++  await record('Grades');
+   expect(`U2 ${tag}`, walk.length >= 5, `the walk recorded only ${walk.map((step) => step.path).join(' → ')}`);
+   expect(`U2 ${tag}`, walk.some((step) => step.path === `/assignments/${TODAY}/classwork/1`)
+     && walk.some((step) => step.path === `/assignments/${TODAY}/classwork/2`), `questions not addressed: ${walk.map((step) => step.path).join(' → ')}`);
+@@ -250,7 +271,7 @@ const runStudentJourneys = async (viewport) => {
+     { path: `/teacher/preview/${TODAY}`, message: /That page is for teachers/ },
+   ]) {
+     await page.goto(`${ORIGIN}${probe.path}?${asStudent}`);
+-    await ready(page, /Welcome, /);
++    await ready(page, 'Home');
+     const shown = await bodyText(page);
+     expect(`U4 ${tag}`, pathOf(page) === '/', `${probe.path} left the bar at ${pathOf(page)}`);
+     expect(`U4 ${tag}`, probe.message.test(await toasts(page)), `${probe.path}: no message (${await toasts(page)})`);
+@@ -280,34 +301,34 @@ const runStudentJourneys = async (viewport) => {
+   expect(`U5 ${tag}`, /not open right now/.test(await toasts(page)), `no "not open" message (${await toasts(page)})`);
+ 
+   // U8 — My Math Path's own tabs: Back onto /path/progress shows Progress.
+-  const activeMathPathTab = () => page.evaluate(() => [...document.querySelectorAll('nav button')]
+-    .find((button) => getComputedStyle(button).borderBottomColor === 'rgb(26, 115, 232)')?.textContent?.trim() || null);
++  const activeMathPathTab = () => page.evaluate((tabs) => [...document.querySelectorAll(tabs)]
++    .find((button) => getComputedStyle(button).borderBottomColor === 'rgb(26, 115, 232)')?.textContent?.trim() || null, NEW_VIEW ? '.svp--path nav button' : 'nav button');
+   // After a load, "Math Path" is on screen (the student nav) about a second
+   // before My Math Path's own tabs are drawn; read the tab once they are.
+   const mathPathTabsDrawn = () => page.getByRole('button', { name: /^My Progress$/ }).filter({ visible: true }).first().waitFor({ timeout: 60_000 });
+   await page.goto(`${ORIGIN}/path?${asStudent}`);
+-  await ready(page, /Math Path/);
++  await ready(page, 'My Math Path');
+   await page.getByRole('button', { name: /^My Progress$/ }).filter({ visible: true }).first().click();
+   await page.waitForTimeout(700);
+   expect(`U8 ${tag}`, pathOf(page) === '/path/progress', `My Progress wrote ${pathOf(page)}`);
+-  await page.getByRole('link', { name: /^Home$/ }).filter({ visible: true }).first().click();
+-  await ready(page, /Welcome, /);
++  await (await placeControl(page, 'Home')).click();
++  await ready(page, 'Home');
+   await page.goBack();
+-  await ready(page, /Math Path/);
++  await ready(page, 'My Math Path');
+   await mathPathTabsDrawn();
+   await page.waitForTimeout(500);
+   expect(`U8 ${tag}`, pathOf(page) === '/path/progress', `Back went to ${pathOf(page)}`);
+   expect(`U8 ${tag}`, (await activeMathPathTab()) === 'My Progress', `Back onto /path/progress shows ${await activeMathPathTab()}`);
+   await page.reload();
+-  await ready(page, /Math Path/);
++  await ready(page, 'My Math Path');
+   await mathPathTabsDrawn();
+   await page.waitForTimeout(500);
+   expect(`U8 ${tag}`, (await activeMathPathTab()) === 'My Progress', `reload of /path/progress shows ${await activeMathPathTab()}`);
+ 
+   // U6 — Log Out returns the address to "/".
+   await page.goto(`${ORIGIN}/grades?${asStudent}`);
+-  await ready(page, /My Grades/);
+-  await page.getByRole('button', { name: /^Log Out$/ }).first().click();
++  await ready(page, 'Grades');
++  await (await logOutControl(page)).click();
+   const confirm = page.getByRole('button', { name: /^(Log Out|Log out anyway|Yes)/ });
+   await page.waitForTimeout(500);
+   if (await page.getByRole('alertdialog').count()) await confirm.last().click();
+@@ -353,25 +374,26 @@ const runSharedChromebookJourney = async (viewport) => {
+   // walks into the previous student's screens (entries carry their account).
+   // One document throughout: every step is a click.
+   await page.goto(`${ORIGIN}/?reset=1&${asStudent}`, { timeout: 180_000 });
+-  await ready(page, /Welcome, /);
+-  await page.getByRole('button', { name: /^Continue$/ }).filter({ visible: true }).first().click();
++  await ready(page, 'Home');
++  await continueWork(page);
+   await shown(page, QUESTION).waitFor({ timeout: 30_000 });
+   await page.getByRole('button', { name: /^(← )?Back to (Home|dashboard)$/ }).filter({ visible: true }).first().click();
+-  await ready(page, /Welcome, /);
+-  await page.getByRole('link', { name: /^Grades$/ }).filter({ visible: true }).first().click();
+-  await ready(page, /My Grades/);
+-  await page.getByRole('button', { name: /^Log Out$/ }).filter({ visible: true }).first().click();
++  await ready(page, 'Home');
++  await (await placeControl(page, 'Grades')).click();
++  await ready(page, 'Grades');
++  await (await logOutControl(page)).click();
+   await page.waitForTimeout(500);
+   if (await page.getByRole('alertdialog').count()) await page.getByRole('button', { name: /^(Log Out|Log out anyway|Yes)/ }).last().click();
+   await page.getByRole('button', { name: /I'm a student/ }).waitFor({ timeout: 30_000 });
++  await sameViewFor(page, NEXT_STUDENT);
+   await page.evaluate((id) => window.__mmHarnessAuth.signInStudent(id), NEXT_STUDENT);
+-  await ready(page, /Welcome, /);
++  await ready(page, 'Home');
+   for (let step = 0; step < 3; step += 1) {
+     await page.goBack();
+     await page.waitForTimeout(1200);
+     const screen = await bodyText(page);
+     expect(`U9 ${tag}`, pathOf(page) === '/', `Back #${step + 1} put the previous student's address in the bar: ${pathOf(page)}`);
+-    expect(`U9 ${tag}`, !QUESTION.test(screen) && !/My Grades/.test(screen), `Back #${step + 1} opened the previous student's screen`);
++    expect(`U9 ${tag}`, !QUESTION.test(screen) && !(await screenMark(page, 'Grades').count()), `Back #${step + 1} opened the previous student's screen`);
+   }
+   await page.screenshot({ path: path.join(ARTIFACTS, `U9-next-student-back-${tag}.png`) });
+   await context.close();
+@@ -389,13 +411,13 @@ const runSharedChromebookReloadJourney = async (viewport) => {
+   await page.goto(`${ORIGIN}/?reset=1&signedOut=1&${asStudent}`, { timeout: 180_000 });
+   await page.getByRole('button', { name: /I'm a student/ }).click();
+   await page.getByRole('button', { name: /Google/ }).first().click();
+-  await ready(page, /Welcome, /);
+-  await page.getByRole('button', { name: /^Continue$/ }).filter({ visible: true }).first().click();
++  await ready(page, 'Home');
++  await continueWork(page);
+   await shown(page, QUESTION).waitFor({ timeout: 30_000 });
+   const aAddress = pathOf(page);
+   await page.getByRole('button', { name: /^(← )?Back to (Home|dashboard)$/ }).filter({ visible: true }).first().click();
+-  await ready(page, /Welcome, /);
+-  await page.getByRole('button', { name: /^Log Out$/ }).filter({ visible: true }).first().click();
++  await ready(page, 'Home');
++  await (await logOutControl(page)).click();
+   await page.waitForTimeout(500);
+   if (await page.getByRole('alertdialog').count()) await page.getByRole('button', { name: /^(Log Out|Log out anyway|Yes)/ }).last().click();
+   await page.getByRole('button', { name: /I'm a student/ }).waitFor({ timeout: 30_000 });
+@@ -404,8 +426,9 @@ const runSharedChromebookReloadJourney = async (viewport) => {
+   expect(`U9r ${tag}`, pathOf(page) === aAddress, `setup: Back on the sign-in screen should show A's address, shows ${pathOf(page)}`);
+   await page.reload();
+   await page.getByRole('button', { name: /I'm a student/ }).waitFor({ timeout: 60_000 });
++  await sameViewFor(page, NEXT_STUDENT);
+   await page.evaluate((id) => window.__mmHarnessAuth.signInStudent(id), NEXT_STUDENT);
+-  await ready(page, /Welcome, /);
++  await ready(page, 'Home');
+   await page.waitForTimeout(1200);
+   expect(`U9r ${tag}`, pathOf(page) === '/', `after the reload B landed on ${pathOf(page)} (A's address was ${aAddress})`);
+   expect(`U9r ${tag}`, !QUESTION.test(await bodyText(page)), 'B was shown the question A left open');
+@@ -419,7 +442,7 @@ const runExcusedJourney = async (viewport) => {
+   const page = await quietBeforeNavigating(await context.newPage());
+   // U10 — an excused lesson's address opens its result page, never graded work.
+   await page.goto(`${ORIGIN}/?reset=1&controls=retired&as=student&studentId=${EXCUSED_STUDENT}`, { timeout: 180_000 });
+-  await ready(page, /Welcome, /);
++  await ready(page, 'Home');
+   const excusedNotice = () => page.locator('[data-result-notice="excused"]').innerText().catch(() => '');
+   for (const probe of [`/assignments/${TODAY}/classwork/1`, `/assignments/${TODAY}`]) {
+     await page.goto(`${ORIGIN}${probe}?controls=retired&as=student&studentId=${EXCUSED_STUDENT}`);
+diff --git a/tests/browser/teacherWorkflow/findWorkJourneys.mjs b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+index 8680fa414caa87917c33b547f6caf9214af7175e..d86ffa8d88bfa0ec2b2c73f0c9caf1e67fa0fc93 100644
+--- a/tests/browser/teacherWorkflow/findWorkJourneys.mjs
++++ b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+@@ -38,6 +38,7 @@
+ // same two lessons late and still open, and no reopen from the server
+ // (`&teamsGrades=late`). Exit code 1 on any failure.
+ 
++import { NEW_VIEW, screenMark, placeControl, studentSignedIn } from './studentView.mjs';
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { newSchoolContext } from './schoolClock.mjs';
+@@ -69,7 +70,9 @@ const check = (ok, label, detail = '') => {
+   if (!ok) failures.push(`${label}${detail ? `: ${detail}` : ''}`);
+   return Boolean(ok);
+ };
+-const wanted = (name) => !ONLY || ONLY.includes(name);
++// The new view's list is other rows, tabs and words: the same promises are checked on it in a section of their own, below.
++const wanted = (name) => (!ONLY || ONLY.includes(name)) && !NEW_VIEW;
++const wantedNew = (name) => (!ONLY || ONLY.includes(name)) && NEW_VIEW;
+ const flat = (text) => String(text || '').replace(/\s+/g, ' ').trim();
+ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+ 
+@@ -80,8 +83,8 @@ const openHome = async (device, { teamsGrades = '1', colorScheme = 'light' } = {
+   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
+   const search = new URLSearchParams({ reset: '1', as: 'student', studentId: STUDENT, questions: 'real', teamsGrades });
+   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+-  await page.locator('#what-now-heading').waitFor({ timeout: 60000 });
++  await studentSignedIn(page);
++  await (NEW_VIEW ? page.locator('[data-student-next="home"] [data-next-row]:visible').first() : page.locator('#what-now-heading')).waitFor({ timeout: 60000 });
+   // The row of counts arrives after Home's first draw, and the grades (what
+   // is reopened) a moment after that: wait for whichever this school has.
+   if (teamsGrades === '1') await page.locator('[data-glance=secondChance]').waitFor({ timeout: 60000 }).catch(() => {});
+@@ -103,10 +106,10 @@ const rows = (page) => page.locator('[data-assignment-row]').evaluateAll((cards)
+   };
+ }));
+ const pressed = (page) => page.locator('[data-attention][aria-pressed=true]').evaluateAll((chips) => chips.map((chip) => chip.dataset.attention));
+-const shortControls = (locator) => locator.evaluateAll((controls) => controls
++const shortControls = (locator, least = 44) => locator.evaluateAll((controls, size) => controls
+   .map((control) => ({ label: (control.getAttribute('aria-label') || control.textContent || '').replace(/\s+/g, ' ').trim(), box: control.getBoundingClientRect() }))
+-  .filter(({ box }) => box.height > 0 && (box.height < 44 || box.width < 44))
+-  .map(({ label, box }) => `${label} ${Math.round(box.width)}×${Math.round(box.height)}`));
++  .filter(({ box }) => box.height > 0 && (box.height < size || box.width < size))
++  .map(({ label, box }) => `${label} ${Math.round(box.width)}×${Math.round(box.height)}`), least);
+ const noSidewaysScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+ const openFilter = async (page, attention) => {
+   await page.locator(`[data-glance=${attention}]`).click();
+@@ -270,8 +273,148 @@ if (wanted('contrast')) {
+   }
+ }
+ 
++/* --------------------------------------------------------- the new view */
++const REOPENED_CHIP = /Reopened: earn up to 50 until [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}/;
++const LATE_CHIP = /Late · open until [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}/;
++const nextRows = (page, scope = '[data-student-next="assignments"]') => page.locator(`${scope} [data-next-row]:visible`).evaluateAll((list) => list.map((row) => ({ id: row.dataset.nextRow, text: (row.innerText || '').replace(/\s+/g, ' ').trim() })));
++const ids = (list) => list.map((row) => row.id).sort();
++const found = (page) => page.locator('.svn-across [role=status]').innerText().then(flat, () => '');
++const openFound = async (page, attention) => {
++  await page.locator(`[data-glance=${attention}]`).click();
++  await screenMark(page, 'Assignments').waitFor({ timeout: 60000 });
++  await page.locator('.svn-across').waitFor({ timeout: 60000 }).catch(() => {});
++  await page.waitForTimeout(400);
++};
++const openAssignments = async (page) => {
++  await (await placeControl(page, 'Assignments')).click();
++  await screenMark(page, 'Assignments').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(800);
++};
++
++if (wantedNew('glance')) {
++  for (const device of [CHROMEBOOK, PHONE]) {
++    const { context, page } = await openHome(device);
++    const counts = await glance(page);
++    check(same(counts, [['lateOrMissing', '2 Late or missing'], ['secondChance', '2 Second chances']]), `${device.name}: Home counts what is late or missing and what can still be raised, and draws no count of nothing`, JSON.stringify(counts));
++    check(same(await shortControls(page.locator('[data-glance]')), []), `${device.name}: each count is a 44px target`);
++    const due = await nextRows(page, '[data-student-next="home"]');
++    check([SLOPE, UNIT3].every((id) => REOPENED_CHIP.test(due.find((row) => row.id === id)?.text || '')), `${device.name}: Home's rows say what its reopened work can still earn, and until when`, JSON.stringify(due));
++    if (device !== PHONE) {
++      const next = flat(await page.locator('[data-next-action]').innerText());
++      check(REOPENED_CHIP.test(next) && /Continue$/.test(next) && !/Late work accepted until/.test(next), `${device.name}: the next action says what its reopened work can still earn`, next);
++    }
++    check(/2 late or missing$/.test(flat(await (await placeControl(page, 'Assignments')).innerText())), `${device.name}: the Assignments link says "2 late or missing"`);
++
++    await openFound(page, 'lateOrMissing');
++    let shown = await nextRows(page);
++    check(same(ids(shown), [SLOPE, UNIT3]), `${device.name}: one press on "Late or missing" opens Assignments on the 2 rows it counted`, JSON.stringify(shown));
++    check(shown.length === 2 && shown.every((row) => REOPENED_CHIP.test(row.text)), `${device.name}: each row says what it can still earn, and until when`, JSON.stringify(shown));
++    check(/^Late or missing: 2, from every tab and marking period\.$/.test(await found(page)), `${device.name}: the list says what it is showing`, await found(page));
++    check(await page.getByRole('tab').count() === 0, `${device.name}: with the tabs out of the way`);
++    // The new view's buttons are 44px on a phone and at least 32px on a laptop (newStudentViewScreens.mjs).
++    const least = device === PHONE ? 44 : 32;
++    check(same(await shortControls(page.locator('.svn-across button'), least), []), `${device.name}: "Show everything" is a ${least}px target`);
++    check(await noSidewaysScroll(page), `${device.name}: nothing scrolls sideways`);
++    await page.getByRole('button', { name: 'Show everything' }).click();
++    await page.waitForTimeout(400);
++    check(await page.getByRole('tab').count() === 4 && await found(page) === '' && (await nextRows(page)).length > 2, `${device.name}: "Show everything" brings the tabs back`);
++
++    await (await placeControl(page, 'Home')).click();
++    await openFound(page, 'secondChance');
++    shown = await nextRows(page);
++    check(/^Second chances: 2, from every tab/.test(await found(page)) && shown.length === 2, `${device.name}: "Second chances" shows the 2 rows that can still be raised`, `${await found(page)} ${JSON.stringify(ids(shown))}`);
++    await context.close();
++  }
++}
++
++if (wantedNew('open')) {
++  for (const device of [CHROMEBOOK, PHONE]) {
++    const { context, page } = await openHome(device);
++    await openFound(page, 'lateOrMissing');
++    // Pressing a row anywhere opens the assignment's page, which has its work and its results.
++    const row = page.locator(`[data-student-next="assignments"] [data-next-row="${SLOPE}"]:visible`);
++    const title = await row.locator('.svn-title').first().boundingBox();
++    await page.mouse.click(title.x + 12, title.y + title.height / 2);
++    await page.locator('[data-student-next="assignment"]').waitFor({ timeout: 60000 }).catch(() => {});
++    const own = flat(await page.locator('[data-student-next="assignment"]').innerText().catch(() => ''));
++    check(own.includes(SLOPE_TITLE) && await page.locator('.mathmaster-question-stage').count() === 0, `${device.name}: pressing a row anywhere opens the assignment's page`, own.slice(0, 120));
++    // As today's results page, it says the last day; what the reopen earns is on the lists and in the question.
++    check(/late work accepted until [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M/.test(own) && /still open/.test(own), `${device.name}: which says it is late, still open, and until when`, own.slice(0, 200));
++    // Browser Back: the list as it was left.
++    await page.goBack();
++    await screenMark(page, 'Assignments').waitFor({ timeout: 60000 }).catch(() => {});
++    await page.waitForTimeout(800);
++    check(/^Late or missing: 2,/.test(await found(page)) && same(ids(await nextRows(page)), [SLOPE, UNIT3]), `${device.name}: browser Back finds the list as it was left, filter and rows`, await found(page));
++    // A laptop row has the button too; a phone's is on the page.
++    if (device === PHONE) await row.click();
++    await page.getByRole('button', { name: device === PHONE ? /^Continue/ : `Continue: ${SLOPE_TITLE}` }).filter({ visible: true }).first().click();
++    await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 }).catch(() => {});
++    const where = flat(await page.locator('body').innerText());
++    check(await page.locator('.mathmaster-question-stage').count() === 1 && /Practice, question 1 of 2|Practice 0 of 2 done · 2 left QUESTION 1 OF 2/i.test(where), `${device.name}: Continue opens the question the student left`, where.slice(0, 300));
++    const chip = flat(await page.locator('.mathmaster-assignment-status-chip, [data-reopened-work]').filter({ visible: true }).first().innerText().catch(() => ''));
++    check(REOPENED_CHIP.test(chip), `${device.name}: and the question's screen says the reopen`, chip);
++    await shot(page, `new-view-${device === PHONE ? 'phone' : 'chromebook'}-open`);
++    await context.close();
++  }
++}
++
++if (wantedNew('fallback')) {
++  for (const device of [CHROMEBOOK, PHONE]) {
++    {
++      // The grades callable fails: the lessons are still late and still open.
++      const { context, page } = await openHome(device, { teamsGrades: 'error' });
++      check(same(await glance(page), [['lateOrMissing', '2 Late or missing']]), `${device.name}, grades unavailable: Home still counts what is late`, JSON.stringify(await glance(page)));
++      if (device !== PHONE) {
++        const next = flat(await page.locator('[data-next-action]').innerText());
++        check(/Late work accepted until: /.test(next), `${device.name}, grades unavailable: the next action says its last day`, next);
++      }
++      await openFound(page, 'lateOrMissing');
++      const shown = await nextRows(page);
++      check(same(ids(shown), [SLOPE, UNIT3]) && shown.every((row) => LATE_CHIP.test(row.text)), `${device.name}, grades unavailable: each late row says it is still open, and until when`, JSON.stringify(shown));
++      check(!/[Rr]eopened/.test(await page.locator('body').innerText()), `${device.name}, grades unavailable: nothing says "reopened"`);
++      await context.close();
++    }
++    {
++      // After the window: both lessons are past their last day.
++      const { context, page } = await openHome(device, { teamsGrades: 'closed' });
++      check(same(await glance(page), []), `${device.name}, after the window: Home has no row of counts`);
++      check(!/late or missing/.test(await (await placeControl(page, 'Assignments')).innerText()), `${device.name}, after the window: the Assignments link has no number`);
++      check(!/[Rr]eopened/.test(await page.locator('body').innerText()), `${device.name}, after the window: Home says nothing of a reopen`);
++      await openAssignments(page);
++      check(await page.getByRole('tab').count() === 4 && await found(page) === '', `${device.name}, after the window: the list has its tabs and no filter of nothing`);
++      for (let index = 0; index < 4; index += 1) {
++        await page.getByRole('tab').nth(index).click();
++        await page.waitForTimeout(300);
++        const list = await nextRows(page);
++        const name = flat(await page.getByRole('tab').nth(index).innerText());
++        check(!list.some((row) => /[Rr]eopened/.test(row.text)), `${device.name}, after the window: "${name}" says nothing of a reopen`, JSON.stringify(list));
++        if (/^To do/.test(name)) check(!list.some((row) => [SLOPE, UNIT3].includes(row.id)), `${device.name}, after the window: and neither closed lesson is there to do`, JSON.stringify(ids(list)));
++        if (/^Can reopen/.test(name)) check([SLOPE, UNIT3].every((id) => /Closed/.test(list.find((row) => row.id === id)?.text || '')), `${device.name}, after the window: both are under "Can reopen", said to be closed`, JSON.stringify(list));
++      }
++      await context.close();
++    }
++  }
++}
++
++if (wantedNew('contrast')) {
++  for (const device of [CHROMEBOOK, PHONE]) {
++    for (const colorScheme of ['light', 'dark']) {
++      const { context, page } = await openHome(device, { colorScheme });
++      const audit = async (name) => {
++        await settleForAudit(page);
++        const result = await auditAccessibility(page, { name, viewport: `${device.name} ${colorScheme}`, include: ['body'] });
++        check(!Object.keys(result.counts).length, `${device.name}, ${colorScheme}: axe finds no WCAG A/AA violation in ${name}`, JSON.stringify(result.counts));
++      };
++      await audit('Home');
++      await openFound(page, 'lateOrMissing');
++      await audit('the filtered list');
++      await context.close();
++    }
++  }
++}
++
+ /* --------------------------------------------------------- screenshots */
+-if (SHOTS) {
++if (SHOTS && !NEW_VIEW) {
+   const SIZES = [
+     { id: '390x844', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+     { id: '1440x900', viewport: { width: 1440, height: 900 } },
+diff --git a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+index 9d2a30c8982efada0be89516de5cc32f627a0a5b..0a728a084c6b14ccbe501610cecab8f3da709031 100644
+--- a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
++++ b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+@@ -12,6 +12,7 @@
+ // On a laptop and a phone, in the real App. HOW TO RUN: as liveTileMath.mjs,
+ // with TEACHER_HARNESS_ORIGIN on the teacherWorkflow server.
+ // SCREENSHOTS=<folder> writes pictures.
++import { NEW_VIEW, placeControl, studentSignedIn } from './studentView.mjs';
+ import { CURATED_STUDENT_LABELS } from '../../../functions/shared/pathSkillLabels.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+@@ -38,16 +39,17 @@ for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 100
+   const page = await context.newPage();
+   const openPath = async (coverage, more = '') => {
+     await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${more}`, { timeout: 180_000 });
+-    await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
++    await studentSignedIn(page);
+     if (coverage) {
+       // Home reads the index once a session, so the app is opened again on it.
+       await page.evaluate((index) => window.__mmHarnessStore.set('pathCoverage/algebra2', index), coverage);
+       await page.waitForTimeout(500);
+       await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?as=student&studentId=910002`, { timeout: 180_000 });
+-      await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
++      await studentSignedIn(page);
+     }
+     await page.waitForTimeout(800);
+-    await page.getByText('My Math Path', { exact: true }).first().evaluate((node) => node.click());
++    if (NEW_VIEW) await (await placeControl(page, 'My Math Path')).click();
++    else await page.getByText('My Math Path', { exact: true }).first().evaluate((node) => node.click());
+     await page.getByText('Your Weekly Math Path').first().waitFor({ timeout: 60_000 });
+     await page.getByText('Weekly session 1 of 4').first().waitFor({ timeout: 60_000 });
+     await page.waitForTimeout(1500);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 94549d415c50d13e63a80522002dd0ea8fde7ebd..fb07fa4f85ae68d9d735ff452ef785551afe15ea 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -233,7 +233,7 @@ const DRIVERS = [
+   // What prints from the dark theme is what prints from the light one: the worksheet PDF, pixel for pixel, and five screens' text and background colors.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/printFromDarkTheme']],
+   // My Math Path's week: a skill with no published practice yet says so and offers no Start, and "Do this next" is one that can be started.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyPathReadySkills']],
++  ['student-teacher-journeys.yml', 'app-urls-2', 'teacher', ['teacherWorkflow/weeklyPathReadySkills']],
+   // At 100%, 150% and 200% text the projector's lobby shows its count and Start Challenge can be pressed.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/projectorLobbyStartJourneys']],
+   // Review shows each question with its numbers in, and counts them one way.
+@@ -257,7 +257,7 @@ const DRIVERS = [
+   // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
+   ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
++  ['student-teacher-journeys.yml', 'app-urls-2', 'teacher', ['scratchpadKept']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+   ['student-teacher-journeys.yml', 'pass3-student-journeys-2', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],

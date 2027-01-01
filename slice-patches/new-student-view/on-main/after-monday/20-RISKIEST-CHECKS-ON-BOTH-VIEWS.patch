@@ -1,0 +1,850 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 2d82538445e6dc23c3a7a458c4133758d37ebab3..edb4a730e812ee6f89edd6bbdc8dd8a9b2dc9971 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -623,6 +623,9 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+           ONLY: ${{ matrix.shard.only }}
++          # Today's view, as before: two of the four take up to 39 of the 45 minutes, so both views do
++          # not fit. The new view has the same check, unthrottled, on every change (teacher-drafts).
++          STUDENT_VIEW: classic
+         run: node tests/browser/teacherWorkflow/warmupReopenJourneys.mjs --slow
+ 
+   teacher-nightly-held-recovery:
+@@ -854,6 +857,8 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           REPEAT: "25"
+           THROTTLE: "4,6"
++          # Today's view, as before: 37 minutes of the 60. The step above runs it on both views.
++          STUDENT_VIEW: classic
+         run: node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+ 
+   # Teacher and student screens the polish walk mended, on their own runner:
+diff --git a/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs
+index 7140b3463d09b52528e45b43023803e4b60e8bdf..593c2be159fd38932371ba041ebea4f2892be1cd 100644
+--- a/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs
+@@ -76,6 +76,7 @@
+ //
+ // Exit code 1 on any failure.
+ 
++import { NEW_VIEW, openFromHome, placeControl, studentSignedIn } from './studentView.mjs';
+ import { newSchoolContext, schoolNow } from './schoolClock.mjs';
+ // The line question opens one part at a time (MultiAnswerGrader, part by
+ // part): its answers are read, and typed, part by part.
+@@ -137,13 +138,13 @@ const openDevice = async (label, { server = null, storageState = null, params =
+   const search = new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'real', ...params });
+   if (!server && !storageState) search.set('reset', '1');
+   await page.goto(`${PAGE}?${search}`, { timeout: 180000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await studentSignedIn(page);
+   await page.waitForTimeout(800);
+   return { context, page, search };
+ };
+ 
+ const openAssignment = async (page) => {
+-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++  await openFromHome(page);
+   await page.locator('.mathmaster-question-stage :is(math-field, [data-part-state])').first().waitFor({ timeout: 60000 });
+   await page.waitForTimeout(400);
+ };
+@@ -645,11 +646,12 @@ if (wanted('practice')) {
+   // a fresh tracker — every question unattempted — sent at once.
+   const PRACTICE_DOC = `studentWorkspaceDrafts/${STUDENT}__a-lastweek`;
+   const openPractice = async (page) => {
+-    await page.getByRole('link', { name: /^Grades$/ }).first().click();
++    await (await placeControl(page, 'Grades')).click();
+     await page.waitForTimeout(800);
+     // A closed row's voluntary-practice button — "Try it again — no credit"
+     // (student copy keeps "Practice" for the lesson's Practice section).
+-    await page.getByRole('button', { name: /^(Try it again — no credit|Practice)$/ }).first().click();
++    if (NEW_VIEW) await page.locator('[data-open-grade="a-lastweek"]:visible').first().click();
++    await page.getByRole('button', { name: /^(Try it again — no credit|Practice)$/ }).filter({ visible: true }).first().click();
+     await page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
+     await page.waitForTimeout(600);
+   };
+diff --git a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
+index 1f69b0b57426019d700d64f6d3db183f4d9d4d1f..1846bb3244033872bdd0f79b161b4030121edfda 100644
+--- a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
++++ b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
+@@ -35,6 +35,7 @@
+ //
+ // Exit code 1 on any failure.
+ 
++import { NEW_VIEW, showQuestionList, studentSignedIn } from './studentView.mjs';
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+ import { answerParts, walksParts } from '../support/partByPart.mjs';
+@@ -97,7 +98,7 @@ const openStudent = async (label, student, viewport) => {
+   page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
+   const unimplemented = watchUnimplementedCallables(page);
+   await page.goto(`${ORIGIN}/?reset=1&${studentQuery(student)}`, { timeout: 180000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await studentSignedIn(page);
+   return { context, page, unimplemented };
+ };
+ 
+@@ -189,7 +190,7 @@ const listNow = (page) => page.evaluate(() => ({
+ // navigator starts compact; a phone has no Overview button, App.css, so its
+ // tabs and numbers are the whole list there). Says whether the Overview is open.
+ const openTheList = async (page) => {
+-  await page.getByRole('button', { name: 'Show progress' }).click();
++  await showQuestionList(page);
+   await page.locator('.mathmaster-question-number').first().waitFor({ timeout: 30000 });
+   const overview = page.locator('.mathmaster-overview-button');
+   if (!(await overview.isVisible())) return false;
+@@ -215,7 +216,9 @@ const reloadIntoQuestion = async (page, { hold }) => {
+     });
+   }
+   await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
+-  await page.getByRole('button', { name: 'Show progress' }).waitFor({ timeout: 60000 });
++  // The frame arrives a moment after the question does, and a laptop's list with it.
++  if (NEW_VIEW) await page.locator('html[data-student-frame="drawn"]').waitFor({ state: 'attached', timeout: 60000 });
++  await page.locator(NEW_VIEW ? '.mathmaster-focus-view-button, .mathmaster-question-number' : '.mathmaster-focus-view-button').filter({ visible: true }).first().waitFor({ timeout: 60000 });
+   const loadingBefore = /Loading this question/.test(await stageText(page));
+   const withOverview = await openTheList(page);
+   const whileHeld = hold ? await listNow(page) : null;
+diff --git a/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs
+index 295b86881fe570c0d85f9ebf04d1060f0025d665..c670714844a2a3c5338946cfca00e65561e8c939 100644
+--- a/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs
+@@ -33,6 +33,7 @@
+ //
+ // Exit code 1 on any failure.
+ 
++import { openFromHome, studentSignedIn } from './studentView.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+ import { learnerToken, resolveLearnerSeat } from '../../../functions/shared/questionGenerationIdentity.mjs';
+ 
+@@ -79,7 +80,7 @@ const openDevice = async (label, { server = null, storageState = null, params =
+   const search = new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', ...params });
+   if (!server && !storageState) search.set('reset', '1');
+   await page.goto(`${PAGE}?${search}`, { timeout: 180000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await studentSignedIn(page);
+   await page.waitForTimeout(800);
+   return { context, page };
+ };
+@@ -101,7 +102,7 @@ const shownFingerprint = async (page, ms = 15000) => {
+ };
+ 
+ const openFamilyQuestion = async (page, { waitForQuestion = true } = {}) => {
+-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++  await openFromHome(page);
+   if (!waitForQuestion) return;
+   for (let step = 0; step < 6; step += 1) {
+     const text = await stageText(page);
+diff --git a/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs b/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
+index d46dea9ab92e7d286a1a6eb710831ceb7454413e..a7e6bbf8fc10998223e71731d84aad45ed11b37c 100644
+--- a/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
++++ b/tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs
+@@ -38,6 +38,7 @@
+ // Exit code 1 on any finding. Screenshots in
+ // tests/browser/artifacts/prerequisiteEarly/ (git-ignored).
+ 
++import { NEW_VIEW, logOutControl, screenMark, studentSignedIn } from './studentView.mjs';
+ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -83,11 +84,14 @@ const pathOf = (page) => new URL(page.url()).pathname;
+ const bodyText = async (page) => squash(await page.locator('body').innerText());
+ const shown = (page, pattern) => page.getByText(pattern).filter({ visible: true }).first();
+ const QUESTION = /[Qq]uestion (\d+) of (\d+)/;
+-const RESULT = /Not Open Yet|RESULT SO FAR/i;
++// The result page's own words: "Result so far", or "Grade so far" on the new view, whose Home has those words too (a column).
++const RESULT = NEW_VIEW ? /Not Open Yet/i : /Not Open Yet|RESULT SO FAR/i;
++const LANDED = NEW_VIEW ? /Not Open Yet|not available/i : /RESULT SO FAR|Welcome, |not available/i;
++const markOf = (page, marker) => (marker === 'Home' ? screenMark(page, 'Home') : shown(page, marker));
+ 
+ const openAs = async (page, studentId, address, marker) => {
+   await page.goto(`${ORIGIN}${address}?${SCENARIO}&as=student&studentId=${studentId}`, { timeout: 180_000 });
+-  await shown(page, marker).waitFor({ timeout: 60_000 });
++  await markOf(page, marker).waitFor({ timeout: 60_000 });
+   await page.waitForTimeout(1200);
+ };
+ const receiptsFor = (page, studentId, assignmentId) => page.evaluate(({ studentId, assignmentId }) => (
+@@ -122,12 +126,14 @@ const run = async (viewport) => {
+ 
+   // Seed the school once (reset), with the scenario and the server.
+   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${SCENARIO}&as=student&studentId=${MET}`, { timeout: 180_000 });
+-  await shown(page, /Welcome, /).waitFor({ timeout: 180_000 });
++  await studentSignedIn(page);
++  await screenMark(page, 'Home').waitFor({ timeout: 60_000 });
+ 
+   // P1 — met: Home offers the lesson now, and its address opens Classwork 1.
+   const home = await bodyText(page);
+   const lessonCard = home.slice(home.indexOf(LESSON_TITLE), home.indexOf(LESSON_TITLE) + 400);
+-  expect(`P1 ${tag}`, home.includes(LESSON_TITLE) && /Classwork 0\/2/.test(lessonCard) && !/Classwork opens|opens when your teacher/i.test(lessonCard),
++  // The new view's row says the lesson is due; one that is not open would say when it opens.
++  expect(`P1 ${tag}`, home.includes(LESSON_TITLE) && (NEW_VIEW ? /^[^✓▸!🔒]*○\s*Due /u : /Classwork 0\/2/).test(lessonCard) && !/Classwork opens|opens when your teacher|🔒/i.test(lessonCard.slice(0, NEW_VIEW ? 90 : 400)),
+     `Home does not offer the lesson's Classwork: ${lessonCard}`);
+   await openAs(page, MET, `/assignments/${LESSON}`, QUESTION);
+   expect(`P1 ${tag}`, pathOf(page) === `/assignments/${LESSON}/classwork/1`, `the lesson opened at ${pathOf(page)}, not Classwork Question 1`);
+@@ -179,26 +185,26 @@ const run = async (viewport) => {
+   await page.screenshot({ path: path.join(ARTIFACTS, `P2-dol-closed-${tag}.png`) });
+ 
+   // P3 — not met: still opens later, on Home and by address.
+-  await page.getByRole('button', { name: /Log Out/ }).filter({ visible: true }).first().click();
++  await (await logOutControl(page)).click();
+   await page.waitForTimeout(1000);
+-  await openAs(page, UNMET, '/', /Welcome, /);
++  await openAs(page, UNMET, '/', 'Home');
+   const unmetHome = await bodyText(page);
+   const unmetCard = unmetHome.slice(unmetHome.indexOf(LESSON_TITLE), unmetHome.indexOf(LESSON_TITLE) + 400);
+   expect(`P3 ${tag}`, !unmetHome.includes(LESSON_TITLE) || !/OPEN NOW/.test(unmetCard), `Home offers the lesson to a student without the prerequisite: ${unmetCard}`);
+-  await openAs(page, UNMET, `/assignments/${LESSON}`, /RESULT SO FAR|Welcome, |not available/i);
++  await openAs(page, UNMET, `/assignments/${LESSON}`, LANDED);
+   const unmetLesson = await bodyText(page);
+   expect(`P3 ${tag}`, /Classwork — opens/i.test(unmetLesson) || /not open/i.test(unmetLesson), `the lesson does not say it opens later: ${unmetLesson.slice(0, 600)}`);
+   expect(`P3 ${tag}`, (await page.locator('math-field').filter({ visible: true }).count()) === 0, 'a question is open for a student without the prerequisite');
+   await page.goto(`${ORIGIN}/assignments/${LESSON}/classwork/1?${SCENARIO}&as=student&studentId=${UNMET}`);
+   // Since student pass 3 (NAV-10) a blocked start lands on the result page and says why there.
+-  await shown(page, /RESULT SO FAR|Welcome, |[Qq]uestion \d+ of \d+|Finish the earlier lesson first/i).waitFor({ timeout: 60_000 });
++  await shown(page, NEW_VIEW ? /[Qq]uestion \d+ of \d+|Finish the earlier lesson first/i : /RESULT SO FAR|Welcome, |[Qq]uestion \d+ of \d+|Finish the earlier lesson first/i).waitFor({ timeout: 60_000 });
+   await page.waitForTimeout(1500);
+   expect(`P3 ${tag}`, pathOf(page) !== `/assignments/${LESSON}/classwork/1`, 'the Classwork address opened Classwork without the prerequisite');
+   expect(`P3 ${tag}`, (await page.locator('math-field').filter({ visible: true }).count()) === 0, 'the Classwork address opened a question without the prerequisite');
+   await page.screenshot({ path: path.join(ARTIFACTS, `P3-opens-later-${tag}.png`) });
+ 
+   // P4 — not met: the quiz still opens later.
+-  await openAs(page, UNMET, `/assignments/${QUIZ}`, /RESULT SO FAR|Welcome, |not available/i);
++  await openAs(page, UNMET, `/assignments/${QUIZ}`, LANDED);
+   expect(`P4 ${tag}`, (await page.locator('math-field').filter({ visible: true }).count()) === 0, 'the quiz opened for a student without the prerequisite');
+   expect(`P4 ${tag}`, (await receiptsFor(page, UNMET, QUIZ)).length === 0, 'something was submitted to the quiz');
+   expect(`P4 ${tag}`, (await bodyText(page)).includes(QUIZ_TITLE) || pathOf(page) === '/', 'the quiz address showed neither the quiz nor Home');
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index de93655cf1ec5022b552f2ae32624dbf1d0ffe5f..ad59ef15d07139eec52ce80c290ed34f5a5e4f44 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -44,6 +44,7 @@
+ // Exit code 1 on any finding. Screenshots in
+ // tests/browser/artifacts/private-controls/ (git-ignored).
+ 
++import { NEW_VIEW, logOutControl, placeControl, sameViewFor, signedInMark } from './studentView.mjs';
+ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -94,7 +95,8 @@ const GRANTED = '910003'; // two extra DOL attempts of their own on today's less
+ const B = '910004'; // nothing: the next student on the shared Chromebook
+ const A_NAME = 'Harper Dunn';
+ const B_NAME = 'Devon Mercer';
+-const LAST_DAY = 'Your last day to turn in';
++// The line that says A's own date: on the new view, the work's chip (a phone's Home has no other).
++const LAST_DAY = NEW_VIEW ? 'Late · open until' : 'Your last day to turn in';
+ const LAST_WEEK = 'Linear Functions — Review';
+ const CONTROLS = 'studentAssignmentOverrides';
+ 
+@@ -209,14 +211,13 @@ const openStudent = async (context, mode, studentId, extra = '') => {
+   const unimplemented = watchUnimplementedCallables(page);
+   const opening = watchOpening(page);
+   await page.goto(`${PAGE}?reset=1&controls=${mode}&as=student&studentId=${studentId}${extra}`, { timeout: 180_000 });
+-  await opening.waitFor(page.getByText('Log Out').first(), { timeout: 120_000 });
++  await opening.waitFor(signedInMark(page), { timeout: 120_000 });
+   await settle(page, 2500);
+   return { page, errors, unimplemented };
+ };
+ 
+ const home = async (page) => {
+-  // The student nav's Home is a link (AX41); a teacher's sidebar Home a button.
+-  await page.getByRole('link', { name: /^Home$/ }).or(page.getByRole('button', { name: /^Home$/ })).first().click();
++  await (await placeControl(page, 'Home')).click();
+   await settle(page, 900);
+ };
+ 
+@@ -235,8 +236,8 @@ const studentJourney = async (mode, viewport) => {
+   expect(label, (await scanAppState(page)).overrideIds.includes(A), 'their own controls are in the app (the scan sees assignments)');
+   for (const tab of ['Assignments', 'Grades', 'My Rewards']) {
+     // On a phone the nav folds My Rewards behind "More" (student pass 3, NAV-13).
+-    const destination = page.getByRole('link', { name: new RegExp(`^${tab}\\b`) }).first();
+-    if (!(await destination.isVisible())) await page.locator('nav[aria-label="Student navigation"] button.mm-student-nav__more').filter({ visible: true }).first().click();
++    const destination = await placeControl(page, tab);
++    if (!NEW_VIEW && !(await destination.isVisible())) await page.locator('nav[aria-label="Student navigation"] button.mm-student-nav__more').filter({ visible: true }).first().click();
+     await destination.click();
+     await settle(page, 900);
+     const during = await stats(page);
+@@ -279,7 +280,7 @@ const commitsSinceSwitch = (page) => page.evaluate(() => window.__mmCommits - (w
+ // Sign the next account in and, from one render later, sample what is on
+ // screen every 50 ms: a previous screen that merely STAYS up (no node added)
+ // is caught too.
+-const signInNext = (page, studentId, markers) => page.evaluate(({ id, list }) => {
++const signInNext = async (page, studentId, markers) => { await sameViewFor(page, studentId); return page.evaluate(({ id, list }) => {
+   window.__mmCommitsAtSwitch = window.__mmCommits;
+   window.__mmOnCommit = () => {
+     const visible = document.body.innerText;
+@@ -292,11 +293,13 @@ const signInNext = (page, studentId, markers) => page.evaluate(({ id, list }) =>
+       list.forEach((marker) => { if (visible.includes(marker)) window.__mmSeen.push(`on screen: ${marker}`); });
+     }, 50);
+   }, 120);
+-}, { id: studentId, list: markers });
+-const A_MARKERS = [A_NAME, `ID ${A}`, LAST_DAY];
++}, { id: studentId, list: markers }); };
++// The new view's top bar has a student's initials; their name is in the menu behind it.
++const initials = (name) => name.split(' ').map((word) => word[0]).join('');
++const A_MARKERS = [A_NAME, `ID ${A}`, LAST_DAY, ...(NEW_VIEW ? [initials(A_NAME)] : [])];
+ 
+ const bSettled = async (page, label, mode) => {
+-  await page.getByText(B_NAME).first().waitFor({ timeout: 60_000 });
++  await (NEW_VIEW ? page.locator('.sv-account__me:visible', { hasText: initials(B_NAME) }) : page.getByText(B_NAME)).first().waitFor({ timeout: 60_000 });
+   await settle(page, 2500);
+   const body = await text(page.locator('body'));
+   expect(label, !body.includes(A_NAME) && !body.includes(LAST_DAY), `B's screen shows nothing of A's (${mode})`);
+@@ -322,8 +325,8 @@ const sharedChromebookJourney = async (mode, viewport) => {
+     const context = await deviceContext(viewport);
+     const { page, errors } = await openStudent(context, mode, A, slow);
+     expect(label, (await text(page.locator('body'))).includes(LAST_DAY), 'A sees their own extension first (the marker is real)');
+-    await page.getByText('Log Out').first().click();
+-    await page.waitForFunction(() => !document.body.innerText.includes('Log Out'), null, { timeout: 30_000 });
++    await (await logOutControl(page)).click();
++    await signedInMark(page).waitFor({ state: 'hidden', timeout: 30_000 });
+     await settle(page, 600);
+     const signedOut = await stats(page);
+     expect(label, !signedOut.openListenersByPath[CONTROLS] && !signedOut.openListenersByPath.assignments, `signing out closed A's controls and lessons listeners (${JSON.stringify(signedOut.openListenersByPath)})`);
+diff --git a/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs b/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
+index e1e7792961716b1be432d4820fc84989925ace22..063d6e38598e4c42c2f923f0e91be8befee7fb46 100644
+--- a/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
++++ b/tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
+@@ -43,6 +43,7 @@
+ // Exit code 1 on any finding. Screenshots and report.json (what each side
+ // said) in tests/browser/artifacts/radicalServerGrading/ (git-ignored).
+ 
++import { logOutControl, studentSignedIn } from './studentView.mjs';
+ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -245,7 +246,7 @@ const run = async (viewport) => {
+ 
+   // Seed the school once, with the radical lesson and the server.
+   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${SCENARIO}&as=student&studentId=${HONEST}`, { timeout: 180_000 });
+-  await page.getByText(/Welcome, /).first().waitFor({ timeout: 180_000 });
++  await studentSignedIn(page);
+ 
+   // R1: an honest solve, correct on both sides, and on the screen.
+   const R1 = `R1 ${tag}`;
+@@ -256,7 +257,7 @@ const run = async (viewport) => {
+ 
+   // R2: the extraneous root kept, wrong on both sides, with the same credit,
+   // and the screen names the parts the server marked wrong.
+-  await page.getByRole('button', { name: /Log Out/ }).filter({ visible: true }).first().click();
++  await (await logOutControl(page)).click();
+   await page.waitForTimeout(1000);
+   const R2 = `R2 ${tag}`;
+   const kept = await solveAndSubmit({ page, journey: R2, studentId: KEEPS_ZERO, tag, solve: { decide: () => 'valid', setValues: ['0', '5'] } });
+diff --git a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+index a926db436287ab17bab5fb254f9e311ee33eac94..b15bdfce669b16bdf9020b715771ee0d708e3a29 100644
+--- a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+@@ -36,6 +36,7 @@
+ // Exit code 1 on any failure. Screenshots in
+ // tests/browser/artifacts/recoveryDraftCrossDevice/ (git-ignored).
+ 
++import { gradeButton, placeControl, showRecoveries, studentSignedIn } from './studentView.mjs';
+ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -125,7 +126,7 @@ const openDevice = async (where, { viewport, server = null, params = '' }) => {
+   });
+   const unimplemented = watchUnimplementedCallables(page);
+   await page.goto(`${PAGE}?${server ? '' : 'reset=1&'}${STUDENT_QUERY}${params}`, { timeout: 300000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await studentSignedIn(page);
+   await page.waitForTimeout(600);
+   return { where, context, page, errors, unimplemented };
+ };
+@@ -174,15 +175,13 @@ const openStudentGrades = async (page) => {
+   const viewAllGrades = page.getByRole('button', { name: 'View All Grades' });
+   if (await backToGrades.count()) await backToGrades.first().click();
+   else if (await viewAllGrades.count()) await viewAllGrades.first().click();
+-  else await page.getByRole('link', { name: /^Grades$/ }).first().click();
++  else await (await placeControl(page, 'Grades')).click();
+   await page.waitForTimeout(500);
+ };
+-const gradeRow = (page, title) => page.locator('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).first();
+ const openRunner = async (page) => {
+   await openStudentGrades(page);
+-  const row = gradeRow(page, RECOVERY_CROSS_DEVICE_ASSIGNMENT_TITLE);
+-  await row.waitFor({ timeout: 30000 });
+-  await row.getByRole('button', { name: 'See results' }).click();
++  await (await gradeButton(page, RECOVERY_CROSS_DEVICE_ASSIGNMENT_TITLE, 'See results')).click();
++  await showRecoveries(page);
+   const card = page.locator('[data-section-recovery-panel] [data-recovery-section="dol"]');
+   await card.waitFor({ timeout: 30000 });
+   await card.getByRole('button', { name: 'Continue Exit ticket Recovery' }).click();
+diff --git a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+index e1ebc4f4cfb8f2be1956a35762e1ddecdfedd1dd..5fd15b002e4946a79f31cb270f78fcfe89a4398c 100644
+--- a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+@@ -56,6 +56,7 @@
+ // Exit code 1 on any finding. Screenshots in
+ // tests/browser/artifacts/recoveryHold/ (git-ignored).
+ 
++import { gradeButton, gradeRow, gradeText, placeControl, showRecoveries, studentSignedIn } from './studentView.mjs';
+ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -154,7 +155,8 @@ const openDevice = async ({ viewport, query, context = null }) => {
+   const cdp = SLOW ? await ownContext.newCDPSession(page) : null;
+   if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+   await page.goto(`${PAGE}?${query}`, { timeout: 300000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  if (/as=student/.test(query)) await studentSignedIn(page);
++  else await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+   await page.waitForTimeout(600 * SLOW_FACTOR);
+   if (cdp) await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.5e6 / 8, uploadThroughput: 750e3 / 8 });
+   return { context: ownContext, page, errors, unimplemented };
+@@ -210,15 +212,14 @@ const openStudentGrades = async (page) => {
+   const viewAllGrades = page.getByRole('button', { name: 'View All Grades' });
+   if (await backToGrades.count()) await backToGrades.first().click();
+   else if (await viewAllGrades.count()) await viewAllGrades.first().click();
+-  else await page.getByRole('link', { name: /^Grades$/ }).first().click();
++  else await (await placeControl(page, 'Grades')).click();
+   await page.waitForTimeout(500 * SLOW_FACTOR);
+ };
+-const gradeRow = (page, title) => page.locator('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).first();
+ const openResult = async (page, title) => {
+   await openStudentGrades(page);
+-  const row = gradeRow(page, title);
+-  await row.waitFor({ timeout: 30000 * SLOW_FACTOR });
+-  await row.getByRole('button', { name: 'See results' }).click();
++  await gradeRow(page, title).waitFor({ timeout: 30000 * SLOW_FACTOR });
++  await (await gradeButton(page, title, 'See results')).click();
++  await showRecoveries(page);
+   const card = page.locator('[data-section-recovery-panel] [data-recovery-section="dol"]');
+   await card.waitFor({ timeout: 30000 * SLOW_FACTOR });
+   return card;
+@@ -360,6 +361,7 @@ const journeys = {
+     expect(where, JSON.stringify(after[`grades/${SUBMITTING_STUDENT_ID}`].gradesByAssignment[RECOVERY_ASSIGNMENT_ID]) === trackerBefore, 'the original DOL evidence is untouched');
+ 
+     await held.getByRole('button', { name: 'Done' }).click();
++    await showRecoveries(page);
+     const panel = page.locator('[data-section-recovery-panel] [data-recovery-section="dol"]');
+     await panel.waitFor({ timeout: 20000 * SLOW_FACTOR });
+     expect(where, await panel.getAttribute('data-recovery-state') === 'held', 'the result screen shows the Recovery held');
+@@ -369,9 +371,8 @@ const journeys = {
+     await noSidewaysScroll(`${where} panel`, page);
+ 
+     await openStudentGrades(page);
+-    const row = gradeRow(page, RECOVERY_ASSIGNMENT_TITLE);
+-    await row.waitFor({ timeout: 20000 * SLOW_FACTOR });
+-    const rowText = squash(await row.innerText());
++    await gradeRow(page, RECOVERY_ASSIGNMENT_TITLE).waitFor({ timeout: 20000 * SLOW_FACTOR });
++    const rowText = squash(await gradeText(page, RECOVERY_ASSIGNMENT_TITLE));
+     expect(where, /pending grade/i.test(rowText), `Grades says Pending Grade (${rowText.slice(0, 160)})`);
+     expect(where, rowText.includes(HELD_GRADE_REASON), 'and says why, in the student\'s words');
+     expect(where, !/\b0%|\bincorrect\b|\bwrong\b/i.test(rowText), 'never 0% or wrong');
+@@ -390,9 +391,8 @@ const journeys = {
+     expect(where, JSON.stringify(record.evidence?.excludedItemIds) === JSON.stringify([record.plan.items[2].itemId]), 'Q3 was left out of the denominator');
+ 
+     await openStudentGrades(page);
+-    const row = gradeRow(page, RECOVERY_SHARED_ASSIGNMENT_TITLE);
+-    await row.waitFor({ timeout: 20000 * SLOW_FACTOR });
+-    const rowText = squash(await row.innerText());
++    await gradeRow(page, RECOVERY_SHARED_ASSIGNMENT_TITLE).waitFor({ timeout: 20000 * SLOW_FACTOR });
++    const rowText = squash(await gradeText(page, RECOVERY_SHARED_ASSIGNMENT_TITLE));
+     expect(where, /\b90%/.test(rowText) && !/pending grade/i.test(rowText), `Grades shows 90% (${rowText.slice(0, 160)})`);
+ 
+     const card = await openResult(page, RECOVERY_SHARED_ASSIGNMENT_TITLE);
+diff --git a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+index 4c814f4967ad97204b8d79feeecc65dd7bdfb92d..66665a34029f8aa9f7299b4c4fdbb3396653f645 100644
+--- a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
++++ b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+@@ -58,6 +58,7 @@
+ //
+ // Exit code 1 on any failure.
+ 
++import { NEW_VIEW, openPhoneTools, studentSignedIn } from './studentView.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+ const { chromium } = await import('../guardedBrowser.mjs');
+@@ -238,7 +239,7 @@ const A = await newSchoolContext(browser, DEVICES.chromebook);
+ const pageA = await A.newPage();
+ pageA.on('pageerror', (error) => failures.push(`A: page error ${error.message}`));
+ await pageA.goto(`${PAGE}?${AS_STUDENT}&reset=1`, { timeout: 180_000 });
+-await pageA.getByText('Log Out').first().waitFor({ timeout: 180_000 });
++await studentSignedIn(pageA);
+ await pageA.goto(`${QUESTION}?${AS_STUDENT}`, { timeout: 180_000 });
+ await operationButton(pageA, 'Divide by').waitFor({ timeout: 180_000 });
+ await settle(pageA, 1000);
+@@ -357,7 +358,6 @@ const runJourney = async (journey) => {
+ 
+ /* ================================================ left while it asks */
+ 
+-const NEW_VIEW = process.env.STUDENT_VIEW === 'new';
+ const shows = async (page, equation) => {
+   for (let tries = 0; tries < 40 && await equationShown(page) !== equation; tries += 1) await settle(page, 250);
+   return await equationShown(page) === equation;
+@@ -371,7 +371,7 @@ const onTheSavedStep = async (journey, device) => {
+   const board = page.locator('button.algebra-reset-work').first();
+   const back = async () => { await page.goBack(); return board.waitFor({ timeout: 60_000 }).then(() => shows(page, '3x=15'), () => false); };
+   const gone = async () => { await board.waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {}); return await board.count() === 0; };
+-  await page.locator('button.mathmaster-unified-nav-back:visible').first().click();
++  await page.locator(NEW_VIEW ? '.sv-up[data-student-up="question"], button.mathmaster-unified-nav-back' : 'button.mathmaster-unified-nav-back').filter({ visible: true }).first().click();
+   await gone();
+   check(await back(), `${label}: the saved step is on the board (3x = 15)`);
+   return { context, page, label, board, back, leave: async () => { await page.goForward(); return gone(); } };
+@@ -381,6 +381,7 @@ const leftAsking = async (device) => {
+   const asked = page.getByRole('alertdialog', { name: 'Start this question over?' });
+   const startOver = page.getByRole('button', { name: /Start question over|↺ Start over/ }).locator('visible=true').first();
+   const ask = async () => {
++    await openPhoneTools(page);
+     if (!await startOver.count()) await page.getByRole('button', { name: /^(⋯ ?)?More( tools)?$|More tools/ }).locator('visible=true').last().click();
+     await startOver.click();
+     await asked.waitFor({ timeout: 15_000 });
+diff --git a/tests/browser/teacherWorkflow/studentView.mjs b/tests/browser/teacherWorkflow/studentView.mjs
+index 540f850c0210c51316838c92b8c98e62f4604740..342ed0ffc50b7753febb07b5121a60ad0dbbcbe1 100644
+--- a/tests/browser/teacherWorkflow/studentView.mjs
++++ b/tests/browser/teacherWorkflow/studentView.mjs
+@@ -17,12 +17,16 @@ import { spawnSync } from 'node:child_process';
+ 
+ const VIEWS = ['new', 'classic'];
+ if (!process.env.STUDENT_VIEW) {
++  // A journey's own exit code is passed on: 2 is "no such journey", which is not a failed check.
++  let code = 0;
+   const failed = VIEWS.filter((view) => {
+     console.log(`\n######## ${view === 'new' ? 'the new student view' : "today's view, by ?classic=1"}`);
+-    return spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, STUDENT_VIEW: view } }).status !== 0;
++    const { status } = spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, STUDENT_VIEW: view } });
++    code ||= status === 0 ? 0 : status || 1;
++    return status !== 0;
+   });
+   console.log(failed.length ? `\nFailed on: ${failed.join(', ')}` : '\nBoth student views passed.');
+-  process.exit(failed.length ? 1 : 0);
++  process.exit(code);
+ }
+ if (!VIEWS.includes(process.env.STUDENT_VIEW)) throw new Error(`STUDENT_VIEW is ${VIEWS.join(' or ')}`);
+ 
+@@ -31,11 +35,22 @@ export const NEW_VIEW = process.env.STUDENT_VIEW === 'new';
+ const START = /^(Continue|Resume Question|Start)/;
+ const HOME = '[data-student-next="home"]';
+ 
+-/** The student is signed in and their view is drawn. */
+-export const studentSignedIn = async (page, timeout = 180000) => {
+-  if (NEW_VIEW) await page.locator('[data-student-frame-places] .sv-place:visible').first().waitFor({ timeout });
+-  else await page.getByText('Log Out').first().waitFor({ timeout });
++/** On screen once the student is signed in and their view is drawn. */
++export const signedInMark = (page) => (NEW_VIEW
++  ? page.locator('[data-student-frame-places] .sv-place:visible').first()
++  : page.getByText('Log Out').first());
++export const studentSignedIn = (page, timeout = 180000) => signedInMark(page).waitFor({ timeout });
++
++const SCREENS = {
++  Home: [/Welcome, /, HOME],
++  Assignments: [/My Assignments/, '[data-student-next="assignments"]'],
++  Grades: [/My Grades/, 'h1:text-is("Grades")'],
++  'My Rewards': [/My Rewards/, 'h1:text-is("My Rewards")'],
++  'My Math Path': [/Math Path/, '.svp--path h1'],
++  'Tests & Exams': [/Tests & Exams/, 'h1:text-is("Tests & Exams")'],
+ };
++/** What says that one of the student's places is the screen drawn now. */
++export const screenMark = (page, label) => (NEW_VIEW ? page.locator(SCREENS[label][1]) : page.getByText(SCREENS[label][0])).filter({ visible: true }).first();
+ 
+ /** Home's own way into the work it offers first. A phone's new Home is a list: its first row opens the assignment's page, which has the button. */
+ export const openFromHome = async (page, name = START) => {
+@@ -59,9 +74,57 @@ export const placeControl = async (page, label) => {
+   return place;
+ };
+ 
++/** Grades, on the student's own TEAMS grade: a tab of its own on the new view. */
++export const openTeamsGrades = async (page) => {
++  await (await placeControl(page, 'Grades')).click();
++  await screenMark(page, 'Grades').waitFor({ timeout: 60000 });
++  if (NEW_VIEW) await page.locator('[data-grades-tab="teams"]').click({ timeout: 60000 });
++};
++
++/** One assignment's row on Grades, by its title. */
++export const gradeRow = (page, title) => (NEW_VIEW
++  ? page.locator('tr, li').filter({ has: page.locator('[data-open-grade]', { hasText: title }) })
++  : page.locator('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) })).first();
++
++// The new view says a grade's reasons, and has its buttons, in the grade it opens: a panel beside the list, or the row itself on a phone.
++const openGrade = async (page, title) => {
++  const row = gradeRow(page, title);
++  await row.waitFor({ timeout: 30000 });
++  const open = row.locator('[data-open-grade]');
++  if (NEW_VIEW && (await open.getAttribute('aria-expanded')) !== 'true') await open.click();
++  return row;
++};
++export const gradeButton = async (page, title, name) => {
++  const row = await openGrade(page, title);
++  return NEW_VIEW ? page.getByRole('button', { name }).filter({ visible: true }).first() : row.getByRole('button', { name });
++};
++/** All a student reads about one assignment on Grades. */
++export const gradeText = async (page, title) => {
++  const row = await openGrade(page, title);
++  const panel = page.locator('[data-grade-panel]:visible');
++  return `${await row.innerText()} ${NEW_VIEW && await panel.count() ? await panel.first().innerText() : ''}`;
++};
++
++/** The Recovery panel on an assignment's results: a phone's new view folds it under "Second chances". */
++export const showRecoveries = async (page) => {
++  if (!NEW_VIEW) return;
++  const folded = page.getByRole('button', { name: /^Second chances/ }).filter({ visible: true }).first();
++  const panel = page.locator('[data-section-recovery-panel]').filter({ visible: true }).first();
++  await folded.or(panel).first().waitFor({ timeout: 30000 });
++  if (!(await panel.count())) await folded.click();
++};
++
+ /** Log Out, where a student finds it: in sight today, in the account menu on the new view. */
+ export const logOutControl = async (page) => {
+-  if (NEW_VIEW) await page.locator('.sv-account__me:visible').first().click();
++  if (NEW_VIEW) {
++    // A phone's Home has the account button; its other screens have Log Out in More, and a question goes Home first.
++    const me = page.locator('.sv-account__me:visible').first();
++    const more = page.locator('[data-place="more"]:visible').first();
++    const out = page.getByRole('button', { name: 'Back to Home' }).filter({ visible: true }).first();
++    await me.or(more).or(out).first().waitFor({ timeout: 30000 });
++    if (await out.count() && !(await me.count()) && !(await more.count())) { await out.click(); await me.waitFor({ timeout: 30000 }); }
++    await (await me.count() ? me : more).click();
++  }
+   return page.getByRole('button', { name: /^Log Out$/i }).or(page.getByRole('menuitem', { name: /^Log Out$/i })).filter({ visible: true }).first();
+ };
+ 
+@@ -88,4 +151,6 @@ const giveTheSwitch = (classic) => {
+   query.set('classic', '1');
+   globalThis.history.replaceState(globalThis.history.state, '', `${globalThis.location.pathname}?${query}${globalThis.location.hash}`);
+ };
++/** The classic choice is one student's, on one device (studentViewPreference.js): the next student to sign in on the same page has the new view, unless it is made for them too. */
++export const sameViewFor = (page, studentId) => (NEW_VIEW ? null : page.evaluate((id) => localStorage.setItem(`mathmaster:newStudentView:${id}`, 'off'), studentId));
+ export const dressForStudentView = (context) => context.addInitScript(giveTheSwitch, !NEW_VIEW);
+diff --git a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+index adf133b6e581c43472d97a2c940604a06ff7def0..d7475d40bf32192447f2e87bb1a57081c512a807 100644
+--- a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+@@ -42,6 +42,7 @@
+ // Exit code 1 on any finding. Screenshots in
+ // tests/browser/artifacts/supportEvidence/ (git-ignored).
+ 
++import { NEW_VIEW, gradeButton, openFromHome, placeControl, screenMark, studentSignedIn } from './studentView.mjs';
+ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -98,6 +99,15 @@ const openStudent = async (page, search, name) => {
+ };
+ const drawerCount = (page) => page.locator('[data-student-profile-drawer]').count();
+ 
++// Home's "Do this next".
++const DO_NEXT = NEW_VIEW ? '[data-student-next="home"] .svn-next >> nth=0' : 'section[aria-labelledby="what-now-heading"]';
++/** Open one assignment from Home, by its title. */
++const openWork = async (page, title) => {
++  if (NEW_VIEW) return page.getByRole('button', { name: new RegExp(`^(Start|Continue): ${title}$`) }).filter({ visible: true }).first().click();
++  const card = page.locator('article, section, li, div').filter({ hasText: title }).filter({ has: page.getByRole('button', { name: /Start|Open|Continue|Resume/ }) }).last();
++  return card.getByRole('button', { name: /Start|Open|Continue|Resume/ }).first().click();
++};
++
+ const journeys = {
+   async T1(page) {
+     const panel = await openStudent(page, 'Garza', 'Garza, Oakley');
+@@ -278,7 +288,7 @@ const journeys = {
+     // With questions the student app renders (fixture.js `?questions=real`): in the default lesson, `freeResponse`,
+     // Continue opened QuestionEngine's "This question could not be displayed".
+     await page.goto(`${PAGE}&as=student&studentId=910002&questions=real`, { timeout: 180000 });
+-    await page.getByText('Log Out').first().waitFor({ timeout: 120000 });
++    await studentSignedIn(page);
+ 
+     // Every screen that names this student's due date names the SAME one: the
+     // individualized date, never the class date a day earlier. The fixture's
+@@ -287,10 +297,13 @@ const journeys = {
+     const LESSON_3 = 'Systems of Equations — Lesson 3: Elimination';
+     // "Due: <date>" on lists and results (one form since pass 3, NAV-18); the
+     // primary "Do this next" card names an individualized date as "Your due date: <date>".
+-    const DUE = /\b(?:Due:|Your due date:) (\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2}\s?[AP]M)/;
++    // The new view writes the day first ("Fri, Dec 18, 11:59 PM"), and in a list the day alone: there the day is compared.
++    const DUE = NEW_VIEW ? /\b(?:Due:?|Your due date:) \w{3}, (\w{3} \d{1,2})\b/ : /\b(?:Due:|Your due date:) (\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2}\s?[AP]M)/;
++    const HEADER_DUE = NEW_VIEW ? /Your due date: (\w{3} \d{1,2})\b/ : /Your due date: (\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2}\s?[AP]M)/;
++    const LISTED = NEW_VIEW ? /\w{3}, (\w{3} \d{1,2})\b/ : DUE;
+     // Home draws, then its "Do this next" card names the lesson and the student's own date.
+     const homeReady = async () => {
+-      const card = await text(page.locator('section[aria-labelledby="what-now-heading"]'));
++      const card = await text(page.locator(DO_NEXT));
+       return card.includes(LESSON_3) && DUE.test(card) && /Your due date: /.test(card);
+     };
+     await settle(async () => await homeReady() && (await text(page.locator('body'))).includes('Your due date'));
+@@ -298,11 +311,11 @@ const journeys = {
+     expect('S1', home.includes('Your due date'), 'the dashboard shows the student their own due date');
+     expect('S1', !/\b(IEP|504|modification|accommodation|inclusion)\b/i.test(home), 'nothing on the student\'s screen names a program or classification');
+ 
+-    const nextCard = await text(page.locator('section[aria-labelledby="what-now-heading"]'));
++    const nextCard = await text(page.locator(DO_NEXT));
+     const nextDue = nextCard.match(DUE)?.[1] || null;
+-    const classDue = await page.evaluate((iso) => new Date(iso).toLocaleString(undefined, {
+-      month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+-    }), (await db(page))['assignments/a-today']?.dueAt);
++    const classDue = await page.evaluate(([iso, day]) => new Date(iso).toLocaleString(undefined, {
++      month: 'short', day: 'numeric', ...(day ? {} : { year: 'numeric', hour: 'numeric', minute: '2-digit' }),
++    }), [(await db(page))['assignments/a-today']?.dueAt, NEW_VIEW]);
+     expect('S1', nextCard.includes(LESSON_3) && Boolean(nextDue), `"Do this next" names Lesson 3 and a due date (${nextCard.slice(0, 160)})`);
+     // Home shows one primary card for the work to resume (the separate Resume
+     // card was a duplicate of it); that card names the date as the student's own.
+@@ -310,45 +323,49 @@ const journeys = {
+     expect('S1', nextDue !== classDue, `"Do this next" does not show the class due date (${classDue})`);
+     // The screen a tab opens is the one its heading names ("My Assignments",
+     // "My Grades"), so a row still on screen from the tab before is not read.
+-    const onScreen = async (heading) => await page.locator('h1', { hasText: heading }).count() > 0;
+-    const backToGrades = page.getByRole('button', { name: /^← Grades$|Back to My grades/ }).first();
++    const onScreen = async (tab) => await screenMark(page, tab).count() > 0;
++    const backToGrades = NEW_VIEW ? page.locator('.sv-up:visible', { hasText: /^Grades$/ }).first() : page.getByRole('button', { name: /^← Grades$|Back to My grades/ }).first();
+     for (const tab of ['Assignments', 'Grades']) {
+-      await page.getByRole('link', { name: new RegExp(`^${tab}\\b`) }).first().click();
+-      const row = page.locator('article').filter({ hasText: LESSON_3 }).first();
+-      await settle(async () => await onScreen(`My ${tab}`) && (await text(row)).match(DUE)?.[1] === nextDue);
+-      const rowDue = (await text(row)).match(DUE)?.[1] || null;
+-      expect('S1', rowDue === nextDue, `${tab} tab shows the student's own due date (${rowDue}; expected ${nextDue})`);
++      await (await placeControl(page, tab)).click();
++      // The new view's Grades has scores and no dates: a grade's date is on the assignment's own page.
++      if (!NEW_VIEW || tab !== 'Grades') {
++        const row = (NEW_VIEW ? page.locator('[data-student-next="assignments"] :is(tr, li)') : page.locator('article')).filter({ hasText: LESSON_3 }).first();
++        await settle(async () => await onScreen(tab) && (await text(row)).match(LISTED)?.[1] === nextDue);
++        const rowDue = (await text(row)).match(LISTED)?.[1] || null;
++        expect('S1', rowDue === nextDue, `${tab} tab shows the student's own due date (${rowDue}; expected ${nextDue})`);
++      }
+       if (tab === 'Grades') {
+-        await row.getByRole('button', { name: 'See results' }).click();
++        await (await gradeButton(page, LESSON_3, 'See results')).click();
+         // The result page (its Back control is the way out), not the list under it.
+         await settle(async () => await backToGrades.count() > 0 && (await text(page.locator('main').first())).match(DUE)?.[1] === nextDue);
+         const resultDue = (await text(page.locator('main').first())).match(DUE)?.[1] || null;
+         expect('S1', resultDue === nextDue, `the assignment result shows the student's own due date (${resultDue}; expected ${nextDue})`);
+         // The result's Back control names its destination ("← Grades").
+-        await page.getByRole('button', { name: /^← Grades$|Back to My grades/ }).first().click();
+-        await settle(() => onScreen('My Grades'));
++        await backToGrades.click();
++        await settle(() => onScreen('Grades'));
+       }
+     }
+-    await page.getByRole('link', { name: /^Home$/ }).first().click();
+-    await page.locator('section[aria-labelledby="what-now-heading"]').waitFor({ timeout: 20000 });
++    await (await placeControl(page, 'Home')).click();
++    await page.locator(DO_NEXT).waitFor({ timeout: 20000 });
+     // Its first resume button is the card's once the card names the lesson.
+     await settle(homeReady);
+ 
+     const before = Object.keys(await db(page)).filter((key) => key.startsWith('grades/910002/supportEvidence/') || key.startsWith('grades/910002/engagementMinutes/'));
+-    await page.getByRole('button', { name: /Continue|Resume|Open|Start/ }).first().click();
++    if (NEW_VIEW) await openFromHome(page);
++    else await page.getByRole('button', { name: /Continue|Resume|Open|Start/ }).first().click();
+     await page.getByRole('button', { name: 'Read aloud' }).first().waitFor({ timeout: 60000 });
+     // The assignment header names the student's own date. Phones and portrait
+     // tablets hide the header (below) and show the navigator's chip instead.
+     await settle(async () => {
+       if (!(await page.locator('.mathmaster-assignment-header').isVisible())) return await page.locator('.mathmaster-assignment-status-chip').filter({ visible: true }).count() > 0;
+       const shown = await text(page.locator('body'));
+-      return /Your due date: /.test(shown) && (!shown.includes(LESSON_3) || shown.match(/Your due date: (\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2}\s?[AP]M)/)?.[1] === nextDue);
++      return /Your due date: /.test(shown) && (!shown.includes(LESSON_3) || shown.match(HEADER_DUE)?.[1] === nextDue);
+     });
+     const header = await text(page.locator('body'));
+     if (await page.locator('.mathmaster-assignment-header').isVisible()) {
+       expect('S1', /Your due date: /.test(header), 'the assignment header shows the individualized due date');
+       if (header.includes(LESSON_3)) {
+-        const headerDue = header.match(/Your due date: (\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2}\s?[AP]M)/)?.[1] || null;
++        const headerDue = header.match(HEADER_DUE)?.[1] || null;
+         expect('S1', headerDue === nextDue, `the header and "Do this next" name the same date (${headerDue}; ${nextDue})`);
+       }
+     } else {
+@@ -397,20 +414,20 @@ const journeys = {
+     // button) once it has the student's work: on a fresh start the card counts
+     // the student's own items, and once the work is started "Do this next"
+     // names it instead.
+-    const countsOwnItems = async (target) => /0 of 9 questions finished/.test(await text(target.locator('body')));
+-    const resumes = async (target) => (await text(target.locator('section[aria-labelledby="what-now-heading"]'))).includes(TITLE);
++    const NINE = NEW_VIEW ? /\b0 of 9\b/ : /0 of 9 questions finished/;
++    const countsOwnItems = async (target) => NINE.test(await text(target.locator('body')));
++    const resumes = async (target) => (await text(target.locator(DO_NEXT))).includes(TITLE);
+     const openReduced = async (target, reset, drawn) => {
+       const base = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?${reset ? 'reset=1&' : ''}reduced=1&as=student&studentId=${STUDENT}`;
+       await target.goto(base, { timeout: 180000 });
+-      await target.getByText('Log Out').first().waitFor({ timeout: 120000 });
++      await studentSignedIn(target);
+       await settle(() => drawn(target));
+       return text(target.locator('body'));
+     };
+     // The question list fills in once the assignment has its items: wait until
+     // it lists what `listed` expects.
+     const shownQuestions = async (target, listed) => {
+-      const card = target.locator('article, section, li, div').filter({ hasText: TITLE }).filter({ has: target.getByRole('button', { name: /Start|Open|Continue|Resume/ }) }).last();
+-      await card.getByRole('button', { name: /Start|Open|Continue|Resume/ }).first().click();
++      await openWork(target, TITLE);
+       const picker = target.locator('select[aria-label="Choose a question"]').first();
+       await picker.waitFor({ state: 'attached', timeout: 60000 });
+       const options = () => picker.locator('option').evaluateAll((entries) => entries.map((option) => ({ value: Number(option.value), label: option.textContent.trim() })));
+@@ -421,7 +438,7 @@ const journeys = {
+     const reducedRecords = async () => under(await db(page), `grades/${STUDENT}/supportEvidence/`).filter(([, value]) => value.supportId === 'reduced-item-count-same-rigor');
+ 
+     const home = await openReduced(page, true, countsOwnItems);
+-    expect('S2', /0 of 9 questions finished/.test(home), `Home counts the student's own 9 items (${(home.match(/\d+ of \d+ questions? finished/g) || []).join('; ')})`);
++    expect('S2', NINE.test(home), `Home counts the student's own 9 items (${(home.match(/\d+ of \d+ questions? finished/g) || []).join('; ')})`);
+     expect('S2', !/\b(IEP|504|modification|accommodation|reduced|fewer items)\b/i.test(home), 'nothing on the student\'s screen names a program, a classification or the reduction');
+     const first = await shownQuestions(page, (options) => options.length === 9 && options.at(-1)?.label === 'Practice Q9');
+     expect('S2', first.length === 9, `the student is assigned 9 of 12 (${first.length})`);
+@@ -464,14 +481,14 @@ const journeys = {
+   async S3(page) {
+     const STUDENT = '910960';
+     const TITLE = 'One-Variable Equations — Explain Your Thinking';
++    const THREE = NEW_VIEW ? /\b0 of 3\b/ : /0 of 3 questions finished/;
+     await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&eb=1&as=student&studentId=${STUDENT}`, { timeout: 180000 });
+-    await page.getByText('Log Out').first().waitFor({ timeout: 120000 });
++    await studentSignedIn(page);
+     // Home draws the assignment's card (the one the locator below finds) with the student's own count.
+-    await settle(async () => /0 of 3 questions finished/.test(await text(page.locator('body'))));
++    await settle(async () => THREE.test(await text(page.locator('body'))));
+     const home = await text(page.locator('body'));
+-    expect('S3', /0 of 3 questions finished/.test(home), `25% fewer items still applies with language supports (${(home.match(/\d+ of \d+ questions? finished/g) || []).join('; ')})`);
+-    const card = page.locator('article, section, li, div').filter({ hasText: TITLE }).filter({ has: page.getByRole('button', { name: /Start|Open|Continue|Resume/ }) }).last();
+-    await card.getByRole('button', { name: /Start|Open|Continue|Resume/ }).first().click();
++    expect('S3', THREE.test(home), `25% fewer items still applies with language supports (${(home.match(/\d+ of \d+ questions? finished/g) || []).join('; ')})`);
++    await openWork(page, TITLE);
+     const tray = page.locator('[data-student-support-tray="assignment"]').first();
+     await tray.waitFor({ timeout: 60000 });
+     // Where the tray's visible part ends, and where the work begins (below).
+diff --git a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
+index 4240630057eb372308e4efac9fa6505960c18ec4..37d5b9cf359e5fa55816e72fe28219c080890b6f 100644
+--- a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
++++ b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
+@@ -70,6 +70,7 @@
+ // `ONLY=` list each (student-teacher-journeys.yml, teacher-nightly-warmup, CI11).
+ // Exit code 1 on any failure; 2 for an `ONLY` name that is no journey.
+ 
++import { dressForStudentView, studentSignedIn } from './studentView.mjs';
+ import { WARMUP_REOPEN_JOURNEYS } from './warmupReopenJourneyNames.mjs';
+ 
+ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+@@ -126,6 +127,7 @@ const wanted = (name) => !ONLY || ONLY.includes(name);
+ 
+ const openDevice = async (label, { studentId, server = null, storageState = null, startMs = null, ingestion = false } = {}) => {
+   const context = await browser.newContext({ viewport: VIEWPORT, ...(storageState ? { storageState } : {}) });
++  await dressForStudentView(context);
+   if (server) {
+     await context.addInitScript(([key, value]) => {
+       if (window.sessionStorage.getItem('mm-journey-server')) return;
+@@ -149,7 +151,7 @@ const openDevice = async (label, { studentId, server = null, storageState = null
+   if (ingestion) search.set('server', '1');
+   if (!server && !storageState) search.set('reset', '1');
+   await page.goto(`${PAGE}?${search}`, { timeout: 180000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await studentSignedIn(page);
+   await page.waitForTimeout(800 * SLOW_FACTOR);
+   if (cdp) await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.5e6 / 8, uploadThroughput: 750e3 / 8 });
+   // A refresh must NOT carry `?reset=1`: that reseeds the whole school (the
+@@ -157,7 +159,7 @@ const openDevice = async (label, { studentId, server = null, storageState = null
+   search.delete('reset');
+   const refresh = async () => {
+     await page.goto(`${PAGE}?${search}`, { timeout: 300000 });
+-    await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++    await studentSignedIn(page);
+     await page.waitForTimeout(800 * SLOW_FACTOR);
+   };
+   return { label, context, page, errors, refresh };
+diff --git a/tests/platform/openingWatch.test.mjs b/tests/platform/openingWatch.test.mjs
+index 4c8823bb590b631d1466dd0163419f089b9ea952..7acbb275f1554dfbaaf21ee01fddc7aa56d9338e 100644
+--- a/tests/platform/openingWatch.test.mjs
++++ b/tests/platform/openingWatch.test.mjs
+@@ -66,6 +66,9 @@ test('a page too busy to answer does not hold the report up', async (t) => {
+ 
+ test('the private-controls journeys open every page this way, with the limits they had', () => {
+   const driver = readFileSync(new URL('../browser/teacherWorkflow/privateControlsJourneys.mjs', import.meta.url), 'utf8');
+-  assert.match(driver, /const opening = watchOpening\(page\);\n {2}await page\.goto\(`\$\{PAGE\}\?reset=1&controls=\$\{mode\}&as=student[^\n]*\n {2}await opening\.waitFor\(page\.getByText\('Log Out'\)\.first\(\), \{ timeout: 120_000 \}\);/);
++  assert.match(driver, /const opening = watchOpening\(page\);\n {2}await page\.goto\(`\$\{PAGE\}\?reset=1&controls=\$\{mode\}&as=student[^\n]*\n {2}await opening\.waitFor\(signedInMark\(page\), \{ timeout: 120_000 \}\);/);
++  // What it waits for is the signed-in student's screen: today's Log Out, and the new view's places.
++  const views = readFileSync(new URL('../browser/teacherWorkflow/studentView.mjs', import.meta.url), 'utf8');
++  assert.match(views, /export const signedInMark = \(page\) => \(NEW_VIEW\n {2}\? page\.locator\('\[data-student-frame-places\] \.sv-place:visible'\)\.first\(\)\n {2}: page\.getByText\('Log Out'\)\.first\(\)\);/);
+   assert.match(driver, /const opening = watchOpening\(page\);\n {2}await page\.goto\(`\$\{PAGE\}\?reset=1&controls=\$\{mode\}\$\{extra\}`[^\n]*\n {2}await opening\.waitFor\(page\.getByRole\('heading', \{ name: 'Live Class', exact: true \}\), \{ timeout: 90_000 \}\);/);
+ });
