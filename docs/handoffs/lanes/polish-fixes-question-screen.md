@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 05:15 UTC: both auditors say TAKE on the recut mend
+
+- **Track 13's auditor on `37f912f9e40f`:** "TAKE ... No change is owed." They also ran it together with 01 to 28: it passes.
+- **Track 6's auditor:** TAKE (04:42 UTC).
+- **It now waits only for the integrator's yes to `MovingBoard.jsx`,** and for the integrator's and the owner's decision whether it goes in the switch-on release.
+
 ## 1 January 2027, 04:45 UTC: the recut mend has its first TAKE
 
 - **Track 6's auditor on `37f912f9e40f`:** "TAKE. Rebuilt equal, every line read." No condition. In the README now: the fade does not show in forced colours (they tried it).

@@ -29,7 +29,7 @@ It adds one browser check, `tests/browser/movingStepWideWords.mjs`, two rows in 
 
 ## What to know about it
 
-- **In forced colours the fade does not show** (tried by track 6's auditor). There a line that is still too wide rests cut with no sign of it: at 300% text and 320 px, "y > 2x + 2" is cut through the last 2.
+- **In forced colours the fade does not show** (tried by both auditors, light and dark). There a line that is still too wide rests cut with no sign of it: at 300% text and 320 px, "y > 2x + 2" is cut through the last 2.
 - **For whoever writes new examples: the break looks for an equals sign outside braces, and knows nothing else.** In `\left(x = 2\right)` or a cases block it would make two halves that cannot be drawn, and a price in the words, as in "$5 when x = 2, and $3", can be taken for mathematics. The auditor ran it over the 202 graph steps written by tracks 13 and 13b: 4 have something to break, and all 4 are right. It wants a guard, or a line in the writers' guide, before such an example is written.
 - **The check holds that the equation is in two pieces, not where it is broken.** A break before the equals sign would pass it.
 - **The fade softens a cut sign; it does not put the rest of it back.** See `pictures/still-too-wide-320-300.png`. Among the eleven graph examples this was met only at 250% and 300% text at 320 px, never at the five sizes below.
@@ -87,7 +87,9 @@ All browser runs are on the shared sealed rig, in Chromium, on the test page `fe
 
 **Nothing moves at normal text.** In all four point-slope steps at 1366, 390 and 320 px, the slide, sentence, picture, why, list and buttons have the same place and size as on main, to a tenth of a pixel. The largest difference in any pixel is 32 of 255, the smoothing of an edge. Before-and-after pictures are in `pictures/`, with the 200% text sizes.
 
-**Not run:** the whole suite on this patch; Safari and Firefox; touch on a real phone; a real screen reader (what it is given was read from the browser's accessibility tree); this patch together with 01 to 28.
+**Not run:** the whole suite on this patch; Safari and Firefox; touch on a real phone; a real screen reader (what it is given was read from the browser's accessibility tree).
+
+Run by track 13's auditor, not by this lane: this patch together with 01 to 28.
 
 ## For CI
 
@@ -102,4 +104,4 @@ It takes about two minutes. That file is the integrator's. The mutation about ro
 ## Audits
 
 - **Track 6's auditor, 1 January 2027: TAKE**, on this patch. Their own runs: 232 steps of ten examples where the equation fits, nothing moved; text size changed twelve times with a step open, and the screen turned, never cut; 118 ok with the patch and 13 fail on main's file; 0 of 830 files different with the switch off; 249 of 249 near tests; touch events scroll a line that is too wide, started on the fade itself. It applies cleanly on 01 to 28 and on the join with track 14; they did not run it there.
-- Track 13's auditor: not in yet. They did not take the withdrawn first cut.
+- **Track 13's auditor, 1 January 2027: TAKE**, on this patch, no change owed. Their own runs: 355 steps of eleven examples, none cut; 351 steps where the equation fits, nothing moved; 512 comparisons with main from 320 to 480 px at five text sizes, no mismatch; 118 ok with the patch and 13 fail on main; 0 of 830 files different with the switch off; 509 of 509 near tests. **Together with 01 to 28:** this check 118 ok, and the written examples of Lessons 4 and 5 walked, 62 and 52, all passed.
