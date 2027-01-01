@@ -46,6 +46,8 @@ Where a text fits on main, none changed, at any of the eight.
 
 - **The "Why" box is not covered.** A long formula there would still be cut. It would also widen the slide's grid, so the step above it would be cut too, with no scroll and no fade. No example today does this: none of 1,201 Whys has a marked formula. A teacher's own example could. Found by track 13's auditor, for a later patch.
 - **In forced colours the fade does not show.** A line that is still too wide scrolls, but nothing marks its cut end: at 320 px and 200% text a cut plus can read as a minus.
+- **Where one side of an equation is itself too long, the fade hides more than an end.** In question `m3l1h-cw-6` at 320 px and 200% text, "1.4(9x − 5) − 1.4x = 0.25(x + 3) + 47" rests as "1.4(9x − 5)" over "0.25(x + 3)". Both look almost complete, and the equals sign is out of sight until the line is scrolled. On main that end cannot be reached. Two ways on, for a later patch: a narrower fade, or a second break before a plus or minus where a side does not fit, which would also spare many of the 163 questions that scroll. Found by track 6's auditor.
+- **A line that scrolls is an empty region to a screen reader.** Its Tab stop has a name, but its words are hidden, because the spoken copy stands beside it. The moving mend keeps the spoken copy inside. Track 6's auditor made no condition of it.
 - **The new browser check is in no CI job.** `every-question-renders` already has the right server; it would need `node tests/browser/wholeWords.mjs`, about four minutes. That file is the integrator's.
 
 ## How it sits with the others
@@ -90,4 +92,5 @@ Browser runs are on the shared sealed rig, in Chromium, on test pages, not the w
 ## Audits
 
 - **Track 13's auditor, 1 January 2027: TAKE**, "No change is owed before it lands." Trees rebuilt; their own sweep of the long examples, none cut at 390, 320, 360 at 200% and 320 at 200%; every width from 300 to 470 px comes to rest both ways; what a reader is given is unchanged on 4,178 slides; 73 ok and 28 red on main; six breaks of their own, all red; 2,496 older browser checks and 514 near tests passed.
-- **Track 6's auditor:** not in yet.
+- **Track 6's auditor, 1 January 2027: TAKE**, on the main patch and on the joined file; "No change owed in the patch". Every sixth question on the real question engine, 141 with an example, none cut with the patch; 444 equations broken with nothing lost; 73 ok; 2,467 older browser checks and 199 near tests passed; five breaks of their own, all red. **The three together in a browser** (01 to 28, the joined file, the moving mend): all pass, with 295 tests. They ran the joined file on the trial base, not on the posted end. Touch events scroll the line to its end.
+- Neither TAKE covers the whole suite, Safari, Firefox, a real phone or a real screen reader.

@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 16:58 UTC: EX3 has both TAKEs
+
+- **Track 6's auditor: TAKE on the main patch `99845493ff55` and on the joined file `64022882f4ec`.** "No change owed in the patch; one addition to the README." They also ran the joined file with 01 to 28 and the moving mend in a browser: all pass.
+- **Added to the README:** where one side of an equation is itself too long, the fade hides more than its end, and the equals sign can be out of sight; and a line that scrolls is an empty region to a screen reader. Both are for a later patch.
+- **Still mine to finish:** three CI browser jobs, the whole suite, my own runs of the patches together, the pictures.
+
 ## 1 January 2027, 16:30 UTC: EX3, examples whole on a phone: cut, and its first TAKE
 
 - **`slice-patches/examples-whole-on-a-phone/`, sha256 `99845493ff55`, on main.** It waits for the integrator's yes to `WorkedExamplePlayer.jsx` and the owner's yes (EX3). Numbers, limits and order with the other patches: its README.
