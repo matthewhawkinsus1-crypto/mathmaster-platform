@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const shots = process.env.SHOTS || null;
 const launchOptions = {};

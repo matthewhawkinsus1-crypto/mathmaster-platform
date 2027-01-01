@@ -43,7 +43,7 @@ import path from 'node:path';
 import { balancedMove, cancelFactor, cancellationLabels, termSelector, combineLikeTerms, distribute, setMathField, settle, simplifySide } from './stepAlgebraDriver.mjs';
 import { expressionsEquivalent, latexToExpression } from '../../src/algebraAstEngine.js';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');

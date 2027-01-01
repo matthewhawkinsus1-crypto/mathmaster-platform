@@ -27,7 +27,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium, answerNothing } = await import('./guardedBrowser.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = process.env.RECOVERY_SHOTS_DIR || path.join(here, 'artifacts/recoveryDiscovery');
@@ -50,6 +50,7 @@ const check = (label, fn) => fn().catch((error) => { failures.push(`${label}: ${
 const open = async ({ device, theme, scene, view }) => {
   // The school's own clock, so "Open until" reads as a student sees it.
   const context = await browser.newContext({ viewport: { width: device.width, height: device.height }, colorScheme: theme, timezoneId: 'America/Chicago' });
+  await answerNothing(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

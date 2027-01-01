@@ -24,6 +24,7 @@
  * the phone keypad's ± already covers negatives.
  */
 export const NUMBER_ENTRY_ATTRIBUTE = 'data-mm-number-entry';
+const KEYPAD_MARKER = 'data-mathmaster-mobile-keypad';
 
 export const FRACTION_ENTRY_PROPS = Object.freeze({
   type: 'text',
@@ -32,7 +33,7 @@ export const FRACTION_ENTRY_PROPS = Object.freeze({
   autoCorrect: 'off',
   autoCapitalize: 'off',
   spellCheck: false,
-  'data-mathmaster-mobile-keypad': 'true',
+  [KEYPAD_MARKER]: 'true',
   [NUMBER_ENTRY_ATTRIBUTE]: 'fraction',
 });
 
@@ -65,6 +66,40 @@ export const applyNumberKey = (current, key, { fraction = false, bareMinus = tru
     if (part.includes('.')) return text;
   }
   return `${text}${key}`;
+};
+
+/**
+ * The boxes a phone's question hands to MathMaster's keypad, and gives back as
+ * they came when the phone layout ends (a tablet turned on its side).
+ *
+ * A fraction box carries the marker itself (FRACTION_ENTRY_PROPS), and is
+ * found by nothing else: it is a text box. So its marker is left on. Taken
+ * off, the box was not found when the tablet was turned back, and the student
+ * had no MathMaster keypad there for the rest of the question.
+ */
+export const keypadBoxes = (selector) => {
+  const taken = new Map();
+  return {
+    take(scope) {
+      taken.forEach((_, input) => { if (!input.isConnected) taken.delete(input); });
+      [
+        ...(scope?.matches?.(selector) ? [scope] : []),
+        ...(scope?.querySelectorAll?.(selector) || []),
+      ].forEach((input) => {
+        if (!taken.has(input)) taken.set(input, { inputMode: input.getAttribute('inputmode'), marked: input.hasAttribute(KEYPAD_MARKER) });
+        input.setAttribute('inputmode', 'none');
+        input.setAttribute(KEYPAD_MARKER, 'true');
+      });
+    },
+    giveBack() {
+      taken.forEach(({ inputMode, marked }, input) => {
+        if (!input.isConnected) return;
+        if (inputMode === null) input.removeAttribute('inputmode');
+        else input.setAttribute('inputmode', inputMode);
+        if (!marked) input.removeAttribute(KEYPAD_MARKER);
+      });
+    },
+  };
 };
 
 export default FRACTION_ENTRY_PROPS;

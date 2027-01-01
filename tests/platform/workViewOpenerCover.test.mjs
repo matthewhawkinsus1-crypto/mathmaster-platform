@@ -595,6 +595,21 @@ test('the sweep fails a phone question left without room for its work at a large
   assert.match(reach, /reached: onScreen && !cut && onTop/);
   // The real App's lesson of one question of each kind.
   assert.match(room, /await page\.goto\(`\$\{origins\.app\}\$\{ROOM_APP\}`/);
+  // The question as it opens is read before any key is pressed for the check's own sake, both ways in, and again after Done.
+  const { KNOWN_ARRIVAL } = await import('../browser/workViewOpenerCover.mjs');
+  assert.deepEqual(ROOM_SCENES.filter((scene) => scene.arrival).map((scene) => scene.kind), ['staged']);
+  assert.deepEqual(KNOWN_ARRIVAL, {}, 'no phone where a tapped box cannot be seen (Q911)');
+  assert.ok(room.indexOf('arrival.skipped = await') > 0 && room.indexOf('arrival.skipped = await') < room.indexOf("'.mathmaster-keypad-done'"), 'the arrival is read before Done is pressed');
+  assert.match(room, /if \(arrival\.skipped\.keys\) problems\.push\(/, 'a keypad up as the example closes fails (Q905)');
+  assert.match(room, /if \(!arrival\.skipped\.heading\) problems\.push\(/, 'and so does a cursor that is not on the step\'s heading');
+  assert.ok(room.indexOf('arrival.skipped = await') < room.indexOf('arrival.tapped = await') && room.indexOf('arrival.tapped = await') < room.indexOf("'.mathmaster-keypad-done'"), 'the box is tapped after the arrival is read, and before Done');
+  assert.match(room, /if \(arrival\.plain\.keys\) problems\.push\(/, 'a keypad nobody asked for on an ordinary opening fails');
+  assert.match(room, /problems\.push\(\.\.\.arrivalProblems\(arrival\.done,/);
+  assert.match(room, /take \$\{size\.id\} out of KNOWN_ARRIVAL/, 'an entry that no longer happens fails');
+  // CI reads it on a built copy too: the dev server's doubled effects hid a keypad a student gets.
+  const matrix = read('.github/workflows/work-view-browser-matrix.yml');
+  assert.match(matrix, /vite build --config tests\/browser\/teacherWorkflow\/vite\.production\.config\.mjs/);
+  assert.match(matrix, /TEACHER_HARNESS_ORIGIN: "http:\/\/127\.0\.0\.1:5189"\s+OPENER_COVER_ARTIFACTS: [^\n]+[\s\S]{0,900}?node tests\/browser\/workViewOpenerCover\.mjs --check=room\n/);
   assert.match(sweep, /const ROOM_APP = '\/tests\/browser\/teacherWorkflow\/index\.html\?reset=1&as=student&studentId=910002&questions=room';/);
   const lesson = read('tests/browser/teacherWorkflow/textRoomLesson.js');
   assert.match(lesson, /studentActions: \['multipleResponses'\],\n\s+responses: \[\{ id: 'm', label: 'Slope'/, 'a typed answer');

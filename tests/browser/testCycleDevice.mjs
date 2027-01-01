@@ -22,7 +22,7 @@
 // NO PRODUCTION CONTACT: the harness aborts every non-localhost request, and the
 // services are swapped for stubs by tests/browser/emulator/vite.config.mjs.
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 
 // One cold dev-server start per run; see the first page.goto below.
 const COLD_SERVER_BUDGET_MS = 180000;

@@ -19,7 +19,7 @@
 // Exits non-zero on any failure. Data in graphDescriptionMain.jsx is synthetic.
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5399';
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const launch = { args: ['--no-sandbox'] };
 if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(launch);

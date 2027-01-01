@@ -10,7 +10,7 @@
  * read-then-delete race that the coalesced checkpoint guard exists for. So the
  * assertions that would actually have caught the incident live here.
  */
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { chromium } = await import('./guardedBrowser.mjs');
 const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 
 const browser = await chromium.launch();

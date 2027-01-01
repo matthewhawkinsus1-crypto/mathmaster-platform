@@ -55,8 +55,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 const require = createRequire(import.meta.url);
 // PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
 // the global install of a development container.
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
-  .catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));
+const { chromium, answerHere } = await import('./guardedBrowser.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -288,6 +287,8 @@ const studentUrl = (studentId, accommodations = []) => `${ORIGIN}/tests/browser/
 const openStudent = async (studentId, device, accommodations = []) => {
   const context = await browser.newContext({ ...DEVICES[device] });
   await context.route('**/*', (route) => (/^(http|ws)s?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) ? route.continue() : route.abort()));
+  // Offline, the Firestore SDK asks Google whether the network is up: it is told no.
+  await answerHere(context, 'https://www.google.com/images/cleardot.gif', (route) => route.abort());
   await context.addInitScript(recordSpeech);
   const page = await context.newPage();
   const errors = [];

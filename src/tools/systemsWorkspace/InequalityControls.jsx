@@ -30,8 +30,21 @@ export const PLANE_KEYS = 'focus the grid and use the arrow keys and Enter';
  * container leaves room for a step (STEP_ROOM) below it in one column, or fits
  * whole beside the steps in two; otherwise it scrolls like any other content.
  * Work View, or minimising the task, gives a phone that room back.
+ *
+ * MathMaster's number keypad takes room too. It lies over the scroller, whose
+ * own height stays the same, so the graph stayed pinned over the whole strip
+ * left above the keys and the box being typed into was behind it, on every
+ * phone size measured (360x640 to 390x844). What the keys cover is not room.
  */
 const STEP_ROOM = 160;
+
+// How much of the scroller's foot the open number keypad covers. A keypad docked beside the work covers none.
+const keypadOver = (scroller, layout) => {
+  const keys = document.querySelector('.mathmaster-mobile-numeric-keypad')?.getBoundingClientRect();
+  const work = layout.getBoundingClientRect();
+  if (!keys?.height || keys.left >= work.right || keys.right <= work.left) return 0;
+  return Math.max(0, Math.min(scroller.getBoundingClientRect().bottom, window.innerHeight) - keys.top);
+};
 
 const scrollContainerOf = (element) => {
   for (let node = element?.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
@@ -62,7 +75,7 @@ export function InequalityLayout({ stage, children, stageLabel = 'Graph', sideRe
       const twoColumns = window.getComputedStyle(layout).gridTemplateColumns.trim().split(/\s+/).length > 1;
       let available;
       if (scroller) {
-        available = scroller.clientHeight;
+        available = scroller.clientHeight - keypadOver(scroller, layout);
       } else {
         // The page scrolls: the room under the assignment's sticky stack (the
         // stage's own `top`) and above the sticky action bar.
@@ -80,9 +93,13 @@ export function InequalityLayout({ stage, children, stageLabel = 'Graph', sideRe
     observer?.observe(element);
     observer?.observe(layout);
     window.addEventListener('resize', schedule);
+    // The keypad says on the page's root that it is up, and its height (MobileViewportContainer.jsx).
+    const keypadObserver = typeof MutationObserver === 'function' ? new MutationObserver(schedule) : null;
+    keypadObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mobile-keypad-open', 'style'] });
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       observer?.disconnect();
+      keypadObserver?.disconnect();
       window.removeEventListener('resize', schedule);
     };
   }, []);

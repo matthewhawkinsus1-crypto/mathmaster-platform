@@ -7,7 +7,7 @@
 // no code word, and goes once the server answers. `firebase/*` is an in-memory fake. Exit 1 on any finding.
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 const SHOTS = process.env.SCREENSHOT_DIR || '';
 const SCENARIO = 'd7=1&p3StartMin=20&p3EndMin=30&questions=real';

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORK_VIEW_CERTIFICATION, WORK_VIEW_CERTIFICATION_DEVICES } from '../../src/tools/workViewCertificationManifest.js';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const origin = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 const shotsRoot = process.env.WORK_VIEW_CERTIFICATION_SHOTS || path.join(repo, 'tests/browser/artifacts/workViewStage4');

@@ -71,9 +71,8 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '../..');
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(ROOT, 'tests/browser/artifacts/linearMultipleRepresentations');
-const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || undefined;
-const { chromium } = await import(PLAYWRIGHT_MODULE);
+const { chromium } = await import('./guardedBrowser.mjs');
 const { TOOL_WORKSPACE_FRESH_FIELD, sanitizeWorkspaceDraftValue } = await import(path.join(ROOT, 'functions/shared/workspaceDraftSchema.mjs'));
 const { deriveLinearMultipleRepresentations, resolveRequiredCards } = await import(path.join(ROOT, 'functions/shared/toolMath/representationBridge/linearMultipleRepresentationsMath.mjs'));
 

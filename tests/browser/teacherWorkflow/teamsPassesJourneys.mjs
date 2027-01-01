@@ -36,7 +36,7 @@ import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 import { TEAMS_SLOPE_LESSON_TITLE } from './teamsGradesFixture.js';
 import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;

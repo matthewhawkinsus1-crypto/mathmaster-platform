@@ -40,7 +40,7 @@ import { OWN_SETTINGS } from '../../../src/platform/district/ownSettingsSwitch.j
 import { DISTRICT_FIELD, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 
 // The position the built app runs in (vite.config.mjs).
 const POSITION = process.env.REAL_RULES_OWN_SETTINGS || OWN_SETTINGS;

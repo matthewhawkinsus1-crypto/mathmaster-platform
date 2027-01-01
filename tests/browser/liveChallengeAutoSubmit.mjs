@@ -53,7 +53,8 @@ import { balanced, cancelPair, declareOutcome, relationState, relationStatus } f
 import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
 import { getPathToolContract } from '../../functions/shared/pathToolContracts.mjs';
 
-const { chromium, devices } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium, answerNothing, playwrightDevices } = await import('./guardedBrowser.mjs');
+const devices = await playwrightDevices();
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ARTIFACTS = path.join(path.resolve(here, '../..'), 'tests/browser/artifacts/liveChallengeAutoSubmit');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
@@ -72,6 +73,7 @@ const settle = (page, ms = 250) => page.waitForTimeout(ms);
 const DELAY_MS = 500; // AUTO_SUBMIT_DELAY_MS (the platform test holds the two together)
 
 const open = async (context, query = '') => {
+  await answerNothing(context);
   const page = await context.newPage();
   page.on('pageerror', (error) => findings.push({ journey: 'page', detail: String(error) }));
   await page.goto(`${PAGE}${query}`);

@@ -63,8 +63,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 const require = createRequire(import.meta.url);
 // PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
 // the global install of a development container.
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
-  .catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');

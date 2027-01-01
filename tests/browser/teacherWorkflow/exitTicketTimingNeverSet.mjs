@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 const ARTIFACTS = process.env.SCREENSHOT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/exitTicketTimingNeverSet');
 mkdirSync(ARTIFACTS, { recursive: true });

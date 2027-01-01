@@ -36,8 +36,7 @@ import path from 'node:path';
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(here, 'artifacts/relationSquareRoot');
-const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
-const { chromium } = await import(PLAYWRIGHT_MODULE);
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const REFUSED = /will not apply square roots here/;
 const settle = (page, ms = 300) => page.waitForTimeout(ms);

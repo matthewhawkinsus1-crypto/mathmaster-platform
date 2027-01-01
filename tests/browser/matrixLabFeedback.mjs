@@ -42,8 +42,7 @@ import path from 'node:path';
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.resolve(here, 'artifacts/matrixLabFeedback');
-const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
-const { chromium } = await import(PLAYWRIGHT_MODULE);
+const { chromium } = await import('./guardedBrowser.mjs');
 mkdirSync(ARTIFACTS, { recursive: true });
 
 const findings = [];

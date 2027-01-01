@@ -85,7 +85,7 @@ import { createAppRenderMeasures } from '../support/appRenderMeasures.mjs';
 import { checkSharedCalls, countsSharedCalls, sharedCallsIn } from '../support/sharedCodeCalls.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 
 const ORIGIN = process.env.PERF_ORIGIN || 'http://127.0.0.1:5303';
 const PAGE = process.env.PAGE || '/tests/browser/teacherWorkflow/index.html';

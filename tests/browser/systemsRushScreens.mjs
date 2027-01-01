@@ -43,7 +43,7 @@ const VITE_PORT = Number(process.env.SYSTEMS_RUSH_VITE_PORT || 5199);
 const ORIGIN = process.env.AUDIT_ORIGIN || `http://127.0.0.1:${VITE_PORT}`;
 const ARTIFACTS = path.join(here, 'artifacts/systemsRush');
 mkdirSync(ARTIFACTS, { recursive: true });
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 

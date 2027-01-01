@@ -15,7 +15,7 @@
 import { CURATED_STUDENT_LABELS } from '../../../functions/shared/pathSkillLabels.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('../guardedBrowser.mjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 const PREPARED = 'Practice for this skill is being prepared. Your teacher can see when it is ready.';
 const REFUSED = 'does not have enough published course practice';

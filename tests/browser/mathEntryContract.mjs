@@ -18,7 +18,7 @@ import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 import { gradeMultiAnswerResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
 import '../../functions/shared/formSpecificFieldGrading.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 

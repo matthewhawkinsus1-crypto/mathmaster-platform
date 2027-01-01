@@ -32,7 +32,7 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 const WRITE = process.argv.includes('--write');
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const { sanitizeWorkspaceDraftValue, explainWorkspaceDraftRejection } = await import(path.join(repo, 'functions/shared/workspaceDraftSchema.mjs'));
 const { draftBackedToolIds } = await import(path.join(repo, 'src/tools/toolStatePersistence.js'));
 

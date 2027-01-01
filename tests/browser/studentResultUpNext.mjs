@@ -27,14 +27,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
-const loadPlaywright = async () => {
-  for (const specifier of [process.env.PLAYWRIGHT_MODULE, '/opt/node22/lib/node_modules/playwright/index.mjs', 'playwright']) {
-    if (!specifier) continue;
-    try { return await import(specifier); } catch { /* try the next one */ }
-  }
-  throw new Error('playwright is not available');
-};
-const { chromium } = await loadPlaywright();
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5213';
 const shotsArg = process.argv.indexOf('--shots');

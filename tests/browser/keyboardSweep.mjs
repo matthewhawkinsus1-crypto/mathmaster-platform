@@ -467,7 +467,7 @@ const PAGE_HELPERS = () => {
 /* Browser                                                                   */
 /* ------------------------------------------------------------------------ */
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const launch = { args: ['--no-sandbox'] };
 // The container's Chromium (a symlink to the binary) when it is there;
 // otherwise whatever Playwright resolves on its own.

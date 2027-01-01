@@ -56,7 +56,6 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '../..');
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(ROOT, 'tests/browser/artifacts/algebra2RadicalStepAlgebra');
-const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || undefined;
 
 const CHROMEBOOK = { width: 1366, height: 768 };
@@ -534,7 +533,7 @@ if (unknown.length) {
   console.error(`No journey called ${unknown.join(', ')}. The journeys are: ${Object.keys(journeys).join(', ')}.`);
   process.exit(2);
 }
-const { chromium } = await import(PLAYWRIGHT_MODULE);
+const { chromium } = await import('./guardedBrowser.mjs');
 const browser = await chromium.launch(CHROMIUM_PATH ? { executablePath: CHROMIUM_PATH } : {});
 try {
   for (const name of selected) {

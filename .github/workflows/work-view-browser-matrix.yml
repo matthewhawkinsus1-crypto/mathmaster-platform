@@ -166,6 +166,19 @@ jobs:
           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
         run: node tests/browser/workViewOpenerCover.mjs
 
+      # The room check once more on a built copy, what a student is given: the dev server runs every effect twice
+      # (StrictMode), which had taken the keypad off a box a student finds it on. About two minutes with the build.
+      - name: A phone question's room, and what is in reach as it opens, on a built copy
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5189"
+          OPENER_COVER_ARTIFACTS: tests/browser/artifacts/workViewOpenerCover/built
+        run: |
+          OUT_DIR=/tmp/opener-cover-built SOURCEMAP=off npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs >/tmp/opener-cover-build.log 2>&1 || { cat /tmp/opener-cover-build.log; exit 1; }
+          node scripts/serve-static-spa.mjs /tmp/opener-cover-built 5189 >/tmp/opener-cover-static.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+          node tests/browser/workViewOpenerCover.mjs --check=room
+
       - name: Keep the opener sweep's report
         if: always()
         uses: actions/upload-artifact@v4

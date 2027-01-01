@@ -314,7 +314,7 @@ const main = async () => {
   const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
   const artifacts = process.env.COLOUR_ALONE_ARTIFACTS || path.join(repo, 'tests/browser/artifacts/colourAlone');
   mkdirSync(artifacts, { recursive: true });
-  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+  const { chromium } = await import('./guardedBrowser.mjs');
   const launchOptions = {};
   if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';

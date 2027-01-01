@@ -8,7 +8,7 @@
 // "stacked" from "slash" — reading CSS classes inside MathLive's layout is
 // guesswork, and the two markups look alike.
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 const browser = await chromium.launch({

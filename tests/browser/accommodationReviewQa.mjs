@@ -4,7 +4,7 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through Firebase emulators:e
 const processes = [];
 const launch = (args) => { const child = spawn(process.execPath, args, { stdio: ['ignore', 'inherit', 'inherit'] }); processes.push(child); return child; };
 const wait = async (url) => { for (let i = 0; i < 100; i++) { try { if ((await fetch(url)).ok) return; } catch { /* not ready */ } await new Promise((r) => setTimeout(r, 200)); } throw new Error(`Service failed: ${url}`); };
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { chromium, answerNothing } = await import('./guardedBrowser.mjs');
 // CI's ports by default; beside another suite, ports of its own (the bridge and
 // the page are told theirs).
 const VITE_PORT = Number(process.env.ACCOMMODATION_QA_PORT || 5199);
@@ -26,6 +26,8 @@ try {
     const page = await context.newPage(); const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.route('**/*', (route) => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());
+    // The records come from the bridge. The page also watches for late answers, at an emulator this job does not run.
+    await answerNothing(page, { inPlaceOf: /\/emulator\/firebaseEmulator\.js$/ });
     await page.goto(`${ORIGIN}/tests/browser/accommodationReview.html?bridge=${encodeURIComponent(BRIDGE)}`);
     await page.locator('[data-ready]').waitFor();
     await page.getByRole('button', { name: 'Student assignments', exact: true }).click();

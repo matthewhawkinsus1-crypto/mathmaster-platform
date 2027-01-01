@@ -14,7 +14,7 @@ import { startServers, stopServers } from './accessibility/servers.mjs';
 import { createKit } from './accessibilityFixes/kit.mjs';
 
 const only = new Set((process.argv.find((entry) => entry.startsWith('--only='))?.slice(7) || '').split(',').filter(Boolean));
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const files = (await readdir(new URL('./accessibilityFixes/cases/', import.meta.url))).filter((file) => file.endsWith('.mjs')).sort();
 const cases = (await Promise.all(files.map(async (file) => (await import(`./accessibilityFixes/cases/${file}`)).default))).flat()
   .filter((entry) => !only.size || only.has(entry.id));

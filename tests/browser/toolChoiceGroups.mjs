@@ -221,7 +221,7 @@ const runFigureMatch = async (page) => {
 
 const main = async () => {
   mkdirSync(artifacts, { recursive: true });
-  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+  const { chromium } = await import('./guardedBrowser.mjs');
   const launchOptions = {};
   if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';

@@ -19,11 +19,10 @@
 //      into 6 seconds on each page, and each tick is two commits.
 //
 // NO PRODUCTION CONTACT: every request off this origin is aborted.
-import { createRequire } from 'node:module';
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
 const WATCH_MS = 6000;
-const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(process.env.PLAYWRIGHT_MODULE) : createRequire(import.meta.url)('playwright');
+const { chromium } = await import('./guardedBrowser.mjs');
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };

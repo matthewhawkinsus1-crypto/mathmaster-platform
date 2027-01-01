@@ -9,6 +9,8 @@ import {
   keypadTargetOnFocus,
   pressReopensKeypad,
   workBarControlAfterKeypad,
+  boxUnderKeypad,
+  noRoomAboveKeypad,
   revealFocusedControlAfterResize,
   scheduleHorizontalViewportStabilization,
   scrollFocusedControlVertically,
@@ -17,7 +19,7 @@ import {
 import { isBrowserPinchZoomed, readStableViewportBox } from '../../platform/mobile/mobileInteractionFoundation.js';
 import { useQuestionLifecycle } from '../../platform/question/QuestionLifecycleContext.jsx';
 import { LANGUAGE_TOOLS } from '../../platform/student/studentWords.js';
-import { acceptsFractionEntry, applyNumberKey } from '../../platform/interaction/numberEntry.js';
+import { acceptsFractionEntry, applyNumberKey, keypadBoxes } from '../../platform/interaction/numberEntry.js';
 import { ACTION_BAR_HEIGHT_VAR, STICKY_TASK_HEIGHT_VAR, stickyHeightRef } from '../../platform/layout/stickyHeightRef.js';
 
 const NUMERIC_SELECTOR = 'input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"], input[data-mathmaster-mobile-keypad="true"]';
@@ -36,6 +38,12 @@ const detectMobile = () => {
   const { width, height } = viewportSize();
   return width > 0 && (width <= 768 || (height <= 500 && width <= 1024));
 };
+
+// The question's own task area sits above this box's work: a phone held upright, not Work View or a solver over it.
+const taskAboveWork = (root, box) => Boolean(
+  root?.classList?.contains('mode-portrait') && root.querySelector(':scope > .question-prompt-panel')
+    && !box.closest?.('[role="dialog"], [aria-modal="true"], .question-prompt-panel'),
+);
 
 // Exported so QuestionEngine asks the SAME question this container asks. Two
 // definitions of "is this a phone" drifting apart would mean a layout that
@@ -101,6 +109,8 @@ export const MobileViewportContainer = ({
   const [isPromptCollapsed, setIsPromptCollapsed] = useState(false);
   const workspaceActive = workspaceMode !== 'normal';
   const [isMobile, setIsMobile] = useState(detectMobile);
+  // The task's area is folded while the keypad is up and leaves no room for a box (noRoomAboveKeypad).
+  const [taskGivesRoom, setTaskGivesRoom] = useState(false);
   // The phone's fold over the language tools every student has (below): shut until pressed.
   const [languageToolsOpen, setLanguageToolsOpen] = useState(false);
   const [isLandscape, setIsLandscape] = useState(detectLandscape);
@@ -229,36 +239,19 @@ export const MobileViewportContainer = ({
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !isMobile) return undefined;
-    // Each input's original inputmode, to restore on cleanup. A Path session
+    // Each input as it came, to restore on cleanup. A Path session
     // keeps this container mounted across questions, so inputs of questions
     // already left are dropped as new ones arrive rather than held (with their
     // detached question trees) for the whole session.
-    const originals = new Map();
-    const prepareNumericInputs = (scope) => {
-      originals.forEach((_, input) => { if (!input.isConnected) originals.delete(input); });
-      const candidates = [
-        ...(scope?.matches?.(NUMERIC_SELECTOR) ? [scope] : []),
-        ...(scope?.querySelectorAll?.(NUMERIC_SELECTOR) || []),
-      ];
-      candidates.forEach((input) => {
-        if (!originals.has(input)) originals.set(input, input.getAttribute('inputmode'));
-        input.setAttribute('inputmode', 'none');
-        input.setAttribute('data-mathmaster-mobile-keypad', 'true');
-      });
-    };
-    prepareNumericInputs(root);
+    const boxes = keypadBoxes(NUMERIC_SELECTOR);
+    boxes.take(root);
     const observer = new MutationObserver((mutations) => mutations.forEach((mutation) => (
-      [...mutation.addedNodes].forEach((node) => node.nodeType === 1 && prepareNumericInputs(node))
+      [...mutation.addedNodes].forEach((node) => node.nodeType === 1 && boxes.take(node))
     )));
     observer.observe(root, { childList: true, subtree: true });
     return () => {
       observer.disconnect();
-      originals.forEach((inputMode, input) => {
-        if (!input?.isConnected) return;
-        if (inputMode === null) input.removeAttribute('inputmode');
-        else input.setAttribute('inputmode', inputMode);
-        input.removeAttribute('data-mathmaster-mobile-keypad');
-      });
+      boxes.giveBack();
     };
   }, [isMobile]);
 
@@ -381,24 +374,19 @@ export const MobileViewportContainer = ({
       root.style.removeProperty('--mm-mobile-keypad');
       root.style.removeProperty('--mm-mobile-keypad-width');
       delete root.dataset.mobileKeypadOpen;
+      setTaskGivesRoom(false);
       return undefined;
     }
     // A flag as well as a height, because a landscape keypad docks to the RIGHT
     // and reserving height under it helps nobody — the Work View rail has to
     // move to the other side, and CSS cannot branch on a variable's value.
     root.dataset.mobileKeypadOpen = 'true';
-    const apply = () => {
-      const rect = keypadRef.current?.getBoundingClientRect?.();
-      const height = rect?.height || 0;
-      const width = rect?.width || 0;
-      root.style.setProperty('--mm-mobile-keypad', `${Math.round(height)}px`);
-      root.style.setProperty('--mm-mobile-keypad-width', `${Math.round(width)}px`);
-
-      // Focus was scrolled before the keypad existed. Once its measured space
-      // changes the Work View geometry, move only the local vertical scroller
-      // again so the active answer control is not left behind the keys.
-      // Focus can have moved on while the keys stay up (a button keeps them):
-      // what has focus is what is brought into view (keypadRevealTarget).
+    // Focus was scrolled before the keypad existed. Once its measured space
+    // changes the Work View geometry, move only the local vertical scroller
+    // again so the active answer control is not left behind the keys.
+    // Focus can have moved on while the keys stay up (a button keeps them):
+    // what has focus is what is brought into view (keypadRevealTarget).
+    const reveal = () => {
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           if (!numericTarget?.isConnected) return;
@@ -409,19 +397,35 @@ export const MobileViewportContainer = ({
             keypad: keypadRef.current,
           });
           if (target?.isConnected) scrollFocusedControlVertically(target, { root: rootRef.current });
+          if (target === numericTarget && taskAboveWork(rootRef.current, target) && noRoomAboveKeypad(target, keypadRef.current)) setTaskGivesRoom(true);
         });
       });
+    };
+    const apply = () => {
+      const rect = keypadRef.current?.getBoundingClientRect?.();
+      const height = rect?.height || 0;
+      const width = rect?.width || 0;
+      root.style.setProperty('--mm-mobile-keypad', `${Math.round(height)}px`);
+      root.style.setProperty('--mm-mobile-keypad-width', `${Math.round(width)}px`);
+      reveal();
     };
     apply();
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(apply) : null;
     if (observer && keypadRef.current) observer.observe(keypadRef.current);
+    // The step's own room is settled after the chrome has folded, and laying the
+    // step out at its full height moves its boxes (useStepRoom.js). A slow phone
+    // does that after the reveal above, and the box stayed under the keys.
+    const step = numericTarget.closest?.('.workflow-focus');
+    const roomObserver = step && typeof MutationObserver === 'function' ? new MutationObserver(reveal) : null;
+    roomObserver?.observe(step, { attributes: true, attributeFilter: ['data-step-room'] });
     return () => {
       observer?.disconnect();
+      roomObserver?.disconnect();
       root.style.removeProperty('--mm-mobile-keypad');
       root.style.removeProperty('--mm-mobile-keypad-width');
       delete root.dataset.mobileKeypadOpen;
     };
-  }, [isMobile, numericTarget]);
+  }, [isMobile, numericTarget, taskGivesRoom]);
 
   // The edit itself is applyNumberKey (numberEntry.js): one fraction bar, one
   // decimal point per number, and ± on an empty box starting a negative ("−")
@@ -439,6 +443,10 @@ export const MobileViewportContainer = ({
     });
     if (next !== current) setReactInputValue(numericTarget, next);
     numericTarget.focus({ preventScroll: true });
+    // Once the page has drawn the new value (boxUnderKeypad).
+    window.requestAnimationFrame(() => {
+      if (numericTarget.isConnected && boxUnderKeypad(numericTarget, keypadRef.current)) scrollFocusedControlVertically(numericTarget, { root: rootRef.current });
+    });
   };
 
   // The work bar the open keypad hides: the question's own, under the keys, on a phone held upright. None on its
@@ -520,7 +528,7 @@ export const MobileViewportContainer = ({
       onKeyDownCapture={handleKeyDownCapture}
       onBlurCapture={handleBlurCapture}
       className={isMobile
-        ? `mathmaster-question-container mathmaster-mobile-interaction-root ${isLandscape ? 'mode-landscape' : 'mode-portrait'} ${numericTarget ? 'numeric-keypad-open' : ''} ${workspaceActive ? 'solver-workspace-active' : ''}`
+        ? `mathmaster-question-container mathmaster-mobile-interaction-root ${isLandscape ? 'mode-landscape' : 'mode-portrait'} ${numericTarget ? 'numeric-keypad-open' : ''} ${numericTarget && taskGivesRoom ? 'task-gives-room' : ''} ${workspaceActive ? 'solver-workspace-active' : ''}`
         : `mathmaster-desktop-question-content mathmaster-mobile-interaction-root ${workspaceActive ? 'solver-workspace-active' : ''}`}
       style={isMobile ? {
         '--mm-visual-viewport-width': `${visualViewport.width}px`,

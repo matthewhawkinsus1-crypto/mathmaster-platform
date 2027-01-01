@@ -12,7 +12,7 @@
 // the graph is there again when the phone is turned back, with the same lines and the same part of the plane, drawn for
 // the size it has (audit three: a line in the page could be drawn for another size, out of sight or 12 times too steep).
 // Last, a Chromebook: the calculator's corner is dragged, and the graph is drawn for its new size.
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const PAGES = `${process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199'}/tests/browser/`;
 const launchOptions = {};
 if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;

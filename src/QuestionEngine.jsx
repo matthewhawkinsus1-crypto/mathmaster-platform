@@ -2450,14 +2450,15 @@ function QuestionEngineBody({
     [exampleOpenedByItself, similarExample, workedExampleContext],
   );
   // "Your turn": the example folds away and the cursor goes to the student's
-  // own work, or failing that somewhere they can act (yourTurnFocus.js). The
-  // panel closes with it unless it holds a hint they have read.
+  // own work (on a phone, to the step's heading), or failing that somewhere
+  // they can act (yourTurnFocus.js). The panel closes with it unless it holds
+  // a hint they have read.
   const exampleYourTurn = () => {
     setSimilarOpen(false);
     if (!hintLadder.revealed && !missRung?.shown) setHintPanelOpen(false);
     const ticket = focusAuthority.ticket({ since: 'now', channel: 'hint' });
     window.requestAnimationFrame(() => {
-      if (focusAuthority.isLive(ticket)) focusAfterYourTurn(questionEngineRef.current);
+      if (focusAuthority.isLive(ticket)) focusAfterYourTurn(questionEngineRef.current, { onPhone: isMobileQuestionViewport() });
     });
   };
   // If the player's chunk cannot be fetched (a tab left open across a

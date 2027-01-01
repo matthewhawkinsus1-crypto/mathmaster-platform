@@ -74,7 +74,7 @@ const tabUntil = async (page, test, max = 40) => {
 
 const main = async () => {
   const origins = await startServers({ log: (line) => console.log(line) });
-  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+  const { chromium } = await import('../guardedBrowser.mjs');
   const launchOptions = {};
   if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';

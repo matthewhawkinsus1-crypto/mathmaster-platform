@@ -27,7 +27,7 @@
 // failure.
 import { DRAFT_SCENES } from './draftPersistenceScenes.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const PAGE = `${ORIGIN}/tests/browser/draftPersistence.html`;
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
