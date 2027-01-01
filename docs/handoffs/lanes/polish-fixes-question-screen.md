@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 1 January 2027, 04:45 UTC: the recut mend has its first TAKE
+
+- **Track 6's auditor on `37f912f9e40f`:** "TAKE. Rebuilt equal, every line read." No condition. In the README now: the fade does not show in forced colours (they tried it).
+- **Two notes for later, no condition:** the check does not hold where the equation is broken, only that it is; and the break could split a formula such as `\\left(x = 2\\right)`, or take a price for mathematics, so it wants a guard or a line in the writers' guide before such an example is written. All 202 graph steps written so far are right.
+- Track 13's auditor: not in yet.
+
 ## 1 January 2027, 04:15 UTC: next after the browser queue: a mend for the slides cut on main today
 
 - **Lead, 04:09 UTC:** "The three slides cut on main today with moving off: yes, I want a mend cut for them, AFTER the browser queue is done ... as its own patch on main, not applied: the same break after the equals sign only where the equation does not fit, so that at ordinary text and on every screen where it fits today nothing moves. It changes what students see today at 200% text on narrow phones, so it needs the owner's yes by number; write me the one-line question with numbers (which slides, which sizes, how many examples in all lessons it would touch: count them). WorkedExamplePlayer.jsx: if it is on your ask-first list, name the exact lines before cutting. Failing browser check first; both auditors."
