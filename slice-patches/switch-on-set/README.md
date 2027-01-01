@@ -108,7 +108,7 @@ First load, compressed, sign-in / student Home / teacher Home, each patch on top
 
 ## With the keypad set
 
-Once the keypad set is on main, add `after-the-keypad-set/0012` last. That set asks every browser check to use one guarded browser, and `lessonLinksJourneys.mjs` (0010) is newer than it. Without 0012, 2 of the 9 tests in `browserScriptsStayOnThisMachine.test.mjs` fail. With it, 9 of 9 pass, and the check itself passes on a laptop and a phone. It changes nothing in the app.
+Once the keypad set is on main, add `after-the-keypad-set/0012` last, **in the same pull request as 0010**, or main is red between the two. That set asks every browser check to use one guarded browser, and `lessonLinksJourneys.mjs` (0010) is newer than it. Without 0012, 2 of the 9 tests in `browserScriptsStayOnThisMachine.test.mjs` fail. With it, 9 of 9 pass, and the check itself passes on a laptop and a phone. It changes nothing in the app.
 
 ## Pictures
 
