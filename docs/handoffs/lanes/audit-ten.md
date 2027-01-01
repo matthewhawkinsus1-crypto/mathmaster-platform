@@ -1596,6 +1596,11 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - Raised only: the fifth fault, dropping `margin-left: auto`, is seen by no test (the button would sit at the left of its own row); and no workflow runs `exampleHeaderLargeText.mjs`, so in CI only the stylesheet's text is held.
 - Not run by me: the full suite, and Safari or Firefox.
 
+**In its new place, last in Monday's list after main-8 (1 January): TAKE.** The same file, `8d2549aadcaae3a57bcc20f9e518b8804da26efdb65dabdade2858d461b1ba56`, on `ac7ae5b9bf62` gives `4b5f75cb343e`. Run on that end tree, not carried over:
+- Ledger 0 from `39c9edb0c258`, lint 0, near tests 98 pass, no test name removed against `ac7ae5b9bf62`, the app builds.
+- Built with today's student view and with the new one. The heading's check: 10 of 10 sizes in each, and 4 of 10 fail in each on `ac7ae5b9bf62`. Beside it, main-8's own check and `taskGivesRoomPhone` pass in each.
+- Not run by me: the full suite (the lane's is going), Safari or Firefox. It has no switch, so it still needs the owner's yes (Q947).
+
 ## For step 3's line, tests only: one more stand-in (1 January)
 
 `57z9c-LIST-14A-THE-ACCOMMODATION-PAGE-STAND-IN.patch` (`e72bc4f16b30`), after `57z9b`: `3aae24212e70` gives `a6aa5810cfdb`. It matches. One browser script only, four lines.
