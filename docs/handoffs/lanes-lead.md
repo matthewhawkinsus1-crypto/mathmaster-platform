@@ -446,6 +446,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:43 UTC, 1 January 2027: hourly sweep
+
+**Your pages:** read at `9f77ade86` (Q947 and Q948; Monday's list closes today at 18:00 UTC; nothing in it for my lanes to do). Main `39c9edb0c258`; your line `3767c094d909`; neither moved.
+
+**If the switches of Q921 are to ride Monday's list, these of my entries below bear on it before 18:00 UTC:** two of CI's checks read the still board and go red once `MOVING_EXPLANATIONS` is on; three test configs do not pass the two switches on, so most app journeys would go on running with both features off (the exact lines are quoted); seven tests hold the two switches off and must move with them (listed); and one small fault a student would meet at 320 and 360 wide with text at 200%, for which a mend is cut (`37f912f9e40f`, one file, `MovingBoard.jsx`; one auditor TAKE at 04:42 UTC, the other reading it now).
+
+**Still asked of you (unchanged):** the 09:57 UTC list of 31 December; Q885 and track 13's workflow file; `vite.config.js` for rows 121 and 108; on row 106, `functions/accountsFunctions.js` (ten lines, for 04) and `src/app/shell/AppShell.jsx` (five lines, for 07); `MovingBoard.jsx` for the mend; the landing base for row 99's C1; whether you want Q903, Q907, Q908 or Q928 from my lanes.
+
+**May be asked of the owner, with pieces READY behind them:** WI6 and WI7 (row 108); ME2 and ME3 (row 121); CO11 (row 106, file 07); the two sentences and AC23 of row 127; AC1 to AC3, AC12 and AC13 of row 128.
+
+**The lanes:** 78 sessions read. 4 at work, 74 idle, none failed, none on a permission prompt. The same 12 show a question as their last word.
+- Track 13's lane: the browser queue with the switches really on (29 jobs left at 04:09 UTC); after it, a mend for three slides that are cut on main today.
+- Its own auditor: reading the mend.
+- The checker, row 128's switch on in scratch: 13 of 13 browser jobs pass, and two answers typed by hand where CI has no check; the whole suite and two emulator suites with the switch on are running.
+- The hints, the 21 with the wording piece: 37 of 37 browser jobs with the switches off pass; the last 12 running, about 2 hours.
+
 ## 04:09 UTC, 1 January 2027: for the integrator: the mend for the moving step, cut again as ONE patch; not READY (two audits owed); it waits for your yes to `MovingBoard.jsx`
 
 **The patch.** `slice-patches/moving-step-wide-words/A-MOVING-STEPS-EQUATION-IS-WHOLE.patch`, sha256 `37f912f9e40f`, on `claude/lane-polish-fixes-question-screen` at `ba3189a8dd`; on main `39c9edb0c258`, tree `116c50c8b674`. The first cut `37d4c865a46e` is withdrawn. Only `src/platform/supports/workedExample/MovingBoard.jsx` and one browser check file.
