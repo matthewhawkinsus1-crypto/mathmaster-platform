@@ -156,7 +156,7 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 4 | 101, on this tree; its code is the same | `d9b92cc50f83054b27d6c12fb5d131d593fb408e` | `a3cf68d5f78f802479a19728198d1eed11a95189` | `8a96074242a97d821c2f0652c3ca040237b15e7305b27b9d48fb46ab1048779f` |
 | 5 | The switch ledger | `4d52477e65cdddd7e6a2d120ccd39409f071d3a3` | `987385598d18dacb6b7635e29cbc6c2f140ff70a` | `8287d02aeefb8e3096fcf6bf7bb97dd3f81cb751cd7a98404702c6fd9b013ebe` |
 
-**With 103 to 110 too** (a plane through a double cone, and what the audits asked for), after those: the eight in [`with-cone-slice/`](with-cone-slice/), not 103 to 110.
+**With 103 to 111 too** (a plane through a double cone, and what the audits asked for), after those: the nine in [`with-cone-slice/`](with-cone-slice/), not 103 to 111.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -168,6 +168,7 @@ On the tree of 4: planted faults in the rule 3 of 3 red, ledger 0, lint 0; the f
 | 6 | The switch ledger | `db54fe31c28cd690b72f4cceba4a7cb08486c068` | `cf96a61339452488862a3fb9ecf453e02b78b593` | `23d60e83934ec0d02705409a84e1ee1f5a51b8eab4f4e1808a3ce77b81609634` |
 | 7 | 109, on this tree; its code is the same | `5af1f27a39c0d6e8b6f0fb7abbb62722090878e3` | `b4d65cb28b351694e3d223860399f54b9938f831` | `945a86693a8444c3cf57da0f82dff2ff46f6d8c93e3ce8f196f56ae6f8395d23` |
 | 8 | The switch ledger | `728db88455802cf142ca8043a624038ddb469add` | `ff6701120e2cdeb86655fcbd1869f2bd660429b2` | `088205e120e24e0de4532d8f86c116ecc9973ef61a872e7ed1b67e7d72260023` |
+| 9 | 111, the same files | `ea51c84b2b3ddc554bb7a2b1f7144fb27df50794` | `967d48122983493714e3a6f9f77b68b07fdf4498` | `08fda893db5da66ab61c28c84726bf1113dbb07198a0999b41b5e65721378dc5` |
 
 46 to 48 go on after those as they are: 46 (tests only) gives tree `34acfb33b46e419eea5a583ac4e07a47c20be714`, 47 (one sentence on the screen) `a9147489a264e31a66ef7f172feb0ee6e9df5ab2`, and 48 (ledger) `1dcad77cdf2e564e75dd3b9ae025a035c72cc4ba`; ledger 0 at the end. The full suite was not run again for them.
 

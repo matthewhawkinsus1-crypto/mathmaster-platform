@@ -116,14 +116,14 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2B | demonstrate | Suits | Function Operations: work out both orders and compare |  |
 | P.2C | represent as a composite | **In part** | Choices only today. Typed answers are built, not turned on: any functions that make the given one are right | E |
 | P.2D | describe | Suits | Choices |  |
-| P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
+| P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table. Six example questions that do are written, switched off | questions |
 | P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, tangent, cotangent, secant, cosecant, arcsine, arccosine, arctangent, step and piecewise graphs, with π on the axis or x² in a piece. | F |
 | P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine, cosine, arcsine and arccosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: drawing an arcsine or arccosine graph with π on the axis, and reading its domain. | F |
 | P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, a step or piecewise graph, an arcsine, arccosine or arctangent graph, a tangent or cotangent graph, or a secant or cosecant graph. | F |
 | P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
 | P.2K | analyze | Suits | Polynomial Workshop for holes and vertical asymptotes; typed equation for horizontal and oblique ones |  |
-| P.2L | determine, explore | **In part** | Choices for the type of break. Exploring the calculator's limits is not something we can grade | questions |
+| P.2L | determine, explore | **In part** | Choices for the type of break. Students cannot explore a calculator's limits here. Six example questions are written, switched off: holes, jumps, asymptotes, and what a calculator's picture leaves out | questions |
 | P.2M | describe | Suits | Typed ∞, choices |  |
 | P.2N | analyze, solve | Suits | Typed answers, choices |  |
 | P.2O | develop, use | **In part** | Typed numbers. A sine model typed in a different right form is marked wrong | E, F |
@@ -137,10 +137,10 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.3G | make connections | **In part** | Parabola Geometry Lab, for parabolas only. Points of an ellipse, a hyperbola or a parabola from its rule of distances, and the foci from an equation, are built, switched off | H |
 | P.3H | write an equation | Suits | Typed equation. Every equal form is read if the question asks for it |  |
 | P.3I | write an equation | Suits | The same as 3H |  |
-| P.4A | determine, evaluate | **In part** | Typed values. No unit circle | F |
-| P.4B | describe | **In part** | Typed conversions, choices. No unit circle | F |
-| P.4C | represent, find | **In part** | Typed reference angles. No angle can be drawn by turning | F |
-| P.4D | represent | **In part** | Typed speeds. No angle can be drawn by turning | F |
+| P.4A | determine, evaluate | **In part** | Typed values. The unit circle is built, switched off | F |
+| P.4B | describe | **In part** | Typed conversions, choices. The unit circle is built, switched off | F |
+| P.4C | represent, find | **In part** | Typed reference angles. Turning to an angle on the unit circle is built, switched off | F |
+| P.4D | represent | **In part** | Typed speeds. Showing the turn of a wheel or a clock hand is built, switched off | F |
 | P.4E | determine, solve | Suits | Typed ratios and lengths |  |
 | P.4F | use | Suits | Typed answers. No bearing drawing |  |
 | P.4G | use | Suits | Typed answers with a tolerance; drawn triangle |  |

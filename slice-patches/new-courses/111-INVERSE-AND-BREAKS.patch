@@ -1,0 +1,514 @@
+From 5c1cba55ce8572baf799339a82a51fd256921e34 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:24 +0000
+Subject: [PATCH] Precalculus: example questions for inverses and for breaks in
+ a graph (P.2E, P.2L)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../teacher-import/An_Inverse_Four_Ways.json  | 185 +++++++++++++++
+ .../teacher-import/Breaks_in_a_Graph.json     | 214 ++++++++++++++++++
+ .../new-courses/teacher-import/README.md      |   2 +
+ tests/platform/inverseAndBreakSets.test.mjs   |  64 ++++++
+ 4 files changed, 465 insertions(+)
+ create mode 100644 docs/plans/new-courses/teacher-import/An_Inverse_Four_Ways.json
+ create mode 100644 docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
+ create mode 100644 tests/platform/inverseAndBreakSets.test.mjs
+
+diff --git a/docs/plans/new-courses/teacher-import/An_Inverse_Four_Ways.json b/docs/plans/new-courses/teacher-import/An_Inverse_Four_Ways.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3dd418997b04cc2d4d348b1560dd56fda8e51cb1
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/An_Inverse_Four_Ways.json
+@@ -0,0 +1,185 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — An inverse, four ways",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Inverse functions",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "iv-01",
++          "studentActions": [
++            "multipleResponses"
++          ],
++          "standard": "P.2E",
++          "prompt": "Some values of the function $f$ are $f(-2)=5$, $f(0)=1$, and $f(3)=-4$. Find each value of its inverse.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "answerFields": [
++            {
++              "id": "a",
++              "label": "$f^{-1}(5)$",
++              "answer": "-2"
++            },
++            {
++              "id": "b",
++              "label": "$f^{-1}(1)$",
++              "answer": "0"
++            },
++            {
++              "id": "c",
++              "label": "$f^{-1}(-4)$",
++              "answer": "3"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "iv-02",
++          "studentActions": [
++            "drawPieces"
++          ],
++          "standard": "P.2E",
++          "prompt": "Let f(x) = 2x − 4 when 0 ≤ x ≤ 4. Graph the inverse of f.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "pieces": [
++            {
++              "slope": 0.5,
++              "intercept": 2,
++              "from": -4,
++              "to": 4
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "iv-03",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2E",
++          "prompt": "Let $f(x)=x^2-3$ when $x\\ge 0$. Write a rule for $f^{-1}(x)$.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "$f^{-1}(x)$",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "sqrt(x+3)",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "anyForm"
++              }
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "iv-04",
++          "studentActions": [
++            "drawPieces"
++          ],
++          "standard": "P.2E",
++          "prompt": "Let f(x) = √(x + 1). Graph the inverse of f.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "pieces": [
++            {
++              "square": 1,
++              "intercept": -1,
++              "from": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "iv-05",
++          "studentActions": [
++            "selectMultiple"
++          ],
++          "standard": "A2.2C",
++          "prompt": "Let $f(x)=(x-2)^2+1$. On which two of these domains does $f$ have an inverse function?",
++          "dok": 2,
++          "difficultyBand": 2,
++          "options": [
++            {
++              "id": "a",
++              "label": "$x\\ge 2$"
++            },
++            {
++              "id": "b",
++              "label": "$x\\ge 0$"
++            },
++            {
++              "id": "c",
++              "label": "$x\\le 1$"
++            },
++            {
++              "id": "d",
++              "label": "$0\\le x\\le 4$"
++            },
++            {
++              "id": "e",
++              "label": "$x\\le 3$"
++            }
++          ],
++          "correctChoices": [
++            "a",
++            "c"
++          ],
++          "selectCount": 2,
++          "questionWeight": 1
++        },
++        {
++          "questionId": "iv-06",
++          "studentActions": [
++            "enterResponse"
++          ],
++          "standard": "P.2E",
++          "prompt": "Let $f(x)=\\frac{2}{x-1}$. Write a rule for $f^{-1}(x)$.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "answerFields": [
++            {
++              "id": "answer",
++              "label": "$f^{-1}(x)$",
++              "type": "math",
++              "inputProfile": "expression",
++              "answer": "2/x+1",
++              "answerForm": "exactAnswer",
++              "exactAnswer": {
++                "angles": "radians",
++                "ask": "anyForm"
++              }
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json b/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ddf38683cf52de834d16053268bc78ba2333dec
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Breaks_in_a_Graph.json
+@@ -0,0 +1,214 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Precalculus — Breaks in a graph",
++    "courseId": "precalculus",
++    "folder": "Precalculus/Breaks in a graph",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "br-01",
++          "studentActions": [
++            "matchTableGrid"
++          ],
++          "standard": "P.2L",
++          "prompt": "What happens to each function at $x=2$?",
++          "dok": 2,
++          "difficultyBand": 2,
++          "rowHeader": "Function",
++          "columns": [
++            "A hole",
++            "A jump",
++            "A vertical asymptote",
++            "No break"
++          ],
++          "rows": [
++            {
++              "id": "hole",
++              "label": "$f(x)=\\frac{x^2-4}{x-2}$",
++              "correctColumn": "A hole"
++            },
++            {
++              "id": "asymptote",
++              "label": "$g(x)=\\frac{1}{x-2}$",
++              "correctColumn": "A vertical asymptote"
++            },
++            {
++              "id": "jump",
++              "label": "$h(x)=x$ when $x<2$, and $h(x)=5$ when $x\\ge 2$",
++              "correctColumn": "A jump"
++            },
++            {
++              "id": "none",
++              "label": "$k(x)=|x-2|$",
++              "correctColumn": "No break"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "br-02",
++          "studentActions": [
++            "multipleResponses"
++          ],
++          "standard": "P.2K",
++          "prompt": "Let $f(x)=\\frac{x+1}{(x+1)(x-2)}$. Find each break in its graph.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "hole",
++              "label": "The graph has a hole at $x=$",
++              "answer": "-1"
++            },
++            {
++              "id": "asymptote",
++              "label": "The graph has a vertical asymptote at $x=$",
++              "answer": "2"
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "br-03",
++          "studentActions": [
++            "drawPieces"
++          ],
++          "standard": "P.2L",
++          "prompt": "Graph the function: y = (x² − 1)/(x − 1). Draw one piece on each side of its break.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "pieces": [
++            {
++              "slope": 1,
++              "intercept": 1,
++              "to": 1,
++              "open": "to"
++            },
++            {
++              "slope": 1,
++              "intercept": 1,
++              "from": 1,
++              "open": "from"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "br-04",
++          "studentActions": [
++            "multipleResponses"
++          ],
++          "standard": "P.2L",
++          "prompt": "Let $f(x)=\\frac{x^2-9}{x-3}$ when $x\\ne 3$. What value of $f(3)$ makes $f$ continuous?",
++          "dok": 2,
++          "difficultyBand": 2,
++          "answerFields": [
++            {
++              "id": "value",
++              "label": "$f(3)$",
++              "answer": "6"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "br-05",
++          "studentActions": [
++            "selectMultiple"
++          ],
++          "standard": "P.2L",
++          "prompt": "A graphing calculator draws $y=\\frac{x^2-9}{x-3}$ as a line with no break. Its table says ERROR at $x=3$. Which two statements are true?",
++          "dok": 2,
++          "difficultyBand": 2,
++          "options": [
++            {
++              "id": "a",
++              "label": "The graph has a hole at $x=3$."
++            },
++            {
++              "id": "b",
++              "label": "The screen is not fine enough to show one missing point."
++            },
++            {
++              "id": "c",
++              "label": "The function is continuous at $x=3$."
++            },
++            {
++              "id": "d",
++              "label": "The graph has a vertical asymptote at $x=3$."
++            },
++            {
++              "id": "e",
++              "label": "The value at $x=3$ is 0."
++            }
++          ],
++          "correctChoices": [
++            "a",
++            "b"
++          ],
++          "selectCount": 2,
++          "questionWeight": 1
++        },
++        {
++          "questionId": "br-06",
++          "studentActions": [
++            "selectMultiple"
++          ],
++          "standard": "P.2L",
++          "prompt": "A graphing calculator draws $y=\\frac{1}{x-2}$ with what looks like an upright line at $x=2$. Which two statements are true?",
++          "dok": 3,
++          "difficultyBand": 3,
++          "options": [
++            {
++              "id": "a",
++              "label": "The calculator joined two points on opposite sides of $x=2$."
++            },
++            {
++              "id": "b",
++              "label": "The function has no value at $x=2$."
++            },
++            {
++              "id": "c",
++              "label": "The line is part of the graph."
++            },
++            {
++              "id": "d",
++              "label": "The graph has a hole at $x=2$."
++            },
++            {
++              "id": "e",
++              "label": "The graph crosses the $x$-axis at $x=2$."
++            }
++          ],
++          "correctChoices": [
++            "a",
++            "b"
++          ],
++          "selectCount": 2,
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+index 3257b2981770d3cd37fda7019bc8c7a94f6b70ae..79b8a43035db2b8c60ffa58a2c9e89e4ee77e0d6 100644
+--- a/docs/plans/new-courses/teacher-import/README.md
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -23,6 +23,8 @@
+ - `A_Point_That_Moves.json`: ten Precalculus questions, four for Classwork and six for Practice: graph a pair of parametric equations point by point: lines, parabolas, circles, a toy car and a thrown ball. Marked by `tests/platform/movingPoint.test.mjs`.
+ - `Polar_Points_and_Graphs.json`: ten Precalculus questions, four for Classwork and six for Practice: plot points on a round grid, with negative and turned angles and a negative r, and graph a circle, a cardioid, a limaçon or a rose from its equation. Marked by `tests/platform/polarGrid.test.mjs`.
+ - `Reading_a_Wave.json`: eight Precalculus questions, two for Classwork and six for Practice: read the highest and lowest values, midline, amplitude, period, zeros, and where the wave goes up or down. Marked by `tests/platform/waveReading.test.mjs`.
++- `An_Inverse_Four_Ways.json`: six Precalculus questions, two for Classwork and four for Practice: an inverse as values, as a graph and as a rule, and the domains on which a function has one. Marked by `tests/platform/inverseAndBreakSets.test.mjs`.
++- `Breaks_in_a_Graph.json`: six Precalculus questions, two for Classwork and four for Practice: holes, jumps and vertical asymptotes, and what a graphing calculator does not show. Marked by `tests/platform/inverseAndBreakSets.test.mjs`.
+ 
+ They are examples and need a teacher's review before a class sees them. For the proofs, check the names of the reasons, and that every way you would accept is stored.
+ 
+diff --git a/tests/platform/inverseAndBreakSets.test.mjs b/tests/platform/inverseAndBreakSets.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4bb48a34f58080ea7af541b0a4828f76dca2c202
+--- /dev/null
++++ b/tests/platform/inverseAndBreakSets.test.mjs
+@@ -0,0 +1,64 @@
++/*
++ * TWO SETS THAT NEED NO NEW TOOL: an inverse as values, a rule and a graph
++ * (P.2E), and the kinds of break, with what a calculator does not show
++ * (P.2L). Both files in docs/plans/new-courses/teacher-import go through the
++ * import and the lesson grader, and each key is checked against the function.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { gradeServerResponse, gradeToolWork } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++
++const fields = (...pairs) => ({ fields: pairs.map(([id, value]) => ({ id, value })) });
++const end = (x, y, look) => ({ x, y, end: look });
++const SETS = {
++  An_Inverse_Four_Ways: {
++    'iv-01': [fields(['a', '-2'], ['b', '0'], ['c', '3']), fields(['a', '-1/5'], ['b', '0'], ['c', '3'])],
++    'iv-02': [{ pieces: [{ a: end(-4, 0, 'closed'), b: end(4, 4, 'closed') }] }, { pieces: [{ a: end(0, -4, 'closed'), b: end(4, 4, 'closed') }] }],
++    'iv-03': [fields(['answer', '√(x+3)']), fields(['answer', '√(x-3)']), fields(['answer', '-√(x+3)'])],
++    'iv-04': [{ pieces: [{ a: end(0, -1, 'closed'), b: end(2, 3, 'arrow'), c: { x: 1, y: 0 } }] }, { pieces: [{ a: end(-2, 3, 'arrow'), b: end(2, 3, 'arrow'), c: { x: 0, y: -1 } }] }],
++    'iv-05': [{ selected: ['a', 'c'] }, { selected: ['a', 'b'] }],
++    'iv-06': [fields(['answer', '(x+2)/x']), fields(['answer', '2/(x+1)'])],
++  },
++  Breaks_in_a_Graph: {
++    'br-01': [{ rows: [['hole', 'c1'], ['asymptote', 'c3'], ['jump', 'c2'], ['none', 'c4']] }, { rows: [['hole', 'c3'], ['asymptote', 'c1'], ['jump', 'c2'], ['none', 'c4']] }],
++    'br-02': [fields(['hole', '-1'], ['asymptote', '2']), fields(['hole', '2'], ['asymptote', '-1'])],
++    'br-03': [{ pieces: [{ a: end(-3, -2, 'arrow'), b: end(1, 2, 'open') }, { a: end(1, 2, 'open'), b: end(3, 4, 'arrow') }] }, { pieces: [{ a: end(-3, -2, 'arrow'), b: end(1, 2, 'closed') }, { a: end(1, 2, 'open'), b: end(3, 4, 'arrow') }] }],
++    'br-04': [fields(['value', '6']), fields(['value', '0'])],
++    'br-05': [{ selected: ['a', 'b'] }, { selected: ['a', 'd'] }],
++    'br-06': [{ selected: ['a', 'b'] }, { selected: ['b', 'c'] }],
++  },
++};
++const read = (name) => compileTeacherImport(readFileSync(new URL(`../../docs/plans/new-courses/teacher-import/${name}.json`, import.meta.url), 'utf8'));
++const mark = (question, work) => (work.fields ? gradeServerResponse({ question, response: { kind: 'fields', ...work } }) : gradeToolWork({ toolId: question.toolId || question.type, question, work }));
++
++for (const [name, answers] of Object.entries(SETS)) {
++  test(`${name}: imports with no error and no warning, and its right answers are right`, () => {
++    const { model, questions, semantic } = read(name);
++    assert.deepEqual([model.errors, model.warnings, semantic.errors, semantic.warnings, model.isValid], [[], [], [], [], true]);
++    assert.deepEqual(questions.map(({ questionId }) => questionId), Object.keys(answers));
++    questions.forEach((question) => answers[question.questionId].forEach((work, index) => {
++      assert.equal(mark(question, work).isCorrect, index === 0, `${question.questionId}: ${JSON.stringify(work)}`);
++    }));
++  });
++}
++
++test('each graph and each rule is the inverse of the function in its words', () => {
++  const of = Object.fromEntries(read('An_Inverse_Four_Ways').questions.map((question) => [question.questionId, question]));
++  const at = ({ square = 0, slope = 0, intercept = 0 }, x) => square * x * x + slope * x + intercept;
++  const undo = (piece, f, from, to) => { for (let x = from; x <= to; x += 0.25) assert.ok(Math.abs(at(piece, f(x)) - x) < 1e-9, `${x}`); };
++  const [line] = of['iv-02'].pieces; const [curve] = of['iv-04'].pieces;
++  undo(line, (x) => 2 * x - 4, 0, 4);
++  assert.deepEqual([line.from, line.to], [-4, 4]);
++  undo(curve, (x) => Math.sqrt(x + 1), -1, 8);
++  assert.equal(curve.from, 0);
++  for (const [a, b, one] of [[2, 9, true], [0, 9, false], [-9, 1, true], [0, 4, false], [-9, 3, false]]) {
++    const option = [[2, 9], [0, 9], [-9, 1], [0, 4], [-9, 3]].findIndex(([from, to]) => from === a && to === b);
++    const values = []; for (let x = a; x <= b; x += 0.5) values.push((x - 2) ** 2 + 1);
++    assert.equal(new Set(values).size === values.length, one);
++    assert.equal(of['iv-05'].correctChoices.includes('abcde'[option]), one, `choice ${'abcde'[option]}`);
++  }
++});
+-- 
+2.43.0
+
