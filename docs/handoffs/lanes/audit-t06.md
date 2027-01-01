@@ -304,7 +304,20 @@ change together, or a due date on screen and the server's differ.
 7. The screen and the server give the same due date for the same district and school.
 8. A bad value (a wrong date, an end before its start, an unknown course) is refused, not read as "no closed days".
 
-## For the polish lane: a moving graph step's sentence scrolls when it is too wide (1 January 2027): TAKE
+## For the polish lane, cut again: a moving graph step's equation is never cut off on a small phone (1 January 2027): TAKE
+
+`37f912f9e40f`, on main `39c9edb0c258`, tree after it `116c50c8b674` (rebuilt by me, equal). It replaces the cut below. It waits for the integrator's yes to `MovingBoard.jsx`.
+
+- **Where the equation fits, nothing moves:** 232 steps of ten graph examples at four sizes, every place and size the same as on main, to a tenth of a pixel.
+- **It breaks and goes back together** with the step open, for twelve changes of text size from 100% to 300%, and when the screen is made wider and narrower. Never cut at 200% or less.
+- **A screen reader is given the equation once, whole** (read from the browser's own tree).
+- **Touch:** at 300% text a line that is still too wide scrolls to its end with a finger, started on the fade too.
+- **Switch off:** main's built site, byte for byte, 830 files. Ledger 0. 249 of 249 tests near it, none skipped. The new check 118 ok; CI's two older moving checks all passed.
+- **My breaks:** 4 of 5 red, and main's own file red. The fifth, a break before the equals sign and not after it, is not held by the check.
+- **Forced colours:** no fade shows there, as its README says may be. A line still too wide can rest cut with no sign of it; met only at 300% text.
+- **Not run by me:** the whole suite, Safari, Firefox, a real phone, a real screen reader.
+
+## For the polish lane: a moving graph step's sentence scrolls when it is too wide (1 January 2027): TAKE, then withdrawn by the lane
 
 `37d4c865a46e`, on main `39c9edb0c258`, tree after it `b631f77f9a99` (rebuilt by me, equal). It waits for the integrator's yes to `MovingBoard.jsx`.
 
