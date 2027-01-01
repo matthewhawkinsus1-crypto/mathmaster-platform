@@ -1,8 +1,8 @@
 # The five demo and calendar groups, on the Monday candidate
 
-**31 December 2026. A trial. NOT APPLIED anywhere, and every run is clean on `ff3247690ee7`, with the older 2. With the 1 before this one and the new 2 they are clean on `6c4f70ce365e`. **With 1 and 2 as they are now they are clean on `9ad985cba5cf`** (1 January). With all five, the new 5 included, they are clean there too. Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2: TAKE too, read on `6c4f70ce365e`, if the whole suite is clean. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
+**31 December 2026. A trial. NOT APPLIED anywhere, and every run is clean on `ff3247690ee7`, with the older 2. With the 1 before this one and the new 2 they are clean on `6c4f70ce365e`. **With 1 and 2 as they are now they are clean on `9ad985cba5cf`** (1 January). With all five, the new 5 included, they are clean there too. **With 1 and 2 they are clean on the list as it stands now, `d2be595a9ad9`.** With all five they are not run there. Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2: TAKE too, read on `6c4f70ce365e`, if the whole suite is clean. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
 
-**Which tree.** The candidate's provisional last list (`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`) ends at `9ad985cba5cf`. Its last word comes on Friday 1 January after 18:00 UTC, and the runs are made there again. On that list the new student view's patch 19 mends the same test page as 2 did, another way, so **2 is cut again on top of it** (31 December, evening). 3, 4 and 5 apply unchanged. **1 is cut again too (1 January):** a teacher signs in though the question of their screens fails; audit four: TAKE, read on `9ad985cba5cf`, if the runs there are clean. 3 and 4 still apply unchanged. **5 is cut again** (1 January, below) audit four: TAKE, on the owner's yes, if its own runs are clean; it is not for Monday. The table below is for that tree. If 19 is left out, use the 2 in `if-the-views-19-is-left-out/`, the one that was audited (`8956f9d5b009`).
+**Which tree.** The candidate's provisional last list (`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`) ends at `d2be595a9ad9` (1 January: a keypad patch and a look-alike set joined, Q947 and Q948; all five here apply unchanged). Its last word comes on Friday 1 January after 18:00 UTC, and the runs are made there again. On that list the new student view's patch 19 mends the same test page as 2 did, another way, so **2 is cut again on top of it** (31 December, evening). 3, 4 and 5 apply unchanged. **1 is cut again too (1 January):** a teacher signs in though the question of their screens fails; audit four: TAKE, read on `9ad985cba5cf`, if the runs there are clean. 3 and 4 still apply unchanged. **5 is cut again** (1 January, below) audit four: TAKE, on the owner's yes, if its own runs are clean; it is not for Monday. The table below is for that tree. If 19 is left out, use the 2 in `if-the-views-19-is-left-out/`, the one that was audited (`8956f9d5b009`).
 
 **The trees before it**, with that older 2, all with no clash and a clean ledger:
 
@@ -19,15 +19,15 @@ First cut on tree `5f558bb623485f91f6c65d768fe6d37de14cbbbc` (its order: `slice-
 
 **With 1 and 2 on `ff3247690ee7` every run is finished and clean** (the table below). With all five they are too. Nothing more is run on `04376e83b934`.
 
-## The patches, on `9ad985cba5cf`
+## The patches, on `d2be595a9ad9`
 
 | Order | Patch | sha256 | Tree after |
 |---|---|---|---|
-| 1 | `1-the-demos-own-screens.patch`, switch off | `90023b582ba53e8a03dd801b1372303572ec4fb3c21d311c8653c7555f09060d` | `c54998b830f556b2dcc038f1251c481064b2dbf5` |
-| 2 | `2-the-rehearsal-the-walk-and-ci.patch` (tests and the workflow, Q904) | `ec4b8d92ce1a51ba3cf5305ff9536c16447641318e2eb617c61bc1436485c69f` | `a247b5fbd31a6018540541ab1ae51116e4aadfc4` |
-| 3 | `3-the-built-in-calendar.patch`, switch pair off (Q907) | `840c070604a6578e49969073ff735e31d8cc474a23a2fcf467ade5932482bef5` | `e35d2e7710e483b5b6a5c0e0d9d7af7986400327` |
-| 4 | `4-a-districts-own-calendar.patch`, switch off (Q908) | `e4ceeb6a98e932953dff98923e181b616fc38790e1cdfdb3fad651e9f1a30272` | `0e020115858d186d59a52cb6ace0f946981e95fa` |
-| 5 | `5-turn-the-screens-on.patch`, its own yes | `0f123f748f8b19bc583fa09930aadc9c0c8cfd90f5c6d83be0239eea01bf4727` | `c7ffb4e1c45fdb4ce78a6ab4ec2a2e6e67837e22` |
+| 1 | `1-the-demos-own-screens.patch`, switch off | `90023b582ba53e8a03dd801b1372303572ec4fb3c21d311c8653c7555f09060d` | `f3b848cf3a4fc417fb057cd4f71b7fd67fa75c33` |
+| 2 | `2-the-rehearsal-the-walk-and-ci.patch` (tests and the workflow, Q904) | `ec4b8d92ce1a51ba3cf5305ff9536c16447641318e2eb617c61bc1436485c69f` | `7f01064137d2e61d4483d6bb5857f3358c461369` |
+| 3 | `3-the-built-in-calendar.patch`, switch pair off (Q907) | `840c070604a6578e49969073ff735e31d8cc474a23a2fcf467ade5932482bef5` | `470c237951aab7abaa07b4a94aa27e7b32b251e2` |
+| 4 | `4-a-districts-own-calendar.patch`, switch off (Q908) | `e4ceeb6a98e932953dff98923e181b616fc38790e1cdfdb3fad651e9f1a30272` | `d91f58664720c8e3bad9ca3f85629ef76dd1554b` |
+| 5 | `5-turn-the-screens-on.patch`, its own yes | `0f123f748f8b19bc583fa09930aadc9c0c8cfd90f5c6d83be0239eea01bf4727` | `a8bfcc26aa8f4d860384709f8f308020f0f37629` |
 
 Each is one change with its ledger records joined: the switch ledger is clean for each against the tree before it.
 
@@ -65,6 +65,7 @@ Each is one change with its ledger records joined: the switch ledger is clean fo
 | **The built site there, switches off, after 2 and after 4** | 916 files, every one the same as the candidate's |
 | The whole suite with the older 4 on `306c72450330` | 25,247 tests, 1 fail: the test the audit had found, mended in the 4 here. Tools 2,165 of 2,165 |
 | The rehearsal, the walk at both sizes and the whole suite with all five as they are now, on `ff3247690ee7` | rehearsal 14 of 14; walk 63 checks each, 0 findings; platform 25,266 tests: 25,264 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165 |
+| **With 1 and 2, on `d2be595a9ad9` (tree `7f01064137d2`)** | platform 25,256 tests: 25,254 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165; rehearsal 13 of 13; walk 54 checks at both sizes, none failed; the student's lesson under the real rules passes; the built site is the candidate's, 916 files |
 | **With 1 and 2 as they are now, on `9ad985cba5cf` (tree `a247b5fbd31a`)** | platform 25,249 tests: 25,247 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165; rehearsal 13 of 13; walk 54 checks at both sizes, 0 findings; the student's lesson under the real rules passes; the built site is the candidate's, 916 files |
 | **With all five as they are now, on `9ad985cba5cf` (tree `c7ffb4e1c45f`)** | platform 25,278 tests: 25,276 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165; rehearsal 14 of 14; walk 63 checks at both sizes, 0 findings; first load within its budget |
 | With the 1 before this one and the new 2, on `6c4f70ce365e` | the built site is the candidate's, 916 files; rehearsal 13 of 13; walk 54 checks at both sizes, 0 findings; the student's lesson under the real rules passes; platform 25,246 tests: 25,244 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165 |
