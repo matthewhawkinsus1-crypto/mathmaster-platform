@@ -1,12 +1,14 @@
 # The Monday release, the new student view and the finished work that was switched off: the prompt for the owner's terminal
 
-**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 2 to 6, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
+**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 2 to 6, the number of the owner's yes, the owner's answer about finishing on 5 January, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
 
 **This page is not a yes.** It has two writing steps, the index file and the release, and each has its own typed yes. Not run by anybody yet.
 
 It comes after the second settings release, which was closed on 1 January 2027.
 
 **By when:** Monday 4 January 2027, with every step and the look an hour later done that day. The release takes about two and a half hours, so step 5 starts by early afternoon. It turns switches, and the owner allows no switch change from Tuesday 5 to Friday 8 January (Q102). **On those four days this page is not started: STOP and ask the integrator.** After them it can go on Saturday 9 January or later.
+
+**A release that began on Monday and is not complete at midnight** has its functions out and the old website. May it be finished on Tuesday 5 January? My answer, given before the yes of step 4: `<FINISH_ON_5_JANUARY_YES_OR_NO>`. With a yes: it is finished on Tuesday as early as possible, before students are in class, with the command step 5 names and no other part. With a no: it stays as it is, nothing more is run, and the integrator asks me about the way back. The old website works with the new functions, but until the website is out a pasted look-alike answer can be marked wrong on the screen and right by the server.
 
 ## For the owner: what changes
 
@@ -159,7 +161,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-monday/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. Two things look odd here and are right before the release: the functions' commit is printed with its first 12 characters only, and `≠ local HEAD` stands at both. **STOP on any other difference.**
 
 **The switches:**
 
@@ -199,7 +201,7 @@ Expect nothing from the first. In the second look for the entry of `scheduledJob
 . ~/mathmaster-monday/names.sh && node scripts/release-firebase.mjs --only indexes | tee "$NOTES/plan-indexes.txt"
 ```
 
-Expect one step, `indexes`, and at the end `Plan only.` STOP if any other part is named, or if it says that something would be deleted.
+Expect under `Steps, in order:` exactly one step, `firestore:indexes`, and at the end `Plan only.` Above the steps stand lines like `functions because …` and `hosting because …`: they only say what has changed, and they do not count. STOP if there is a second step, or if it says that something would be deleted.
 
 Tell me what my yes covers, and wait until I type exactly:
 
@@ -214,7 +216,7 @@ Tell me what my yes covers, and wait until I type exactly:
 tmux send-keys -t monday-index '. ~/mathmaster-monday/names.sh && node scripts/release-firebase.mjs --execute --only indexes' Enter
 ```
 
-It asks for the project's id; I type it there. Expect `Release complete:` with `indexes`. A line about a browser that is missing is expected (step 5 explains it). `Failed step:`: STOP. Then:
+It asks for the project's id. I open that window with `tmux attach -t monday-index` and type it there; Ctrl and B, then D, leaves the window without stopping anything. Expect `Release complete: firestore:indexes.` `Failed step:`: STOP. Then:
 
 ```
 . ~/mathmaster-monday/names.sh && gcloud firestore fields ttls list --project "$LIVE" | tee "$NOTES/ttl-after.txt"
@@ -239,11 +241,11 @@ It asks for the project's id; I type it there. Expect `Release complete:` with `
 . ~/mathmaster-monday/names.sh && node scripts/release-firebase.mjs --only functions,path-admin,hosting | tee "$NOTES/plan.txt"
 ```
 
-Expect: `133 files changed, 3255 insertions(+), 668 deletions(-)`; nothing from the second; 287 functions on both sides and `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `functions,path-admin,hosting`; at the end `Plan only.` **STOP on any difference, and if `indexes`, `rules` or `database` is named.**
+Expect: `133 files changed, 3255 insertions(+), 668 deletions(-)`; nothing from the second; 287 functions on both sides and `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `functions,path-admin,hosting`; at the end `Plan only.` In the trial it was 43 steps: 39 groups of functions, two checks, one last function alone (`closeOverdueLiveChallengeRounds`), path-admin, hosting. The two checks may say `else path-admin, rules and Hosting wait`; those are only words. **STOP on any difference, and if indexes, rules or database have a STEP of their own.**
 
 **If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
 
-**My own look, before the release** (I change nothing and save nothing): I open Class settings (or `Class & Bell Schedule`), `A/B Bell Schedule`, and take a picture or write down, **for the A day and for the B day,** every period's tick (does it meet on this day), its start and its end. It is compared in row T17.
+**My own look, before the release** (I change nothing and save nothing): I open Setup, `Schedule` (in the Classic view `Class & Bell Schedule`), `A/B Bell Schedule`, `Edit normal bell times`, and take a picture or write down, **for the A day and for the B day,** every period's tick (does it meet on this day), its start and its end. The buttons for that are `A Day` and `B Day` under `Edit normal bell times`. **Never `Use A Day Today` or `Use B Day Today` above them: they change today's day. And I do not press `Save A/B Schedule`.** It is compared in row T17.
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time it would end. **If it would end too late to do step 7 and the look an hour later today, say so; then it does not start.** Then wait until I type exactly:
 
@@ -257,7 +259,7 @@ STOP here. Tell me the commit, the pull requests, about how long, and the time i
 tmux send-keys -t monday '. ~/mathmaster-monday/names.sh && node scripts/release-firebase.mjs --execute --only functions,path-admin,hosting' Enter
 ```
 
-It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts.
+It prints the plan again and asks for the project's id. I open that window with `tmux attach -t monday`. If it is the plan I said yes to, I type the id there. Ctrl and B, then D, leaves the window without stopping the release. Then touch nothing. Expect `Release complete:` with the same parts.
 
 **My computer has no browser that the tool can use, so it cannot look at the live site itself. That is expected, not a fault:**
 
@@ -275,7 +277,7 @@ Then:
 . ~/mathmaster-monday/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
 ```
 
-Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions verified` and `Browser access verified` above; exit 0; `JOBS SAME`. **If it stops part-way:**
+Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions verified` and `Browser access verified` above; exit 0; `JOBS SAME`. **If it stops part-way** (and past midnight: the rule at the top of this page first):
 
 - It printed `Finish with:` → that command exactly, once, in the same session.
 - `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `functions,path-admin,hosting`: for `path-admin` `path-admin,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions.
@@ -318,10 +320,10 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | S1 | Made-up student one signs in by PIN on this computer | The new Home. The places are in a row or at the side: Home, Assignments, Grades, My Path, Rewards, Tests |
 | S2 | The student goes to each place once and back | Each opens. No empty page, no error |
 | S3 | The student opens the lesson, solves the Practice question `5x = 35`, submits, and goes to Grades | Feedback on the answer, and the lesson with its grade |
-| S4 | The student types half an answer in the Classwork question, loads the page again and opens it again | The half answer is still there |
+| S4 | The student opens the Classwork question. **First comes the note of row T2, then a worked example: no fault.** The student presses `Go to Classwork`, closes the example, types half an answer, loads the page again and opens the question again | The half answer is still there |
 | S5 | **The way back:** the same student opens `SITE/?classic=1` | Today's student view, with the same work and grades. It stays today's view after another reload |
 | S6 | The same student opens `SITE/?studentView=new` | The new view again |
-| S7 | **On a real Chromebook, by my own hands:** student two signs in with Google, opens the lesson, solves a question by keyboard and touchpad, submits, and presses Full screen once | The new Home; nothing covers the answer box or Submit; the answer counts. `Full screen is not available here` is no fault |
+| S7 | **On a real Chromebook, by my own hands:** student two signs in with Google, opens the lesson, solves **the Practice question `5x = 35`** by keyboard and touchpad (**not Classwork: rows T3 and T4 need it untouched**), submits, and presses Full screen once | The new Home; nothing covers the answer box or Submit; the answer counts. `Full screen is not available here` is no fault |
 | S8 | **On a real phone, by my own hands:** student one signs in by PIN, opens a question, taps its box so that the number keypad comes, types, turns the phone on its side and back | The places are in a bar at the bottom. **The box being typed in stays in sight above the keypad** each time. If a worked example is open and the student closes it, the keypad does not jump up by itself. Submit can be reached |
 | S9 | I, as the teacher, open the preview of a student | Today's student view. That is right: the preview does not change |
 
@@ -338,7 +340,7 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T0 | none | One staff account, main administrator and teacher of `R2 check`, signs out and in with Google. Student one by PIN, student two with Google | Home, three times |
 | T1 | `LESSON_LINK_CHECK` | While I bring the lesson in (step 6), I open Check | `A web link you did not type here`, with `https://www.example.org/made-up`, as words. Saving waits. I press Remove: `You have looked at every web link.`, and saving works |
 | T2 | `CLASSWORK_NOTES` | Before I save it, I tick `Open Classwork with fill-in-the-word notes` and type: `An [[equation]] uses an equals sign to show that two expressions are equal.` | The card with its word shown as a filled blank |
-| T3 | `CLASSWORK_NOTES` | Student two opens Classwork | The note first, with an empty blank. The student can fill it in or go to Classwork at once. It is not graded |
+| T3 | `CLASSWORK_NOTES` | Student two opens Classwork for the first time | The note first, with an empty blank. The student can fill it in or go to Classwork at once. It is not graded |
 | T4 | `MOVING_EXPLANATIONS` | Student two goes on to the Classwork question | A worked example on **another** equation opens. Nothing moves until Next or Play is pressed; then each step moves and stops. With `No movement`, or reduced motion on the device, the finished step comes at once: also right |
 | T5 | `TEACHING_SETTINGS` | The steps under this table, "Row T5 by hand" | The new lesson begins with my value. The lesson of step 6 has not changed. **`Your choices could not load`: STOP** |
 | T6 | `AUTHORING_CARDS` | In the assignment maker I press `Copy Complete AI Build Request` and paste it into an empty text window. I send it to nobody | It holds the heading `How to write each action`. If something else comes out, it is this computer's clipboard: once more |
@@ -352,13 +354,13 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | T14 | none | I open the lesson's results | Both students' work and grades |
 | T15 | `SCREENS_FOLLOW_DISTRICT`, off | I sign in as the teacher of `R2 check`, and student one signs in, as always. Both look at Home, the assignments and the grades | Everything as in the rows above. No demo screen and no demo word anywhere. **A sign-in that is refused or hangs: STOP** |
 | T16 | `FOLD_LOOK_ALIKE_CHARACTERS` | Student one does the steps under this table | `５０` is wrong, `４９` is right, on the student's screen and in my results |
-| T17 | none | I open the bell schedule again and compare it with what I took down in step 4: the A day and the B day, every tick, start and end | All the same. **Anything different: STOP** |
+| T17 | none | I open the bell schedule again and compare it with what I took down in step 4: the A day and the B day, every tick, start and end. The same buttons as there, and nothing saved | All the same. **Anything different: STOP** |
 
 **Row T5 by hand:**
 
-1. Setup, Class settings, `How new lessons start`, `Choose`. At `These are for` I choose `R2 check`. At `Days until it is due` I write down the number **and the small line under it:** `Your choice.`, or that it comes from somewhere else.
-2. I put in another number and press Save. **I read the line beside the button at once:** `Saved for R2 check. New lessons start this way. Lessons already made do not change.`
-3. I start a new lesson for `R2 check` and go to its review: it is due after my number of days. I do not save that lesson.
+1. Setup, Class settings, `How new lessons start`, `Choose`. (That is the new teacher view. In Classic it is the button `Change how new lessons start` in the assignment maker.) At `These are for` I choose `R2 check`. At `Days until it is due` I write down the number **and the small line under it:** `Your choice.`, or that it comes from somewhere else.
+2. I put in another number, **from 2 to 6** (from 7 on Save may refuse it, because late work ends after 7 days). **I read once more that `R2 check` stands at `These are for`,** and press Save. **I read the line beside the button at once:** `Saved for R2 check. New lessons start this way. Lessons already made do not change.` **If it says `Saved for all my classes`, it was saved for real classes too: I put it back at once (point 4, with `All my classes` chosen), and STOP.**
+3. I upload the lesson file of step 6 once more, remove its web link, and tick `R2 check` in the review. The line `Filled in from how you start lessons for R2 check` comes, and the lesson is due after my number of days. I close without saving. (Not with the short Test: a lesson with a Test keeps MathMaster's usual dates.)
 4. **Putting it back.** If the small line of step 1 did not say `Your choice.`, I press `Go back to …` at that box: typing the old number again would leave a choice of its own. If it did, I put the old number in. Then Save, and the small line reads as in step 1.
 
 **Messages on the screen can go away by themselves.** In every row I read a `Saved` message, or a red one, within a few seconds, or take a picture. If it was gone before I read it, I load the page again and look at the value; I do not save twice.
@@ -405,7 +407,7 @@ SHORT
 Expect `preflight: valid`, `0 error(s)`, `3 warning(s)`, exit 0. The warnings are right. Then:
 
 1. I upload it with **Upload Assignment File** and assign it to `R2 check` only. I set no Test day: then it is open at any time.
-2. I open its results, press **Open secure Test sessions for this class**, and then **Waive Review** for student one.
+2. I open its results, press **Open secure Test sessions for this class** (it ends in `for all assigned classes` if no class is chosen in the gradebook; here that is the same one class), and then **Waive Review** for student one.
 3. Student one does row T8. I press **Release 1 Test result**. The question that was left alone counts as zero, as it always did.
 
 **Two things that are no fault:** a line in the log `saved in Classroom but not returned` for a made-up student who never turned the work in in Classroom; and a grade that is not in Classroom yet before the due time.
@@ -430,15 +432,21 @@ Expect: no refusal and no error with words. In the table the jobs that run every
 . ~/mathmaster-monday/names.sh && gcloud firestore fields ttls list --project "$LIVE" | tee "$NOTES/ttl-day.txt"
 ```
 
-If a job of the night is `MISSING` or `FAILED`, or the entry of `scheduledJobRuns` is not `ACTIVE`: tell the integrator. Nothing is changed that day.
+**In the morning a healthy night looks broken in this table. Right on Tuesday morning are:**
+
+- `TOO FEW` at the jobs that repeat through the day: they have not had a full day yet.
+- `MISSING` at `publishWeeklyPathGrades`: it runs on Mondays at 7:00, which was before the release. It stays `MISSING` until Monday 11 January.
+- `OK` at the four jobs of the night: `expireAskTeacherQuestions`, `prunePlatformHealth`, `purgeExpiredLessonImports`, `reduceStudentAnswerHistory`.
+
+Tell the integrator if one of those four is not `OK`, at any `FAILED`, at a repeating job with no run at all, or if the entry of `scheduledJobRuns` is not `ACTIVE`. Nothing is changed that day.
 
 ## The way back
 
 Always on a new yes from me and through the integrator. **From 5 to 8 January turning back one faulty switch is allowed, on my own yes for that one fault (Q937).** Nothing else is: no switch is turned on, and the way back of the whole release is a STOP and a question to me. For one student there is the link: `SITE/?classic=1` on their device. It needs no release.
 
-**The whole release:** a release of `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions together, through the integrator. No work and no grade is lost. What teachers chose in "How new lessons start", the notes on a lesson and the jobs' records stay stored and are not read. **Never the new website with the old functions.**
+**The whole release:** the old commit `39c9edb0c258` itself cannot be sent again: the release tool refuses a commit that does not hold all of `main`. The way round that it prints is a `MATHMASTER_DEPLOY_ALLOW_…` variable, and that is never used. So the integrator puts the old program back on `main` as a **new** commit, its checks pass, and that commit is released on its own page. **How long:** about 45 minutes for the checks, then the website alone, or about two and a half hours with the functions. **The website may go back first:** the old website works with the new functions. Nobody uses the release history in the Firebase console for this unless the integrator says so. No work and no grade is lost. What teachers chose in "How new lessons start", the notes on a lesson and the jobs' records stay stored and are not read. **Never the new website with the old functions.**
 
-**One switch:** the integrator sets the word back to `false`, and it goes out as a release of its own:
+**One switch:** the integrator sets the word back to `false`, and it goes out as a release of its own. That takes about 45 minutes of checks, then the website alone, or about two and a half hours if functions have to go out:
 
 | Switch | What goes back | What has to go out |
 |---|---|---|
