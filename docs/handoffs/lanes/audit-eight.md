@@ -295,6 +295,23 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Two example sets, inverses and breaks in a graph (new courses lane, 111 and 112, at `6fc858e2fc`): TAKE, one small mend asked
+
+- Sums and trees as stated: 111 `e68986290817`, 112 `a55ed08ee2b6`; joined, `with-cone-slice/` 9 `967d48122983` and 10 `d2351b0187d1`. Two JSON files of six questions, a README line for each, and one test file. No program file, so I made no build.
+- All twelve keys worked by hand: right. Other right ways to write the rules are taken (`(x+3)^(1/2)`, `1+2/x`, `(x+2)/x`), wrong ones are not (`±√(x+3)`, `x²+3`, `2/x-1`).
+- Tests that name the import folder: 319 of 319 on the set and on the join. Ledger 0 against `nv-111`'s base and against `c24eba13a3`, set and join. Lint 0.
+- Planted faults: on 111, 5 of 5 caught; on 112, 4 of 5. Not caught: the function in the words of iv-06 changed to 3/(x-1) with its key left alone. The third test's name says "each graph and each rule", but it checks no rule (iv-03, iv-06) against its words. Small.
+- Printed by me (111's words): all twelve are on the paper and the three graph keys draw right. My test page does not work out answer lines, so the matching and choose-two questions had no answer on my key; the program's own answer lines for them are right.
+- **Mend asked:** br-01 prints its first row as x^2 − 4 with the caret showing. The fault is main's (next entry). Writing `x^{2}` in the file avoids it.
+- Not run: the questions on a screen (the lane and audit ten did), a full suite, 112 on paper.
+
+### Found on main (`39c9edb0c2`): a printed table to match shows "x^2" with the caret
+
+- Printed on main's own code, no new-courses switch: a "match in a table" question with the row label `$g(x)=x^2-4$` prints x^2 − 4, caret showing; `$\frac{x^2-4}{x-2}$` the same. `x^{10}` and `2^{x+1}` print right, and so does the same fraction in the question's words and as a multiple-choice answer.
+- Why: `appendPrinted` in `src/platform/resources/assignmentWorksheetPdf.js` (line 132) runs `normalizePlainMathTypography` over the whole label, inside the `$…$` too. `x^2` becomes `x²`, and the formula drawer prints that as a caret and a 2. Labels that carry a format are turned back; those without one are not.
+- Also without a format, by reading and not printed: tiles, category names, and choices of these tools that mix words and mathematics.
+- Who meets it: a teacher who prints such a question with a one-figure power written without braces. Looks only; no mark changes. None of the 63 questions my scan could read in the repository's own JSON files has it. On main since `80e34f2e98` (25 December).
+
 ### Mends to the cone and to the names of foci (new courses lane, 105 to 110, at `c3fdc0dc91`): TAKE, 105 only with 109, nothing owed
 
 Both mends I asked for on the cone are made, and so is my small find on the names of foci. The trees match: `9063d0afabcf` for the set, `ff6701120e2c` for the join. Switched off, and both off builds are the same as the base in all 830 files.
