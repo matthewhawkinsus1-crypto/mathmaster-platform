@@ -8,7 +8,7 @@ It comes after the second settings release, which was closed on 1 January 2027.
 
 **By when:** Monday 4 January 2027, with every step and the look an hour later done that day. The release takes about two and a half hours, so step 5 starts by early afternoon. It turns switches, and the owner allows no switch change from Tuesday 5 to Friday 8 January (Q102). **On those four days this page is not started: STOP and ask the integrator.** After them it can go on Saturday 9 January or later.
 
-**A release that began on Monday and is not complete at midnight** has its functions out and the old website. May it be finished on Tuesday 5 January? My answer, given before the yes of step 4: `<FINISH_ON_5_JANUARY_YES_OR_NO>`. With a yes: it is finished on Tuesday as early as possible, before students are in class, with the command step 5 names and no other part. With a no: it stays as it is, nothing more is run, and the integrator asks me about the way back. The old website works with the new functions, but until the website is out a pasted look-alike answer can be marked wrong on the screen and right by the server.
+**A release that began on Monday and is not complete at midnight** has its functions out and the old website. May it be finished on Tuesday 5 January? My answer, given before the yes of step 4: Q952, `<FINISH_ON_5_JANUARY_YES_OR_NO>`. With a yes: it is finished on Tuesday as early as possible, before students are in class, with the command step 5 names and no other part. With a no: it stays as it is, nothing more is run, and the integrator asks me about the way back. The old website works with the new functions, but until the website is out a pasted look-alike answer can be marked wrong on the screen and right by the server.
 
 ## For the owner: what changes
 
@@ -43,7 +43,7 @@ It comes after the second settings release, which was closed on 1 January 2027.
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and `<THE_MEND_OF_THE_BROWSER_GUARD>`, tests only) · 2. the new student view, with a teacher's Classic choice `<STUDENT_VIEW_PULL_REQUEST>` (22) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
+| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9, which is for tests only) · 2. the new student view, with a teacher's Classic choice `<STUDENT_VIEW_PULL_REQUEST>` (22) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
 | How many merges that is | 6 |
 | Program files changed | `133 files changed, 3255 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | 287 functions, every definition the same; no rule, no index and no database rule changes |
