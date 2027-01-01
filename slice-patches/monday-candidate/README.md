@@ -6,7 +6,9 @@
 
 **Audit seven has taken 0009 with 0011b**, so Monday's tree is the one with them. The tree without both was `04376e83b934` (+340 / +1,664 / -27,967 bytes); it is a fallback only and was not run.
 
-**This list is out of date** (31 December, 23:25 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`6c4f70ce365e`**: the student view's new 12b, 15 and 16 to 19, and the keypad set's `main-8`. It joins with no clash and a clean ledger. **Its patch 15 is refused by audit six** (it breaks the test page of about 40 browser checks; the app is not touched) and is being cut again, so the end tree will change once more. The platform suite and the browser jobs that 15 does not touch are running on it. The list closes Friday 1 January, 18:00 UTC.
+**This list is out of date** (1 January, 00:10 UTC). The next one is in `PROVISIONAL-LIST.tsv`, to tree **`9ad985cba5cf`** (without 0009 and 0011b: `91d68f55cff4`; with the demo's patches 1 and 2 on top: `59bb47adc077`). It adds the student view's new 12b and 15 to 19, and the keypad set's `main-8`. No clash, ledger clean. **Audit six has still to take the third cut of 15**, a test patch; it has taken the other new ones. The list closes Friday 1 January, 18:00 UTC.
+
+Running since 31 December, 23:22 UTC, on `6c4f70ce365e`, the same tree with the older 15. Seven files differ, all tests, so its results count, and only what those seven touch is run again.
 
 The trees below are the ones the runs below are made on.
 
