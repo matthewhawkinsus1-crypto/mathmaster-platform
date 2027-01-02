@@ -1,0 +1,1004 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/goalCycleStore.js.json b/docs/plans/switch-ledger/functions/lib/goalCycleStore.js.json
+new file mode 100644
+index 000000000..f649ed479
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/goalCycleStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"961fe3525f71012c","at":"+1,128 (added)","box":"b","what":"Goal cycles: the records of a class's goal cycle. Loaded only by the goal cycle callables, each refused while studentGoals or the goal cycles switch (GOAL_CYCLES.on, functions/shared/goalCycles.mjs) is off; both are off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 63b6bf227..989877505 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
++{"key":"267a76a113886237","at":"+3928,65","box":"b","what":"Goal cycles: the goal cycle callables, appended to the module. Each is behind studentGoals (off: refused before any read) and the goal cycles switch (off: refused before any goal or cycle record is read or written); no earlier function changes (notes/goal-setting-whole.md)"},
+ {"key":"3265dab6cdf76f8b","at":"+21","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+index 2050e0409..0c7741a8a 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"a572c93354231890","at":"+85,2","box":"b","what":"getGoalEvidenceReport listed under studentGoals (off); no other function's entry changes"},
++{"key":"8dafa10bc935482e","at":"+85,3","box":"b","what":"The goal functions listed under studentGoals (off): getGoalEvidenceReport (E1) and the goal cycle callables; no other function's entry changes (notes/goal-setting-whole.md)"},
+ {"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/goalCycles.mjs.json b/docs/plans/switch-ledger/functions/shared/goalCycles.mjs.json
+new file mode 100644
+index 000000000..706007d0b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/goalCycles.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c4d13292770a5160","at":"+1,186 (added)","box":"b","what":"Goal cycles: the rule of a class's goal cycle and its settings, and the switch GOAL_CYCLES, off. Pure; imported only by the goal cycle store and callables (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-whole.md b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+new file mode 100644
+index 000000000..c89a3916c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+@@ -0,0 +1,29 @@
++# Goal setting, whole: why each hunk is in its box
++
++Lane branch `claude/lane-goal-setting-whole`. The earlier goal lane's hunks (E1 to E3) keep their own notes,
++`goal-setting-build.md`; this page is for what this lane adds after them.
++
++## The switch
++
++`GOAL_CYCLES` in `functions/shared/goalCycles.mjs`, `{ on: false }`, read only through `goalCyclesOn()`. It sits
++beside the district feature `studentGoals`, which is also off. A goal cycle function runs only with both on.
++
++- With `studentGoals` off, every goal cycle callable is refused by `requireDistrictFeature` before any read, as the
++  other goal callables are (`tests/platform/districtFeatureGate.test.mjs` runs each one).
++- With `studentGoals` on and `GOAL_CYCLES` off, a teacher's call reads the class's own record (to tell its teacher of
++  record from anyone else) and is then refused, before any goal or cycle record is read or written
++  (`tests/integration/goalCycles.test.mjs`, "as shipped").
++- No record of the new collection `classGoalCycles` exists while the switch is off: only the callables write it.
++
++## Box (b), behind a switch that is off
++
++- `functions/shared/goalCycles.mjs`, `functions/lib/goalCycleStore.js`: new files, loaded only by the callables below.
++- `functions/mathPathFunctions.js`: the goal cycle callables, appended at the end of the module so no earlier
++  function's lines move.
++- `functions/shared/districtFeatureGate.mjs`: the callables' names in the `studentGoals` list.
++
++## Not in the ledger's scope, said here
++
++- `firestore.rules`: one deny-all block for `classGoalCycles`. The catch-all already refused it; the block says so.
++- The root administrator's test-data reset does NOT clear `classGoalCycles`: adding it would show one more line in
++  the reset's preview with the switches off, which is a visible change and so a question for the owner.
+diff --git a/firestore.rules b/firestore.rules
+index 3f643c16d..3d9aaacef 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -1487,6 +1487,10 @@ service cloud.firestore {
+     // A student's own words, kept apart so a time-to-live policy on
+     // `expireAt` deletes them when the goal ends, even if nobody reads it again.
+     match /studentGoalWords/{goalId} { allow read, write: if false; }
++    // A class's goal cycle and its teacher's settings (functions/shared/goalCycles.mjs):
++    // read and written only by the goal cycle functions, for the class's teacher
++    // of record. No browser of any role reads, lists or writes one.
++    match /classGoalCycles/{cycleId} { allow read, write: if false; }
+ 
+     // Compact server-generated session summaries. Students never write or read
+     // these directly. They contain only counts/durations already visible to the
+diff --git a/functions/lib/goalCycleStore.js b/functions/lib/goalCycleStore.js
+new file mode 100644
+index 000000000..dc0a6594f
+--- /dev/null
++++ b/functions/lib/goalCycleStore.js
+@@ -0,0 +1,130 @@
++"use strict";
++
++/*
++ * A CLASS GOAL CYCLE: THE RECORDS (the rule is functions/shared/goalCycles.mjs).
++ *
++ * The only reader and writer of classGoalCycles; the rules refuse every browser (firestore.rules: a deny-all block).
++ * Called by the goal cycle callables in mathPathFunctions.js, which have already checked both switches, that the
++ * caller is the class's teacher of record (or, for a student's read, a student of the class) and that the district is
++ * known. A cycle is stamped with the district of its teacher's sign-in at its first write.
++ *
++ * A cycle's id is `${classId}__${number}`, its number counting the class's cycles from 1: two starts at the same moment
++ * ask for the same id and the second is refused by the create, so a class never has two cycles open.
++ *
++ * Bounded reads: a class's cycles by one equality on classId (Firestore's automatic single-field index), at most
++ * CYCLES_LIMIT, sorted here.
++ */
++
++const { districtStampFor } = require("./districtStamp");
++
++let rule = null;
++const load = async () => {
++  if (!rule) rule = await import("../shared/goalCycles.mjs");
++  return rule;
++};
++
++// A class starts a handful of cycles a year; past this many the oldest are not listed.
++const CYCLES_LIMIT = 60;
++
++const refuse = (code, message) => Object.assign(new Error(message), { code });
++const dayOf = (instant) => new Date(Number(instant) - 60 * 1000).toLocaleDateString("en-US", { timeZone: "America/Chicago", weekday: "long", month: "long", day: "numeric" });
++
++/** The class's cycles, newest first: [{ id, ref, cycle }]. */
++async function cyclesOfClass(db, classId, transaction = null) {
++  const cycles = await load();
++  const query = db.collection(cycles.GOAL_CYCLES_COLLECTION).where("classId", "==", classId).limit(CYCLES_LIMIT);
++  const snapshot = transaction ? await transaction.get(query) : await query.get();
++  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, cycle: doc.data() || {} }))
++    .sort((a, b) => Number(b.cycle.number) - Number(a.cycle.number));
++}
++
++/** The class's cycle that has not ended at `now`, or null. */
++async function openCycle(db, classId, now, transaction = null) {
++  const cycles = await load();
++  const list = await cyclesOfClass(db, classId, transaction);
++  return { list, open: list.find(({ cycle }) => cycles.cycleState(cycle, now) !== cycles.GOAL_CYCLE_STATE.ENDED) || null };
++}
++
++/**
++ * Start a cycle for a class. Its settings are the class's last cycle's (or the defaults) with `changes` applied, so a
++ * teacher who changes nothing starts one in a single step. Refused while one is running.
++ */
++async function startCycle(db, { auth, classId, teacherEmail, changes = null, now }) {
++  const cycles = await load();
++  if (!auth?.token) throw refuse("failed-precondition", "A cycle is stamped with its teacher's own district: the sign-in is needed.");
++  const stamp = await districtStampFor(auth);
++  return db.runTransaction(async (transaction) => {
++    const { list, open } = await openCycle(db, classId, now, transaction);
++    if (open) throw refuse("failed-precondition", `This class already has a goal cycle running. Its last day is ${dayOf(open.cycle.endsAt)}.`);
++    let settings = cycles.normalizeCycleSettings(list[0]?.cycle.settings);
++    if (changes != null) {
++      const applied = cycles.applyCycleSettingChanges(settings, changes);
++      if (!applied.ok) throw refuse("invalid-argument", applied.message);
++      settings = applied.settings;
++    }
++    const number = (Number(list[0]?.cycle.number) || 0) + 1;
++    const record = cycles.buildCycleRecord({ classId, teacherEmail, number, settings, now });
++    const ref = db.collection(cycles.GOAL_CYCLES_COLLECTION).doc(`${classId}__${number}`);
++    transaction.create(ref, stamp(ref, record));
++    return { id: ref.id, cycle: record };
++  });
++}
++
++/** Change the running cycle's settings. A new length moves its last day, never into the past. */
++async function changeCycle(db, { classId, changes, now }) {
++  const cycles = await load();
++  return db.runTransaction(async (transaction) => {
++    const { open } = await openCycle(db, classId, now, transaction);
++    if (!open) throw refuse("failed-precondition", "This class has no goal cycle running. Start one first.");
++    const applied = cycles.applyCycleSettingChanges(open.cycle.settings, changes);
++    if (!applied.ok) throw refuse("invalid-argument", applied.message);
++    const update = { settings: applied.settings, updatedAt: now };
++    if (applied.changed.includes("weeks")) {
++      update.endsAt = cycles.cycleEndsAt(Number(open.cycle.startsAt), applied.settings.weeks);
++      if (update.endsAt <= now) throw refuse("failed-precondition", "That length would end the cycle before today. Close the cycle instead.");
++    }
++    if (applied.changed.length) transaction.update(open.ref, update);
++    return { id: open.id, cycle: { ...open.cycle, ...(applied.changed.length ? update : {}) }, changed: applied.changed };
++  });
++}
++
++/** Close the running cycle now. Its goals stop where it stops; nothing is deleted. */
++async function closeCycle(db, { classId, now }) {
++  const cycles = await load();
++  return db.runTransaction(async (transaction) => {
++    const { open } = await openCycle(db, classId, now, transaction);
++    if (!open) throw refuse("failed-precondition", "This class has no goal cycle running.");
++    const update = { status: cycles.GOAL_CYCLE_STATUS.CLOSED, closedAt: now, updatedAt: now };
++    transaction.update(open.ref, update);
++    return { id: open.id, cycle: { ...open.cycle, ...update } };
++  });
++}
++
++/** What the class's teacher is sent of one cycle: the record without its district stamp or its teacher's address. */
++async function teacherCycle({ id, cycle }, now) {
++  const cycles = await load();
++  return {
++    id,
++    number: cycle.number,
++    startsAt: cycle.startsAt,
++    endsAt: cycle.endsAt,
++    closedAt: cycle.closedAt || null,
++    state: cycles.cycleState(cycle, now),
++    settings: cycles.normalizeCycleSettings(cycle.settings),
++  };
++}
++
++/** The class's cycles as its teacher sees them: the running one, the settings a start would use, and the past ones. */
++async function cyclesForTeacher(db, { classId, now }) {
++  const cycles = await load();
++  const { list, open } = await openCycle(db, classId, now);
++  const past = await Promise.all(list.filter((entry) => entry !== open).map((entry) => teacherCycle(entry, now)));
++  return {
++    cycle: open ? await teacherCycle(open, now) : null,
++    nextSettings: cycles.normalizeCycleSettings(list[0]?.cycle.settings),
++    settingsList: cycles.cycleSettingsList(),
++    past,
++  };
++}
++
++module.exports = { cyclesOfClass, openCycle, startCycle, changeCycle, closeCycle, teacherCycle, cyclesForTeacher, CYCLES_LIMIT };
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index d029cb2a1..a84066ac7 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -3945,3 +3945,68 @@ exports.hydrateAssignmentCcmr = onCall({
+     throw new HttpsError("internal", "MathMaster could not prepare audited CCMR Practice for this assignment.");
+   }
+ }));
++
++/*
++ * A CLASS GOAL CYCLE (functions/shared/goalCycles.mjs; the records are functions/lib/goalCycleStore.js's). A teacher
++ * starts a cycle for a class, changes its settings and closes it. Behind the studentGoals switch AND the goal cycles
++ * switch (goalCyclesOn), both off. With studentGoals off a call is refused before any read; with only the goal cycles
++ * switch off, after the class's own record is read and before any goal or cycle record is read or written.
++ *
++ * For the class's teacher of record ONLY, exactly as getGoalEvidenceReport (goalEvidenceClass): no administrator,
++ * coordinator, co-teacher or former teacher reads or changes a class's cycle (the owner's Q125 and Q140; "it should
++ * not be dictated by administration"). In order, each refusal before the next read: a teacher; the studentGoals
++ * switch; the class and its teacher; the district known; the goal cycles switch.
++ */
++async function goalCycleClass(request) {
++  await requireTeacher(request);
++  await requireDistrictFeature("studentGoals", request.auth);
++  const classId = String(request.data?.classId || "").trim();
++  if (!classId || classId.length > 200 || classId.includes("/")) throw new HttpsError("invalid-argument", "Choose a class.");
++  const db = getFirestore();
++  const snapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
++  if (!snapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
++  const classRecord = snapshot.data() || {};
++  const teacherOfRecord = String(classRecord.teacherOfRecord || "").trim().toLowerCase();
++  // Verified and said so on the sign-in, or null: an empty email never matches a class with no teacher.
++  const email = request.auth.token.email_verified === true ? callerEmail(request) : null;
++  if (!teacherOfRecord || !email || teacherOfRecord !== email) {
++    throw new HttpsError("permission-denied", "Only the class's own teacher can see its students' goals.");
++  }
++  const tenancy = await import("./shared/districtTenancy.mjs");
++  const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
++  const known = tenancy.districtTenancy().stampNewWrites === true
++    && typeof claimed === "string" && claimed !== ""
++    && (classRecord[tenancy.DISTRICT_FIELD] === claimed || await unlabelledClassIsOf(classId, classRecord, claimed));
++  if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
++  const cycles = await import("./shared/goalCycles.mjs");
++  if (!cycles.goalCyclesOn()) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
++  return { db, classId, classRecord, teacherEmail: email };
++}
++
++/** The class's goal cycle as its teacher sees it: the running cycle, its settings and the past cycles. Reads only. */
++exports.getClassGoalCycle = onCall(withCallerDistrict("getClassGoalCycle", async (request) => {
++  const { db, classId } = await goalCycleClass(request);
++  const view = await require("./lib/goalCycleStore").cyclesForTeacher(db, { classId, now: Date.now() });
++  return { success: true, classId, ...view };
++}));
++
++/**
++ * Start a class's goal cycle (`action: "start"`, with optional setting changes), change the running cycle's settings
++ * (`"change"`, `changes: [{ key, value }]`) or close it (`"close"`). Writes one classGoalCycles record.
++ */
++exports.saveClassGoalCycle = onCall(withCallerDistrict("saveClassGoalCycle", async (request) => {
++  const { db, classId, teacherEmail } = await goalCycleClass(request);
++  const store = require("./lib/goalCycleStore");
++  const action = request.data?.action;
++  const now = Date.now();
++  try {
++    if (action === "start") await store.startCycle(db, { auth: request.auth, classId, teacherEmail, changes: request.data?.changes ?? null, now });
++    else if (action === "change") await store.changeCycle(db, { classId, changes: request.data?.changes, now });
++    else if (action === "close") await store.closeCycle(db, { classId, now });
++    else throw new HttpsError("invalid-argument", "Choose what to do with the cycle.");
++    const view = await store.cyclesForTeacher(db, { classId, now });
++    return { success: true, classId, ...view };
++  } catch (error) {
++    throw goalStoreError(error);
++  }
++}));
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 749358472..ae54dc3a7 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -83,7 +83,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
+   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
+   // And its teacher's evidence report on them (E1), which reads only.
+-  studentGoals: Object.freeze(['getGoalEvidenceReport', 'getMyGoal', 'setMyGoal', 'suggestMyGoals']),
++  // And a class's goal cycle, for its teacher (functions/shared/goalCycles.mjs), also behind the goal cycles switch.
++  studentGoals: Object.freeze(['getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'saveClassGoalCycle', 'setMyGoal', 'suggestMyGoals']),
+ });
+ 
+ /**
+diff --git a/functions/shared/goalCycles.mjs b/functions/shared/goalCycles.mjs
+new file mode 100644
+index 000000000..929c39b67
+--- /dev/null
++++ b/functions/shared/goalCycles.mjs
+@@ -0,0 +1,186 @@
++/*
++ * A CLASS GOAL CYCLE AND ITS SETTINGS: THE RULE. Pure: no Firestore, no clock of its own.
++ *
++ * A teacher starts a goal cycle for one class: a few weeks in which each student sets one goal, works toward it, talks
++ * it over with the teacher and looks back at the end. The cycle belongs to the class's teacher (the owner: goal setting
++ * "should not be dictated by administration"): no administrator or coordinator function reads or writes one, and a
++ * district setting never reaches it. The records are written only by functions/lib/goalCycleStore.js.
++ *
++ * Behind TWO switches, both off: the district feature studentGoals (as every goal function), and GOAL_CYCLES below.
++ * With GOAL_CYCLES off every cycle function refuses before it reads or writes a goal or a cycle, no record of these
++ * kinds exists, and the goal functions that were there before answer exactly as they did.
++ *
++ * THE SETTINGS are a list (GOAL_CYCLE_SETTINGS): each has a label, the values allowed and a default. A change is one
++ * { key, value }, checked by applyCycleSettingChanges alone. A screen proposes changes that way today; the built-in
++ * helper could propose the same shape later, and nothing else would need to change for it.
++ */
++
++import { weekStartInstant } from './studentGoals.mjs';
++import { shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs';
++
++export const GOAL_CYCLES_COLLECTION = 'classGoalCycles';
++export const GOAL_CYCLE_SCHEMA_VERSION = 1;
++
++/** The switch. Off: shipped so. Read through goalCyclesOn(), never directly, so a test can stand in for it. */
++export const GOAL_CYCLES = Object.freeze({ on: false });
++let switchForTest = null;
++export const goalCyclesOn = () => (switchForTest || GOAL_CYCLES).on === true;
++/** TEST ONLY: stand in for the switch. Returns the function that puts the shipped value back. */
++export const standInGoalCyclesForTest = (value) => {
++  switchForTest = value && typeof value === 'object' ? { on: value.on === true } : null;
++  return () => { switchForTest = null; };
++};
++
++const DAY = 24 * 60 * 60 * 1000;
++
++/** Every kind of goal a cycle can offer, in the order a student is shown them (the figures: goalKinds.mjs). */
++export const GOAL_KINDS_OFFERED = Object.freeze(['skill', 'onTime', 'pathWeeks', 'testScore']);
++
++/**
++ * The settings of a cycle, which its teacher can change. `type`: 'choice' (one of `values`), 'yesNo', or 'set' (one or
++ * more of `values`, kept in the list's order).
++ */
++export const GOAL_CYCLE_SETTINGS = Object.freeze({
++  weeks: Object.freeze({
++    type: 'choice', values: Object.freeze([2, 3, 4, 5, 6, 9]), default: 4,
++    label: 'How many weeks the cycle runs',
++    help: 'The cycle ends on a Sunday. Changing this moves the last day of a cycle that is running.',
++  }),
++  kinds: Object.freeze({
++    type: 'set', values: GOAL_KINDS_OFFERED, default: Object.freeze(['skill', 'onTime', 'pathWeeks']),
++    label: 'The kinds of goal students may choose',
++    help: 'A student picks one goal from the kinds left on. Goals already set keep their kind.',
++  }),
++  studentMayChangeAlone: Object.freeze({
++    type: 'yesNo', default: false,
++    label: 'A student may change their goal without you',
++    help: 'Off: a goal changes only after you have talked it over and chosen "Set a new goal". On: a student may replace their goal once in a cycle.',
++  }),
++  reflectionOpensDaysBefore: Object.freeze({
++    type: 'choice', values: Object.freeze([0, 3, 7]), default: 3,
++    label: 'How many days before the end students may look back',
++    help: 'Looking back is how a student closes their goal: what helped, how it went, what comes next.',
++  }),
++  conferenceNotes: Object.freeze({
++    type: 'yesNo', default: true,
++    label: 'You may type a short note when you talk with a student',
++    help: 'Your note is yours: the student is not shown it. It is deleted with the student\'s record.',
++  }),
++});
++
++const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
++const ordered = (values, picked) => values.filter((value) => picked.includes(value));
++
++/** One value, checked against its setting: { ok, value } or { ok: false }. */
++const checkedValue = (setting, value) => {
++  if (setting.type === 'yesNo') return typeof value === 'boolean' ? { ok: true, value } : { ok: false };
++  if (setting.type === 'choice') return setting.values.includes(value) ? { ok: true, value } : { ok: false };
++  if (!Array.isArray(value) || !value.length || !value.every((entry) => setting.values.includes(entry))) return { ok: false };
++  return { ok: true, value: ordered(setting.values, value) };
++};
++
++export const defaultCycleSettings = () => Object.fromEntries(Object.entries(GOAL_CYCLE_SETTINGS)
++  .map(([key, setting]) => [key, Array.isArray(setting.default) ? [...setting.default] : setting.default]));
++
++/** The list a screen (or the helper) is given: each setting's key, label, help, type, values and default. */
++export const cycleSettingsList = () => Object.entries(GOAL_CYCLE_SETTINGS).map(([key, setting]) => ({
++  key,
++  label: setting.label,
++  help: setting.help,
++  type: setting.type,
++  ...(setting.values ? { values: [...setting.values] } : {}),
++  default: Array.isArray(setting.default) ? [...setting.default] : setting.default,
++}));
++
++/** Stored settings as they are read: only listed keys; a missing or broken value reads as its default. */
++export const normalizeCycleSettings = (raw) => {
++  const settings = defaultCycleSettings();
++  if (!raw || typeof raw !== 'object') return settings;
++  Object.entries(GOAL_CYCLE_SETTINGS).forEach(([key, setting]) => {
++    if (!own(raw, key)) return;
++    const value = setting.type === 'set' && Array.isArray(raw[key]) ? raw[key].filter((entry) => setting.values.includes(entry)) : raw[key];
++    const checked = checkedValue(setting, value);
++    if (checked.ok) settings[key] = checked.value;
++  });
++  return settings;
++};
++
++const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
++
++/**
++ * Changes proposed to a cycle's settings: [{ key, value }]. All or nothing: { ok: true, settings, changed: [keys] }, or
++ * { ok: false, message } and nothing changed. `current` is never altered.
++ */
++export const applyCycleSettingChanges = (current, changes) => {
++  const refuse = (message) => ({ ok: false, message });
++  if (!Array.isArray(changes) || !changes.length || changes.length > Object.keys(GOAL_CYCLE_SETTINGS).length) return refuse('Choose a setting to change.');
++  const settings = normalizeCycleSettings(current);
++  const changed = [];
++  for (const change of changes) {
++    const key = change && typeof change === 'object' ? change.key : null;
++    if (typeof key !== 'string' || !own(GOAL_CYCLE_SETTINGS, key)) return refuse('That is not a goal setting.');
++    const checked = checkedValue(GOAL_CYCLE_SETTINGS[key], change.value);
++    if (!checked.ok) return refuse(`"${GOAL_CYCLE_SETTINGS[key].label}" cannot be set to that.`);
++    if (!same(settings[key], checked.value) && !changed.includes(key)) changed.push(key);
++    settings[key] = checked.value;
++  }
++  return { ok: true, settings, changed };
++};
++
++/**
++ * A cycle's end: the start of the week after its last whole week. Started on the first three days of a week (Monday to
++ * Wednesday), that week is its first; later, the next week is. So a cycle of N weeks runs N weeks, give or take a few
++ * days, and its last day is always a Sunday. Ending where a week starts, a skill goal's result is read from whole
++ * weeks of the mastery history, as studentGoals.mjs goalVerdict reads it.
++ */
++export const cycleEndsAt = (startsAt, weeks) => {
++  const week = weekKeyFor(startsAt);
++  const early = startsAt - weekStartInstant(week) < 3 * DAY;
++  return weekStartInstant(shiftWeekKey(week, weeks + (early ? 0 : 1)));
++};
++
++export const GOAL_CYCLE_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed' });
++export const GOAL_CYCLE_STATE = Object.freeze({ RUNNING: 'running', LOOKING_BACK: 'lookingBack', ENDED: 'ended' });
++
++/** The record of a new cycle. `number` counts the class's cycles from 1. */
++export const buildCycleRecord = ({ classId, teacherEmail, number, settings, now }) => {
++  const kept = normalizeCycleSettings(settings);
++  return {
++    schemaVersion: GOAL_CYCLE_SCHEMA_VERSION,
++    classId,
++    teacherEmail: String(teacherEmail || '').trim().toLowerCase(),
++    number,
++    settings: kept,
++    startsAt: now,
++    endsAt: cycleEndsAt(now, kept.weeks),
++    status: GOAL_CYCLE_STATUS.OPEN,
++    closedAt: null,
++    createdAt: now,
++    updatedAt: now,
++  };
++};
++
++/** When a cycle stops: its end, or the moment its teacher closed it if that came first. */
++export const cycleStopsAt = (cycle) => (cycle.status === GOAL_CYCLE_STATUS.CLOSED && Number(cycle.closedAt)
++  ? Math.min(Number(cycle.closedAt), Number(cycle.endsAt)) : Number(cycle.endsAt));
++
++/** Where a cycle is at `now`: running, open for looking back (its last days), or ended. */
++export const cycleState = (cycle, now) => {
++  if (cycle.status === GOAL_CYCLE_STATUS.CLOSED || now >= Number(cycle.endsAt)) return GOAL_CYCLE_STATE.ENDED;
++  const opens = Number(cycle.endsAt) - normalizeCycleSettings(cycle.settings).reflectionOpensDaysBefore * DAY;
++  return now >= opens ? GOAL_CYCLE_STATE.LOOKING_BACK : GOAL_CYCLE_STATE.RUNNING;
++};
++
++/** What a student is sent of their class's cycle: never the teacher's address, never the teacher's own settings. */
++export const publicCycle = ({ id, cycle, now }) => {
++  const settings = normalizeCycleSettings(cycle.settings);
++  return {
++    id,
++    number: cycle.number,
++    startsAt: cycle.startsAt,
++    endsAt: cycle.endsAt,
++    state: cycleState(cycle, now),
++    kinds: [...settings.kinds],
++    studentMayChangeAlone: settings.studentMayChangeAlone,
++  };
++};
+diff --git a/tests/integration/goalCycles.test.mjs b/tests/integration/goalCycles.test.mjs
+new file mode 100644
+index 000000000..4aa780abc
+--- /dev/null
++++ b/tests/integration/goalCycles.test.mjs
+@@ -0,0 +1,161 @@
++// A CLASS'S GOAL CYCLE against a real Firestore (getClassGoalCycle, saveClassGoalCycle).
++// Run through `npm run test:challenge-finish` (every tests/integration/*.test.mjs, in the Firestore emulator).
++//
++// The deployed callables and a made-up class. The rule is unit tested in tests/platform/goalCycles.test.mjs. This holds:
++//   * as shipped (the goal cycles switch off) the class's own teacher is refused and nothing is written, even with the
++//     district's studentGoals switch on;
++//   * with both on, the class's teacher of record starts a cycle in one call, and it is stored with its district;
++//   * a second start is refused while one runs; a change is checked and moves the last day; a close ends it; the next
++//     cycle keeps the last one's settings;
++//   * everyone else is refused and changes nothing: a student, another teacher of the district, a teacher of another
++//     district, the root administrator, a district administrator, a coordinator, the class's teacher with an address
++//     that is not verified, and a former teacher of the class.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { SECOND_DISTRICT, withSecondDistrict } from '../platform/helpers/knownDistricts.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const functionsRequire = createRequire(path.join(repo, 'functions/index.js'));
++const backend = functionsRequire('./platformEntry.js');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++const tenancy = await import('../../functions/shared/districtTenancy.mjs');
++const { standInDistrictFeaturesForTest } = await import('../../functions/shared/districtFeatureGate.mjs');
++const { currentDistrictFeatures } = await import('../../functions/shared/districtFeatures.mjs');
++const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++const cycles = await import('../../functions/shared/goalCycles.mjs');
++
++const DISTRICT = resolveDistrictProfile().id;
++const TEACHER = 'goal.cycle@example.test';
++const FORMER = 'goal.cycle.former@example.test';
++const CLASS = 'gc-class';
++const OTHER_CLASS = 'gc-other-class';
++
++const switched = async ({ goals = true, goalCycles = true }, run) => {
++  const restoreFeatures = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), studentGoals: goals });
++  const restoreTenancy = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
++  const restoreCycles = cycles.standInGoalCyclesForTest({ on: goalCycles });
++  try { return await run(); } finally { restoreCycles(); restoreTenancy(); restoreFeatures(); }
++};
++const teacher = (email = TEACHER, extra = {}) => ({ uid: `gc-${email}`, token: { role: 'teacher', email, email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT, ...extra } });
++const call = (name, auth, data, switches = {}) => switched(switches, () => backend[name].run({ auth, data }));
++const refusal = async (run) => { try { await run(); return null; } catch (error) { return error; } };
++const put = (at, data) => db.doc(at).set({ [tenancy.DISTRICT_FIELD]: DISTRICT, ...data });
++const cycleDocs = async () => (await db.collection(cycles.GOAL_CYCLES_COLLECTION).where('classId', '==', CLASS).get()).docs
++  .map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => a.number - b.number);
++
++test('seed: a made-up class with its teacher, and another teacher\'s class', async () => {
++  await put(`classes/${CLASS}`, { teacherOfRecord: TEACHER, formerTeachers: [FORMER], status: 'active', name: 'Made-up Algebra' });
++  await put(`classes/${OTHER_CLASS}`, { teacherOfRecord: 'goal.cycle.other@example.test', status: 'active' });
++  await put('grades/gc-student', { classId: CLASS, status: 'active', firstName: 'Made', lastName: 'Up', assignedTeacherEmail: TEACHER });
++});
++
++test('as shipped, the goal cycles switch is off: the class\'s own teacher is refused and nothing is written', async () => {
++  for (const name of ['getClassGoalCycle', 'saveClassGoalCycle']) {
++    // eslint-disable-next-line no-await-in-loop
++    const error = await refusal(() => call(name, teacher(), { classId: CLASS, action: 'start' }, { goalCycles: false }));
++    assert.equal(error?.code, 'failed-precondition', name);
++    // eslint-disable-next-line no-await-in-loop
++    const off = await refusal(() => call(name, teacher(), { classId: CLASS, action: 'start' }, { goals: false }));
++    assert.equal(off?.code, 'failed-precondition', name);
++    assert.equal(off?.details?.districtFeatureOff, 'studentGoals', `${name}: refused as the district's switch`);
++  }
++  assert.deepEqual(await cycleDocs(), []);
++});
++
++test('everyone but the class\'s teacher of record is refused, and nothing is written', async () => {
++  const callers = {
++    'a student of the class': { uid: 'student:gc-student', token: { role: 'student', studentId: 'gc-student', [tenancy.DISTRICT_FIELD]: DISTRICT } },
++    'another teacher of the district': teacher('goal.cycle.other@example.test'),
++    'a teacher of another district': teacher('goal.cycle.elsewhere@example.test', { [tenancy.DISTRICT_FIELD]: SECOND_DISTRICT }),
++    'the root administrator': teacher('goal.cycle.root@example.test', { admin: true, rootAdmin: true }),
++    'a district administrator': teacher('goal.cycle.district@example.test', { districtAdmin: true }),
++    'a coordinator': { uid: 'gc-coordinator', token: { role: 'coordinator', coordinator: true, email: 'goal.cycle.coordinator@example.test', email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT } },
++    'the class\'s teacher, address not verified': teacher(TEACHER, { email_verified: false }),
++    'a former teacher of the class': teacher(FORMER),
++    'someone signed out': null,
++  };
++  for (const [who, auth] of Object.entries(callers)) {
++    for (const [name, data] of [['getClassGoalCycle', { classId: CLASS }], ['saveClassGoalCycle', { classId: CLASS, action: 'start' }]]) {
++      // eslint-disable-next-line no-await-in-loop
++      const error = await refusal(() => withSecondDistrict(() => call(name, auth, data)));
++      assert.ok(error, `${who} was answered by ${name}`);
++      assert.equal(error.code, auth ? 'permission-denied' : 'unauthenticated', `${who}, ${name}: ${error.code} ${error.message}`);
++    }
++  }
++  assert.deepEqual(await cycleDocs(), []);
++  // The same teacher of another district, naming themselves the teacher of a class of this one, is still refused:
++  // the class carries this district.
++  await put('classes/gc-claimed', { teacherOfRecord: 'goal.cycle.elsewhere@example.test', status: 'active' });
++  const crossed = await refusal(() => withSecondDistrict(() => call('saveClassGoalCycle', callers['a teacher of another district'], { classId: 'gc-claimed', action: 'start' })));
++  assert.ok(['permission-denied', 'failed-precondition'].includes(crossed?.code), `${crossed?.code} ${crossed?.message}`);
++  assert.equal((await db.collection(cycles.GOAL_CYCLES_COLLECTION).where('classId', '==', 'gc-claimed').get()).size, 0);
++});
++
++test('the class\'s teacher starts a cycle in one call; it is stored with its district and the default settings', async () => {
++  const before = await call('getClassGoalCycle', teacher(), { classId: CLASS });
++  assert.equal(before.cycle, null);
++  assert.deepEqual(before.nextSettings, cycles.defaultCycleSettings());
++  assert.deepEqual(before.settingsList.map((entry) => entry.key), Object.keys(cycles.GOAL_CYCLE_SETTINGS));
++
++  const started = await call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'start' });
++  assert.equal(started.cycle.number, 1);
++  assert.equal(started.cycle.state, 'running');
++  assert.deepEqual(started.cycle.settings, cycles.defaultCycleSettings());
++  const [stored] = await cycleDocs();
++  assert.equal(stored.id, `${CLASS}__1`);
++  assert.equal(stored[tenancy.DISTRICT_FIELD], DISTRICT);
++  assert.equal(stored.teacherEmail, TEACHER);
++  assert.equal(stored.endsAt, cycles.cycleEndsAt(stored.startsAt, 4));
++  // What the teacher is sent carries no address and no district label.
++  assert.equal(JSON.stringify(started).includes('example.test'), false);
++});
++
++test('a second start is refused while one runs; a change is checked and moves the last day', async () => {
++  const again = await refusal(() => call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'start' }));
++  assert.equal(again?.code, 'failed-precondition');
++  assert.match(again.message, /already has a goal cycle running/);
++
++  const bad = await refusal(() => call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'change', changes: [{ key: 'weeks', value: 40 }] }));
++  assert.equal(bad?.code, 'invalid-argument');
++  const unknown = await refusal(() => call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'erase' }));
++  assert.equal(unknown?.code, 'invalid-argument');
++  const [unchanged] = await cycleDocs();
++  assert.equal(unchanged.settings.weeks, 4);
++
++  const changed = await call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'change', changes: [{ key: 'weeks', value: 6 }, { key: 'kinds', value: ['skill', 'testScore'] }] });
++  assert.equal(changed.cycle.settings.weeks, 6);
++  assert.deepEqual(changed.cycle.settings.kinds, ['skill', 'testScore']);
++  const [stored] = await cycleDocs();
++  assert.equal(stored.endsAt, cycles.cycleEndsAt(stored.startsAt, 6));
++  assert.equal(changed.cycle.endsAt, stored.endsAt);
++});
++
++test('a close ends the cycle; the next one keeps the last one\'s settings, and the closed one is listed as past', async () => {
++  const closed = await call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'close' });
++  assert.equal(closed.cycle, null);
++  assert.equal(closed.past.length, 1);
++  assert.equal(closed.past[0].state, 'ended');
++  assert.ok(closed.past[0].closedAt);
++  const none = await refusal(() => call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'close' }));
++  assert.equal(none?.code, 'failed-precondition');
++
++  const next = await call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'start', changes: [{ key: 'studentMayChangeAlone', value: true }] });
++  assert.equal(next.cycle.number, 2);
++  assert.equal(next.cycle.settings.weeks, 6);
++  assert.deepEqual(next.cycle.settings.kinds, ['skill', 'testScore']);
++  assert.equal(next.cycle.settings.studentMayChangeAlone, true);
++  assert.deepEqual((await cycleDocs()).map((doc) => [doc.id, doc.status]), [[`${CLASS}__1`, 'closed'], [`${CLASS}__2`, 'open']]);
++});
++
++test('two starts at the same moment leave one cycle', async () => {
++  await call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'close' });
++  const results = await Promise.allSettled([1, 2, 3].map(() => call('saveClassGoalCycle', teacher(), { classId: CLASS, action: 'start' })));
++  assert.equal(results.filter((entry) => entry.status === 'fulfilled').length >= 1, true);
++  const open = (await cycleDocs()).filter((doc) => doc.status === 'open');
++  assert.deepEqual(open.map((doc) => doc.id), [`${CLASS}__3`]);
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 5efd06630..4662c3ba1 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -65,12 +65,12 @@ export const WRAPPED = Object.freeze([
+   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
+   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
+   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
+-  // functions/mathPathFunctions.js: thirty-two callables, two scheduled jobs and the evidence trigger.
+-  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getGoalEvidenceReport', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
++  // functions/mathPathFunctions.js: thirty-four callables, two scheduled jobs and the evidence trigger.
++  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
+   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
+   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+-  'removeTestQuestionsFromPathBank', 'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setMyGoal', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
++  'removeTestQuestionsFromPathBank', 'runWeeklyPathClassroomSyncNow', 'saveClassGoalCycle', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setMyGoal', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
+   'startMyMathPathSession', 'submitModelingLab', 'suggestMyGoals', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
+   // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
+   'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
+@@ -192,7 +192,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 257, wrapped: 257 },
++    callable: { functions: 259, wrapped: 259 },
+     event: { functions: 11, wrapped: 10 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtRulesDraft.manifest.json b/tests/platform/districtRulesDraft.manifest.json
+index 5e72782bc..7240963e7 100644
+--- a/tests/platform/districtRulesDraft.manifest.json
++++ b/tests/platform/districtRulesDraft.manifest.json
+@@ -36,6 +36,7 @@
+     "/assignments/{assignmentId} list: checked",
+     "/assignments/{assignmentId} update: checked",
+     "/authThrottle/{docId} get,list,create,update,delete: nobody",
++    "/classGoalCycles/{cycleId} get,list,create,update,delete: nobody",
+     "/classJoinCodes/{docId} get,list,create,update,delete: nobody",
+     "/classPointAccounts/{accountId} create,update,delete: nobody",
+     "/classPointAccounts/{accountId} get,list: checkedListByOwner",
+diff --git a/tests/platform/goalCycles.test.mjs b/tests/platform/goalCycles.test.mjs
+new file mode 100644
+index 000000000..a74638641
+--- /dev/null
++++ b/tests/platform/goalCycles.test.mjs
+@@ -0,0 +1,163 @@
++// A CLASS GOAL CYCLE AND ITS SETTINGS: THE RULE (functions/shared/goalCycles.mjs).
++//
++// Pure: no database, no clock of its own. Holds:
++//   - the switch ships off, and a test can stand in for it without touching the shipped value;
++//   - a cycle ends where a week ends, so its last day is a Sunday and a skill goal's result is read from whole weeks;
++//   - the settings a teacher can change are a list with a label, the values allowed and a default for each, so a
++//     change is one { key, value } that anything (a screen, or later the built-in helper) can propose and the one
++//     function checks; a change nobody listed is refused, and a refused change changes nothing;
++//   - what a student is sent of a cycle never names the teacher.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  GOAL_CYCLES, GOAL_CYCLE_SETTINGS, GOAL_CYCLE_STATE, GOAL_KINDS_OFFERED,
++  applyCycleSettingChanges, buildCycleRecord, cycleEndsAt, cycleSettingsList, cycleState,
++  defaultCycleSettings, goalCyclesOn, normalizeCycleSettings, publicCycle, standInGoalCyclesForTest,
++} from '../../functions/shared/goalCycles.mjs';
++import { weekStartInstant } from '../../functions/shared/studentGoals.mjs';
++import { weekKeyFor } from '../../functions/shared/weeklyPathGrade.mjs';
++
++const DAY = 86_400_000;
++// Monday 4 January 2027, 00:00 in the weeks' time zone (Central, UTC-6 in January).
++const MONDAY = weekStartInstant('2027-01-04');
++
++test('the switch ships off, and a stand-in is put back', () => {
++  assert.equal(GOAL_CYCLES.on, false);
++  assert.equal(Object.isFrozen(GOAL_CYCLES), true);
++  assert.equal(goalCyclesOn(), false);
++  const restore = standInGoalCyclesForTest({ on: true });
++  assert.equal(goalCyclesOn(), true);
++  restore();
++  assert.equal(goalCyclesOn(), false);
++});
++
++test('a cycle started early in a week counts that week; its end is the start of a week', () => {
++  // Started Monday morning, 4 weeks: ends at the start of the Monday four weeks on; the last day is the Sunday.
++  const end = cycleEndsAt(MONDAY + 9 * 3_600_000, 4);
++  assert.equal(end, weekStartInstant('2027-02-01'));
++  assert.equal(weekKeyFor(end - 60_000), '2027-01-25');
++  // Started Wednesday: still counts its own week.
++  assert.equal(cycleEndsAt(MONDAY + 2 * DAY + 3_600_000, 4), weekStartInstant('2027-02-01'));
++});
++
++test('a cycle started late in a week starts counting the next week, so no cycle is short by most of a week', () => {
++  // Thursday: the four weeks are the next four whole weeks.
++  assert.equal(cycleEndsAt(MONDAY + 3 * DAY + 3_600_000, 4), weekStartInstant('2027-02-08'));
++  assert.equal(cycleEndsAt(MONDAY + 6 * DAY + 23 * 3_600_000, 2), weekStartInstant('2027-01-25'));
++});
++
++test('every setting has a label, the values allowed and a default that is one of them', () => {
++  const list = cycleSettingsList();
++  assert.deepEqual(list.map((entry) => entry.key).sort(), Object.keys(GOAL_CYCLE_SETTINGS).sort());
++  list.forEach((entry) => {
++    assert.ok(entry.label && typeof entry.label === 'string', entry.key);
++    assert.ok(entry.help && typeof entry.help === 'string', entry.key);
++    assert.ok(['choice', 'yesNo', 'set'].includes(entry.type), entry.key);
++    const applied = applyCycleSettingChanges(defaultCycleSettings(), [{ key: entry.key, value: entry.default }]);
++    assert.equal(applied.ok, true, entry.key);
++  });
++});
++
++test('the defaults: four weeks, the Test-score kind not offered, a student does not change a goal alone', () => {
++  const settings = defaultCycleSettings();
++  assert.equal(settings.weeks, 4);
++  assert.deepEqual(settings.kinds, ['skill', 'onTime', 'pathWeeks']);
++  assert.equal(GOAL_KINDS_OFFERED.includes('testScore'), true);
++  assert.equal(settings.studentMayChangeAlone, false);
++  assert.equal(settings.reflectionOpensDaysBefore, 3);
++  assert.equal(settings.conferenceNotes, true);
++});
++
++test('a change is one key and value; it is checked, and the answer says what changed', () => {
++  const applied = applyCycleSettingChanges(defaultCycleSettings(), [
++    { key: 'weeks', value: 6 },
++    { key: 'kinds', value: ['testScore', 'skill'] },
++    { key: 'conferenceNotes', value: true },
++  ]);
++  assert.equal(applied.ok, true);
++  assert.equal(applied.settings.weeks, 6);
++  // Kept in the list's own order, whatever order they were sent in.
++  assert.deepEqual(applied.settings.kinds, ['skill', 'testScore']);
++  assert.deepEqual(applied.changed, ['weeks', 'kinds']);
++});
++
++test('a change nobody listed, or a value not allowed, is refused and changes nothing', () => {
++  const start = defaultCycleSettings();
++  const cases = [
++    [{ key: 'weeks', value: 52 }],
++    [{ key: 'weeks', value: '4' }],
++    [{ key: 'kinds', value: [] }],
++    [{ key: 'kinds', value: ['skill', 'rank'] }],
++    [{ key: 'kinds', value: 'skill' }],
++    [{ key: 'studentMayChangeAlone', value: 'yes' }],
++    [{ key: 'teacherEmail', value: 'x' }],
++    [{ key: '__proto__', value: {} }],
++    [{ key: 'weeks', value: 6 }, { key: 'nothing', value: 1 }],
++    'weeks',
++    [null],
++  ];
++  cases.forEach((changes) => {
++    const applied = applyCycleSettingChanges(start, changes);
++    assert.equal(applied.ok, false, JSON.stringify(changes));
++    assert.ok(applied.message, JSON.stringify(changes));
++    assert.equal(applied.settings, undefined);
++  });
++  assert.deepEqual(start, defaultCycleSettings());
++});
++
++test('stored settings are read through the list: a missing or broken one reads as its default', () => {
++  assert.deepEqual(normalizeCycleSettings(null), defaultCycleSettings());
++  assert.deepEqual(
++    normalizeCycleSettings({ weeks: 9, kinds: ['pathWeeks', 'nonsense'], studentMayChangeAlone: true, extra: 1 }),
++    { ...defaultCycleSettings(), weeks: 9, kinds: ['pathWeeks'], studentMayChangeAlone: true },
++  );
++  assert.deepEqual(normalizeCycleSettings({ kinds: ['nonsense'] }).kinds, defaultCycleSettings().kinds);
++});
++
++test('a cycle record: its class, its teacher, its number, its dates and its settings', () => {
++  const now = MONDAY + 9 * 3_600_000;
++  const record = buildCycleRecord({ classId: 'class-a', teacherEmail: 'Teacher@Example.Test', number: 2, settings: { ...defaultCycleSettings(), weeks: 3 }, now });
++  assert.deepEqual(record, {
++    schemaVersion: 1,
++    classId: 'class-a',
++    teacherEmail: 'teacher@example.test',
++    number: 2,
++    settings: { ...defaultCycleSettings(), weeks: 3 },
++    startsAt: now,
++    endsAt: weekStartInstant('2027-01-25'),
++    status: 'open',
++    closedAt: null,
++    createdAt: now,
++    updatedAt: now,
++  });
++});
++
++test('a cycle is running, then open for looking back, then ended; closing it early ends it', () => {
++  const now = MONDAY + 9 * 3_600_000;
++  const cycle = buildCycleRecord({ classId: 'class-a', teacherEmail: 't@example.test', number: 1, settings: defaultCycleSettings(), now });
++  assert.equal(cycleState(cycle, now), GOAL_CYCLE_STATE.RUNNING);
++  assert.equal(cycleState(cycle, cycle.endsAt - 3 * DAY - 1), GOAL_CYCLE_STATE.RUNNING);
++  assert.equal(cycleState(cycle, cycle.endsAt - 3 * DAY), GOAL_CYCLE_STATE.LOOKING_BACK);
++  assert.equal(cycleState(cycle, cycle.endsAt - 1), GOAL_CYCLE_STATE.LOOKING_BACK);
++  assert.equal(cycleState(cycle, cycle.endsAt), GOAL_CYCLE_STATE.ENDED);
++  assert.equal(cycleState({ ...cycle, status: 'closed', closedAt: now + DAY }, now + DAY), GOAL_CYCLE_STATE.ENDED);
++  // With looking back opening on the last day only.
++  const late = { ...cycle, settings: { ...cycle.settings, reflectionOpensDaysBefore: 0 } };
++  assert.equal(cycleState(late, cycle.endsAt - 1), GOAL_CYCLE_STATE.RUNNING);
++});
++
++test('what a student is sent of a cycle never names the teacher', () => {
++  const now = MONDAY;
++  const cycle = buildCycleRecord({ classId: 'class-a', teacherEmail: 't@example.test', number: 1, settings: defaultCycleSettings(), now });
++  const sent = publicCycle({ id: 'c1', cycle, now });
++  assert.deepEqual(sent, {
++    id: 'c1',
++    number: 1,
++    startsAt: cycle.startsAt,
++    endsAt: cycle.endsAt,
++    state: GOAL_CYCLE_STATE.RUNNING,
++    kinds: ['skill', 'onTime', 'pathWeeks'],
++    studentMayChangeAlone: false,
++  });
++  assert.equal(JSON.stringify(sent).includes('example.test'), false);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 19ed0dd36..30552ff09 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -181,6 +181,9 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+   studentCcmrPlans: 'district',
+   // A student's goal, its weekly look-backs and their own words on it: written only by the studentGoals functions,
+   // stamped at the first write (the goal-setting design, 5.1; behind studentGoals, off).
++  // A class's goal cycle and its teacher's settings: written only by the goal cycle functions, stamped at the first
++  // write (functions/shared/goalCycles.mjs; behind studentGoals and the goal cycles switch, both off).
++  classGoalCycles: 'district',
+   studentGoalCheckIns: 'district',
+   studentGoalWords: 'district',
+   studentGoals: 'district',
+@@ -333,6 +336,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
+     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
+     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
++    getClassGoalCycle saveClassGoalCycle
+     getGoalEvidenceReport getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
+     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
+diff --git a/tests/rules/classGoalCyclesRules.test.mjs b/tests/rules/classGoalCyclesRules.test.mjs
+new file mode 100644
+index 000000000..bf1ba8493
+--- /dev/null
++++ b/tests/rules/classGoalCyclesRules.test.mjs
+@@ -0,0 +1,82 @@
++// A CLASS'S GOAL CYCLE: NO BROWSER READS OR WRITES ONE (firestore.rules, the classGoalCycles block).
++// Run through `npm run test:rules` (the Firestore emulator).
++//
++// A cycle and its teacher's settings are read and written only by the goal cycle functions (Admin SDK), for the
++// class's teacher of record. This suite holds that the rules refuse every browser, with the district switch off and
++// on: the class's own teacher, a student of the class, another teacher, a teacher of another district, a district
++// administrator, a coordinator, the root administrator and someone signed out; get, list (by class and by district),
++// a collection-group query, create, overwrite, update and delete.
++import test, { after, before } from 'node:test';
++import { readFile } from 'node:fs/promises';
++import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import {
++  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
++} from 'firebase/firestore';
++
++const HERE = 'district-a';
++const THERE = 'district-b';
++const TEACHER_A = 'teacher.a@example.test';
++const NAME = 'classGoalCycles';
++const ID = 'class-a__1';
++const DATA = Object.freeze({
++  classId: 'class-a', teacherEmail: TEACHER_A, number: 1, status: 'open', startsAt: 1, endsAt: 2,
++  settings: { weeks: 4, kinds: ['skill'] }, district: HERE,
++});
++
++const PEOPLE = Object.freeze({
++  "the class's own teacher": { uid: 'uid-ta', claims: { role: 'teacher', email: TEACHER_A, email_verified: true, district: HERE } },
++  'a student of the class': { uid: 'uid-S_A', claims: { role: 'student', studentId: 'S_A', district: HERE } },
++  'another teacher of the district': { uid: 'uid-tb', claims: { role: 'teacher', email: 'teacher.b@example.test', email_verified: true, district: HERE } },
++  'a teacher of another district': { uid: 'uid-tc', claims: { role: 'teacher', email: 'teacher.c@example.test', email_verified: true, district: THERE } },
++  'a district administrator': { uid: 'uid-da', claims: { districtAdmin: true, district: HERE, email: 'district.admin@example.test' } },
++  'a coordinator': { uid: 'uid-co', claims: { role: 'coordinator', coordinator: true, district: HERE, email: 'coordinator@example.test' } },
++  'the root administrator': { uid: 'uid-root', claims: { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test' } },
++  'someone signed out': null,
++});
++
++let env;
++
++before(async () => {
++  env = await initializeTestEnvironment({
++    projectId: 'mathmaster-goal-cycles-rules',
++    firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
++  });
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    await setDoc(doc(db, 'grades/S_A'), { classId: 'class-a', assignedTeacherEmail: TEACHER_A, status: 'active', district: HERE });
++    await setDoc(doc(db, 'classes/class-a'), { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', district: HERE });
++    await setDoc(doc(db, `${NAME}/${ID}`), DATA);
++  });
++});
++
++after(async () => { await env.cleanup(); });
++
++const dbFor = (person) => (person ? env.authenticatedContext(person.uid, person.claims) : env.unauthenticatedContext()).firestore();
++const setEnforced = async (enforced) => env.withSecurityRulesDisabled(async (context) => {
++  const flag = doc(context.firestore(), 'platformFlags/districtTenancy');
++  if (enforced) await setDoc(flag, { enforced: true });
++  else await deleteDoc(flag);
++});
++
++for (const enforced of [false, true]) {
++  test(`district switch ${enforced ? 'on' : 'off'}: no browser reads, lists or writes a class's goal cycle`, async () => {
++    await setEnforced(enforced);
++    for (const [who, person] of Object.entries(PEOPLE)) {
++      const db = dbFor(person);
++      const at = doc(db, `${NAME}/${ID}`);
++      const refused = (what, attempt) => assertFails(attempt).catch((error) => { throw new Error(`${who} could ${what}: ${error.message}`); });
++      /* eslint-disable no-await-in-loop */
++      await refused('get', getDoc(at));
++      await refused('list the class\'s', getDocs(query(collection(db, NAME), where('classId', '==', 'class-a'))));
++      await refused('list the district\'s', getDocs(query(collection(db, NAME), where('district', '==', HERE))));
++      await refused('list their own', getDocs(query(collection(db, NAME), where('teacherEmail', '==', TEACHER_A))));
++      await refused('query the collection group', getDocs(query(collectionGroup(db, NAME), where('classId', '==', 'class-a'))));
++      await refused('create', setDoc(doc(db, `${NAME}/class-a__2`), { ...DATA, number: 2 }));
++      await refused('overwrite', setDoc(at, { ...DATA }));
++      await refused('update', updateDoc(at, { status: 'closed' }));
++      await refused('delete', deleteDoc(at));
++      /* eslint-enable no-await-in-loop */
++    }
++  });
++}
+diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
+index e7effe475..142b29bf8 100644
+--- a/tests/rules/helpers/districtIsolationSeeds.mjs
++++ b/tests/rules/helpers/districtIsolationSeeds.mjs
+@@ -434,6 +434,7 @@ export const ISOLATION_SEEDS = Object.freeze({
+   studentAliases: generic(SERVER_ONLY),
+   studentAnswerHistory: generic(SERVER_ONLY),
+   // A student's goal, its weekly look-backs and their own words: the studentGoals functions only (the goal-setting design, 5.6).
++  classGoalCycles: generic(SERVER_ONLY),
+   studentGoalCheckIns: generic(SERVER_ONLY),
+   studentGoalWords: generic(SERVER_ONLY),
+   studentGoals: generic(SERVER_ONLY),
