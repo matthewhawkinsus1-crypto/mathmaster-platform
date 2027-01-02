@@ -38,3 +38,7 @@ The join holds step 1 only: nothing of steps 2, 3 or 4. What is in the patch, be
 # The rehearsal of 1 January
 
 On the list as it stood that morning, every job ran and no fault in the product was found. It is replaced by the join above.
+
+# For the teacher-settings lane: the Classic row tried on the join
+
+`TRIAL-CLASSIC-ROW-ON-THE-JOIN.patch` is that lane's `01-CLASSIC-ROW.patch` (`ce3fbf3206fc`) cut on the joined tree: `b5224f3a75f4` becomes `a518654ba4ed`. Only a trial, on no list. Three files clash as first cut (`vite.config.js`, the every-switch-off page and one ledger record), each because two lanes add lines at one place; both sides stay. The ledger is clean and 518 near tests pass.
