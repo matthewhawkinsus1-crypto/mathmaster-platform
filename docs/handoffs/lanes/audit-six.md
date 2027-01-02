@@ -21,6 +21,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## 19e, nothing lies on the graphing calculator's keys (polish fixes lane, 2 January)
+
+`19e-NOTHING-ON-THE-GRAPHING-KEYS.patch`, `d9029875567c`, at `a2c7954dee`. I built the list's end tree `a709300a41d6`: with it, `110a87e1db3c`; main gives `144eff39e8d2`. Ledger clean against each. **TAKE, once the owner's yes is recorded.** A student sees it, in the new view only.
+
+- The fault is real. On main the resize button covers Enter's middle at 1366 and 1280 wide. Once moved, in a window 560 tall, seven keys are out of sight.
+- I measured eight window sizes, from 844 by 390 to 820 by 1180, with the calculator as it opens, moved to each side, made narrow and short, and at double text. At the size it opens, nothing covers any key. No key is under 44 wide, and the page does not scroll sideways. Dragging the button and its arrow keys still work.
+- **The 32 wide press area is right.** It is 44 tall, clear of every key, and works by keyboard. It is also what a finger gets on a tablet; that is a fair trade for a free Enter.
+- All three rules are needed: with any one taken out, the check goes red. With the old style sheet, 46 of 48 fail.
+- The whole frame part 214 of 214, tools 64, accessibility 6. Of 531 platform tests that touch these files or the calculator, 525 pass. The other 6 fail without the patch too: they need a package this machine lacks.
+- Left as it was: a student who makes the calculator shorter in a tall window still loses the last row of keys until they make it taller.
+- Small cost: pushed to the window's right edge, the round button loses about 3 pixels of its edge.
+- Not run: the whole suite, a real Chromebook or iPad.
+
 ## Patch 22, cut again, after Monday (polish fixes lane, 2 January)
 
 `22-ADDRESSES-AND-LATE-WORK-ON-BOTH-VIEWS.patch`, `b9a6df3cd948`, at `1fdfb55103`. **TAKE**, after 19d, 20 and 21. It replaces `a88fa36ad930`.
