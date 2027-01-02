@@ -15,7 +15,7 @@ The polish walk's row N130, mended. One patch, in the new student view only. The
 
 **A second one beside it.** When a student moves the calculator in a window 650 tall or less, its last row of keys, seven with Enter, is out of sight.
 
-**What a user sees change.** The keys leave 12 more pixels at their right edge and the resize button stands there, over nothing (`before-1366x768.png`, `after-1366x768.png`). Keys are 44 wide, were 46. The part of the button that takes a press is 32 wide, was 44; as tall as before, and it looks the same. A moved calculator keeps all its rows of keys in sight.
+**What a user sees change.** The keys leave 12 more pixels at their right edge and the resize button stands there, over nothing (`before-1366x768.png`, `after-1366x768.png`). Keys are 44 wide, were 46. The part of the button that takes a press is 32 wide, was 44; as tall as before, and it looks the same. A calculator the student has moved keeps its last row of keys in sight, at the height it opened with. The narrower press area is the same on a touch tablet: 44 tall, clear of the keys, and the arrow keys work on it.
 
 **How.** Three rules (one changed, two new) of `studentQuestion.css`, which today's view does not use. No line of script. First load: 434,927 bytes before and after. The question frame's own style sheet, loaded with a question, is 226 bytes longer (38 compressed).
 
@@ -26,3 +26,7 @@ The polish walk's row N130, mended. One patch, in the new student view only. The
 **Not changed, seen on the way.** In today's view, on the ABC keys, the resize button begins at Enter's very middle; on the other two key pages the middle is clear. A calculator a student makes as narrow as it goes should have the same fault there, by its sizes; not tried.
 
 **Order:** it opens as set 7, after sets 3 to 6 are on main, so that the switch ledger measures it against the tree before it, where it is clean. (All the sets at once against a main without set 3 show one change without a box in `lessonLinksPreflight.js`; that is the measuring, not a fault.)
+
+**Left as it was, or nearly (audit six's findings):** a student who makes the calculator shorter in a tall window still loses its last row of keys, as before. Moved to the window's very right edge, the round button loses about 3 pixels.
+
+**Audit six, 2 January:** TAKE on the first cut (`d9029875567c`, the same code). Each of the three rules is needed: with any one out the check is red.
