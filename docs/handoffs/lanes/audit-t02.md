@@ -5,7 +5,7 @@ Branch `claude/lane-audit-t02`. No product code here. A security finding is neve
 ## The owner's answers, and the next pieces (2 January 2027)
 
 - **Base:** Monday's end tree, built here from main `79087a5276b4`: 46 patches, every sha256 and every tree checked, end `a709300a41d6`.
-- None of 01 to 07 is in that tree. They are to be cut again on it; the verdicts below are for the bases they name.
+- **The role's footing for new pieces:** 01, 02, 03, 05, 06, 04 and 07, with every byte audited below, apply on the launch line's tip `b27256ecaeb3`; tree `bb5fcf79ab9f`. It differs from the tree audited with all seven (`b5f808c2b5dc`) in eight files under `slice-patches/` and no other, so the verdicts stand there. Ledger as one commit: 0 from `666581f983f9`; 1 from the line, where 03b is for. They are not on `a709300a41d6`.
 - This audit wrote its own answer on the first count after two weeks (Q984) before reading the lane's. The lanes lead has it.
 - **Verdicts on the new pieces:** none yet.
 
