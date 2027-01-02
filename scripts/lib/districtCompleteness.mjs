@@ -51,10 +51,11 @@ export const completenessFingerprint = (report) => {
  * incomplete. Every other collection stays strict.
  *   authThrottle: once claimRequired is on, a wrong guess at a student ID on no roster is counted in a throttle
  *                 record with no district (the typed ID and a counter only): nothing says which district a
- *                 mistyped ID belongs to.
+ *                 mistyped ID belongs to. So is a wrong guess by a first sign-in still awaiting its district
+ *                 (the record is then named for the signed-in account).
  */
 export const EXPECTED_WITHOUT_DISTRICT = Object.freeze({
-  authThrottle: 'a wrong guess at a student ID on no roster is counted with no district: nothing says which district a mistyped ID belongs to',
+  authThrottle: 'a wrong guess made before anything says a district (a student ID on no roster, or a sign-in still awaiting its district) is counted with none: nothing says which district it belongs to',
 });
 const expectedWithoutDistrict = (collection) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collection);
 

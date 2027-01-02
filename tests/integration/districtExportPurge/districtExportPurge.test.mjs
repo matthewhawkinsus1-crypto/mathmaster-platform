@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { DEFAULT_PURGE_AFTER_END_DAYS } from '../../../functions/shared/districtRecord.mjs';
-import { encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
+import { SKIP_REASONS, encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
 import { CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE, PURGE_CHANGED_FILE, purgeDistrictData } from '../../../scripts/lib/districtPurge.mjs';
 import { readExportFile } from '../../../scripts/lib/districtExportVerify.mjs';
 import { UNLISTED_SUBCOLLECTION, isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
@@ -231,6 +231,66 @@ test('one district, records not yet stamped (as they are today): assumed, export
   Object.keys(platform).forEach((place) => assert.deepEqual(after[place], platformBefore[place], place));
   const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, CERTIFICATE_FILE), 'utf8'));
   assert.deepEqual([certificate.complete, certificate.deleted.documents, certificate.export.ownership], [true, districtPaths.length - 2, 'assumed-single-district']);
+});
+
+test('a wrong guess at a student ID, counted with no district, is nobody\'s: the export is complete beside it, both tools accept it, and it is left as it was', async () => {
+  await clearDatabase();
+  const north = testDistrictFixture({ district: 'north-test', students: 2, values, record: { status: 'ended', endedAt: daysAgo(DEFAULT_PURGE_AFTER_END_DAYS + 1) } });
+  const south = testDistrictFixture({ district: 'south-test', students: 1, values });
+  const platform = platformFixture({ values });
+  // What the server writes for a wrong guess (EXPECTED_WITHOUT_DISTRICT): a counter and no district. And a throttle record that says its district.
+  const guesses = { 'authThrottle/student_ZZ999': { failures: 2 }, 'authThrottle/student_ZZ998': { failures: 1 } };
+  const northsOwn = { 'authThrottle/student_NORTH-TEST-STU-1': { failures: 1, district: 'north-test' } };
+  await seedEmulator(db, { ...north, ...south, ...platform, ...guesses, ...northsOwn }, { project: PROJECT });
+  const seeded = await everything();
+  const notNorths = Object.fromEntries(Object.entries(seeded).filter(([place]) => !Object.hasOwn(north, place) && !Object.hasOwn(northsOwn, place)));
+
+  const exportDir = newDirectory('export');
+  const exported = script('export-district-data.mjs', ['--district', 'north-test', '--execute', '--project', PROJECT, '--out', exportDir, '--operator', 'Test Operator']);
+  assert.equal(exported.status, 0, exported.stdout + exported.stderr);
+  assert.match(exported.stdout, /Not this district's, and not against completeness: authThrottle: 2 record\(s\) with no district, left where they are and in no district's export: /);
+  assert.match(exported.stdout, /\nComplete\. Check it with: /);
+  const verified = script('verify-district-export.mjs', [exportDir]);
+  assert.equal(verified.status, 0, verified.stdout + verified.stderr);
+  const { manifest, records } = exportedRecords(exportDir);
+  assert.deepEqual([manifest.complete, manifest.incompleteBecause, manifest.ownership], [true, [], 'stamped']);
+  assert.deepEqual(Object.keys(records).sort(), [...Object.keys(north), ...Object.keys(northsOwn)].sort(), 'the district\'s own throttle record is taken, the guesses are not');
+  assert.deepEqual(manifest.skipped.filter((entry) => entry.reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT).map((entry) => [entry.collection, entry.documents]), [['authThrottle', 2]]);
+  assert.deepEqual(await everything(), seeded, 'the export wrote nothing');
+
+  const certificateDir = newDirectory('certificate');
+  const purged = script('purge-district-data.mjs', ['--district', 'north-test', '--export', exportDir, '--execute', '--project', PROJECT, '--i-understand-this-deletes', '--operator', 'Test Operator', '--out', certificateDir]);
+  assert.equal(purged.status, 0, purged.stdout + purged.stderr);
+  const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, CERTIFICATE_FILE), 'utf8'));
+  assert.deepEqual([certificate.complete, certificate.remaining, certificate.deleted.documents], [true, [], Object.keys(north).length + 1 - 2]);
+  // The certificate the district is handed says what was left, how many and why.
+  assert.deepEqual(certificate.leftAsNobodys.map((entry) => [entry.collection, entry.documents]), [['authThrottle', 2]]);
+  assert.match(fs.readFileSync(path.join(certificateDir, CERTIFICATE_TEXT_FILE), 'utf8'), /\n- Not this district's, and left where they are: authThrottle, 2 record\(s\)\. The record carries no district by design/);
+  const after = await everything();
+  assert.deepEqual(Object.keys(after).sort(), [...Object.keys(notNorths), 'districts/north-test', 'districts/north-test/settings/policy'].sort());
+  Object.keys(notNorths).forEach((place) => assert.deepEqual(after[place], notNorths[place], place));
+  Object.keys(guesses).forEach((place) => assert.deepEqual(after[place], guesses[place], place));
+
+  // A guess named for one of the district's own students may be the district's: not complete, and it says what clears it.
+  const [southStudent] = Object.keys(south).filter((place) => /^grades\/[^/]+$/.test(place)).map((place) => place.split('/')[1]);
+  await db.doc(`authThrottle/student_${southStudent.toUpperCase()}`).set({ failures: 2 });
+  const named = script('export-district-data.mjs', ['--district', 'south-test', '--execute', '--project', PROJECT, '--out', newDirectory('export')]);
+  assert.equal(named.status, 1);
+  assert.match(named.stderr, /THIS EXPORT IS NOT COMPLETE:\n {2}authThrottle: 1 record\(s\)\. The record carries no district, as its kind may by design, but it is named for one of this district's own people[^\n]*It goes when that person next signs in \(one named googleLink_: when that account is linked to its student ID\), or, for a student, when a teacher resets the PIN/);
+  await db.doc(`authThrottle/student_${southStudent.toUpperCase()}`).delete();
+  // A class code typed where the ID goes names no person: nobody's, and the export is complete beside it.
+  await db.doc('classJoinCodes/ACD349').set({ classId: 'south-test-class-1', district: 'south-test' });
+  await db.doc('authThrottle/student_ACD349').set({ failures: 1 });
+  const swapped = script('export-district-data.mjs', ['--district', 'south-test', '--execute', '--project', PROJECT, '--out', newDirectory('export')]);
+  assert.equal(swapped.status, 0, swapped.stdout + swapped.stderr);
+  assert.match(swapped.stdout, /authThrottle: 3 record\(s\) with no district, left where they are/);
+  await db.doc('authThrottle/student_ACD349').delete();
+  // A record of any other collection with no district is judged as every record is.
+  await db.doc('grades/nobody').set({ name: 'Nobody says' });
+  const strict = script('export-district-data.mjs', ['--district', 'south-test', '--execute', '--project', PROJECT, '--out', newDirectory('export')]);
+  assert.equal(strict.status, 1);
+  assert.match(strict.stderr, /THIS EXPORT IS NOT COMPLETE:\n {2}grades: 1 record\(s\)\. /);
+  assert.doesNotMatch(strict.stderr, /authThrottle/);
 });
 
 test('the seeder writes only to the emulator', async () => {

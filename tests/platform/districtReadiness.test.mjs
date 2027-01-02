@@ -856,7 +856,7 @@ test('3. authThrottle records without a district are expected: said apart on a R
   const lines = readinessLines(facts);
   const throttle = topic(lines, 'backfill authThrottle');
   assert.deepEqual([throttle.status, throttle.code], [READINESS.READY, EXPECTED_WITHOUT_DISTRICT_CODE]);
-  assert.equal(throttle.why, '3 records without a district, expected and not counted against readiness: a wrong guess at a student ID on no roster is counted with no district: nothing says which district a mistyped ID belongs to (counted now)');
+  assert.equal(throttle.why, '3 records without a district, expected and not counted against readiness: a wrong guess made before anything says a district (a student ID on no roster, or a sign-in still awaiting its district) is counted with none: nothing says which district it belongs to (counted now)');
   assert.ok(lines.filter((entry) => entry.number === 3).every((entry) => entry.status === READINESS.READY), 'line 3 stays READY');
   const report = readinessReport(facts);
   const lineThree = readinessReasons({ report, project: facts.project, district: facts.district, now: new Date(facts.checkedAt) }).filter((reason) => /line 3/.test(reason));

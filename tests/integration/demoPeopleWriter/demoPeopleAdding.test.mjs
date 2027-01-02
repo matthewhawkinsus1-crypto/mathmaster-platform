@@ -200,6 +200,15 @@ test('the undo refuses, deleting nothing, once anyone has used the people: a cha
   await db.doc('studentAssignmentOverrides/o1').set({ studentId: student });
   await refused(/Not every record could be judged/);
   await db.doc('studentAssignmentOverrides/o1').delete();
+  // A wrong guess counted with no district (authThrottle, by design). Named for an ID nobody has, it is nobody's and
+  // the undo is not held up; named for one of these people it may be the demo's, and cannot be judged.
+  await db.doc('authThrottle/student_ZZ999').set({ failures: 2 });
+  const beside = undoTool(['--run', outDir]);
+  assert.equal(beside.status, 0, beside.stderr);
+  await db.doc(`authThrottle/student_${String(student).toUpperCase()}`).set({ failures: 2 });
+  await refused(/Not every record could be judged\. authThrottle: 1 record\(s\)\. The record carries no district, as its kind may by design, but it is named for one of this district's own people/);
+  await db.doc(`authThrottle/student_${String(student).toUpperCase()}`).delete();
+  await db.doc('authThrottle/student_ZZ999').delete();
   for (const account of [{ uid: `student:${student}` }, { uid: 'teacher-five', email: `five@${DOMAIN}` }]) {
     await auth.createUser(account); // eslint-disable-line no-await-in-loop
     await refused(/1 of these people have a sign-in account/); // eslint-disable-line no-await-in-loop
