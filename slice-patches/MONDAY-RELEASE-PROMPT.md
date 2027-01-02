@@ -1,6 +1,6 @@
 # The Monday release, the new student view and the finished work that was switched off: the prompt for the owner's terminal
 
-**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 5 and 6, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
+**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 5 to 7, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
 
 **This page is not a yes.** It has two writing steps, the index file and the release, and each has its own typed yes. Not run by anybody yet.
 
@@ -18,7 +18,7 @@ It comes after the second settings release, which was closed on 1 January 2027.
 - **The way back for one student** is a link: the site's address with `?classic=1` at the end. That student then has today's view on that device. `?studentView=new` brings the new one back. There is no button for it. A Chromebook that forgets everything at sign-out forgets this too.
 - **An old browser keeps today's view by itself:** Chrome before 105, Safari before 15.4, Firefox before 121. Nothing is said on the screen, and nothing is wrong.
 - On a phone, closing a worked example no longer brings the keypad up at once, and on the smallest phones the task makes room for the work while the keypad is up.
-- On a short Chromebook screen the calculator fits, and the graphing calculator's keys stay in sight.
+- On a short Chromebook screen the calculator fits, and the graphing calculator's keys stay in sight. Its resize button no longer lies over the Enter key.
 - On a phone or a turned tablet the box a student types in stays in sight above the number keypad.
 - Worked examples move, step by step, when the student presses Next or Play. Classwork can open with notes, if the teacher ticked it.
 - On a Test, a tool a student never touched counts as "no answer yet". No score changes.
@@ -43,12 +43,12 @@ It comes after the second settings release, which was closed on 1 January 2027.
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9 and 10, which are for tests only) · 2. the new student view, with a teacher's Classic choice #1044 (25, three of them, `main-11`, `19c` and `19d`, for tests and checks only) · 3. the switch-on set, with the look-alike set #1045 (17) · 4. the export's mend #1046 (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
-| How many merges that is | 6 |
-| Program files changed | `133 files changed, 3255 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
+| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9 and 10, which are for tests only) · 2. the new student view, with a teacher's Classic choice #1044 (25, three of them, `main-11`, `19c` and `19d`, for tests and checks only) · 3. the switch-on set, with the look-alike set #1045 (17) · 4. the export's mend #1046 (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) · 7. nothing lies on the graphing calculator's keys (`19e`, students see it) `<GRAPHING_KEYS_PULL_REQUEST>` (1) |
+| How many merges that is | 7 |
+| Program files changed | `133 files changed, 3259 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | 287 functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
-| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q947 (`main-7`), Q948 (the look-alike set), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934, Q945 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q950 (`19d`), Q952 (finishing on Tuesday), Q902 (export), Q943 and Q904 (the demo's two patches). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
+| The owner's yes | `<NUMBER>` for this release. The parts have theirs: Q288, Q900, Q901, Q906, Q931 (keypad), Q935, Q936 (`main-5`, `main-6`), Q942 (`main-8`), Q947 (`main-7`), Q948 (the look-alike set), Q744, Q768, Q940, Q941 (student view 16 to 18), Q923 to Q926, Q929, Q934, Q945 (student view), Q927 (Classic choice), Q747, Q748, Q912 to Q915, Q917 to Q921, Q932 (switch-on set; Q747, Q748 and Q921 are 0009's), Q933 (index file), Q950 (`19d`), Q1025 (`19e`), Q952 (finishing on Tuesday), Q902 (export), Q943 and Q904 (the demo's two patches). **Until the owner has said yes to `<NUMBER>`, this page does not start** |
 
 **The look-alike set is in this release,** with its switch `FOLD_LOOK_ALIKE_CHARACTERS` on. **It changes how answers are marked:** a letter or digit that looks right but was pasted, or typed on another keyboard, as a different character (`４９` for `49`) gets the mark its plain spelling gets, right or wrong. Work already marked is not marked again. Functions and website must hold it together: between the two, a screen can say one thing and the server another.
 
@@ -83,7 +83,7 @@ Twelve switches go on. `SCREENS_FOLLOW_DISTRICT` is new and stays **false**.
 
 The owner's yes to these totals: **Q949** (it replaces Q946 and Q938). A different figure goes back to the owner before this page is used.
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` Measured on 1 January on the closed list, before the merges: all 57 patches joined on the live commit, tree `d7572223fe2a`. Patches that came in after that change tests and GitHub's checks and nothing else. With them the list has 62 patches and ends in tree `a709300a41d6`, which the merged commit should have. Everything here is measured on that commit again. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+`<BYTES_MEASURED_ON_THE_COMMIT>` Measured on 1 January on the closed list, before the merges: all 57 patches joined on the live commit, tree `d7572223fe2a`. Patches came in after that: for tests and GitHub's checks, and `19e`, one style sheet of the new student view. With them the list has 63 patches and ends in tree `261cd45ad920`, which the merged commit should have. Measured there on 2 January: the same to within one byte, and the functions, rules and index as before. Everything here is measured on that commit again. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school. In the lanes' runs a whole Live Challenge failed once: at its second lobby the teacher's console did not count a student within 15 seconds. It did not happen again in 10 more tries, and the cause is not known; these changes do not touch the console or its server code.
 
@@ -161,7 +161,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-monday/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. Two things look odd here and are right before the release: the functions' commit is printed with its first 12 characters only, and `≠ local HEAD` stands at both. **STOP on any other difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 7 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. Two things look odd here and are right before the release: the functions' commit is printed with its first 12 characters only, and `≠ local HEAD` stands at both. **STOP on any other difference.**
 
 **The switches:**
 
@@ -241,7 +241,7 @@ It asks for the project's id. I open that window with `tmux attach -t monday-ind
 . ~/mathmaster-monday/names.sh && node scripts/release-firebase.mjs --only functions,path-admin,hosting | tee "$NOTES/plan.txt"
 ```
 
-Expect: `133 files changed, 3255 insertions(+), 668 deletions(-)`; nothing from the second; 287 functions on both sides and `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `functions,path-admin,hosting`; at the end `Plan only.` In the trial it was 43 steps: 39 groups of functions, two checks, one last function alone (`closeOverdueLiveChallengeRounds`), path-admin, hosting. The two checks may say `else path-admin, rules and Hosting wait`; those are only words. **STOP on any difference, and if indexes, rules or database have a STEP of their own.**
+Expect: `133 files changed, 3259 insertions(+), 668 deletions(-)`; nothing from the second; 287 functions on both sides and `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `functions,path-admin,hosting`; at the end `Plan only.` In the trial it was 43 steps: 39 groups of functions, two checks, one last function alone (`closeOverdueLiveChallengeRounds`), path-admin, hosting. The two checks may say `else path-admin, rules and Hosting wait`; those are only words. **STOP on any difference, and if indexes, rules or database have a STEP of their own.**
 
 **If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
 
@@ -323,7 +323,7 @@ I sign in as the teacher of `R2 check`, use **Upload Assignment File** and choos
 | S4 | The student opens the Classwork question. **First comes the note of row T2, then a worked example: no fault.** The student presses `Go to Classwork`, closes the example, types half an answer, loads the page again and opens the question again | The half answer is still there |
 | S5 | **The way back:** the same student opens `SITE/?classic=1` | Today's student view, with the same work and grades. It stays today's view after another reload |
 | S6 | The same student opens `SITE/?studentView=new` | The new view again |
-| S7 | **On a real Chromebook, by my own hands:** student two signs in with Google, opens the lesson, solves **the Practice question `5x = 35`** by keyboard and touchpad (**not Classwork: rows T3 and T4 need it untouched**), submits, and presses Full screen once | The new Home; nothing covers the answer box or Submit; the answer counts. `Full screen is not available here` is no fault |
+| S7 | **On a real Chromebook, by my own hands:** student two signs in with Google, opens the lesson, solves **the Practice question `5x = 35`** by keyboard and touchpad (**not Classwork: rows T3 and T4 need it untouched**), submits, and presses Full screen once | The new Home; nothing covers the answer box or Submit; the answer counts. If the question offers the graphing calculator: open it, show its keys, type 1 and press the middle of Enter; a new line comes. `Full screen is not available here` is no fault |
 | S8 | **On a real phone, by my own hands:** student one signs in by PIN, opens a question, taps its box so that the number keypad comes, types, turns the phone on its side and back | The places are in a bar at the bottom. **The box being typed in stays in sight above the keypad** each time. If a worked example is open and the student closes it, the keypad does not jump up by itself. Submit can be reached |
 | S9 | I, as the teacher, open the preview of a student | Today's student view. That is right: the preview does not change |
 
