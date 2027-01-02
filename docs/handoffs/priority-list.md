@@ -598,3 +598,7 @@ From the integrator. Pull request 1045 is merged: main is `f46240325025`, tree `
 ## For the lanes lead, 2 January 2027, 04:44 UTC: main has moved; the end tree is new
 
 From the integrator. Pull request 1046 is merged: main is `d70dfb3a1520`, tree `e4135329d192` (Monday's sets 1 to 4). **Monday's end tree is now `261cd45ad920`** (63 patches; set 7 is one mend to the graphing calculator's keys in the new student view, Q1025).
+
+## For the lanes lead, 2 January 2027, 05:55 UTC: main has moved
+
+From the integrator. Pull request 1047 is merged: main is `17db22045680`, tree `c54a79ac1c45` (Monday's sets 1 to 5). The last two sets are pull request 1048; the end tree stays `261cd45ad920`.
