@@ -11,6 +11,7 @@ Base: `claude/monday-6-7-last`, commit `f70b8c2cfa22`, tree `261cd45ad920`. Appl
 | `03-CONFERRING-AND-LOOK-BACK-SERVER.patch` | `13c38e1b7dce1f6fc55c46c3787ffbaaa064570c234b1a7155a01947633be9cb` | `dd18175a96fb` | the teacher confers on a goal; the student looks back on it; server only, behind `GOAL_CYCLES` (off) |
 | `04-CLASS-VIEW-AND-RECORD-SERVER.patch` | `56c57b2d62870acbb5b43ac121db36c5bc6e26239c9934d623a3852a49d88043` | `16595e865a43` | the teacher's class view and the record of a cycle; server and one pure rule, behind `GOAL_CYCLES` (off) |
 | `05-CYCLE-SCREENS.patch` | `2fa264ae19000726fe2b4888976d6326ff737c614de1655892be3fda2cf69a0b` | `81cc8e6a163b` | the student's cycle goal panel and the teacher's class cycle screen with its printed or saved record; in no built file while the switch is off |
+| `06-CYCLE-JOURNEY-IN-A-BROWSER.patch` | `f8793e13100bb90d6856176b9e893f16be7ad8cc718bbb664df94c4b460c8d1b` | `c9cc1b7c2c41` | one goal cycle through both screens and the real functions, in a real browser, with made-up people; test files, and one change to the teacher's screen (on/off choices are buttons a finger can hit) |
 
 ## 00: what it is
 
@@ -186,3 +187,29 @@ first load; the student's panel now keeps its own copy of two sentences, held eq
 fold test's pin. `cycleGoalModel` and `goalCycleModel` tests were written after their files.
 
 **Not run:** any browser (patch 07), the whole suite on this patch, the whole emulator suites.
+
+## 06: one cycle through both screens, in a real browser
+
+`tests/browser/goalCycleJourney.mjs` (and its config, `goalCycleScreens.vite.config.mjs`). How to run is at its
+top: the Firestore emulator only, on this machine; the screens' calls are answered by the functions themselves
+with the switches stood in as on. Twelve invented students, one invented teacher.
+
+What it walks: the teacher starts a cycle with changed settings; a student sets a goal by keyboard alone; days
+pass (the only step done behind the screens: the cycle and goal are written again some days earlier, as the store
+writes them, and two pieces of class work are put on record); the student's card and the teacher's row show the
+same figure; the teacher confers and changes the plan, with a private note; the student sees what was agreed and
+never the note (looked for in everything sent to the student and in the page); the student looks back; the
+teacher closes the cycle, prints the record three ways and saves it as text. Then four other people are refused by
+the server: another teacher, an administrator, a student, and the same teacher from another district.
+
+On the way, each screen on a laptop and a phone, light and dark (12 views): no sideways scroll, no control under
+44 px, no dim text, and axe finds no WCAG 2.1 A or AA problem.
+
+**Found by it and fixed:** the teacher's tick boxes were smaller than a finger; they are now on/off buttons that
+say "pressed" to a screen reader and show a tick.
+
+**Ran:** twice in a row, all checks passed (94 checks). Fold, first-load, model and browser-guard tests again, 24.
+Ledger clean.
+
+**Not covered here:** the new student view and the new teacher view (patch 07). A screen reader itself was not
+run: what it is told is checked by role, name, live region and focus.
