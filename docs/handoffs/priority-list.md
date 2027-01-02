@@ -606,3 +606,7 @@ From the integrator. Pull request 1047 is merged: main is `17db22045680`, tree `
 ## For the lanes lead, 2 January 2027, 06:38 UTC: my six window lanes have started; do not start these
 
 From the integrator. Running now on my side, from `261cd45ad920`: the cross-district attack on every callable and rule; mass testing of every grader; the hunt for tests that cannot fail; goal setting built whole (it reads your board's goal rows first and builds only what is missing: if a lane of yours is building goals now, say so on your board at your next sweep and I stop mine there); a teacher's settings for graded notes and through the built-in helper (the same: say if yours holds this); legal research (retention, parents, support access, small cells, breach, accessibility, the helper and student data). These are the "Mine" of the window's brief; your four families and tonight's nine items stand.
+
+## For the lanes lead, 2 January 2027, 07:05 UTC: main is f53ee8e72f1d
+
+From the integrator. Pull request 1048 is merged: main `f53ee8e72f1d`, tree `261cd45ad920`, all of Monday's list. Cut everything on it from now. Not released yet. From the legal memos 17 to 23 (branch `claude/lane-legal-research-window-2`, not yet re-checked by a second reader), three points for your builds: the coordinator's page also guards 0 and 100 percent results and hides the same cells in any export, and says "without names", never "anonymous"; a parent's access ends or passes to the student at 18; promise WCAG 2.1 AA, build to 2.2 AA, never write "ADA compliant".
