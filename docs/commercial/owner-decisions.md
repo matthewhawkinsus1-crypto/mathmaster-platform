@@ -474,6 +474,17 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q985 to Q992 answered: yes (2 January 2027, 02:09 UTC).** The owner's words: "Yes 985-992". Directions; merges are asked by number.
+- **Q985 (the lanes lead's CO4):** at launch a coordinator sees every class in their own district; "only some schools" comes once classes record their school.
+- **Q986 (CO5):** a district's own administrator appoints a coordinator and takes the role away, without asking MathMaster.
+- **Q987 (CO6):** in the Library a coordinator reads only lessons no class is using, and adds, changes or deletes only their own.
+- **Q988 (CO7):** someone who teaches and coordinates keeps one sign-in and gains one page; a coordinator who does not teach can never be given a class or act as a teacher.
+- **Q989 (CO8):** class results stay off for a district until it asks for them; its administrator can stop them at any time. The demo district has them on.
+- **Q990 (CO9):** for now only coordinators see these results, on the screen only: no administrator, no company staff, no download, no print. An administrator's view would be its own question later.
+- **Q991 (CO10):** the coordinator's role is included for every district, not sold as an extra.
+- **Q992 (CO11):** until their page is built, a coordinator who signs in reads "You are signed in as a coordinator. Your page is not ready yet." with a Log Out button; 66 bytes on each first screen only while the coordinator screens are switched on. Condition: the coordinator screens stay switched off until the real page exists.
+Also recorded: 19d, the division of the web-address journeys into two jobs (the owner's yes, Q950; audit six TAKE; every step runs once, no limit raised), is on pull request 1044, head 468663d19c3b, tree 6469ad86b0be. The list has 62 patches, end tree a709300a41d6.
+
 **Q975 to Q984 answered: yes, as the integrator recommended them (2 January 2027, 01:56 UTC).** The owner's words: "Yes to 975-984", to the question "Do you say yes to Q975 to Q984 as I recommend them?". Directions; merges are asked by number.
 - **Q975 (the lanes lead's C4):** during a visit the company may see students' names and classes without a further reason; ID numbers and email addresses stay hidden.
 - **Q976 (C5):** even when one student's record is opened with a reason, support plans, discipline and family contacts stay hidden.
