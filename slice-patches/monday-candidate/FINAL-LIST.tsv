@@ -61,3 +61,4 @@ pull request	branch	patch	sha256	tree after
 5	claude/lane-demo-district-rehearsal	slice-patches/demo-on-monday/1-the-demos-own-screens.patch	90023b582ba53e8a03dd801b1372303572ec4fb3c21d311c8653c7555f09060d	447878790da9
 5	claude/lane-demo-district-rehearsal	slice-patches/demo-on-monday/2-the-rehearsal-the-walk-and-ci.patch	ec4b8d92ce1a51ba3cf5305ff9536c16447641318e2eb617c61bc1436485c69f	c54a79ac1c45
 6	claude/lane-support-records	slice-patches/classic-view-checks/CLASSIC-VIEW-IS-CHECKED.patch	1b9bb9c56bb27b4cf8bcf650e8fec1026e485f1b1fc44400ce65f481f226d677	a709300a41d6
+7	claude/lane-polish-fixes	slice-patches/new-student-view/on-main/19e/19e-NOTHING-ON-THE-GRAPHING-KEYS.patch	2de92cd4d7f0dfdec9490f64eb4bf4660bee8f55c6a25875a0e11c6efd2858df	261cd45ad920

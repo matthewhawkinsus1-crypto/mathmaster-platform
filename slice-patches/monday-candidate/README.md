@@ -2,7 +2,7 @@
 
 **Not a deliverable.** The list closed on Friday 1 January 2027, 18:00 UTC. Each set goes to main as its own pull request, in this order; each is made on main after the one before it is there. This page says which patches, which tree each gives, and what was run on it.
 
-Base: main `39c9edb0c258`. 62 patches, no clash. **End tree: `a709300a41d6`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
+Base: main `39c9edb0c258`. 63 patches, no clash. **End tree: `261cd45ad920`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
 
 | Pull request | Patches | Tree after it | Switch ledger, against the tree before it |
 | --- | --- | --- | --- |
@@ -12,10 +12,11 @@ Base: main `39c9edb0c258`. 62 patches, no clash. **End tree: `a709300a41d6`.** E
 | 4. The export mend. Pull request 1046 | 1 | `e4135329d192` | clean |
 | 5. The demo's patches 1 and 2 | 2 | `c54a79ac1c45` | clean |
 | 6. The classic view is checked (tests only) | 1 | `a709300a41d6` | clean |
+| 7. Nothing on the graphing keys (19e) | 1 | `261cd45ad920` | clean |
 
 **The ledger is clean only in this order.** Measured against today's main, the demo's tree is red: its hunks belong to screens the sets before it bring. So its pull request is opened when they are on main.
 
-**After the close** five patches came in, tests only, each taken by an audit. They change every tree after them; no other patch changed. The first two are last in the keypad set, for what its pull request showed in CI; the third is first in the new view's set, the fourth and fifth last in it.
+**After the close** six patches came in, each taken by an audit: first five, tests only. They change every tree after them; no other patch changed. The first two are last in the keypad set, for what its pull request showed in CI; the third is first in the new view's set, the fourth and fifth last in it.
 
 - `main-9-GUARD-ON-CI-PLAYWRIGHT` (two files): without it every guarded browser script stops on CI's Playwright 1.55.0.
 - `main-10-SDK-PROBE-FAILS-NOTHING` (five files): the database library's own question whether the network is up is still blocked and said, but no longer fails a run. Any other address still does.
@@ -23,13 +24,17 @@ Base: main `39c9edb0c258`. 62 patches, no clash. **End tree: `a709300a41d6`.** E
 - `19c-SUPPORTS-CHECK-WAITS-FOR-TRANSLATE` (one browser script): the check looked for Translate a moment before it was offered. It now waits, and asks for Read aloud and Translate both, not for one of them.
 - `19d-WEB-ADDRESS-JOB-IN-TWO` (the workflow and its test): the web-address job in CI took 23 to 25 of its 25 minutes. It is two jobs now; every step is kept and no limit is raised.
 
+The sixth, `19e-NOTHING-ON-THE-GRAPHING-KEYS`, is the seventh pull request by itself, last in the order (the owner's Q1025). It changes what a student sees, so it is not tests only; no tree before it changes.
+
 The six trees as the list closed: `4b5f75cb343e`, `240871cfe875`, `5e318f105eea`, `0a644ab1ec7a`, `c51c170b4713`, `d7572223fe2a`. With `main-9` alone: `3ff47d4cb7aa`, `bd552a154e4e`, `fbeff4fac107`, `9630ca6bb23e`, `200a9a42db04`, `fb5ed51eebb5`. With `main-10` too: `1916d77183a1`, `f4d91c88cb92`, `d47de585d0eb`, `6ecee9686ed9`, `6e79e55da89c`, `2e1afe3055ee`. With `main-11` too: `1916d77183a1`, `eb3def0c5324`, `71fb04752486`, `479508cc1cf6`, `84612a4ee9f8`, `bd3e3067376b`. With 19c too: `1916d77183a1`, `73fcd920c234`, `b49f7bf2aa15`, `3198cd74be39`, `63ade0af969a`, `804f32b3c087`.
 
 **First load** against main, sign-in / student Home / teacher Home, compressed: **+340 / +2,195 / -27,422 bytes**.
 
 ## What was run
 
-On `a709300a41d6`, the end tree, 2 January: platform suite 25,257 passed, 2 skipped; one test was red from a log file left in the folder by an earlier run, and is green without it. Lint without an error.
+On `261cd45ad920`, the end tree, 2 January (the polish lane's run): platform suite 25,258 passed, 2 skipped, 0 failed. Here: 19e's own checks green; the whole question script 348 of 349, and the one red, a 60-second wait on a busy machine, green in 8 of 8 tries after.
+
+On `a709300a41d6`, the tree after pull request 6, 2 January: platform suite 25,257 passed, 2 skipped; one test was red from a log file left in the folder by an earlier run, and is green without it. Lint without an error.
 
 On `2e1afe3055ee`: the node test that `main-9` and `main-10` change, green.
 
