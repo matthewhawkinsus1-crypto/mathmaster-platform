@@ -1,0 +1,3236 @@
+diff --git a/docs/architecture/GRADER_MASS_TEST.md b/docs/architecture/GRADER_MASS_TEST.md
+new file mode 100644
+index 000000000..ed2b2f027
+--- /dev/null
++++ b/docs/architecture/GRADER_MASS_TEST.md
+@@ -0,0 +1,81 @@
++# The grader mass test
++
++A student's answer is read by several graders that must agree: the box on the
++screen, the server, the shared answer-equivalence code, My Math Path, a secure
++test's close, and the tool graders. The grader fuzz harness
++([GRADER_FUZZ.md](GRADER_FUZZ.md)) types seeded cases. This types **every
++question**: for each box of each lesson, bank and secure test it writes the
++key the ways a student really types it, and near-misses that must be wrong,
++sends each to every grader that reads that box, and holds every verdict to an
++independent reading of the answer.
++
++It is tests and a script only. Nothing in the application loads it.
++
++## What it covers
++
++| Corpus | What | Graders compared |
++| --- | --- | --- |
++| `lessons` | every typed box of every lesson file, two seats | the screen's check, the server, the assignment matcher; and each right number typed in another box of the same question |
++| `banks` | every typed field of every active My Math Path and CCMR question, every variant row | the Path box, the Path grader, the secure close; beside them, for information, the lesson route |
++| `secure` | every typed field of every secure test row | the same |
++| `stepAlgebra` | lesson, demo and Path Step Algebra items | the device, the server, the older string check, the Path contract |
++| `systems` | the systems tool's boxes and the `system` family | the device, the server, Path |
++| `solverRace` | every structure, three draws | the round's check, the Path contract |
++| `lineGraph` | every Graph the Line slot, two draws: the graph, the choices, the built equation | the line check |
++| `scalar` | literal, fraction, pair and system single boxes | the device, the server |
++
++## How a verdict is judged
++
++`variants.mjs` writes, for a key, a list of typed answers, each in a named
++class and each marked:
++
++- **right**: the key's value in another spelling (a trailing zero, a mixed
++  number, a minus sign that is not the keyboard's, spaces, swapped sides);
++- **wrong**: a slip (a sign, off by one, the reciprocal, the other direction
++  of an inequality, the right number in the wrong box);
++- **open**: a rule, not arithmetic (an unreduced fraction, `x = 5` in a number
++  box, a percent for a number). These are counted by what each grader does and
++  never judged.
++
++A right or wrong variant is kept only when a reading that shares no code with
++the graders confirms it: `exactNumber.mjs` (whole-number fractions, no
++floating point) for numbers and pairs, and the parity audit's math oracle for
++expressions. A variant no reading confirms is dropped and counted.
++
++What is then reported, by class:
++
++| Type | Meaning |
++| --- | --- |
++| `right-marked-wrong` | a right answer a student's grader marks wrong |
++| `wrong-marked-right` | a wrong answer a student's grader marks right |
++| `graders-differ` | two graders that must agree give one answer two verdicts |
++| `right-held` | the box holds a right answer back to be retyped (nothing is recorded) |
++| `held-and-would-be-right` | one grader holds what another marks right |
++| `routes-differ` | a bank field graded as a lesson box would be marked otherwise (for information: the two are set up differently) |
++| `threw` | a grader threw |
++
++Every verdict is timed. One slower than `--slow-ms` (500) is listed.
++
++## Running it
++
++```
++node scripts/mass-test-graders.mjs --shard 0/4 --corpus lessons,banks,secure --out s0.json   # and 1/4, 2/4, 3/4 beside it
++node scripts/mass-test-graders.mjs --corpus stepAlgebra,systems,solverRace,lineGraph,scalar --out tools.json
++node scripts/mass-test-graders.mjs --merge s0.json s1.json s2.json s3.json tools.json --out all.json --markdown findings.md
++```
++
++The whole run is about twelve minutes of processor time. It reads only, and
++writes only `--out` and `--markdown`.
++
++## What holds it
++
++`tests/platform/graderMassTest.test.mjs` runs a fixed slice (every 97th box,
++and a capped pass of the tool corpora) and fails on a cause that
++`scripts/grader-mass-test-known.json` does not list, on a throw, and on a slow
++student-facing verdict. The list is what the run finds today, by type and
++class. It only shrinks: an entry goes when its cause is mended and the mend's
++switch is on. Adding one is the owner's decision, because it says a way of
++marking a student's answer is accepted.
++
++The findings of the first full run, and the mends cut from it, are in
++[docs/audits/2027-01-02-grader-mass-test.md](../audits/2027-01-02-grader-mass-test.md).
+diff --git a/docs/audits/2027-01-02-grader-mass-test.md b/docs/audits/2027-01-02-grader-mass-test.md
+new file mode 100644
+index 000000000..af262a802
+--- /dev/null
++++ b/docs/audits/2027-01-02-grader-mass-test.md
+@@ -0,0 +1,98 @@
++# Grader mass test: first full run, 2 January 2027
++
++Measured on `f70b8c2cf` (the head of `claude/monday-6-7-last`). How the run
++works: [docs/architecture/GRADER_MASS_TEST.md](../architecture/GRADER_MASS_TEST.md).
++Nothing here changes a verdict a student gets: every mend below ships behind a
++switch that is off, and turning one on is the owner's decision.
++
++## Counts
++
++| | |
++| --- | --- |
++| Lesson items (57 lessons, two seats) | 2,216 |
++| My Math Path and CCMR bank rows | 3,590 |
++| Secure test rows | 3,741 |
++| Tool questions (Step Algebra 125, systems 56, Solver Race 147, Graph the Line 154, single boxes 70) | 552 |
++| Boxes typed into | 8,249 (7,500 with variants; the rest are choices, drawings and keys no reader could take apart) |
++| Typed answers run | 217,876: 144,356 that must be right, 29,314 that must be wrong, 44,206 rule questions |
++| Verdicts compared | 1,236,179 |
++| Variants dropped because no independent reading confirmed them | 1,507 |
++| Right numbers typed into the wrong box of the same question | 612 |
++
++## What held
++
++- **No wrong answer was marked right** by any grader, in 29,314 tries and 612 wrong-box tries.
++- **The screen and the server never differed** on a lesson box, a Step Algebra item, a systems box or a single box.
++- **My Math Path and a secure test's close never differed** on a bank or secure field.
++- **No grader threw.**
++- **Every grader a student waits on answered within 92 ms**; the mean is under 0.6 ms (Step Algebra about 2 ms).
++- Every stored key of the tool corpora was recomputed with exact arithmetic and agrees; every key is marked right by its own box.
++
++## Findings, by cause
++
++Every row is a right answer. "Everywhere" means every grader that reads the box agrees on the wrong verdict.
++
++| Label | Cause | Example (typed → key) | Verdicts today | Where, how many | What is right | Mend |
++| --- | --- | --- | --- | --- | --- | --- |
++| GM-1 | A hyphen that is not the keyboard's: U+2010, U+2011, U+2012, U+FE63. The minus sign U+2212, the en dash and the full-width minus are already read. | `‐2` → `-2` (lesson `Algebra1_DOL3_Review_Honors` q16); `y = 3x ‐ 4` → `y = 3x - 4`; `2x(x‐1)(x^2+x+1)` (secure) | wrong everywhere | about 2,500 boxes for each of the four characters: lessons, banks, secure, systems check boxes, Solver Race, literal box | right | patch 2, switch `READ_HYPHENS_AS_MINUS` |
++| GM-2 | A character that takes no room (left by a paste or an input method): soft hyphen; zero-width space, joiner, non-joiner; word joiner; direction mark | `11` + soft hyphen → `11`; `5x + 2y = 26` + zero-width space (lesson `Algebra1_DOL5_Review` q04) | soft hyphen: wrong everywhere (6,623 verdict rows, every kind of box). The others: wrong in 137 lesson equation boxes, 29 bank fields (Path and secure wrong), the systems check boxes, Solver Race; held back by the 39 boxes that ask for a form | right | patch 2, switch `DROP_UNSEEN_CHARACTERS` |
++| GM-3 | A slash that is not the keyboard's: U+2044, U+2215. The full-width slash is already read. | `3⁄4` → `3/4` | wrong everywhere (232 lesson, 116 bank, 142 secure number boxes tried) | right | patch 2, switch `READ_SLASH_LOOK_ALIKES` |
++| GM-4 | Interval notation with a space between a sign and its number | `[ - 3,inf)` → `[-3,inf)` (bank `mm_A2_2C_v2_quadratic-root-domain-range`) | lesson route right; **Path wrong, secure wrong** | 39 bank interval fields, and the same fields in secure tests | right | patch 3, switch `INTERVAL_SIGN_MAY_STAND_APART` |
++| GM-4b | Interval endpoint with a leading plus | `(-3, +8)` → `(-3,8)` | lesson route right; Path wrong, secure wrong | 2 bank fields | right | not cut: two fields. Say if wanted. |
++| GM-5 | Digits split by a space are read as one number | `2 5` → `25`; `20 100` | right everywhere | every number box tried (495 lesson, 314 bank, 386 secure) | a rule for the owner: see the questions | not cut |
++| GM-6 | Tool boxes read with their own readers, not the shared one | systems check box: `236,000` → `236000`, `-1 1/5` → `-1.2`, full-width or bold digits, wrong on device and server. Solver Race relation: `x ≤ 3`, `x \le 3`, `x < -6.`, full-width, wrong in the round and in Path | wrong (both graders of each tool agree) | systems check boxes 87; Solver Race 147 questions; the Path Step Algebra row; the literal box (`(1250)` → `1,250`) | right, where a student can type it: the Solver Race and Step Algebra relation is written by the workspace, so only the systems check boxes and the literal box are reached by typing | not cut: a larger change, one per tool |
++| GM-7 | `system` question family: a full stop after the pair | `(4, 7).` → `(4, 7)` | device right, server right, **Path wrong** | 2 | right | not cut |
++| GM-8 | Pair boxes differ by where the question sits | `0, 3` and `[0, 3]` → `(0, 3)` | lesson boxes: right (78). Bank and secure pair fields: wrong (80) | a rule for the owner | not cut |
++
++GM-1, GM-2 and GM-3 do not reach the tool boxes of GM-6 even with their switches on: those boxes do not read through the shared reader.
++
++### Held back, not marked (nothing is recorded; the student retypes)
++
++- Graph the Line's built-equation boxes hold: `2.`, `-(2)`, a mixed number, and every GM-1 and GM-2 character.
++- The systems tool's typed x and y hold `(1)`, `(-5)`, `- 5`, an en dash minus.
++- A lesson number box holds `x = 11` for `11` (the server and the matcher would take it). By design.
++
++### Not findings
++
++- A bank field graded as though it were a lesson box differs for a written coefficient of one (`1x`) and a square written as a product (`x*x`): 735 verdict rows. The two are set up differently (a bank field names its own way of comparing), so this is the harness's model of a route no student takes, not a disagreement. It is reported as `routes-differ` and never fails the test.
++
++## What the graders do with the rule questions
++
++Counted, not judged. Each is the owner's rule.
++
++| Typed | What happens today |
++| --- | --- |
++| Unworked division for a whole number (`22/2` → `11`) | right in 1,112 of 1,131 lesson number boxes, and in bank and secure ones. The owner's rule against it is decided and not on this base. |
++| Inequality not solved (`2x > 10` → `x > 5`) | right in all 45 lesson and 53 bank inequality boxes tried. The owner's solved-form rule is decided and not on this base. |
++| Fraction not in lowest terms | right in 107 of 120 lesson boxes (the 13 ask for simplest form) |
++| `$11` → `11` | right almost everywhere (1,200 of 1,317 lesson boxes) |
++| `1100%` → `11` | wrong almost everywhere |
++| `=11` → `11` | held by the box; wrong if sent |
++| Capital letter (`X = 5` → `x = 5`) | right |
++| Em dash as minus | right |
++| A root as the power 1/2 or 0.5, `rad()` | wrong everywhere |
++| `**` for a power | held by the box; wrong if sent |
++| Cyrillic look-alike letters, `×` for the letter x | wrong everywhere (the owner's narrow list) |
++| `=>`, `=<`, `≦`, `⩽` | wrong everywhere |
++| Decimal comma (`0,5`) | wrong everywhere |
++| `1.1e3`, `1.1*10^3`, `1.1×10^3` | right in 39 of 40 lesson boxes; `1.1 x 10^3` wrong |
++| Pair in braces, with a semicolon, with no comma, as `x = 4, y = 7` | wrong everywhere |
++| Mixed number as a sum (`1+1/2`) | held by the box; wrong if sent |
++
++## The mends
++
++Each is its own patch under `slice-patches/grader-mass-testing/`, failing tests first, the same in every grader, behind a switch that is off.
++
++| Patch | Switch (off) | Changes, when on |
++| --- | --- | --- |
++| 2 | `READ_HYPHENS_AS_MINUS`, `DROP_UNSEEN_CHARACTERS`, `READ_SLASH_LOOK_ALIKES` in `functions/shared/typedEntryGuard.mjs` | GM-1, GM-2, GM-3: right in the secure close, Path, the assignment matcher, the device and the server, and in the literal, fraction, pair, system and table boxes. Wrong answers stay wrong. No authored key or choice changes verdict (every key in the repository swept). |
++| 3 | `INTERVAL_SIGN_MAY_STAND_APART` in `functions/shared/answerEquivalence.mjs` | GM-4: right in Path and in a secure test, as it is in a lesson today. |
++
++Each switch must be turned on for the browser and the server in the same release.
++
++## What was not run
++
++- The browser itself: every grader was called as a function, as the existing parity audit does. What the on-screen keyboard or the math editor can produce was not measured, so how often a student can really type a GM-1, GM-2 or GM-3 character is not known. A paste, a phone keyboard and an input method can.
++- Drawn answers (graphs, number lines, tables of drawn points) beyond Graph the Line's graph and choices.
++- 38 Step Algebra items that are not linear in one letter, and 117 systems items with no single typed solution.
++- Stored student work. Nothing stored was read, regraded or repaired.
+diff --git a/scripts/grader-mass-test-known.json b/scripts/grader-mass-test-known.json
+new file mode 100644
+index 000000000..eea7ea0aa
+--- /dev/null
++++ b/scripts/grader-mass-test-known.json
+@@ -0,0 +1,418 @@
++{
++  "note": "What the grader mass test finds on the base, by type and class of typed answer. tests/platform/graderMassTest.test.mjs holds a fixed slice of the run to this list: a cause not listed here fails it. Entries are removed as causes are mended; none is added without the owner.",
++  "measuredOn": "f70b8c2cf",
++  "causes": {
++    "graders-differ | full stop after the answer": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "held-and-would-be-right | currency sign nothing asked for": {
++      "verdicts": 40,
++      "questions": 20
++    },
++    "held-and-would-be-right | digits split by a space": {
++      "verdicts": 8,
++      "questions": 6
++    },
++    "held-and-would-be-right | em dash": {
++      "verdicts": 33,
++      "questions": 32
++    },
++    "held-and-would-be-right | percent for the number": {
++      "verdicts": 4,
++      "questions": 4
++    },
++    "held-and-would-be-right | the answer written with a letter": {
++      "verdicts": 2931,
++      "questions": 2881
++    },
++    "right-held | brackets round a negative number": {
++      "verdicts": 11,
++      "questions": 10
++    },
++    "right-held | brackets round the number": {
++      "verdicts": 29,
++      "questions": 19
++    },
++    "right-held | editor fraction, minus sign in front": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-held | editor fraction, minus sign in the numerator": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-held | en dash": {
++      "verdicts": 48,
++      "questions": 47
++    },
++    "right-held | figure dash U+2012": {
++      "verdicts": 100,
++      "questions": 83
++    },
++    "right-held | first coordinate: hyphen U+2010": {
++      "verdicts": 1,
++      "questions": 1
++    },
++    "right-held | full stop after the answer": {
++      "verdicts": 8,
++      "questions": 8
++    },
++    "right-held | full-width characters": {
++      "verdicts": 244,
++      "questions": 164
++    },
++    "right-held | full-width minus": {
++      "verdicts": 89,
++      "questions": 72
++    },
++    "right-held | full-width slash": {
++      "verdicts": 18,
++      "questions": 18
++    },
++    "right-held | hyphen U+2010": {
++      "verdicts": 100,
++      "questions": 83
++    },
++    "right-held | left-to-right mark after the answer": {
++      "verdicts": 283,
++      "questions": 203
++    },
++    "right-held | mathematical bold digits": {
++      "verdicts": 244,
++      "questions": 164
++    },
++    "right-held | minus sign in a bracketed numerator": {
++      "verdicts": 3,
++      "questions": 3
++    },
++    "right-held | minus sign outside brackets": {
++      "verdicts": 52,
++      "questions": 35
++    },
++    "right-held | minus sign U+2212": {
++      "verdicts": 37,
++      "questions": 37
++    },
++    "right-held | mixed number": {
++      "verdicts": 11,
++      "questions": 11
++    },
++    "right-held | mixed number with a thin space": {
++      "verdicts": 11,
++      "questions": 11
++    },
++    "right-held | no-break hyphen U+2011": {
++      "verdicts": 100,
++      "questions": 83
++    },
++    "right-held | second coordinate: hyphen U+2010": {
++      "verdicts": 1,
++      "questions": 1
++    },
++    "right-held | small hyphen-minus U+FE63": {
++      "verdicts": 100,
++      "questions": 83
++    },
++    "right-held | soft hyphen after the answer": {
++      "verdicts": 283,
++      "questions": 203
++    },
++    "right-held | space after the minus sign": {
++      "verdicts": 11,
++      "questions": 10
++    },
++    "right-held | trailing decimal point": {
++      "verdicts": 90,
++      "questions": 38
++    },
++    "right-held | word joiner after the answer": {
++      "verdicts": 283,
++      "questions": 203
++    },
++    "right-held | zero-width joiner after the answer": {
++      "verdicts": 283,
++      "questions": 203
++    },
++    "right-held | zero-width non-joiner after the answer": {
++      "verdicts": 283,
++      "questions": 203
++    },
++    "right-held | zero-width space after the answer": {
++      "verdicts": 283,
++      "questions": 203
++    },
++    "right-held | zero-width space inside the answer": {
++      "verdicts": 154,
++      "questions": 132
++    },
++    "right-marked-wrong | ≤ sign": {
++      "verdicts": 10,
++      "questions": 10
++    },
++    "right-marked-wrong | ≤ sign, no spaces": {
++      "verdicts": 10,
++      "questions": 10
++    },
++    "right-marked-wrong | ≤ signs": {
++      "verdicts": 6,
++      "questions": 6
++    },
++    "right-marked-wrong | ≥ sign": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-marked-wrong | ≥ sign, no spaces": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-marked-wrong | brackets round the number": {
++      "verdicts": 1,
++      "questions": 1
++    },
++    "right-marked-wrong | chain written as two inequalities joined by AND": {
++      "verdicts": 12,
++      "questions": 12
++    },
++    "right-marked-wrong | chain written as two inequalities joined by AND, other order": {
++      "verdicts": 12,
++      "questions": 12
++    },
++    "right-marked-wrong | editor \\ge": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-marked-wrong | editor \\ge, no spaces": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-marked-wrong | editor \\geq": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-marked-wrong | editor \\geq, no spaces": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-marked-wrong | editor \\le": {
++      "verdicts": 10,
++      "questions": 10
++    },
++    "right-marked-wrong | editor \\le, no spaces": {
++      "verdicts": 10,
++      "questions": 10
++    },
++    "right-marked-wrong | editor \\leq": {
++      "verdicts": 10,
++      "questions": 10
++    },
++    "right-marked-wrong | editor \\leq, no spaces": {
++      "verdicts": 10,
++      "questions": 10
++    },
++    "right-marked-wrong | figure dash U+2012": {
++      "verdicts": 2476,
++      "questions": 2453
++    },
++    "right-marked-wrong | first coordinate: hyphen U+2010": {
++      "verdicts": 63,
++      "questions": 63
++    },
++    "right-marked-wrong | first coordinate: space after the minus sign": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "right-marked-wrong | full stop after the answer": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "right-marked-wrong | full-width characters": {
++      "verdicts": 188,
++      "questions": 135
++    },
++    "right-marked-wrong | full-width minus": {
++      "verdicts": 43,
++      "questions": 33
++    },
++    "right-marked-wrong | full-width slash": {
++      "verdicts": 8,
++      "questions": 3
++    },
++    "right-marked-wrong | hyphen U+2010": {
++      "verdicts": 2513,
++      "questions": 2490
++    },
++    "right-marked-wrong | left-to-right mark after the answer": {
++      "verdicts": 333,
++      "questions": 280
++    },
++    "right-marked-wrong | mathematical bold digits": {
++      "verdicts": 87,
++      "questions": 34
++    },
++    "right-marked-wrong | mathematical italic letters": {
++      "verdicts": 30,
++      "questions": 30
++    },
++    "right-marked-wrong | mixed number": {
++      "verdicts": 8,
++      "questions": 3
++    },
++    "right-marked-wrong | mixed number with a thin space": {
++      "verdicts": 8,
++      "questions": 3
++    },
++    "right-marked-wrong | narrow no-break spaces round the signs": {
++      "verdicts": 39,
++      "questions": 39
++    },
++    "right-marked-wrong | no-break hyphen U+2011": {
++      "verdicts": 2476,
++      "questions": 2453
++    },
++    "right-marked-wrong | no-break spaces round the signs": {
++      "verdicts": 39,
++      "questions": 39
++    },
++    "right-marked-wrong | read from the other side (≤ sign)": {
++      "verdicts": 7,
++      "questions": 7
++    },
++    "right-marked-wrong | read from the other side (≥ sign)": {
++      "verdicts": 10,
++      "questions": 10
++    },
++    "right-marked-wrong | second coordinate: hyphen U+2010": {
++      "verdicts": 59,
++      "questions": 59
++    },
++    "right-marked-wrong | second coordinate: leading plus": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "right-marked-wrong | small hyphen-minus U+FE63": {
++      "verdicts": 2476,
++      "questions": 2453
++    },
++    "right-marked-wrong | soft hyphen after the answer": {
++      "verdicts": 6623,
++      "questions": 6483
++    },
++    "right-marked-wrong | thin spaces round the signs": {
++      "verdicts": 39,
++      "questions": 39
++    },
++    "right-marked-wrong | thousands commas": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "right-marked-wrong | thousands commas and cents": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "right-marked-wrong | trailing decimal point": {
++      "verdicts": 24,
++      "questions": 24
++    },
++    "right-marked-wrong | word joiner after the answer": {
++      "verdicts": 283,
++      "questions": 230
++    },
++    "right-marked-wrong | zero-width joiner after the answer": {
++      "verdicts": 283,
++      "questions": 230
++    },
++    "right-marked-wrong | zero-width non-joiner after the answer": {
++      "verdicts": 283,
++      "questions": 230
++    },
++    "right-marked-wrong | zero-width space after the answer": {
++      "verdicts": 283,
++      "questions": 230
++    },
++    "right-marked-wrong | zero-width space inside the answer": {
++      "verdicts": 296,
++      "questions": 274
++    },
++    "routes-differ | capital letters": {
++      "verdicts": 6,
++      "questions": 6
++    },
++    "routes-differ | coefficient of one written": {
++      "verdicts": 487,
++      "questions": 487
++    },
++    "routes-differ | decimal for a fraction": {
++      "verdicts": 3,
++      "questions": 3
++    },
++    "routes-differ | decimal with no leading zero": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "routes-differ | first coordinate: space after the minus sign": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "routes-differ | left-to-right mark after the answer": {
++      "verdicts": 25,
++      "questions": 25
++    },
++    "routes-differ | mixed number written as a sum": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "routes-differ | narrow no-break spaces round the signs": {
++      "verdicts": 39,
++      "questions": 39
++    },
++    "routes-differ | no-break spaces round the signs": {
++      "verdicts": 39,
++      "questions": 39
++    },
++    "routes-differ | second coordinate: leading plus": {
++      "verdicts": 2,
++      "questions": 2
++    },
++    "routes-differ | square written as a product": {
++      "verdicts": 248,
++      "questions": 248
++    },
++    "routes-differ | the answer written with a letter": {
++      "verdicts": 4,
++      "questions": 4
++    },
++    "routes-differ | thin spaces round the signs": {
++      "verdicts": 39,
++      "questions": 39
++    },
++    "routes-differ | trailing zero": {
++      "verdicts": 3,
++      "questions": 3
++    },
++    "routes-differ | trailing zeros": {
++      "verdicts": 3,
++      "questions": 3
++    },
++    "routes-differ | word joiner after the answer": {
++      "verdicts": 25,
++      "questions": 25
++    },
++    "routes-differ | zero-width joiner after the answer": {
++      "verdicts": 25,
++      "questions": 25
++    },
++    "routes-differ | zero-width non-joiner after the answer": {
++      "verdicts": 25,
++      "questions": 25
++    },
++    "routes-differ | zero-width space after the answer": {
++      "verdicts": 25,
++      "questions": 25
++    },
++    "routes-differ | zero-width space inside the answer": {
++      "verdicts": 25,
++      "questions": 25
++    }
++  }
++}
+diff --git a/scripts/lib/graderMassTest/corpus.mjs b/scripts/lib/graderMassTest/corpus.mjs
+new file mode 100644
+index 000000000..d51fe76bf
+--- /dev/null
++++ b/scripts/lib/graderMassTest/corpus.mjs
+@@ -0,0 +1,71 @@
++/*
++ * THE BANK QUESTIONS THE GRADER MASS TEST ANSWERS: EVERY ROW, AS ISSUED.
++ *
++ *   bankQuestions({ draws })  every active document of every My Math Path and
++ *                             CCMR bank (functions/seeds/pathQuestionBank),
++ *                             every variant row of it, drawn by the
++ *                             production generator on `draws` fixed seeds
++ *   secureQuestions()         every variant row of every secure assessment
++ *                             (functions/seeds/secureAssessments)
++ *
++ * The fuzz harness's corpus draws one variant of each family; this walks
++ * every row. Deterministic: files sorted, fixed seeds. Read only.
++ */
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { effectivePathVariants, generatePathInstanceWithRetries, hasPathGenerator } from '../../../functions/shared/pathQuestionGeneration.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const require = createRequire(import.meta.url);
++const { compilePathRecordForStorage } = require('../../../functions/lib/pathFirestoreShape.js');
++
++const documentsOf = (file) => {
++  const parsed = JSON.parse(readFileSync(file, 'utf8'));
++  return Array.isArray(parsed) ? parsed : (parsed.documents || parsed.items || parsed.questions || []);
++};
++
++const rowsOf = (item) => {
++  let document = item;
++  try { document = compilePathRecordForStorage({ ...item, active: true }).document || item; } catch { /* graded as authored */ }
++  let rows;
++  try { rows = effectivePathVariants(document); } catch { rows = null; }
++  return rows?.length ? rows.map((row, index) => ({ template: row.template || row, index: row.variantIndex ?? index })) : [{ template: document, index: 0 }];
++};
++
++const issued = (template, seed) => {
++  if (!hasPathGenerator(template)) return template;
++  try { return generatePathInstanceWithRetries(template, seed, 4)?.question || null; } catch { return null; }
++};
++
++export function* bankQuestions({ draws = 1 } = {}) {
++  const directory = path.join(ROOT, 'functions/seeds/pathQuestionBank');
++  for (const file of readdirSync(directory).filter((name) => name.endsWith('_pathQuestionBank_seed.json')).sort()) {
++    const bank = file.replace('_pathQuestionBank_seed.json', '');
++    for (const item of documentsOf(path.join(directory, file))) {
++      if (item.active === false) continue;
++      for (const { template, index } of rowsOf(item)) {
++        for (let draw = 0; draw < draws; draw += 1) {
++          const question = issued(template, `grader-mass-test-${draw}`);
++          if (question) yield { source: `${bank}:${item.id}#${index}${draws > 1 ? `~${draw}` : ''}`, question };
++        }
++      }
++    }
++  }
++}
++
++export function* secureQuestions() {
++  const directory = path.join(ROOT, 'functions/seeds/secureAssessments');
++  for (const file of readdirSync(directory).filter((name) => name.endsWith('.json')).sort()) {
++    const name = file.replace('.json', '');
++    for (const item of documentsOf(path.join(directory, file))) {
++      if (item.active === false) continue;
++      for (const { template, index } of rowsOf(item)) {
++        const question = issued(template, 'grader-mass-test-0');
++        if (question) yield { source: `secure:${name}:${item.id}#${index}`, question };
++      }
++    }
++  }
++}
+diff --git a/scripts/lib/graderMassTest/exactNumber.mjs b/scripts/lib/graderMassTest/exactNumber.mjs
+new file mode 100644
+index 000000000..8bce64a4a
+--- /dev/null
++++ b/scripts/lib/graderMassTest/exactNumber.mjs
+@@ -0,0 +1,131 @@
++/*
++ * AN EXACT READING OF A TYPED NUMBER, FOR THE GRADER MASS TEST.
++ *
++ * The mass test (scripts/mass-test-graders.mjs) types thousands of spellings
++ * of each key and asks every grader for a verdict. Whether a spelling IS the
++ * key's value cannot be asked of a grader, so it is read here: with BigInt
++ * fractions, nothing of the platform's answer layer and no floating point.
++ *
++ *   readNumber(text) -> { n, d, percent, unit } | null
++ *
++ * n/d is in lowest terms with d > 0. It reads what the variant generator
++ * writes and nothing cleverer: an optional sign in any face, digits with
++ * thousands commas, a decimal, a fraction (a/b, \frac{a}{b}), a mixed number
++ * (a b/c, a\frac{b}{c}), a power of ten (1.2e3, 1.2*10^3), a percent sign,
++ * a leading currency sign or a trailing unit word. Anything else is null,
++ * and the generator then drops the variant instead of guessing.
++ *
++ * Pure.
++ */
++
++const gcd = (a, b) => { let x = a < 0n ? -a : a; let y = b < 0n ? -b : b; while (y) [x, y] = [y, x % y]; return x; };
++
++export const fraction = (n, d = 1n) => {
++  if (d === 0n) return null;
++  const sign = d < 0n ? -1n : 1n;
++  const g = gcd(n, d) || 1n;
++  return { n: (sign * n) / g, d: (sign * d) / g };
++};
++export const sameFraction = (a, b) => Boolean(a && b) && a.n === b.n && a.d === b.d;
++export const add = (a, b) => fraction(a.n * b.d + b.n * a.d, a.d * b.d);
++export const multiply = (a, b) => fraction(a.n * b.n, a.d * b.d);
++export const negate = (a) => ({ n: -a.n, d: a.d });
++export const isWhole = (a) => a.d === 1n;
++/** A fraction as a number, for tolerances only. */
++export const approximate = (a) => Number(a.n) / Number(a.d);
++/** Whether n/d ends as a decimal, and that decimal's text (no sign handling surprises). */
++export const terminatingDecimal = (a) => {
++  let d = a.d;
++  let places = 0;
++  for (const prime of [2n, 5n]) while (d % prime === 0n) d /= prime;
++  if (d !== 1n) return null;
++  let scaled = a.n < 0n ? -a.n : a.n;
++  let denominator = a.d;
++  while (denominator !== 1n) {
++    scaled *= 10n;
++    const g = gcd(scaled, denominator);
++    scaled /= g; denominator /= g;
++    places += 1;
++    if (places > 40) return null;
++  }
++  const digits = scaled.toString().padStart(places + 1, '0');
++  const text = places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits;
++  return `${a.n < 0n ? '-' : ''}${text}`;
++};
++
++const MINUS = /[\u2212\u2013\u2014\u2010\u2011\u2012\uFE63\uFF0D]/g;
++const INVISIBLE = /[\u200B\u200C\u200D\u200E\u2060\u00AD\uFEFF]/g;
++const SPACE = /[\u00A0\u2000-\u200B\u202F\u205F\u3000\uFEFF\t]/g;
++const FULL_WIDTH = /[\uFF01-\uFF5E]/g;
++
++const plainFaces = (text) => String(text)
++  .replace(FULL_WIDTH, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
++  .replace(/[\u{1D7CE}-\u{1D7FF}]/gu, (character) => String((character.codePointAt(0) - 0x1D7CE) % 10))
++  .replace(INVISIBLE, '')
++  .replace(MINUS, '-')
++  .replace(SPACE, ' ')
++  .replace(/[\u2044\u2215]/g, '/');
++
++const decimalOf = (digits) => {
++  const match = /^(\d*)(?:\.(\d*))?$/.exec(digits);
++  if (!match || (!match[1] && !match[2])) return null;
++  const places = (match[2] || '').length;
++  return fraction(BigInt(`${match[1] || '0'}${match[2] || ''}`), 10n ** BigInt(places));
++};
++
++const unsigned = (source) => {
++  let text = source.trim();
++  // 1,200 and 1,200.50: commas only between groups of three.
++  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(text)) text = text.replace(/,/g, '');
++  const simple = decimalOf(text);
++  if (simple) return simple;
++  let match = /^(\d+(?:\.\d+)?)\s*(?:e|E)\s*([+-]?\d+)$/.exec(text) || /^(\d+(?:\.\d+)?)\s*(?:\*|×|·|\\times|\\cdot|x)\s*10\s*\^\s*\{?\(?\s*([+-]?\d+)\s*\)?\}?$/.exec(text);
++  if (match) {
++    const base = decimalOf(match[1]);
++    const power = BigInt(match[2]);
++    if (power > 60n || power < -60n) return null;
++    return power >= 0n ? multiply(base, fraction(10n ** power)) : multiply(base, fraction(1n, 10n ** -power));
++  }
++  match = /^(\d+)\s*\/\s*(\d+)$/.exec(text) || /^\\d?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}$/.exec(text);
++  if (match) return fraction(BigInt(match[1]), BigInt(match[2]));
++  match = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(text) || /^(\d+)\s*\\d?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}$/.exec(text);
++  if (match) {
++    const part = fraction(BigInt(match[2]), BigInt(match[3]));
++    return part && add(fraction(BigInt(match[1])), part);
++  }
++  return null;
++};
++
++/** The value of a typed number, or null when this reader does not read it. */
++export const readNumber = (input) => {
++  let text = plainFaces(input).trim().replace(/\.$/, (dot, at, whole) => (/\d\.$/.test(whole) && !/\.\d*\.$/.test(whole) ? '' : dot));
++  let unit = null;
++  let percent = false;
++  const currency = /^([+-]?)\s*\$\s*/.exec(text);
++  if (currency) { unit = '$'; text = `${currency[1]}${text.slice(currency[0].length)}`; }
++  if (/%$/.test(text)) { percent = true; text = text.slice(0, -1).trim(); }
++  const degrees = /\s*(°|deg|degrees)$/.exec(text);
++  if (degrees) { unit = '°'; text = text.slice(0, degrees.index); }
++  const word = /^([^A-Za-z]*\d[^A-Za-z]*?)\s*([A-Za-z]{1,12}(?:\^?[23]|[²³])?)$/.exec(text);
++  if (word && !/[eE]$/.test(word[2]) && !/^x$/.test(word[2])) { unit = word[2]; text = word[1].trim(); }
++  let sign = 1n;
++  const wrapped = /^\(\s*(.*)\s*\)$/.exec(text);
++  if (wrapped && !/[()]/.test(wrapped[1])) text = wrapped[1];
++  const signed = /^([+-])\s*(.*)$/.exec(text);
++  if (signed) { if (signed[1] === '-') sign = -1n; text = signed[2]; }
++  const inner = /^\(\s*(.*)\s*\)$/.exec(text);
++  if (inner && !/[()]/.test(inner[1])) text = inner[1];
++  // A sign inside a fraction: 3/-4, (-3)/4, \frac{-3}{4}.
++  let value = unsigned(text);
++  if (!value) {
++    const parts = /^\(?\s*([+-]?)\s*(\d+)\s*\)?\s*\/\s*\(?\s*([+-]?)\s*(\d+)\s*\)?$/.exec(text) || /^\\d?frac\s*\{\s*([+-]?)\s*(\d+)\s*\}\s*\{\s*([+-]?)\s*(\d+)\s*\}$/.exec(text);
++    if (parts) {
++      value = fraction(BigInt(parts[2]), BigInt(parts[4]));
++      if (value && (parts[1] === '-') !== (parts[3] === '-')) value = negate(value);
++    }
++  }
++  if (!value) return null;
++  if (sign < 0n) value = negate(value);
++  if (percent) value = multiply(value, fraction(1n, 100n));
++  return { ...value, percent, unit };
++};
+diff --git a/scripts/lib/graderMassTest/report.mjs b/scripts/lib/graderMassTest/report.mjs
+new file mode 100644
+index 000000000..9f09b247a
+--- /dev/null
++++ b/scripts/lib/graderMassTest/report.mjs
+@@ -0,0 +1,48 @@
++/*
++ * THE GRADER MASS TEST'S FINDINGS, AS A TABLE PEOPLE CAN RULE ON.
++ *
++ * One row per cause: what kind of finding, which grader, the kind of key,
++ * the class of spelling, what each grader said, how often, and one example
++ * (the question's id, the key, what was typed). Then the 'open' classes
++ * (a rule, not a fact): how many boxes each set of verdicts covers.
++ *
++ * Pure.
++ */
++const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
++const code = (value) => `\`${cell(value).replace(/`/g, "'") || ' '}\``;
++const TITLES = {
++  'right-marked-wrong': 'A right answer marked wrong',
++  'right-held': 'A right answer the box will not take',
++  'wrong-marked-right': 'A wrong answer marked right',
++  'graders-differ': 'Two graders give one answer two verdicts',
++  'open-graders-differ': 'Two graders differ on a spelling whose verdict is a rule',
++  'held-and-would-be-right': 'The box holds an entry the server would mark right if an older tab sent it',
++  'routes-differ': 'The same field as a lesson box and as a My Math Path box: two verdicts (two products, listed only)',
++  threw: 'A grader threw',
++};
++
++export const findingsMarkdown = (result) => {
++  const lines = ['# Grader mass test: findings', ''];
++  const { counts } = result;
++  lines.push(`${counts.boxes} boxes, ${counts.variants} variants (${counts.byExpect.right} right, ${counts.byExpect.wrong} wrong, ${counts.byExpect.open} open), ${counts.graderCalls} verdicts. ${counts.dropped} variants were dropped because the independent reading did not confirm them.`, '');
++  lines.push('## Time', '', '| Grader | Verdicts | Mean ms | Slowest ms |', '| --- | --- | --- | --- |');
++  for (const [name, slot] of Object.entries(result.timing)) lines.push(`| ${name} | ${slot.calls} | ${slot.meanMs} | ${slot.slowestMs} |`);
++  lines.push('');
++  for (const type of Object.keys(TITLES)) {
++    const causes = result.causes.filter((cause) => cause.type === type);
++    if (!causes.length) continue;
++    lines.push(`## ${TITLES[type]}`, '', '| Count | Questions | Grader | Key kind | Spelling class | Verdicts | Example: question | Key | Typed |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
++    for (const cause of causes) {
++      const example = cause.examples[0] || {};
++      lines.push(`| ${cause.count} | ${cause.questions} | ${cell(cause.grader)} | ${cell(cause.kind)} | ${cell(cause.cls)} | ${cell(cause.vector)} | ${cell(example.id)} | ${code(example.key)} | ${code(example.input)} |`);
++    }
++    lines.push('');
++  }
++  lines.push('## Spellings whose verdict is a rule: what each grader says today', '', '| Corpus | Key kind | Spelling class | Boxes | Verdicts (boxes) | Example key | Typed |', '| --- | --- | --- | --- | --- | --- | --- |');
++  for (const slot of result.open) {
++    const vectors = Object.entries(slot.byVector).sort((a, b) => b[1] - a[1]).map(([vector, count]) => `${vector} (${count})`).join('; ');
++    lines.push(`| ${slot.corpus} | ${slot.kind} | ${cell(slot.cls)} | ${slot.total} | ${cell(vectors)} | ${code(slot.example?.key)} | ${code(slot.example?.input)} |`);
++  }
++  lines.push('');
++  return lines.join('\n');
++};
+diff --git a/scripts/lib/graderMassTest/run.mjs b/scripts/lib/graderMassTest/run.mjs
+new file mode 100644
+index 000000000..cf646ade0
+--- /dev/null
++++ b/scripts/lib/graderMassTest/run.mjs
+@@ -0,0 +1,507 @@
++/*
++ * THE GRADER MASS TEST: EVERY TYPED BOX, EVERY SPELLING CLASS, EVERY GRADER.
++ *
++ * For every typed box of every lesson item (teacher-import-jsons and our own
++ * test lessons, as a student is given them) and every typed field of every
++ * My Math Path and CCMR bank, it types the variants of variants.mjs and asks
++ * each grader that reads such a box:
++ *
++ *   lesson box   screen   the box's own refusals, then the shared grader the
++ *                         screen calls, with the form rules applied
++ *                server   gradeServerResponse on the response as it is sent
++ *                matcher  matchesFieldAnswer, the field matcher under both
++ *   bank field   pathBox, path, secure: what a student on My Math Path or in
++ *                a secure test gets (the box's own holds, then the grade);
++ *                value, assignment, device, server, preflight: the same
++ *                field read as a lesson box and by Pre-Flight, listed where
++ *                that route differs (it is another product, with its own
++ *                rules), never failed
++ *
++ * and records, per CAUSE (the kind of key, the class of spelling and what
++ * each grader said; never the value):
++ *
++ *   right-marked-wrong   a spelling read back as the key's value is wrong
++ *   right-held           ... or the box will not let it be submitted
++ *   wrong-marked-right   a slip read back as another value is right
++ *   graders-differ       the screen and the server, or My Math Path and a
++ *                        secure test's close, give one answer two verdicts
++ *   open-graders-differ  the same, on a spelling whose verdict is a rule
++ *   threw, slow          a grader threw, or took longer than `slowMs`
++ *
++ * and, for every 'open' class (a rule, not a fact), how many boxes each
++ * grader marks right and wrong, so the rule as built can be read off.
++ *
++ * Two independent readings decide what a variant IS before a grader is
++ * asked: the exact fraction reader (exactNumber.mjs) for numbers, pairs,
++ * solutions and bounds, and the real-item audit's mathjs oracle
++ * (gradingParityAudit/mathOracle.mjs) for everything with letters. A 'right'
++ * variant the reading does not confirm is dropped and counted, never judged.
++ *
++ * Read only. Deterministic: no randomness; a shard is every n-th box.
++ */
++import { createRequire } from 'node:module';
++
++import { sameValue } from '../../../functions/shared/answerEquivalence.mjs';
++import { matchesFieldAnswer } from '../../../functions/shared/answerUtils.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../../functions/shared/ordinaryResponseGrading.mjs';
++import { fieldTexts, questionTexts } from '../../../functions/shared/lineFormPolicy.mjs';
++import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
++import { gradeResponseField } from '../../../src/grading/fieldGrader.js';
++import { formatProblemForResponse } from '../../../src/platform/interaction/answerShapeGuard.js';
++import { loadAnswerForms, withAnswerFormsApplied } from '../../../src/platform/interaction/useAnswerFormRules.js';
++import '../../../functions/shared/formSpecificFieldGrading.mjs';
++import { pathEntryProblem } from '../../../src/platform/path/pathResponseEntry.js';
++import { bankQuestions, secureQuestions } from './corpus.mjs';
++import { screenVerdict, serverVerdict, typedBoxesOf, verdictsAgree } from '../gradingParityAudit/audit.mjs';
++import { compareToKey } from '../gradingParityAudit/mathOracle.mjs';
++import { realItems } from '../gradingParityAudit/realItems.mjs';
++import { fieldKind } from '../gradingParityAudit/studentAnswers.mjs';
++import { approximate, readNumber } from './exactNumber.mjs';
++import { readBack, readKey, variantsFor } from './variants.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../../functions/lib/mathPath.js');
++const secureItems = require('../../../functions/lib/secureItems.js');
++
++await loadAnswerForms();
++
++const text = (value) => String(value ?? '');
++const plain = (value) => JSON.parse(JSON.stringify(value));
++const scalar = (value) => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
++
++/* ------------------------------------------------------------------ what the box asks for */
++
++const ASKS = {
++  fractionAsked: /\bfractions?\b|lowest terms|simplest form|improper|mixed numbers?/i,
++  decimalAsked: /\bdecimals?\b/i,
++  simplestAsked: /lowest terms|simplest form|simplif|reduce/i,
++  improperAsked: /improper/i,
++  roundingAsked: /round|nearest|approximat|estimate|about\b/i,
++};
++
++/** What the student reads asks of the box (and what the field itself states). */
++export const factsOf = (question = {}, field = {}) => {
++  const read = [...fieldTexts(field), ...questionTexts(question), field.answerFormat, field.inputContract?.format].map(text).join(' \n ');
++  const facts = Object.fromEntries(Object.entries(ASKS).map(([name, pattern]) => [name, pattern.test(read)]));
++  facts.formAsked = ['equivalence', 'gradingMode', 'answerForm', 'lineForm', 'numberRules'].some((name) => field[name]) || /\bform\b|standard form|slope-intercept|point-slope|factored|expanded/i.test(read);
++  facts.tolerance = Number(field.numericTolerance) > 0 ? Number(field.numericTolerance) : 0;
++  if (field.answerForm === 'fraction') facts.fractionAsked = true;
++  return facts;
++};
++
++/* ------------------------------------------------------------------ the variants of a box, read back */
++
++/** A typed answer with every face, width and invisible space taken off again (nothing of the platform's). */
++const withoutFaces = (value) => text(value)
++  .replace(/[\uFF01-\uFF5E]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
++  .replace(/[\u{1D44E}-\u{1D467}]/gu, (character) => String.fromCharCode(97 + character.codePointAt(0) - 0x1D44E))
++  .replace(/\u210E/g, 'h')
++  .replace(/\u{1D70B}/gu, 'π')
++  .replace(/[\u2212\u2013\u2010\u2011\u2012\uFE63\uFF0D]/g, '-')
++  .replace(/[\u200B\u200C\u200D\u200E\u2060\u00AD\uFEFF]/g, '')
++  .replace(/[\u00A0\u2009\u202F\t]/g, ' ')
++  .replace(/ ?([+=<>-]) ?/g, (match, sign, at, whole) => (/[\u00A0\u2009\u202F]/.test(text(value)) ? sign : match));
++
++
++/**
++ * The variants of one key with each one's reading: kept as 'right' or 'wrong'
++ * only where an independent reading confirms it; 'open' otherwise.
++ */
++export const confirmedVariants = ({ key, accepted = [], field = {}, facts = {}, seed = 'mass' }) => {
++  const { kind, variants } = variantsFor({ key, facts });
++  const dropped = [];
++  const out = [];
++  if (!kind) return { kind, variants: out, dropped };
++  const oracleKind = fieldKind({ ...field, answer: key });
++  const keys = [text(key), ...accepted.map(text)];
++  const reading = (candidate) => {
++    if (kind === 'number' || kind === 'pair') {
++      const verdicts = keys.map((one) => readBack(one, candidate));
++      if (verdicts.includes('same')) return 'same';
++      // An accepted answer this reader cannot read could still be this value.
++      return verdicts.every((verdict) => verdict === 'different') ? 'different' : verdicts[0] === 'different' && verdicts.slice(1).every((verdict) => verdict !== 'same') && accepted.every((one) => readKey(one)) ? 'different' : 'unread';
++    }
++    const bare = withoutFaces(candidate);
++    if (bare !== candidate && keys.includes(bare)) return 'same';
++    const verdicts = keys.map((one) => compareToKey(one, bare, oracleKind, seed));
++    if (verdicts.includes('same')) return 'same';
++    return verdicts.every((verdict) => verdict === 'different') ? 'different' : 'unread';
++  };
++  const keyNumber = kind === 'number' ? readNumber(key) : null;
++  for (const variant of variants) {
++    if (variant.expect === 'open') { out.push(variant); continue; }
++    const read = reading(variant.text);
++    if (variant.expect === 'right') {
++      if (read === 'same') out.push(variant);
++      else dropped.push({ ...variant, read });
++      continue;
++    }
++    // 'wrong': read back as another value, and outside any tolerance the box states.
++    if (read === 'same') { dropped.push({ ...variant, read }); continue; }
++    if (read === 'unread' && (kind === 'number' || kind === 'pair')) { dropped.push({ ...variant, read }); continue; }
++    if (read === 'unread' && !/wrong direction|not turned|strict|equals sign for|without its letter|another letter/.test(variant.cls)) { dropped.push({ ...variant, read }); continue; }
++    if (keyNumber) {
++      // Every number box has a tolerance: the one the box states, or the graders' own 0.000001.
++      const typed = readNumber(variant.text);
++      if (typed && Math.abs(approximate(typed) - approximate(keyNumber)) <= Math.max(facts.tolerance || 0, 1e-6) * 1.0001 + 1e-9) { dropped.push({ ...variant, read: 'inside the tolerance' }); continue; }
++    }
++    out.push(variant);
++  }
++  return { kind, variants: out, dropped };
++};
++
++/* ------------------------------------------------------------------ the graders */
++
++export const THREW = 'threw';
++
++export const timedCall = (timing, name, run) => {
++  const started = performance.now();
++  let verdict;
++  try { verdict = run(); } catch (error) { verdict = `${THREW}: ${text(error?.message).slice(0, 120)}`; }
++  const ms = performance.now() - started;
++  const slot = timing[name] || (timing[name] = { calls: 0, ms: 0, slowest: 0, slowestInput: null });
++  slot.calls += 1; slot.ms += ms;
++  if (ms > slot.slowest) { slot.slowest = ms; slot.slowestInput = null; slot.pending = true; }
++  return { verdict, ms };
++};
++export const timedAsync = async (timing, name, run) => {
++  const started = performance.now();
++  let verdict;
++  try { verdict = await run(); } catch (error) { verdict = `${THREW}: ${text(error?.message).slice(0, 120)}`; }
++  const ms = performance.now() - started;
++  const slot = timing[name] || (timing[name] = { calls: 0, ms: 0, slowest: 0, slowestInput: null });
++  slot.calls += 1; slot.ms += ms;
++  if (ms > slot.slowest) { slot.slowest = ms; slot.slowestInput = null; slot.pending = true; }
++  return { verdict, ms };
++};
++const noteSlowest = (timing, where) => {
++  for (const slot of Object.values(timing)) if (slot.pending) { slot.slowestInput = where; slot.pending = false; }
++};
++
++export const yes = (value) => (value === true ? 'right' : value === false ? 'wrong' : value);
++
++/** A lesson box: the screen, the server, and the field matcher under both. */
++const lessonVerdicts = (question, box, typed, timing) => {
++  const verdicts = {};
++  let screen = null;
++  const screenCall = timedCall(timing, 'screen', () => { screen = screenVerdict(question, box, typed); return screen.verdict; });
++  verdicts.screen = screenCall.verdict;
++  verdicts.screenWhy = screen?.why || null;
++  if (screen) {
++    let server = null;
++    verdicts.server = timedCall(timing, 'server', () => { server = serverVerdict(question, screen, box); return server.verdict; }).verdict;
++    // The whole item too: with every other box holding its key, it turns on this box.
++    if (server && screen.verdict === server.verdict && !verdictsAgree(screen, server)) verdicts.server = `${server.verdict} (whole item differs)`;
++  }
++  if (question.type === 'multiAnswer') verdicts.matcher = yes(timedCall(timing, 'matcher', () => matchesFieldAnswer(typed, box.field)).verdict);
++  return verdicts;
++};
++
++export const REFUSED = 'refused';
++/** A bank field as each product stores it (the fuzz harness's typedFields surfaces). */
++export const bankSurfaces = (field) => {
++  const assignmentField = { ...field, id: 'answer', label: field.label || 'Answer', answer: field.expected };
++  delete assignmentField.expected;
++  const question = { questionId: 'grader-mass-test', type: 'multiAnswer', prompt: 'Write the answer.', answerFields: [assignmentField] };
++  let grading = null;
++  try { grading = mathPath.privateGradingDefinition({ prompt: 'Write the answer.', responseFields: [field] }); } catch { grading = null; }
++  return { assignmentField, question, grading };
++};
++
++export const bankVerdicts = async ({ field, assignmentField, question, grading }, typed, timing) => {
++  const keys = [field.expected, ...(Array.isArray(field.accepted) ? field.accepted : [])];
++  const verdicts = {};
++  verdicts.value = yes(timedCall(timing, 'value', () => sameValue(typed, field.expected)).verdict);
++  verdicts.assignment = yes(timedCall(timing, 'assignment', () => matchesFieldAnswer(typed, assignmentField)).verdict);
++  verdicts.device = yes(timedCall(timing, 'device', () => {
++    const format = formatProblemForResponse(assignmentField, typed);
++    const entry = typedEntryNotice(typed, { words: field.type === 'text' || field.inputMode === 'text', keys });
++    if (format || entry) { verdicts.deviceWhy = format ? `format: ${format}` : `entry: ${text(entry).split('.')[0]}`; return REFUSED; }
++    return withAnswerFormsApplied(question, gradeMultiAnswerResponse(question, { answer: typed })).parts[0].isCorrect === true;
++  }).verdict);
++  verdicts.server = yes(timedCall(timing, 'server', () => {
++    const response = plain(normalizeOrdinaryResponse({ question, answerState: { parts: [{ id: 'answer', response: typed, isComplete: text(typed).trim() !== '' }] } }));
++    const result = gradeServerResponse({ question, response });
++    return result.graded ? result.parts?.[0]?.isCorrect === true : `ungraded:${result.reason}`;
++  }).verdict);
++  verdicts.preflight = yes(timedCall(timing, 'preflight', () => gradeResponseField(field, typed)?.isCorrect === true).verdict);
++  verdicts.pathBox = timedCall(timing, 'pathBox', () => (pathEntryProblem(field, typed) ? REFUSED : 'sent')).verdict;
++  if (grading) {
++    verdicts.path = yes((await timedAsync(timing, 'path', async () => (await mathPath.gradeResponse(grading, { responses: { answer: typed } })).isCorrect === true)).verdict);
++    verdicts.secure = yes((await timedAsync(timing, 'secure', async () => (await secureItems.gradeItem(grading, { responses: { answer: typed } })).isCorrect === true)).verdict);
++  }
++  return verdicts;
++};
++
++/* ------------------------------------------------------------------ judging one answer */
++
++const threw = (verdict) => text(verdict).startsWith(THREW);
++
++/**
++ * The findings one answer gives. `student` names the graders whose verdict a
++ * student's credit comes from; the rest are listed when they differ, never
++ * failed (Pre-Flight reads an authored key for a teacher).
++ */
++const judge = ({ variant, verdicts, student, pairs, screen, routes = [] }) => {
++  const found = [];
++  const named = (type, names) => { if (names.length) found.push({ type, grader: names.join('+') }); };
++  named('threw', Object.keys(verdicts).filter((name) => threw(verdicts[name])));
++  // What the student's own screen does comes first: an entry it holds is
++  // never sent and uses no try, so no other grader's verdict reaches them.
++  const held = verdicts[screen] === REFUSED || verdicts[screen] === 'incomplete';
++  const asked = student.filter((name) => verdicts[name] !== undefined && !threw(verdicts[name]) && !(held && name !== screen));
++  if (variant.expect === 'right') {
++    named('right-marked-wrong', asked.filter((name) => text(verdicts[name]).startsWith('wrong')));
++    named('right-held', asked.filter((name) => verdicts[name] === REFUSED || verdicts[name] === 'incomplete'));
++  }
++  if (variant.expect === 'wrong') named('wrong-marked-right', student.filter((name) => text(verdicts[name]).startsWith('right')));
++  for (const [left, right] of pairs) {
++    const a = verdicts[left];
++    const b = verdicts[right];
++    if (a === undefined || b === undefined || threw(a) || threw(b)) continue;
++    const holds = (verdict) => verdict === REFUSED || verdict === 'incomplete';
++    if (holds(a) || holds(b)) {
++      // Held on one side: the other would have marked it right had it been sent.
++      if (text(holds(a) ? b : a).startsWith('right') && variant.expect !== 'right') found.push({ type: variant.expect === 'wrong' ? 'graders-differ' : 'held-and-would-be-right', grader: `${left}/${right}` });
++    } else if (a !== b) {
++      found.push({ type: variant.expect === 'open' ? 'open-graders-differ' : 'graders-differ', grader: `${left}/${right}` });
++    }
++  }
++  // Two ROUTES (the same field as a lesson box and as a My Math Path box) are
++  // two products with their own rules: listed where they differ, never failed.
++  for (const [left, right] of routes) {
++    const a = verdicts[left];
++    const b = verdicts[right];
++    if ([a, b].every((verdict) => verdict === 'right' || verdict === 'wrong') && a !== b) found.push({ type: 'routes-differ', grader: `${left}/${right}` });
++  }
++  return found;
++};
++
++/* ------------------------------------------------------------------ the run */
++
++const vectorOf = (verdicts, names) => names.filter((name) => verdicts[name] !== undefined).map((name) => `${name}=${threw(verdicts[name]) ? THREW : verdicts[name]}`).join(' ');
++
++const createLedger = () => {
++  const causes = new Map();
++  const open = new Map();
++  const counts = { boxes: 0, boxesWithVariants: 0, variants: 0, byExpect: { right: 0, wrong: 0, open: 0 }, byKind: {}, dropped: 0, droppedByClass: {}, graderCalls: 0, wrongBoxPairs: 0 };
++  return {
++    counts,
++    causes,
++    open,
++    add(found, row) {
++      const signature = [found.type, found.grader, row.kind, row.cls, row.vector, row.why ? String(row.why).split(':')[0] : ''].join(' | ');
++      if (!causes.has(signature)) causes.set(signature, { signature, type: found.type, grader: found.grader, kind: row.kind, cls: row.cls, vector: row.vector, count: 0, questions: new Set(), examples: [] });
++      const cause = causes.get(signature);
++      cause.count += 1;
++      cause.questions.add(row.id);
++      if (cause.examples.length < 6) cause.examples.push({ id: row.id, box: row.box, key: row.key, input: row.input, verdicts: row.verdicts, note: row.note || undefined, why: row.why || undefined });
++    },
++    tally(row) {
++      const name = `${row.corpus} | ${row.kind} | ${row.cls}`;
++      if (!open.has(name)) open.set(name, { corpus: row.corpus, kind: row.kind, cls: row.cls, total: 0, byVector: {}, example: null });
++      const slot = open.get(name);
++      slot.total += 1;
++      slot.byVector[row.vector] = (slot.byVector[row.vector] || 0) + 1;
++      if (!slot.example) slot.example = { id: row.id, key: row.key, input: row.input };
++    },
++  };
++};
++
++const LESSON_NAMES = ['screen', 'server', 'matcher'];
++const BANK_NAMES = ['value', 'assignment', 'device', 'server', 'preflight', 'pathBox', 'path', 'secure'];
++
++/**
++ * Run the mass test.
++ *
++ *   corpora   ['lessons', 'banks'] (either, both)
++ *   shard     { index, of }: every `of`-th box starting at `index`
++ *   limit     stop after this many boxes of each corpus (a quick slice)
++ *   slowMs    a verdict slower than this is a finding
++ *   seats     Question Family seats drawn per lesson slot
++ */
++/**
++ * One run's bookkeeping, shared by every corpus: `record` judges one answer
++ * and files what it finds; `drop` counts variants no reading confirmed;
++ * `mine()` says whether the next box is this shard's; `finish()` is the result.
++ */
++export const createRun = ({ shard = { index: 0, of: 1 }, slowMs = 500 } = {}) => {
++  const ledger = createLedger();
++  const { counts } = ledger;
++  const timing = {};
++  const started = performance.now();
++  let turn = 0;
++  const mine = () => { const take = turn % shard.of === shard.index; turn += 1; return take; };
++  const drop = (dropped) => {
++    counts.dropped += dropped.length;
++    for (const one of dropped) counts.droppedByClass[one.cls] = (counts.droppedByClass[one.cls] || 0) + 1;
++  };
++  const box = (corpus, kind, hasVariants) => {
++    counts.boxes += 1;
++    if (!hasVariants) return;
++    counts.boxesWithVariants += 1;
++    counts.byKind[`${corpus}/${kind}`] = (counts.byKind[`${corpus}/${kind}`] || 0) + 1;
++  };
++  const record = ({ corpus, id, box: boxId, key, kind, variant, verdicts, names, student, pairs, screen, routes }) => {
++    counts.variants += 1;
++    counts.byExpect[variant.expect] += 1;
++    counts.graderCalls += names.filter((name) => verdicts[name] !== undefined).length;
++    const row = { corpus, id, box: boxId, key, kind, cls: variant.cls, input: variant.text, vector: vectorOf(verdicts, names), verdicts: Object.fromEntries(names.filter((name) => verdicts[name] !== undefined).map((name) => [name, verdicts[name]])), note: variant.note, why: verdicts.screenWhy || verdicts.deviceWhy || null };
++    for (const found of judge({ variant, verdicts, student, pairs, routes, screen: screen || (names.includes('screen') ? 'screen' : 'device') })) ledger.add(found, { ...row, cls: `${corpus}: ${variant.cls}` });
++    if (variant.expect === 'open') ledger.tally(row);
++    noteSlowest(timing, { id, box: boxId, key, input: variant.text });
++  };
++  const finish = () => ({
++    ms: Math.round(performance.now() - started),
++    shard,
++    counts,
++    timing: Object.fromEntries(Object.entries(timing).map(([name, slot]) => [name, { calls: slot.calls, meanMs: Number((slot.ms / Math.max(1, slot.calls)).toFixed(3)), slowestMs: Number(slot.slowest.toFixed(1)), slowestAt: slot.slowestInput }])),
++    slow: Object.entries(timing).filter(([, slot]) => slot.slowest > slowMs).map(([name, slot]) => ({ grader: name, ms: Math.round(slot.slowest), at: slot.slowestInput })),
++    causes: [...ledger.causes.values()].map((cause) => ({ ...cause, questions: cause.questions.size })).sort((a, b) => b.count - a.count),
++    open: [...ledger.open.values()].sort((a, b) => b.total - a.total),
++  });
++  return { shard, counts, timing, mine, drop, box, record, finish };
++};
++
++export const CORPORA = ['lessons', 'banks', 'secure', 'stepAlgebra', 'systems', 'solverRace', 'lineGraph', 'scalar'];
++
++/**
++ * Run the mass test.
++ *
++ *   corpora   any of CORPORA
++ *   shard     { index, of }: every `of`-th box starting at `index`
++ *   limit     stop after this many boxes of each corpus (a quick slice)
++ *   slowMs    a verdict slower than this is a finding
++ *   seats     Question Family seats drawn per lesson slot
++ *   draws     seeded draws of each bank row
++ */
++export const runMassTest = async ({ corpora = CORPORA, shard = { index: 0, of: 1 }, limit = Infinity, slowMs = 500, seats = 2, draws = 1 } = {}) => {
++  const run = createRun({ shard, slowMs });
++  const { counts, timing, mine, record } = run;
++
++  if (corpora.includes('lessons')) {
++    const { items } = realItems({ seats });
++    counts.lessonItems = items.length;
++    let taken = 0;
++    for (const item of items) {
++      if (!item.supported) continue;
++      const question = deliveredQuestionForGrading(item.question);
++      const boxes = typedBoxesOf(question);
++      for (const box of boxes) {
++        if (!mine()) continue;
++        if (taken >= limit) break;
++        taken += 1;
++        const facts = { ...factsOf(question, box.field), ...(box.facts.formAsked ? { formAsked: true } : {}), ...(box.facts.fractionAsked ? { fractionAsked: true } : {}) };
++        const { kind, variants, dropped } = confirmedVariants({ key: box.key, accepted: box.accepted, field: box.field, facts, seed: item.id });
++        run.drop(dropped);
++        run.box('lessons', kind, variants.length > 0);
++        if (!variants.length) continue;
++        for (const variant of variants) {
++          const verdicts = lessonVerdicts(question, box, variant.text, timing);
++          record({ corpus: 'lessons', id: item.id, box: box.id, key: box.key, kind, variant, verdicts, names: LESSON_NAMES, student: ['screen', 'server'], pairs: [['screen', 'server']] });
++        }
++      }
++      // The right number in the wrong box: two boxes of one item with each other's keys.
++      if (question.type === 'multiAnswer' && boxes.length >= 2 && shard.index === 0) {
++        for (let left = 0; left < boxes.length - 1; left += 1) {
++          const a = boxes[left];
++          const b = boxes[left + 1];
++          const readA = readKey(a.key);
++          const readB = readKey(b.key);
++          if (!readA || !readB || readA.kind !== readB.kind || !['number', 'pair'].includes(readA.kind)) continue;
++          if (readBack(a.key, b.key) !== 'different' || readBack(b.key, a.key) !== 'different') continue;
++          if ([...a.accepted].some((one) => readBack(one, b.key) !== 'different') || [...b.accepted].some((one) => readBack(one, a.key) !== 'different')) continue;
++          const toleranceA = Number(a.field.numericTolerance) || 0;
++          const toleranceB = Number(b.field.numericTolerance) || 0;
++          if (readA.kind === 'number' && Math.abs(approximate(readA.value) - approximate(readB.value)) <= Math.max(toleranceA, toleranceB) + 1e-9) continue;
++          counts.wrongBoxPairs += 1;
++          for (const [box, other] of [[a, b], [b, a]]) {
++            const variant = { text: other.key, cls: 'the right number in the wrong box', expect: 'wrong', note: `the key of box ${other.id}` };
++            const verdicts = lessonVerdicts(question, box, other.key, timing);
++            record({ corpus: 'lessons', id: item.id, box: box.id, key: box.key, kind: readA.kind, variant, verdicts, names: LESSON_NAMES, student: ['screen', 'server'], pairs: [['screen', 'server']] });
++          }
++        }
++      }
++    }
++  }
++
++  for (const corpus of ['banks', 'secure'].filter((name) => corpora.includes(name))) {
++    const seen = new Set();
++    let taken = 0;
++    let questions = 0;
++    for (const { source, question } of corpus === 'banks' ? bankQuestions({ draws }) : secureQuestions()) {
++      questions += 1;
++      for (const field of Array.isArray(question.responseFields) ? question.responseFields : []) {
++        if (!scalar(field?.expected) || text(field.expected).trim() === '') continue;
++        if (text(field.inputProfile).toLowerCase() === 'choice' || (Array.isArray(field.choices) && field.choices.length)) continue;
++        const kept = plain({ ...field, id: 'answer' });
++        const identity = JSON.stringify(kept);
++        if (seen.has(identity)) continue;
++        seen.add(identity);
++        if (!mine()) continue;
++        if (taken >= limit) break;
++        taken += 1;
++        const facts = factsOf({ prompt: question.prompt, instructions: question.instructions }, field);
++        const accepted = [...(Array.isArray(field.accepted) ? field.accepted : []), ...(Array.isArray(field.acceptedAnswers) ? field.acceptedAnswers : [])].filter(scalar).map(text);
++        const { kind, variants, dropped } = confirmedVariants({ key: text(field.expected), accepted, field: { ...field, answer: field.expected }, facts, seed: source });
++        run.drop(dropped);
++        run.box(corpus, kind, variants.length > 0);
++        if (!variants.length) continue;
++        const surfaces = { field: kept, ...bankSurfaces(kept) };
++        for (const variant of variants) {
++          const verdicts = await bankVerdicts(surfaces, variant.text, timing);
++          record({ corpus, id: source, box: field.id || 'answer', key: text(field.expected), kind, variant, verdicts, names: BANK_NAMES, student: ['pathBox', 'path', 'secure'], screen: 'pathBox', pairs: [['path', 'secure'], ['device', 'server']], routes: [['assignment', 'path']] });
++        }
++      }
++    }
++    counts[corpus === 'banks' ? 'bankQuestions' : 'secureQuestions'] = questions;
++  }
++
++  const structured = corpora.filter((name) => !['lessons', 'banks', 'secure'].includes(name));
++  if (structured.length) {
++    const { runStructured } = await import('./structured.mjs');
++    await runStructured(run, { corpora: structured, limit, seats, draws });
++  }
++  return run.finish();
++};
++
++/** Fold the results of several shards into one. */
++export const mergeResults = (results) => {
++  const merged = { ms: 0, shards: results.length, counts: { boxes: 0, boxesWithVariants: 0, variants: 0, byExpect: { right: 0, wrong: 0, open: 0 }, byKind: {}, dropped: 0, droppedByClass: {}, graderCalls: 0, wrongBoxPairs: 0 }, timing: {}, slow: [], causes: [], open: [] };
++  const causes = new Map();
++  const open = new Map();
++  const sumInto = (target, source) => { for (const [key, value] of Object.entries(source || {})) target[key] = (target[key] || 0) + value; };
++  for (const result of results) {
++    merged.ms += result.ms;
++    for (const key of ['boxes', 'boxesWithVariants', 'variants', 'dropped', 'graderCalls', 'wrongBoxPairs']) merged.counts[key] += result.counts[key] || 0;
++    for (const key of ['lessonItems', 'bankQuestions', 'secureQuestions']) if (result.counts[key]) merged.counts[key] = result.counts[key];
++    sumInto(merged.counts.byExpect, result.counts.byExpect);
++    sumInto(merged.counts.byKind, result.counts.byKind);
++    sumInto(merged.counts.droppedByClass, result.counts.droppedByClass);
++    for (const [name, slot] of Object.entries(result.timing)) {
++      const into = merged.timing[name] || (merged.timing[name] = { calls: 0, totalMs: 0, slowestMs: 0, slowestAt: null });
++      into.calls += slot.calls; into.totalMs += slot.meanMs * slot.calls;
++      if (slot.slowestMs > into.slowestMs) { into.slowestMs = slot.slowestMs; into.slowestAt = slot.slowestAt; }
++    }
++    merged.slow.push(...result.slow);
++    for (const cause of result.causes) {
++      if (!causes.has(cause.signature)) causes.set(cause.signature, { ...cause, count: 0, questions: 0, examples: [] });
++      const into = causes.get(cause.signature);
++      into.count += cause.count; into.questions += cause.questions;
++      for (const example of cause.examples) if (into.examples.length < 6) into.examples.push(example);
++    }
++    for (const slot of result.open) {
++      const name = `${slot.corpus} | ${slot.kind} | ${slot.cls}`;
++      if (!open.has(name)) open.set(name, { ...slot, total: 0, byVector: {} });
++      const into = open.get(name);
++      into.total += slot.total;
++      sumInto(into.byVector, slot.byVector);
++    }
++  }
++  for (const slot of Object.values(merged.timing)) { slot.meanMs = Number((slot.totalMs / Math.max(1, slot.calls)).toFixed(3)); delete slot.totalMs; }
++  merged.causes = [...causes.values()].sort((a, b) => b.count - a.count);
++  merged.open = [...open.values()].sort((a, b) => b.total - a.total);
++  return merged;
++};
+diff --git a/scripts/lib/graderMassTest/structured.mjs b/scripts/lib/graderMassTest/structured.mjs
+new file mode 100644
+index 000000000..dd4e5300d
+--- /dev/null
++++ b/scripts/lib/graderMassTest/structured.mjs
+@@ -0,0 +1,1184 @@
++/*
++ * THE GRADER MASS TEST: THE FIVE CORPORA WHOSE ANSWER IS NOT ONE TYPED BOX.
++ *
++ *   stepAlgebra  lesson Step Algebra items, the demo bank's, and the Path rows:
++ *                the final line `x = 4`, `x < 3`, "No solution"
++ *   systems      lesson Systems Workspace items (two lines; two equations
++ *                solved by hand) and the ordinary `system` question
++ *   solverRace   every Solver Race structure, drawn from several seeds
++ *   lineGraph    Graph the Line: two points placed, a choice tapped, the boxes
++ *                of an equation filled
++ *   scalar       the ordinary one-box types: literal, fraction, ordered pair,
++ *                system
++ *
++ * Each corpus is real questions x variants x every grader that reads that
++ * answer, recorded through the run's own `record` (run.mjs).
++ *
++ * WHAT IS RIGHT IS DECIDED HERE, NOT BY A GRADER. A key is recomputed from
++ * the question with the exact arithmetic below (BigInt fractions, a small
++ * reader of plain linear algebra, nothing of the platform's answer layer) and
++ * compared with the stored key; a question whose stored key and recomputed
++ * key differ, or whose own key the screen does not mark right, is set aside
++ * and counted, never judged. A variant is 'right' only where that arithmetic
++ * (or the exact number reader, or the run's own confirmed reading) shows the
++ * same value, 'wrong' only where it shows another, 'open' where the value is
++ * the same and the form is a rule.
++ *
++ * Read only. Deterministic: no randomness; seeds are fixed text.
++ */
++import { readFileSync } from 'node:fs';
++
++import {
++  gradeFractionResponse,
++  gradeLiteralResponse,
++  gradeOrderedPairResponse,
++  gradeSystemResponse,
++  normalizeOrdinaryResponse,
++  systemSolutionKey,
++} from '../../../functions/shared/ordinaryResponseGrading.mjs';
++import { checkChoiceAnswer, checkEquationAnswer, checkLineAnswer } from '../../../functions/shared/lineGraphGrading.mjs';
++import { generateLineQuestionForSlot, listLineSlots } from '../../../functions/shared/lineGraphGenerator.mjs';
++import { LINE_VERDICT } from '../../../functions/shared/lineGraphRules.mjs';
++import { buildPrivateToolGrading, gradePathResponse, isPathEligible } from '../../../functions/shared/pathToolContracts.mjs';
++import { QUESTION_TYPE_CATALOG } from '../../../functions/shared/questionTypeCatalog.mjs';
++import { withPromptRelationSource } from '../../../functions/shared/runtime/stepAlgebraRelationRouting.mjs';
++import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse, gradeToolWork } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeStepAlgebraFinalAnswer } from '../../../functions/shared/serverGrading/stepAlgebraFinalAnswer.mjs';
++import {
++  equationWorkspaceWork,
++  relationWorkspaceWork,
++  resolveStepAlgebraMode,
++  stepAlgebraWorkGrader,
++} from '../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { gradeWorkWithGrader } from '../../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../functions/shared/solverRace.mjs';
++import { gradeSolverRaceRelation } from '../../../functions/shared/solverRaceEquivalence.mjs';
++import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
++import { generateQuestion } from '../../../src/problemGenerator.js';
++import { familyQuestionCorpus, pathBankQuestions } from '../graderFuzz/corpus.mjs';
++import { realItems } from '../gradingParityAudit/realItems.mjs';
++import { add, approximate, fraction, isWhole, multiply, negate, readNumber, sameFraction, terminatingDecimal } from './exactNumber.mjs';
++import { REFUSED, confirmedVariants, factsOf, timedCall, yes } from './run.mjs';
++import { readBack, readKey, variantsFor } from './variants.mjs';
++
++const text = (value) => String(value ?? '');
++const plain = (value) => JSON.parse(JSON.stringify(value));
++const list = (value) => (Array.isArray(value) ? value : []);
++
++/* ------------------------------------------------------------------ exact arithmetic of our own */
++
++const ZERO = fraction(0n);
++const ONE = fraction(1n);
++const whole = (value) => fraction(BigInt(value));
++const subtract = (a, b) => add(a, negate(b));
++const divide = (a, b) => (b.n === 0n ? null : fraction(a.n * b.d, a.d * b.n));
++const isZero = (a) => a.n === 0n;
++/** A number of the question (3, -0.5, "7/3") as an exact fraction, or null. */
++const exact = (value) => {
++  if (typeof value === 'number' && !Number.isFinite(value)) return null;
++  const read = readNumber(text(value));
++  return read && !read.unit && !read.percent ? fraction(read.n, read.d) : null;
++};
++/** How a value is written as a key: a whole number, else a fraction (or a decimal where asked). */
++const numberText = (value, { decimal = false } = {}) => {
++  if (isWhole(value)) return value.n.toString();
++  const ended = decimal ? terminatingDecimal(value) : null;
++  return ended || `${value.n}/${value.d}`;
++};
++
++class Unread extends Error {}
++
++/** Plain algebra as this reader takes it: digits, one-letter names, + - * / and brackets. */
++const plainAlgebra = (source) => {
++  let out = text(source)
++    .replace(/[\u2212\u2013\u2014]/g, '-')
++    .replace(/\\left|\\right/g, '')
++    .replace(/\\cdot|\\times|[×·]/g, '*')
++    .replace(/÷/g, '/')
++    .replace(/\\[dt]?frac/g, '\\frac');
++  for (let guard = 0; guard < 12 && out.includes('\\frac'); guard += 1) {
++    const next = out.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/, '(($1)/($2))');
++    if (next === out) break;
++    out = next;
++  }
++  out = out.replace(/\s+/g, '');
++  if (!/^[0-9A-Za-z.+\-*/()]*$/.test(out) || /[A-Za-z]{2}/.test(out)) throw new Unread('not plain algebra');
++  return out;
++};
++
++/**
++ * The exact value of plain algebra at `env` (letter -> fraction). Throws
++ * Unread for anything it does not read, for a division by zero and for a
++ * product written after a division sign with no sign of its own (1/2x), which
++ * two readers read two ways.
++ */
++const valueAt = (source, env) => {
++  const input = plainAlgebra(source);
++  let at = 0;
++  const peek = () => input[at];
++  const atom = () => {
++    const character = peek();
++    if (character === '(') {
++      at += 1;
++      const inside = sum();
++      if (peek() !== ')') throw new Unread('bracket');
++      at += 1;
++      return inside;
++    }
++    const number = /^(\d+\.?\d*|\.\d+)/.exec(input.slice(at));
++    if (number) {
++      at += number[0].length;
++      const [head, tail = ''] = number[0].split('.');
++      return fraction(BigInt(`${head || '0'}${tail}`), 10n ** BigInt(tail.length));
++    }
++    if (character && /[A-Za-z]/.test(character)) {
++      at += 1;
++      if (!Object.hasOwn(env, character)) throw new Unread(`letter ${character}`);
++      return env[character];
++    }
++    throw new Unread('atom');
++  };
++  const signed = () => {
++    if (peek() === '-') { at += 1; return negate(signed()); }
++    if (peek() === '+') { at += 1; return signed(); }
++    return atom();
++  };
++  const product = () => {
++    let value = signed();
++    let divided = false;
++    for (;;) {
++      const character = peek();
++      if (character === '*') { at += 1; value = multiply(value, signed()); divided = false; continue; }
++      if (character === '/') {
++        at += 1;
++        value = divide(value, signed());
++        if (!value) throw new Unread('division by zero');
++        divided = true;
++        continue;
++      }
++      if (character && /[0-9A-Za-z(.]/.test(character)) {
++        if (divided) throw new Unread('a product after a division');
++        value = multiply(value, atom());
++        continue;
++      }
++      return value;
++    }
++  };
++  function sum() {
++    let value = product();
++    for (;;) {
++      if (peek() === '+') { at += 1; value = add(value, product()); continue; }
++      if (peek() === '-') { at += 1; value = subtract(value, product()); continue; }
++      return value;
++    }
++  }
++  const value = sum();
++  if (at !== input.length) throw new Unread('trailing text');
++  return value;
++};
++
++const lettersOf = (source) => [...new Set(text(source).replace(/\\[A-Za-z]+/g, '').match(/[A-Za-z]/g) || [])];
++
++/**
++ * Plain algebra as a linear form in `names`: { constant, by: { x: … } }, read
++ * off its values at 0 and at each unit point and checked at two more points;
++ * null when it is not linear in them (or not read).
++ */
++const linearForm = (source, names) => {
++  try {
++    if (lettersOf(source).some((letter) => !names.includes(letter))) return null;
++    const env = (values) => Object.fromEntries(names.map((name, index) => [name, values[index]]));
++    const zeros = names.map(() => ZERO);
++    const constant = valueAt(source, env(zeros));
++    const by = {};
++    names.forEach((name, index) => { by[name] = subtract(valueAt(source, env(zeros.map((zero, other) => (other === index ? ONE : zero)))), constant); });
++    for (const probe of [names.map((name, index) => whole(2 + 3 * index)), names.map((name, index) => fraction(BigInt(-5 - 2 * index), 3n))]) {
++      const expected = names.reduce((total, name, index) => add(total, multiply(by[name], probe[index])), constant);
++      if (!sameFraction(valueAt(source, env(probe)), expected)) return null;
++    }
++    return { constant, by };
++  } catch (error) {
++    if (error instanceof Unread) return null;
++    throw error;
++  }
++};
++
++const TURNED = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=' };
++const OTHER_STRICTNESS = { '<': '<=', '>': '>=', '<=': '<', '>=': '>' };
++
++/** One relation split at its one sign: { left, right, relation } with the sign in ASCII; or null. */
++const splitRelation = (source) => {
++  const line = text(source).replace(/≤|\\leq?(?![A-Za-z])/g, '<=').replace(/≥|\\geq?(?![A-Za-z])/g, '>=');
++  const signs = [...line.matchAll(/<=|>=|<|>|=/g)];
++  if (signs.length !== 1) return null;
++  const left = line.slice(0, signs[0].index).trim();
++  const right = line.slice(signs[0].index + signs[0][0].length).trim();
++  return left && right ? { left, right, relation: signs[0][0] } : null;
++};
++
++/**
++ * A linear equation or inequality in one letter, solved exactly:
++ * { outcome: 'value' | 'inequality' | 'noSolution' | 'allReals', value, relation }; null when it is not one.
++ */
++const solveLinear = (source, letter) => {
++  const parts = splitRelation(source);
++  if (!parts) return null;
++  const left = linearForm(parts.left, [letter]);
++  const right = linearForm(parts.right, [letter]);
++  if (!left || !right) return null;
++  const slope = subtract(left.by[letter], right.by[letter]);
++  const rest = subtract(left.constant, right.constant);
++  if (isZero(slope)) {
++    if (parts.relation !== '=') return null;
++    return { outcome: isZero(rest) ? 'allReals' : 'noSolution' };
++  }
++  const value = divide(negate(rest), slope);
++  if (parts.relation === '=') return { outcome: 'value', value };
++  return { outcome: 'inequality', value, relation: slope.n < 0n ? TURNED[parts.relation] : parts.relation };
++};
++
++/** Two linear equations in two letters, solved exactly: { x, y } (one solution) or null. */
++const solveTwoByTwo = (equations, names) => {
++  if (equations.length !== 2 || names.length !== 2) return null;
++  const rows = [];
++  for (const equation of equations) {
++    const parts = splitRelation(equation);
++    if (!parts || parts.relation !== '=') return null;
++    const left = linearForm(parts.left, names);
++    const right = linearForm(parts.right, names);
++    if (!left || !right) return null;
++    rows.push({ a: subtract(left.by[names[0]], right.by[names[0]]), b: subtract(left.by[names[1]], right.by[names[1]]), c: subtract(right.constant, left.constant), parts });
++  }
++  const determinant = subtract(multiply(rows[0].a, rows[1].b), multiply(rows[1].a, rows[0].b));
++  if (isZero(determinant)) return null;
++  return {
++    x: divide(subtract(multiply(rows[0].c, rows[1].b), multiply(rows[1].c, rows[0].b)), determinant),
++    y: divide(subtract(multiply(rows[0].a, rows[1].c), multiply(rows[1].a, rows[0].c)), determinant),
++    rows,
++  };
++};
++
++/* ------------------------------------------------------------------ shared bookkeeping */
++
++const SPECIAL_WORDS = { noSolution: 'No solution', allReals: 'All real numbers' };
++
++/** A grading result as one word. */
++const verdictOf = (result) => {
++  if (!result || typeof result !== 'object') return 'ungraded:no-result';
++  if (result.graded === false) return result.reason === 'incomplete-response' ? 'incomplete' : `ungraded:${result.reason}`;
++  if (result.isComplete === false) return 'incomplete';
++  return yes(result.isCorrect === true);
++};
++const pathVerdict = (result) => (result?.rejected ? `ungraded:${result.reason}` : yes(result?.isCorrect === true));
++const ungraded = (verdict) => verdict === undefined || text(verdict).startsWith('ungraded');
++/** The pairs of graders that both gave a verdict on this answer. */
++const pairsOf = (verdicts, pairs) => pairs.filter(([left, right]) => !ungraded(verdicts[left]) && !ungraded(verdicts[right]));
++
++const corpusStats = (run, corpus) => {
++  run.counts.structured = run.counts.structured || {};
++  const stats = { questions: 0, boxes: 0, variants: 0, verdicts: 0, skipped: {}, setAside: [] };
++  run.counts.structured[corpus] = stats;
++  return stats;
++};
++const skip = (stats, reason, example = null) => {
++  stats.skipped[reason] = (stats.skipped[reason] || 0) + 1;
++  if (example && stats.setAside.length < 12) stats.setAside.push({ reason, ...example });
++};
++
++/** Every variant of one box through its graders, recorded. `ask(variant)` returns the verdicts, or null for no grader. */
++const fileBox = ({ run, stats, corpus, id, box, key, kind, variants, ask, names, student, pairs, screen }) => {
++  run.box(corpus, kind, variants.length > 0);
++  stats.boxes += 1;
++  for (const variant of variants) {
++    const verdicts = ask(variant);
++    if (!verdicts || !names.some((name) => verdicts[name] !== undefined)) { skip(stats, 'a variant no grader of this answer can be sent'); continue; }
++    stats.variants += 1;
++    stats.verdicts += names.filter((name) => verdicts[name] !== undefined).length;
++    run.record({ corpus, id, box, key, kind, variant, verdicts, names, student, pairs: pairsOf(verdicts, pairs), screen });
++  }
++};
++
++const own = (textOf, cls, expect, note = '') => ({ text: textOf, cls, expect, note });
++const distinct = (variants, key) => {
++  const seen = new Set([key]);
++  return variants.filter((variant) => typeof variant.text === 'string' && !seen.has(variant.text) && seen.add(variant.text));
++};
++
++/**
++ * The spellings of a key's number, each put back into the answer by `wrap`,
++ * and kept as right or wrong only where the exact reader reads it so.
++ */
++const numberSpellings = ({ valueText, facts, wrap, dropped }) => {
++  const out = [];
++  for (const variant of variantsFor({ key: valueText, facts }).variants) {
++    if (variant.cls === 'the answer written with a letter') continue;
++    if (variant.expect !== 'open') {
++      const read = readBack(valueText, variant.text);
++      if (read !== (variant.expect === 'right' ? 'same' : 'different')) { dropped.push({ ...variant, read }); continue; }
++    }
++    out.push({ ...variant, text: wrap(variant.text), cls: `value: ${variant.cls}` });
++  }
++  return out;
++};
++
++/** The variants of `letter relation number`: the confirmed ones of the whole line, then every spelling of its number. */
++const lineVariants = ({ letter, relation, valueText, facts, seed }) => {
++  const key = `${letter} ${relation} ${valueText}`;
++  const confirmed = confirmedVariants({ key, facts, seed });
++  const dropped = [...confirmed.dropped];
++  const spelled = numberSpellings({ valueText, facts, wrap: (number) => `${letter} ${relation} ${number}`, dropped });
++  return { key, kind: confirmed.kind || (relation === '=' ? 'solution' : 'bound'), variants: distinct([...confirmed.variants, ...spelled], key), dropped };
++};
++
++/* ------------------------------------------------------------------ 1. Step Algebra */
++
++const STEP_NAMES = ['device', 'server', 'legacy', 'final', 'path'];
++
++const stepSource = (question) => [question.equation, question.equationAscii, question.initialEquation, question.formula, question.equationLatex].map(text).find((value) => value.trim()) || '';
++const stepLetter = (question) => text(question.solveFor || question.variable || question.objective?.variable || 'x').trim();
++
++/** The number line a student who believes `typed` draws, as the relation workspace reports it. */
++const representationFor = ({ stages, letter, parts, fallback }) => {
++  if (!stages.length) return null;
++  const letterLeft = parts.left === letter;
++  const letterRight = parts.right === letter;
++  const value = letterLeft ? exact(parts.right) : letterRight ? exact(parts.left) : null;
++  const relation = letterLeft ? parts.relation : letterRight ? TURNED[parts.relation] : null;
++  const bound = value && relation ? { value, relation } : fallback;
++  if (!bound) return null;
++  const at = approximate(bound.value);
++  const closed = bound.relation.includes('=');
++  const below = bound.relation.startsWith('<');
++  const interval = below ? { min: null, max: at, minClosed: false, maxClosed: closed } : { min: at, max: null, minClosed: closed, maxClosed: false };
++  const shown = numberText(bound.value, { decimal: true });
++  return {
++    intervals: [interval],
++    notation: stages.includes('interval') ? (below ? `(-∞, ${shown}${closed ? ']' : ')'}` : `${closed ? '[' : '('}${shown}, ∞)`) : '',
++    inequality: stages.includes('inequality') ? `${letter} ${bound.relation.replace('<=', '≤').replace('>=', '≥')} ${shown}` : '',
++  };
++};
++
++/** The work a final line is sent as, in the workspace's own shape; null when the workspace has no such state. */
++const stepWork = ({ mode, typed, letter, stages, keyBound }) => {
++  const special = Object.keys(SPECIAL_WORDS).find((name) => SPECIAL_WORDS[name] === typed);
++  if (special) return mode === 'relation' ? relationWorkspaceWork({ relationState: { special, branches: [] } }) : null;
++  const parts = splitRelation(typed);
++  // The workspace writes its four signs in ASCII or as ≤ and ≥, never another face.
++  if (!parts || /\\[lg]eq?|=<|=>|[<>]\s+=/.test(typed)) return null;
++  if (mode === 'equation') return parts.relation === '=' ? equationWorkspaceWork({ equation: { left: parts.left, right: parts.right }, promptAnswers: {} }) : null;
++  return relationWorkspaceWork({
++    relationState: { special: null, connective: null, branches: [{ expressions: [parts.left, parts.right], relations: [parts.relation] }] },
++    representation: parts.relation === '=' ? null : representationFor({ stages, letter, parts, fallback: keyBound }),
++  });
++};
++
++const stepVerdicts = ({ question, mode, letter, stages, keyBound, typed, timing, keyed }) => {
++  const verdicts = {};
++  const work = stepWork({ mode, typed, letter, stages, keyBound });
++  if (work) {
++    let device = null;
++    verdicts.device = timedCall(timing, 'stepAlgebra.device', () => { device = gradeWorkWithGrader({ grader: stepAlgebraWorkGrader, question, work }); return verdictOf(device); }).verdict;
++    if (device?.toolResponse) verdicts.server = timedCall(timing, 'stepAlgebra.server', () => verdictOf(gradeServerResponse({ question, response: plain(device.toolResponse) }))).verdict;
++  }
++  // The response key sent before the structured work: the final line, a bar, the prompt answers.
++  if (!/[<>≤≥]/.test(typed)) {
++    verdicts.legacy = timedCall(timing, 'stepAlgebra.legacy', () => verdictOf(gradeServerResponse({ question, response: { kind: 'scalar', value: `${typed}|{}` } }))).verdict;
++    if (keyed) verdicts.final = timedCall(timing, 'stepAlgebra.final', () => verdictOf(gradeStepAlgebraFinalAnswer({ question, responseValue: typed }))).verdict;
++  }
++  return verdicts;
++};
++
++/** The lesson items and the demo bank's Step Algebra questions, each once per distinct question. */
++const stepQuestions = (seats) => {
++  const out = [];
++  for (const item of realItems({ seats }).items) {
++    if (!['stepAlgebra', 'algebra'].includes(item.surface)) continue;
++    out.push({ id: item.id, question: deliveredQuestionForGrading(item.question), supported: item.supported });
++  }
++  for (const question of demoQuestions()) {
++    if (question.type !== 'stepAlgebra') continue;
++    const instance = generateQuestion(question, 'mass-0');
++    if (instance) out.push({ id: `demo:${question.questionId}`, question: plain(instance), supported: true });
++  }
++  return out;
++};
++
++let demoBank = null;
++const demoQuestions = () => {
++  if (!demoBank) {
++    const sets = JSON.parse(readFileSync(new URL('../../../src/demo/demoAssignmentBank.json', import.meta.url), 'utf8'));
++    demoBank = list(sets).flatMap((set) => list(set.questions));
++  }
++  return demoBank;
++};
++
++const runStepAlgebra = (run, { limit, seats }) => {
++  const stats = corpusStats(run, 'stepAlgebra');
++  const seen = new Set();
++  let taken = 0;
++  for (const { id, question, supported } of stepQuestions(seats)) {
++    if (supported === false) { skip(stats, 'an item the audit does not support'); continue; }
++    const source = stepSource(question);
++    const letter = stepLetter(question);
++    const mode = resolveStepAlgebraMode(question);
++    const identity = JSON.stringify([source, letter, mode, question.solutionKey || null, question.generatedAnswer ?? null, question.objective || null, question.relationWorkspace ?? null, question.solutionRepresentations || null]);
++    if (seen.has(identity)) { skip(stats, 'the same question as one already taken'); continue; }
++    seen.add(identity);
++    if (mode === 'linearIntercepts') { skip(stats, 'an intercepts item (two ordered pairs, not a final line)'); continue; }
++    const solved = letter.length === 1 ? solveLinear(source, letter) : null;
++    if (!solved) { skip(stats, 'not a linear relation in one letter this reader solves (absolute value, a root, a power, a compound relation)'); continue; }
++    // The stored key, where there is one, must be the key recomputed here.
++    const stored = question.solutionKey;
++    if (stored) {
++      const agrees = stored.outcome === solved.outcome
++        && (!solved.value || sameFraction(exact(stored.value), solved.value))
++        && (solved.outcome !== 'inequality' || text(stored.relation).replace('≤', '<=').replace('≥', '>=') === solved.relation);
++      if (!agrees) { skip(stats, 'the stored key is not the key recomputed here', { id, stored: plain(stored), recomputed: solved.value ? `${solved.relation || '='} ${numberText(solved.value)}` : solved.outcome }); continue; }
++    }
++    const accepted = list(question.acceptedAnswers).map(exact).filter(Boolean);
++    if (!stored && accepted.length && solved.value && !accepted.some((one) => sameFraction(one, solved.value))) {
++      skip(stats, 'the stored key is not the key recomputed here', { id, stored: question.acceptedAnswers, recomputed: numberText(solved.value) });
++      continue;
++    }
++    if (!run.mine()) continue;
++    if (taken >= limit) break;
++    taken += 1;
++    stats.questions += 1;
++
++    const facts = factsOf(question, {});
++    const stages = mode === 'relation' ? inequalitySolutionRepresentationStages(withPromptRelationSource(question)) : [];
++    const keyBound = solved.outcome === 'inequality' ? { value: solved.value, relation: solved.relation } : null;
++    const keyed = Boolean(stored) || Number.isFinite(Number(question.generatedAnswer ?? NaN));
++    const ask = (variant) => stepVerdicts({ question, mode, letter, stages, keyBound, typed: variant.text, timing: run.timing, keyed });
++    const valueText = solved.value ? (stored?.value !== undefined && exact(stored.value) ? text(stored.value).trim() : numberText(solved.value, { decimal: /\d\.\d/.test(source) && !facts.fractionAsked })) : null;
++
++    let key;
++    let kind;
++    let variants;
++    if (solved.outcome === 'value' || solved.outcome === 'inequality') {
++      const built = lineVariants({ letter, relation: solved.outcome === 'value' ? '=' : solved.relation, valueText, facts, seed: id });
++      run.drop(built.dropped);
++      ({ key, kind } = built);
++      variants = built.variants;
++      if (mode === 'relation' && solved.outcome === 'value') {
++        variants.push(own(SPECIAL_WORDS.noSolution, 'a special outcome for a value', 'wrong'), own(SPECIAL_WORDS.allReals, 'a special outcome for a value', 'wrong'));
++      }
++    } else {
++      key = SPECIAL_WORDS[solved.outcome];
++      kind = 'outcome';
++      variants = [
++        own(key, 'the outcome as keyed', 'right'),
++        own(SPECIAL_WORDS[solved.outcome === 'noSolution' ? 'allReals' : 'noSolution'], 'the other special outcome', 'wrong'),
++        own(`${letter} = 0`, 'a value for a special outcome', 'wrong'),
++        own(`${letter} = 1`, 'a value for a special outcome', 'wrong'),
++      ];
++    }
++    // The key itself, typed as the key, must be right on the student's own screen.
++    const keyVerdicts = stepVerdicts({ question, mode, letter, stages, keyBound, typed: key, timing: {}, keyed });
++    if (keyVerdicts.device !== 'right') { skip(stats, 'the key itself is not marked right by the screen', { id, key, verdicts: keyVerdicts }); run.box('stepAlgebra', kind, false); stats.boxes += 1; continue; }
++    fileBox({ run, stats, corpus: 'stepAlgebra', id, box: 'final line', key, kind, variants, ask, names: STEP_NAMES, student: ['device', 'server', 'legacy'], pairs: [['device', 'server'], ['device', 'legacy'], ['legacy', 'final']], screen: 'device' });
++  }
++
++  // The Path rows: the final equation, as the Path's own grader reads it.
++  for (const { source, question } of pathBankQuestions()) {
++    let grading = null;
++    try { grading = buildPrivateToolGrading(question); } catch { grading = null; }
++    if (grading?.pathToolId !== 'stepAlgebra' || grading.definition?.solverGrader) continue;
++    if (!isPathEligible(question)) { skip(stats, 'a Path row that cannot be issued'); continue; }
++    const letter = text(grading.definition.variable || 'x');
++    const keyRead = readKey(text(grading.definition.expected ?? grading.definition.accepted?.[0] ?? ''));
++    const keyValue = keyRead?.kind === 'number' || keyRead?.kind === 'solution' ? fraction(keyRead.value.n, keyRead.value.d) : null;
++    if (!keyValue) { skip(stats, 'a Path row whose key is not one number'); continue; }
++    const solved = solveLinear(stepSource(question), letter);
++    if (solved && !(solved.outcome === 'value' && sameFraction(solved.value, keyValue))) { skip(stats, 'the stored key is not the key recomputed here', { id: source, stored: grading.definition.expected, recomputed: solved.value ? numberText(solved.value) : solved.outcome }); continue; }
++    if (!solved) skip(stats, 'a Path row whose key could not be recomputed (taken on its stored key)');
++    if (!run.mine()) continue;
++    if (taken >= limit) break;
++    taken += 1;
++    stats.questions += 1;
++    const built = lineVariants({ letter, relation: '=', valueText: numberText(keyValue, { decimal: /\./.test(text(grading.definition.expected)) }), facts: factsOf(question, {}), seed: source });
++    run.drop(built.dropped);
++    const ask = (variant) => ({ path: timedCall(run.timing, 'stepAlgebra.path', () => pathVerdict(gradePathResponse({ privateGrading: grading, raw: { finalEquation: variant.text } }))).verdict });
++    if (ask({ text: built.key }).path !== 'right') { skip(stats, 'the key itself is not marked right by the screen', { id: source, key: built.key }); continue; }
++    fileBox({ run, stats, corpus: 'stepAlgebra', id: source, box: 'final equation', key: built.key, kind: built.kind, variants: built.variants, ask, names: STEP_NAMES, student: ['path'], pairs: [], screen: 'path' });
++  }
++};
++
++/* ------------------------------------------------------------------ 2. Systems */
++
++const SYSTEM_NAMES = ['device', 'server', 'path'];
++const SYSTEM_TOLERANCE = 0.05;
++const far = (a, b) => Math.abs(approximate(a) - approximate(b)) > 4 * SYSTEM_TOLERANCE;
++
++const toolVerdicts = (question, work, timing, pathRaw = null, grading = null) => {
++  const verdicts = {};
++  let device = null;
++  verdicts.device = timedCall(timing, 'systems.device', () => { device = gradeToolWork({ toolId: 'systemsWorkspace', question, work }); return verdictOf(device); }).verdict;
++  if (device?.toolResponse) verdicts.server = timedCall(timing, 'systems.server', () => verdictOf(gradeServerResponse({ question, response: plain(device.toolResponse) }))).verdict;
++  if (grading && pathRaw) verdicts.path = timedCall(timing, 'systems.path', () => pathVerdict(gradePathResponse({ privateGrading: grading, raw: pathRaw }))).verdict;
++  return verdicts;
++};
++
++/** Two lines y = m1 x + b1 and y = m2 x + b2: the typed intersection. */
++const linearSystemBoxes = ({ run, stats, id, question }) => {
++  const system = question.system || {};
++  const [m1, b1, m2, b2] = [system.m1, system.b1, system.m2, system.b2].map(exact);
++  if (![m1, b1, m2, b2].every(Boolean)) return skip(stats, 'a linear system with no coefficients to recompute');
++  // A slope stored as a rounded decimal (0.3333333333333333) is not the number the item means.
++  if ([system.m1, system.b1, system.m2, system.b2].some((value) => !/^-?\d+(\.\d{1,6})?$/.test(text(value)))) return skip(stats, 'a linear system whose coefficients are stored rounded (no exact key to recompute)', { id });
++  if (sameFraction(m1, m2)) return skip(stats, 'a linear system with no single solution (nothing is typed)');
++  const x = divide(subtract(b2, b1), subtract(m1, m2));
++  const y = add(multiply(m1, x), b1);
++  const keys = { x: numberText(x, { decimal: true }), y: numberText(y, { decimal: true }) };
++  const construction = question.interaction === 'construct'
++    ? [[system.m1, system.b1], [system.m2, system.b2]].map(([m, b]) => ({ points: [{ x: 0, y: Number(b) }, { x: 1, y: Number(m) + Number(b) }] }))
++    : null;
++  let grading = null;
++  try { grading = isPathEligible(question) ? buildPrivateToolGrading(question) : null; } catch { grading = null; }
++  const ask = (typed, classification = 'one') => toolVerdicts(
++    question,
++    { classification, x: typed.x, y: typed.y, ...(construction ? { construction } : {}) },
++    run.timing,
++    { classification, x: typed.x, y: typed.y },
++    grading,
++  );
++  const keyVerdicts = ask(keys);
++  if (keyVerdicts.device !== 'right') return skip(stats, 'the key itself is not marked right by the screen', { id, key: `(${keys.x}, ${keys.y})`, verdicts: keyVerdicts });
++  stats.questions += 1;
++  const common = { run, stats, corpus: 'systems', id, names: SYSTEM_NAMES, student: SYSTEM_NAMES, pairs: [['device', 'server'], ['device', 'path']], screen: 'device' };
++  for (const name of ['x', 'y']) {
++    const { kind, variants, dropped } = confirmedVariants({ key: keys[name], facts: { ...factsOf(question, {}), tolerance: SYSTEM_TOLERANCE }, seed: id });
++    run.drop(dropped);
++    fileBox({ ...common, box: `linear ${name}`, key: keys[name], kind, variants, ask: (variant) => ask({ ...keys, [name]: variant.text }) });
++  }
++  const points = [];
++  if (far(x, y)) points.push({ ...own(`(${keys.y}, ${keys.x})`, 'the right numbers in the wrong boxes', 'wrong'), typed: { x: keys.y, y: keys.x } });
++  points.push({ ...own(`(${keys.x}, ${keys.y}) with no solution chosen`, 'the point with the wrong number of solutions', 'wrong'), typed: keys, classification: 'none' });
++  points.push({ ...own(`(${keys.x}, ${keys.y}) with infinitely many chosen`, 'the point with the wrong number of solutions', 'wrong'), typed: keys, classification: 'infinite' });
++  fileBox({ ...common, box: 'linear point', key: `(${keys.x}, ${keys.y})`, kind: 'pair', variants: points, ask: (variant) => ask(variant.typed, variant.classification) });
++  return null;
++};
++
++/** Two equations solved by hand: the two values (numbers, as the workspace holds them) and the typed sides of the check. */
++const algebraicSystemBoxes = ({ run, stats, id, question }) => {
++  const names = list(question.variables).length ? list(question.variables).map(text) : ['x', 'y'];
++  const equations = list(question.equations).map(text);
++  if (equations.length !== 2 || names.length !== 2) return skip(stats, 'a system of three equations (not recomputed here)');
++  const solved = solveTwoByTwo(equations, names);
++  if (!solved) return skip(stats, 'a two-equation system with no single solution, or not read');
++  const stored = question.solutionKey;
++  if (stored?.outcome === 'point' && !(sameFraction(exact(stored.x), solved.x) && sameFraction(exact(stored.y), solved.y))) {
++    return skip(stats, 'the stored key is not the key recomputed here', { id, stored: plain(stored), recomputed: `(${numberText(solved.x)}, ${numberText(solved.y)})` });
++  }
++  const sidesAt = (x, y) => Object.fromEntries(solved.rows.map((row, index) => {
++    const env = { [names[0]]: x, [names[1]]: y };
++    return [`E${index + 1}`, { left: valueAt(row.parts.left, env), right: valueAt(row.parts.right, env) }];
++  }));
++  const written = (sides) => Object.fromEntries(Object.entries(sides).map(([name, side]) => [name, { left: numberText(side.left, { decimal: true }), right: numberText(side.right, { decimal: true }) }]));
++  const keySides = written(sidesAt(solved.x, solved.y));
++  const keyValues = { [names[0]]: approximate(solved.x), [names[1]]: approximate(solved.y) };
++  const ask = (values, verification) => toolVerdicts(question, { values, verification, method: question.method === 'studentChoice' ? 'substitution' : undefined }, run.timing);
++  const keyText = `(${numberText(solved.x)}, ${numberText(solved.y)})`;
++  const keyVerdicts = ask(keyValues, keySides);
++  if (keyVerdicts.device !== 'right') return skip(stats, 'the key itself is not marked right by the screen', { id, key: keyText, verdicts: keyVerdicts });
++  stats.questions += 1;
++  const common = { run, stats, corpus: 'systems', id, names: SYSTEM_NAMES, student: ['device', 'server'], pairs: [['device', 'server']], screen: 'device' };
++
++  // The typed sides of the check: only a side that holds a letter is typed.
++  solved.rows.forEach((row, index) => {
++    for (const side of ['left', 'right']) {
++      if (!lettersOf(row.parts[side]).length) continue;
++      const equation = `E${index + 1}`;
++      const key = keySides[equation][side];
++      const { kind, variants, dropped } = confirmedVariants({ key, facts: { ...factsOf(question, {}), tolerance: SYSTEM_TOLERANCE }, seed: id });
++      run.drop(dropped);
++      const other = keySides[`E${2 - index}`][side];
++      const otherValue = exact(other);
++      if (otherValue && far(otherValue, exact(key))) variants.push(own(other, 'the right number in the wrong box', 'wrong', 'the same side of the other equation'));
++      fileBox({ ...common, box: `check ${equation} ${side}`, key, kind, variants, ask: (variant) => ask(keyValues, { ...keySides, [equation]: { ...keySides[equation], [side]: variant.text } }) });
++    }
++  });
++
++  // The two values. A student who holds other values checks those values.
++  const values = [];
++  const believed = (x, y, cls) => {
++    if (!far(x, solved.x) && !far(y, solved.y)) return;
++    let sides;
++    try { sides = written(sidesAt(x, y)); } catch { return; }
++    const typed = { [names[0]]: approximate(x), [names[1]]: approximate(y) };
++    values.push({ ...own(`(${numberText(x)}, ${numberText(y)})`, cls, 'wrong', 'checked with its own sides'), values: typed, verification: sides });
++    values.push({ ...own(`(${numberText(x)}, ${numberText(y)}) with the keyed sides`, `${cls}, the check as keyed`, 'wrong'), values: typed, verification: keySides });
++  };
++  if (far(solved.x, solved.y)) believed(solved.y, solved.x, 'the right numbers in the wrong boxes');
++  believed(add(solved.x, ONE), solved.y, 'first value off by one');
++  believed(solved.x, subtract(solved.y, ONE), 'second value off by one');
++  believed(negate(solved.x), solved.y, 'first value: sign error');
++  fileBox({ ...common, box: 'values', key: keyText, kind: 'pair', variants: values, ask: (variant) => ask(variant.values, variant.verification) });
++  return null;
++};
++
++const pairKeyText = (pair) => (Array.isArray(pair) && pair.length === 2 ? `(${pair[0]}, ${pair[1]})` : null);
++
++/** The ordinary `system` question: one typed ordered pair. */
++const ordinaryVerdicts = (corpus, grade, question, typed, timing, grading = null) => {
++  const verdicts = {};
++  verdicts.device = timedCall(timing, `${corpus}.device`, () => verdictOf({ graded: true, ...grade(question, typed) })).verdict;
++  verdicts.server = timedCall(timing, `${corpus}.server`, () => verdictOf(gradeServerResponse({ question, response: plain(normalizeOrdinaryResponse({ question, answerState: { responseKey: typed } })) }))).verdict;
++  if (grading) verdicts.path = timedCall(timing, `${corpus}.path`, () => pathVerdict(gradePathResponse({ privateGrading: grading, raw: { value: typed } }))).verdict;
++  return verdicts;
++};
++
++const runSystems = (run, { limit, seats }) => {
++  const stats = corpusStats(run, 'systems');
++  const seen = new Set();
++  let taken = 0;
++  const full = () => taken >= limit;
++  for (const item of realItems({ seats }).items) {
++    if (item.surface !== 'systemsWorkspace') continue;
++    if (item.supported === false) { skip(stats, 'an item the audit does not support'); continue; }
++    const question = deliveredQuestionForGrading(item.question);
++    const mode = text(question.mode || 'linear');
++    if (!['linear', 'algebraic'].includes(mode)) { skip(stats, `mode ${mode}: the answer is drawn or chosen, not typed`); continue; }
++    const identity = JSON.stringify([mode, question.system || null, question.equations || null, question.variables || null, question.interaction || null, question.exactSolution || null, question.requireVerification ?? null, question.method || null]);
++    if (seen.has(identity)) { skip(stats, 'the same question as one already taken'); continue; }
++    seen.add(identity);
++    if (!run.mine()) continue;
++    if (full()) break;
++    const before = stats.boxes;
++    if (mode === 'linear') linearSystemBoxes({ run, stats, id: item.id, question });
++    else algebraicSystemBoxes({ run, stats, id: item.id, question });
++    taken += stats.boxes - before;
++  }
++
++  for (const { source, question } of familyQuestionCorpus({ perFamily: Math.max(1, seats) })) {
++    if (question.type !== 'system' || Array.isArray(question.workflow)) continue;
++    const key = pairKeyText(systemSolutionKey(question));
++    if (!key) { skip(stats, 'a system question with no pair for a key'); continue; }
++    const read = readKey(key);
++    const equations = list(question.equationsLatex || question.equations).map(text);
++    const solved = read?.kind === 'pair' ? solveTwoByTwo(equations, ['x', 'y']) : null;
++    if (solved && !(sameFraction(solved.x, fraction(read.x.n, read.x.d)) && sameFraction(solved.y, fraction(read.y.n, read.y.d)))) {
++      skip(stats, 'the stored key is not the key recomputed here', { id: source, stored: key, recomputed: `(${numberText(solved.x)}, ${numberText(solved.y)})` });
++      continue;
++    }
++    if (!solved) skip(stats, 'a system whose key could not be recomputed (taken on its stored key)');
++    if (!run.mine()) continue;
++    if (full()) break;
++    taken += 1;
++    stats.questions += 1;
++    let grading = null;
++    try { grading = isPathEligible(question) ? buildPrivateToolGrading(question) : null; } catch { grading = null; }
++    const { kind, variants, dropped } = confirmedVariants({ key, facts: factsOf(question, {}), seed: source });
++    run.drop(dropped);
++    fileBox({ run, stats, corpus: 'systems', id: source, box: 'ordered pair', key, kind, variants, ask: (variant) => ordinaryVerdicts('systems', gradeSystemResponse, question, variant.text, run.timing, grading), names: SYSTEM_NAMES, student: SYSTEM_NAMES, pairs: [['device', 'server'], ['device', 'path']], screen: 'device' });
++  }
++};
++
++/* ------------------------------------------------------------------ 3. Solver Race */
++
++const RACE_NAMES = ['race', 'path'];
++const INNER_CLASSES = new Set([
++  'trailing zero', 'leading plus', 'minus sign U+2212', 'no spaces', 'fraction not in lowest terms', 'unworked division that is a whole number',
++  'sign error', 'off by one (up)', 'off by one (down)', 'wrong direction', 'strict and not strict swapped', 'read from the other side (sign)',
++  'read from the other side (typed <=)', 'read from the other side (typed >=)', 'equals sign for the inequality', 'another letter',
++]);
++
++/** A compound key (`x = a OR x = b`, `x < a OR x > b`): its branches rewritten, one at a time and together. */
++const branchVariants = (key, seed) => {
++  const branches = key.split(/\s+OR\s+/);
++  const reads = branches.map((branch) => readKey(branch));
++  if (branches.length < 2 || reads.some((read) => !read || !['solution', 'bound'].includes(read.kind))) return null;
++  const values = reads.map((read) => approximate(read.value));
++  if (new Set(values).size !== values.length) return null;
++  const out = [];
++  const dropped = [];
++  const join = (parts, word = ' OR ') => parts.join(word);
++  out.push(own(join([...branches].reverse()), 'branches in the other order', 'right'));
++  out.push(own(join(branches.map((branch) => branch.replace(/\s+/g, ''))), 'no spaces inside the branches', 'right'));
++  out.push(own(join(branches, ' or '), 'OR in small letters', 'open'));
++  out.push(own(join(branches, ', '), 'a comma for OR', 'open'));
++  out.push(own(branches[0], 'one branch left out', 'wrong'));
++  out.push(own(branches[branches.length - 1], 'one branch left out', 'wrong'));
++  // Distinct values joined by AND hold for no number; two outward rays joined by AND hold for none either.
++  const outward = reads.every((read) => read.kind === 'bound') && branches.length === 2 && reads[0].relation.startsWith('<') && reads[1].relation.startsWith('>') && values[0] < values[1];
++  if (reads.every((read) => read.kind === 'solution') || outward) out.push(own(join(branches, ' AND '), 'AND for OR', 'wrong'));
++  branches.forEach((branch, index) => {
++    if (index !== 0 && index !== branches.length - 1) return;
++    const confirmed = confirmedVariants({ key: branch, facts: {}, seed });
++    dropped.push(...confirmed.dropped.filter((variant) => INNER_CLASSES.has(variant.cls)));
++    for (const variant of confirmed.variants) {
++      if (!INNER_CLASSES.has(variant.cls)) continue;
++      out.push({ ...variant, text: join(branches.map((one, at) => (at === index ? variant.text : one))), cls: `${index === 0 ? 'first' : 'last'} branch: ${variant.cls}` });
++    }
++  });
++  return { kind: 'compound', variants: distinct(out, key), dropped };
++};
++
++const CHAIN = /^\s*(-?\d+(?:[./]\d+)?)\s*(<=|<)\s*([A-Za-z])\s*(<=|<)\s*(-?\d+(?:[./]\d+)?)\s*$/;
++
++/** A chain key (`a < x < b`): read from the other side, written as two inequalities, and one slip away. */
++const chainVariants = (key) => {
++  const chain = CHAIN.exec(key);
++  if (!chain) return null;
++  const [, low, first, letter, second, high] = chain;
++  const lowValue = exact(low);
++  const highValue = exact(high);
++  if (!lowValue || !highValue || approximate(lowValue) >= approximate(highValue)) return null;
++  const shape = /\//.test(low) ? {} : { decimal: true };
++  const out = [
++    own(`${low}${first}${letter}${second}${high}`, 'no spaces', 'right'),
++    own(`${high} ${TURNED[second]} ${letter} ${TURNED[first]} ${low}`, 'chain read from the other side', 'right'),
++    own(`${letter} ${TURNED[first]} ${low} AND ${letter} ${second} ${high}`, 'chain written as two inequalities joined by AND', 'right', 'the same numbers, each inequality solved'),
++    own(`${letter} ${second} ${high} AND ${letter} ${TURNED[first]} ${low}`, 'chain written as two inequalities joined by AND, other order', 'right', 'the same numbers, each inequality solved'),
++    own(`${low} ${first} ${letter} and ${letter} ${second} ${high}`, 'chain written as two inequalities joined by a small and', 'open'),
++    own(`${letter} ${TURNED[first]} ${low}, ${letter} ${second} ${high}`, 'chain written as two inequalities with a comma', 'open'),
++    ...(first === '<=' || second === '<=' ? [own(`${low} ${first.replace('<=', '≤')} ${letter} ${second.replace('<=', '≤')} ${high}`, '≤ signs', 'right')] : []),
++    own(`${low} ${OTHER_STRICTNESS[first]} ${letter} ${second} ${high}`, 'strict and not strict swapped (lower end)', 'wrong'),
++    own(`${low} ${first} ${letter} ${OTHER_STRICTNESS[second]} ${high}`, 'strict and not strict swapped (upper end)', 'wrong'),
++    own(`${high} ${first} ${letter} ${second} ${low}`, 'ends swapped', 'wrong', 'holds for no number'),
++    own(`${low} ${TURNED[first]} ${letter} ${TURNED[second]} ${high}`, 'both signs turned', 'wrong', 'holds for no number'),
++    own(`${letter} ${second} ${high}`, 'one end left out', 'wrong'),
++    own(`${letter} ${TURNED[first]} ${low}`, 'one end left out', 'wrong'),
++    own(`${letter} ${first} ${low} OR ${letter} ${TURNED[second]} ${high}`, 'the outside for the inside', 'wrong'),
++    own(`${letter} ${TURNED[first]} ${low} OR ${letter} ${second} ${high}`, 'OR for AND', 'wrong', 'holds for every number'),
++    own(`${numberText(add(lowValue, ONE), shape)} ${first} ${letter} ${second} ${high}`, 'lower end off by one', 'wrong'),
++    own(`${low} ${first} ${letter} ${second} ${numberText(add(highValue, ONE), shape)}`, 'upper end off by one', 'wrong'),
++    own(`${letter} = ${low} OR ${letter} = ${high}`, 'the two ends as an equation', 'wrong'),
++  ];
++  return { kind: 'chain', variants: distinct(out, key), dropped: [] };
++};
++
++/** Whether two right sides are the same formula: their exact values at five points (one differing point is enough to differ). */
++const sameFormula = (left, right, letters) => {
++  const points = [[2, 3, 5, 7, 11, 13], [-3, 5, -7, 11, 2, 17], [7, -2, 3, 13, -5, 19], [5, 7, 2, -3, 13, -11], [11, 13, -17, 2, 3, 5]];
++  let agree = 0;
++  for (const point of points) {
++    const env = Object.fromEntries(letters.map((letter, index) => [letter, fraction(BigInt(point[index % point.length]), BigInt(1 + (index % 3)))]));
++    let a;
++    let b;
++    try { a = valueAt(left, env); b = valueAt(right, env); } catch (error) { if (error instanceof Unread) continue; throw error; }
++    if (!sameFraction(a, b)) return 'different';
++    agree += 1;
++  }
++  return agree >= 4 ? 'same' : 'unread';
++};
++
++/** A literal key `u = …`: the same formula written another way, and one slip away, each checked at exact points. */
++const literalRewrites = (key) => {
++  const sides = /^\s*([A-Za-z])\s*=\s*(.+?)\s*$/.exec(key);
++  if (!sides) return { variants: [], dropped: [] };
++  const [, letter, right] = sides;
++  const body = right.replace(/\s+/g, '');
++  const candidates = [];
++  const put = (formula, cls, expect, note = '') => candidates.push(own(`${letter} = ${formula}`, cls, expect, note));
++  const flip = (sign) => (sign === '+' ? '-' : '+');
++  const atom = '([A-Za-z]|\\d+)';
++  let match = new RegExp(`^\\(${atom}([+-])${atom}\\)/${atom}$`).exec(body);
++  if (match) {
++    const [, a, sign, b, c] = match;
++    put(`${a}/${c} ${sign} ${b}/${c}`, 'quotient split into two fractions', 'open', 'the solved-form rule');
++    put(`(1/${c})*(${a} ${sign} ${b})`, 'quotient written as a product with the reciprocal', 'open', 'the solved-form rule');
++    put(sign === '+' ? `(${b} + ${a})/${c}` : `(-${b} + ${a})/${c}`, 'terms of the numerator in the other order', 'right');
++    put(`${a} ${sign} ${b}/${c}`, 'brackets of the numerator left out', 'wrong');
++    put(`(${a} ${flip(sign)} ${b})/${c}`, 'sign slip in the numerator', 'wrong');
++    put(`${c}/(${a} ${sign} ${b})`, 'quotient upside down', 'wrong');
++    put(`(${a} ${sign} ${b})*${c}`, 'product for the quotient', 'wrong');
++  }
++  match = new RegExp(`^${atom}([+-])${atom}$`).exec(body);
++  if (match) {
++    const [, a, sign, b] = match;
++    put(sign === '+' ? `${b} + ${a}` : `-${b} + ${a}`, 'terms in the other order', 'right');
++    put(`${a} ${flip(sign)} ${b}`, 'sign slip', 'wrong');
++    if (sign === '-') put(`${b} - ${a}`, 'difference the other way round', 'wrong');
++  }
++  match = new RegExp(`^${atom}/${atom}$`).exec(body);
++  if (match) {
++    const [, a, b] = match;
++    put(`(1/${b})*${a}`, 'quotient written as a product with the reciprocal', 'open', 'the solved-form rule');
++    put(`${b}/${a}`, 'quotient upside down', 'wrong');
++    put(`${a}*${b}`, 'product for the quotient', 'wrong');
++    put(`${a} - ${b}`, 'difference for the quotient', 'wrong');
++  }
++  match = new RegExp(`^${atom}\\*${atom}$`).exec(body);
++  if (match) {
++    const [, a, b] = match;
++    put(`${b}*${a}`, 'factors in the other order', 'right');
++    put(`${a}/${b}`, 'quotient for the product', 'wrong');
++    put(`${a} + ${b}`, 'sum for the product', 'wrong');
++  }
++  const letters = lettersOf(key).filter((one) => one !== letter).sort();
++  const variants = [];
++  const dropped = [];
++  for (const candidate of candidates) {
++    const read = sameFormula(right, candidate.text.slice(candidate.text.indexOf('=') + 1), letters);
++    const wanted = candidate.expect === 'wrong' ? 'different' : 'same';
++    if (read === wanted) variants.push(candidate); else dropped.push({ ...candidate, read });
++  }
++  return { variants, dropped };
++};
++
++const raceVariants = (question, seed) => {
++  const key = text(question.expectedFinalRelation).trim();
++  const special = Object.keys(SPECIAL_WORDS).find((name) => SPECIAL_WORDS[name].toLowerCase() === key.toLowerCase());
++  if (special) {
++    const letter = text(question.solveFor || question.variable || 'x');
++    return { kind: 'outcome', dropped: [], variants: distinct([
++      own(SPECIAL_WORDS[special], 'the outcome as keyed', 'right'),
++      own(SPECIAL_WORDS[special].toLowerCase(), 'the outcome in small letters', 'open'),
++      own(SPECIAL_WORDS[special === 'noSolution' ? 'allReals' : 'noSolution'], 'the other special outcome', 'wrong'),
++      own(`${letter} = 0`, 'a value for a special outcome', 'wrong'),
++    ], key) };
++  }
++  if (/\sOR\s/.test(key)) return branchVariants(key, seed);
++  const chain = chainVariants(key);
++  if (chain) return chain;
++  const read = readKey(key);
++  if (!read) return null;
++  if (read.kind === 'solution' || read.kind === 'bound') {
++    const relation = read.kind === 'solution' ? '=' : read.relation;
++    const valueText = key.slice(key.search(/[=<>]=?/)).replace(/^[=<>]=?\s*/, '').trim();
++    return lineVariants({ letter: read.letter, relation, valueText, facts: {}, seed });
++  }
++  const confirmed = confirmedVariants({ key, facts: {}, seed });
++  const rewrites = literalRewrites(key);
++  return { kind: confirmed.kind || 'math', variants: distinct([...confirmed.variants, ...rewrites.variants], key), dropped: [...confirmed.dropped, ...rewrites.dropped] };
++};
++
++const runSolverRace = (run, { limit, draws }) => {
++  const stats = corpusStats(run, 'solverRace');
++  const seen = new Set();
++  let taken = 0;
++  outer: for (const structure of SOLVER_RACE_CATALOG) {
++    for (let draw = 0; draw < Math.max(1, draws) * 3; draw += 1) {
++      let question = null;
++      try { question = generateSolverRaceQuestion(structure, `mass-${draw}`); } catch { question = null; }
++      if (!question) { skip(stats, 'a structure that did not generate'); continue; }
++      const key = text(question.expectedFinalRelation).trim();
++      const identity = `${question.equation} | ${key}`;
++      if (seen.has(identity)) { skip(stats, 'the same question as one already taken'); continue; }
++      seen.add(identity);
++      if (!run.mine()) continue;
++      if (taken >= limit) break outer;
++      taken += 1;
++      stats.questions += 1;
++      const id = `${structure.id}#${draw}`;
++      const letter = text(question.solveFor || question.variable || 'x');
++      // A linear key is recomputed; the absolute-value and literal ones are taken as stored.
++      const solved = ['linearEquation', 'linearInequality'].includes(question.challengeFamily) ? solveLinear(question.equation, letter) : null;
++      if (solved?.value) {
++        const stored = splitRelation(key);
++        const agrees = stored && stored.left === letter && stored.relation === (solved.relation || '=') && sameFraction(exact(stored.right), solved.value);
++        if (!agrees) { skip(stats, 'the stored key is not the key recomputed here', { id, stored: key, recomputed: `${letter} ${solved.relation || '='} ${numberText(solved.value)}` }); continue; }
++      } else skip(stats, 'a key not recomputed here (taken as stored)');
++      let grading = null;
++      try { grading = buildPrivateToolGrading(question); } catch { grading = null; }
++      const ask = (variant) => ({
++        // The race's own check answers true or something falsy; a caller reads it as yes or no.
++        race: timedCall(run.timing, 'solverRace.race', () => yes(gradeSolverRaceRelation({ family: question.challengeFamily, expected: question.expectedFinalRelation, variable: letter, actual: variant.text }) === true)).verdict,
++        ...(grading ? { path: timedCall(run.timing, 'solverRace.path', () => pathVerdict(gradePathResponse({ privateGrading: grading, raw: { finalRelation: variant.text } }))).verdict } : {}),
++      });
++      const built = raceVariants(question, id);
++      if (!built) { skip(stats, 'a key this generator writes no variants for'); run.box('solverRace', 'unread', false); stats.boxes += 1; continue; }
++      run.drop(built.dropped);
++      const keyVerdicts = ask({ text: key });
++      if (keyVerdicts.race !== 'right' || (grading && keyVerdicts.path !== 'right')) { skip(stats, 'the key itself is not marked right by the screen', { id, key, verdicts: keyVerdicts }); continue; }
++      fileBox({ run, stats, corpus: 'solverRace', id, box: 'final relation', key, kind: `${question.challengeFamily}/${built.kind}`, variants: built.variants, ask, names: RACE_NAMES, student: RACE_NAMES, pairs: [['race', 'path']], screen: 'race' });
++    }
++  }
++};
++
++/* ------------------------------------------------------------------ 4. Graph the Line */
++
++const LINE_NAMES = ['line'];
++const lineVerdict = (result) => {
++  const verdict = result?.verdict;
++  if (verdict === LINE_VERDICT.CORRECT) return 'right';
++  if (verdict === LINE_VERDICT.INCORRECT) return 'wrong';
++  // Nothing is recorded: the student is told what to fix, or the entry is not one.
++  if (verdict === LINE_VERDICT.FORM || verdict === LINE_VERDICT.INVALID || verdict === LINE_VERDICT.METHOD) return REFUSED;
++  return `ungraded:${verdict}`;
++};
++
++const onLine = (line, point) => line.a * point.x + line.b * point.y === line.c;
++const inView = (view, point) => point.x >= view.xMin && point.x <= view.xMax && point.y >= view.yMin && point.y <= view.yMax;
++const latticePoints = (line, view) => {
++  const out = [];
++  for (let x = view.xMin; x <= view.xMax; x += 1) for (let y = view.yMin; y <= view.yMax; y += 1) if (onLine(line, { x, y })) out.push({ x, y });
++  return out;
++};
++const pointsText = (points) => points.map((point) => `(${point.x}, ${point.y})`).join(' ');
++
++/** Two placed points, by our own arithmetic: the line, another line, or not two points at all. */
++const placedIs = (line, view, points) => {
++  const [first, second] = points;
++  if (!points.every((point) => Number.isInteger(point.x) && Number.isInteger(point.y) && inView(view, point))) return 'not placed';
++  if (first.x === second.x && first.y === second.y) return 'not placed';
++  return onLine(line, first) && onLine(line, second) ? 'right' : 'wrong';
++};
++
++const graphVariants = (question, dropped) => {
++  const { line, view } = question;
++  const lattice = latticePoints(line, view);
++  if (lattice.length < 2) return [];
++  const out = [];
++  const put = (points, cls, named) => {
++    const is = placedIs(line, view, points);
++    // A class named wrong that is the line after all (x + y = c with its coordinates swapped) is not typed.
++    if (named === 'wrong' && is === 'right') { dropped.push({ cls, read: 'the same line' }); return; }
++    if (named === 'right' && is !== 'right') { dropped.push({ cls, read: is }); return; }
++    out.push({ ...own(pointsText(points), cls, named), points });
++  };
++  const first = lattice[0];
++  const second = lattice[1];
++  const last = lattice[lattice.length - 1];
++  const middle = lattice[Math.floor(lattice.length / 2)];
++  put([first, second], 'two neighbouring points of the line', 'right');
++  put([second, first], 'two neighbouring points of the line, placed in the other order', 'right');
++  put([first, last], 'the two farthest points of the line', 'right');
++  put([last, first], 'the two farthest points of the line, placed in the other order', 'right');
++  if (middle !== first && middle !== last) put([middle, last], 'a middle point and an end point of the line', 'right');
++  for (const anchor of list(question.anchors)) {
++    const other = lattice.find((point) => point.x !== anchor.x || point.y !== anchor.y);
++    if (other && onLine(line, anchor)) put([anchor, other], 'a key point and another point of the line', 'right');
++  }
++  const moved = (point, dx, dy) => ({ x: point.x + dx, y: point.y + dy });
++  const shift = (point) => [moved(point, 0, 1), moved(point, 0, -1), moved(point, 1, 0), moved(point, -1, 0)].find((one) => inView(view, one) && !onLine(line, one)) || moved(point, 0, 1);
++  put([first, shift(last)], 'one point off the line by one', 'wrong');
++  put([shift(first), last], 'one point off the line by one', 'wrong');
++  const slide = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([dx, dy]) => [moved(first, dx, dy), moved(last, dx, dy)]).find((pair) => pair.every((point) => inView(view, point)) && placedIs(line, view, pair) === 'wrong');
++  if (slide) put(slide, 'the line moved over by one (intercept off by one)', 'wrong');
++  put([{ x: -first.x, y: first.y }, { x: -last.x, y: last.y }], 'the line reflected (sign error in the slope)', 'wrong');
++  put([{ x: first.y, y: first.x }, { x: last.y, y: last.x }], 'x and y swapped in both points', 'wrong');
++  put([first, { ...first }], 'the same point twice', 'wrong');
++  put([first, { x: first.x, y: view.yMax + 1 }], 'a point outside the grid', 'wrong');
++  return out;
++};
++
++/** The typed boxes of a build item, as exact values: the keyed line's own numbers. */
++const buildKeys = (question) => {
++  const { a, b, c } = question.line;
++  const form = question.build.form;
++  if (form === 'standard') return { A: whole(a), B: whole(b), C: whole(c) };
++  if (b === 0) return null;
++  const slope = fraction(BigInt(-a), BigInt(b));
++  if (form === 'slopeIntercept') return { m: slope, b: fraction(BigInt(c), BigInt(b)) };
++  const point = question.marked || question.spec?.point;
++  if (form === 'pointSlope' && point && Number.isInteger(point.x) && Number.isInteger(point.y) && onLine(question.line, point)) return { y1: whole(point.y), m: slope, x1: whole(point.x) };
++  return null;
++};
++
++/** The line the typed boxes spell, by our own arithmetic, against the keyed line: 'same' | 'different' | 'unread'. */
++const builtIs = (question, typed) => {
++  const form = question.build.form;
++  const values = Object.fromEntries(Object.entries(typed).map(([name, value]) => [name, exact(value)]));
++  if (Object.values(values).some((value) => !value)) return 'unread';
++  const spelled = form === 'standard' ? [values.A, values.B, values.C]
++    : form === 'slopeIntercept' ? [values.m, whole(-1), negate(values.b)]
++      : [values.m, whole(-1), subtract(multiply(values.m, values.x1), values.y1)];
++  if (isZero(spelled[0]) && isZero(spelled[1])) return 'different';
++  const keyed = [question.line.a, question.line.b, question.line.c].map(whole);
++  const cross = (i, j) => subtract(multiply(spelled[i], keyed[j]), multiply(spelled[j], keyed[i]));
++  return isZero(cross(0, 1)) && isZero(cross(0, 2)) && isZero(cross(1, 2)) ? 'same' : 'different';
++};
++
++const runLineGraph = (run, { limit, draws }) => {
++  const stats = corpusStats(run, 'lineGraph');
++  const seen = new Set();
++  let taken = 0;
++  const common = { run, stats, corpus: 'lineGraph', names: LINE_NAMES, student: LINE_NAMES, pairs: [], screen: 'line' };
++  outer: for (const slot of listLineSlots()) {
++    for (let draw = 0; draw < Math.max(1, draws) * 2; draw += 1) {
++      for (const nameStyle of slot.itemType === 'graph' ? ['choice'] : ['choice', 'build']) {
++        let question = null;
++        try { question = generateLineQuestionForSlot({ slot, seedText: `mass-${draw}`, config: { nameStyle } }); } catch { question = null; }
++        if (!question) { skip(stats, 'a slot that did not generate'); continue; }
++        const id = `${slot.itemType}/${slot.form}/${slot.variant}/${slot.tier}#${draw}:${question.answerStyle}`;
++        const identity = JSON.stringify([question.itemType, question.answerStyle, question.form, question.line, question.view, question.build?.form || null, question.marked || null, list(question.choices).map((choice) => choice.line)]);
++        if (seen.has(identity)) { skip(stats, 'the same question as one already taken'); continue; }
++        seen.add(identity);
++        if (!run.mine()) continue;
++        if (taken >= limit) break outer;
++        stats.questions += 1;
++        const dropped = [];
++        const lineText = `${question.line.a}x + ${question.line.b}y = ${question.line.c}`;
++
++        if (question.itemType === 'graph') {
++          taken += 1;
++          const variants = graphVariants(question, dropped);
++          run.drop(dropped);
++          fileBox({ ...common, id, box: 'two points', key: lineText, kind: 'graph', variants, ask: (variant) => ({ line: timedCall(run.timing, 'lineGraph.line', () => lineVerdict(checkLineAnswer({ question, points: variant.points }))).verdict }) });
++          continue;
++        }
++        if (question.answerStyle === 'choice') {
++          taken += 1;
++          // A choice is right when its own line is the keyed line, whichever choice the key names.
++          const sameAsKey = (line) => line && line.a * question.line.b === question.line.a * line.b && line.a * question.line.c === question.line.a * line.c && line.b * question.line.c === question.line.b * line.c && (line.a !== 0 || line.b !== 0);
++          const variants = list(question.choices).map((choice) => ({ ...own(text(choice.equation?.text || choice.id), choice.id === question.answerChoice ? 'the keyed choice' : sameAsKey(choice.line) ? 'another choice that is the same line' : 'another choice', sameAsKey(choice.line) ? 'right' : 'wrong'), choiceId: choice.id }));
++          fileBox({ ...common, id, box: 'choice', key: lineText, kind: 'choice', variants, ask: (variant) => ({ line: timedCall(run.timing, 'lineGraph.line', () => lineVerdict(checkChoiceAnswer({ question, choiceId: variant.choiceId }))).verdict }) });
++          continue;
++        }
++        const keys = question.build ? buildKeys(question) : null;
++        if (!keys) { skip(stats, 'a build item whose boxes could not be recomputed'); continue; }
++        const keyTexts = Object.fromEntries(Object.entries(keys).map(([name, value]) => [name, numberText(value)]));
++        const ask = (typed) => ({ line: timedCall(run.timing, 'lineGraph.line', () => lineVerdict(checkEquationAnswer({ question, fields: typed }))).verdict });
++        if (ask(keyTexts).line !== 'right') { skip(stats, 'the key itself is not marked right by the screen', { id, key: keyTexts }); continue; }
++        const form = question.build.form;
++        for (const name of Object.keys(keyTexts)) {
++          taken += 1;
++          const confirmed = confirmedVariants({ key: keyTexts[name], facts: {}, seed: id });
++          const variants = [];
++          for (const variant of confirmed.variants) {
++            const is = builtIs(question, { ...keyTexts, [name]: variant.text });
++            // A slip in this box that leaves the line as it was (x1 on a level line) is not a slip.
++            if (variant.expect === 'wrong' && is === 'same') { dropped.push({ ...variant, read: 'the same line' }); continue; }
++            if (variant.expect === 'right' && is === 'different') { dropped.push({ ...variant, read: 'another line' }); continue; }
++            variants.push({ ...variant, typed: { ...keyTexts, [name]: variant.text } });
++          }
++          run.drop([...confirmed.dropped, ...dropped.splice(0)]);
++          fileBox({ ...common, id, box: `${form} ${name}`, key: keyTexts[name], kind: `build/${confirmed.kind}`, variants, ask: (variant) => ask(variant.typed) });
++        }
++        // The whole equation: the same line in another writing, and the right numbers in the wrong boxes.
++        taken += 1;
++        const whole3 = [];
++        const put = (typed, cls, named, note = '') => {
++          const is = builtIs(question, typed);
++          const expect = named === 'wrong' ? (is === 'different' ? 'wrong' : null) : (is === 'same' ? named : null);
++          if (!expect) { dropped.push({ cls, read: is }); return; }
++          whole3.push({ ...own(Object.entries(typed).map(([name, value]) => `${name}=${value}`).join(' '), cls, expect, note), typed });
++        };
++        const scaled = (factor) => Object.fromEntries(Object.entries(keys).map(([name, value]) => [name, numberText(multiply(value, whole(factor)))]));
++        if (form === 'standard') {
++          put(scaled(2), 'every coefficient doubled', 'open', 'the same line, not in lowest whole numbers');
++          put(scaled(-1), 'every sign turned', 'open', 'the same line');
++          put({ A: keyTexts.B, B: keyTexts.A, C: keyTexts.C }, 'the right numbers in the wrong boxes', 'wrong');
++          put({ A: keyTexts.A, B: keyTexts.C, C: keyTexts.B }, 'the right numbers in the wrong boxes', 'wrong');
++        } else if (form === 'slopeIntercept') {
++          put({ m: keyTexts.b, b: keyTexts.m }, 'the right numbers in the wrong boxes', 'wrong');
++          put({ m: numberText(negate(keys.m)), b: keyTexts.b }, 'sign error in the slope', 'wrong');
++          if (!isZero(keys.m)) put({ m: numberText(divide(ONE, keys.m)), b: keyTexts.b }, 'slope upside down', 'wrong');
++        } else {
++          put({ ...keyTexts, x1: keyTexts.y1, y1: keyTexts.x1 }, 'the right numbers in the wrong boxes', 'wrong');
++          put({ ...keyTexts, x1: numberText(negate(keys.x1)), y1: numberText(negate(keys.y1)) }, 'the signs of the point turned', 'wrong');
++          const another = latticePoints(question.line, question.view).find((point) => !sameFraction(whole(point.x), keys.x1));
++          if (another) put({ ...keyTexts, x1: text(another.x), y1: text(another.y) }, 'another point of the line', 'open', 'the same line, not through the marked point');
++        }
++        run.drop(dropped);
++        fileBox({ ...common, id, box: `${form} equation`, key: Object.entries(keyTexts).map(([name, value]) => `${name}=${value}`).join(' '), kind: 'build/equation', variants: whole3, ask: (variant) => ask(variant.typed) });
++      }
++    }
++  }
++};
++
++/* ------------------------------------------------------------------ 5. The ordinary one-box types */
++
++const SCALAR_NAMES = ['device', 'server'];
++const SCALAR_GRADERS = { literal: gradeLiteralResponse, fraction: gradeFractionResponse, orderedPair: gradeOrderedPairResponse, system: gradeSystemResponse };
++
++// Questions of each type in each shape its key is stored in (the shapes the fuzz harness's own list holds).
++const AUTHORED_SCALARS = [
++  { type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', acceptedAnswers: ['w = A/l', 'A/l'] },
++  { type: 'literal', prompt: 'Solve I = Prt for r.', solveFor: 'r', acceptedAnswers: ['r = I/(Pt)', '\\frac{I}{Pt}'] },
++  { type: 'literal', prompt: 'Solve C = 2πr for r.', solveFor: 'r', acceptedAnswers: ['r = C/(2π)', 'r=\\frac{C}{2\\pi}'] },
++  { type: 'literal', prompt: 'Solve y = mx + b for x.', solveFor: 'x', acceptedAnswers: ['x = (y - b)/m', '(y - b)/m'] },
++  { type: 'literal', prompt: 'How many are left?', acceptedAnswers: ['1,250'] },
++  { type: 'orderedPair', prompt: 'Name the vertex.', answer: [2, -3] },
++  { type: 'orderedPair', prompt: 'Name the intercept.', answer: '(1/2, 0)' },
++  { type: 'orderedPair', prompt: 'Name the point.', solution: ['\\frac{3}{4}', '-1.5'] },
++  { type: 'system', prompt: 'Solve the system.', equationsLatex: ['y = 2x + 1', 'y = -x + 4'], solution: [1, 3] },
++  { type: 'system', prompt: 'Solve the system.', equationsLatex: ['2x + y = 9', 'x - y = 0'], answer: { x: 3, y: 3 } },
++  { type: 'system', prompt: 'Solve the system.', equationsLatex: ['x + y = 1', 'x - y = 0'], answer: '(1/2, 1/2)' },
++  { type: 'fraction', prompt: 'Write in lowest terms.', answer: '3/4' },
++  { type: 'fraction', prompt: 'Add.', num1: 1, den1: 4, num2: 1, den2: 2, ansNum: 3, ansDen: 4 },
++  { type: 'fraction', prompt: 'Add.', num1: 1, den1: 2, num2: 1, den2: 3, ansNum: 5, ansDen: 6 },
++  { type: 'fraction', prompt: 'Add.', num1: 2, den1: 3, num2: 5, den2: 6, ansNum: 3, ansDen: 2 },
++];
++
++const scalarQuestions = (seats) => {
++  const out = [];
++  for (const question of demoQuestions()) {
++    if (question.type !== 'literal') continue;
++    const instance = generateQuestion(question, 'mass-0');
++    if (instance) out.push({ id: `demo:${question.questionId}`, question: plain(instance) });
++  }
++  for (const entry of Object.values(QUESTION_TYPE_CATALOG)) {
++    if (entry?.example && Object.hasOwn(SCALAR_GRADERS, entry.example.type)) out.push({ id: `catalog:${entry.example.type}`, question: { questionId: `catalog-${entry.example.type}`, ...plain(entry.example) } });
++  }
++  AUTHORED_SCALARS.forEach((question, index) => out.push({ id: `authored:${question.type}:${index}`, question: { questionId: `authored-${index}`, ...question } }));
++  for (const { source, question } of familyQuestionCorpus({ perFamily: Math.max(1, seats) })) {
++    if (['literal', 'fraction', 'orderedPair'].includes(question.type) && !Array.isArray(question.workflow)) out.push({ id: source, question });
++  }
++  return out;
++};
++
++/** The key of a one-box question, and the other answers it lists. */
++const scalarKey = (question) => {
++  const scalar = (value) => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
++  const pair = (value) => (Array.isArray(value) ? pairKeyText(value) : value && typeof value === 'object' ? pairKeyText([value.x, value.y]) : scalar(value) ? text(value) : null);
++  if (question.type === 'literal') {
++    const accepted = list(question.acceptedAnswers).filter(scalar).map(text);
++    return accepted.length ? { key: accepted[0], accepted: accepted.slice(1) } : null;
++  }
++  if (question.type === 'orderedPair') { const key = pair(question.answer || question.solution); return key ? { key, accepted: [] } : null; }
++  if (question.type === 'system') { const key = pairKeyText(systemSolutionKey(question)); return key ? { key, accepted: [] } : null; }
++  if (scalar(question.answer)) return { key: text(question.answer), accepted: [] };
++  if (question.ansNum !== undefined && question.ansDen !== undefined) return { key: `${question.ansNum}/${question.ansDen}`, accepted: [] };
++  return null;
++};
++
++const runScalar = (run, { limit, seats }) => {
++  const stats = corpusStats(run, 'scalar');
++  const seen = new Set();
++  let taken = 0;
++  for (const { id, question } of scalarQuestions(seats)) {
++    const keyed = scalarKey(question);
++    if (!keyed) { skip(stats, `a ${question.type} question with no key this reads`, { id }); continue; }
++    const identity = JSON.stringify([question.type, keyed, question.solveFor || null, question.prompt || null]);
++    if (seen.has(identity)) { skip(stats, 'the same question as one already taken'); continue; }
++    seen.add(identity);
++    // A sum of two fractions carries its operands: the key must be their sum.
++    if (question.type === 'fraction' && [question.num1, question.den1, question.num2, question.den2].every((value) => Number.isInteger(value)) && (question.operation === undefined || question.operation === '+')) {
++      const sum = add(fraction(BigInt(question.num1), BigInt(question.den1)), fraction(BigInt(question.num2), BigInt(question.den2)));
++      if (!sameFraction(sum, exact(keyed.key))) { skip(stats, 'the stored key is not the key recomputed here', { id, stored: keyed.key, recomputed: numberText(sum) }); continue; }
++    }
++    if (question.type === 'system') {
++      const read = readKey(keyed.key);
++      const solved = read?.kind === 'pair' ? solveTwoByTwo(list(question.equationsLatex || question.equations).map(text), ['x', 'y']) : null;
++      if (solved && !(sameFraction(solved.x, fraction(read.x.n, read.x.d)) && sameFraction(solved.y, fraction(read.y.n, read.y.d)))) { skip(stats, 'the stored key is not the key recomputed here', { id, stored: keyed.key, recomputed: `(${numberText(solved.x)}, ${numberText(solved.y)})` }); continue; }
++    }
++    if (!run.mine()) continue;
++    if (taken >= limit) break;
++    taken += 1;
++    stats.questions += 1;
++    const grade = SCALAR_GRADERS[question.type];
++    const ask = (variant) => ordinaryVerdicts('scalar', grade, question, variant.text, run.timing);
++    // A fraction box asks for a fraction in lowest terms: any other writing of the value is a rule.
++    const facts = { ...factsOf(question, {}), ...(question.type === 'fraction' ? { fractionAsked: true, simplestAsked: true, improperAsked: true } : {}) };
++    const { kind, variants, dropped } = confirmedVariants({ key: keyed.key, accepted: keyed.accepted, field: question.solveFor ? { solveFor: question.solveFor } : {}, facts, seed: id });
++    run.drop(dropped);
++    const keyVerdicts = ask({ text: keyed.key });
++    if (keyVerdicts.device !== 'right') { skip(stats, 'the key itself is not marked right by the screen', { id, key: keyed.key, verdicts: keyVerdicts }); run.box('scalar', `${question.type}/${kind}`, false); stats.boxes += 1; continue; }
++    fileBox({ run, stats, corpus: 'scalar', id, box: question.type, key: keyed.key, kind: `${question.type}/${kind}`, variants, ask, names: SCALAR_NAMES, student: SCALAR_NAMES, pairs: [['device', 'server']], screen: 'device' });
++  }
++};
++
++/* ------------------------------------------------------------------ the five, by name */
++
++const CORPUS_RUNNERS = { stepAlgebra: runStepAlgebra, systems: runSystems, solverRace: runSolverRace, lineGraph: runLineGraph, scalar: runScalar };
++
++/**
++ * Run the structured corpora into `run` (run.mjs createRun).
++ *
++ *   corpora  any of stepAlgebra, systems, solverRace, lineGraph, scalar
++ *   limit    stop after this many boxes of each corpus
++ *   seats    Question Family seats drawn per lesson slot and per family
++ *   draws    seeded draws: 3 x draws of each Solver Race structure, 2 x draws of each line slot
++ *
++ * What each corpus took, set aside and why is left in run.counts.structured.
++ */
++export const runStructured = async (run, { corpora = Object.keys(CORPUS_RUNNERS), limit = Infinity, seats = 2, draws = 1 } = {}) => {
++  for (const corpus of corpora) {
++    const runner = CORPUS_RUNNERS[corpus];
++    if (runner) runner(run, { limit, seats, draws });
++  }
++};
+diff --git a/scripts/lib/graderMassTest/variants.mjs b/scripts/lib/graderMassTest/variants.mjs
+new file mode 100644
+index 000000000..aeb752c07
+--- /dev/null
++++ b/scripts/lib/graderMassTest/variants.mjs
+@@ -0,0 +1,460 @@
++/*
++ * WHAT A REAL STUDENT TYPES FOR ONE KEY, BY CLASS, FOR THE GRADER MASS TEST.
++ *
++ *   variantsFor({ key, kind, facts }) -> [{ text, cls, expect, note }]
++ *
++ * expect:
++ *   'right'  the key's value in a spelling a student really types. Built from
++ *            the key's exact value (exactNumber.mjs) or by a rewrite that
++ *            cannot change the mathematics, and read back before it is kept.
++ *   'wrong'  one slip away, and read back as another value.
++ *   'open'   the same value in a form whose verdict is a RULE, not a fact:
++ *            a fraction not in lowest terms, a division left unworked, a
++ *            percent for a decimal, a unit added or left off, the answer
++ *            written with its letter (`x = 5` in a number box). The mass test
++ *            never calls a verdict on these wrong. It counts what each grader
++ *            says and reports where two graders differ.
++ *
++ * This adds to the spellings the real-item audit and the equivalence sweep
++ * already type (scripts/lib/typedAnswerSpellings.mjs, editorTypedSpelling.mjs):
++ * those have spaces, a leading +, superscripts, product signs, implicit
++ * products, redundant brackets, \frac, relation keys, reordered sums and
++ * products and decimals. The classes here are the ones they leave out.
++ *
++ * kind: 'number' | 'pair' | 'solution' (letter = number) | 'bound' (letter,
++ * a relation, number) | 'math' (anything else with letters: an expression or
++ * an equation, rewritten as text and read back by the caller's oracle).
++ *
++ * Pure. Deterministic: no randomness at all.
++ */
++import { add, approximate, fraction, isWhole, multiply, negate, readNumber, sameFraction, terminatingDecimal } from './exactNumber.mjs';
++
++const THIN = '\u2009';
++const NBSP = '\u00A0';
++const NARROW = '\u202F';
++const ZERO_WIDTH = '\u200B';
++const MINUS_FACES = [['\u2212', 'minus sign U+2212'], ['\u2013', 'en dash'], ['\u2014', 'em dash'], ['\u2010', 'hyphen U+2010'], ['\uFF0D', 'full-width minus'], ['\u2011', 'no-break hyphen U+2011'], ['\u2012', 'figure dash U+2012'], ['\uFE63', 'small hyphen-minus U+FE63']];
++// Characters that take no room on the screen: a paste or an input method leaves them behind.
++const INVISIBLE = [['\u200B', 'zero-width space'], ['\uFEFF', 'byte-order mark'], ['\u200C', 'zero-width non-joiner'], ['\u200D', 'zero-width joiner'], ['\u2060', 'word joiner'], ['\u00AD', 'soft hyphen'], ['\u200E', 'left-to-right mark']];
++const abs = (value) => (value.n < 0n ? negate(value) : value);
++const fullWidth = (text) => text.replace(/[!-~]/g, (character) => String.fromCharCode(character.charCodeAt(0) + 0xFEE0));
++const boldDigits = (text) => text.replace(/\d/g, (digit) => String.fromCodePoint(0x1D7CE + Number(digit)));
++const withThousands = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
++
++/* ------------------------------------------------------------------ a number */
++
++const fractionText = (value) => `${value.n}/${value.d}`;
++const mixedText = (value, scale = 1n) => {
++  const positive = abs(value);
++  const whole = positive.n / positive.d;
++  const rest = positive.n % positive.d;
++  if (whole === 0n || rest === 0n) return null;
++  return `${value.n < 0n ? '-' : ''}${whole} ${rest * scale}/${positive.d * scale}`;
++};
++
++/**
++ * Spellings of one exact value. `shape` is how the key itself is written
++ * ('whole', 'decimal', 'fraction', 'mixed'), `facts` what the box asks for.
++ */
++const numberVariants = (value, shape, facts = {}) => {
++  const out = [];
++  const push = (text, cls, expect = 'right', note = '') => out.push({ text, cls, expect, note });
++  const negative = value.n < 0n;
++  const positive = abs(value);
++  const decimal = terminatingDecimal(value);
++  const positiveDecimal = terminatingDecimal(positive);
++  const whole = isWhole(value);
++  const canonical = shape === 'fraction' || shape === 'mixed' || !decimal ? fractionText(value) : decimal;
++  // What the box asks for decides which rewrites are a rule and which a fact.
++  const decimalOpen = facts.fractionAsked || facts.formAsked ? 'open' : 'right';
++  const fractionOpen = facts.decimalAsked || facts.formAsked ? 'open' : 'right';
++
++  // ---- decimals
++  if (decimal && !whole) {
++    if (shape !== 'decimal') push(decimal, 'decimal for a fraction', decimalOpen);
++    if (/^-?0\./.test(decimal)) push(decimal.replace(/^(-?)0\./, '$1.'), 'decimal with no leading zero', shape === 'decimal' ? 'right' : decimalOpen);
++    push(`${decimal}0`, 'trailing zero', shape === 'decimal' ? 'right' : decimalOpen);
++    push(`${decimal}00`, 'trailing zeros', shape === 'decimal' ? 'right' : decimalOpen);
++  }
++  if (whole) {
++    push(`${value.n}.0`, 'trailing zero', 'right');
++    push(`${value.n}.00`, 'trailing zeros', 'right');
++    push(`${value.n}.`, 'trailing decimal point', 'right');
++    if (positive.n >= 1n && positive.n <= 9999n) push(`${negative ? '-' : ''}0${positive.n}`, 'leading zero', 'right');
++    if (positive.n >= 1000n) {
++      push(`${negative ? '-' : ''}${withThousands(positive.n.toString())}`, 'thousands commas', 'right');
++      push(`${negative ? '-' : ''}${withThousands(positive.n.toString()).replace(/,/g, ' ')}`, 'thousands spaces', 'open', 'a space is not a separator the platform promises');
++      push(`${negative ? '-' : ''}${withThousands(positive.n.toString()).replace(/,/g, '.')}`, 'thousands written with points', 'wrong', 'reads as a decimal');
++      push(`${negative ? '-' : ''}${withThousands(positive.n.toString())}.00`, 'thousands commas and cents', 'right');
++    }
++  } else if (decimal && positive.n / positive.d >= 1000n) {
++    const [head, tail] = positiveDecimal.split('.');
++    push(`${negative ? '-' : ''}${withThousands(head)}.${tail}`, 'thousands commas', shape === 'decimal' ? 'right' : decimalOpen);
++  }
++
++  // ---- fractions
++  if (!whole) {
++    if (shape !== 'fraction') push(fractionText(value), shape === 'decimal' ? 'fraction for a decimal' : 'improper fraction for a mixed number', shape === 'decimal' ? fractionOpen : 'right');
++    for (const scale of [2n, 3n, 10n]) {
++      push(`${value.n * scale}/${value.d * scale}`, 'fraction not in lowest terms', facts.simplestAsked || facts.formAsked ? 'open' : shape === 'decimal' ? fractionOpen : 'right', facts.simplestAsked ? 'the box asks for simplest form' : '');
++      if (scale === 2n && !facts.simplestAsked) break;
++    }
++    const mixed = mixedText(value);
++    if (mixed && shape !== 'mixed') {
++      push(mixed, 'mixed number', facts.improperAsked ? 'open' : shape === 'decimal' ? fractionOpen : 'right');
++      push(mixed.replace(' ', THIN), 'mixed number with a thin space', facts.improperAsked ? 'open' : shape === 'decimal' ? fractionOpen : 'right');
++      push(mixedText(value, 2n), 'mixed number not in lowest terms', 'open');
++      push(mixed.replace(' ', '+').replace(/^-(.*)$/, '-($1)'), 'mixed number written as a sum', 'open', 'arithmetic left unworked');
++      push(mixed.replace(' ', ''), 'mixed number with its space lost', 'wrong', `reads as ${mixed.replace(' ', '')}`);
++    }
++    if (negative) {
++      push(`${positive.n}/-${positive.d}`, 'minus sign in the denominator', 'right');
++      push(`-(${positive.n}/${positive.d})`, 'minus sign outside brackets', 'right');
++      push(`(-${positive.n})/${positive.d}`, 'minus sign in a bracketed numerator', 'right');
++      push(`- ${positive.n}/${positive.d}`, 'space after the minus sign', 'right');
++      push(`\\frac{-${positive.n}}{${positive.d}}`, 'editor fraction, minus sign in the numerator', 'right');
++      push(`-\\frac{${positive.n}}{${positive.d}}`, 'editor fraction, minus sign in front', 'right');
++    }
++    push(`${negative ? '-' : ''}${positive.n} / ${positive.d}`, 'spaces round the fraction bar', 'right');
++    push(`${negative ? '-' : ''}${positive.n}\u2044${positive.d}`, 'fraction slash U+2044', 'open', 'a look-alike the fold does not list');
++    push(`${negative ? '-' : ''}${positive.n}\u2215${positive.d}`, 'division slash U+2215', 'open', 'a look-alike the fold does not list');
++    push(`${negative ? '-' : ''}${positive.n}\uFF0F${positive.d}`, 'full-width slash', 'right');
++    push(`${negative ? '-' : ''}${positive.n}÷${positive.d}`, 'division sign for the fraction bar', 'open', 'a division left unworked');
++    push(`${negative ? '-' : ''}${positive.n}:${positive.d}`, 'ratio colon for the fraction bar', 'open');
++  } else {
++    // A whole number written as a division (the owner's Q928: a rule).
++    push(`${value.n * 2n}/2`, 'unworked division that is a whole number', 'open', 'Q928');
++    push(`${value.n}/1`, 'whole number over one', 'open', 'Q928');
++  }
++
++  // ---- the sign
++  if (!negative) push(`+${canonical}`, 'leading plus', 'right');
++  if (negative) {
++    for (const [face, name] of MINUS_FACES) push(canonical.replace(/^-/, face), name, name === 'em dash' ? 'open' : 'right', name === 'em dash' ? 'an em dash is punctuation' : '');
++    push(canonical.replace(/^-/, '- '), 'space after the minus sign', 'right');
++    push(`(${canonical})`, 'brackets round a negative number', 'right');
++    push(`-(${canonical.slice(1)})`, 'minus sign outside brackets', 'right');
++  } else if (whole || decimal) {
++    push(`(${canonical})`, 'brackets round the number', 'right');
++  }
++
++  // ---- spaces and faces
++  push(` ${canonical} `, 'spaces round the answer', 'right');
++  push(`${NBSP}${canonical}${NBSP}`, 'no-break spaces round the answer', 'right');
++  push(`${THIN}${canonical}${THIN}`, 'thin spaces round the answer', 'right');
++  for (const [character, name] of INVISIBLE) push(`${canonical}${character}`, `${name} after the answer`, 'right');
++  if (canonical.length > 1) push(`${canonical.slice(0, 1)}${ZERO_WIDTH}${canonical.slice(1)}`, 'zero-width space inside the answer', 'right');
++  push(`\t${canonical}`, 'tab before the answer', 'right');
++  if (/^-?\d{2,}$/.test(canonical)) push(`${canonical.slice(0, -1)} ${canonical.slice(-1)}`, 'digits split by a space', 'open', 'a space inside a number');
++  push(fullWidth(canonical), 'full-width characters', 'right');
++  push(boldDigits(canonical), 'mathematical bold digits', 'right');
++  push(`${canonical}.`, 'full stop after the answer', /\./.test(canonical) ? 'open' : 'right');
++  push(`=${canonical}`, 'equals sign before the answer', 'open');
++  if (!/\//.test(canonical)) push(canonical.replace('.', ','), 'decimal comma', /\./.test(canonical) ? 'open' : 'right', 'a comma is not a decimal point here');
++
++  // ---- powers of ten
++  if (decimal && !facts.fractionAsked) {
++    const magnitude = approximate(positive);
++    if (magnitude >= 1000 || (magnitude > 0 && magnitude < 0.01)) {
++      const exponent = Math.floor(Math.log10(magnitude));
++      const shifted = exponent >= 0 ? multiply(value, fraction(1n, 10n ** BigInt(exponent))) : multiply(value, fraction(10n ** BigInt(-exponent)));
++      const mantissa = terminatingDecimal(shifted);
++      if (mantissa) {
++        push(`${mantissa}e${exponent}`, 'power of ten written with e', 'open');
++        push(`${mantissa}*10^${exponent}`, 'scientific notation with *', 'open');
++        push(`${mantissa}×10^${exponent}`, 'scientific notation with ×', 'open');
++        push(`${mantissa} x 10^${exponent}`, 'scientific notation with the letter x', 'open');
++        push(`${mantissa}\\times10^{${exponent}}`, 'scientific notation from the math editor', 'open');
++      }
++    }
++  }
++
++  // ---- percent, money, a unit that nothing asked for
++  if (decimal) {
++    const hundredfold = terminatingDecimal(multiply(value, fraction(100n)));
++    if (hundredfold && !facts.percentKey) push(`${hundredfold}%`, 'percent for the number', 'open');
++    push(`$${canonical}`.replace('$-', '-$'), 'currency sign nothing asked for', 'open');
++  }
++
++  // ---- one slip away
++  const wrong = (candidate, cls, note = '') => push(candidate, cls, 'wrong', note);
++  wrong(negative ? canonical.slice(1) : `-${canonical}`, 'sign error');
++  const one = fraction(1n);
++  wrong(decimal && shape !== 'fraction' && shape !== 'mixed' ? terminatingDecimal(add(value, one)) : fractionText(add(value, one)), 'off by one (up)');
++  wrong(decimal && shape !== 'fraction' && shape !== 'mixed' ? terminatingDecimal(add(value, negate(one))) : fractionText(add(value, negate(one))), 'off by one (down)');
++  if (decimal && !whole) {
++    const places = (decimal.split('.')[1] || '').length;
++    const step = fraction(1n, 10n ** BigInt(places));
++    wrong(terminatingDecimal(add(value, step)), 'last digit off by one');
++  }
++  if (decimal) {
++    wrong(terminatingDecimal(multiply(value, fraction(10n))), 'decimal point one place right');
++    wrong(terminatingDecimal(multiply(value, fraction(1n, 10n))), 'decimal point one place left');
++  }
++  if (value.n !== 0n && !sameFraction(abs(value), one)) wrong(fractionText(fraction(value.d, value.n)), 'reciprocal');
++  const digits = (decimal || '').replace(/^-/, '');
++  if (/^\d{2,}$/.test(digits) && digits[0] !== digits[1] && digits[1] !== '0') wrong(`${negative ? '-' : ''}${digits[1]}${digits[0]}${digits.slice(2)}`, 'two digits swapped');
++  if (!decimal) {
++    // A repeating decimal cut short is another number unless the box rounds.
++    const rounded = approximate(value).toFixed(2);
++    push(rounded, 'repeating decimal cut to two places', facts.tolerance || facts.roundingAsked ? 'open' : 'wrong');
++    push(approximate(value).toFixed(1), 'repeating decimal cut to one place', facts.tolerance || facts.roundingAsked ? 'open' : 'wrong');
++  }
++  if (facts.percentKey) {
++    wrong(`${terminatingDecimal(multiply(value, fraction(100n))) ?? ''}`, 'percent sign dropped', '');
++  }
++  return out.filter((variant) => variant.text !== null && variant.text !== undefined && variant.text !== 'null');
++};
++
++/** How a numeric key is written. */
++const shapeOf = (key) => {
++  const text = String(key).trim();
++  if (/^-?\d+\s+\d+\/\d+$/.test(text)) return 'mixed';
++  if (/\//.test(text) || /\\d?frac/.test(text)) return 'fraction';
++  if (/\./.test(text)) return 'decimal';
++  return 'whole';
++};
++
++/* ------------------------------------------------------------------ the kinds */
++
++const SOLUTION = /^\s*([A-Za-z])\s*=\s*([^=<>≤≥]+?)\s*$/;
++const BOUND = /^\s*([A-Za-z])\s*(<=|>=|≤|≥|<|>)\s*([^=<>≤≥]+?)\s*$/;
++const PAIR = /^\s*\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*$/;
++
++/** The kind the generator can rewrite a key as, and its parts; or null. */
++export const readKey = (key) => {
++  const text = String(key ?? '').trim();
++  if (!text) return null;
++  const pair = PAIR.exec(text);
++  const number = pair ? null : readNumber(text);
++  if (number && !number.unit) return { kind: 'number', value: number, shape: shapeOf(text.replace(/%$/, '')), percent: number.percent };
++  if (pair) {
++    const x = readNumber(pair[1]);
++    const y = readNumber(pair[2]);
++    if (x && y && !x.unit && !y.unit && !x.percent && !y.percent) return { kind: 'pair', x, y, xText: pair[1], yText: pair[2] };
++  }
++  const solution = SOLUTION.exec(text);
++  if (solution) {
++    const value = readNumber(solution[2]);
++    if (value && !value.unit && !value.percent) return { kind: 'solution', letter: solution[1], value, shape: shapeOf(solution[2]) };
++  }
++  const bound = BOUND.exec(text);
++  if (bound) {
++    const value = readNumber(bound[3]);
++    if (value && !value.unit && !value.percent) return { kind: 'bound', letter: bound[1], relation: bound[2].replace('≤', '<=').replace('≥', '>='), value, shape: shapeOf(bound[3]) };
++  }
++  if (/[A-Za-zπ√]/.test(text)) return { kind: 'math', text };
++  return null;
++};
++
++const RELATION_FACES = {
++  '<': [['<', 'key']],
++  '>': [['>', 'key']],
++  '<=': [['<=', 'typed <='], ['≤', '≤ sign'], ['=<', 'typed =<'], ['\\le', 'editor \\le'], ['\\leq', 'editor \\leq'], ['≦', 'look-alike ≦'], ['⩽', 'look-alike ⩽'], ['< =', 'typed < =']],
++  '>=': [['>=', 'typed >='], ['≥', '≥ sign'], ['=>', 'typed =>'], ['\\ge', 'editor \\ge'], ['\\geq', 'editor \\geq'], ['≧', 'look-alike ≧'], ['⩾', 'look-alike ⩾'], ['> =', 'typed > =']],
++};
++const TURNED = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
++const OTHER_STRICTNESS = { '<': '<=', '>': '>=', '<=': '<', '>=': '>' };
++const OPEN_RELATIONS = new Set(['typed =<', 'typed =>', 'look-alike ≦', 'look-alike ⩽', 'look-alike ≧', 'look-alike ⩾', 'typed < =', 'typed > =']);
++
++const numberTextOf = (value, shape) => (shape === 'fraction' || shape === 'mixed' || !terminatingDecimal(value) ? fractionText(value) : terminatingDecimal(value));
++/** A short, strong set of spellings of a number used inside a larger answer. */
++const innerNumbers = (value, shape, facts) => numberVariants(value, shape, facts)
++  .filter((variant) => [
++    'decimal for a fraction', 'fraction for a decimal', 'trailing zero', 'fraction not in lowest terms', 'mixed number', 'minus sign U+2212', 'en dash', 'hyphen U+2010', 'zero-width space after the answer',
++    'full-width characters', 'thousands commas', 'leading plus', 'space after the minus sign', 'improper fraction for a mixed number', 'unworked division that is a whole number',
++    'sign error', 'off by one (up)', 'off by one (down)', 'reciprocal', 'decimal point one place right',
++  ].includes(variant.cls));
++
++const mathVariants = (text) => {
++  const out = [];
++  const push = (candidate, cls, expect = 'right', note = '') => { if (candidate && candidate !== text) out.push({ text: candidate, cls, expect, note }); };
++  // Exponents, several ways.
++  if (/\^\{?-?\d+\}?/.test(text) || /\^\(-?\d+\)/.test(text)) {
++    const plain = text.replace(/\^\{(-?\d+)\}/g, '^$1').replace(/\^\((-?\d+)\)/g, '^$1');
++    push(plain.replace(/\^(-?\d+)/g, '^($1)'), 'exponent in brackets');
++    push(plain.replace(/\^(-?\d+)/g, '^{$1}'), 'exponent in braces');
++    push(plain.replace(/\^(-?\d+)/g, '**$1'), 'exponent typed **', 'open', 'a programming spelling');
++    push(plain.replace(/\^(-?\d+)/g, ' ^ $1'), 'spaces round the ^');
++    push(plain.replace(/\^(-?\d+)/g, '\uFF3E$1'), 'full-width ^');
++    if (/([a-z])\^2(?!\d)/.test(plain)) push(plain.replace(/([a-z])\^2(?!\d)/, '$1*$1'), 'square written as a product', 'open', 'a form rule may apply');
++    if (/([a-z])\^2(?!\d)/.test(plain)) push(plain.replace(/([a-z])\^2(?!\d)/, '$12'), 'the ^ left out', 'wrong');
++  }
++  // Roots, several ways.
++  const root = /√\(?(\d+|[a-z])\)?|\\sqrt\{(\d+|[a-z])\}|sqrt\((\d+|[a-z])\)/.exec(text);
++  if (root) {
++    const body = root[1] || root[2] || root[3];
++    const put = (spelling) => `${text.slice(0, root.index)}${spelling}${text.slice(root.index + root[0].length)}`;
++    push(put(`√${body}`), 'root sign with no brackets');
++    push(put(`√(${body})`), 'root sign with brackets');
++    push(put(`sqrt(${body})`), 'root typed sqrt()');
++    push(put(`\\sqrt{${body}}`), 'root from the math editor');
++    push(put(`sqrt ${body}`), 'root typed sqrt with a space', 'open');
++    push(put(`(${body})^(1/2)`), 'root as the power 1/2', 'open', 'a form rule may apply');
++    push(put(`${/[\dA-Za-z)]$/.test(text.slice(0, root.index)) ? '*' : ''}${body}^0.5`), 'root as the power 0.5', 'open', 'a form rule may apply');
++    push(put(`rad(${body})`), 'root typed rad()', 'open');
++    push(put(`\u221B${body}`), 'cube root sign for a square root', 'wrong');
++  }
++  // Pi, several ways.
++  if (/π|\\pi|(?<![a-z])pi(?![a-z])/.test(text)) {
++    const bare = text.replace(/\\pi\s?|(?<![a-z])pi(?![a-z])/g, 'π');
++    push(bare.replace(/π/g, 'pi'), 'pi typed as a word');
++    push(bare.replace(/π/g, '\\pi'), 'pi from the math editor');
++    push(bare.replace(/(\d)π/g, '$1*π'), 'pi with a product sign');
++    push(bare.replace(/(\d)π/g, '$1 π'), 'pi after a space');
++    push(bare.replace(/(\d+)π/g, 'π$1'), 'pi before its number', 'open');
++    push(bare.replace(/π/g, 'Π'), 'capital pi', 'open');
++    push(bare.replace(/π/g, '𝜋'), 'mathematical italic pi', 'right');
++    push(bare.replace(/π/g, '3.14'), 'pi replaced by 3.14', 'wrong');
++  }
++  // Faces.
++  if (/-/.test(text)) for (const [face, name] of MINUS_FACES) push(text.replace(/-/g, face), name, name === 'em dash' ? 'open' : 'right');
++  push(text.replace(/(<=|>=|!=|[+=<>-])/g, `${THIN}$1${THIN}`), 'thin spaces round the signs');
++  push(text.replace(/(<=|>=|!=|[+=<>-])/g, `${NBSP}$1${NBSP}`), 'no-break spaces round the signs');
++  push(text.replace(/(<=|>=|!=|[+=<>-])/g, `${NARROW}$1${NARROW}`), 'narrow no-break spaces round the signs');
++  for (const [character, name] of INVISIBLE) push(`${text}${character}`, `${name} after the answer`);
++  push(`${text.slice(0, 1)}${ZERO_WIDTH}${text.slice(1)}`, 'zero-width space inside the answer');
++  push(text.replace(/(<=|>=|!=|[+=<>-])/g, ' $1 ').replace(/ {2,}/g, ' ').trim(), 'spaces round every sign');
++  if (!/\\/.test(text)) push(fullWidth(text), 'full-width characters');
++  if (/[a-z]/.test(text) && !/[a-z]{2}/.test(text)) {
++    push(text.replace(/[a-z]/g, (letter) => String.fromCodePoint(0x1D44E + letter.charCodeAt(0) - 97).replace('\u{1D455}', 'ℎ')), 'mathematical italic letters');
++    push(text.replace(/x/g, '\u0445').replace(/y/g, '\u0443').replace(/a/g, '\u0430'), 'Cyrillic look-alike letters', 'open', 'not on the fold list');
++    push(text.replace(/x/g, '×'), 'the × sign for the letter x', 'open', 'not on the fold list');
++    push(text.replace(/[a-z]/g, (letter) => letter.toUpperCase()), 'capital letters', 'open', 'the capitals rule');
++  }
++  // An equation read from the other side.
++  const sides = text.split('=');
++  if (sides.length === 2 && !/[<>≤≥]/.test(text) && sides[0].trim() && sides[1].trim()) {
++    push(`${sides[1].trim()} = ${sides[0].trim()}`, 'sides of the equation swapped', 'open', 'right unless the box asks for a form');
++  }
++  // A coefficient of one, a product with the number last.
++  if (/(^|[+\-=(\s])([a-z])(?![a-z(^])/.test(text)) push(text.replace(/(^|[+\-=(\s])([a-z])(?![a-z(^])/, '$11$2'), 'coefficient of one written', 'open', 'a form rule may apply');
++  const term = /^(-?\d+)([a-z])$/.exec(text);
++  if (term) {
++    push(`${term[2]}${term[1].replace('-', '')}`.replace(/^/, term[1].startsWith('-') ? '-' : ''), 'number after the letter', 'open', 'x2 is not a usual spelling');
++    push(`${term[2]}*${term[1]}`.replace('*-', '*(-').replace(/\(-(\d+)$/, '(-$1)'), 'letter times number', 'right');
++  }
++  const quotient = /^(-?)(\d*)([a-z])\/(\d+)$/.exec(text);
++  if (quotient) {
++    const [, sign, top, letter, bottom] = quotient;
++    push(`${sign}(${top || 1}/${bottom})${letter}`, 'quotient written as a fraction times the letter', 'open', 'a form rule may apply');
++    push(`${sign}${top}${letter}÷${bottom}`, 'division sign for the fraction bar', 'open');
++    push(`${sign}\\frac{${top}${letter}}{${bottom}}`, 'editor fraction');
++  }
++  return out;
++};
++
++/**
++ * Every variant for one key. `facts`: fractionAsked, decimalAsked,
++ * simplestAsked, improperAsked, formAsked, roundingAsked, tolerance.
++ */
++export const variantsFor = ({ key, facts = {} }) => {
++  const read = readKey(key);
++  if (!read) return { kind: null, variants: [] };
++  const seen = new Set([String(key)]);
++  const variants = [];
++  const keep = (variant) => {
++    if (typeof variant.text !== 'string' || seen.has(variant.text)) return;
++    seen.add(variant.text);
++    variants.push(variant);
++  };
++
++  if (read.kind === 'number') {
++    const localFacts = { ...facts, percentKey: read.percent };
++    if (read.percent) {
++      // A key written as a percent: the number of percent is what is typed.
++      const shown = multiply(read.value, fraction(100n));
++      for (const variant of numberVariants(shown, shapeOf(String(key).replace(/%$/, '')), localFacts)) {
++        if (/percent|currency|power of ten|scientific/.test(variant.cls)) continue;
++        keep({ ...variant, text: `${variant.text}%`, cls: `${variant.cls}, with %` });
++      }
++      const decimal = terminatingDecimal(read.value);
++      keep({ text: `${terminatingDecimal(shown)} %`, cls: 'space before the percent sign', expect: 'right', note: '' });
++      keep({ text: `${terminatingDecimal(shown)} percent`, cls: 'the word percent', expect: 'open', note: '' });
++      if (decimal) keep({ text: decimal, cls: 'decimal for a percent', expect: 'open', note: '' });
++      keep({ text: terminatingDecimal(shown), cls: 'percent sign dropped', expect: 'open', note: 'the box may show its own % sign' });
++    } else {
++      numberVariants(read.value, read.shape, localFacts).forEach(keep);
++      keep({ text: `x = ${numberTextOf(read.value, read.shape)}`, cls: 'the answer written with a letter', expect: 'open', note: '' });
++    }
++  } else if (read.kind === 'pair') {
++    const xText = numberTextOf(read.x, shapeOf(read.xText));
++    const yText = numberTextOf(read.y, shapeOf(read.yText));
++    const pair = (x, y) => `(${x}, ${y})`;
++    for (const variant of innerNumbers(read.x, shapeOf(read.xText), facts)) keep({ ...variant, text: pair(variant.text, yText), cls: `first coordinate: ${variant.cls}` });
++    for (const variant of innerNumbers(read.y, shapeOf(read.yText), facts)) keep({ ...variant, text: pair(xText, variant.text), cls: `second coordinate: ${variant.cls}` });
++    keep({ text: `(${xText},${yText})`, cls: 'pair with no space', expect: 'right', note: '' });
++    keep({ text: `( ${xText} , ${yText} )`, cls: 'pair with wide spaces', expect: 'right', note: '' });
++    keep({ text: `(${xText},${THIN}${yText})`, cls: 'pair with a thin space', expect: 'right', note: '' });
++    keep({ text: `(${xText},${NBSP}${yText})`, cls: 'pair with a no-break space', expect: 'right', note: '' });
++    keep({ text: fullWidth(`(${xText},${yText})`), cls: 'full-width characters', expect: 'right', note: '' });
++    keep({ text: `\\left(${xText},${yText}\\right)`, cls: 'pair from the math editor', expect: 'right', note: '' });
++    keep({ text: `${xText}, ${yText}`, cls: 'pair with no brackets', expect: 'open', note: '' });
++    keep({ text: `[${xText}, ${yText}]`, cls: 'pair in square brackets', expect: 'open', note: '' });
++    keep({ text: `{${xText}, ${yText}}`, cls: 'pair in braces', expect: 'open', note: '' });
++    keep({ text: `(${xText}; ${yText})`, cls: 'pair with a semicolon', expect: 'open', note: '' });
++    keep({ text: `(${xText} ${yText})`, cls: 'pair with no comma', expect: 'open', note: '' });
++    keep({ text: `x = ${xText}, y = ${yText}`, cls: 'pair written as two equations', expect: 'open', note: '' });
++    keep({ text: `(x, y) = (${xText}, ${yText})`, cls: 'pair written with (x, y) =', expect: 'open', note: '' });
++    keep({ text: `(${xText}, ${yText}).`, cls: 'full stop after the answer', expect: 'right', note: '' });
++    if (!sameFraction(read.x, read.y)) keep({ text: pair(yText, xText), cls: 'coordinates swapped', expect: 'wrong', note: '' });
++    keep({ text: pair(xText, xText), cls: 'first coordinate twice', expect: sameFraction(read.x, read.y) ? 'right' : 'wrong', note: '' });
++  } else if (read.kind === 'solution') {
++    const { letter, value, shape } = read;
++    const canonical = numberTextOf(value, shape);
++    for (const variant of innerNumbers(value, shape, facts)) keep({ ...variant, text: `${letter} = ${variant.text}` });
++    keep({ text: `${letter}=${canonical}`, cls: 'no spaces', expect: 'right', note: '' });
++    keep({ text: `${letter}${THIN}=${THIN}${canonical}`, cls: 'thin spaces round the signs', expect: 'right', note: '' });
++    keep({ text: `${canonical} = ${letter}`, cls: 'sides of the equation swapped', expect: 'open', note: 'right unless the box asks for a form' });
++    keep({ text: canonical, cls: 'the number without its letter', expect: 'open', note: '' });
++    keep({ text: `${letter.toUpperCase()} = ${canonical}`, cls: 'capital letters', expect: 'open', note: 'the capitals rule' });
++    keep({ text: fullWidth(`${letter}=${canonical}`), cls: 'full-width characters', expect: 'right', note: '' });
++    keep({ text: `${letter} = ${canonical}.`, cls: 'full stop after the answer', expect: /\./.test(canonical) ? 'open' : 'right', note: '' });
++    keep({ text: `${letter} == ${canonical}`, cls: 'two equals signs', expect: 'open', note: '' });
++    keep({ text: `${letter}: ${canonical}`, cls: 'colon for the equals sign', expect: 'open', note: '' });
++    keep({ text: `2${letter} = ${numberTextOf(multiply(value, fraction(2n)), shape)}`, cls: 'equation not solved', expect: 'open', note: 'the same solution, not in solved form' });
++    keep({ text: `${letter === 'y' ? 'x' : 'y'} = ${canonical}`, cls: 'another letter', expect: 'wrong', note: '' });
++  } else if (read.kind === 'bound') {
++    const { letter, relation, value, shape } = read;
++    const canonical = numberTextOf(value, shape);
++    for (const [face, name] of RELATION_FACES[relation]) {
++      keep({ text: `${letter} ${face} ${canonical}`, cls: name === 'key' ? 'spaces round the sign' : name, expect: OPEN_RELATIONS.has(name) ? 'open' : 'right', note: '' });
++      keep({ text: `${letter}${face}${canonical}`, cls: `${name === 'key' ? 'sign' : name}, no spaces`, expect: OPEN_RELATIONS.has(name) ? 'open' : 'right', note: '' });
++    }
++    for (const [face, name] of RELATION_FACES[TURNED[relation]]) {
++      if (OPEN_RELATIONS.has(name) || /editor/.test(name)) continue;
++      keep({ text: `${canonical} ${face} ${letter}`, cls: `read from the other side (${name === 'key' ? 'sign' : name})`, expect: 'right', note: '' });
++    }
++    for (const variant of innerNumbers(value, shape, facts)) keep({ ...variant, text: `${letter} ${relation} ${variant.text}` });
++    keep({ text: fullWidth(`${letter}${relation}${canonical}`), cls: 'full-width characters', expect: 'right', note: '' });
++    keep({ text: `${letter}${THIN}${relation}${THIN}${canonical}`, cls: 'thin spaces round the signs', expect: 'right', note: '' });
++    keep({ text: `${letter.toUpperCase()} ${relation} ${canonical}`, cls: 'capital letters', expect: 'open', note: 'the capitals rule' });
++    keep({ text: `${letter} ${TURNED[relation]} ${canonical}`, cls: 'wrong direction', expect: 'wrong', note: '' });
++    keep({ text: `${canonical} ${relation} ${letter}`, cls: 'sides swapped and the sign not turned', expect: 'wrong', note: '' });
++    keep({ text: `${letter} ${OTHER_STRICTNESS[relation]} ${canonical}`, cls: 'strict and not strict swapped', expect: 'wrong', note: '' });
++    keep({ text: `${letter} = ${canonical}`, cls: 'equals sign for the inequality', expect: 'wrong', note: '' });
++    keep({ text: canonical, cls: 'the number without its letter and sign', expect: 'wrong', note: '' });
++    keep({ text: `2${letter} ${relation} ${numberTextOf(multiply(value, fraction(2n)), shape)}`, cls: 'inequality not solved', expect: 'open', note: 'the owner: solved form is required' });
++    keep({ text: `-${letter} ${TURNED[relation]} ${numberTextOf(negate(value), shape)}`, cls: 'inequality not solved (negative letter)', expect: 'open', note: 'the owner: solved form is required' });
++  } else {
++    mathVariants(read.text).forEach(keep);
++  }
++  return { kind: read.kind, variants };
++};
++
++/** The second pass: read a variant of a numeric kind back, exactly. 'same' | 'different' | 'unread'. */
++export const readBack = (key, text) => {
++  const read = readKey(key);
++  if (!read) return 'unread';
++  if (read.kind === 'number') {
++    const typed = readNumber(text);
++    if (!typed) return 'unread';
++    return sameFraction(typed, read.value) ? 'same' : 'different';
++  }
++  if (read.kind === 'pair') {
++    const typed = readKey(text.replace(/\\left|\\right/g, '').replace(/[.]\s*$/, (dot) => (/\)\.\s*$/.test(text) ? '' : dot)));
++    if (!typed || typed.kind !== 'pair') return 'unread';
++    return sameFraction(typed.x, read.x) && sameFraction(typed.y, read.y) ? 'same' : 'different';
++  }
++  return 'unread';
++};
+diff --git a/scripts/mass-test-graders.mjs b/scripts/mass-test-graders.mjs
+new file mode 100644
+index 000000000..1f45ed73d
+--- /dev/null
++++ b/scripts/mass-test-graders.mjs
+@@ -0,0 +1,65 @@
++#!/usr/bin/env node
++/**
++ * THE GRADER MASS TEST (scripts/lib/graderMassTest; docs/architecture/GRADER_MASS_TEST.md).
++ *
++ * Every typed box of every lesson item, every typed field of every My Math
++ * Path and CCMR bank and of every secure test, and the tool boxes (Step
++ * Algebra, systems, Solver Race, Graph the Line, the single-box kinds), answered in every spelling class a student really
++ * types (variants.mjs), through every grader that reads such a box, with each
++ * verdict held to an independent reading of the answer.
++ *
++ *   node scripts/mass-test-graders.mjs                       everything, one process
++ *   node scripts/mass-test-graders.mjs --corpus lessons      one corpus (lessons | banks | secure | stepAlgebra |
++ *                                                            systems | solverRace | lineGraph | scalar)
++ *   node scripts/mass-test-graders.mjs --shard 0/4 --out s0.json
++ *                                                            one of four shards (run four side by side)
++ *   node scripts/mass-test-graders.mjs --merge s0.json s1.json ... --out all.json --markdown findings.md
++ *                                                            fold shards into one report
++ *   --limit N      only the first N boxes of each corpus (a quick look)
++ *   --slow-ms N    what one verdict may take before it is a finding (500)
++ *
++ * It always exits 0 unless a grader threw or a verdict was slower than
++ * --slow-ms: what it finds is a table for people to rule on, cause by cause,
++ * not a gate. The gate is tests/platform/graderMassTest.test.mjs, which holds
++ * a fixed slice to the causes listed in scripts/grader-mass-test-known.json.
++ *
++ * Read only: it writes only --out and --markdown.
++ */
++import './lib/operatorLoadGuard.mjs';
++import { readFileSync, writeFileSync } from 'node:fs';
++import { findingsMarkdown } from './lib/graderMassTest/report.mjs';
++import { mergeResults, runMassTest } from './lib/graderMassTest/run.mjs';
++
++const argOf = (name, fallback = null) => {
++  const index = process.argv.indexOf(name);
++  return index >= 0 ? process.argv[index + 1] : fallback;
++};
++const out = argOf('--out');
++const markdown = argOf('--markdown');
++
++let result;
++if (process.argv.includes('--merge')) {
++  const files = [];
++  for (let at = process.argv.indexOf('--merge') + 1; at < process.argv.length && !process.argv[at].startsWith('--'); at += 1) files.push(process.argv[at]);
++  result = mergeResults(files.map((file) => JSON.parse(readFileSync(file, 'utf8'))));
++} else {
++  const [index, of] = (argOf('--shard', '0/1')).split('/').map(Number);
++  const one = await runMassTest({
++    corpora: argOf('--corpus') ? argOf('--corpus').split(',') : undefined,
++    shard: { index, of },
++    limit: argOf('--limit') ? Number(argOf('--limit')) : Infinity,
++    slowMs: Number(argOf('--slow-ms', '500')) || 500,
++  });
++  result = of === 1 ? mergeResults([one]) : one;
++}
++
++const { counts } = result;
++console.log(`grader mass test: ${counts.boxes} boxes (${counts.boxesWithVariants} with variants), ${counts.variants} variants, ${counts.graderCalls} verdicts, ${Math.round(result.ms / 1000)} s`);
++console.log(`  right ${counts.byExpect.right}, wrong ${counts.byExpect.wrong}, open ${counts.byExpect.open}; dropped as unconfirmed ${counts.dropped}; wrong-box pairs ${counts.wrongBoxPairs}`);
++const byType = {};
++for (const cause of result.causes) byType[cause.type] = (byType[cause.type] || 0) + cause.count;
++console.log(`  findings by type: ${JSON.stringify(byType)} in ${result.causes.length} causes`);
++for (const [name, slot] of Object.entries(result.timing)) console.log(`  ${name}: ${slot.calls} calls, mean ${slot.meanMs} ms, slowest ${slot.slowestMs} ms`);
++if (out) { writeFileSync(out, `${JSON.stringify(result, null, 1)}\n`); console.log(`wrote ${out}`); }
++if (markdown) { writeFileSync(markdown, findingsMarkdown(result)); console.log(`wrote ${markdown}`); }
++process.exit(result.slow.length || result.causes.some((cause) => cause.type === 'threw') ? 1 : 0);
+diff --git a/tests/platform/graderMassTest.test.mjs b/tests/platform/graderMassTest.test.mjs
+new file mode 100644
+index 000000000..0dd244237
+--- /dev/null
++++ b/tests/platform/graderMassTest.test.mjs
+@@ -0,0 +1,107 @@
++/*
++ * THE GRADER MASS TEST, HELD (docs/architecture/GRADER_MASS_TEST.md).
++ *
++ * The full run (node scripts/mass-test-graders.mjs) types some 218,000
++ * spellings into every box of every lesson, bank and secure test and takes
++ * about eleven minutes of processor time, so it is not run here. This holds:
++ *
++ *   1. the exact reader and the generator it is judged by (a variant called
++ *      "right" has the key's value, one called "wrong" has not);
++ *   2. a fixed slice of the run, every 97th box plus a capped pass of the
++ *      tool corpora, against scripts/grader-mass-test-known.json: a cause the
++ *      list does not hold fails, so a new way for a right answer to be marked
++ *      wrong, or a wrong one right, or two graders to differ, is seen here;
++ *   3. that no grader throws, and none a student waits on is slow;
++ *   4. that the comparison can fail: a grader made to mark a right answer
++ *      wrong is reported as a cause the list does not hold.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { fraction, readNumber, sameFraction } from '../../scripts/lib/graderMassTest/exactNumber.mjs';
++import { readBack, readKey, variantsFor } from '../../scripts/lib/graderMassTest/variants.mjs';
++import { confirmedVariants, createRun, runMassTest } from '../../scripts/lib/graderMassTest/run.mjs';
++
++const known = JSON.parse(readFileSync(new URL('../../scripts/grader-mass-test-known.json', import.meta.url), 'utf8'));
++const nameOf = (cause) => `${cause.type} | ${cause.cls.replace(/^(\w+): (value: )?/, '')}`;
++
++test('the exact reader reads a number the ways a student types it, and nothing else', () => {
++  const same = (text, n, d = 1n) => assert.ok(sameFraction(readNumber(text), fraction(n, d)), `${JSON.stringify(text)} is ${n}/${d}`);
++  same('12', 12n); same('-3/4', -3n, 4n); same('0.750', 3n, 4n); same('1 1/2', 3n, 2n); same('-1 1/2', -3n, 2n);
++  same('1,250', 1250n); same('\\frac{6}{8}', 3n, 4n); same('\u22125', -5n); same('+7', 7n); same('.5', 1n, 2n);
++  same('1.2×10^3', 1200n); same('\uFF11\uFF12', 12n);
++  for (const text of ['', 'x', '1/0', '1 2 3/', '3/4/5x', '--', 'twelve']) assert.equal(readNumber(text), null, `${JSON.stringify(text)} is not a number`);
++  assert.equal(sameFraction(readNumber('0.75'), readNumber('0.751')), false);
++});
++
++test('the generator: a "right" variant has the key\'s value and a "wrong" one has not', () => {
++  const keys = ['12', '-5', '3/4', '-3/4', '0.75', '1250', '2.5', '-0.125', '7/2', '100', '1/3'];
++  let right = 0;
++  let wrong = 0;
++  for (const key of keys) {
++    const exact = readNumber(key);
++    assert.equal(readKey(key).kind, 'number');
++    for (const variant of confirmedVariants({ key, field: { inputProfile: 'number' } }).variants) {
++      const read = readNumber(variant.text);
++      if (variant.expect === 'right') { right += 1; assert.ok(read && sameFraction(read, exact), `${JSON.stringify(variant.text)} (${variant.cls}) is ${key}`); }
++      if (variant.expect === 'wrong') { wrong += 1; assert.ok(!read || !sameFraction(read, exact), `${JSON.stringify(variant.text)} (${variant.cls}) is not ${key}`); }
++    }
++  }
++  assert.ok(right > 200 && wrong > 40, `the generator writes many of both (${right} right, ${wrong} wrong)`);
++  // Each kind of key is read as its kind, and a variant of it reads back.
++  assert.equal(readKey('(2, -3)').kind, 'pair');
++  assert.equal(readKey('x = 5').kind, 'solution');
++  assert.equal(readKey('x > -4').kind, 'bound');
++  assert.equal(readKey('2x + 3').kind, 'math');
++  assert.ok(variantsFor({ key: 'x > -4' }).variants.some((variant) => variant.expect === 'wrong'), 'an inequality gets its wrong direction');
++  assert.equal(typeof readBack, 'function');
++});
++
++let slice;
++const theSlice = async () => {
++  if (!slice) {
++    const boxes = await runMassTest({ corpora: ['lessons', 'banks', 'secure'], shard: { index: 5, of: 97 } });
++    const tools = await runMassTest({ corpora: ['stepAlgebra', 'systems', 'solverRace', 'lineGraph', 'scalar'], limit: 12 });
++    slice = { boxes, tools };
++  }
++  return slice;
++};
++
++test('a fixed slice of the run finds no cause the known list does not hold', async () => {
++  const { boxes, tools } = await theSlice();
++  assert.ok(boxes.counts.boxes >= 70 && boxes.counts.variants >= 1500, `the slice is a real one (${boxes.counts.boxes} boxes, ${boxes.counts.variants} variants)`);
++  assert.ok(tools.counts.variants >= 500, `the tool corpora are in it (${tools.counts.variants} variants)`);
++  const unlisted = [...boxes.causes, ...tools.causes].filter((cause) => !(nameOf(cause) in known.causes));
++  assert.deepEqual(unlisted.map((cause) => `${nameOf(cause)} — e.g. ${JSON.stringify(cause.examples[0])}`), []);
++  // The slice is not empty of findings: what the list holds is still found (until a mend's switch is on).
++  assert.ok(boxes.causes.some((cause) => cause.type === 'right-marked-wrong'), 'the known causes are found by the slice');
++});
++
++test('no grader throws, and none a student waits on takes half a second', async () => {
++  const { boxes, tools } = await theSlice();
++  for (const result of [boxes, tools]) {
++    assert.deepEqual(result.causes.filter((cause) => cause.type === 'threw'), []);
++    // Pre-Flight is a teacher's tool, not a student's grade: the full run times it, and it is not held here.
++    assert.deepEqual(result.slow.filter((slot) => slot.grader !== 'preflight'), []);
++  }
++});
++
++test('the list holds no wrong answer marked right, and only causes the run can name', () => {
++  const names = Object.keys(known.causes);
++  assert.ok(names.length > 0);
++  assert.deepEqual(names.filter((name) => name.startsWith('wrong-marked-right') || name.startsWith('threw')), []);
++  for (const name of names) assert.match(name, /^(right-marked-wrong|right-held|graders-differ|open-graders-differ|held-and-would-be-right|routes-differ) \| \S/);
++});
++
++test('it can fail: a grader that marks a right answer wrong is a cause the list does not hold', () => {
++  const run = createRun({});
++  run.box('test', 'number', true);
++  run.record({
++    corpus: 'test', id: 'made-up', box: 'answer', key: '12', kind: 'number',
++    variant: { text: '12.0', cls: 'a class made up for this test', expect: 'right' },
++    verdicts: { device: 'wrong', server: 'right' }, names: ['device', 'server'], student: ['device', 'server'], pairs: [['device', 'server']],
++  });
++  const result = run.finish();
++  assert.ok(result.causes.length > 0, 'the disagreement is a cause');
++  assert.ok(result.causes.every((cause) => !(nameOf(cause) in known.causes)), 'and not one the list lets through');
++});

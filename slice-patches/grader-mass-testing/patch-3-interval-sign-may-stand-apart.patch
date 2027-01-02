@@ -1,0 +1,149 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 423f9590c..e67e08cd6 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0094005bff3c440a","at":"+1212,5","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"0f66afa1d7a72636","at":"+665","box":"b","what":"in interval notation a single sign that opens an endpoint may stand apart from its number; behind INTERVAL_SIGN_MAY_STAND_APART, which is off, and off the text is read as before (graderMendIntervalSign.test.mjs)"},
++{"key":"10bd2fd5dff7b588","at":"+653","box":"b","what":"in interval notation a single sign that opens an endpoint may stand apart from its number; behind INTERVAL_SIGN_MAY_STAND_APART, which is off, and off the text is read as before (graderMendIntervalSign.test.mjs)"},
+ {"key":"14eb1b1c8d674da8","at":"+518,4","box":"b","what":"the grouped-number rule and the form comparison read a typed look-alike as the plain character themselves, whoever calls them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+@@ -30,6 +32,7 @@
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"d442a122caa5699f","at":"+979,31","box":"d","what":"brackets round a negative number, written with a plain or a long minus or a space, mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"d865f7b631f232a6","at":"+927,5","box":"d","what":"an equal inverse function is right however it is written"},
++{"key":"e0f3d431abe3b349","at":"+636,14","box":"b","what":"in interval notation a single sign that opens an endpoint may stand apart from its number; behind INTERVAL_SIGN_MAY_STAND_APART, which is off, and off the text is read as before (graderMendIntervalSign.test.mjs)"},
+ {"key":"e44f9dd7cd4255b6","at":"+1227,2","box":"d","what":"a product with a minus inside it, x_1*-x, is minus the term, so its factors and terms can still change places once x(-1) is read as a product (GRADER-NEGATIVE-IN-BRACKETS): part of a wrong answer the grader marked right"},
+ {"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"e8b186a4ac1dcdc4","at":"+9","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 614545103..ea1d6a9c3 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -633,10 +633,24 @@ const sameThousandsGroupedNumber = (student, key, tolerance) => {
+  */
+ const INFINITY_BRACKET_MODES = new Set(['reject', 'round']);
+ 
++/*
++ * A SIGN MAY STAND APART FROM ITS NUMBER IN INTERVAL NOTATION (grader mass
++ * test, cause GM-4): "[ - 3, ∞)" is "[-3, ∞)". A lesson's box already reads
++ * it so; this reader (My Math Path, secure tests, the interval tools) wanted
++ * the sign against its number and marked it wrong. Only a single sign that
++ * opens an endpoint, straight after the bracket or the comma, is closed up.
++ * OFF AS SHIPPED: on, answers marked wrong today are marked right, which is
++ * the owner's yes, and the browser and the server turn it on together.
++ */
++export const INTERVAL_SIGN_MAY_STAND_APART = false;
++const withEndpointSignsClosedUp = (text) => (INTERVAL_SIGN_MAY_STAND_APART
++  ? text.replace(/([[(,]\s*[-+])\s+(?=\d|∞|\\frac)/g, '$1')
++  : text);
++
+ /** Parse interval notation only when a caller has declared interval semantics. */
+ export const parseCanonicalIntervalNotation = (value, { infinityBrackets = 'reject' } = {}) => {
+   const squareOnInfinity = INFINITY_BRACKET_MODES.has(infinityBrackets) ? infinityBrackets : 'reject';
+-  const raw = normalizeStructuralMathLive(value)
++  const raw = withEndpointSignsClosedUp(normalizeStructuralMathLive(value)
+     .replace(/\\infty|∞/g, '∞')
+     .replace(/\\cup|∪/g, '∪')
+     .replace(/\{\s*,\s*\}/g, ',')
+@@ -648,7 +662,7 @@ export const parseCanonicalIntervalNotation = (value, { infinityBrackets = 'reje
+     // notation, so treating standalone u/U between interval pieces as union is
+     // unambiguous and keeps authored keys, MathLive \cup, and Unicode ∪ equal.
+     .replace(/\b[uU]\b/g, '∪')
+-    .trim();
++    .trim());
+   if (!raw) return null;
+   const pieces = raw.split('∪').map((piece) => piece.trim()).filter(Boolean);
+   if (!pieces.length) return null;
+diff --git a/tests/platform/graderMendIntervalSign.test.mjs b/tests/platform/graderMendIntervalSign.test.mjs
+new file mode 100644
+index 000000000..1ca80db40
+--- /dev/null
++++ b/tests/platform/graderMendIntervalSign.test.mjs
+@@ -0,0 +1,83 @@
++/*
++ * A SPACE BETWEEN A SIGN AND ITS NUMBER IN INTERVAL NOTATION (grader mass
++ * test, cause GM-4; docs/audits/2027-01-02-grader-mass-test.md).
++ *
++ * "[ - 3, ∞)" for the key "[-3, ∞)" is the key's own interval. A lesson's
++ * box marks it right (the browser and the server alike); a My Math Path
++ * question and a secure test mark it wrong, because their interval reader
++ * wants the sign against its number. One student, one answer, two verdicts
++ * by where the question sits.
++ *
++ * The mend is in the one interval reader (answerEquivalence.mjs,
++ * parseCanonicalIntervalNotation), behind INTERVAL_SIGN_MAY_STAND_APART,
++ * OFF as shipped: on, Path and secure answers marked wrong today are right.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { INTERVAL_SIGN_MAY_STAND_APART, parseCanonicalIntervalNotation, sameIntervalNotation } from '../../functions/shared/answerEquivalence.mjs';
++import { withSwitchesOn } from './helpers/graderMendSwitches.mjs';
++import { verdictsFor } from './helpers/lookAlikeFoldVerdicts.mjs';
++
++const interval = { inputProfile: 'interval', equivalence: 'interval' };
++const RIGHT = { secure: true, path: true, assignment: true, device: true, server: true };
++const WRONG = { secure: false, path: false, assignment: false, device: false, server: false };
++
++const apart = [
++  ['[ - 3,inf)', '[-3, ∞)', interval],
++  ['[- 3, ∞)', '[-3, ∞)', interval],
++  ['(- inf, -1]', '(-∞, -1]', interval],
++  ['(-∞, - 1]', '(-∞, -1]', interval],
++  ['(- ∞, - 1] U [2, + ∞)', '(-∞, -1] ∪ [2, ∞)', interval],
++  ['(- 1/2, 3]', '(-1/2, 3]', interval],
++  ['(-∞, - \\frac{1}{2})', '(-∞, -1/2)', interval],
++];
++const stillWrong = [
++  ['[ - 3,inf)', '[3, ∞)', interval],
++  ['(- 3, ∞)', '[-3, ∞)', interval],
++  ['(- inf, 1]', '(-∞, -1]', interval],
++  ['(-∞, - 1)', '(-∞, -1]', interval],
++  ['[- 3, - 5]', '[-5, -3]', interval],
++  ['[ - 3, ∞]', '[-3, ∞)', interval],
++  ['[-- 3, ∞)', '[-3, ∞)', interval],
++  ['[- - 3, ∞)', '[-3, ∞)', interval],
++  ['[-3 1, ∞)', '[-31, ∞)', interval],
++];
++
++test('off as shipped: Path and secure mark the spaced sign wrong, a lesson marks it right', async () => {
++  assert.equal(INTERVAL_SIGN_MAY_STAND_APART, false);
++  const { verdicts } = await verdictsFor(apart);
++  verdicts.forEach((verdict, index) => {
++    assert.equal(verdict.path, false, JSON.stringify(apart[index]));
++    assert.equal(verdict.secure, false, JSON.stringify(apart[index]));
++  });
++  for (const index of [0, 1, 2, 3]) assert.deepEqual([verdicts[index].assignment, verdicts[index].device, verdicts[index].server], [true, true, true]);
++  assert.equal(parseCanonicalIntervalNotation('[- 3, 2)'), null);
++  assert.equal(sameIntervalNotation('[-3, 2)', '[-3, 2)'), true);
++});
++
++test('GM-4 on: the spaced sign is the key\'s interval in Path and in a secure test', () => {
++  const { switches, verdicts } = withSwitchesOn(['INTERVAL_SIGN_MAY_STAND_APART'], apart);
++  assert.deepEqual(switches, { INTERVAL_SIGN_MAY_STAND_APART: true });
++  verdicts.forEach((verdict, index) => {
++    assert.equal(verdict.path, true, JSON.stringify(apart[index]));
++    assert.equal(verdict.secure, true, JSON.stringify(apart[index]));
++  });
++  for (const index of [0, 1, 2, 3]) assert.deepEqual(verdicts[index], RIGHT, JSON.stringify(apart[index]));
++});
++
++test('GM-4 on: a wrong interval is still wrong, and no other verdict moves', async () => {
++  const on = withSwitchesOn(['INTERVAL_SIGN_MAY_STAND_APART'], stillWrong).verdicts;
++  on.forEach((verdict, index) => {
++    assert.equal(verdict.path, false, JSON.stringify(stillWrong[index]));
++    assert.equal(verdict.secure, false, JSON.stringify(stillWrong[index]));
++  });
++  const plain = [
++    ['[-3, ∞)', '[-3, ∞)', interval], ['(-∞, -1] U [2, ∞)', '(-∞, -1] ∪ [2, ∞)', interval], ['[3, ∞)', '[-3, ∞)', interval],
++    ['(2, 5)', '(2, 5)', interval], ['(2, 5]', '(2, 5)', interval], ['(-3, 8)', '(-3, 8)', { inputProfile: 'orderedPair' }],
++    ['x - 3', 'x-3', {}], ['- 5', '-5', { inputProfile: 'number' }],
++  ];
++  assert.deepEqual(withSwitchesOn(['INTERVAL_SIGN_MAY_STAND_APART'], plain).verdicts, (await verdictsFor(plain)).verdicts);
++  // The wrong rows are the same verdicts as with the switch off, grader by grader.
++  assert.deepEqual(on, (await verdictsFor(stillWrong)).verdicts);
++  assert.deepEqual(on[0], WRONG);
++});
