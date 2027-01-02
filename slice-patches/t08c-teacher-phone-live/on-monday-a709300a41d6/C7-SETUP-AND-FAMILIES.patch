@@ -1,0 +1,305 @@
+From 3ad7d1cbacf51622a17ce201c3f03063c1264c81 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:47:45 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 7: Setup and Families
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |  6 ++
+ .../teacher/phone/familiesPhone.css.json      |  3 +
+ .../teacher/phone/setupPhone.css.json         |  3 +
+ .../teacher/phone/phoneLayouts.js.json        |  2 +-
+ .../teacher/phone/familiesPhone.css           | 18 ++++
+ src/components/teacher/phone/setupPhone.css   | 42 +++++++++
+ src/platform/teacher/phone/phoneLayouts.js    |  4 +
+ .../teacherPhoneSetupFamiliesJourneys.mjs     | 92 +++++++++++++++++++
+ .../teacherPhoneStaysPutJourneys.mjs          | 46 ++++++++++
+ 9 files changed, 215 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/familiesPhone.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json
+ create mode 100644 src/components/teacher/phone/familiesPhone.css
+ create mode 100644 src/components/teacher/phone/setupPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+index 58fc12b0216d1197f0c194b51836a40e26ac0ad1..79a1202b3592959a7d6583393bb810bd3d70f8e8 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -22,3 +22,9 @@ By a stylesheet alone: in the form a short choice stands beside its name; in the
+ ## The other TEAMS tabs
+ 
+ By a stylesheet alone, fetched with Files'. Every button and choice is a thumb's size, and TEAMS's own table shows more lessons beside the names, which stay while it slides. Held by `tests/browser/teacherWorkflow/teacherPhoneTeamsJourneys.mjs`.
++
++## Setup and Families
++
++By a stylesheet each. Schedule: a period's course and level stand beside it in place of a table that slides; the bell times' own table is left as it is. Accounts: a shorter line for each student, known by its line about the district ID, which every version of the page has. Families: every button and box is a thumb's size. Google Classroom, Math Tools, Path Simulator and Demo are not laid out: they carry no name a sheet could hold to, and nothing in them was out of reach. Held by `tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs`.
++
++A sheet stays once it is fetched, so every rule is tied to its own page. `tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs` opens every page in one visit and holds that each then stands exactly as it does alone.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/familiesPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/familiesPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c28493d7e3944263fbea1aeac88e16800a4713c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/familiesPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"503e6569cf132bef","at":"+1,18 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of Families: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffe2727945b7fc75b06ccabe856f2318f47b0006
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/setupPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"16dc2fd2b0995e94","at":"+1,42 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of Setup: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index 4dfe17015abcd44d5ade3e242b86125ebe40be91..f9e39a2cadf0fee7c3b0bfc1d4d00fca74f2d74a 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"77f568009475120c","at":"+1,23 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"52aae5d23bb76ca7","at":"+1,27 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+ ]
+diff --git a/src/components/teacher/phone/familiesPhone.css b/src/components/teacher/phone/familiesPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1d2675e94488bfd9b7636a345758b7daf84f5ac
+--- /dev/null
++++ b/src/components/teacher/phone/familiesPhone.css
+@@ -0,0 +1,18 @@
++/*
++ * FAMILIES ON A PHONE: every button and box a thumb's size, and the forms the
++ * width of the screen. Loaded only behind TEACHER_PHONE_LAYOUT
++ * (phoneLayouts.js). The same pages, moved by this sheet alone.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content section[aria-labelledby='contact-center-heading'] :is(button, select, summary),
++  html[data-teacher-view='new'] .mm-dashboard-content section[aria-labelledby='contact-center-heading'] input:not([type='checkbox']):not([type='radio']),
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-contact :is(button, summary),
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-home:has(> .mm-notices) :is(button, summary, select),
++  html[data-teacher-view='new'] .mm-dashboard-content .mm-notices input:not([type='checkbox']):not([type='radio']),
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-home:has(> [data-qa='class-reward-requests']) :is(button, summary, select),
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-home:has(> [data-qa='class-reward-requests']) input:not([type='checkbox']):not([type='radio']) { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content section[aria-labelledby='contact-center-heading'] form { padding: 12px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content section[aria-labelledby='contact-center-heading'] form button:not(.tw-link) { flex: 1 1 auto; }
++  /* A family's tick box and its name are one line for a thumb. */
++  html[data-teacher-view='new'] .mm-dashboard-content .mm-notices__row > .mm-notices__name { display: flex; align-items: center; min-height: 44px; }
++}
+diff --git a/src/components/teacher/phone/setupPhone.css b/src/components/teacher/phone/setupPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9d185bcd8cac0be260af2488a969dae999a9e13
+--- /dev/null
++++ b/src/components/teacher/phone/setupPhone.css
+@@ -0,0 +1,42 @@
++/*
++ * SETUP ON A PHONE: a period's course and level beside it in place of a table
++ * that slides, and a shorter line for each student in Accounts. Loaded only
++ * behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same pages, moved by this
++ * sheet alone. The bell times' own table is left as it is.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] { overflow-x: visible !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] :is(table, tbody) { display: block; min-width: 0 !important; }
++  /* The headings stay for a screen reader. */
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] td { display: block; flex: 1 1 calc(104 * var(--mm-px)); min-width: 0; padding: 0 !important; white-space: normal; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] td:first-child { flex: 0 0 auto; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] td:last-child { flex: 1 1 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Course for each class period'] select { width: 100%; min-width: 0 !important; min-height: 44px !important; padding-inline: 6px !important; box-sizing: border-box; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [aria-label='Course for each class period']) { padding: 12px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [aria-label='Course for each class period']) button,
++  html[data-teacher-view='new'] .mm-dashboard-content section:has([aria-label='Class period schedule']) button,
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(div[data-district-id-status]) button,
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(div[data-district-id-status]) input:not([type='checkbox']):not([type='radio']),
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(~ section div[data-district-id-status]) button,
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-home:has(> [aria-labelledby='tn-settings-class']) .tn-help > summary,
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-home:has(> [aria-labelledby='tn-settings-class']) .tn-needs__row > .tw-btn { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(div[data-district-id-status]) { padding: 12px !important; }
++
++  /* A class's join code: the class, the code and its button on one line. */
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(~ section div[data-district-id-status]) { padding: 12px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(~ section div[data-district-id-status]) > div > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 6px 10px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(~ section div[data-district-id-status]) > div > div > :first-child { flex: 1 1 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(~ section div[data-district-id-status]) > div > div > button { margin-left: auto; }
++
++  /* A student, known by the line about the district ID: the period and the district ID on one line, then the PIN's state, then the buttons on one line. */
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) { gap: 2px 6px !important; padding: 6px 8px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) > * { flex: 1 1 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) > div:first-child { line-height: 1.35; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) > div:first-child > div { display: inline; margin: 0 8px 0 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) > div:first-child > div:first-of-type::before { content: '\A'; white-space: pre; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) > div:nth-child(2) { display: contents !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) > div:nth-child(2) > span { flex: 0 1 auto; margin-right: 55%; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > div[data-district-id-status]) > div:nth-child(2) > button { flex: 1 1 auto; padding-inline: 6px !important; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 26bc3a7027d9a2c5aeb25e18c2312f4811e89f81..b4ffbaa19139f657dbec301bf61f08608cc52d83 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -17,6 +17,10 @@ export const PHONE_LAYOUTS = {
+   attendanceHistory: () => import('../../../components/teacher/phone/attendancePhone.css'),
+   discipline: () => withChosenInSight([import('../../../components/teacher/phone/conductPhone.css')]),
+   liveChallenge: () => import('../../../components/teacher/phone/challengePhone.css'),
++  classes: () => import('../../../components/teacher/phone/setupPhone.css'),
++  access: () => import('../../../components/teacher/phone/setupPhone.css'),
++  parentContacts: () => import('../../../components/teacher/phone/familiesPhone.css'),
++  rewards: () => import('../../../components/teacher/phone/familiesPhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..703c3eb25c34037438a792bef462ba17959e0767
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs
+@@ -0,0 +1,92 @@
++// SETUP AND FAMILIES ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs
++//
++// Setup's Schedule (all but the bell times' own table), Class settings and Accounts, and Families' Contact, Failure
++// notices and Points & passes. At 390 and 360 wide: the same words as on a laptop, whole and on the screen at 100 to 200%
++// text, every button a thumb's size; a period's course and level stand beside it; a student in Accounts is a shorter
++// line whose editor still opens across it; a tap on a family's name ticks it. At 601 and in the usual view: as it was.
++// Exit 1 on any finding.
++import { PHONES, check, checkAtTextSizes, checkWords, chooseClass, finish, goTo, openHome, screens, shot, wordsOf } from './teacherPhonePage.mjs';
++
++const CONTENT = '.mm-dashboard-content';
++const TABS = [
++  { name: 'Schedule', place: 'setup', sheet: 'setupPhone', region: 'section:has(> [aria-label="Course for each class period"])', ready: '[aria-label="Period 8 course"]' },
++  { name: 'Class settings', place: 'setup', sheet: 'setupPhone', region: `${CONTENT} .tn-home`, ready: '.tn-needs__row' },
++  { name: 'Accounts', place: 'setup', sheet: 'setupPhone', region: CONTENT, ready: 'div:has(> div > div[data-district-id-status]) >> nth=100' },
++  { name: 'Contact', place: 'families', sheet: 'familiesPhone', region: CONTENT, ready: '#contact-center-heading', classId: 'c-alg2-p3' },
++  { name: 'Failure notices', place: 'families', sheet: 'familiesPhone', region: CONTENT, ready: '.mm-notices__row' },
++  { name: 'Points & passes', place: 'families', sheet: 'familiesPhone', region: CONTENT, ready: '[data-qa="class-reward-editor"]', classId: 'c-alg2-p3' },
++];
++const openTab = async (tab, width, height, options) => {
++  const opened = await openHome(width, height, options);
++  const { page, sheets } = opened;
++  const onHome = sheets.length;
++  if (tab.classId) await chooseClass(page, tab.classId);
++  await goTo(page, tab.place, tab.name);
++  await page.locator(tab.ready).first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1200);
++  return { ...opened, onHome, region: page.locator(tab.region).first() };
++};
++
++for (const tab of TABS) {
++  const laptop = await openTab(tab, 1366, 768);
++  const known = await wordsOf(laptop.region);
++  await laptop.context.close();
++  for (const [width, height, colorScheme] of PHONES) {
++    const { context, page, region, sheets, onHome } = await openTab(tab, width, height, { colorScheme });
++    const at = `${tab.name}, ${width}`;
++    check(onHome === 0 && sheets.includes(tab.sheet), `${at}: the layout is fetched with the page, not with Home`, `${onHome} on Home; ${sheets}`);
++    await checkWords(region, known, `${at}: the same words as on a laptop`);
++    await shot(page, `${tab.name.replace(/\W+/g, '-')}-${width}`);
++    await checkAtTextSizes(page, region, at);
++
++    if (tab.name === 'Schedule') {
++      const row = region.locator('tbody tr').nth(2);
++      const line = await row.evaluate((node) => { const [name, course, level] = [...node.cells].map((cell) => cell.getBoundingClientRect()); return course.left >= name.right && level.left >= course.right && course.top < name.bottom && level.top < name.bottom; });
++      check(line, `${at}: a period's course and level stand beside it`);
++      await row.getByLabel('Period 3 course level').selectOption('honors');
++      check(await row.getByLabel('Period 3 course level').inputValue() === 'honors', `${at}: a level can still be chosen`);
++      check(/columnheader "Course level"/.test(await region.locator('table').ariaSnapshot()), `${at}: a screen reader still reads a table`);
++    }
++    if (tab.name === 'Accounts') {
++      const long = await screens(page);
++      check(long <= (width === 390 ? 35.5 : 42), `${at}: shorter than it was (43.3 screens at 390, 52.9 at 360)`, long.toFixed(1));
++      const row = page.locator('div:has(> div > div[data-district-id-status])').nth(2);
++      const buttons = await row.locator('button').evaluateAll((all) => new Set(all.map((button) => Math.round(button.getBoundingClientRect().top))).size);
++      check(buttons === 1, `${at}: a student's three buttons share one line`);
++      await row.getByRole('button', { name: /^Edit name/ }).tap();
++      const box = row.locator('input').first();
++      await box.waitFor({ timeout: 10_000 }).catch(() => {});
++      check(await box.count() > 0, `${at}: "Edit name" opens its boxes in that student's line`);
++      await checkAtTextSizes(page, row, `${at}, a name being edited`);
++    }
++    if (tab.name === 'Failure notices') {
++      const box = page.locator('#notice-910031');
++      const was = await box.isChecked();
++      await page.locator('label[for="notice-910031"]').tap();
++      check(await box.isChecked() !== was, `${at}: a tap on a family's name ticks or unticks it`);
++    }
++    if (tab.name === 'Contact') {
++      await region.getByRole('button', { name: 'Message a family', exact: true }).first().tap();
++      await page.waitForTimeout(1500);
++      check(await region.getByRole('button', { name: 'Message a family', exact: true }).first().getAttribute('aria-pressed') === 'true', `${at}: "Message a family" still opens`);
++    }
++    await context.close();
++  }
++}
++const [schedule, , accounts] = TABS;
++const wide = await openTab(schedule, 601, 844);
++check(await wide.region.locator('table').evaluate((node) => getComputedStyle(node).display) === 'table', 'Schedule, 601: the table, as it was');
++await wide.context.close();
++const list = await openTab(accounts, 601, 844);
++check(await list.page.locator('div:has(> div > div[data-district-id-status]) > div').nth(1).evaluate((node) => getComputedStyle(node).display) === 'flex', 'Accounts, 601: as it was');
++await list.context.close();
++const usual = await openHome(390, 844, { view: 'usual' });
++await usual.page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Student Access"]').click();
++await usual.page.locator('div:has(> div > div[data-district-id-status])').first().waitFor({ timeout: 60_000 });
++check(usual.sheets.length === 0, 'the usual view on a phone: no phone layout fetched');
++await usual.context.close();
++
++await finish('Setup and Families fit a phone.');
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..89f4ebb174d5288d593151382d6ee240585ea582
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+@@ -0,0 +1,46 @@
++// A PAGE'S PHONE LAYOUT STAYS ON ITS PAGE (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
++//
++// A stylesheet stays once it is fetched. At 390 wide every page of the new teacher view is measured in a visit that has
++// opened nothing else, then again in one visit that opened every page and the live room first: each part of each page
++// stands where it did, in the same size and letter. Exit 1 on any finding.
++import { ALL_TEACHER_PLACES } from '../../../src/platform/teacher/nextView/teacherPlaces.js';
++import { check, chooseClass, finish, goTo, openHome } from './teacherPhonePage.mjs';
++
++const PAGES = ALL_TEACHER_PLACES.flatMap((place) => place.tabs.map((tab) => [place.id, tab.label])).filter(([, label]) => label !== 'Home' && label !== 'Students');
++const go = async (page, place, label) => {
++  if (place === 'home' || place === 'students') await page.locator(`nav[aria-label="Teacher places"] button[data-place="${place}"]`).first().evaluate((button) => button.click());
++  else await goTo(page, place, label);
++  if (place === 'students') await page.getByRole('region', { name: 'Students', exact: true }).locator('tbody tr').nth(20).waitFor({ timeout: 60_000 });
++};
++/** Each part of the page: what it is, where it stands and how it is drawn. Waits until two readings agree. */
++const measure = async (page) => {
++  const read = () => page.evaluate(() => { window.scrollTo(0, 0); return [...document.querySelectorAll('.mm-dashboard-content *')].filter((node) => node.getClientRects().length).map((node) => { const box = node.getBoundingClientRect(); const style = getComputedStyle(node); return `${node.tagName}.${node.className?.baseVal ?? node.className} "${(node.childElementCount ? '' : node.textContent).slice(0, 30).replace(/\d+:\d\d(:\d\d)?/g, 'clock')}" ${[box.x, box.y, box.width, box.height].map(Math.round)} ${style.fontSize} ${style.padding}`; }); });
++  let last = await read();
++  for (let tries = 0; tries < 24; tries += 1) { await page.waitForTimeout(500); const next = await read(); if (next.join() === last.join() && next.length > 3 && tries > 1) return next; last = next; }
++  return last;
++};
++const visit = [['home', 'Home'], ['students', 'Students'], ...PAGES];
++const worn = await openHome(390, 844);
++await chooseClass(worn.page);
++await worn.page.getByRole('button', { name: 'Live room', exact: true }).first().click();
++await worn.page.locator('[data-live-tile]').nth(20).waitFor({ timeout: 60_000 });
++for (const [place, label] of visit) { await go(worn.page, place, label); await worn.page.waitForTimeout(700); }
++check(new Set(worn.sheets).size >= 13, 'every sheet has been fetched in the one visit', [...new Set(worn.sheets)].join());
++
++// THIRD=0, 1 or 2 measures a third of the pages, so three can run side by side.
++const third = Number(process.env.THIRD ?? -1);
++for (const [index, [place, label]] of visit.entries()) {
++  if (third >= 0 && index % 3 !== third) continue;
++  const fresh = await openHome(390, 844);
++  await chooseClass(fresh.page);
++  await go(fresh.page, place, label);
++  await go(worn.page, place, label);
++  const [alone, after] = await Promise.all([measure(fresh.page), measure(worn.page)]);
++  const at = alone.findIndex((line, i) => line !== after[i]);
++  check(alone.length === after.length && at < 0, `${label}: the same after every other page as alone`, `${alone.length} parts and ${after.length}; first: ${alone[at]} / ${after[at]}`);
++  await fresh.context.close();
++}
++await finish('Every page keeps its own layout.');
+-- 
+2.43.0
+

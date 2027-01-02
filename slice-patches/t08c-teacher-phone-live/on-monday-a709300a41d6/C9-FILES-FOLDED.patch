@@ -1,0 +1,291 @@
+From 1525cd22e512f503d75e3d1c2a3a73bc8a4aa3d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:03:56 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 9: Files with each
+ class folded
+
+On a phone, in the new teacher view, Files (CSV) with "All classes" shows each class as one line that
+opens by a tap. Behind TEACHER_PHONE_LAYOUT, off as shipped: in no build. Built on a recommendation
+(LC2), not yet the owner's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |  2 +
+ .../teacher/GradeTransferCenter.jsx.json      |  5 ++
+ .../teacher/phone/filesPhone.css.json         |  2 +-
+ .../teacher/GradeTransferCenter.jsx           | 27 +++++-
+ src/components/teacher/phone/filesPhone.css   |  8 ++
+ .../teacherPhoneFilesFoldedJourneys.mjs       | 88 +++++++++++++++++++
+ .../platform/teacherPhoneFilesFolded.test.mjs | 33 +++++++
+ 7 files changed, 162 insertions(+), 3 deletions(-)
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneFilesFoldedJourneys.mjs
+ create mode 100644 tests/platform/teacherPhoneFilesFolded.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+index 3b5fac6af25ee4db7b666903de46f5bc9c672a2d..818c075619a46c270a6c00e66a7573bfa68d8588 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -7,6 +7,8 @@ Lane `claude/lane-t08c-teacher-phone-live`. Every hunk is box **b**: behind `TEA
+ 
+ By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole width, its mark and its buttons share one line, the classes and the counts are each one row that slides, and the bar that exports what is ticked stands above the places at the foot. No word, box or button is added or taken away. Held by `tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs`. With a lesson ticked, what the keyboard reaches stops above the bar. `chosenInSight.js` slides a row of classes to the chosen one when it is first drawn and when the choice changes, and never otherwise (`tests/platform/teacherPhoneChosenInSight.test.mjs`).
+ 
++With "All classes" each class is one line that opens by a tap (`GradeTransferCenter.jsx`, `ClassFoldedOnPhone`): built on a recommendation, LC2, not yet the owner's. Nothing is asked for or sent any other way; what is ticked stays ticked and is said on the line; a search, a count or one class shows its lessons at once. Off, it is folded out of the build. Held by `tests/platform/teacherPhoneFilesFolded.test.mjs` and `tests/browser/teacherWorkflow/teacherPhoneFilesFoldedJourneys.mjs`.
++
+ ## The Class page
+ 
+ By a stylesheet alone: the counts three to a line, and "View Grades" beside each student's name. The page has no names on its parts, so the sheet knows it by its shape (three headings, each followed by what it heads): a change of that shape puts it back as it was, and the browser check says so. Held by `tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index cd02904f8519d822fad1fcdf1eaf3b6684383b9a..c77af9b40f978aaec257453bcf9749061832a24c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -1,18 +1,23 @@
+ [
+ {"key":"044224bc783d3a75","at":"+497,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"08e0385cdaddefee","at":"+1010","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
++{"key":"0b09f2edc7867245","at":"+207,18","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
+ {"key":"1145d765bd9b4ec7","at":"+938","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"14764bcd63ca8dfd","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1bef53433f2aae56","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"4854a74a898cf690","at":"+1039,3","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
++{"key":"6c0c4fc57354c82c","at":"+1","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"75b316e6c64a2e7d","at":"+913","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"8ba476411bba5ed0","at":"+545,2","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
+index 42190d10d2cd762cd0a0026d47d0e56d14680721..a1257a9e21205672be9e39ae5613ef4d649d5505 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d8be5f4687f45334","at":"+1,35 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of TEAMS, Files (CSV): a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++{"key":"0491fa95c88a9329","at":"+1,43 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of TEAMS, Files (CSV): a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
+ ]
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..41d3fad487ca126c1cbf04a802f38a805b5dde35 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -1,4 +1,4 @@
+-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
++import { Children, cloneElement, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+ import {
+   authoritativeSisStudentId,
+   createExportSnapshot,
+@@ -204,6 +204,24 @@ const ExportRow = memo(function ExportRow({
+   );
+ });
+ 
++// A phone's own layout (TEACHER_PHONE_LAYOUT, off as shipped: in no build): with "All classes", a class is one line that says
++// its name and how many assignments it has, and opens by a tap. What is ticked in it stays ticked, and the line says so.
++const PHONE = '(max-width: 600px)';
++const whenTurned = (tell) => { const width = window.matchMedia(PHONE); width.addEventListener('change', tell); return () => width.removeEventListener('change', tell); };
++function ClassFoldedOnPhone({ card, folds, label, count, chosen }) {
++  const phone = useSyncExternalStore(whenTurned, () => window.matchMedia(PHONE).matches);
++  const [open, setOpen] = useState(false);
++  if (!phone || !folds) return card;
++  const [header, lessons] = card.props.children;
++  const selectAll = Children.toArray(header.props.children).find((part) => part.type === 'button');
++  return cloneElement(card, null, (
++    <button type="button" className="tw-class-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
++      <strong>{label}</strong>
++      <span className="tw-small tw-muted">{count} assignment{count === 1 ? '' : 's'}{chosen > 0 && ` · ${chosen} selected`}</span>
++    </button>
++  ), open && cloneElement(header, null, selectAll), open && lessons);
++}
++
+ // The new teacher view's names for the parts of this screen (plan 2026-12-07, section 3.3).
+ const TEAMS_VIEW_TITLE = Object.freeze({ sync: 'Sync', differences: 'Differences', routes: 'Routes & make-ups', outlook: 'Outlook', gradebook: 'TEAMS gradebook', files: 'Files (CSV)' });
+ 
+@@ -524,6 +542,8 @@ export default function GradeTransferCenter({
+   // The chip, the box or the key answers first; the lines it changes are drawn
+   // right after, a few at a time, so drawing 250 of them never holds a click.
+   const shownGroups = useDeferredValue(classGroups);
++  // On a phone each class folds to one line while nothing narrows the list: a search, a count or one class shows its lessons.
++  const foldsClasses = globalThis.__TEACHER_PHONE_LAYOUT__ && view === 'files' && classFilter.size === 0 && !assignmentFilter && statusFilter === 'all' && !search.trim() && classGroups.length > 1;
+ 
+   // Held-back/problem rows carry studentId + a real name or null; they are
+   // named from the roster the screen already holds (no extra read), so a name
+@@ -987,7 +1007,7 @@ export default function GradeTransferCenter({
+ 
+     {showsFiles && shownGroups.map((group) => {
+       const exportable = group.units.filter(selectable);
+-      return (
++      const card = (
+         <section key={group.classId} className="tw-class-group" aria-label={`${group.label} grade export`}>
+           <div className="tw-class-group__header">
+             <strong style={{ color: 'var(--mm-text-strong)' }}>{group.label}</strong>
+@@ -1016,6 +1036,9 @@ export default function GradeTransferCenter({
+           ))}
+         </section>
+       );
++      return globalThis.__TEACHER_PHONE_LAYOUT__
++        ? <ClassFoldedOnPhone key={group.classId} card={card} folds={foldsClasses} label={group.label} count={group.units.length} chosen={group.units.filter((unit) => selected.has(unit.key)).length} />
++        : card;
+     })}
+ 
+     {selected.size > 0 && (
+diff --git a/src/components/teacher/phone/filesPhone.css b/src/components/teacher/phone/filesPhone.css
+index 564c367f3c6582260dde4cdae01f951f76150922..43f68a86eb756128f081ba1429d384349b692588 100644
+--- a/src/components/teacher/phone/filesPhone.css
++++ b/src/components/teacher/phone/filesPhone.css
+@@ -27,6 +27,14 @@
+   html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row .tw-pill { order: 1; }
+   html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row__actions { order: 2; flex: 1 1 auto; justify-content: flex-end; }
+ 
++  /* "All classes": a class is one line that opens (GradeTransferCenter.jsx ClassFoldedOnPhone). */
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-class-fold { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; width: 100%; min-height: 52px !important; padding: 8px 12px; border: 0; background: var(--mm-surface-muted); color: var(--mm-text-strong); font: inherit; text-align: left; cursor: pointer; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-class-fold > strong { flex: 1 1 auto; min-width: 0; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-class-fold::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-class-fold[aria-expanded='true']::after { transform: rotate(225deg); }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-class-fold:focus-visible { outline-offset: -3px; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-class-fold + .tw-class-group__header { justify-content: flex-end; border-top: 1px solid var(--mm-divider); }
++
+   /* The bar that exports what is ticked, above the places at the foot (teacherNext.css .tn-rail), which grow with the text. */
+   html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar { bottom: calc(50px + 23 * var(--mm-px) + env(safe-area-inset-bottom)); padding: 6px 10px; }
+   html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar > .tw-small { flex: 1 1 auto; }
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneFilesFoldedJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneFilesFoldedJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f60aad67a73d502d014b86a58df01cbce5c4d22
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneFilesFoldedJourneys.mjs
+@@ -0,0 +1,88 @@
++// TEAMS, FILES (CSV), "ALL CLASSES" ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneFilesFoldedJourneys.mjs
++//
++// At 390 and 360 wide each class is one line that says its name and how many assignments it has; a tap, or Enter, opens it and
++// folds it again; what is ticked stays ticked and is said on the line; a search, a count or one class shows its lessons at
++// once. At 601, on a laptop and in the usual view: as it was. Exit 1 on any finding.
++import { PHONES, check, checkAtTextSizes, finish, goTo, openHome, screens, shot, wordsOf } from './teacherPhonePage.mjs';
++
++const openFiles = async (width, height, options = {}) => {
++  const opened = await openHome(width, height, options);
++  const { page } = opened;
++  if (options.view === 'usual') await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Grade Export"]').click();
++  else await goTo(page, 'teams', 'Files (CSV)');
++  const region = page.locator('section[aria-labelledby="grade-transfer-heading"]');
++  await region.locator('.tw-class-group').nth(1).waitFor({ timeout: 60_000 });
++  await region.getByRole('group', { name: 'Classes' }).getByRole('button', { name: 'All classes' }).click();
++  await page.waitForTimeout(1500);
++  return { ...opened, region };
++};
++const classesOf = (region) => region.locator('.tw-class-group').evaluateAll((groups) => groups.map((group) => ({ name: group.querySelector('strong').textContent, count: /\d+ assignments?/.exec(group.textContent)?.[0], rows: group.querySelectorAll('.tw-export-row').length, folds: group.querySelectorAll('[aria-expanded]').length })));
++
++const laptop = await openFiles(1366, 768);
++const known = await classesOf(laptop.region);
++const words = await wordsOf(laptop.region);
++check(known.length > 2 && known.every(({ rows, folds }) => rows > 0 && folds === 0), 'laptop: every class shows its lessons, and nothing folds', JSON.stringify(known));
++await laptop.context.close();
++
++for (const [width, height, colorScheme] of PHONES) {
++  const { context, page, region } = await openFiles(width, height, { colorScheme });
++  const folded = await classesOf(region);
++  check(JSON.stringify(folded.map(({ name, count }) => [name, count])) === JSON.stringify(known.map(({ name, count }) => [name, count])) && folded.every(({ rows, folds }) => rows === 0 && folds === 1), `${width}: each class is one line with its name and its number of assignments`, JSON.stringify(folded));
++  const long = await screens(page);
++  check(long <= 4, `${width}: all classes take at most 4 screens, where they took over 40`, long.toFixed(1));
++  await shot(page, `files-folded-${width}`);
++  await checkAtTextSizes(page, region, `${width}, folded`);
++
++  const second = region.locator('.tw-class-group').nth(1);
++  const line = second.locator('[aria-expanded]');
++  await line.tap({ timeout: 5_000 }).catch(() => {});
++  await page.waitForTimeout(600);
++  const opened = await classesOf(region);
++  check(opened[1].rows === known[1].rows && opened.every(({ rows }, at) => at === 1 || rows === 0), `${width}: a tap opens that class and no other`, JSON.stringify(opened.map(({ rows }) => rows)));
++  await shot(page, `files-folded-open-${width}`);
++  await checkAtTextSizes(page, second, `${width}, one class open`, { except: 'input[type=checkbox], .tw-export-row__title' });
++
++  await second.getByRole('button', { name: /^Select all \d+ exportable/ }).tap({ timeout: 5_000 }).catch(() => {});
++  const ticked = await second.locator('.tw-export-row input:checked').count();
++  await line.focus().catch(() => {});
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(400);
++  check(ticked > 0 && await second.locator('.tw-export-row').count() === 0 && await line.evaluate((node) => node === document.activeElement), `${width}: Enter folds it again and the keyboard stays on the line`);
++  check((await line.textContent()).includes(`${ticked} selected`), `${width}: the folded line says how many are selected`, await line.textContent());
++  check((await page.getByRole('region', { name: 'Selected exports' }).textContent()).includes(`${ticked} `), `${width}: and they stay selected`);
++  await line.tap(); await page.waitForTimeout(400);
++  check(await second.locator('.tw-export-row input:checked').count() === ticked, `${width}: opened again, the same lessons are ticked`);
++  await page.getByRole('region', { name: 'Selected exports' }).getByRole('button', { name: 'Clear' }).tap();
++
++  // Whatever narrows the list shows its lessons at once.
++  await region.getByRole('searchbox', { name: 'Search assignments to export' }).fill('a');
++  await page.waitForTimeout(800);
++  const found = await classesOf(region);
++  check(found.length > 0 && found.every(({ rows, folds }) => rows > 0 && folds === 0), `${width}: a search shows what it found, nothing folded`);
++  await region.getByRole('searchbox', { name: 'Search assignments to export' }).fill('');
++  await region.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: /^To export/ }).tap();
++  await page.waitForTimeout(800);
++  check((await classesOf(region)).every(({ rows, folds }) => rows > 0 && folds === 0), `${width}: so does a count`);
++  await region.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: /^All/ }).tap();
++  await region.getByRole('group', { name: 'Classes' }).getByRole('button').nth(2).tap();
++  await page.waitForTimeout(800);
++  const one = await classesOf(region);
++  check(one.length === 1 && one[0].rows > 0 && one[0].folds === 0, `${width}: and so does one class`, JSON.stringify(one));
++
++  // Turned on its side and wider than a phone: every lesson, as on a laptop.
++  await region.getByRole('group', { name: 'Classes' }).getByRole('button', { name: 'All classes' }).tap();
++  await page.setViewportSize({ width: 844, height: 390 });
++  await page.waitForTimeout(1000);
++  check(await wordsOf(region) === words, `${width}: turned to 844 wide, the same words as on a laptop`);
++  await context.close();
++}
++
++for (const [label, width, options] of [['601', 601, {}], ['the usual view on a phone', 390, { view: 'usual' }]]) {
++  const { context, region } = await openFiles(width, 844, options);
++  check((await classesOf(region)).every(({ rows, folds }) => rows > 0 && folds === 0), `${label}: as it was, nothing folds`);
++  await context.close();
++}
++await finish('Files with all classes fits a phone.');
+diff --git a/tests/platform/teacherPhoneFilesFolded.test.mjs b/tests/platform/teacherPhoneFilesFolded.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ac872cca1cf96b6383057bc582890f9434eb77a
+--- /dev/null
++++ b/tests/platform/teacherPhoneFilesFolded.test.mjs
+@@ -0,0 +1,33 @@
++// FILES (CSV) WITH "ALL CLASSES": EACH CLASS FOLDED TO ONE LINE ON A PHONE, AND NOTHING OF IT IN A BUILD WHILE THE SWITCH IS OFF.
++//
++// How it looks and that a tap opens a class: tests/browser/teacherWorkflow/teacherPhoneFilesFoldedJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { fileURLToPath } from 'node:url';
++import { build } from 'vite';
++
++const root = new URL('../../', import.meta.url);
++const NAME = 'globalThis.__TEACHER_PHONE_LAYOUT__';
++const FILE = 'src/components/teacher/GradeTransferCenter.jsx';
++
++const built = async (on) => {
++  const app = (await import('../../vite.config.js')).default({ command: 'build', mode: 'production' });
++  const { output } = await build({
++    configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve,
++    define: { ...app.define, [NAME]: String(on) },
++    build: { write: false, minify: false, rolldownOptions: { input: fileURLToPath(new URL(FILE, root)), preserveEntrySignatures: 'strict', external: (id, from) => Boolean(from) } },
++  });
++  return output.map((part) => String(part.code ?? part.source)).join('\n');
++};
++const MARKS = /ClassFoldedOnPhone|foldsClasses|tw-class-fold|useSyncExternalStore|cloneElement|!search\.trim\(\) &&|classGroups\.length > 1/;
++
++test('off, no build holds any of it', async () => {
++  assert.doesNotMatch(await built(false), MARKS);
++});
++
++test('on, a class is folded only while nothing narrows the list', async () => {
++  const text = await built(true);
++  assert.match(text, MARKS);
++  const rule = /(?:const|var|let) foldsClasses = ([^;]+);/.exec(text)?.[1] || '';
++  for (const part of [/view === "files"/, /classFilter\.size === 0/, /!assignmentFilter/, /statusFilter === "all"/, /!search\.trim\(\)/, /classGroups\.length > 1/]) assert.match(rule, part, `${part} in: ${rule}`);
++});
+-- 
+2.43.0
+

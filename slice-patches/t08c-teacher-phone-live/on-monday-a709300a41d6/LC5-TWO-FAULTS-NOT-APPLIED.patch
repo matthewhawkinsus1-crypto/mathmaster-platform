@@ -1,0 +1,148 @@
+From 4f25d75a21c2e58846814952c1659aa7e485642c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:34:58 +0000
+Subject: [PATCH] New teacher view on a phone: the export bar clear of the
+ places at the foot, the live room no wider than the screen
+
+NOT APPLIED: no switch, so it waits for the owner (LC5).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../components/teacher/gradeExport.css.json   |  3 +
+ .../teacher/next/teacherNext.css.json         |  3 +-
+ src/components/teacher/gradeExport.css        |  7 ++
+ src/components/teacher/next/teacherNext.css   |  2 +
+ .../newViewPhoneFaultsJourneys.mjs            | 71 +++++++++++++++++++
+ 5 files changed, 85 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/gradeExport.css.json
+ create mode 100644 tests/browser/teacherWorkflow/newViewPhoneFaultsJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/gradeExport.css.json b/docs/plans/switch-ledger/src/components/teacher/gradeExport.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f89978c2e995d36622184787a506eda73e1f683
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/gradeExport.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4ce3cbe7a752f2d5","at":"+31,7","box":"a","what":"NEEDS THE OWNER'S YES (LC5). new teacher view only, 760px wide or less: the bar that exports what is ticked stands above the places at the foot, and the keyboard's place stops above it"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 3c63b96be917c8b3007ebfa58397f5968f3685a9..fd43272f5ec8385560bc77db27c3400a8291ece4 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -12,5 +12,6 @@
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+-{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
++{"key":"f93813678b413ea7","at":"+141,2","box":"a","what":"NEEDS THE OWNER'S YES (LC5). the live room on a phone is no wider than the screen, whatever a lesson is called. Wider windows draw as they did"}
+ ]
+diff --git a/src/components/teacher/gradeExport.css b/src/components/teacher/gradeExport.css
+index 3627a1128d9dc9ec6d93440198af5afef801ed05..bf8b524b87015f1f5c6c4bd22c71d0d17c2bf2f1 100644
+--- a/src/components/teacher/gradeExport.css
++++ b/src/components/teacher/gradeExport.css
+@@ -28,3 +28,10 @@
+ .tw-teams-grid__mark:is([data-mark='change'], [data-mark='clear']) { color: var(--mm-warning-text); }
+ .tw-teams-grid__mark[data-mark='kept'] { color: var(--mm-accent-text); }
+ .tw-teams-grid__mark[data-mark='blocked'] { color: var(--mm-error-text); }
++
++/* On a phone the new teacher view keeps its places at the foot of the screen (next/teacherNext.css .tn-rail): the bar that
++   exports what is ticked stands above them, and what the keyboard reaches stops above the bar. */
++@media (max-width: 760px) {
++  html[data-teacher-view='new'] .tw-selection-bar { bottom: calc(50px + 23 * var(--mm-px) + env(safe-area-inset-bottom)); }
++  html[data-teacher-view='new']:has(.tw-selection-bar) { scroll-padding-bottom: calc(180px + 63 * var(--mm-px) + env(safe-area-inset-bottom)); }
++}
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 3564c221c1e299f1026a1cc252f8685fd006e537..38b8d182cbe3ccd7831f217aa2a454010e4148c0 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -138,6 +138,8 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+ 
+ /* ------------------------------------------------------------ Home */
+ .tn-home { text-align: left; display: grid; gap: 14px; }
++/* The live room: no wider than the screen, whatever a lesson is called (its lists of lessons are as wide as their longest). */
++.tn-home > div:has(> #home-live-class) { min-width: 0; }
+ .tn-home__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+ .tn-home__title { margin: 0; font-size: calc(22 * var(--mm-px)); color: var(--mm-text-strong); }
+ .tn-day { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+diff --git a/tests/browser/teacherWorkflow/newViewPhoneFaultsJourneys.mjs b/tests/browser/teacherWorkflow/newViewPhoneFaultsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..086257c875979eeafbbd12a92d54268588e24f36
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/newViewPhoneFaultsJourneys.mjs
+@@ -0,0 +1,71 @@
++// TWO FAULTS OF THE NEW TEACHER VIEW ON A PHONE (docs/handoffs/lanes/t08c-teacher-phone-live.md, LC5).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs --port 5188 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188 node tests/browser/teacherWorkflow/newViewPhoneFaultsJourneys.mjs
++//
++// 1. TEAMS, Files (CSV): with a lesson ticked, the bar that exports it stands clear of the places at the foot, by touch and
++//    by keyboard. 2. The live room: nothing is cut off at the right edge. At 390, 360 and 700 wide, and large text.
++// On a laptop both are as they were. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++let findings = 0;
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) findings += 1; };
++const open = async (width, height) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100 });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).first().waitFor({ timeout: 60_000 });
++  return { context, page };
++};
++const text = async (page, percent) => { await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent); await page.waitForTimeout(300); };
++
++for (const [width, height] of [[390, 844], [360, 740], [700, 900], [1366, 768]]) {
++  const files = await open(width, height);
++  const { page } = files;
++  await page.locator('.tn-class__select').selectOption('c-alg2-p3');
++  await page.locator('nav[aria-label="Teacher places"] button[data-place="teams"]').first().evaluate((button) => button.click());
++  await page.locator('.tn-tabs').getByRole('button', { name: 'Files (CSV)', exact: true }).evaluate((button) => button.click());
++  const boxes = page.locator('.tw-export-row input:enabled');
++  await boxes.nth(20).waitFor({ timeout: 60_000 });
++  await boxes.first().check();
++  const bar = page.getByRole('region', { name: 'Selected exports' });
++  if (width > 760) check(await bar.evaluate((node) => getComputedStyle(node).bottom) === '0px', `${width}: the export bar stands where it stood`);
++  else {
++    for (const percent of [100, 200]) {
++      await text(page, percent);
++      const free = await bar.evaluate((node) => [...node.querySelectorAll('button')].every((button) => { const at = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); }));
++      check(free, `${width}: at ${percent}% text "Clear" and "Review export…" can be pressed with a lesson ticked`);
++    }
++    await text(page, 100);
++    await boxes.first().focus();
++    let under = 0;
++    for (let stop = 0; stop < 40; stop += 1) {
++      await page.keyboard.press('Tab');
++      under += await bar.evaluate((node) => { const at = document.activeElement.getBoundingClientRect(); const own = node.getBoundingClientRect(); return !node.contains(document.activeElement) && at.bottom > own.top + 1 && at.top < own.bottom ? 1 : 0; });
++    }
++    check(under === 0, `${width}: 40 stops of the keyboard, none under the bar`, `${under}`);
++  }
++  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/fix-files-${width}.png` });
++  await files.context.close();
++
++  const live = await open(width, height);
++  await live.page.getByRole('button', { name: 'Live room', exact: true }).first().click();
++  await live.page.locator('[data-live-tile]').nth(20).waitFor({ timeout: 60_000 });
++  await live.page.waitForTimeout(800);
++  for (const percent of [100, 150, 200]) {
++    await text(live.page, percent);
++    const off = await live.page.locator('div:has(> #home-live-class)').evaluate((root) => { const edge = document.documentElement.clientWidth; return [...root.querySelectorAll('*')].filter((node) => node.getClientRects().length && node.getBoundingClientRect().right > edge + 1).length; });
++    check(off === 0, `${width}: at ${percent}% text nothing in the live room is off the right edge`, `${off} parts`);
++  }
++  await text(live.page, 100);
++  if (process.env.SHOTS) await live.page.screenshot({ path: `${process.env.SHOTS}/fix-live-${width}.png`, fullPage: false });
++  await live.context.close();
++}
++await browser.close();
++if (findings) { console.log(`\n${findings} finding(s)`); process.exit(1); }
++console.log('\nBoth faults are gone.');
+-- 
+2.43.0
+

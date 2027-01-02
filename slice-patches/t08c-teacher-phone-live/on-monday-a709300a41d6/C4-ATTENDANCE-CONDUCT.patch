@@ -1,0 +1,232 @@
+From d8e834e6e9d53461c47f4fecaa656e4ba357762e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:46:51 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 4: Attendance and
+ Conduct
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |  4 +
+ .../teacher/phone/attendancePhone.css.json    |  3 +
+ .../teacher/phone/conductPhone.css.json       |  3 +
+ .../teacher/phone/phoneLayouts.js.json        |  2 +-
+ .../teacher/phone/attendancePhone.css         | 21 ++++
+ src/components/teacher/phone/conductPhone.css | 19 ++++
+ src/platform/teacher/phone/phoneLayouts.js    |  2 +
+ .../teacherPhoneAttendanceConductJourneys.mjs | 96 +++++++++++++++++++
+ 8 files changed, 149 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/attendancePhone.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/conductPhone.css.json
+ create mode 100644 src/components/teacher/phone/attendancePhone.css
+ create mode 100644 src/components/teacher/phone/conductPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+index 3ad61ea733e636329f0f1091462c0186dedeb643..21b8a00bc0ecd4ba3a1cc8527902da196131c057 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -10,3 +10,7 @@ By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole
+ ## The Class page
+ 
+ By a stylesheet alone: the counts three to a line, and "View Grades" beside each student's name. The page has no names on its parts, so the sheet knows it by its shape (three headings, each followed by what it heads): a change of that shape puts it back as it was, and the browser check says so. Held by `tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs`.
++
++## Attendance and Conduct
++
++By a stylesheet each. Attendance: a student's marks stand beside the name, "Reason and earlier marks" under them. Conduct: a student's four buttons share a line, and take more lines with large text. Nothing changes its order, and no mark or violation is sent any other way. Held by `tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/attendancePhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/attendancePhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e7837c030195b704747c3aff3bc966ab1c5863b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/attendancePhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7ecdaf9b21e5ea76","at":"+1,21 (added)","box":"b","what":"TEACHER-PHONE: Attendance's phone layout: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/conductPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/conductPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c430de4b127a33891b3becd8c7d31e1c92d1cbef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/conductPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2a2fc9da43af666e","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Conduct's phone layout: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index 869e115853f1b41426835013887dc35948c76027..a8c1df6c683701c9360205eca6b4b1ac6d38416e 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"2fe4c13b1ba756c3","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"25f7d79fb86d7ba5","at":"+1,22 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+ ]
+diff --git a/src/components/teacher/phone/attendancePhone.css b/src/components/teacher/phone/attendancePhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d95ce29a4a4667dd1f4f6c0496224d17e6b6817
+--- /dev/null
++++ b/src/components/teacher/phone/attendancePhone.css
+@@ -0,0 +1,21 @@
++/*
++ * ATTENDANCE ON A PHONE: a student's marks beside the name, "Reason and earlier
++ * marks" under them. Loaded only behind TEACHER_PHONE_LAYOUT
++ * (phoneLayouts.js). The same rows in the same order, by this sheet alone.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att :is(.tw-btn, .tw-link, .tn-att__mark, .tw-select) { min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tw-input:not([type='checkbox']):not([type='radio']) { min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 4px 10px 8px; min-width: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__who { flex: 1 1 calc(110 * var(--mm-px)); min-width: min-content; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__who > .tn-roster__name { min-height: 32px !important; white-space: normal; overflow: visible; line-height: 1.3; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__said { line-height: 1.3; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att :is(.tn-needs, .tn-att__list, .tn-att__day) { min-width: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att :is(.tn-att__more-body, .tn-att__more-body label) { grid-template-columns: minmax(0, 1fr); }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__more-body .tw-input { width: 100%; min-width: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__more { flex: 0 1 auto; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__more > summary { min-height: 44px !important; box-sizing: border-box; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__more[open] { flex: 1 1 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__marks { flex: 0 1 auto; display: flex; flex-wrap: wrap; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-att .tn-att__mark { min-width: 44px; padding: 0 9px; }
++}
+diff --git a/src/components/teacher/phone/conductPhone.css b/src/components/teacher/phone/conductPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..913944ed00a782c8296bee33eb9eaf8eeed90837
+--- /dev/null
++++ b/src/components/teacher/phone/conductPhone.css
+@@ -0,0 +1,19 @@
++/*
++ * CONDUCT ON A PHONE: a student's four buttons on one line. Loaded only
++ * behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same rows, moved by this
++ * sheet alone. With large text the buttons take two lines, then more.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) :is(.tw-btn, .tw-chip, .tw-select) { min-height: 44px !important; min-width: 44px; max-width: 100%; box-sizing: border-box; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-link { min-height: 44px !important; min-width: 44px; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-input:not([type='checkbox']):not([type='radio']) { min-height: 44px !important; min-width: 0; max-width: 100% !important; box-sizing: border-box; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) [role='group'][aria-label='Classes'] { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding: 4px 14px; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) [role='group'][aria-label='Classes'] > * { flex: 0 0 auto; max-width: none; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-discipline-row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px 2px 8px; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-discipline-row__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-discipline-row__buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(76 * var(--mm-px)), 1fr)); gap: 6px; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-discipline-tap { min-width: 0; padding: 2px 4px; line-height: 1.2; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-discipline-row__taps { grid-template-columns: minmax(0, 1fr); min-width: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-discipline-row__taps li > * { max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content section:has(> [role='list'] > .tw-discipline-row) .tw-discipline-row__taps li .tw-select { min-width: 0; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index bba19dc00402068e82d4562ff1175b3aed17de2d..3604ec54772b616861807241591e9826ae006eab 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -14,6 +14,8 @@ export const PHONE_LAYOUTS = {
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
+   gradeTransfer: () => withChosenInSight([import('../../../components/teacher/phone/filesPhone.css')]),
+   classesWorkspace: () => import('../../../components/teacher/phone/classPagePhone.css'),
++  attendanceHistory: () => import('../../../components/teacher/phone/attendancePhone.css'),
++  discipline: () => withChosenInSight([import('../../../components/teacher/phone/conductPhone.css')]),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea897aee587df3a4bd5c6e596bd9a7a2474ce39f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
+@@ -0,0 +1,96 @@
++// ATTENDANCE AND CONDUCT ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs
++//
++// At 390 and 360 wide: the same words as on a laptop, whole at 100 to 200% text, every button a thumb's size; more
++// students on a screen; a mark, its reason, a violation and its "Undo" work by touch. At 601, on a laptop and in the
++// usual view: as it was. Exit 1 on any finding.
++import { PHONES, check, checkAtTextSizes, chooseClass, chosenInSight, finish, goTo, openHome, screens, shot, wordsOf } from './teacherPhonePage.mjs';
++
++const PAGES = {
++  attendance: { tab: 'Attendance', usual: 'Attendance History', sheet: 'attendancePhone', region: '.tn-att', row: '.tn-att__row' },
++  conduct: { tab: 'Conduct', usual: 'Discipline Tracker', sheet: 'conductPhone', region: ':is(section, div):has(> [role=list] > .tw-discipline-row)', row: '.tw-discipline-row' },
++};
++const openPage = async (what, width, height, options = {}) => {
++  const opened = await openHome(width, height, options);
++  const { page, sheets } = opened;
++  const onHome = sheets.length;
++  await chooseClass(page);
++  await goTo(page, 'class', what.tab);
++  const region = page.locator(what.region).last();
++  const rows = region.locator(what.row);
++  await rows.nth(25).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(800);
++  return { ...opened, onHome, region, rows };
++};
++const height = (rows) => rows.evaluateAll((all) => Math.round(Math.max(...all.map((row) => row.getBoundingClientRect().height))));
++const LONG = 'Featherstonehaugh de la Villanueva, Maximiliana-Guadalupe';
++
++for (const [name, what] of Object.entries(PAGES)) {
++  const laptop = await openPage(what, 1366, 768);
++  const known = await wordsOf(laptop.region);
++  const shape = (rows) => rows.first().evaluate((row) => getComputedStyle(row).display);
++  check(await shape(laptop.rows) === 'grid', `${name}, laptop: a student is drawn as it was`);
++  await laptop.context.close();
++  for (const [width, tall, colorScheme] of PHONES) {
++    const { context, page, region, rows, sheets, onHome } = await openPage(what, width, tall, { colorScheme });
++    const at = `${name}, ${width}`;
++    check(onHome === 0 && sheets.includes(what.sheet), `${at}: the layout is fetched with the page, not with Home`, `${onHome} on Home; ${sheets}`);
++    check(await wordsOf(region) === known, `${at}: the same words as on a laptop`);
++    await shot(page, `${name}-${width}`);
++    const most = name === 'attendance' ? 120 : 96;
++    check(await height(rows) <= most, `${at}: a student takes at most ${most}px`, `${await height(rows)}`);
++    const long = await screens(page);
++    check(long <= (width === 390 ? 5 : 5.7), `${at}: the page is shorter than it was (${name === 'attendance' ? '6.6' : '6.1'} screens at 390)`, long.toFixed(1));
++
++    if (name === 'attendance') {
++      const row = rows.nth(1);
++      await row.getByRole('button', { name: 'Absent', exact: true }).tap();
++      await row.getByText('Absent', { exact: false }).first().waitFor();
++      await page.waitForTimeout(600);
++      check(await row.getAttribute('data-mark') === 'absent' && await row.getByRole('button', { name: 'Not excused' }).isVisible(), `${at}: a tap on "Absent" marks that student, and asks whether it is excused`);
++      await row.locator('summary').tap();
++      const reason = row.getByRole('textbox');
++      await reason.fill('Doctor');
++      check(await reason.inputValue() === 'Doctor' && await reason.evaluate((box) => box.getBoundingClientRect().width > document.documentElement.clientWidth * 0.7), `${at}: the reason's box opens across the block and takes words`);
++      check(await rows.nth(2).getAttribute('data-mark') === 'none', `${at}: the next student keeps no mark`);
++      await rows.nth(3).locator('.tn-roster__name').evaluate((node, long_) => { node.textContent = long_; }, LONG);
++    } else {
++      const row = rows.nth(1);
++      const tap = row.getByRole('button', { name: /^Dress Code for/ });
++      await tap.tap();
++      await row.getByRole('button', { name: 'Undo' }).waitFor({ timeout: 10_000 }).catch(() => {});
++      check(await tap.getAttribute('data-count') === '1' && await rows.nth(2).locator('[data-count]').count() === 0, `${at}: a tap on "Dress Code" is that student's, once`);
++      await rows.nth(3).locator('.tw-strong').first().evaluate((node, long_) => { node.textContent = long_; }, LONG);
++      const line = await region.getByRole('group', { name: 'Classes' }).evaluate((node) => new Set([...node.querySelectorAll('button')].map((button) => Math.round(button.getBoundingClientRect().top))).size);
++      check(line === 1, `${at}: the classes are one row that slides`);
++    }
++    // A student's name opens the student: words, 32px high.
++    await checkAtTextSizes(page, region, `${at}, one student marked`, { except: 'input[type=checkbox], .tn-roster__name' });
++    if (name === 'conduct') {
++      const row = rows.nth(1);
++      await row.getByRole('button', { name: 'Undo' }).tap();
++      await page.waitForTimeout(800);
++      check(await row.locator('[data-count]').count() === 0, `${at}: "Undo" takes it back`);
++      for (const summary of ['[data-discipline-families] > summary', '[data-discipline-principal] > summary']) await region.locator(summary).tap();
++      await page.waitForTimeout(400);
++      await checkAtTextSizes(page, region, `${at}, both lists at the foot open`);
++    }
++    if (name === 'conduct') {
++      await chooseClass(page, 'c-alg1-p6');
++      await page.waitForTimeout(1500);
++      check(await chosenInSight(region.getByRole('group', { name: 'Classes' })), `${at}: a class chosen at the top is in sight in the row`);
++    }
++    await context.close();
++  }
++  const tablet = await openPage(what, 601, 844);
++  check(await shape(tablet.rows) === 'grid', `${name}, 601: as it was`);
++  await tablet.context.close();
++  const usual = await openHome(390, 844, { view: 'usual' });
++  await usual.page.locator(`nav[aria-label="Teacher dashboard navigation"] button[title="${what.usual}"]`).click();
++  await usual.page.waitForTimeout(1500);
++  check(usual.sheets.length === 0, `${name}, the usual view on a phone: no phone layout fetched`);
++  await usual.context.close();
++}
++await finish('Attendance and Conduct fit a phone.');
+-- 
+2.43.0
+

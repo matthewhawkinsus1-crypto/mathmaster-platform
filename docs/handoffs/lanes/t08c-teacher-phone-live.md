@@ -205,3 +205,21 @@ LC2 (Files with each class folded) is asked and not built. Live Challenge's Clas
 | all three | unchanged | `a510ef2d0a75` | 0 | 0 | not run |
 
 1041 touched none of the files they touch. Near tests are the unit test files that name the page or the stylesheet, and `switchLedger`. By the lead's order nothing was cut again and no whole suite was run; no browser check either. LC5 was cut on `afc3f8d44`, not on main; its whole suites ran there only.
+
+# 2 January 2027: on Monday's end tree `a709300a41d6`, by the owner's order of 02:50 UTC
+
+CF1 and CF2: the owner's yes. Base built from the Monday list, each sum and tree exact. Files, trees, sums, what changed and what was run: `slice-patches/t08c-teacher-phone-live/on-monday-a709300a41d6/README.md`.
+
+| Label | Behind it | State, 03:40 UTC |
+| --- | --- | --- |
+| CF1 | `CONDUCT-CLASS` | applies unchanged; whole suites queued |
+| CF2 | `RESTORE-CLASS` | applies unchanged; whole suites running |
+| LC1 | C8 | cut again; audit and whole suites owed; the integrator's word on `src/TeacherHome.jsx` |
+| LC2 | C9, new, **on a recommendation, not yet the owner's** | audit and whole suites owed |
+| LC3 | C1 | cut again; audit and whole suites owed |
+| LC4 | C3 to C7 | cut again, C7 with a cure; audit and whole suites owed |
+| LC5 | `LC5-TWO-FAULTS-NOT-APPLIED` | applies unchanged; whole suites on this base queued |
+
+- **LC2, worded again:** On a phone, may Files with "All classes" show each class as one line, opened by a tap (`files-folded.jpg`)? Recommended: yes. 41.6 screens become 1.5. Nothing is lost: what is ticked stays ticked and the line says how many; a search, a count or one class shows its lessons at once.
+- **Found on this base:** Accounts had lost its phone layout (the README says why); cured in C7.
+- **Whole suites, one after another:** Restore, Conduct, then all of C1 to C9 (tree `80be88c2dca6`), then LC5.

@@ -1,0 +1,152 @@
+From 18ca237a2ec9b059a7099c62fcf562413fa19336 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:46:34 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 3: the Class page
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |  4 ++
+ .../teacher/phone/classPagePhone.css.json     |  3 +
+ .../teacher/phone/phoneLayouts.js.json        |  2 +-
+ .../teacher/phone/classPagePhone.css          | 20 +++++++
+ src/platform/teacher/phone/phoneLayouts.js    |  1 +
+ .../teacherPhoneClassPageJourneys.mjs         | 57 +++++++++++++++++++
+ 6 files changed, 86 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/classPagePhone.css.json
+ create mode 100644 src/components/teacher/phone/classPagePhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+index 16a4a95db458ef8c3c582d2d46d096fc2e456251..3ad61ea733e636329f0f1091462c0186dedeb643 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -6,3 +6,7 @@ Lane `claude/lane-t08c-teacher-phone-live`. Every hunk is box **b**: behind `TEA
+ ## Files (CSV)
+ 
+ By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole width, its mark and its buttons share one line, the classes and the counts are each one row that slides, and the bar that exports what is ticked stands above the places at the foot. No word, box or button is added or taken away. Held by `tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs`. With a lesson ticked, what the keyboard reaches stops above the bar. `chosenInSight.js` slides a row of classes to the chosen one when it is first drawn and when the choice changes, and never otherwise (`tests/platform/teacherPhoneChosenInSight.test.mjs`).
++
++## The Class page
++
++By a stylesheet alone: the counts three to a line, and "View Grades" beside each student's name. The page has no names on its parts, so the sheet knows it by its shape (three headings, each followed by what it heads): a change of that shape puts it back as it was, and the browser check says so. Held by `tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/classPagePhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/classPagePhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1190ee4ed1ffa98021438a79385ce5caec4e0121
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/classPagePhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"636bfe7a41d83bba","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: The Class page's phone layout: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index 795d92c79d60fd06accaac531d2716ffc2ca2447..869e115853f1b41426835013887dc35948c76027 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"64ffb51c4779d717","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"2fe4c13b1ba756c3","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+ ]
+diff --git a/src/components/teacher/phone/classPagePhone.css b/src/components/teacher/phone/classPagePhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..3476d27eea90e133ff714ad0d4148d128d8a51e8
+--- /dev/null
++++ b/src/components/teacher/phone/classPagePhone.css
+@@ -0,0 +1,20 @@
++/*
++ * THE CLASS PAGE ON A PHONE: the counts three to a line, and a student's
++ * grades beside the name. Loaded only behind TEACHER_PHONE_LAYOUT
++ * (phoneLayouts.js). The same page, moved by this sheet alone. The page names
++ * no part of itself, so it is known by its shape: three headings (Today's
++ * lessons, Assignments, Roster), each followed by what it heads.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) :is(button, summary, select) { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) button { white-space: normal; text-align: left; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) .tw-btn { text-align: center; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) > div[style*='auto-fit'] { grid-template-columns: repeat(auto-fit, minmax(calc(92 * var(--mm-px)), 1fr)) !important; gap: 8px !important; margin-bottom: 12px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) > div[style*='auto-fit'] > div { padding: 8px 10px !important; display: flex; flex-direction: column; justify-content: space-between; }
++
++  /* The roster: the words wrap in their own part, the button stays beside them until large text needs the line. */
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) > h3:last-of-type + div > div { padding: 4px 6px 4px 12px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) > h3:last-of-type + div > div > div { flex: 1 1 calc(150 * var(--mm-px)); min-width: 0; line-height: 1.4; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) > h3:last-of-type + div > div > div > div:first-child { gap: 0 8px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div + h3 + div + h3 + * + h3) > h3:last-of-type + div > div > button { flex: 0 0 auto; margin-left: auto; text-align: center; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 1570921c837f64b92f8a7e534d6ff50bf7fa80e9..bba19dc00402068e82d4562ff1175b3aed17de2d 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -13,6 +13,7 @@ export const PHONE_LAYOUTS = {
+   standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
+   gradeTransfer: () => withChosenInSight([import('../../../components/teacher/phone/filesPhone.css')]),
++  classesWorkspace: () => import('../../../components/teacher/phone/classPagePhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..651c98b4310d5062709407e9b83c9153f8e19450
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs
+@@ -0,0 +1,57 @@
++// THE CLASS PAGE ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneClassPageJourneys.mjs
++//
++// At 390 and 360 wide: the same words as on a laptop, whole at 100 to 200% text, every button a thumb's size; the
++// counts in rows of three; each student of the roster one block with "View Grades" beside the name, and a tap on it
++// opens the gradebook. At 601, on a laptop and in the usual view: as it was. Exit 1 on any finding.
++import { PHONES, check, checkAtTextSizes, chooseClass, finish, goTo, openHome, screens, shot, wordsOf } from './teacherPhonePage.mjs';
++
++const openClass = async (width, height, options = {}) => {
++  const opened = await openHome(width, height, options);
++  const { page, sheets } = opened;
++  const onHome = sheets.length;
++  if (options.view === 'usual') {
++    await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Classes"]').click();
++    await page.locator('.mm-dashboard-content').getByRole('button', { name: /Algebra II — Period 3/ }).first().click();
++  } else { await chooseClass(page); await goTo(page, 'class', 'Class page'); }
++  const roster = page.getByRole('heading', { name: 'Roster', exact: true });
++  await roster.waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(800);
++  return { ...opened, onHome, whole: page.locator('div:has(> h3:text-is("Roster"))').last(), students: page.locator('h3:text-is("Roster") + div > div') };
++};
++const beside = (students) => students.evaluateAll((rows) => rows.filter((row) => { const words = row.firstElementChild.getBoundingClientRect(); const button = row.lastElementChild.getBoundingClientRect(); return button.left >= words.right && button.top < words.bottom; }).length);
++const heights = (students) => students.evaluateAll((rows) => Math.max(...rows.map((row) => row.getBoundingClientRect().height)));
++const across = (whole) => whole.evaluate((root) => { const tiles = [...[...root.children].find((node) => /auto-fit/.test(node.style.gridTemplateColumns)).children]; return tiles.filter((tile) => tile.getBoundingClientRect().top === tiles[0].getBoundingClientRect().top).length; });
++
++const laptop = await openClass(1366, 768);
++const known = await wordsOf(laptop.whole);
++check(/Adler, Kai/.test(known) && await across(laptop.whole) === 5, 'laptop: the five counts on one line, as it was');
++await laptop.context.close();
++
++for (const [width, height, colorScheme] of PHONES) {
++  const { context, page, whole, students, sheets, onHome } = await openClass(width, height, { colorScheme });
++  check(onHome === 0 && sheets.includes('classPagePhone'), `${width}: the layout is fetched with the page, not with Home`, `${onHome} on Home; ${sheets}`);
++  check(await wordsOf(whole) === known, `${width}: the same words as on a laptop`);
++  await shot(page, `class-${width}`);
++  check(await across(whole) === 3, `${width}: the counts stand three to a line`);
++  check(await beside(students) === await students.count(), `${width}: "View Grades" stands beside every student's name, not under it`);
++  const tall = await heights(students);
++  check(tall <= 100, `${width}: a student takes at most 100px`, `${Math.round(tall)}`);
++  const long = await screens(page);
++  check(long <= (width === 390 ? 9 : 11), `${width}: the page is shorter than it was (10.5 screens at 390, 12.4 at 360)`, long.toFixed(1));
++  await students.nth(3).locator('span').first().evaluate((name) => { name.textContent = 'Featherstonehaugh de la Villanueva, Maximiliana-Guadalupe'; });
++  await checkAtTextSizes(page, whole, `${width}`);
++  await students.nth(1).getByRole('button', { name: /View Grades/ }).tap();
++  const opens = await page.getByText(/Assignment · Algebra II — Period 3/).first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
++  check(opens && await page.locator('.tn-tab[aria-current=page]', { hasText: 'Gradebook' }).count() === 1, `${width}: "View Grades" opens the class's gradebook, as on a laptop`);
++  await context.close();
++}
++const tablet = await openClass(601, 844);
++check(await tablet.students.first().evaluate((row) => getComputedStyle(row).flexWrap) === 'wrap', '601: a student is drawn as it was');
++await tablet.context.close();
++const usual = await openClass(390, 844, { view: 'usual' });
++check(usual.sheets.length === 0 && await usual.students.first().evaluate((row) => getComputedStyle(row).flexWrap) === 'wrap', 'the usual view on a phone: as it was, and no phone layout fetched');
++await usual.context.close();
++await finish('The class page fits a phone.');
+-- 
+2.43.0
+

@@ -1,0 +1,174 @@
+From 05dfcd49c6b66962428b5af051b6260a464a62b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:47:09 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 5: Live Challenge, the
+ teacher's side
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |  4 +
+ .../teacher/phone/challengePhone.css.json     |  3 +
+ .../teacher/phone/phoneLayouts.js.json        |  2 +-
+ .../teacher/phone/challengePhone.css          | 20 +++++
+ src/platform/teacher/phone/phoneLayouts.js    |  1 +
+ .../teacherPhoneChallengeJourneys.mjs         | 78 +++++++++++++++++++
+ 6 files changed, 107 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/challengePhone.css.json
+ create mode 100644 src/components/teacher/phone/challengePhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+index 21b8a00bc0ecd4ba3a1cc8527902da196131c057..c6e14acff41c481312a87bc8e6b7457db5c75707 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -14,3 +14,7 @@ By a stylesheet alone: the counts three to a line, and "View Grades" beside each
+ ## Attendance and Conduct
+ 
+ By a stylesheet each. Attendance: a student's marks stand beside the name, "Reason and earlier marks" under them. Conduct: a student's four buttons share a line, and take more lines with large text. Nothing changes its order, and no mark or violation is sent any other way. Held by `tests/browser/teacherWorkflow/teacherPhoneAttendanceConductJourneys.mjs`.
++
++## Live Challenge, the teacher's side
++
++By a stylesheet alone: in the form a short choice stands beside its name; in the lobby, a round and its results every button is a thumb's size and a student's name is never cut short. The projector is not touched. Held by `tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/challengePhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/challengePhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c61e0822474146f865700087dbf11348efeee659
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/challengePhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bf1d79da481dffb4","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: Live Challenge's phone layout, the teacher's side: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index a8c1df6c683701c9360205eca6b4b1ac6d38416e..292a01a35127b8ee6389a7114af1ebbb840606bf 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"25f7d79fb86d7ba5","at":"+1,22 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
++{"key":"d5ce4f936dd645c2","at":"+1,23 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"}
+ ]
+diff --git a/src/components/teacher/phone/challengePhone.css b/src/components/teacher/phone/challengePhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..f90dc9c023a8f26072c0811e896e0e3bef0fd293
+--- /dev/null
++++ b/src/components/teacher/phone/challengePhone.css
+@@ -0,0 +1,20 @@
++/*
++ * LIVE CHALLENGE, THE TEACHER'S SIDE, ON A PHONE: each short choice on a line
++ * with its name, and every button a thumb's size, in the form and while a game
++ * runs. Loaded only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same
++ * form and console, moved by this sheet alone. The projector is not touched.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> section > fieldset) :is(button, select, summary),
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> section > fieldset) input:not([type='checkbox']):not([type='radio']),
++  html[data-teacher-view='new'] .mm-dashboard-content [data-mm-host-console] :is(button, select, summary) { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> section > fieldset) > section { padding: 12px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> section > fieldset) > section > div[style*='auto-fit'] { gap: 8px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> section > fieldset) > section > div[style*='auto-fit'] > label { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> section > fieldset) > section > div[style*='auto-fit'] > label > :is(select, input) { flex: 1 1 calc(170 * var(--mm-px)); width: auto !important; min-width: 0; margin: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> section > fieldset) > section > div[style*='auto-fit'] > label > span { flex: 1 1 100%; margin-top: 0 !important; line-height: 1.4; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-mm-host-console] > section > div[style*='auto-fit'] > div > div,
++  html[data-teacher-view='new'] .mm-dashboard-content [data-mm-live-status] > div > div:last-child > div { line-height: 1.25; }
++  /* A student's name takes a second line in place of being cut short. */
++  html[data-teacher-view='new'] .mm-dashboard-content [data-mm-host-console] .mm-shell-dot + span > span:first-child { white-space: normal !important; overflow: visible !important; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 3604ec54772b616861807241591e9826ae006eab..678e7a187bab6644ab18c1a101bc059fb6b79733 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -16,6 +16,7 @@ export const PHONE_LAYOUTS = {
+   classesWorkspace: () => import('../../../components/teacher/phone/classPagePhone.css'),
+   attendanceHistory: () => import('../../../components/teacher/phone/attendancePhone.css'),
+   discipline: () => withChosenInSight([import('../../../components/teacher/phone/conductPhone.css')]),
++  liveChallenge: () => import('../../../components/teacher/phone/challengePhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..59e120a69483bc0f0c86d5a88ab5d87ecb7d2ef8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs
+@@ -0,0 +1,78 @@
++// LIVE CHALLENGE, THE TEACHER'S SIDE, ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneChallengeJourneys.mjs
++//
++// At 390 and 360 wide: the form, the lobby, a round, its results and the end of a game, written into the made-up school's
++// store: the same words as on a laptop, whole at 100 to 200% text, every button a thumb's size; a short choice stands
++// beside its name; a choice changes, and "End Game" asks first. At 601, on a laptop and in the usual view: as it was.
++// Exit 1 on any finding.
++import { PHONES, check, checkAtTextSizes, finish, goTo, openHome, screens, shot, wordsOf } from './teacherPhonePage.mjs';
++
++const STAGES = ['lobby', 'round', 'results', 'finished'];
++/** A game of this teacher's at one stage, as the server leaves its room, and this tab the one that hosted it. */
++const writeGame = (page, stage) => page.evaluate((at) => {
++  const store = window.__mmHarnessStore; const now = Date.now(); const id = 'phone-room';
++  store.set(`liveChallengeRooms/${id}`, {
++    schemaVersion: 2, roomId: id, title: 'Period 3 Live Challenge', teacherUid: 'harness-teacher-uid', classId: 'c-alg2-p3', className: 'Algebra II — Period 3', classPeriod: 'Period 3', courseId: 'algebra2',
++    status: at === 'lobby' ? 'lobby' : at === 'finished' ? 'finished' : 'running', phase: { lobby: 'lobby', round: 'question', results: 'results', finished: 'finished' }[at],
++    roundCount: 5, roundSeconds: 45, eligibleCount: 30, currentRound: at === 'lobby' ? -1 : 1, currentQuestion: at === 'round' ? { prompt: 'Solve 2x + 3 = 11.', type: 'multipleChoice', choices: ['2', '3', '4', '5'] } : null,
++    roundStartedAt: now - 5000, roundEndsAt: at === 'round' ? now + 600_000 : now - 1000, roundClosedAt: at === 'results' ? now - 500 : null, roundClosingThreshold: 70, secondChanceMode: 'off', speedInfluencePercent: 20, standardCode: 'mixed', finishedAt: at === 'finished' ? now : null,
++  });
++  ['Swift Otter', 'Brave Falcon', 'Calm Heron', 'Bright Lynx', 'Quiet Badger', 'Magnificent Hummingbird'].forEach((alias, i) => store.set(`liveChallengeRooms/${id}/players/p${i}`, { playerKey: `p${i}`, alias, joined: i < 5, score: 1200 - i * 130, correctCount: 2 - (i % 2), roundsAnswered: 2, streak: i % 3, answeredRound: i % 2 ? 1 : 0, lastSeenAt: now }));
++  sessionStorage.setItem('mathmaster.liveChallenge.host.lastRoom', JSON.stringify({ roomId: id, savedAt: now }));
++}, stage);
++const openChallenge = async (width, height, { stage = null, ...options } = {}) => {
++  const opened = await openHome(width, height, options);
++  const { page, sheets } = opened;
++  const onHome = sheets.length;
++  if (stage) await writeGame(page, stage);
++  if (options.view === 'usual') await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Live Challenge"]').click();
++  else await goTo(page, 'class', 'Live Challenge');
++  const region = stage ? page.locator('[data-mm-host-console]') : page.locator('div:has(> section > fieldset)').last();
++  await region.waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1500);
++  return { ...opened, onHome, region };
++};
++// The clock runs: its figures are left out of "the same words".
++const still = (words) => words.replace(/\d+:\d\d/g, 'clock');
++const known = {};
++for (const stage of [null, ...STAGES]) { const laptop = await openChallenge(1366, 768, { stage }); known[stage] = still(await wordsOf(laptop.region)); await laptop.context.close(); }
++check(/Create a challenge/.test(known.null) && /Players in lobby/.test(known.lobby) && /End Round Now/.test(known.round) && /Challenge complete/.test(known.finished), 'laptop: the form and each stage of a game are drawn');
++
++const beside = (region, name) => region.locator('label', { hasText: name }).first().evaluate((label) => { const words = document.createRange(); words.selectNode(label.firstChild); const [text, box] = [words.getBoundingClientRect(), label.querySelector('select').getBoundingClientRect()]; return box.left >= text.right && box.top < text.bottom; });
++for (const [width, height, colorScheme] of PHONES) {
++  const form = await openChallenge(width, height, { colorScheme });
++  check(form.onHome === 0 && form.sheets.includes('challengePhone'), `${width}: the layout is fetched with the page, not with Home`, `${form.onHome} on Home; ${form.sheets}`);
++  check(still(await wordsOf(form.region)) === known.null, `${width}, the form: the same words as on a laptop`);
++  await shot(form.page, `challenge-${width}`);
++  check(await beside(form.region, /^Rounds/) && await beside(form.region, /^Time per round/), `${width}, the form: a short choice stands beside its name`);
++  const long = await screens(form.page);
++  check(long <= (width === 390 ? 4.2 : 5), `${width}, the form: shorter than it was (4.5 screens at 390, 5.2 at 360)`, long.toFixed(1));
++  await checkAtTextSizes(form.page, form.region, `${width}, the form`);
++  await form.region.locator('label', { hasText: /^Game type/ }).locator('select').selectOption('solverRace');
++  await form.region.locator('label', { hasText: /^Race focus/ }).waitFor({ timeout: 10_000 }).catch(() => {});
++  check(await form.region.locator('label', { hasText: /^Race focus/ }).count() === 1, `${width}, the form: a choice still changes what is asked`);
++  await checkAtTextSizes(form.page, form.region, `${width}, the form for a Solver Race`);
++  await form.context.close();
++  for (const stage of STAGES) {
++    const game = await openChallenge(width, height, { stage, colorScheme });
++    check(still(await wordsOf(game.region)) === known[stage], `${width}, ${stage}: the same words as on a laptop`);
++    await shot(game.page, `challenge-${stage}-${width}`);
++    await checkAtTextSizes(game.page, game.region, `${width}, ${stage}`);
++    if (stage === 'round') {
++      await game.region.getByRole('button', { name: 'End Game' }).tap();
++      const asks = await game.page.getByRole('alertdialog').or(game.page.getByRole('dialog')).first().waitFor({ timeout: 10_000 }).then(() => true, () => false);
++      check(asks, `${width}, round: "End Game" asks first`);
++    }
++    await game.context.close();
++  }
++}
++const drawn = (region) => region.locator('label', { hasText: /^Rounds/ }).first().evaluate((label) => getComputedStyle(label).display);
++const tablet = await openChallenge(601, 844);
++check(await drawn(tablet.region) !== 'flex', '601: as it was');
++await tablet.context.close();
++const usual = await openChallenge(390, 844, { view: 'usual' });
++check(await drawn(usual.region) !== 'flex' && usual.sheets.length === 0, 'the usual view on a phone: as it was, and no phone layout fetched');
++await usual.context.close();
++await finish('Live Challenge fits a phone.');
+-- 
+2.43.0
+

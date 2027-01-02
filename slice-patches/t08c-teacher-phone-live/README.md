@@ -1,5 +1,7 @@
 # Track 8, lane C: the live day, TEAMS, Families and Setup on a phone
 
+**For after Monday, use the folder `on-monday-a709300a41d6/`:** the same pieces cut again on Monday's end tree, and one new. What follows is the launch line's cut of 31 December.
+
 Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/` 01 to 05, end tree `da09958ff70c`. `git am` in number order. OFF: `TEACHER_PHONE_LAYOUT` is false. Full sha256 in `SHA256SUMS`. **C1 and C3 to C7: READY, switched off** (audit TAKE, whole suites green on C7's tree). **C7C: READY**, tests only. **C8:** audit TAKE, whole suites green; it waits only for the integrator's word. **LC5, Conduct and Restore:** audit TAKE, whole suites green, NOT APPLIED; each waits only for the owner's yes (LC5, CF1, CF2).
 
 | File | sha256 | Tree after | What | To turn on, the owner's |

@@ -1,0 +1,383 @@
+From df2aac7951da1b5969ea0a6c8a1de31efbb76882 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:48:04 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 8: the Live room, the
+ class first
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |   4 +
+ .../switch-ledger/src/TeacherHome.jsx.json    |   3 +
+ .../teacher/next/NewTeacherHome.jsx.json      |   1 +
+ .../teacher/phone/liveRoomPhone.css.json      |   3 +
+ src/TeacherHome.jsx                           |  23 +++-
+ .../teacher/next/NewTeacherHome.jsx           |   8 +-
+ .../teacher/phone/liveRoomPhone.css           |  35 +++++
+ .../teacherPhoneLiveRoomJourneys.mjs          | 130 ++++++++++++++++++
+ .../teacherPhoneStaysPutJourneys.mjs          |   2 +-
+ tests/platform/teacherPhoneLiveRoom.test.mjs  |  45 ++++++
+ 10 files changed, 250 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/liveRoomPhone.css.json
+ create mode 100644 src/components/teacher/phone/liveRoomPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs
+ create mode 100644 tests/platform/teacherPhoneLiveRoom.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+index 79a1202b3592959a7d6583393bb810bd3d70f8e8..3b5fac6af25ee4db7b666903de46f5bc9c672a2d 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -28,3 +28,7 @@ By a stylesheet alone, fetched with Files'. Every button and choice is a thumb's
+ By a stylesheet each. Schedule: a period's course and level stand beside it in place of a table that slides; the bell times' own table is left as it is. Accounts: a shorter line for each student, known by its line about the district ID, which every version of the page has. Families: every button and box is a thumb's size. Google Classroom, Math Tools, Path Simulator and Demo are not laid out: they carry no name a sheet could hold to, and nothing in them was out of reach. Held by `tests/browser/teacherWorkflow/teacherPhoneSetupFamiliesJourneys.mjs`.
+ 
+ A sheet stays once it is fetched, so every rule is tied to its own page. `tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs` opens every page in one visit and holds that each then stands exactly as it does alone.
++
++## The Live room
++
++The room is on Home's tab, which `phoneLayouts.js` may not name: `next/NewTeacherHome.jsx` asks for its stylesheet with the room, and waits for it a second and a half at most, so the room is drawn once. The class comes before its lesson's controls in the page itself (`src/TeacherHome.jsx`), so every browser's keyboard and screen reader meets them in the order the eye does; nothing leans on `reading-flow`. Off, all of it is folded out of the build. Held by `tests/platform/teacherPhoneLiveRoom.test.mjs` and `tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index 409f38fe282b52562d920d008bfd5cd042afe389..83c1c4a51b727f1062741771fd3b2b34718e7f01 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -21,10 +21,13 @@
+ {"key":"86e77c238a30e99b","at":"+14","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"a587b20acc003a6a","at":"+151,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"a76cbe25b3946a86","at":"+463,19","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
+ {"key":"a9914016573d7275","at":"+316","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b78f66b63ed0c65a","at":"+258,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"ce0cb2865285bfe3","at":"+231","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
++{"key":"dba200fa724f788f","at":"+1","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 1264f9f96a698b857a5fa81625e301b9a8035f88..3f5185b456bde72c00b6155710e980030d7ec619 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -34,6 +34,7 @@
+ {"key":"ba8b72e43604e712","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
+ {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"c2b89382c025269d","at":"+66,7","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-live-day.md"},
+ {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/liveRoomPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/liveRoomPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e417a44e0435ef9372c3eca087d820fceead57c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/liveRoomPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1cf204b2e7fbea3b","at":"+1,35 (added)","box":"b","what":"TEACHER-PHONE: The Live room's phone layout: a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 0f07e1a4c077e4bf6b8f973f75d893eb33b302ed..e2d663e8c015a4687553bcf260ec72f27589a3fa 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -1,4 +1,4 @@
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { Children, cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+ import { withLeftLessons } from './platform/teacher/leftTheLesson.js';
+ import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
+ import { liveToday, startOfDay } from './platform/teacher/liveAttendance.js';
+@@ -209,7 +209,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   // Teaching right now: the class and its live room lead the page.
+   const teachingNow = Boolean(currentClass?.isNow);
+ 
+-  return (
++  const page = (
+     <div style={{ textAlign: 'left' }}>
+       <TeacherOfflineNotice />
+       <div className="tw-row" style={{ justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
+@@ -441,6 +441,25 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+       </details>
+     </div>
+   );
++  return (
++    globalThis.__TEACHER_PHONE_LAYOUT__ ? <ClassFirstOnPhone page={page} /> : page
++  );
++}
++
++// A phone's own layout (TEACHER_PHONE_LAYOUT, off as shipped: in no build): in the new teacher view the class stands
++// before its lesson's controls. The parts themselves change places, so the keyboard and a screen reader meet them in the
++// order the eye does; each keeps its key, so turning the phone loses nothing typed.
++const PHONE = '(max-width: 600px)';
++const whenTurned = (tell) => { const width = window.matchMedia(PHONE); width.addEventListener('change', tell); return () => width.removeEventListener('change', tell); };
++function ClassFirstOnPhone({ page }) {
++  const phone = useSyncExternalStore(whenTurned, () => window.matchMedia(PHONE).matches);
++  const parts = Children.toArray(page.props.children);
++  const controls = parts.findIndex((part) => part.props?.['aria-labelledby'] === 'home-class-now');
++  const live = parts.findIndex((part) => part.props?.id === 'home-live-class');
++  if (controls >= 0 && live > controls && phone && document.documentElement.dataset.teacherView === 'new') {
++    parts.splice(live, 0, ...parts.splice(controls, 1));
++  }
++  return cloneElement(page, null, parts);
+ }
+ 
+ // For the new teacher view's Home (components/teacher/next/NewTeacherHome.jsx),
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 5eb744c5913db753274f575b9cffad09a584300b..a302736e2d53716c640eedadcd36ecd6d7dfdeb6 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -60,7 +60,13 @@ const NEEDS_YOU_SHOWN = 5;
+ // from anywhere else, the store it shares with a student's page moved into a chunk of its own on every
+ // student's first load.
+ const classicHome = () => import('../../../TeacherHome.jsx');
+-const TeacherHome = drawnPanel(classicHome, 'This device is offline. The live room opens here once it is back online.');
++// On a phone the room has a layout of its own (TEACHER_PHONE_LAYOUT, off as shipped: this is in no build). It is asked for
++// with the room and waited for a second and a half at most, so the room is drawn once; without it the room is as on a laptop.
++const roomInItsLayout = () => Promise.all([classicHome(), Promise.race([
++  Promise.all([import('../../../platform/teacher/phone/chosenInSight.js'), import('../phone/liveRoomPhone.css')]).then(([module]) => module.keepChosenInSight()).catch(() => {}),
++  new Promise((done) => { setTimeout(done, 1500); }),
++])]).then(([module]) => module);
++const TeacherHome = drawnPanel(globalThis.__TEACHER_PHONE_LAYOUT__ ? roomInItsLayout : classicHome, 'This device is offline. The live room opens here once it is back online.');
+ const NeedsAttentionQueue = drawnPanel(() => classicHome().then((module) => ({ default: module.NeedsAttentionQueue })), 'This device is offline. The students are listed here once it is back online.');
+ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({ default: module.StudentQuestionsPanel })));
+ 
+diff --git a/src/components/teacher/phone/liveRoomPhone.css b/src/components/teacher/phone/liveRoomPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..9acf01f67e9c864b2b0b98f768c9b28372cd4407
+--- /dev/null
++++ b/src/components/teacher/phone/liveRoomPhone.css
+@@ -0,0 +1,35 @@
++/*
++ * THE LIVE ROOM ON A PHONE: shorter students and bigger buttons. Loaded only
++ * behind TEACHER_PHONE_LAYOUT, with the live room (next/NewTeacherHome.jsx).
++ * Every student, fact and button is the one a laptop has. Nothing here moves
++ * a part past another: the class comes before the lesson controls in the page
++ * itself (TeacherHome.jsx), so the keyboard goes the way the eye does.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) { min-width: 0; max-width: 100%; }
++  html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) > * { min-width: 0; }
++  html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) :is(button, summary, select),
++  html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) input:not([type='checkbox']):not([type='radio']) { min-width: 44px; min-height: 44px !important; box-sizing: border-box; max-width: 100%; }
++  html[data-teacher-view='new'] .tn-home:has(> div > #home-live-class) > .tw-row > .tw-btn { min-height: 44px !important; }
++  /* Today's classes are one row that slides. */
++  html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) > nav[aria-label="Today's classes"] { flex-wrap: nowrap; overflow-x: auto; padding: 2px; }
++  html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) > nav[aria-label="Today's classes"] > * { flex: 0 0 auto; max-width: none; }
++
++  html[data-teacher-view='new'] #home-live-class [role='tabpanel'] > div:has(> [data-live-tile]),
++  html[data-teacher-view='new'] #home-live-class [role='tabpanel'] > div:has(> [data-not-started-line]) { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
++  /* One who has not started: with large text the words go under the name, whole. */
++  html[data-teacher-view='new'] #home-live-class [data-not-started-line] > summary { flex-wrap: wrap !important; }
++  html[data-teacher-view='new'] #home-live-class [data-not-started-line] > summary > span:first-child { flex: 1 1 auto !important; max-width: calc(100% - 30px); overflow-wrap: break-word !important; }
++
++  /* A student: the name and how it goes; the points beside the work; what is answered beside "Ask to Present". */
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] { flex-flow: row wrap !important; align-items: center; gap: 2px 8px !important; padding: 4px 12px 6px !important; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > * { flex: 1 1 100%; min-width: 0; margin-top: 2px !important; line-height: 1.4; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > button:first-child { flex-wrap: wrap; align-items: center !important; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > button:first-child > span:first-child { white-space: normal !important; overflow: visible !important; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > div:has(> [title*='Class Points']) { flex: 0 0 auto; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > div:has(> [title*='Class Points']) + div { flex: 1 1 calc(130 * var(--mm-px)); }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > [aria-hidden] + div { flex: 1 1 calc(110 * var(--mm-px)); }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > [data-live-inspect] { flex: 0 1 auto; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] > button:last-child:not(:first-child) { flex: 0 1 auto; margin-left: auto; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] button { white-space: normal; }
++}
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf8a1eec436158a91c1d2328f2cf72bd3e78b837
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs
+@@ -0,0 +1,130 @@
++// THE LIVE ROOM ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs
++//
++// At 390 and 360 wide: the class comes first and the lesson controls after it, for the eye and for the keyboard; the
++// same students, facts and controls as on a laptop, whole at 100 to 200% text, every button a thumb's size; a tap on a
++// student opens them, and "+ Points", "Ask to Present" and a lesson control each do what they did. At 601, on a laptop
++// and in the usual view: as it was. Exit 1 on any finding.
++import { PHONES, check, checkAtTextSizes, chosenInSight, finish, openHome, screens, shot } from './teacherPhonePage.mjs';
++
++const openRoom = async (width, height, options = {}) => {
++  const opened = await openHome(width, height, options);
++  const { page, sheets } = opened;
++  const onHome = sheets.length;
++  if (options.view !== 'usual') await page.getByRole('button', { name: 'Live room', exact: true }).first().click();
++  const room = page.locator('#home-live-class');
++  await room.locator('[data-live-tile]').nth(20).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(800);
++  return { ...opened, onHome, room, whole: page.locator('div:has(> #home-live-class)') };
++};
++// A name opens the student, and so does the rest of the tile.
++const thumbs = { except: 'input[type=checkbox], [data-live-tile] > button:first-child' };
++const firstIs = (page) => page.evaluate(() => (document.getElementById('home-live-class').getBoundingClientRect().top < document.querySelector('[aria-labelledby="home-class-now"]').getBoundingClientRect().top ? 'class' : 'controls'));
++/** Each student's tile, and each control of the lesson, as words. */
++const facts = (whole) => whole.evaluate((root) => ({
++  tiles: [...root.querySelectorAll('[data-live-tile]')].map((tile) => tile.textContent.replace(/\s+/g, ' ').trim()),
++  controls: [...root.querySelectorAll('[aria-labelledby="home-class-now"] button')].map((button) => button.textContent.trim()),
++}));
++
++const laptop = await openRoom(1366, 768);
++const known = await facts(laptop.whole);
++check(await firstIs(laptop.page) === 'controls', 'laptop: the lesson controls first, as it was');
++await laptop.context.close();
++
++for (const [width, height, colorScheme] of PHONES) {
++  const { context, page, whole, room, sheets, onHome } = await openRoom(width, height, { colorScheme });
++  check(onHome === 0 && sheets.includes('liveRoomPhone'), `${width}: the layout is fetched with the live room, not with Home`, `${onHome} on Home; ${sheets}`);
++  check(await firstIs(page) === 'class', `${width}: the class comes first`);
++  const top = await room.evaluate((node) => Math.round(node.getBoundingClientRect().top + window.scrollY));
++  check(top < 320, `${width}: the class starts on the first screen`, `${top}px down`);
++  check(JSON.stringify(await facts(whole)) === JSON.stringify(known), `${width}: the same students, facts and lesson controls as on a laptop`);
++  await shot(page, `live-${width}`);
++  const long = await screens(page);
++  check(long <= (width === 390 ? 10.2 : 12), `${width}: the page is shorter than it was (11.7 screens at 390, 13.3 at 360)`, long.toFixed(1));
++  const calm = await room.locator('[data-live-tile]').evaluateAll((tiles) => Math.max(...tiles.filter((tile) => tile.querySelectorAll('button').length === 3).map((tile) => tile.getBoundingClientRect().height)));
++  check(calm <= 190, `${width}: a student who is working takes at most 190px, where they took 236`, `${Math.round(calm)}`);
++  // What the made-up class lacks: a student whose name is longer than the line.
++  await room.locator('[data-live-tile]', { hasText: 'Blake Nash' }).locator('button').first().evaluate((button) => { button.firstElementChild.textContent = 'Maximiliana-Guadalupe Featherstonehaugh de la Villanueva'; });
++  await checkAtTextSizes(page, whole, `${width}`, thumbs);
++
++  // The class stands before the lesson controls in the page itself, so every browser's keyboard and screen reader meets it first.
++  check(await page.evaluate(() => Boolean(document.getElementById('home-live-class').compareDocumentPosition(document.querySelector('[aria-labelledby="home-class-now"]')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${width}: the class comes before the lesson controls for the keyboard too`);
++  check(await page.getByRole('button', { name: 'Home', exact: true }).first().evaluate((node) => node.getBoundingClientRect().height >= 43.5) && await page.locator('.tn-home > .tw-row button').evaluate((node) => node.getBoundingClientRect().height >= 43.5), `${width}: "← Home" is a thumb's size`);
++  check(await chosenInSight(whole.getByRole('navigation', { name: "Today's classes" })), `${width}: the class shown is in sight among today's classes`);
++
++  const tile = room.locator('[data-live-tile]', { hasText: 'Avery Khan' });
++  await tile.getByRole('button', { name: '+ Points' }).tap();
++  const award = page.getByRole('dialog');
++  await award.waitFor({ timeout: 10_000 }).catch(() => {});
++  check(await award.count() === 1 && /Avery Khan|Khan, Avery/.test(await award.innerText()), `${width}: "+ Points" opens that student's points`);
++  await award.getByRole('button', { name: 'Cancel' }).tap();
++  await award.waitFor({ state: 'detached', timeout: 5_000 }).catch(() => {});
++  await tile.getByRole('button', { name: 'Ask to Present' }).tap();
++  await page.waitForTimeout(500);
++  check(await page.getByText(/Waiting for .* to choose/).count() === 1 && await page.getByRole('heading', { name: 'Live Class' }).count() === 1, `${width}: "Ask to Present" asks, and opens nothing else`);
++  const line = tile.getByText(/answered/);
++  await line.scrollIntoViewIfNeeded();
++  await line.tap();
++  const profile = page.getByRole('button', { name: 'Close student profile' });
++  await profile.waitFor({ timeout: 15_000 }).catch(() => {});
++  check(await profile.count() === 1, `${width}: a tap on a student's work opens the student`);
++  if (await profile.count()) await profile.click();
++
++  // The room's other views, and what opens in it.
++  const tab = (name) => room.getByRole('tab', { name }).tap();
++  const button = (name) => room.getByRole('button', { name }).first().tap();
++  for (const [what, open] of [
++    ['Attendance', () => button(/^Attendance/)],
++    ['Class Points beside it', () => button(/Class Points$/)],
++    ['Attention', () => tab(/^Attention/)],
++    ['Walkthrough', () => tab(/^Walkthrough/)],
++    ['large room tiles', async () => { await tab(/^Room/); await button('Large room tiles'); }],
++  ]) {
++    await open();
++    await page.waitForTimeout(700);
++    await checkAtTextSizes(page, whole, `${width}, ${what}`, thumbs);
++    await shot(page, `live-${what.replace(/\W+/g, '-')}-${width}`);
++  }
++
++  // Below the class, a lesson control works as it did: it asks first, and then the section is closed.
++  const controls = page.locator('[aria-labelledby="home-class-now"]');
++  await controls.getByRole('button', { name: 'Close Classwork' }).first().tap();
++  const asks = page.getByRole('alertdialog');
++  await asks.getByRole('button', { name: 'Close Classwork' }).tap();
++  const closed = await controls.getByRole('button', { name: /^(Open|Reopen) Classwork/ }).first().waitFor({ timeout: 10_000 }).then(() => true, () => false);
++  check(closed, `${width}: a lesson control below the class asks first, then closes the section`);
++  await context.close();
++}
++
++// A slow line, and a sheet that never comes. The room is drawn once, in its layout; without the sheet the class still comes first.
++for (const [how, wait] of [['a second late', 1000], ['never there', null]]) {
++  const { context, page } = await openHome(390, 844);
++  await page.route(/liveRoomPhone\.css/, async (route) => { if (wait === null) return route.abort(); await new Promise((done) => { setTimeout(done, wait); }); return route.continue(); });
++  await page.evaluate(() => { window.tops = []; const look = () => { const live = document.querySelector('#home-live-class [data-live-tile]') && document.getElementById('home-live-class'); if (live) window.tops.push(Math.round(live.getBoundingClientRect().top + window.scrollY)); requestAnimationFrame(look); }; look(); });
++  await page.getByRole('button', { name: 'Live room', exact: true }).first().click();
++  await page.locator('[data-live-tile]').nth(20).waitFor({ timeout: 30_000 });
++  await page.waitForTimeout(2500);
++  const tops = await page.evaluate(() => [...new Set(window.tops)]);
++  check(tops.length === 1 && await firstIs(page) === 'class', `390, the sheet ${how}: the room is drawn once and does not move, the class first`, tops.join());
++  await context.close();
++}
++// Turned on its side and back: the controls change places with the class, and what was chosen stays chosen.
++const turned = await openRoom(390, 844);
++await turned.room.getByRole('tab', { name: /^Attention/ }).tap();
++await turned.page.setViewportSize({ width: 844, height: 390 });
++await turned.page.waitForTimeout(2500);
++const sideways = await firstIs(turned.page);
++await turned.page.setViewportSize({ width: 390, height: 844 });
++await turned.page.waitForTimeout(2500);
++check(sideways === 'controls' && await firstIs(turned.page) === 'class' && await turned.room.getByRole('tab', { name: /^Attention/ }).getAttribute('aria-selected') === 'true', 'turned on its side and back: each has its own order, and the tab chosen stays', sideways);
++await turned.context.close();
++
++const tablet = await openRoom(601, 844);
++check(await firstIs(tablet.page) === 'controls', '601: the lesson controls first, as it was');
++await tablet.context.close();
++const usual = await openRoom(390, 844, { view: 'usual' });
++check(await firstIs(usual.page) === 'controls' && usual.sheets.length === 0, 'the usual view on a phone: as it was, and no phone layout fetched');
++await usual.context.close();
++await finish('The live room fits a phone.');
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+index 89f4ebb174d5288d593151382d6ee240585ea582..83bff113ce6c757e1229b699c51f057b25c3addb 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneStaysPutJourneys.mjs
+@@ -28,7 +28,7 @@ await chooseClass(worn.page);
+ await worn.page.getByRole('button', { name: 'Live room', exact: true }).first().click();
+ await worn.page.locator('[data-live-tile]').nth(20).waitFor({ timeout: 60_000 });
+ for (const [place, label] of visit) { await go(worn.page, place, label); await worn.page.waitForTimeout(700); }
+-check(new Set(worn.sheets).size >= 13, 'every sheet has been fetched in the one visit', [...new Set(worn.sheets)].join());
++check(new Set(worn.sheets).size >= 14, 'every sheet has been fetched in the one visit', [...new Set(worn.sheets)].join());
+ 
+ // THIRD=0, 1 or 2 measures a third of the pages, so three can run side by side.
+ const third = Number(process.env.THIRD ?? -1);
+diff --git a/tests/platform/teacherPhoneLiveRoom.test.mjs b/tests/platform/teacherPhoneLiveRoom.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..10caff72c08f9de0dbf2cd9b6b0335e7c34bca22
+--- /dev/null
++++ b/tests/platform/teacherPhoneLiveRoom.test.mjs
+@@ -0,0 +1,45 @@
++// THE LIVE ROOM'S PHONE LAYOUT IS IN NO BUILD WHILE THE SWITCH IS OFF, AND ON, NOTHING OF IT COMES WITH HOME.
++//
++// The live room is on Home's tab, which phoneLayouts.js may not name: next/NewTeacherHome.jsx asks for the sheet with the
++// room, and TeacherHome.jsx puts the class before the lesson controls. How it looks and in what order it is met is in a
++// browser: tests/browser/teacherWorkflow/teacherPhoneLiveRoomJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { fileURLToPath } from 'node:url';
++import { build } from 'vite';
++
++const root = new URL('../../', import.meta.url);
++const NAME = 'globalThis.__TEACHER_PHONE_LAYOUT__';
++const HOME = 'src/components/teacher/next/NewTeacherHome.jsx';
++
++/** One file of the app built by itself, the switch either way: its own code is what is read, every other file stays outside. */
++const built = async (file, on) => {
++  const app = (await import('../../vite.config.js')).default({ command: 'build', mode: 'production' });
++  const { output } = await build({
++    configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve,
++    define: { ...app.define, [NAME]: String(on) },
++    build: {
++      write: false, minify: false,
++      rolldownOptions: { input: fileURLToPath(new URL(file, root)), preserveEntrySignatures: 'strict', external: (id, from) => Boolean(from) && !/liveRoomPhone\.css/.test(id) },
++    },
++  });
++  return output.map((part) => ({ name: part.fileName, text: String(part.code ?? part.source), entry: part.isEntry === true }));
++};
++
++test('off, neither Home nor the room holds any of it', async () => {
++  for (const file of [HOME, 'src/TeacherHome.jsx']) {
++    const parts = await built(file, false);
++    assert.deepEqual(parts.filter(({ name, text }) => /liveRoomPhone|chosenInSight|roomInItsLayout|ClassFirstOnPhone|cloneElement/.test(`${name} ${text}`)).map(({ name }) => name), [], file);
++  }
++});
++
++test('on, the sheet is a file of its own, asked for with the room and waited for a limited time', async () => {
++  const parts = await built(HOME, true);
++  assert.ok(parts.some(({ name, text }) => /liveRoomPhone.*\.css$/.test(name) && text.includes('#home-live-class')), 'the sheet is fetched by itself');
++  const home = parts.find(({ entry }) => entry).text;
++  const layout = /(?:const|var) roomInItsLayout = \(\) => ([\s\S]*?)\n(?=const |var |function )/.exec(home)?.[1] || '';
++  assert.match(layout, /Promise\.race\(/, 'a sheet that is slow does not hold the room back for good');
++  assert.match(layout, /\.catch\(\(\) => \{\s*\}\)/, 'one that never comes leaves the room as on a laptop');
++  assert.equal(home.split('__vitePreload(() => Promise.resolve({})').length, 2, 'asked for in one place');
++  assert.match(home, /drawnPanel\(roomInItsLayout,/, 'and that place is the room\'s own loading');
++});
+-- 
+2.43.0
+
