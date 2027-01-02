@@ -23,6 +23,8 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## 19e, nothing lies on the graphing calculator's keys (polish fixes lane, 2 January)
 
+**Final cut: `2de92cd4d7f0`, at `0bf43504f1`. TAKE.** Only the ledger's box and note differ from the cut below: they now name the owner's yes, Q1025. It gives `261cd45ad920` on the list's end tree and `8da728fbec12` on main. Ledger clean. The yes itself I know only from the lane's page; the integrator holds the record. All below was run on the first cut, whose code and check are the same.
+
 `19e-NOTHING-ON-THE-GRAPHING-KEYS.patch`, `d9029875567c`, at `a2c7954dee`. I built the list's end tree `a709300a41d6`: with it, `110a87e1db3c`; main gives `144eff39e8d2`. Ledger clean against each. **TAKE, once the owner's yes is recorded.** A student sees it, in the new view only.
 
 - The fault is real. On main the resize button covers Enter's middle at 1366 and 1280 wide. Once moved, in a window 560 tall, seven keys are out of sight.
