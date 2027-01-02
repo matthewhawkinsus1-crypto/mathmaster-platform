@@ -41,7 +41,7 @@ Every row is a right answer. "Everywhere" means every grader that reads the box 
 | GM-4b | Interval endpoint with a leading plus | `(-3, +8)` → `(-3,8)` | lesson route right; Path wrong, secure wrong | 2 bank fields | right | not cut: two fields. Say if wanted. |
 | GM-5 | Digits split by a space are read as one number | `2 5` → `25`; `20 100` | right everywhere | every number box tried (495 lesson, 314 bank, 386 secure) | a rule for the owner: see the questions | not cut |
 | GM-6 | Tool boxes read with their own readers, not the shared one | systems check box: `236,000` → `236000`, `-1 1/5` → `-1.2`, full-width or bold digits, wrong on device and server. Solver Race relation: `x ≤ 3`, `x \le 3`, `x < -6.`, full-width, wrong in the round and in Path | wrong (both graders of each tool agree) | systems check boxes 87; Solver Race 147 questions; the Path Step Algebra row; the literal box (`(1250)` → `1,250`) | right, where a student can type it: the Solver Race and Step Algebra relation is written by the workspace, so only the systems check boxes and the literal box are reached by typing | not cut: a larger change, one per tool |
-| GM-7 | `system` question family: a full stop after the pair | `(4, 7).` → `(4, 7)` | device right, server right, **Path wrong** | 2 | right | not cut |
+| GM-7 | `system` question family: a full stop after the pair | `(4, 7).` → `(4, 7)` | device right, server right, **Path wrong** | 2 | right | patch 4, switch `PATH_SYSTEM_READS_PAST_A_FULL_STOP` |
 | GM-8 | Pair boxes differ by where the question sits | `0, 3` and `[0, 3]` → `(0, 3)` | lesson boxes: right (78). Bank and secure pair fields: wrong (80) | a rule for the owner | not cut |
 
 GM-1, GM-2 and GM-3 do not reach the tool boxes of GM-6 even with their switches on: those boxes do not read through the shared reader.
@@ -87,6 +87,7 @@ Each is its own patch under `slice-patches/grader-mass-testing/`, failing tests 
 | --- | --- | --- |
 | 2 | `READ_HYPHENS_AS_MINUS`, `DROP_UNSEEN_CHARACTERS`, `READ_SLASH_LOOK_ALIKES` in `functions/shared/typedEntryGuard.mjs` | GM-1, GM-2, GM-3: right in the secure close, Path, the assignment matcher, the device and the server, and in the literal, fraction, pair, system and table boxes. Wrong answers stay wrong. No authored key or choice changes verdict (every key in the repository swept). |
 | 3 | `INTERVAL_SIGN_MAY_STAND_APART` in `functions/shared/answerEquivalence.mjs` | GM-4: right in Path and in a secure test, as it is in a lesson today. |
+| 4 | `PATH_SYSTEM_READS_PAST_A_FULL_STOP` in `functions/shared/pathToolContracts.mjs` | GM-7: right in My Math Path, as it is in a lesson today. |
 
 Each switch must be turned on for the browser and the server in the same release.
 
