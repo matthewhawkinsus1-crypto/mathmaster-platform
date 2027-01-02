@@ -1,3 +1,11 @@
 [
-{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+{"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+{"key":"b6abc69cba87285a","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"b948c882a12e0914","at":"+132,12","box":"a","what":"The ordinary calculator's rows: the owner's own yes, Q744. The graphing calculator's: the owner's own yes, Q941. In the new student view, a window 650 tall or less: every key of the graphing calculator beside a question is in sight (notes/graphing-calculator-on-a-short-chromebook.md)"},
+{"key":"bb0db827c9736c5d","at":"+192,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"d83fc710e79bc342","at":"+158","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"eab923852aece405","at":"+119,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
 ]

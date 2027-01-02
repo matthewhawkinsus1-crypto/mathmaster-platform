@@ -22,6 +22,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { newSchoolContext } from './schoolClock.mjs';
+import { openFromHome, openPhoneTools } from './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
@@ -130,7 +131,9 @@ for (const [width, height] of SIZES.slice(0, 2)) {
   const page = await school.newPage();
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${STUDENT}&questions=real`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(page);
+  await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 });
+  await openPhoneTools(page);
   await page.locator('button.mathmaster-work-bar-tool[aria-label="Calculator"]').first().click({ timeout: 60_000 });
   await checkKeypad(page, `an assignment at ${width}x${height}`, 'scientific');
   await shot(page, `assignment-${width}`);

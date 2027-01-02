@@ -37,13 +37,22 @@ export const readNewTeacherView = (teacherUid, storage = defaultStorage()) => {
   }
 };
 
-/** Remember the choice. Off removes the key, so "never chosen" and "off" are the same. */
+/**
+ * Remember the choice, the classic view's too ('off'): it reads as before, and
+ * is told apart from "never chosen" if the new view becomes the standard.
+ */
 export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) => {
   const key = newTeacherViewStorageKey(teacherUid);
   if (!key) return false;
   try {
-    if (on === true) storage?.setItem(key, 'on');
-    else storage?.removeItem(key);
+    storage?.setItem(key, on === true ? 'on' : 'off');
+    return true;
+  } catch {
+    if (on === true) return false;
+  }
+  // A full storage may refuse 'off' and still let the key go: the classic view either way.
+  try {
+    storage?.removeItem(key);
     return true;
   } catch {
     return false;
@@ -59,7 +68,7 @@ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) =
  *   ?classic=1   in the address turns the new view off for this teacher on
  *                this device, before anything of it is drawn;
  *   the new view's error boundary (app/teacher/NewViewBoundary.js) offers
- *                "Back to the classic view", which clears the saved choice.
+ *                "Back to the classic view", which saves that choice.
  *
  * The boundary is fetched with the new view's screens, so it reaches the
  * workspace's switch through here: the switch says how to turn itself off

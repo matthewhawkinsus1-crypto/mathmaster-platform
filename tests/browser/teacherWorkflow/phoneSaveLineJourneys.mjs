@@ -70,6 +70,7 @@
 import { mkdirSync } from 'node:fs';
 import { installDeviceStorageFault, setDeviceStorageFull } from './deviceStorageFault.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
+import { logOutControl, NEW_VIEW, openFromHome, placeControl, studentSignedIn } from './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -208,11 +209,11 @@ const settle = async (page, setting) => {
 const signedIn = async (page, setting, { reset = false } = {}) => {
   const search = new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'real', ...(reset ? { reset: '1' } : {}) });
   await page.goto(`${PAGE}?${search}`, { timeout: 180000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(page);
   await settle(page, setting);
 };
 const openAssignment = async (page, setting) => {
-  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
+  await openFromHome(page);
   await page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
   await settle(page, setting);
 };
@@ -394,28 +395,28 @@ const refusedWithWorkQueued = async (setting) => {
 };
 // M: Home, Assignments and another assignment, in the app (no reload: the
 // line's state is the page's).
-const NAV = 'nav[aria-label="Student navigation"]';
 const ONLY_ON_SCREEN = /an answer is only on this screen/;
 const homeLine = async (page) => {
-  const line = page.locator('p[role="status"][data-save-tone]').first();
+  const line = page.locator(NEW_VIEW ? '.sv-top .sv-saved[data-save-tone]' : 'p[role="status"][data-save-tone]').first();
   await line.waitFor({ timeout: 30000 });
   await page.waitForTimeout(300);
   return { tone: await line.getAttribute('data-save-tone'), text: (await line.innerText()).replace(/\s+/g, ' ').trim() };
 };
 const leaveAssignment = async (page) => {
-  await page.locator('.mathmaster-unified-nav-back').filter({ visible: true }).first().click();
-  await page.locator(NAV).filter({ visible: true }).first().waitFor({ timeout: 30000 });
+  await page.locator(NEW_VIEW ? '.sv-up[data-student-up="question"], .mathmaster-unified-nav-back' : '.mathmaster-unified-nav-back').filter({ visible: true }).first().click();
+  await studentSignedIn(page, 30000);
 };
 const goToScreen = async (page, label) => {
-  await page.locator(NAV).filter({ visible: true }).first().locator('a', { hasText: label }).first().click();
+  await (await placeControl(page, label)).click();
 };
 // Start or Continue on the assignment's row, in whichever tab of Assignments
 // it is listed under (an assignment not yet started is "Upcoming").
 const openFromAssignments = async (page, assignmentId, setting) => {
   await goToScreen(page, 'Assignments');
-  const tabs = page.getByRole('tablist', { name: 'Assignment categories' }).getByRole('tab');
+  const tabs = NEW_VIEW ? page.locator('.svn-tab') : page.getByRole('tablist', { name: 'Assignment categories' }).getByRole('tab');
   await tabs.first().waitFor({ timeout: 30000 });
-  const open = page.locator(`[data-row-actions="${assignmentId}"] button`).filter({ hasText: /^(Start|Continue)/ }).first();
+  const row = NEW_VIEW ? page.locator(`[data-next-row="${assignmentId}"]`) : page.locator(`[data-row-actions="${assignmentId}"]`);
+  const open = row.locator('button').filter({ hasText: /^(Start|Continue)/ }).first();
   for (let index = 0; !(await open.count()) && index < await tabs.count(); index += 1) {
     await tabs.nth(index).click();
     await page.waitForTimeout(300);
@@ -439,7 +440,7 @@ const movingOn = async (setting) => {
   try {
     const search = new URLSearchParams({ as: 'student', studentId: student, questions: 'real', prereq: '1', reset: '1' });
     await page.goto(`${PAGE}?${search}`, { timeout: 180000 });
-    await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+    await studentSignedIn(page);
     await settle(page, setting);
     await watchDrains(page);
     await openFromAssignments(page, refusedOn, setting);
@@ -480,14 +481,16 @@ const movingOn = async (setting) => {
     const refusedAgain = await failASave(page, '6');
     check(refusedAgain === NEEDS_STUDENT_LINE, `M5 the device refused another save on ${refusedOn} (${setting.id})`, `"${refusedAgain}"`);
     await leaveAssignment(page);
-    await page.getByRole('button', { name: 'Log Out' }).first().click();
+    await (await logOutControl(page)).click();
     const dialog = page.getByRole('alertdialog');
     const asked = await dialog.waitFor({ timeout: 10000 }).then(() => dialog.innerText()).catch(() => '');
     check(/hasn't been sent/.test(asked), `M5 Log Out asks first while that work is only on screen (${setting.id})`, asked.replace(/\s+/g, ' ').slice(0, 120) || 'no question');
     if (asked) await dialog.getByRole('button', { name: 'Log out anyway' }).click();
     await page.waitForTimeout(800);
+    // Signed in with no page load, so ?classic=1 is not read for them.
+    if (!NEW_VIEW) await page.evaluate((id) => window.localStorage.setItem(`mathmaster:newStudentView:${id}`, 'off'), next);
     await page.evaluate((id) => window.__mmHarnessAuth.signInStudent(id), next);
-    await page.getByText('Log Out').first().waitFor({ timeout: 60000 });
+    await studentSignedIn(page, 60000);
     await settle(page, setting);
     home = await homeLine(page);
     check(home.tone === 'saved' && !ONLY_ON_SCREEN.test(home.text), `M5 the next student on this Chromebook is not told the last one's work is only on screen (${setting.id})`, home.text);

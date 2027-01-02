@@ -1,5 +1,5 @@
 /*
- * THIS DEVICE IS OPTED IN TO THE NEW STUDENT VIEW.
+ * EVERY STUDENT HAS THE NEW STUDENT VIEW, UNLESS IT WAS TURNED OFF ON THIS DEVICE.
  *
  * Read only while the build's switch is on (globalThis.__NEW_STUDENT_VIEW__,
  * src/platform/student/newStudentViewSwitch.js): the student shell's one
@@ -10,16 +10,17 @@
  * It is the teacher view's pattern (teacherViewPreference.js): remembered per
  * student on this device, in localStorage, because that needs no Firestore
  * rule and no function. The key carries the student's id, so a second student
- * on the same Chromebook starts on today's view. Blocked or full storage reads
- * as "not opted in".
+ * on the same Chromebook is not taken back to today's view by the first one's
+ * choice. Blocked or full storage reads as "on", as for a new device.
  *
- * It is set by a person who has the link, not chosen by the student:
+ * It is changed by a person who has the link, not chosen by the student:
  *
- *   ?studentView=new   opts this device in, for the student who signs in;
- *   ?classic=1         opts it out (and wins when both are there).
+ *   ?classic=1         gives this student today's view on this device (and
+ *                      wins when both are there);
+ *   ?studentView=new   gives the new view back.
  *
  * The link is read on the load it is opened on, by the first load's own code:
- * a device that is not opted in never fetches the new view's later files, so
+ * a device on today's view never fetches the new view's later files, so
  * the link cannot be read there. Once applied for a known student, the
  * parameter is taken out of the address, so a reload reads the saved value.
  */
@@ -38,24 +39,23 @@ const defaultStorage = () => {
   }
 };
 
-/** True only when this device was opted in for this student. */
+/** True unless this device was sent back to today's view for this student. */
 export const readNewStudentView = (studentId, storage = defaultStorage()) => {
   const key = newStudentViewStorageKey(studentId);
   if (!key) return false;
   try {
-    return storage?.getItem(key) === 'on';
+    return storage?.getItem(key) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 };
 
-/** Opt in (on) or out. Out removes the key, so "never opted in" and "out" are the same. */
+/** The new view (on), or back to today's. Both are written: no key means a device that has not opened it yet. */
 export const saveNewStudentView = (studentId, on, storage = defaultStorage()) => {
   const key = newStudentViewStorageKey(studentId);
   if (!key) return false;
   try {
-    if (on === true) storage?.setItem(key, 'on');
-    else storage?.removeItem(key);
+    storage?.setItem(key, on === true ? 'on' : 'off');
     return true;
   } catch {
     return false;
@@ -104,5 +104,19 @@ export const startingNewStudentView = (studentId, { search = currentSearch(), st
   if (asked && saveNewStudentView(studentId, asked === 'on', storage)) replace(withoutStudentViewLink(search));
   if (asked === 'off') return false;
   if (asked === 'on' && newStudentViewStorageKey(studentId)) return true;
-  return readNewStudentView(studentId, storage);
+  const on = readNewStudentView(studentId, storage);
+  // Written the first time, so that this device asks for the files early from now on (studentViewMayOpen).
+  if (on) saveNewStudentView(studentId, true, storage);
+  return on;
+};
+
+/** Whether this device may be about to open the new view, before anyone's sign-in is read: the link asks, or a student here has had it. A teacher's own computer never asks. */
+export const studentViewMayOpen = ({ search = currentSearch(), storage = defaultStorage() } = {}) => {
+  const asked = studentViewLinkRequest(search);
+  if (asked) return asked === 'on';
+  try {
+    return Array.from({ length: storage?.length || 0 }, (_, index) => storage.key(index)).some((key) => key?.startsWith(NEW_STUDENT_VIEW_STORAGE_PREFIX) && storage.getItem?.(key) !== 'off');
+  } catch {
+    return false;
+  }
 };

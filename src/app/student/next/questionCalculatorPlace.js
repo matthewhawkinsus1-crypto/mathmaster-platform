@@ -4,7 +4,7 @@
  * Beside the work and never over it (the lead's ruling of 2026-12-22): on a
  * laptop it takes the left column, the task goes above the work while it is
  * open, and the tools stay where they are (studentQuestion.css). Both
- * calculators ask here, on globalThis (studentQuestionSlot.js), so neither
+ * calculators ask here, on globalThis (StudentQuestionFrame.jsx), so neither
  * imports a file of the frame. A student who has moved it finds it there on
  * the next question, until the page is loaded again. Everywhere but in the
  * frame's columns every answer is "none", and the calculator is today's.
@@ -40,3 +40,11 @@ export const calculatorPlace = {
 
 /** The frame says where the question is, or null when it has no columns. */
 export const setCalculatorRoom = (room) => { box = room ? calculatorBox(room) : null; return box; };
+
+/**
+ * For a graphing calculator opened before the frame's file came, over Submit and the tools: it asks for its place only
+ * when it is drawn, and it is drawn again when the window's size changes. One the student has moved stays.
+ */
+export const placeOpenCalculator = () => {
+  if (document.querySelector('[data-graphing-calculator="floating"]')) window.dispatchEvent(new Event('resize'));
+};

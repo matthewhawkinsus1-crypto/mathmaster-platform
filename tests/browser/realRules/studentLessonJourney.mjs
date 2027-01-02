@@ -32,6 +32,7 @@
 // Exit code 1 on any finding. REAL_RULES_SHOTS=<dir> saves a screenshot of each lesson.
 import { mkdirSync } from 'node:fs';
 import { newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
+import { NEW_STUDENT_VIEW } from '../../../src/platform/student/newStudentViewSwitch.js';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -80,6 +81,8 @@ try {
 
       await signInStudent(page, { studentId: STUDENT });
       check(await probe(page, 'signedInAs') === `student:${STUDENT}`, `${state.name}: the sign-in screen signed the student in`, String(await probe(page, 'signedInAs')));
+
+      check(Boolean(await page.locator('[data-student-frame-places]').count()) === NEW_STUDENT_VIEW, `${state.name}: they are on the ${NEW_STUDENT_VIEW ? 'new' : 'classic'} student view, the one a school gets`);
 
       const title = fixture[`assignments/${OWN_LESSON}`].title;
       await page.getByText(title).first().waitFor({ timeout: 60_000 }).then(

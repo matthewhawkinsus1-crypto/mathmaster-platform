@@ -159,7 +159,7 @@ test('the chrome\'s file fails to load: today\'s screen is untouched and the dev
   }
 });
 
-test('the chrome throws while drawing: today\'s screen is untouched and the device\'s opt-in is cleared', async () => {
+test('the chrome throws while drawing: today\'s screen is untouched and the device goes back to today\'s view', async () => {
   const page = await openSlot();
   try {
     const broken = () => { throw new Error('the rail could not be drawn'); };
@@ -171,7 +171,7 @@ test('the chrome throws while drawing: today\'s screen is untouched and the devi
     assert.equal(after.focused, page.field);
     assert.deepEqual(after.mounts, ['mount']);
     assert.equal(after.screens, 1);
-    assert.equal(page.localStorage.getItem(OPT_IN), null, 'a chrome that crashes would crash every reload: the next load is today\'s view');
+    assert.equal(page.localStorage.getItem(OPT_IN), 'off', 'a chrome that crashes would crash every reload: the next load is today\'s view');
     assert.deepEqual(after.notes.map((note) => [note.kind, note.source]), [['render-error', 'student-frame']]);
   } finally {
     await page.close();

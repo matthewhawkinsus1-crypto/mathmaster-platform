@@ -19,6 +19,7 @@
  * them, so the harness always runs the build a school gets.
  * REAL_RULES_BROWSER_SWITCHES, when set, names the ones to read as on, comma
  * separated, and every other as off (`none`: both off), for a comparison.
+ * The student view is the shipped one too (newStudentViewSwitch.js), as vite.config.js builds it.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,8 @@ import { skipOpenedExample } from '../teacherWorkflow/skipOpenedExample.mjs';
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
+import { NEW_STUDENT_VIEW } from '../../../src/platform/student/newStudentViewSwitch.js';
+import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
@@ -55,7 +58,9 @@ export default defineConfig({
     react(),
     skipOpenedExample(),
   ],
+  resolve: { alias: NEW_STUDENT_VIEW ? NEW_STUDENT_VIEW_ON_DEMAND : [] },
   define: {
+    'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
     'globalThis.__REAL_RULES_HARNESS__': JSON.stringify({
       project,
       firestore: String(process.env.FIRESTORE_EMULATOR_HOST || ''),

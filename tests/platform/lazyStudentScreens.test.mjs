@@ -40,7 +40,8 @@ let server;
 let screens;
 let ScreenErrorBoundary;
 test.before(async () => {
-  server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  // Today's screens, as a device not in the new student view has them: newStudentViewPlaces.test.mjs reads the new view's side.
+  server = await createServer({ define: { 'globalThis.__NEW_STUDENT_VIEW__': 'false' }, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   screens = await server.ssrLoadModule('/src/app/lazyScreens.js');
   ({ default: ScreenErrorBoundary } = await server.ssrLoadModule('/src/components/common/ScreenErrorBoundary.jsx'));
 });

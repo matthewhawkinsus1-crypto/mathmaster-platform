@@ -27,6 +27,7 @@ import { skipOpenedExample } from './skipOpenedExample.mjs';
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { STUDENT_VIEW_BY_PAGE } from './byPageStudentView.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -61,6 +62,8 @@ export default defineConfig({
       { find: /^firebase\/auth$/, replacement: path.join(here, 'fakeAuth.js') },
       { find: /^firebase\/firestore$/, replacement: path.join(here, 'fakeFirestore.js') },
       { find: /^firebase\/functions$/, replacement: path.join(here, 'fakeFunctions.js') },
+      // The student view's switch is not defined here: a page that wants the new view says so (studentView.mjs); any other is today's.
+      ...STUDENT_VIEW_BY_PAGE,
     ],
   },
   // The district switches as the app's own build folds them (vite.config.js):

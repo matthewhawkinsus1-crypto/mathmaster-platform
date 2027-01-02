@@ -10,7 +10,7 @@
 //   3  nobody has signed in: the sign-in screen stays
 //
 // Exit code 1 on any finding.
-import { PIN, newSchoolPage, openRealRulesSchool, probe } from './realRulesSchool.mjs';
+import { PIN, STUDENT_HOME, logOutHere, newSchoolPage, openRealRulesSchool, probe } from './realRulesSchool.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -59,7 +59,7 @@ try {
 
       const other = await context.newPage();
       await other.goto(`${school.origin}/`, { timeout: 180_000 });
-      await other.getByRole('button', { name: /Log Out/i }).first().click({ timeout: 120_000 });
+      await logOutHere(other);
       await other.locator('.mm-login__submit, .mm-login__google').first().waitFor({ timeout: 60_000 });
       await other.close();
       await page.bringToFront();
@@ -70,7 +70,7 @@ try {
         await page.getByPlaceholder('e.g. S1042').first().fill(STUDENT);
         await page.getByLabel('PIN', { exact: true }).fill(PIN);
         await page.locator('.mm-login__submit').first().click();
-        await page.locator('section[aria-labelledby="what-now-heading"]').first().waitFor({ timeout: 120_000 });
+        await page.locator(STUDENT_HOME).first().waitFor({ timeout: 120_000 });
       }
       const before = await probe(page, 'signedInAs');
       check(before !== teacherUid && Boolean(before) === studentComes, studentComes ? 'the student is in' : 'nobody is in');
@@ -81,7 +81,7 @@ try {
       await shot('after');
       const after = await probe(page, 'signedInAs');
       check(after === before, 'the sign-in is as it was', after === before ? '' : `now ${after === teacherUid ? 'the teacher' : after || 'nobody'}`);
-      if (studentComes) check(await page.locator('section[aria-labelledby="what-now-heading"]').first().isVisible(), 'the student\'s Home is still there', (await words(page)).slice(0, 160));
+      if (studentComes) check(await page.locator(STUDENT_HOME).first().isVisible(), 'the student\'s Home is still there', (await words(page)).slice(0, 160));
       else check(await page.getByPlaceholder('e.g. S1042').first().isVisible(), 'the sign-in screen is still there', (await words(page)).slice(0, 160));
       check(page.realRules.pageErrors.length === 0, 'no error on the page', page.realRules.pageErrors.slice(0, 3).join(' | '));
     } catch (error) {

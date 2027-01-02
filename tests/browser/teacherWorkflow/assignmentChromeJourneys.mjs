@@ -61,9 +61,17 @@
 //                 TEACHER_HARNESS_PORT=5189 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs
 //               (LIVE_CHALLENGE_HARNESS_ORIGIN, default http://127.0.0.1:5189).
 //
+// ON THE NEW STUDENT VIEW (studentView.mjs) the same questions are asked of a different layout. A Chromebook has
+// three columns, the task, the work and the tools, under one list of questions that is always in sight: so there is no
+// "Show progress" there (focusView asks that the list is in sight), the task and the work stand side by side (cleanEdges
+// asks only that nothing shows through them), a comparison's Submit comes under its answers (comparisonInView), and the
+// work's narrower column may take three cards on two rows (operationBoxes asks for its boxes only). What a banner says
+// on today's Chromebook, the Warm-Up's time or an open lobby, is in the top bar and in the chip a phone has.
+//
 // ONLY=room,warmup runs some. Exit code 1 on any failure.
 
 import { newSchoolContext } from './schoolClock.mjs';
+import { NEW_VIEW, openFromHome, placeControl, showQuestionList, studentSignedIn } from './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -100,18 +108,35 @@ const openLesson = async (device, { params = {}, prepare = null, prepareArgs = {
   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
   const search = new URLSearchParams({ reset: '1', as: 'student', studentId: student, questions: 'real', ...params });
   await page.goto(`${origin}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(page);
   await page.waitForTimeout(800);
   if (prepare) {
     await page.evaluate(prepare, { lesson: LESSON, student: STUDENT, classIds: CLASS_IDS, ...prepareArgs });
     await page.waitForTimeout(600);
   }
-  if (group) { await page.getByRole('button', { name: group }).first().click(); await page.waitForTimeout(400); }
-  await page.getByRole('button', { name: button }).first().click();
+  if (group && NEW_VIEW) await openClosedLesson(page);
+  else if (group) { await page.getByRole('button', { name: group }).first().click(); await page.waitForTimeout(400); }
+  if (NEW_VIEW && !group) await openFromHome(page, button);
+  else if (!NEW_VIEW) await page.getByRole('button', { name: button }).first().click();
   await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 });
   await page.waitForTimeout(1500);
   return { context, page };
 };
+
+// A closed lesson on the new view: its row, on whichever of the Assignments' tabs has it, then its page's own button.
+async function openClosedLesson(page) {
+  await (await placeControl(page, 'Assignments')).click();
+  const row = page.locator(`[data-next-row="${LESSON}"]:visible`).first();
+  await page.locator('.svn-tab').first().waitFor();
+  for (const tab of await page.locator('.svn-tab').all()) {
+    await tab.click();
+    await page.waitForTimeout(300);
+    if (await row.count()) break;
+  }
+  await row.click();
+  await page.getByRole('button', { name: /^Second chances/ }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: /^Try these questions again/ }).filter({ visible: true }).first().click();
+}
 
 const workTop = (page) => page.evaluate(() => {
   const stage = document.querySelector('.mathmaster-question-stage');
@@ -179,10 +204,11 @@ if (wanted('room')) {
         text: element.innerText.replace(/\s+/g, ' '),
       };
     });
-    check(nav.compact, `${device.name}: the navigator opens as one compact row`);
+    if (NEW_VIEW && device === CHROMEBOOK) check(await page.locator('.mathmaster-question-number').first().isVisible() && !(await page.locator('.mathmaster-focus-view-button').isVisible()), `${device.name}: the question list is in sight, with nothing to open`);
+    else check(nav.compact, `${device.name}: the navigator opens as one compact row`);
     check(!/if submitted now|on-time access|personalized versions/i.test(nav.text), `${device.name}: no grade projection or program words in the navigator`, nav.text.slice(0, 120));
     if (device === PHONE) {
-      check(nav.height <= 64, `${device.name}: the navigator is one row`, `${Math.round(nav.height)}px (179px before)`);
+      check(nav.height <= (NEW_VIEW ? 73 : 64), `${device.name}: the navigator is one row`, `${Math.round(nav.height)}px (179px before)`);
       // 480px is what the compact chrome leaves the question (499px measured,
       // 373px before it). Since W7-8 the save line under the question is on
       // the phone's screen too, and takes its own height from the question:
@@ -211,7 +237,7 @@ if (wanted('graphFits')) {
     const { context, page } = await openOnly({ ...QUESTION_TYPE_CATALOG[type].example, type });
     for (const height of CHROMEBOOK_HEIGHTS) {
       await setHeight(page, height);
-      const graph = await page.evaluate(async () => {
+      const graph = await page.evaluate(async (newView) => {
         const plane = document.querySelector('.mathmaster-question-stage svg.mathmaster-responsive-canvas[data-mm-plane]');
         if (!plane) return null;
         const tall = plane.getBoundingClientRect().height;
@@ -220,12 +246,20 @@ if (wanted('graphFits')) {
           window.scrollTo(0, y);
           await new Promise((resolve) => { requestAnimationFrame(resolve); });
           const box = plane.getBoundingClientRect();
+          if (newView) {
+            // Its own column: what is seen of it is what nothing lies over, down its middle.
+            const across = box.left + box.width / 2;
+            let clear = 0;
+            for (let y2 = 2; y2 < tall; y2 += 4) { const hit = document.elementFromPoint(across, box.top + y2); if (hit && (plane.contains(hit) || hit.contains(plane))) clear += 4; }
+            shown = Math.max(shown, Math.min(clear, tall));
+            continue;
+          }
           const top = document.querySelector('.mathmaster-desktop-question-anchor').getBoundingClientRect().bottom;
           const foot = document.querySelector('.mathmaster-desktop-action-bar').getBoundingClientRect().top;
           shown = Math.max(shown, Math.min(box.bottom, foot) - Math.max(box.top, top));
         }
         return { tall: Math.round(tall), shown: Math.round(shown) };
-      });
+      }, NEW_VIEW);
       check(graph && graph.tall >= 220 && graph.shown >= graph.tall * 0.97, `1366×${height}: the ${type} graph can be seen whole`, `${graph?.shown} of ${graph?.tall}px`);
     }
     await context.close();
@@ -239,15 +273,16 @@ if (wanted('graphFits')) {
 /* ------------------------------------------------------------ phoneRow */
 if (wanted('phoneRow')) {
   const { context, page } = await openLesson(PHONE);
-  const sizes = await page.evaluate(() => {
+  const sizes = await page.evaluate((newView) => {
     const nav = document.querySelector('.mathmaster-assignment-unified-nav');
-    const size = (selector) => {
-      const element = [...nav.querySelectorAll(selector)].find((candidate) => candidate.getBoundingClientRect().height > 0);
+    // (The new view has Previous and Next beside Submit, under the thumb.)
+    const size = (selector, anywhere = false) => {
+      const element = [...(anywhere ? document : nav).querySelectorAll(selector)].find((candidate) => candidate.getBoundingClientRect().height > 0);
       const box = element?.getBoundingClientRect();
       return box ? [Math.round(box.width), Math.round(box.height)] : null;
     };
-    return { back: size('.mathmaster-unified-nav-back'), previous: size('button[aria-label="Previous question"]'), next: size('button[aria-label="Next question"]'), place: nav.querySelector('.mathmaster-collapsed-current-location')?.innerText.replace(/\s+/g, ' ') };
-  });
+    return { back: size('.mathmaster-unified-nav-back'), previous: size('button[aria-label="Previous question"]', newView), next: size('button[aria-label="Next question"]', newView), place: nav.querySelector('.mathmaster-collapsed-current-location')?.innerText.replace(/\s+/g, ' ') };
+  }, NEW_VIEW);
   const more = page.locator('.mathmaster-assignment-status-chip');
   const moreBox = await more.boundingBox();
   sizes.more = moreBox ? [Math.round(moreBox.width), Math.round(moreBox.height)] : null;
@@ -332,7 +367,11 @@ if (wanted('noEmptyFormula')) {
  * catches that.
  */
 const WORK_IN_PLACE_PX = 3;
-if (wanted('focusView')) {
+if (wanted('focusView') && NEW_VIEW) {
+  const { context, page } = await openLesson(CHROMEBOOK);
+  check(await page.locator('.mathmaster-section-tab').first().isVisible() && await page.locator('.mathmaster-question-number').first().isVisible(), `${CHROMEBOOK.name}: the sections and the questions are in sight all the time`);
+  await context.close();
+} else if (wanted('focusView')) {
   for (const questions of ['real', 'systems']) {
     const { context, page } = await openLesson(CHROMEBOOK, { params: { questions } });
     const toggle = page.locator('.mathmaster-focus-view-button');
@@ -418,8 +457,9 @@ if (wanted('tabClear')) {
   // Forward, past the number line and the work bar; then back the way it came.
   // Backwards matters: a control scrolled into view from above lands at the top
   // of the screen, under the sticky card, unless the page keeps room for it.
-  await walk('Tab', 22);
-  await walk('Shift+Tab', 22);
+  // (The new view has its places and its question list first.)
+  await walk('Tab', NEW_VIEW ? 60 : 22);
+  await walk('Shift+Tab', NEW_VIEW ? 60 : 22);
   const inQuestion = stops.filter((stop) => stop.inQuestion);
   check(inQuestion.some((stop) => stop.name === 'Show a hint') && inQuestion.some((stop) => stop.name.startsWith('Select ')), `${CHROMEBOOK.name}: the walk reached the hint row and the number line's points`, inQuestion.map((stop) => stop.name).join(' | '));
   check(inQuestion.some((stop) => stop.key === 'Shift+Tab' && stop.name.startsWith('Select ')), `${CHROMEBOOK.name}: and came back through them with Shift+Tab`);
@@ -450,7 +490,7 @@ if (wanted('operationBoxes')) {
         return { boxes, rows: Object.values(tops.reduce((rows, top) => ({ ...rows, [top]: (rows[top] || 0) + 1 }), {})) };
       });
       check(seen.boxes.length >= 3 && seen.boxes.every((box) => box.words && box.needs <= box.field), `1366×${height}: every answer box shows all its sample words`, JSON.stringify(seen.boxes[0]));
-      check(new Set(seen.rows).size === 1, `1366×${height}: no card is alone in its row`, JSON.stringify(seen.rows));
+      if (!NEW_VIEW) check(new Set(seen.rows).size === 1, `1366×${height}: no card is alone in its row`, JSON.stringify(seen.rows));
     }
     await context.close();
   }
@@ -542,13 +582,16 @@ if (wanted('warmupBand')) {
     }, 400); });
   });
   const inClasswork = await pinned();
-  check(inClasswork.scrolled > 400 && inClasswork.band > 0, `${CHROMEBOOK.name}: in Classwork the Warm-Up band stays as the page scrolls`, JSON.stringify(inClasswork));
+  if (NEW_VIEW) {
+    const timer = await page.evaluate(() => { const top = document.querySelector('.sv-top'); return { says: top.innerText.replace(/\s+/g, ' '), y: top.getBoundingClientRect().top }; });
+    check(inClasswork.scrolled > 100 && /Warm-Up open · \d+:\d\d left/.test(timer.says) && timer.y >= 0, `${CHROMEBOOK.name}: in Classwork the Warm-Up's time stays in the top bar as the page scrolls`, JSON.stringify(inClasswork));
+  } else check(inClasswork.scrolled > 400 && inClasswork.band > 0, `${CHROMEBOOK.name}: in Classwork the Warm-Up band stays as the page scrolls`, JSON.stringify(inClasswork));
   check(inClasswork.controls >= 5 && !inClasswork.covered.length && inClasswork.navTop >= inClasswork.band, `${CHROMEBOOK.name}: every control of the navigator is below it and can be pressed`, inClasswork.covered.join(', '));
   await page.getByRole('button', { name: 'Go to Warm-Up' }).click();
   await page.waitForTimeout(1200);
   const inWarmup = await pinned();
   check(/Solve 2y = 10/.test(await page.locator('.mathmaster-question-stage').first().innerText()), `${CHROMEBOOK.name}: the band opens the Warm-Up`);
-  check(inWarmup.scrolled > 400 && !inWarmup.band && !inWarmup.covered.length, `${CHROMEBOOK.name}: in the Warm-Up there is no band, and nothing covers the navigator`, JSON.stringify(inWarmup));
+  check(inWarmup.scrolled > (NEW_VIEW ? 100 : 400) && !inWarmup.band && !inWarmup.covered.length, `${CHROMEBOOK.name}: in the Warm-Up there is no band, and nothing covers the navigator`, JSON.stringify(inWarmup));
   check(await page.locator('.mathmaster-assignment-unified-nav [data-section-time-left]').first().isVisible(), `${CHROMEBOOK.name}: the Warm-Up's time is in the section pill`);
   await context.close();
   // The STAAR test screen says it in its own line, so the band behind it takes
@@ -557,7 +600,7 @@ if (wanted('warmupBand')) {
   const staar = await staarContext.newPage();
   const query = '?reset=1&as=student&studentId=910004&questions=staar&server=1&p3StartMin=5';
   await staar.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html${query}`, { timeout: 180000 });
-  await staar.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(staar);
   await staar.goto(`${ORIGIN}/assignments/a-today/practice/1${query}`, { timeout: 180000 });
   await staar.locator('.staar-shell').getByText('The Warm-Up is open.').waitFor({ timeout: 60000 });
   const behind = await staar.evaluate(() => document.querySelector('.mathmaster-warmup-banner')?.getBoundingClientRect().height ?? 0);
@@ -586,7 +629,7 @@ if (wanted('cleanEdges')) {
       }
       return { pinned: window.scrollY, beside, image: style.backgroundImage, colour: style.backgroundColor };
     }, selector);
-    check(seen.pinned > 100 && !seen.beside.length, `${CHROMEBOOK.name}: nothing of the work shows beside ${name}`, seen.beside.length ? `x = ${seen.beside[0]} … ${seen.beside.at(-1)}` : '');
+    if (!NEW_VIEW) check(seen.pinned > 100 && !seen.beside.length, `${CHROMEBOOK.name}: nothing of the work shows beside ${name}`, seen.beside.length ? `x = ${seen.beside[0]} … ${seen.beside.at(-1)}` : '');
     check(seen.image === 'none' && /^rgb\(/.test(seen.colour), `${CHROMEBOOK.name}: nothing shows through ${name}`, `${seen.colour} ${seen.image}`);
   }
   await context.close();
@@ -615,7 +658,7 @@ if (wanted('comparisonInView')) {
     for (const [index, place] of places.entries()) {
       await page.evaluate((y) => window.scrollTo(0, y), place);
       await page.waitForTimeout(250);
-      check(await reached(), `1366×${height}: Submit is beside the plotting at ${['its first row', 'its middle', 'its foot'][index]}`, `scrolled ${Math.round(place)}px`);
+      if (!NEW_VIEW || index === 2) check(await reached(), `1366×${height}: Submit is beside the plotting at ${['its first row', 'its middle', 'its foot'][index]}`, `scrolled ${Math.round(place)}px`);
     }
   }
   await setHeight(page, 768);
@@ -722,7 +765,9 @@ if (wanted('statusChip')) {
       window.__mmHarnessStore.importDoc(`assignments/${lesson}`, { ...stored, dueAt: { __ts: Date.now() - 3 * 86400_000 } });
     },
   });
-  check(!(await desktop.page.locator('.mathmaster-assignment-status-chip').isVisible()), `${CHROMEBOOK.name}: no chip beside the banners`);
+  const desktopChip = desktop.page.locator('.mathmaster-assignment-status-chip');
+  if (NEW_VIEW) check(/^Late$/.test((await desktopChip.innerText()).trim()), `${CHROMEBOOK.name}: a late lesson says so in the status chip`);
+  else check(!(await desktopChip.isVisible()), `${CHROMEBOOK.name}: no chip beside the banners`);
   await desktop.context.close();
 }
 
@@ -749,8 +794,8 @@ if (wanted('sections')) {
       sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: Object.fromEntries(classIds.map((classId) => [classId, { state: 'closed' }])) } },
     }),
   });
-  await page.locator('.mathmaster-focus-view-button').click();
-  await page.waitForTimeout(500);
+  await showQuestionList(page);
+  if (!NEW_VIEW) await page.waitForTimeout(500);
   const classwork = page.locator('.mathmaster-section-tab', { hasText: 'Classwork' });
   const classworkText = (await classwork.innerText()).replace(/\s+/g, ' ');
   check(/Closed by your teacher/.test(classworkText), `${CHROMEBOOK.name}: the Classwork tab says the teacher closed it`, classworkText);
@@ -876,7 +921,7 @@ if (wanted('lobbyInvite')) {
     // (Background calls the harness does not fake, such as clock calibration,
     // are not the join.)
     check(!lobby.unimplemented.includes('joinLiveChallenge') && !/no fake for the callable|Cannot read properties|permission-denied|not-found|failed-precondition|Could not join/.test(lobby.text), `${device.name}: the lobby opens without an error`, JSON.stringify(lobby.unimplemented));
-    check(await page.getByRole('button', { name: 'Back to your assignment' }).count() > 0, `${device.name}: the lobby's way out goes back to the assignment`);
+    check(await (NEW_VIEW ? page.locator('.sv-up:visible', { hasText: /^Your assignment$/ }) : page.getByRole('button', { name: 'Back to your assignment' })).count() > 0, `${device.name}: the lobby's way out goes back to the assignment`);
   };
 
   // The game over, as the server leaves the room: what it put up is said on
@@ -904,41 +949,45 @@ if (wanted('lobbyInvite')) {
     }
   };
 
-  const desktop = await openLesson(CHROMEBOOK, { origin: LIVE_CHALLENGE_ORIGIN });
-  check(!(await desktop.page.locator('[data-live-challenge-invite]').count()), `${CHROMEBOOK.name}: no lobby invite before the lobby opens`);
-  await desktop.page.evaluate(openLobby, { student: STUDENT });
-  const banner = desktop.page.locator('[data-live-challenge-invite]');
-  const shown = await banner.first().waitFor({ timeout: 15000 }).then(() => true, () => false);
-  check(shown, `${CHROMEBOOK.name}: the lobby invite shows inside the lesson`);
-  check(/Your teacher opened the Live Challenge lobby/.test(await banner.innerText().catch(() => '')), `${CHROMEBOOK.name}: the invite says the teacher opened the lobby`, (await banner.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120));
-  const enter = banner.getByRole('button', { name: 'Enter Challenge Lobby' });
-  const enterBox = await enter.boundingBox({ timeout: 5000 }).catch(() => null);
-  check(enterBox && enterBox.height >= 44, `${CHROMEBOOK.name}: "Enter Challenge Lobby" is at least 44px tall`, JSON.stringify(enterBox && Math.round(enterBox.height)));
-  if (process.env.SCREENSHOTS) await desktop.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-chromebook.png` });
-  if (enterBox) await entersLobby(desktop.page, CHROMEBOOK, enter);
-  if (enterBox) await readsThePrizes(desktop.page, CHROMEBOOK);
-  await desktop.context.close();
+  if (!NEW_VIEW) {
+    const desktop = await openLesson(CHROMEBOOK, { origin: LIVE_CHALLENGE_ORIGIN });
+    check(!(await desktop.page.locator('[data-live-challenge-invite]').count()), `${CHROMEBOOK.name}: no lobby invite before the lobby opens`);
+    await desktop.page.evaluate(openLobby, { student: STUDENT });
+    const banner = desktop.page.locator('[data-live-challenge-invite]');
+    const shown = await banner.first().waitFor({ timeout: 15000 }).then(() => true, () => false);
+    check(shown, `${CHROMEBOOK.name}: the lobby invite shows inside the lesson`);
+    check(/Your teacher opened the Live Challenge lobby/.test(await banner.innerText().catch(() => '')), `${CHROMEBOOK.name}: the invite says the teacher opened the lobby`, (await banner.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120));
+    const enter = banner.getByRole('button', { name: 'Enter Challenge Lobby' });
+    const enterBox = await enter.boundingBox({ timeout: 5000 }).catch(() => null);
+    check(enterBox && enterBox.height >= 44, `${CHROMEBOOK.name}: "Enter Challenge Lobby" is at least 44px tall`, JSON.stringify(enterBox && Math.round(enterBox.height)));
+    if (process.env.SCREENSHOTS) await desktop.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-chromebook.png` });
+    if (enterBox) await entersLobby(desktop.page, CHROMEBOOK, enter);
+    if (enterBox) await readsThePrizes(desktop.page, CHROMEBOOK);
+    await desktop.context.close();
+  }
 
-  const phone = await openLesson(PHONE, { origin: LIVE_CHALLENGE_ORIGIN });
-  await phone.page.evaluate(openLobby, { student: STUDENT });
-  const chip = phone.page.locator('.mathmaster-assignment-status-chip');
-  let chipText = '';
-  for (let waited = 0; waited < 15 && !/Challenge lobby open/.test(chipText); waited += 1) {
-    await phone.page.waitForTimeout(1000);
-    chipText = await chip.innerText().catch(() => '');
+  for (const device of NEW_VIEW ? [CHROMEBOOK, PHONE] : [PHONE]) {
+    const opened = await openLesson(device, { origin: LIVE_CHALLENGE_ORIGIN });
+    await opened.page.evaluate(openLobby, { student: STUDENT });
+    const chip = opened.page.locator('.mathmaster-assignment-status-chip');
+    let chipText = '';
+    for (let waited = 0; waited < 15 && !/Challenge lobby open/.test(chipText); waited += 1) {
+      await opened.page.waitForTimeout(1000);
+      chipText = await chip.innerText().catch(() => '');
+    }
+    check(/Challenge lobby open/.test(chipText), `${device.name}: the status chip says the Challenge lobby is open`, chipText);
+    await chip.click();
+    await opened.page.waitForTimeout(300);
+    const panel = opened.page.locator('#mathmaster-assignment-status-panel');
+    check(/Your teacher opened the Live Challenge lobby/.test(await panel.innerText().catch(() => '')), `${device.name}: the chip opens the invite line`);
+    if (process.env.SCREENSHOTS) await opened.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-${device === PHONE ? 'phone' : 'chromebook'}.png` });
+    const enterButton = panel.getByRole('button', { name: 'Enter Challenge Lobby' });
+    if (check(await enterButton.count() > 0, `${device.name}: the invite line offers "Enter Challenge Lobby"`)) {
+      await entersLobby(opened.page, device, enterButton);
+      await readsThePrizes(opened.page, device);
+    }
+    await opened.context.close();
   }
-  check(/Challenge lobby open/.test(chipText), `${PHONE.name}: the status chip says the Challenge lobby is open`, chipText);
-  await chip.click();
-  await phone.page.waitForTimeout(300);
-  const panel = phone.page.locator('#mathmaster-assignment-status-panel');
-  check(/Your teacher opened the Live Challenge lobby/.test(await panel.innerText().catch(() => '')), `${PHONE.name}: the chip opens the invite line`);
-  if (process.env.SCREENSHOTS) await phone.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-phone.png` });
-  const phoneEnter = panel.getByRole('button', { name: 'Enter Challenge Lobby' });
-  if (check(await phoneEnter.count() > 0, `${PHONE.name}: the invite line offers "Enter Challenge Lobby"`)) {
-    await entersLobby(phone.page, PHONE, phoneEnter);
-    await readsThePrizes(phone.page, PHONE);
-  }
-  await phone.context.close();
 }
 
 await browser.close();

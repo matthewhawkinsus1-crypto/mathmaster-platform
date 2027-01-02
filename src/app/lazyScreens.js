@@ -10,7 +10,9 @@ import ScreenErrorBoundary from '../components/common/ScreenErrorBoundary.jsx';
 import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.js';
 import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
 import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
-import { StudentNextScreen, withNextScreen } from './student/next/studentNextScreen.js';
+import { StudentNextScreen, withNextHome, withNextScreen } from './student/next/studentNextScreen.js';
+import { inPlace } from './student/next/studentPlaceLoad.js';
+import { withAssignmentPage } from './student/next/assignmentPageOnDemand.js';
 
 export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
 // The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
@@ -43,8 +45,12 @@ export const TeacherHome = lazy(() => import('../TeacherHome.jsx'));
 export const TexasStandardsDashboard = lazy(() => import('../TexasStandardsDashboard.jsx'));
 export const MathToolsLab = lazy(() => import('../dev/MathToolsLab.jsx'));
 export const LessonPreflightModal = lazy(() => import('../components/teacher/LessonPreflightModal.jsx'));
-export const MyMathPathApp = lazy(() => import('../components/student/MyMathPathApp.jsx'));
-export const StudentSecureExamDashboard = lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'));
+export const MyMathPathApp = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/student/MyMathPathApp.jsx'), 'path'))
+  : lazy(() => import('../components/student/MyMathPathApp.jsx'));
+export const StudentSecureExamDashboard = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/assessment/StudentSecureExamDashboard.jsx'), 'tests'))
+  : lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'));
 export const TeacherSecureExamDashboard = lazy(() => import('../components/assessment/TeacherSecureExamDashboard.jsx'));
 export const TeacherAnalyticsDashboard = lazy(() => import('../components/analytics/TeacherAnalyticsDashboard.jsx'));
 // Student Case Review / Academic Evidence Deep Dive: its code loads only when a
@@ -59,15 +65,21 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon
 export const MarkingPeriodSettings = lazy(() => import('../components/teacher/MarkingPeriodSettings.jsx'));
 export const WarmupChallengeGate = lazy(() => import('../components/liveChallenge/WarmupChallengeGate.jsx'));
 export const LiveChallengeTeacher = lazy(() => import('../components/liveChallenge/LiveChallengeTeacher.jsx'));
-export const LiveChallengeStudent = lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
+export const LiveChallengeStudent = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'), 'liveChallenge'))
+  : lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
 // Only a student opening a Test Cycle needs this, and it brings the secure
 // exam player, the calculator and all of MathLive with it — about 1 MB that a
 // static import put in front of every sign-in.
-export const TestCycleCard = lazy(() => import('../components/student/TestCycleCard.jsx'));
+export const TestCycleCard = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/student/TestCycleCard.jsx'), 'testCycle'))
+  : lazy(() => import('../components/student/TestCycleCard.jsx'));
 export const TestCyclePreview = lazy(() => import('../components/teacher/TestCyclePreview.jsx'));
 // The Recovery runner mounts QuestionEngine, and with it MathLive (~780 KB):
 // a student who opens a Recovery fetches it then, not every student at sign-in.
-export const SectionRecoveryRunner = lazy(() => import('../components/student/SectionRecoveryRunner.jsx'));
+export const SectionRecoveryRunner = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/student/SectionRecoveryRunner.jsx'), 'recovery'))
+  : lazy(() => import('../components/student/SectionRecoveryRunner.jsx'));
 
 /*
  * THE STUDENT'S GRADES, ASSIGNMENTS, REWARDS AND RESULT SCREENS (PF01).
@@ -138,10 +150,11 @@ const studentScreen = (load, opening) => {
   const StudentScreen = (props) => {
     // The way Home each screen is handed: Grades, Assignments and Rewards
     // navigate (onNavigate); the result page has its own (onBackToHome).
-    const home = props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
+    // Home itself has none (isHome, set only with the new student view on: off, folded away).
+    const home = globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.isHome ? null : props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
     // The new student view's screen in its place, where it has one (off: folded away).
     if (globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.next) {
-      return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, props)) });
+      return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, StudentScreen.forToday ? StudentScreen.forToday(props) : props)) });
     }
     return createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home },
       createElement(Visit, props));
@@ -151,16 +164,27 @@ const studentScreen = (load, opening) => {
 };
 export const StudentGradeCenter = studentScreen(() => import('../components/student/StudentGradeCenter.jsx'), 'Opening your grades…');
 export const StudentAssignmentsCenter = studentScreen(() => import('../components/student/StudentAssignmentsCenter.jsx'), 'Opening your assignments…');
-export const StudentRewardsCenter = studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
-export const StudentAssignmentResult = studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');
+export const StudentRewardsCenter = globalThis.__NEW_STUDENT_VIEW__
+  ? studentScreen(inPlace(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')
+  : studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
+export const StudentAssignmentResult = globalThis.__NEW_STUDENT_VIEW__
+  ? studentScreen(withAssignmentPage(() => import('../components/student/StudentAssignmentResult.jsx')), 'Opening your result…')
+  : studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');
 // THE NEW STUDENT VIEW'S SCREENS (slice 3; app/student/next/studentNextScreen.js). With NEW_STUDENT_VIEW off the
 // whole statement is folded away, its import()s too, and each screen above is today's.
 if (globalThis.__NEW_STUDENT_VIEW__) {
+  withNextScreen(StudentGradeCenter, studentScreen(() => import('../components/student/next/StudentGradesNext.jsx'), 'Opening your grades…'));
   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
-  withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
-  // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
-  const StudentNextHome = studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…');
-  StudentAssignmentsCenter.drawNextHome = (props, today) => createElement(StudentNextScreen, { props, next: StudentNextHome, today });
+  withNextScreen(StudentAssignmentResult, studentScreen(withAssignmentPage(() => import('../components/student/next/StudentNextAssignment.jsx')), 'Opening your assignment…'));
+  // Home's two (slice 4). A student in the new view never sees today's, so with the switch on it leaves the first load:
+  // App.jsx's import of it is this instead (scripts/lib/studentHomeOnDemand.mjs).
+  StudentAssignmentsCenter.home = withNextHome(
+    studentScreen(() => import('../components/student/StudentDashboardView.jsx'), 'Opening Home…'),
+    studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…'),
+  );
+  // On a device that may open the new view, as soon as this file runs. Asked for only when drawn, the frame and then Home
+  // each waited behind App's own draws, and the first assignment came later than today's.
+  StudentAssignmentsCenter.home.prefetchEarly();
 }
 
 /*

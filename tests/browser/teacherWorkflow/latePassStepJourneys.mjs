@@ -36,6 +36,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { newSchoolContext } from './schoolClock.mjs';
+import { NEW_VIEW, placeControl, studentSignedIn } from './studentView.mjs';
 import { auditAccessibility } from '../accessibilityAudit.mjs';
 import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 import { TEAMS_SLOPE_LESSON_TITLE } from './teamsGradesFixture.js';
@@ -77,9 +78,10 @@ const open = async (device, colorScheme) => {
   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
   const search = new URLSearchParams({ reset: '1', as: 'student', studentId: STUDENT, questions: 'real', teamsGrades: 'latePass' });
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
-  await page.getByRole('link', { name: /^Grades\b/ }).first().click();
-  await page.getByRole('heading', { name: 'My Grades' }).waitFor({ timeout: 60000 });
+  await studentSignedIn(page);
+  await (await placeControl(page, 'Grades')).click();
+  await page.getByRole('heading', { level: 1, name: NEW_VIEW ? 'Grades' : 'My Grades' }).waitFor({ state: 'attached', timeout: 60000 });
+  if (NEW_VIEW) await page.locator('[data-grades-tab="teams"]').click();
   await page.locator('[data-teams-step]').first().waitFor({ timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(400);
   return { context, page };

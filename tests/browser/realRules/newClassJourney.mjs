@@ -25,7 +25,7 @@ import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { newSchoolPage, openRealRulesSchool, repo } from './realRulesSchool.mjs';
+import { newSchoolPage, openRealRulesSchool, repo, signedInHere } from './realRulesSchool.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 const HERE = resolveDistrictProfile().id;
@@ -47,7 +47,7 @@ const school = await openRealRulesSchool();
 const launch = { args: ['--no-sandbox'] };
 if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(launch);
-const signedIn = (page) => page.getByRole('button', { name: /^Log Out$/i }).first().waitFor({ timeout: 120_000 });
+const signedIn = signedInHere;
 const withPage = async (name, run) => {
   const { context, page } = await newSchoolPage(browser);
   try { return await run(page); } catch (error) {

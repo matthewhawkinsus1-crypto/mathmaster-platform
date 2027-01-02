@@ -14,6 +14,7 @@
 // closed question speaks of the saved work. Exit code 1 on any finding.
 
 import { newSchoolContext } from './schoolClock.mjs';
+import './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';

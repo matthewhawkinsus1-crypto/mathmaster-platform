@@ -49,6 +49,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newSchoolContext } from './schoolClock.mjs';
+import { NEW_VIEW, openFromHome, openPhoneTools } from './studentView.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
@@ -100,10 +101,12 @@ const openPage = async (context, query, viewport) => {
 
 // Opens the student's assignment from Home (its primary action), then the help panel.
 const openAssignmentHelp = async (page, title) => {
-  const card = page.locator('[data-primary-action="true"]:visible').first();
-  await card.waitFor({ timeout: 20000 });
-  if (!(await page.locator(`text=${title}`).count())) throw new Error(`Home does not offer ${title}`);
-  await card.click();
+  if (!NEW_VIEW) await page.locator('[data-primary-action="true"]:visible').first().waitFor({ timeout: 20000 });
+  await page.locator(`text=${title}`).first().waitFor({ state: 'attached', timeout: 20000 }).catch(() => { throw new Error(`Home does not offer ${title}`); });
+  if (NEW_VIEW) await openFromHome(page);
+  else await page.locator('[data-primary-action="true"]:visible').first().click();
+  await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 20000 });
+  await openPhoneTools(page);
   const help = page.locator('[data-hint-control]:visible').first();
   await help.waitFor({ timeout: 20000 });
   if ((await help.getAttribute('aria-expanded')) !== 'true') await help.click();
@@ -290,9 +293,11 @@ for (const viewport of VIEWPORTS) {
   // The harness reloads to Home (it has no assignment URL): the student opens
   // the lesson again in the same tab, as after a real reload's sign-in.
   await page.waitForTimeout(3000);
+  await openPhoneTools(page); // (the new view's reload is still in the lesson)
   if (!(await page.locator('[data-hint-control]:visible').count())) await openAssignmentHelp(page, 'Systems of Equations — Lesson 3: Elimination');
   const help = page.locator('[data-hint-control]:visible').first();
-  if ((await help.getAttribute('aria-expanded')) !== 'true') await help.click();
+  // (On the new view's phone, choosing Hint folds the Tools it was in, so the panel says whether it is open.)
+  if (!(NEW_VIEW && await page.locator('[data-hint-panel]:visible').count()) && (await help.getAttribute('aria-expanded')) !== 'true') await help.click();
   handPanel = page.locator('[data-hint-panel]:visible').first();
   const stillRaised = handPanel.getByRole('button', { name: 'Cancel my help request' });
   await stillRaised.waitFor({ timeout: 10000 }).catch(() => {});
@@ -397,7 +402,7 @@ for (const viewport of VIEWPORTS) {
   // teacher's, and out of class for this step, so a question is left rather
   // than a hand raised.
   page = await openPage(context, `as=student&studentId=${MOVED_STUDENT}`, viewport);
-  await page.locator('[data-primary-action="true"]:visible').first().waitFor({ timeout: 20000 });
+  await page.locator(NEW_VIEW ? '[data-student-next="home"] button:visible' : '[data-primary-action="true"]:visible').first().waitFor({ timeout: 20000 });
   const homeBefore = await page.locator('main').first().innerText();
   await endPeriodThree(page);
   // Moved to Algebra II Period 3 while the page stays open: the roster row restamped (functions/index.js setStudentClass).

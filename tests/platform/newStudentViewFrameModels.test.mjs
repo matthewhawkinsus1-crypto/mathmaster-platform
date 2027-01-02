@@ -163,6 +163,8 @@ test('the breadcrumb runs from Home to the level, by place names, under the plac
   assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_QUESTION, { titles: { [LEVEL.ASSIGNMENT]: 'Lesson 4' } }).map((crumb) => crumb.label), ['Home', 'Assignments', 'Lesson 4', 'This question']);
   assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }).map((crumb) => crumb.level), [LEVEL.HOME, LEVEL.GRADES, LEVEL.ASSIGNMENT_RESULT]);
   assert.deepEqual(studentFrameCrumbs(LEVEL.PATH_QUESTION).map((crumb) => crumb.label), ['Home', 'My Path', 'This session', 'This question']);
+  // An assignment's page opens before any work is done on it: the trail never calls it a result.
+  for (const origin of [null, LEVEL.GRADES]) assert.equal(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin }).at(-1).label, 'This assignment');
   // Its last crumb but one is where the Up place goes.
   for (const [level, origin] of [[LEVEL.ASSIGNMENT_RESULT, LEVEL.GRADES], [LEVEL.ASSIGNMENT_QUESTION, null], [LEVEL.TEST_CYCLE, LEVEL.SECURE_EXAMS]]) {
     const crumbs = studentFrameCrumbs(level, { origin });

@@ -222,13 +222,13 @@ name: Student and Teacher Journeys
 #                          & year column, the notice switch and View as
 #                          student; 1440x900 and 390x844, light and dark)
 #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
-#                          (its own job: refresh on every student screen and
+#                          (job app-urls-2: refresh on every student screen and
 #                          question, Back/Forward Home -> question -> Grades,
 #                          a deep link through sign-in, another class's or
 #                          student's address shows nothing, Log Out returns
 #                          to /, a teacher's tab and monitor; desktop, phone)
 #   screen changes         tests/browser/teacherWorkflow/studentScreenChange.mjs
-#                          (same job: focus and the spoken name on a screen
+#                          (job app-urls: focus and the spoken name on a screen
 #                          change, one main per screen, Back by origin, the
 #                          one-row phone nav, Assignments' filters kept)
 #   inner screens          tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
@@ -237,15 +237,15 @@ name: Student and Teacher Journeys
 #                          result page or the card; a reload mid-test puts that
 #                          test first in Tests & Exams, focused, never resumed)
 #   finding the work       tests/browser/teacherWorkflow/findWorkJourneys.mjs
-#                          (same job: Home's counts of what is late or missing
+#                          (job app-urls-2: Home's counts of what is late or missing
 #                          and what can still be raised each open Assignments
 #                          on exactly the rows counted; a reopened row says
 #                          what it can still earn and until when; the whole
 #                          card opens the work; with the grades unavailable or
 #                          the window over, nothing says "reopened";
 #                          Chromebook and phone)
-#   pass 3 student journeys (jobs pass3-student-journeys and
-#                          pass3-student-journeys-2; they ran by hand
+#   pass 3 student journeys (jobs pass3-student-journeys,
+#                          pass3-student-journeys-2 and -3; they ran by hand
 #                          only until wave 7):
 #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 #                          (the assignment chrome; the lobby invite inside a
@@ -1206,16 +1206,10 @@ jobs:
           npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
           cat /tmp/teacher-harness.log; exit 1
-      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          VIEWPORTS: "1366x768,390x844"
-        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
       # Student pass 3 (NAV-3, NAV-9, NAV-13, NAV-15): focus and the spoken
       # name on every screen change, one main per screen, Back by origin,
       # the one-row phone nav, Assignments' filters kept for Back.
       - name: Screen changes, landmarks and the phone nav
-        if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1366x768,390x844"
@@ -1263,11 +1257,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/printFromDarkTheme.mjs
-      - name: The weekly Path recommends only what it can start
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-        run: node tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
       - name: Start Challenge can be reached at large text
         if: ${{ !cancelled() }}
         env:
@@ -1298,6 +1287,27 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+
+  # Four of app-urls' steps, moved here unchanged: the one job took 23 to 25 of its 25 minutes and was
+  # stopped by the clock in its last step. No limit is raised. (The four that will run on both student views.)
+  app-urls-2:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',app-urls-2,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
+      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          VIEWPORTS: "1366x768,390x844"
+        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
       # Finding the work: Home's counts (late or missing, due today, second
       # chances) each open Assignments on exactly the rows counted; a row
       # says what it can still earn and until when ("Reopened: earn up to 50
@@ -1314,6 +1324,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/scratchpadKept.mjs
+      - name: The weekly Path recommends only what it can start
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
 
   # The student journeys on the plain dev server, in three jobs (one runner took
   # 17 minutes for them all, then 28): this one, student-teaching and
@@ -1644,7 +1659,8 @@ jobs:
   # Student pass 3's journeys in the real App. Their own job: the teacher job
   # is near its limit. About 7 minutes locally, and about 10 since the matrices
   # lesson on a phone joined them (2.6 minutes of its own, 2026-11-08).
-  # Two jobs since 25 December 2026: pass3-student-journeys-2 runs the second half.
+  # Two jobs since 25 December 2026: pass3-student-journeys-2 runs the second half. Three since the
+  # student journeys run once on each student view: pass3-student-journeys-3 runs two of this job's.
   pass3-student-journeys:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys,') }}
     runs-on: ubuntu-24.04
@@ -1699,16 +1715,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
-      - name: A draft-save notice survives a reload
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-        run: node tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
-      - name: On a phone the save line and the draft-save notice are seen
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-        run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
 
   # The second half of pass3-student-journeys, on a runner of its own: one job
   # took 27 minutes 17 seconds of its 30, and the next run was cancelled at 30
@@ -1820,6 +1826,33 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
+
+  # Two journeys of pass3-student-journeys, on a runner of their own. Each student journey runs on the new
+  # student view and on the classic one, so that job would have taken 30 minutes of its 30 (18 measured on
+  # 31 December 2026, and 12 for the second runs). It takes about 18 now, and this one about 14.
+  pass3-student-journeys-3:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys-3,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
+      - name: A draft-save notice survives a reload
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
+      - name: On a phone the save line and the draft-save notice are seen
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
 
   # The new teacher view beside the classic one (docs/plans/2026-12-07-teacher-view-redesign.md),
   # in a job of its own so no other journey's time limit moves: what each patch of its

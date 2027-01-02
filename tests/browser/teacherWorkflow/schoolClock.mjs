@@ -90,5 +90,7 @@ const shiftDate = (shiftMs) => {
 export const newSchoolContext = async (browser, options = {}) => {
   const context = await browser.newContext({ timezoneId: SCHOOL_TIME_ZONE, ...options });
   await context.addInitScript(shiftDate, SHIFT_MS);
+  // A journey that runs on both student views (studentView.mjs) says which.
+  if (process.env.STUDENT_VIEW) await (await import('./studentView.mjs')).dressForStudentView(context);
   return context;
 };

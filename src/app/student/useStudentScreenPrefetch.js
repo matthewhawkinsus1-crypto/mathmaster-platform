@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { StudentAssignmentResult, StudentAssignmentsCenter, StudentGradeCenter, StudentRewardsCenter } from '../lazyScreens.js';
+import { fetchAssignmentWorkspace } from './next/assignmentWorkspaceOnDemand.js';
 import { prefetchStudentScreens } from './studentScreenPrefetch.js';
 
 export function useStudentScreenPrefetch({ user, activeView, studentDashboardMode, loadFamilyDelivery }) {
@@ -18,6 +19,9 @@ export function useStudentScreenPrefetch({ user, activeView, studentDashboardMod
   const questionEnginePrefetchedRef = useRef(false);
   useEffect(() => {
     if (user?.role !== 'student' || activeView !== 'dashboard' || questionEnginePrefetchedRef.current) return undefined;
+    // The new student view's build loads an assignment's screen on demand too: small, and asked for now, so it is here
+    // before a quick press (next/assignmentWorkspaceOnDemand.js).
+    if (globalThis.__NEW_STUDENT_VIEW__) fetchAssignmentWorkspace();
     const prefetch = () => {
       questionEnginePrefetchedRef.current = true;
       import('../../QuestionEngineGate.jsx').catch(() => { /* the real open retries */ });

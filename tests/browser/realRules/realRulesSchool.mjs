@@ -167,13 +167,27 @@ export async function newSchoolPage(browser, options = {}) {
   return { context, page };
 }
 
+/** Somebody is signed in: the classic views show Log Out, and the new student view its places. */
+export const signedInHere = (page) => page.getByText('Log Out')
+  .or(page.locator('[data-student-frame-places] .sv-place')).filter({ visible: true }).first().waitFor({ timeout: 120_000 });
+/** A student's Home, in either view. */
+export const STUDENT_HOME = 'section[aria-labelledby="what-now-heading"], [data-student-next="home"]';
+/** Logs out as the person does: the new student view keeps Log Out under the student's initials. */
+export async function logOutHere(page) {
+  const mine = page.locator('.sv-account__me:visible').first();
+  const out = page.getByRole('button', { name: /^Log Out$/i }).or(page.getByRole('menuitem', { name: /^Log Out$/i })).filter({ visible: true }).first();
+  await out.or(mine).first().waitFor({ timeout: 120_000 });
+  if (!(await out.count())) await mine.click();
+  await out.click({ timeout: 60_000 });
+}
+
 /** The app's own sign-in screen: student ID and PIN, then the signed-in app. */
 export async function signInStudent(page, { studentId, pin = PIN, origin = ORIGIN }) {
   await page.goto(`${origin}/`, { timeout: 180_000 });
   await page.getByPlaceholder('e.g. S1042').first().fill(studentId, { timeout: 180_000 });
   await page.getByLabel('PIN', { exact: true }).fill(pin);
   await page.locator('.mm-login__submit').first().click();
-  await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
+  await signedInHere(page);
 }
 
 /** What the rules answer this browser (emulator/firebaseRealRules.js). */

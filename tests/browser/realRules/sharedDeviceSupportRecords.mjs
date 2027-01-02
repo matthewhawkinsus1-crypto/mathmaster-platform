@@ -14,7 +14,7 @@
 //   3  the first signs in once more and opens it again: nothing is recorded twice
 //
 // Exit code 1 on any finding.
-import { PIN, newSchoolPage, openRealRulesSchool } from './realRulesSchool.mjs';
+import { PIN, STUDENT_HOME, logOutHere, newSchoolPage, openRealRulesSchool, signedInHere } from './realRulesSchool.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 
@@ -61,16 +61,16 @@ try {
       await page.getByPlaceholder('e.g. S1042').first().fill(studentId, { timeout: 180_000 });
       await page.getByLabel('PIN', { exact: true }).fill(PIN);
       await page.locator('.mm-login__submit').first().click();
-      await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
+      await signedInHere(page);
     };
     const openLesson = async () => {
-      const next = page.locator('section[aria-labelledby="what-now-heading"]').filter({ hasText: title });
+      const next = page.locator(STUDENT_HOME).filter({ hasText: title });
       await next.getByRole('button', { name: /^(Continue|Resume|Start)/ }).first().click({ timeout: 60_000 });
       await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 });
     };
     const signOut = async () => {
       await page.goBack();
-      await page.getByRole('button', { name: /^Log Out$/i }).first().click({ timeout: 60_000 });
+      await logOutHere(page);
       await page.getByPlaceholder('e.g. S1042').first().waitFor({ timeout: 60_000 });
     };
     try {

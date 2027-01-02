@@ -56,7 +56,9 @@ test('the switch is off until this teacher turns it on, and is kept per teacher'
   assert.equal(readNewTeacherView('teacher-b', storage), false, 'another teacher on the same device starts on the classic view');
   assert.equal(newTeacherViewStorageKey('teacher-a'), `${NEW_TEACHER_VIEW_STORAGE_PREFIX}teacher-a`);
   saveNewTeacherView('teacher-a', false, storage);
-  assert.equal(storage.map.size, 0, 'off leaves nothing behind');
+  assert.equal(readNewTeacherView('teacher-a', storage), false, 'the classic view again');
+  assert.equal(storage.getItem(newTeacherViewStorageKey('teacher-a')), 'off', 'and it is known to be a choice');
+  assert.equal(storage.getItem(newTeacherViewStorageKey('teacher-b')), null, 'nothing is written for a teacher who never chose');
   assert.equal(readNewTeacherView('', storage), false, 'no teacher, no new view');
   assert.equal(saveNewTeacherView('', true, storage), false);
 });
@@ -66,6 +68,12 @@ test('a storage that throws only loses the remembered choice', () => {
   assert.equal(readNewTeacherView('teacher-a', broken), false);
   assert.equal(saveNewTeacherView('teacher-a', true, broken), false);
   assert.equal(readNewTeacherView('teacher-a', null), false);
+  // Full: 'off' is refused, and the classic view still comes back after a reload.
+  const storage = memoryStorage();
+  saveNewTeacherView('teacher-a', true, storage);
+  const full = { ...storage, setItem: () => { throw new Error('full'); } };
+  assert.equal(saveNewTeacherView('teacher-a', false, full), true);
+  assert.equal(readNewTeacherView('teacher-a', full), false);
 });
 
 test('the new view reaches every screen the classic view has, each exactly once, in eight places', () => {
@@ -329,7 +337,7 @@ test('finding E: ?classic=1 turns the new view off and clears the saved choice',
   assert.equal(startingNewTeacherView('teacher-a', { search: '', storage }), true);
   assert.equal(startingNewTeacherView('teacher-a', { search: '?tab=grades', storage }), true);
   assert.equal(startingNewTeacherView('teacher-a', { search: '?classic=1', storage }), false);
-  assert.equal(storage.map.size, 0, 'the saved choice is cleared, so the next plain reload is classic too');
+  assert.equal(startingNewTeacherView('teacher-a', { search: '', storage }), false, 'the next plain reload is classic too');
   assert.deepEqual(['?classic', '?classic=1', 'classic=true&x=1', '?classic=0', '?classic=off', '?x=classic', ''].map(classicViewRequested), [true, true, true, false, false, false, false]);
   const hook = executableSource(read('src/app/teacher/useNewTeacherView.js'));
   assert.match(hook, /useState\(\(\) => startingNewTeacherView\(teacherUid\)\)/);

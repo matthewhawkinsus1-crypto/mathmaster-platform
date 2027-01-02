@@ -1,6 +1,10 @@
 const finiteOr = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
 
-/** Keep the draggable calculator panel inside the visible viewport. */
+/**
+ * Keep the draggable calculator panel inside the visible viewport.
+ * `topInset`: how far down the student's pinned name bar reaches. The bar is
+ * drawn over the panel, so a panel up there loses its handle and its ✕.
+ */
 export const clampCalculatorPosition = ({
   x,
   y,
@@ -9,6 +13,7 @@ export const clampCalculatorPosition = ({
   viewportWidth,
   viewportHeight,
   margin = 8,
+  topInset = 0,
 }) => {
   const safeMargin = Math.max(0, finiteOr(margin, 8));
   const width = Math.max(0, finiteOr(panelWidth, 0));
@@ -16,11 +21,12 @@ export const clampCalculatorPosition = ({
   const viewportW = Math.max(0, finiteOr(viewportWidth, width + safeMargin * 2));
   const viewportH = Math.max(0, finiteOr(viewportHeight, height + safeMargin * 2));
   const maxX = Math.max(safeMargin, viewportW - width - safeMargin);
-  const maxY = Math.max(safeMargin, viewportH - height - safeMargin);
+  const minY = safeMargin + Math.max(0, finiteOr(topInset, 0));
+  const maxY = Math.max(minY, viewportH - height - safeMargin);
 
   return {
     x: Math.min(maxX, Math.max(safeMargin, finiteOr(x, safeMargin))),
-    y: Math.min(maxY, Math.max(safeMargin, finiteOr(y, safeMargin))),
+    y: Math.min(maxY, Math.max(minY, finiteOr(y, minY))),
   };
 };
 
@@ -51,14 +57,14 @@ export const nextCalculatorCorner = (corner) => {
   return CALCULATOR_CORNERS[(index + 1) % CALCULATOR_CORNERS.length];
 };
 
-export const calculatorCornerPosition = (corner, { panelWidth, panelHeight, viewportWidth, viewportHeight, margin = 8 }) => {
+export const calculatorCornerPosition = (corner, { panelWidth, panelHeight, viewportWidth, viewportHeight, margin = 8, topInset = 0 }) => {
   const right = String(corner).endsWith('right');
   const bottom = String(corner).startsWith('bottom');
   return clampCalculatorPosition({
     // Past the far edge on purpose: the clamp pulls it back to the margin.
     x: right ? Number(viewportWidth) || 0 : 0,
     y: bottom ? Number(viewportHeight) || 0 : 0,
-    panelWidth, panelHeight, viewportWidth, viewportHeight, margin,
+    panelWidth, panelHeight, viewportWidth, viewportHeight, margin, topInset,
   });
 };
 

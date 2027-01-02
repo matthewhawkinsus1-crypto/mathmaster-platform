@@ -18,7 +18,7 @@
 //
 // Exit code 1 on any finding.
 import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
-import { PIN, newSchoolPage, openRealRulesSchool, signInStudent } from './realRulesSchool.mjs';
+import { PIN, logOutHere, newSchoolPage, openRealRulesSchool, signInStudent } from './realRulesSchool.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 const PASSWORD = 'harness-only';
@@ -194,7 +194,7 @@ try {
     await signInStudent(page, { studentId: STUDENT, pin: PIN });
     await until(() => kept(page), (paths) => paths?.length > 0);
     const loads = loadsOf(page);
-    await page.getByText('Log Out').first().click();
+    await logOutHere(page);
     await atSignIn(page);
     await page.waitForTimeout(2000);
     check((await kept(page))?.length > 0 && loads.count === 0 && await mark(page) === null, 'nothing about a student\'s browser changes');

@@ -2,9 +2,10 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { questionAddressFor, studentQuestionEntries } from '../../../app/routes/questionAddress.js';
 import { describeClassroomReceipt } from '../../../platform/classroom/classroomReceiptPresentation.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
-import {
-  gradeIsHeld, nextContinueLabel, nextGradeCell, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf,
-} from '../../../platform/student/nextView/studentNextWork.js';
+import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
+import { nextContinueLabel, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf } from '../../../platform/student/nextView/studentNextPage.js';
+import { resolveAssignmentPathLaunch } from '../../../platform/path/assignmentPathLaunch.js';
+import { gradeIsHeld, nextGradeCell } from '../../../platform/student/nextView/studentNextWork.js';
 import { OPEN_NOTICE, describeOpenNotice } from '../../../platform/student/studentOpenGate.js';
 import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../../platform/student/studentResultNextStep.js';
 import { WAITING_FOR_TEACHER, lateAnswerWords } from '../../../platform/student/lateAnswerWords.js';
@@ -16,7 +17,8 @@ import TestCycleGradeBreakdown from '../TestCycleGradeBreakdown.jsx';
 import WorkloadReceipt from '../WorkloadReceipt.jsx';
 import StudentNextAnswerHistory from './StudentNextAnswerHistory.jsx';
 import useStudentNextLatePass from './useStudentNextLatePass.js';
-import { NextChip, NextGrade, NextLatePassDialog, NextTabs, nextSupportClass } from './StudentNextParts.jsx';
+import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
+import { NextLatePassDialog, NextTabs } from './StudentNextListParts.jsx';
 
 /*
  * ONE ASSIGNMENT, IN THE NEW STUDENT VIEW (design screens 03 and p03; the
@@ -63,7 +65,7 @@ function PhoneFold({ title, sub = null, open, onToggle, children, headingRef = n
 }
 
 export default function StudentNextAssignment({
-  entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, onPracticeSkill = null,
+  entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, practiceSkillFor = null, onPracticeSkill = null,
   notice = null, changes = [], extensionWords = null, onViewAllGrades = null, onViewAllAssignments = null, onBackToHome = null,
   onExportPdf = null, recoveryPanel = null, todayEntry = null, onContinue = null, upNext = null, onUpNext = null,
   reviewPanel = null, nowValue = undefined, next = null, studentId = null, watchLateAnswers = undefined,
@@ -71,8 +73,9 @@ export default function StudentNextAssignment({
   const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
   const [mountedAt] = useState(() => Date.now());
   const at = nowValue ?? mountedAt;
-  const hidden = next?.gradesHidden === true;
+  const [hidden] = useGradesHidden(next?.student?.id);
   const frozen = entry?.frozen === true;
+  const practiceSkill = onPracticeSkill && practiceSkillFor ? resolveAssignmentPathLaunch(practiceSkillFor) : null;
   // Only closed work can use a Late Pass, so only closed work asks about one.
   const latePass = useStudentNextLatePass(frozen ? next : null, at);
   const [spending, setSpending] = useState(null);
@@ -180,8 +183,8 @@ export default function StudentNextAssignment({
         {exporting ? 'Getting the PDF…' : 'Export PDF'}
       </button>
     ),
-    entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && onPracticeSkill && (
-      <button key="skill" type="button" className="svn-button" onClick={() => onPracticeSkill()}>{PRACTICE_SKILL_LABEL}</button>
+    entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && practiceSkill && (
+      <button key="skill" type="button" className="svn-button" onClick={() => onPracticeSkill(practiceSkill.teksCode)}>{PRACTICE_SKILL_LABEL}</button>
     ),
   ].filter(Boolean);
 

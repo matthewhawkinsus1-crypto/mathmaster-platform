@@ -38,6 +38,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { newSchoolContext } from './schoolClock.mjs';
+import { NEW_VIEW, openFromHome, showQuestionList, studentSignedIn } from './studentView.mjs';
 import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
@@ -72,11 +73,12 @@ const openLesson = async (device, student, { colorScheme = 'light' } = {}) => {
   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
   const search = new URLSearchParams({ reset: '1', as: 'student', studentId: student, recovery: 'doors' });
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
-  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await studentSignedIn(page);
   // Home lists the Recovery once the student's Recovery decisions have
   // loaded: the lesson is opened after that, as a student would find it.
-  await page.locator('[data-recovery-home]').waitFor({ timeout: 60000 });
-  await page.getByRole('button', { name: /^Continue$/ }).first().click();
+  if (NEW_VIEW) await page.waitForTimeout(1500);
+  else await page.locator('[data-recovery-home]').waitFor({ timeout: 60000 });
+  await openFromHome(page, /^Continue$/);
   await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 });
   await page.waitForTimeout(1200);
   // The one-time "Recovery opportunities" toast sits over a phone's navigator.
@@ -91,8 +93,7 @@ const dismissToasts = async (page) => {
 const tab = (page, name) => page.locator('.mathmaster-section-tab', { hasText: name });
 const note = (page) => page.locator('[data-section-door-note]');
 const showProgress = async (page) => {
-  await page.locator('.mathmaster-focus-view-button').click();
-  await page.waitForTimeout(500);
+  await showQuestionList(page);
 };
 const place = (page) => page.evaluate(() => {
   const select = [...document.querySelectorAll('select[aria-label="Choose a question"]')].find((element) => element.selectedOptions.length);
@@ -105,8 +106,8 @@ const shortButtons = (locator) => locator.locator('button').evaluateAll((buttons
 const noSidewaysScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const recoveryStatus = (page, student) => page.evaluate(({ id, lesson }) => window.__mmHarnessStore.get(`grades/${id}`)?.sectionRecoveryByAssignment?.[lesson]?.dol?.status || null, { id: student, lesson: LESSON });
 const runnerHeading = async (page) => {
-  await page.getByRole('heading', { name: /Recovery/ }).first().waitFor({ timeout: 60000 }).catch(() => {});
-  return flat(await page.locator('h1, h2').first().innerText().catch(() => ''));
+  await page.getByRole('heading', { name: /Recovery/ }).filter({ visible: true }).first().waitFor({ timeout: 60000 }).catch(() => {});
+  return flat(await page.locator('h1, h2').filter({ visible: true }).first().innerText().catch(() => ''));
 };
 const shot = async (page, name) => {
   if (!SHOTS) return;
@@ -239,8 +240,8 @@ if (wanted('ready')) {
     await exitTicket.click();
     const heading = await runnerHeading(page);
     check(/^Exit ticket Recovery$/.test(heading), `${device.name}: one press opens the second try`, heading);
-    await page.getByText('Question 1 of 3').first().waitFor({ timeout: 60000 }).catch(() => {});
-    check(await page.getByText('Question 1 of 3').first().isVisible().catch(() => false), `${device.name}: with its new questions on screen`);
+    await page.getByText('Question 1 of 3').filter({ visible: true }).first().waitFor({ timeout: 60000 }).catch(() => {});
+    check(await page.getByText('Question 1 of 3').filter({ visible: true }).first().isVisible().catch(() => false), `${device.name}: with its new questions on screen`);
     check(await recoveryStatus(page, READY) === 'inProgress', `${device.name}: started by the server, not the browser`, String(await recoveryStatus(page, READY)));
     check(await noSidewaysScroll(page), `${device.name}: nothing scrolls sideways`);
     await context.close();
@@ -344,7 +345,7 @@ if (SHOTS) {
         if (size.isMobile) {
           await tab(page, 'Exit ticket (DOL)').click();
           await runnerHeading(page);
-          await page.getByText('Question 1 of 3').first().waitFor({ timeout: 60000 }).catch(() => {});
+          await page.getByText('Question 1 of 3').filter({ visible: true }).first().waitFor({ timeout: 60000 }).catch(() => {});
           await page.waitForTimeout(800);
           await shot(page, `${tag}-4-ready-one-press-later`);
         }

@@ -20,10 +20,11 @@ import { createPortal, flushSync } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
 import { DUE_WORDS } from '../../../platform/student/studentWords.js';
 import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
+import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { StudentLogOut } from './StudentFrameParts.jsx';
 import { useStudentFrameAccount } from './studentFrameAccount.js';
-import { setCalculatorRoom } from './questionCalculatorPlace.js';
+import { calculatorPlace, placeOpenCalculator, setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 import '../../../components/student/next/studentQuestion.css';
@@ -196,6 +197,7 @@ const opensInView = () => {
 };
 
 export default function StudentQuestionFrame({ host, touched }) {
+  globalThis.mathmasterCalculatorPlace = calculatorPlace;
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
   const short = useMedia(SHORT_QUERY);
@@ -238,7 +240,7 @@ export default function StudentQuestionFrame({ host, touched }) {
   useLayoutEffect(() => {
     if (layout !== QUESTION_LAYOUT.COLUMNS) return undefined;
     const { style } = document.documentElement;
-    const names = ['x', 'width', 'top'];
+    const names = ['x', 'width', 'height', 'top'];
     // The keypad one follows the strip, which rises as the page scrolls: a short window needs all the room there is.
     // A screen that hosts the frame with no such strip has the question's own top.
     const questionNow = () => document.querySelector('.mathmaster-desktop-question-content') || document.querySelector('.mathmaster-question-stage');
@@ -254,6 +256,7 @@ export default function StudentQuestionFrame({ host, touched }) {
       const box = setCalculatorRoom({ left, top: top + window.scrollY, width, windowHeight: window.innerHeight });
       style.setProperty('--sv-q-calculator-x', `${box.x}px`);
       style.setProperty('--sv-q-calculator-width', `${box.width}px`);
+      style.setProperty('--sv-q-calculator-height', `${box.height}px`);
       follow();
     };
     tell();
@@ -261,6 +264,7 @@ export default function StudentQuestionFrame({ host, touched }) {
     document.querySelectorAll('.mathmaster-question-stage, .mathmaster-assignment-unified-nav').forEach((part) => observer.observe(part));
     window.addEventListener('resize', tell);
     window.addEventListener('scroll', follow, { passive: true });
+    placeOpenCalculator();
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', tell);
@@ -304,6 +308,10 @@ export default function StudentQuestionFrame({ host, touched }) {
 
   // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
   const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
+  // Where the top bar is not drawn, the strip says a lost connection, with the due time.
+  const connectionLost = useConnectionLost();
+  const lost = connectionLost && (layout === QUESTION_LAYOUT.PHONE || short || full.on)
+    ? <span className="sv-q-lost" role="status" data-question-connection-lost="">{NO_CONNECTION_WORDS}</span> : null;
 
   return (
     <>
@@ -318,7 +326,7 @@ export default function StudentQuestionFrame({ host, touched }) {
         </>,
         panel,
       )}
-      {strip && due && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
+      {strip && (due || lost) && createPortal(<span className="sv-q-due" data-question-due={due ? '' : undefined}>{due}{lost}</span>, strip)}
       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
         <>
           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}

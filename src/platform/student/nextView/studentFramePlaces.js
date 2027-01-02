@@ -77,6 +77,9 @@ export const studentUpPlace = (level, { origin = null, parentTitle = '' } = {}) 
   return { kind: 'up', level: back.level, label: sentenceStart(words), name: `Up to ${words}` };
 };
 
+// The trail ends in what is open. An assignment's page is there before any work is done on it, so it is no "result".
+const CRUMB_LABEL = Object.freeze({ ...LEVEL_LABEL, [LEVEL.ASSIGNMENT_RESULT]: LEVEL_LABEL[LEVEL.ASSIGNMENT] });
+
 /**
  * The breadcrumb's trail (laptop only; none for a student who declutters):
  * Home down to the level, each a place's name or the level's own words, the
@@ -88,6 +91,6 @@ export const studentFrameCrumbs = (level, { origin = null, titles = {} } = {}) =
   const path = from && from !== level ? [...breadcrumb(from), level] : breadcrumb(level);
   return path.map((step) => ({
     level: step,
-    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(LEVEL_LABEL[step] || step),
+    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(CRUMB_LABEL[step] || step),
   }));
 };

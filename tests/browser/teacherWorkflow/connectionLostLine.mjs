@@ -6,6 +6,7 @@
 // A student in classwork; every call to the server fails, as with the Wi-Fi down. The line says so in plain words, with
 // no code word, and goes once the server answers. `firebase/*` is an in-memory fake. Exit 1 on any finding.
 import { newSchoolContext } from './schoolClock.mjs';
+import './studentView.mjs';
 
 const { chromium } = await import('../guardedBrowser.mjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';

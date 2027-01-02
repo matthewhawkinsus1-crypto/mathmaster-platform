@@ -37,13 +37,25 @@
  *
  * Plain JS (createElement, no JSX), so a node test can draw it.
  */
-import { Component, Suspense, createElement, lazy } from 'react';
+import { Component, Suspense, createElement, lazy, useState } from 'react';
 import { isChunkLoadError } from '../../../platform/runtime/chunkLoadRecovery.js';
-import { saveNewStudentView, startingNewStudentView } from '../../../platform/student/nextView/studentViewPreference.js';
+import { saveNewStudentView, startingNewStudentView, studentViewMayOpen } from '../../../platform/student/nextView/studentViewPreference.js';
 
-const StudentFrameChrome = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentFrameChrome.js')) : null;
+let arrived = null;
+/** Fetch the chrome's code. Asked for as soon as App's own file runs (withNextHome), so it is here for the first draw. */
+export const loadStudentFrame = globalThis.__NEW_STUDENT_VIEW__ ? () => import('./StudentFrameChrome.js').then((module) => { arrived = module; return module; }) : null;
+/** Whether the chrome can be drawn at once, with no moment of today's screen first. */
+export function studentFrameIsHere() {
+  return Boolean(arrived);
+}
+const StudentFrameChrome = globalThis.__NEW_STUDENT_VIEW__ ? lazy(loadStudentFrame) : null;
 
 let decided = null;
+
+/** The frame's laptop layout needs CSS :has(): without it (Chrome before 105) the places cover the answer box. Such a browser keeps today's view. */
+function canDrawFrame() {
+  return !globalThis.CSS?.supports || globalThis.CSS.supports('selector(:has(a))');
+}
 
 /**
  * Whether this page load draws the new view for this student: the link
@@ -53,8 +65,13 @@ let decided = null;
 export function studentViewOptedIn(studentId, options) {
   const id = String(studentId ?? '').trim();
   if (!id) return false;
-  if (decided?.studentId !== id) decided = { studentId: id, on: startingNewStudentView(id, options) };
+  if (decided?.studentId !== id) decided = { studentId: id, on: canDrawFrame() && startingNewStudentView(id, options) };
   return decided.on;
+}
+
+/** Whether this device may be about to open it, before a student is known (App's own file runs before sign-in is read). */
+export function studentViewMayBeNext() {
+  return studentViewMayOpen();
 }
 
 export class StudentFrameBoundary extends Component {
@@ -88,7 +105,10 @@ export class StudentFrameBoundary extends Component {
  * `frame` is what the shell's fold hands the chrome (StudentFrameChrome.js):
  * it goes to the chrome only, so today's screen is drawn as it always is.
  */
-export function StudentFrameSlot({ children, chrome = StudentFrameChrome, frame = null }) {
+export function StudentFrameSlot({ children, chrome: given, frame = null }) {
+  // Chosen once: the chrome itself when its code is here (a lazy() draws nothing the first time, even then), else a lazy one.
+  const [chosen] = useState(() => ({ chrome: arrived?.default || StudentFrameChrome }));
+  const chrome = given === undefined ? chosen.chrome : given;
   return createElement(
     'div',
     { 'data-student-frame-slot': '' },

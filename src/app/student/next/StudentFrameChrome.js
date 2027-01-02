@@ -51,6 +51,8 @@ import { buildRewardWallet } from '../../../platform/rewards/rewardWallet.js';
 import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
 import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
 import { LEVEL } from '../../../platform/student/navigationModel.js';
+import { useStudentFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
+import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { openExitTicket, studentLiveSection } from '../../../platform/student/nextView/studentLiveSection.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
@@ -67,9 +69,10 @@ export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
 /** The top bar's real height, and that with the pack-up line under it: what today's sticky things sit below. */
 export const STUDENT_TOP_HEIGHT = '--sv-top-height';
 export const STUDENT_STACK_HEIGHT = '--sv-stack-height';
+const STUDENT_TOP_PIN = '--sv-top-pin';
 
 /** What the frame draws for what the shell handed it, or null when it draws nothing. */
-export const studentFrameView = (frame, layout) => {
+export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0, offline = false } = {}) => {
   // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
   if (!frame || frame.secureExam || !frame.routes) return null;
   const { routes } = frame;
@@ -82,22 +85,33 @@ export const studentFrameView = (frame, layout) => {
   const place = studentFramePlaceFor(where.level, { origin: where.origin });
   const support = studentFrameSupport(frame.support);
   const phone = layout === STUDENT_LAYOUT.PHONE;
-  const save = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
+  const told = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
+  // Offline with nothing waiting, the save status is still "Saved": the lost connection is said in its place. What it
+  // says of work that is waiting or needs the student says more, and stays.
+  const save = offline && !SAVE_PROBLEM.has(told?.tone) ? NO_CONNECTION : told;
+  // What the screen itself has open below its place (one assignment's grade): the Up place closes that first.
+  const below = inside && inside.level === where.level ? inside : null;
+  const crumbs = support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [];
   return {
     where,
     place,
     support,
     phone,
+    below,
     // A screen that owns its own exit keeps it in slice 1b: the Up place names the place there.
-    up: where.ownsItsExit ? { kind: 'place', label: place.label } : studentUpPlace(where.level, { origin: where.origin }),
-    crumbs: support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [],
-    counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0) },
+    // One that hands its way out to the frame (a Test Cycle card, Corrections) gets a real Up place.
+    up: below ? { kind: 'up', level: where.level, label: below.upLabel || place.label, name: `Up to ${below.upLabel || place.label}` }
+      : where.ownsItsExit ? { kind: 'place', label: place.label }
+        : studentUpPlace(where.level, { origin: where.origin }),
+    crumbs: below && crumbs.length ? [...crumbs, { level: 'inside', label: below.title }] : crumbs,
+    counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0), [LEVEL.GRADES]: Math.max(0, Number(waysToRaise) || 0) },
     // On a phone the top bar says only what is wrong; "All work saved" is in More.
     save: save && (!phone || SAVE_PROBLEM.has(save.tone)) ? save : null,
   };
 };
 
 const SAVE_PROBLEM = new Set(['offline', 'attention']);
+const NO_CONNECTION = Object.freeze({ tone: 'offline', text: NO_CONNECTION_WORDS });
 const count = (value, one, many) => `${value} ${value === 1 ? one : many}`;
 
 /** Who is signed in, as the account button and the More sheet say it. */
@@ -120,13 +134,14 @@ export const studentRewardsNote = (classPoints, points, nowMs) => {
 
 export default function StudentFrameChrome({ frame = null }) {
   const layout = useStudentFrameLayout();
-  useEffect(() => {
+  // Before the page is painted: the screen drawn with the chrome looks for this mark (studentNextScreen.js).
+  useLayoutEffect(() => {
     const root = typeof document !== 'undefined' ? document.documentElement : null;
     if (!root) return undefined;
     root.dataset.studentView = 'new';
     return () => { delete root.dataset.studentView; };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = typeof document !== 'undefined' ? document.documentElement : null;
     if (!root) return undefined;
     root.dataset.studentLayout = layout;
@@ -135,7 +150,16 @@ export default function StudentFrameChrome({ frame = null }) {
 
   // An open question's own way out, while its frame is drawn (slice 5, StudentQuestionFrame.jsx).
   const question = useQuestionFrame();
-  const view = studentFrameView(frame, layout);
+  const inside = useStudentFrameInside();
+  // The ways to raise the grade that are open now: the list Grades draws. App builds it from these, so it is asked again
+  // only when one of them changes, not on every keystroke of an answer.
+  const waysToRaiseNow = frame?.routes?.studentWaysToRaiseNow;
+  const waysToRaise = useMemo(
+    () => (waysToRaiseNow && !frame.secureExam ? waysToRaiseNow().filter((way) => way.action !== 'none').length : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [frame?.live?.assignments, frame?.live?.tracker, frame?.live?.now, frame?.activeView, frame?.routes?.studentDashboardMode, frame?.secureExam],
+  );
+  const view = studentFrameView(frame, layout, { inside, waysToRaise, offline: useConnectionLost() });
   // A page opens at its top: they share one page, so one opened from a scrolled page would start part-way down. The
   // shell puts focus on its heading (screenChange.js), and a question comes into view its own way (useQuestionReveal.js).
   const page = view && view.where.level !== LEVEL.ASSIGNMENT ? `${view.where.level} ${frame.routes.assignmentResultRoute?.assignmentId || ''}` : null;
@@ -174,7 +198,12 @@ export default function StudentFrameChrome({ frame = null }) {
     const stop = observeThenPublish({
       targets: [top, packUpNow],
       publish: () => {
-        const height = top.offsetHeight;
+        // A phone's save problem at large text can fill the window: a bar over half of it scrolls away with the page.
+        const scrolls = top.dataset.studentFrameTop === 'phone' && top.offsetHeight > window.innerHeight / 2;
+        write(STUDENT_TOP_PIN, scrolls ? 'static' : null);
+        // The frame is a grid: unpinned, the bar would still lie over the buttons at the foot.
+        deferLayoutWrite('sv-top-layer', () => { top.style.zIndex = scrolls ? 'auto' : ''; });
+        const height = scrolls ? 0 : top.offsetHeight;
         const line = packUpNow?.offsetHeight || 0;
         write(STUDENT_TOP_HEIGHT, `${height}px`);
         write(STUDENT_STACK_HEIGHT, `${height + line}px`);
@@ -186,6 +215,7 @@ export default function StudentFrameChrome({ frame = null }) {
       delete root.dataset.studentFrame;
       write(STUDENT_TOP_HEIGHT, null);
       write(STUDENT_STACK_HEIGHT, null);
+      write(STUDENT_TOP_PIN, null);
     };
   }, [drawsTop, packUpNow, observeThenPublish]);
 
@@ -220,6 +250,7 @@ export default function StudentFrameChrome({ frame = null }) {
   const { routes } = frame;
   const go = (level) => {
     setMore(false);
+    if (view.below && level === view.where.level) { view.below.onUp(); return; }
     if (isStudentFramePlace(level)) routes.navigateStudent?.(level);
     else routes.openStudentOriginLevel?.(level);
   };
@@ -227,7 +258,7 @@ export default function StudentFrameChrome({ frame = null }) {
   const goUp = (level) => { fullScreen.leave({ keep: true }); go(level); };
   const supportClass = view.support.classNames.join(' ');
   const openLive = live?.open ? (section) => { setMore(false); live.open(section.assignmentId, section.questionIndex); } : null;
-  const onPlaceItself = view.where.level === view.place.id;
+  const onPlaceItself = view.where.level === view.place.id && !view.below;
   const places = (variant) => h(StudentFramePlaces, {
     variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass, pathFor: frame.pathFor,
     onMore: () => setMore((open) => !open), moreOpen, onPlaceItself,

@@ -37,30 +37,30 @@ let loads = 0;
 /** A new page load: a fresh instance of the shell's helper, so nothing is decided yet. */
 const freshPage = () => import(`../../src/app/student/next/studentFrameSlot.js?load=${loads += 1}`);
 
-test('the key carries the student, so a second student on the same Chromebook starts on today\'s view', () => {
+test('the key carries the student, so a second student on the same Chromebook keeps their own choice', () => {
   assert.equal(NEW_STUDENT_VIEW_STORAGE_PREFIX, 'mathmaster:newStudentView:');
   assert.equal(newStudentViewStorageKey('910004'), 'mathmaster:newStudentView:910004');
   assert.equal(newStudentViewStorageKey(''), null);
   assert.equal(newStudentViewStorageKey(undefined), null);
-  const storage = memoryStorage({ 'mathmaster:newStudentView:910004': 'on' });
-  assert.equal(readNewStudentView('910004', storage), true);
-  assert.equal(readNewStudentView('910005', storage), false, 'another student\'s opt-in is not this one\'s');
+  const storage = memoryStorage({ 'mathmaster:newStudentView:910004': 'off' });
+  assert.equal(readNewStudentView('910004', storage), false);
+  assert.equal(readNewStudentView('910005', storage), true, 'another student\'s choice is not this one\'s');
 });
 
-test('not opted in reads off: no key, another value, blocked storage, no student', () => {
-  assert.equal(readNewStudentView('910004', memoryStorage()), false);
-  assert.equal(readNewStudentView('910004', memoryStorage({ 'mathmaster:newStudentView:910004': 'true' })), false, 'only exactly "on"');
-  assert.equal(readNewStudentView('910004', blockedStorage()), false);
-  assert.equal(readNewStudentView('910004', null), false);
+test('only a saved "off" is today\'s view: no key, another value and blocked storage are the new one; no student is neither', () => {
+  assert.equal(readNewStudentView('910004', memoryStorage()), true);
+  assert.equal(readNewStudentView('910004', memoryStorage({ 'mathmaster:newStudentView:910004': 'true' })), true, 'only exactly "off"');
+  assert.equal(readNewStudentView('910004', blockedStorage()), true);
+  assert.equal(readNewStudentView('910004', null), true);
   assert.equal(readNewStudentView(null, memoryStorage({ 'mathmaster:newStudentView:': 'on' })), false);
 });
 
-test('opting out removes the key, so "never opted in" and "out" are the same', () => {
+test('both choices are written, so "sent back to today\'s view" is not "never opened"', () => {
   const storage = memoryStorage();
   assert.equal(saveNewStudentView('910004', true, storage), true);
   assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'on');
   assert.equal(saveNewStudentView('910004', false, storage), true);
-  assert.equal(storage.values.has('mathmaster:newStudentView:910004'), false);
+  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'off');
   assert.equal(saveNewStudentView('910004', true, blockedStorage()), false, 'blocked storage loses the choice, and says so');
 });
 
@@ -80,6 +80,13 @@ test('the link: ?studentView=new opts in, ?classic=1 opts out and wins, anything
   assert.equal(withoutStudentViewLink('?a=1'), '?a=1');
 });
 
+test('with no link and nothing saved a student has the new view, and the device remembers it had it', () => {
+  const storage = memoryStorage();
+  assert.equal(startingNewStudentView('910004', { search: '', storage }), true);
+  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'on');
+  assert.equal(startingNewStudentView('', { search: '', storage }), false, 'no student, no view');
+});
+
 test('the link is applied for a known student, saved, and taken out of the address', () => {
   const storage = memoryStorage();
   const replaced = [];
@@ -89,7 +96,8 @@ test('the link is applied for a known student, saved, and taken out of the addre
 
   replaced.length = 0;
   assert.equal(startingNewStudentView('910004', { search: '?classic=1', storage, replace: (search) => replaced.push(search) }), false);
-  assert.equal(storage.values.has('mathmaster:newStudentView:910004'), false);
+  assert.equal(storage.values.get('mathmaster:newStudentView:910004'), 'off');
+  assert.equal(startingNewStudentView('910004', { search: '', storage }), false, 'and today\'s view stays until the other link is opened');
   assert.deepEqual(replaced, ['']);
 
   replaced.length = 0;
@@ -103,19 +111,22 @@ test('the link is applied for a known student, saved, and taken out of the addre
   assert.deepEqual(replaced, [], 'and stays in the address, since nothing was saved');
 });
 
-test('not opted in, opens the link, is opted in on the next load (and the reverse with ?classic=1)', async () => {
+test('the new view from the first load; ?classic=1 sends this student back on the next loads too, and the other link gives it again', async () => {
   const storage = memoryStorage();
   const keep = () => {};
 
   const first = await freshPage();
-  assert.equal(first.studentViewOptedIn('910004', { search: '', storage, replace: keep }), false, 'a device not opted in');
+  assert.equal(first.studentViewOptedIn('910004', { search: '', storage, replace: keep }), true, 'a device that never opened it');
+
+  const back = await freshPage();
+  assert.equal(back.studentViewOptedIn('910004', { search: '?classic=1', storage, replace: keep }), false);
 
   const linkLoad = await freshPage();
   assert.equal(linkLoad.studentViewOptedIn('910004', { search: '?studentView=new', storage, replace: keep }), true, 'the load the link is opened on');
 
   const next = await freshPage();
   assert.equal(next.studentViewOptedIn('910004', { search: '', storage, replace: keep }), true, 'the next load, with the link gone from the address');
-  assert.equal(next.studentViewOptedIn('910005', { search: '', storage, replace: keep }), false, 'another student on the same device');
+  assert.equal(next.studentViewOptedIn('910005', { search: '', storage, replace: keep }), true, 'another student on the same device');
 
   const classic = await freshPage();
   assert.equal(classic.studentViewOptedIn('910004', { search: '?classic=1', storage, replace: keep }), false);
@@ -131,4 +142,26 @@ test('a page decides once per student: the tree never changes mid-screen', async
   assert.equal(page.studentViewOptedIn('910004', { search: '', storage }), true, 'cleared mid-page (a crash, another tab): the rest of this page keeps its tree');
   assert.equal(page.studentViewOptedIn('', { search: '', storage }), false, 'no student: never');
   assert.equal(page.studentViewOptedIn(undefined, { search: '', storage }), false);
+});
+
+test('a browser without CSS :has() keeps today\'s view, even when the link asks, and nothing is saved for it', async () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'CSS');
+  const decide = async (CSS, search) => {
+    Object.defineProperty(globalThis, 'CSS', { value: CSS, configurable: true, writable: true });
+    const { studentViewOptedIn } = await import(`../../src/app/student/next/studentFrameSlot.js?has=${Math.random()}`);
+    const saved = new Map();
+    const storage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value); } };
+    return [studentViewOptedIn('910004', { search, storage, replace: () => {} }), saved.size];
+  };
+  try {
+    const asked = [];
+    const without = { supports: (query) => { asked.push(query); return false; } };
+    assert.deepEqual(await decide(without, ''), [false, 0]);
+    assert.deepEqual(await decide(without, '?studentView=new'), [false, 0]);
+    assert.deepEqual([...new Set(asked)], ['selector(:has(a))']);
+    assert.deepEqual(await decide({ supports: () => true }, ''), [true, 1]);
+    assert.deepEqual(await decide(undefined, ''), [true, 1], 'no way to ask: as before');
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'CSS', had); else delete globalThis.CSS;
+  }
 });

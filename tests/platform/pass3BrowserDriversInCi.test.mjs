@@ -82,6 +82,9 @@ const DRIVERS = [
     'teacherWorkflow/assignmentChromeJourneys', 'teacherWorkflow/studentNameJourneys',
     // A student's panel opens that student's own record, from every way in.
     'teacherWorkflow/fullStudentRecordJourneys',
+  ]],
+  // On a runner of their own since each student journey runs on both student views.
+  ['student-teacher-journeys.yml', 'pass3-student-journeys-3', 'teacher', [
     'teacherWorkflow/draftSaveNoticeReloadJourneys', 'teacherWorkflow/phoneSaveLineJourneys',
   ]],
   ['student-teacher-journeys.yml', 'pass3-student-journeys-2', 'teacher', [
@@ -230,7 +233,7 @@ const DRIVERS = [
   // What prints from the dark theme is what prints from the light one: the worksheet PDF, pixel for pixel, and five screens' text and background colors.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/printFromDarkTheme']],
   // My Math Path's week: a skill with no published practice yet says so and offers no Start, and "Do this next" is one that can be started.
-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyPathReadySkills']],
+  ['student-teacher-journeys.yml', 'app-urls-2', 'teacher', ['teacherWorkflow/weeklyPathReadySkills']],
   // At 100%, 150% and 200% text the projector's lobby shows its count and Start Challenge can be pressed.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/projectorLobbyStartJourneys']],
   // Review shows each question with its numbers in, and counts them one way.
@@ -254,7 +257,7 @@ const DRIVERS = [
   // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
   ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+  ['student-teacher-journeys.yml', 'app-urls-2', 'teacher', ['scratchpadKept']],
   // The calculator's number keys, read where they are on the screen, in every mode.
   ['student-teacher-journeys.yml', 'pass3-student-journeys-2', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
@@ -382,10 +385,12 @@ const HALVES = {
   'pass3-student-journeys': {
     servers: ['teacher', 'a11yApp'],
     first: ['assignmentChromeJourneys', 'closedUnansweredJourneys', 'studentNameJourneys', 'fullStudentRecordJourneys',
-      'colleagueClassJourneys', 'proctorSubmitJourneys', 'draftSaveNoticeReloadJourneys', 'phoneSaveLineJourneys'],
+      'colleagueClassJourneys', 'proctorSubmitJourneys'],
     second: ['connectionLostLine', 'askMyTeacherJourneys', 'districtListsJourneys', 'practicePassSwitchJourneys', 'setupGuardJourneys',
       'leaveUnsavedLessonJourneys', 'setupTitleOnceJourneys', 'matrixLabPhoneJourneys', 'resizeLoopJourneys',
       'sectionDoorJourneys', 'staarModeJourneys', 'calculatorKeypadJourneys'],
+    // Divided again when the student journeys began to run on both student views; neither needs the App harness.
+    third: { servers: ['teacher'], run: ['draftSaveNoticeReloadJourneys', 'phoneSaveLineJourneys'] },
   },
   'polish-screens': { servers: ['teacher'], first: 28, second: 31 },
 };
@@ -394,21 +399,21 @@ const driversOf = (jobText) => stepsOf(jobText)
   .map((step) => (step.match(/^ +run: node tests\/browser\/((?:teacherWorkflow\/)?[\w.]+)\.mjs\s*$/m) || [])[1])
   .filter(Boolean);
 
-for (const [job, { servers, first, second }] of Object.entries(HALVES)) {
-  test(`${job} and ${job}-2 run each driver once between them, each within the limit the one job had`, () => {
+for (const [job, { servers, first, second, third }] of Object.entries(HALVES)) {
+  test(`${job} and ${job}-2${third ? ` and ${job}-3` : ''} run each driver once between them, each within the limit the one job had`, () => {
     const jobs = jobsOf(read('student-teacher-journeys.yml'));
-    const halves = [jobs[job], jobs[`${job}-2`]];
-    halves.forEach((half, at) => assert.ok(half, `${job}${at ? '-2' : ''} is a job`));
+    const halves = [jobs[job], jobs[`${job}-2`], ...(third ? [jobs[`${job}-3`]] : [])];
+    const nameOf = (at) => `${job}${at ? `-${at + 1}` : ''}`;
+    halves.forEach((half, at) => assert.ok(half, `${nameOf(at)} is a job`));
     const ran = halves.map(driversOf);
-    const both = ran[0].filter((driver) => ran[1].includes(driver));
-    assert.deepEqual(both, [], 'no driver runs in both halves');
-    assert.equal(new Set([...ran[0], ...ran[1]]).size, ran[0].length + ran[1].length, 'no driver runs twice in one half');
-    [first, second].forEach((want, at) => {
+    const all = ran.flat();
+    assert.deepEqual(all.filter((driver, at) => all.indexOf(driver) !== at), [], 'no driver runs twice, in one half or in two');
+    [first, second, ...(third ? [third.run] : [])].forEach((want, at) => {
       if (Array.isArray(want)) assert.deepEqual(ran[at], want.map((name) => `teacherWorkflow/${name}`), `half ${at + 1} runs these, in this order`);
       else assert.ok(ran[at].length >= want, `half ${at + 1} runs ${ran[at].length} drivers, and ran ${want} when the job was divided`);
     });
     halves.forEach((half, at) => {
-      const name = `${job}${at ? '-2' : ''}`;
+      const name = nameOf(at);
       // Thirty minutes is what the one job had. A half that needs more is divided again.
       const limit = Number((half.match(/^ {4}timeout-minutes: (\d+)$/m) || [])[1]);
       assert.ok(limit >= 1 && limit <= 30, `${name}: ${limit} minutes`);
@@ -418,7 +423,7 @@ for (const [job, { servers, first, second }] of Object.entries(HALVES)) {
       // Its own checkout, setup with a browser, and harnesses: nothing is handed over from the other half.
       assert.match(steps[0], /uses: actions\/checkout@v6/, name);
       assert.match(steps[1], /uses: \.\/\.github\/actions\/setup\n\s+with: \{ browser: "true" \}/, name);
-      servers.forEach((server) => {
+      (at === 2 ? third.servers : servers).forEach((server) => {
         const starts = steps.filter((step) => SERVERS[server].test(step));
         assert.equal(starts.length, 1, `${name} starts the ${server} server once`);
         assert.ok(steps.indexOf(starts[0]) < firstDriver, `${name} starts the ${server} server before its first driver`);

@@ -7,7 +7,7 @@
 //   - every layer stays below 1000, the restroom pass timer's, so a timer is
 //     always drawn over the frame (the design check, section 4);
 //   - the layouts it draws are the three studentFrameLayout.js chooses;
-//   - today's two support classes reach the frame's own sizes.
+//   - high contrast reaches the frame's edges, and larger text its sizes, once.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -47,12 +47,32 @@ test('the sheet draws the layouts studentFrameLayout.js chooses, and no width of
   }
 });
 
-test('large text and high contrast reach the frame\'s own sizes and edges', () => {
-  const under = (cls) => rules.filter((rule) => rule.selectors.some((selector) => selector.includes(`.${cls}`)));
-  const large = under(STUDENT_FRAME_SUPPORT_CLASS.largeText);
-  for (const part of ['.sv-place', '.sv-up', '.sv-crumbs ol']) {
-    assert.ok(large.some((rule) => rule.selectors.some((selector) => selector.endsWith(part)) && rule.declarations['font-size']), part);
+test('larger text makes every word of the frame, Home, Assignments and Grades a fifth larger, once', () => {
+  const read = (path) => readFileSync(new URL(`../../src/${path}`, import.meta.url), 'utf8');
+  // The setting is on the page's root, 1.2 times its size at either width, and --mm-px is in rem.
+  const index = read('index.css');
+  const rootSizes = (selector) => {
+    const start = index.indexOf(`${selector} {`);
+    assert.ok(start >= 0, selector);
+    return [...index.slice(start, index.indexOf('\n}', start)).matchAll(/font(?:-size)?: ([\d.]+)%/g)].map((match) => Number(match[1]));
+  };
+  const usual = rootSizes(':root');
+  assert.equal(usual.length, 2, 'a laptop and a narrow window');
+  assert.deepEqual(rootSizes(":root[data-mm-larger-text='true']").map((size, place) => size / usual[place]), [1.2, 1.2]);
+  for (const path of ['components/student/next/studentNext.css', 'components/student/next/studentGradesNext.css', 'components/student/next/studentNextScreens.css']) {
+    const sized = parseCss(read(path)).filter((rule) => rule.declarations['font-size']);
+    assert.ok(sized.length > 10, path);
+    for (const rule of sized) {
+      const size = rule.declarations['font-size'].value;
+      // A size that followed nothing would not grow; one written for the setting would grow twice.
+      assert.match(size, /var\(--mm-px\)|^[\d.]+r?em$|^inherit$/, `${path} ${rule.selectors}: ${size}`);
+      assert.doesNotMatch(rule.selectors.join(), /large-text|larger-text/, `${path}: a size of its own for larger text`);
+    }
   }
+});
+
+test('high contrast reaches the frame\'s own edges', () => {
+  const under = (cls) => rules.filter((rule) => rule.selectors.some((selector) => selector.includes(`.${cls}`)));
   const contrast = under(STUDENT_FRAME_SUPPORT_CLASS.highContrast);
   for (const part of ['.sv-rail', '.sv-top', '.sv-bar']) {
     assert.ok(contrast.some((rule) => rule.selectors.includes(`${part}.${STUDENT_FRAME_SUPPORT_CLASS.highContrast}`) && rule.declarations['border-color']), part);
@@ -122,4 +142,17 @@ test('the phone\'s bottom bar follows its content, and the page\'s bottom paddin
   assert.match(chrome, /^export const STUDENT_BAR_HEIGHT = '--sv-bar-height';$/m);
   assert.match(chrome, /new ResizeObserver\(write\)/);
   assert.match(chrome, /root\.style\.setProperty\(STUDENT_BAR_HEIGHT, `\$\{Math\.ceil\(bar\.getBoundingClientRect\(\)\.height\)\}px`\)/);
+});
+
+test('a Live Challenge round hides the places it covers, and sits under the top bar and the account menu', () => {
+  const under = rules.filter((rule) => rule.selectors.some((selector) => /mm-rush-shell/.test(selector) && /mm-line-shell/.test(selector)));
+  const covered = under.find((rule) => rule.declarations.visibility?.value === 'hidden');
+  assert.ok(covered && ['.sv-rail', '.sv-bar'].every((part) => covered.selectors.join().includes(part)));
+  const layer = Number(under.find((rule) => rule.declarations['z-index'])?.declarations['z-index'].value);
+  const layerOf = (part) => Number(rules.find((rule) => rule.selectors.includes(part)).declarations['z-index'].value);
+  assert.ok(layer > layerOf('.sv-bar') && layer > layerOf('.sv-rail') && layer < layerOf('.sv-top'), String(layer));
+  // The game's own layer, which the frame's bar is under without that rule.
+  for (const file of ['GraphFeatureRushRound', 'LineGraphRound']) {
+    assert.match(readFileSync(new URL(`../../src/components/liveChallenge/${file}.jsx`, import.meta.url), 'utf8'), /\.mm-(rush|line)-shell \{/);
+  }
 });
