@@ -21,7 +21,7 @@ The polish walk's row N130, mended. One patch, in the new student view only. The
 
 **The check.** `newStudentViewQuestion`, "the graphing calculator's keys", now at 1366 by 768, 650, 633, 600, 560 and at 1100 by 700, as the keys come up and after the student has moved it: on each of the three key pages every key is in sight at its middle and near its four corners, and clear of the resize button; a mouse press in the middle of Enter adds a line. 48 of 48 with the mend. With the old style sheet 46 of them fail.
 
-**Run on the end tree with it:** the question driver's frame part 214 of 214, tools 64 of 64, accessibility 6 of 6; 3,454 platform tests that read these files, the calculator or the browser checks; lint 0. Today's view measured with and without it, three window sizes, six states each: the same to the tenth of a pixel. Not run: the whole platform suite, and a real Chromebook.
+**Run on the end tree with it:** the question driver's frame part 214 of 214, tools 64 of 64, accessibility 6 of 6; 3,454 platform tests that read these files, the calculator or the browser checks; lint 0. Today's view measured with and without it, three window sizes, six states each: the same to the tenth of a pixel. The whole platform suite on the final cut, tree `261cd45ad920`: 25,260 tests, 25,258 pass, none fail, 2 skipped. Not run: a real Chromebook.
 
 **Not changed, seen on the way.** In today's view, on the ABC keys, the resize button begins at Enter's very middle; on the other two key pages the middle is clear. A calculator a student makes as narrow as it goes should have the same fault there, by its sizes; not tried.
 
@@ -29,4 +29,4 @@ The polish walk's row N130, mended. One patch, in the new student view only. The
 
 **Left as it was, or nearly (audit six's findings):** a student who makes the calculator shorter in a tall window still loses its last row of keys, as before. Moved to the window's very right edge, the round button loses about 3 pixels.
 
-**Audit six, 2 January:** TAKE on the first cut (`d9029875567c`, the same code). Each of the three rules is needed: with any one out the check is red.
+**Audit six, 2 January:** TAKE on the first cut (`d9029875567c`, the same code) and on this one. Each of the three rules is needed: with any one out the check is red.
