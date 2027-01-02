@@ -32,7 +32,7 @@ const params = new URLSearchParams(window.location.search);
 const kind = params.get('kind') || 'tool';
 window.__places = { left: 0, sent: [], went: [] };
 
-studentViewOptedIn('harness-student', { search: params.get('today') ? '' : '?studentView=new' });
+studentViewOptedIn('harness-student', { search: params.get('today') ? '?classic=1' : '?studentView=new' });
 const session = { sessionId: 's', sessionKind: 'practice', requiredQuestions: 5, summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A.5A' } };
 const common = { questionInstanceId: `q-${kind}`, teksCode: 'A.5A', activityRole: 'practice', attemptsAllowed: 3, attemptCount: 0 };
 const questionInstance = kind === 'generic'

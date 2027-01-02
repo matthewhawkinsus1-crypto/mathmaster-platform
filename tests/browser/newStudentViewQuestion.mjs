@@ -427,17 +427,43 @@ const frame = () => [
     check(errors.length === 0, `${label}, no page error`, errors.join('; '));
     await close();
   }])),
-  ...[768, 650, 633, 600, 560].map((height) => [`frame: the graphing calculator's keys at 1366 by ${height}`, async () => {
-    // A Chromebook's page is 560 to 681 tall under the browser's own bars. The resize corner lies on Enter's corner, as in today's view.
-    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1366, height } } });
+  ...[[1366, 768], [1366, 650], [1366, 633], [1366, 600], [1366, 560], [1100, 700]].map(([width, height]) => [`frame: the graphing calculator's keys at ${width} by ${height}`, async () => {
+    // A Chromebook's page is 560 to 681 tall under the browser's own bars. Nothing lies on any key, and the resize
+    // button has its own place beside them: it lay on the middle of Enter, and a press there added no line.
+    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width, height } } });
+    const at = `at ${width} by ${height}`;
     await press(page, /alculator$/);
     await page.locator('[data-graphing-keys-toggle]').click();
     await page.waitForTimeout(700);
-    const keys = await page.locator('[data-graphing-calculator="docked"] .gc-key').evaluateAll((all) => all.map((key) => {
-      const { left, top, bottom, width, height: tall } = key.getBoundingClientRect();
-      return { name: key.getAttribute('aria-label') || key.innerText, tall, whole: [top + 2, bottom - 2].every((y) => key.contains(document.elementFromPoint(left + width / 3, y))) };
-    }));
-    check(keys.length === 35 && keys.every((key) => key.whole && key.tall >= 33), `frame: at 1366 by ${height} every key of the graphing calculator is in sight as its keys come up`, JSON.stringify([keys.length, keys.filter((key) => !key.whole || key.tall < 33)]));
+    const look = () => page.evaluate(() => {
+      const corner = document.querySelector('[data-graphing-resize]').getBoundingClientRect();
+      return [...document.querySelectorAll('[data-graphing-calculator] .gc-key')].map((key) => {
+        const { left, top, right, bottom, width: wide, height: tall } = key.getBoundingClientRect();
+        const points = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]];
+        return { name: key.getAttribute('aria-label') || key.innerText, wide, tall,
+          whole: points.every(([x, y]) => key.contains(document.elementFromPoint(left + wide * x, top + tall * y))),
+          clear: right <= corner.left || bottom <= corner.top };
+      });
+    });
+    const lines = () => page.locator('[data-graphing-calculator] [data-graphing-row-id].gc-row').count();
+    for (const where of ['as its keys come up', 'moved by the student']) {
+      if (where !== 'as its keys come up') {
+        await page.locator('[data-graphing-move]').focus(); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(400);
+      }
+      for (const [tab, count] of [['numbers', width < 1300 ? 36 : 35], ['functions', 25], ['letters', width < 1300 ? 40 : 35]]) {
+        await page.locator(`[data-keypad-tab="${tab}"]`).click();
+        const all = await look();
+        const wrong = all.filter((key) => !key.whole || !key.clear || key.tall < 33 || key.wide < 44);
+        check(all.length === count && wrong.length === 0, `frame: ${at} every key of the graphing calculator's ${tab} is in sight with nothing on it, ${where}`, JSON.stringify([all.length, wrong]));
+      }
+      await page.locator('[data-keypad-tab="numbers"]').click();
+      const before = await lines();
+      const enter = await page.locator('[data-graphing-calculator] [data-key="enter"]').boundingBox();
+      await page.mouse.click(enter.x + enter.width / 2, enter.y + enter.height / 2);
+      await page.waitForTimeout(300);
+      check(await lines() === before + 1, `frame: ${at} a press in the middle of Enter adds a line, ${where}`, JSON.stringify([before, await lines()]));
+    }
     await close();
   }]),
   ['frame: a screen with no strip of its own', async () => {

@@ -140,7 +140,11 @@ html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathma
 }
 /* The graphing calculator's five rows of keys share its own height the same way, 44px each where they fit and never under
    33: in a window 650 tall or less its last row, pi, e, 0, the point, = and +, was out of sight. */
-html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-key { min-height: clamp(33px, calc((var(--sv-q-calculator-height) - 252px) / 5), 44px); }
+html[data-question-layout='columns'] [data-graphing-calculator]:has(> [data-graphing-resize]) .gc-key { min-height: clamp(33px, calc((var(--sv-q-calculator-height) - 252px) / 5), 44px); }
+/* Its resize button lay over the middle of Enter: the keys leave it a place of its own beside them, here and where the
+   student moves it. Each key stays at least 44px wide. */
+html[data-question-layout] [data-graphing-calculator]:has(> [data-graphing-resize]) .gc-keys { padding-right: 18px; }
+html[data-question-layout] [data-graphing-resize] { right: -14px !important; width: 32px !important; }
 html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
 html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
 html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),

@@ -82,12 +82,24 @@ const PLACES = [
   { name: 'Path session', path: '/tests/browser/newStudentViewPlaces.html?kind=tool', ready: 'math-field', up: true, question: true },
   { name: 'Path session, plain question', path: '/tests/browser/newStudentViewPlaces.html?kind=generic', ready: 'math-field', up: true },
 ];
+// A page opened as today's must be today's: nothing of the new frame, and Log Out in sight, which the new view keeps in
+// its account menu. (A Path session is drawn on a page of its own, without the app's top.)
+const todayIsDrawn = async (page, what) => {
+  const seen = await page.evaluate(() => ({
+    frame: document.documentElement.dataset.studentFrame || document.documentElement.dataset.questionLayout || null,
+    parts: document.querySelectorAll('.sv-top, .sv-rail, .sv-bar, [data-student-place]').length,
+    logOut: [...document.querySelectorAll('button')].some((element) => element.checkVisibility() && element.innerText.trim() === 'Log Out'),
+    app: !window.location.pathname.startsWith('/tests/browser/'),
+  }));
+  check(`${what}: today's view is on screen where it is compared`, !seen.frame && !seen.parts && seen.logOut === seen.app, JSON.stringify(seen));
+};
 const openPlace = async (place, options) => {
   const opened = await openPage({ ...options, path: place.path });
   await place.steps?.(opened.page);
   await opened.page.waitForSelector(place.ready, { timeout: 60000 });
   if (!options.today) await opened.page.waitForFunction((question) => document.documentElement.dataset.studentFrame === 'drawn' && (!question || document.documentElement.dataset.questionLayout), Boolean(place.question), { timeout: 15000 });
   await opened.page.waitForTimeout(900);
+  if (options.today) await todayIsDrawn(opened.page, `${place.name || 'Path session, answered'}, ${options.size.width}${options.dark ? ' dark' : ''}`);
   return opened;
 };
 
@@ -511,6 +523,7 @@ const tryToLeave = async (kind, size) => {
     const ways = () => page.evaluate((source) => [...document.querySelectorAll('a[href], button, [role="link"], [role="menuitem"], [role="tab"]')]
       .filter((element) => element.checkVisibility()).map((element) => (element.getAttribute('aria-label') || element.innerText || '').replace(/\s+/g, ' ').trim())
       .filter((words) => new RegExp(source).test(words)), WAYS_OUT.source);
+    if (today) await todayIsDrawn(page, `Before a ${kind} Test, ${size.width}`);
     const seen = { framedBefore: await page.evaluate(() => document.querySelectorAll('.sv-top, .sv-rail, .sv-bar').length) };
     await page.getByRole('button', { name: /^Start test$/i }).last().click({ timeout: 15000 });
     await page.waitForSelector('text=/Question 1/', { timeout: 20000 });
@@ -572,6 +585,7 @@ const liveChallenge = async (view) => {
     const set = (path, value) => page.evaluate(([where, what]) => window.__mmHarnessStore.set(where, what), [path, value]);
     await page.waitForFunction(() => window.__mmHarnessStore && document.querySelector('h1'), null, { timeout: 60000 });
     await page.waitForTimeout(3000);
+    if (today) await todayIsDrawn(page, `Live Challenge, ${view.name}`);
     const join = async () => {
       await set('liveChallengeRooms/places-room', room);
       await set('liveChallengeRooms/places-room/players/places-player', { playerKey: 'places-player', alias: 'Swift Otter', joined: false, score: 0, correctCount: 0, roundsAnswered: 0, streak: 0, answeredRound: -1 });
