@@ -1,3 +1,3 @@
 [
-{"key":"ada8b5b117a3ee70","at":"+1,44 (added)","box":"b","what":"E2: the panel's place and its error boundary; drawn only inside the fold; in no built file with the switch off"}
+{"key":"e7cc3899e4d4f973","at":"+1,47 (added)","box":"b","what":"E2: the panel's place and its error boundary; drawn only inside the fold; in no built file with the switch off. Goal cycles: it draws the cycle goal panel in place of the earlier one when the build constant __GOAL_CYCLES__ is on; off, the built slot is byte for byte what it was (notes/goal-setting-whole.md)"}
 ]

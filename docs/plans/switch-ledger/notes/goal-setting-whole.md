@@ -60,3 +60,23 @@ New: `functions/lib/goalClassStore.js`, `functions/shared/goalCycleRecord.mjs`, 
 `functions/mathPathFunctions.js` (`getClassGoalProgress`). Box b: the callable is refused while `studentGoals`
 is off and again while the goal cycles switch is off; the record rule is pure and is imported only by the
 goal cycle screens. No function that existed on the base changes.
+
+## Patch 05: the student's panel and the teacher's screen
+
+New, all box b: `src/components/student/goals/MyCycleGoalPanel.jsx`, `cycleGoalModel.js`, `cycleGoalService.js`;
+`src/components/teacher/goals/ClassGoalCycle.jsx`, `goalCycleModel.js`, `goalCycleService.js`.
+
+The switch for screens is one build constant, `globalThis.__GOAL_CYCLES__` (`vite.config.js`): student goals AND
+the server's own `GOAL_CYCLES.on`, read, never typed. Both are off. Two earlier goal files read it, each choosing
+between the cycle screen and the earlier one: `goalPanelSlot.js` (student) and the last line of
+`GoalEvidencePage.jsx` (teacher). With it off the cycle screens are in no built file, and the whole built site is
+file for file what the base builds.
+
+Held by `tests/platform/goalCycleScreensFold.test.mjs` (the constant; My Progress and the Standards dashboard
+built with cycles off equal the same screens with the cycle code taken out of the source; who imports what) and
+`tests/platform/goalCycleScreensFirstLoad.test.mjs` (with everything on, the three first loads are the same
+files with the same contents).
+
+Server, box b: `getClassGoalProgress` also sends what a conference may say (`conferring`), and `getMyGoalCycle`
+offers the choices again to a student whose class lets them change their goal once. Both are refused while either
+switch is off. `functions/shared/goalCycleRecord.mjs` now imports nothing and carries the plan's words.
