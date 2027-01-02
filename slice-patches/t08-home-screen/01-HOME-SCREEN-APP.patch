@@ -1,0 +1,1068 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:10:54 +0000
+Subject: [PATCH] MathMaster from a phone's Home Screen: its own name and icon,
+ no browser bars, switched off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../switch-ledger/notes/home-screen-app.md    |   5 +
+ .../src/assets/homeScreen/icon-192.png.json   |   3 +
+ .../src/assets/homeScreen/icon-512.png.json   |   3 +
+ .../homeScreen/icon-iphone-180.png.json       |   3 +
+ .../homeScreen/icon-maskable-512.png.json     |   3 +
+ .../platform/runtime/homeScreenSwitch.js.json |   3 +
+ scripts/lib/homeScreenApp.mjs                 |  72 ++++++++++++
+ src/assets/homeScreen/icon-192.png            | Bin 0 -> 4802 bytes
+ src/assets/homeScreen/icon-512.png            | Bin 0 -> 16928 bytes
+ src/assets/homeScreen/icon-iphone-180.png     | Bin 0 -> 2533 bytes
+ src/assets/homeScreen/icon-maskable-512.png   | Bin 0 -> 8961 bytes
+ src/platform/runtime/homeScreenSwitch.js      |  10 ++
+ tests/browser/homeScreenApp.mjs               |  71 ++++++++++++
+ tests/browser/homeScreenAppOn.vite.config.mjs |  17 +++
+ tests/platform/homeScreenApp.test.mjs         | 109 ++++++++++++++++++
+ vite.config.js                                |   5 +-
+ 17 files changed, 304 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/home-screen-app.md
+ create mode 100644 docs/plans/switch-ledger/src/assets/homeScreen/icon-192.png.json
+ create mode 100644 docs/plans/switch-ledger/src/assets/homeScreen/icon-512.png.json
+ create mode 100644 docs/plans/switch-ledger/src/assets/homeScreen/icon-iphone-180.png.json
+ create mode 100644 docs/plans/switch-ledger/src/assets/homeScreen/icon-maskable-512.png.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/runtime/homeScreenSwitch.js.json
+ create mode 100644 scripts/lib/homeScreenApp.mjs
+ create mode 100644 src/assets/homeScreen/icon-192.png
+ create mode 100644 src/assets/homeScreen/icon-512.png
+ create mode 100644 src/assets/homeScreen/icon-iphone-180.png
+ create mode 100644 src/assets/homeScreen/icon-maskable-512.png
+ create mode 100644 src/platform/runtime/homeScreenSwitch.js
+ create mode 100644 tests/browser/homeScreenApp.mjs
+ create mode 100644 tests/browser/homeScreenAppOn.vite.config.mjs
+ create mode 100644 tests/platform/homeScreenApp.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 275df04d4f5ce909bfb634ac7b144650409d054a..c06206d22fcc59e7c0db0076347badc3b1470a9f 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,6 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | on (Q920) | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships on: the first tab, at its own address"; "with it off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
++| `HOME_SCREEN_APP` | `src/platform/runtime/homeScreenSwitch.js` (handed by `vite.config.js` to a step of the build, `scripts/lib/homeScreenApp.mjs`) | off | `true`: added to a phone's Home Screen, MathMaster has its own name and icon and opens at its front door without the browser's bars, for a student and a teacher alike. On a phone only: a laptop, a Chromebook and a tablet are told nothing, so no browser there offers to install it, and a phone's own offer is held back. No service worker; no app code reads it. Before it is on: a real iPhone and a real Android phone, signing in with Google from the icon above all | `homeScreenApp.test.mjs` (the switch is false; off, the build has no such step); off, the built app is byte for byte the build without it (916 files, `docs/plans/switch-ledger/notes/home-screen-app.md`) |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | on (Q918) | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships on, and every value starts at today's), `teachingSettingsStore.test.mjs` (on, the callable goes on to the records; off, it refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+diff --git a/docs/plans/switch-ledger/notes/home-screen-app.md b/docs/plans/switch-ledger/notes/home-screen-app.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8cb118396040a52786d37de53bab86cdeea76fb9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/home-screen-app.md
+@@ -0,0 +1,5 @@
++# MathMaster on a phone's Home Screen
++
++All (b), behind `HOME_SCREEN_APP` (`src/platform/runtime/homeScreenSwitch.js`), off as shipped. Nothing in `src/` reads the switch or the icons: only the build does (`vite.config.js`, `scripts/lib/homeScreenApp.mjs`). Off, the build has no such step, and two fixed-stamp builds, with and without these files, are the same byte for byte (`diff -r`, 916 files). `tests/platform/homeScreenApp.test.mjs` holds the switch false.
++
++The owner said yes to the design on 2 January 2027 (FS3, "as a later piece"). Turning it on is a yes of its own, after a real iPhone and a real Android phone.
+diff --git a/docs/plans/switch-ledger/src/assets/homeScreen/icon-192.png.json b/docs/plans/switch-ledger/src/assets/homeScreen/icon-192.png.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ceceaed90c637491ee7d3ff76007ed42821a127e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/assets/homeScreen/icon-192.png.json
+@@ -0,0 +1,3 @@
++[
++{"key":"119b987e95c2ec7d","at":"+1 (added)","box":"b","what":"An icon for MathMaster on a phone's Home Screen: put in the build only with HOME_SCREEN_APP, off as shipped (notes/home-screen-app.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/assets/homeScreen/icon-512.png.json b/docs/plans/switch-ledger/src/assets/homeScreen/icon-512.png.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c96faf880d5e0521fafd1ee7d8ce6290efff072
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/assets/homeScreen/icon-512.png.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0e5a9ee3f9009a6d","at":"+1 (added)","box":"b","what":"An icon for MathMaster on a phone's Home Screen: put in the build only with HOME_SCREEN_APP, off as shipped (notes/home-screen-app.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/assets/homeScreen/icon-iphone-180.png.json b/docs/plans/switch-ledger/src/assets/homeScreen/icon-iphone-180.png.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ce72d4ced2b461dc5da283c4cb2c38c5cc73f72
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/assets/homeScreen/icon-iphone-180.png.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0f517e63fe923fbe","at":"+1 (added)","box":"b","what":"An icon for MathMaster on a phone's Home Screen: put in the build only with HOME_SCREEN_APP, off as shipped (notes/home-screen-app.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/assets/homeScreen/icon-maskable-512.png.json b/docs/plans/switch-ledger/src/assets/homeScreen/icon-maskable-512.png.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..282f8882f9f7162e8de1115a4312cc9446889380
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/assets/homeScreen/icon-maskable-512.png.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6e35160e8e135904","at":"+1 (added)","box":"b","what":"An icon for MathMaster on a phone's Home Screen: put in the build only with HOME_SCREEN_APP, off as shipped (notes/home-screen-app.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/runtime/homeScreenSwitch.js.json b/docs/plans/switch-ledger/src/platform/runtime/homeScreenSwitch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..92e92689253df944349fb3fbc202437ad1b584d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/runtime/homeScreenSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ff84298e74aa0a15","at":"+1,10 (added)","box":"b","what":"MathMaster on a phone's Home Screen: its one switch, read only by the build; HOME_SCREEN_APP, off as shipped (notes/home-screen-app.md)"}
++]
+diff --git a/scripts/lib/homeScreenApp.mjs b/scripts/lib/homeScreenApp.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8cee8a41daeb9fd53884eb2e7edcaf7d3c64a348
+--- /dev/null
++++ b/scripts/lib/homeScreenApp.mjs
+@@ -0,0 +1,72 @@
++/*
++ * MATHMASTER ON A PHONE'S HOME SCREEN (src/platform/runtime/homeScreenSwitch.js, off as shipped): a step of the build.
++ *
++ * A phone asks a page for its name, its icon and how it opens when someone adds it to the Home Screen. This gives the
++ * answers: a small file that says so, and the icons. The page names them on a phone only, by a few lines at the top of
++ * index.html, before the app: on a laptop or a Chromebook the same answers would put an "Install" button in the
++ * browser's own bar. No app code reads any of it, so no built script changes.
++ *
++ * - No service worker: nothing of MathMaster is kept on the phone, so an old version is never opened from there.
++ * - The browser's own offer to install is held back. Someone who wants it uses the browser's menu.
++ * - Every file goes under /assets/ with its contents in its name: Hosting lets a browser keep those for a year.
++ */
++import { createHash } from 'node:crypto';
++import { readFileSync } from 'node:fs';
++
++const NAME = 'MathMaster';
++// Narrower than this, one way or the other, the glass is a phone's: a small tablet is 600.
++const PHONE_GLASS_BELOW = 600;
++const ICONS = [['icon-192', '192x192', 'any'], ['icon-512', '512x512', 'any'], ['icon-maskable-512', '512x512', 'maskable']];
++// An iPhone rounds the corners itself and takes this one, not the three above.
++const IPHONE_ICON = 'icon-iphone-180';
++
++const readIcon = (name) => readFileSync(new URL(`../../src/assets/homeScreen/${name}.png`, import.meta.url));
++const built = (name, type, source) => ({ fileName: `assets/home-screen-${name}-${createHash('sha256').update(source).digest('hex').slice(0, 8)}.${type}`, source });
++
++/** What the phone is told, and the files of it. */
++export const homeScreenFiles = (read = readIcon) => {
++  const icons = [...ICONS.map(([name]) => name), IPHONE_ICON].map((name) => built(name, 'png', read(name)));
++  const manifest = {
++    id: '/', name: NAME, short_name: NAME, lang: 'en', start_url: '/', scope: '/', display: 'standalone',
++    // The moment before the page draws. The page's own theme-color line, light or dark, takes over from there.
++    background_color: '#ffffff', theme_color: '#ffffff',
++    icons: ICONS.map(([, sizes, purpose], at) => ({ src: `/${icons[at].fileName}`, sizes, type: 'image/png', purpose })),
++  };
++  return { manifest, files: [...icons, built('app', 'webmanifest', JSON.stringify(manifest))] };
++};
++
++const linesFor = (files) => {
++  const href = (part) => `/${files.find(({ fileName }) => fileName.includes(part)).fileName}`;
++  return `<script data-home-screen-app>
++      try {
++        const sides = [window.screen.width, window.screen.height].filter((side) => side > 0);
++        if (sides.length === 2 && Math.min(...sides) < ${PHONE_GLASS_BELOW} && window.matchMedia('(pointer: coarse)').matches) {
++          const add = (tag, says) => window.document.head.append(Object.assign(window.document.createElement(tag), says));
++          window.addEventListener('beforeinstallprompt', (offer) => offer.preventDefault());
++          add('link', { rel: 'manifest', href: '${href('-app-')}' });
++          add('link', { rel: 'apple-touch-icon', href: '${href(IPHONE_ICON)}' });
++          add('meta', { name: 'apple-mobile-web-app-title', content: '${NAME}' });
++        }
++      } catch { /* MathMaster opens as in any browser */ }
++    </script>`;
++};
++
++/** The step, or `false` (which Vite passes over) when it is off. */
++export const homeScreenApp = (on) => {
++  if (!on) return false;
++  const { files } = homeScreenFiles();
++  return {
++    name: 'mathmaster-home-screen-app',
++    generateBundle() { for (const { fileName, source } of files) this.emitFile({ type: 'asset', fileName, source }); },
++    transformIndexHtml: (html) => html.replace('</title>', `</title>\n    ${linesFor(files)}`),
++    // `npm run dev` and the browser check: no build, so the files are answered here.
++    configureServer(server) {
++      server.middlewares.use((request, response, next) => {
++        const file = files.find(({ fileName }) => `/${fileName}` === request.url);
++        if (!file) return next();
++        response.setHeader('Content-Type', file.fileName.endsWith('.png') ? 'image/png' : 'application/manifest+json');
++        return response.end(file.source);
++      });
++    },
++  };
++};
+diff --git a/src/assets/homeScreen/icon-192.png b/src/assets/homeScreen/icon-192.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd30cb20d401ca9b00b4beccef9e4ad6edcb71d2
+GIT binary patch
+literal 4802
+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
+AC;$Ke
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/assets/homeScreen/icon-512.png b/src/assets/homeScreen/icon-512.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..970c794ba6e40ca9da2cb17a71bed80f5237cb30
+GIT binary patch
+literal 16928
+zcmZvEc|4R~^#3!DnG7mpm&k<dYmuF)WGSK)k}dQRB0{z>lNLpmN<@~*R<dQ^N3vA1
+zMD{f@_B}iEyJPr%e}8=cs@F63x%VvZ^FHU^dmc{=E@&N~=c0!o=zxy4#w7@X!GB>0
+zy$}4e<khwgK^RC!<J4s@#8lsbX!9%HWAmPIuXRozug3_Uc;ciJU(hBXkx!@d(l?eX
+zFN~{UKV7-z@xYrmc@H1C={SCDrTf~{<-9LWetG8%G7H~@zeZvrUPFIqd5vyMpe|p=
+zMKD(4U+<5>G~<rj_5F+g7T(bC+O1K|F5px7in{*to2>E<pMinyH~$(Hm4olk)iDs3
+zXUwyvdb1}FFqCXanKsMKZ8v5T!tUN>+)OVm?{_LJnVt#F+}=<s+2D2U(eGUjZk$2<
+zc!VH9B;0cnPRo-l)tfS_6E^01*{*}w=iIvTX;Qgvpjz$Yto?d_%B<`3?Gon*j@u>3
+zqpVO)JhDB{sW;#DR7c}Ko<16mQnI#MS4$sR&U53|i_Qd{D*s~as11srd_H9JA;a`N
+z&(ba@yOL>-+UVAhXyfAPj=uI$3z8I!#)hZiD>#bv23}Ys&t6=&_<Pc?se1};UCFL&
+zUXk^?-MUhg(xs<A?%N-+qPB8G!Dasb3_-pyuB+1IE0^c~02?L@JzhBOTE{?kVtFa~
+zO=u=Tzle@ZXq+*ZYLM&}qEB&&Wm*g02pee%i6&1tle7-eI`QKn*n*Dpb-+k@Q#tMT
+z$Mk%KP0lCvCwy(|R)yktEwit8^svA2u0Eahr_n^ZQPt+qvFOkXt8wNu*J_0}x3xy|
+zxsTX0=l<YabL0Q~<>B2oJ*&YG(8a)FP~pV34yoXD)r_PpuYY%Ws#<SLpZ+O>{`48U
+ze>i&RN}8LP{7`TN!Z2p;XZpmgSJfCCgg^=+L&W8*h0%g4r^}KdbddMG4qR!vrj!fs
+zcz}oV;?Q-$O+0=o6s#f3=c0ScD(0Yi@@x&y;k!<)E2Ek*KRa@UyDmW?%9l60`u%>)
+z^Bi7paue#Fo;k6ZYA)v!$#iwnztvNojq&eUBv_9Sgj`bXET_woLv6VF-ELnQ1HdSp
+z^u4QL{@=%|^!V40-1_9)dOg<y{uDHw>>_FDR^6+OyLtPhW{jQE0}>NO;^$1wE2Hx(
+zH{CKS>?VB+H}aNmxz7ImrZI9mizVVBq^mtPT~Zpu;m%mrbtNKUT*1FRTluZpWPv)9
+z&FI*VTWBnBfe6NBwrjoL>1%J&?B5yHtyZ4f;{h+UdENSDs%dMPLK+X0_BXq38d|zw
+z3lB#uhR9?oEHKMcUuA1vxw8_#eX!NGqPfNII}h+pmcG5{(T9F{hvWx%{K6}J{ZLy$
+zX}P|G>K+7o&v#`<1NPa501J+sAqK74$Sg!QW^Vf`pPcG`8TQGp@puA?Xm4C7-YK2^
+z`$`~VG0Pvpy4>$hn`eQpnEF7xOuAl`f989~!JZiwg2Y1m;h2T+f>E!jS6Q$X#aLFA
+zrNbSjyi%+qhRzG5feBvUlP<iJS0nH;3mf1aLTKP)|3NjT&R2yD``iqnJkROg=C!9?
+z>Mns>*X8HQKB0}Smv&Z5!&-%`>8(5=)_H_B7r*<GDH33RXZ5udq|`pUodKkND`?1h
+z=L7lCF6!_&MZ!RH@o7@Xn%(sG&3h4ju+^4RuJXyH$|hNkN}<|Y!t%dV9#a5{C(0t^
+z?ebWI89m(@Z*j;+>H4ZB>+2p+eu2Vo#FPK=NNiNt(T`q|IqvK5OGT5SJ1+4ZUS=_*
+zo=qug?9C<DftM8~+V;ISs@usPNr%%W`;y3P@-CHE?h3_gP={+0ewn=^yJwdML^aCD
+z9T^>RZawo|6OlcWIode0U3pyZamB14`DbhE$RP?C5lAj3X;SoPb(r|rOr@}x7=20w
+z)XX5K6dEvbm~WK-(eI51>N`GfL32j1&|9muw|IOnS6b0%JujQ_$}!(y=3AahM~hr`
+zPO-^mLF}sj`ST55pHQ?7cSgjyxzDsH3jchalna@7{(KWUvz;Ci5&KL=D8(BJ;-Tn=
+z^@D4Fs@DEI<t$lp=|X8q&Fuc~T2Uo%;?nGTSb|>yliR7amtO3Yp%B3f*=y#0y-w^J
+z*_@Q(<+DF4>M|Py2#|E{{QNcR5zlJ=#A8&gCOD*P-=w%1+J}Cud|e;<=EKlsR*0d!
+zuX&=vvA8j4tX;|QxJuZLQ*g|%v%iB!kB5?R@?WyZpdUiI(s9u9r`W-OADoKvPfjK4
+zQ|EMGYcBrS>Zh0CW}H!{Q996&;cE_wk98MUoSiDq{AhhK;dNcO@s3gNF}qkAPWJxp
+zmzz^c_!7evT!<pxpV=<t+Tva1JmKlkyz5<}BSPL&?n&=kx2w-xjV5}2z=^qzgMGCz
+zlYO_h8?!F0mOa{$5uXZc{x@ls;uaIe#J)-YJqBe?!^_Ukdw1Y{(b_=PSkOMIfv|9L
+zal=ph<YK*B4U49KwYNl|_JNb7APm><M|d&>><EXc563q;Db+oRoxG>>BN!h1s$Mbl
+zpmEgCGbp-{es4??-aEa~Ly1%qVUe%KECr2b4XjP(hAMA*tmIU77@s!^9Pyyq<s&_(
+zcU+@)#^h}i1CN0qPwhPD=4{2^)mNimIC@8#zWXyV%KoH~KH7`VYQ&Qy$6H}YB98HW
+z?7wpdMJ#a~mF?o#_j)s(k=d8ROK4kNV*PBf;@qN6CRelpqS<&%#lQWT^MYkm&e3B$
+zyS`wNURVz`Zm6(Gl3FS*dId3$=e^%}$z$E{$P~8ar4ITmYNb)q_hz+4U?I318XKFL
+zJz-sNEJECmkFpGQFcu%nBGpzbQ&!~QDAEom+EiycNw!pGNysjr-ianGFRUal*_l20
+zMIrZD2GFXz_!NB&kE@`T<xWhXlg<)ZpYl#m_5bd>S(bl<_dKGx;(AAkpp1M8z0j*|
+z2fg?$s>$chCdz7c|M^ED$}s+vdZCemXQi)L>1$$Zq7_{QG<bLCGa~+sZ10S9pZO&9
+zxI64=5i};&a73(s@MBCt_ZjP5ATEd{x~0S_^OH%02zG$~)UuAP(MqMtYVA?#G;K$%
+z8e)ENbImnlOSOyu*{viD!NqO6d<p_-5RSU*-1+a(;N#zSH3U#NtreVIRgC$JO^9}P
+zmW14%`sJ|FV^bSXNrlBn5A$y@-O54>j#b=eD*eGZzMq}mcgLrI)pB5GN%NaA2d7n*
+zi?e4QTR`HSbILtuL;N?THc#ys5+c+hLu77`O>ud7<{RCwIO2eCxzsW9JH={%Ll(WP
+zwL6F&*349}KSPe8_eJ`P<iUwf!#|yVrYz}io5EUE2&!^e105?Pw<@zNH>b6@`|5{H
+z5z?ir>1rKY%!TtDJ7Iu8e&H~=W1D#(`L6*z9#m%OpX$%P)zIMIo4^Q1>V8qO@6`pr
+zocOx8tdO3yy0b>i1RdUn>MdO2Nd*6|k<nf;$DYy!ivt`GL&^HUc!|m1liO76;BjB!
+z^(;8Fp<K)7<7~=XII(==)i8tg_J@j0MfzPSCYYLwjY)$(p>YZ+(ypoTJ%Zjt$7Oz5
+zH05vy?u0c2d(amZ7s}EGYsX1w_n{z;?ce7cU8!QqN;Z$72p$}ep4n>0>R1a*$sm+B
+zI9nKCr#=p3`xS`0cook;p5T@}c!mnt{RB-(^nMHIQ)zk^=USaKoO*y73z#%ZT$rqN
+zzm&6c`^KpPBH*Lp1f>p-0%2{Tsh#o(%-w=6viu&PM;cAcpcRKcP1bEXHDBnYBvMMI
+z_`<Hx9UuFKoEjvjmGHq|3WR1${-k)vH<915HyC%92|7;<@{Vk5IknDk87lfVaE0?!
+zjGg7)kEg91Vo#CAVi@qt2TI$E8!d+a$DsHCI7{)kaR=+wpD5g0gONgVjCL0tmDbWw
+z-wSzdGc!LxHwUtPlT8+D7y9PKsrEp79UUB<cu{gUEA!Z^7<#<miGn`ALMsRRaKBw=
+zVoeFJO*@K9uGVh<m(mgDSK)xjwmL%=F=|NQ_QkC16jT@-Q6CYP+f$n5dnJGDBRf<Z
+zT`8j(lP>plau+n1$GE?0?v0Y2DV3RJQJ2>$5%G6Df|(RcP5H|xr6I*P7Ie2*<sTbA
+zP5UDRG5Alf$_GWDBDn_T_SDx;d==lD3dJQWmVIetV}MqA$ck*Ce|K{hX6|xgH@BJ%
+zqIs>>k#xwB9GmLR#7>=Akrn;?vuY^?WOho{wQ!<B>3D{9L)q(tBi_5S&lwYgTwjnE
+zZ@(7#atO@5h2SMOCDkrc<rlzW@_yWpJVaXfjKWQ>A71)W*+DxUw6&)_KZ4)xt~;aq
+ztKhU-2<fafm#mGk#N=MYZsh{OI%wpqA?c3Ijq}C)KiDCok+?6rG>g%$#EX#Sh<Wf}
+zQYIm}wm!WzLFUj7m1Dzs2tFrrjM~M=DrO2(kEjC@W%piei}Rw?f|McStS*&pvG<+2
+zrRCP`QFyje=ZOou$q^z5ptvSWdwbQA0S$7>I3AvS^nOoXA;gLZk@xA6Ud*D9s)@^}
+zNTrnK=mx87&hEONgxW=Up~%ry8?Knk5Nk|BiH*gu<St}vHLNDM)jvSOD?Fz(7X)`h
+z<dP`nLZ=~V)rKCgRzYU0i#DPHXzl_oi)O6X-KkE)N{RzYp53>)9q{GhHLBgqFlZ^X
+z+a=de-hVZG!Ow=3hod_QyFX&;gK!tOaiN>u#ZdHmA2Fh%c#jajBEL*`a&B}#VGm=4
+z?vd3IUnHo~b+JjmV8Ej$Up3`xUchWq^}*xi;kUHbNq*bwaaqlG>(mj^zGH>Yv|p%I
+zQ7Z%p?qZeZ)6=WnO!?1P6uOlw{+pIs=YvESjFWYZ7R=SSCdmfP(4z1T*++rtL5b#y
+zaI6a$_jIfLPs!rInCi)0C}~?@KcaPqqG4kFYG9hud-FYrow2fRl=6eEM4(Mhws#a#
+z02QhLrZ4P?VrBMV!(sLk2N1`cadHyW+%WhI-?-*<__niH=NC>6$mfJO^8SwF@!D<s
+za_cNiOr=vy)=AJsPtA?pI2(M7yV&sSzDaI#m`f16OFbIa(k^b58%Sb7O*5PMo=Jq@
+z+R@0<T6<>!odx%U-a>m81M_fS<g^)O{aXJ<LFxS-Kh2#Xn!YxaZodSr${f)k>{!8<
+z;01*gWkH{qD&W1>!+8;L8w`&ep@kEFY@bqw4d&y_s>XXQvuAAZMM_Ek1AdFadO64p
+z8NF$MK~Oy?L(i#P2dq?tmezDD*)1i2sk`Yl9|S`Wsr58kKn!CytF$ty1mzA-y{y<H
+ztLq5<Tn4(wxRqUdVCPv3ps%+tgzd($Bn}b2ioxty5!a7;UY`JC={(k{<v;d1f*${X
+z7C*BSCJU0`y4$SKx1v@ts$fs(4IqK<`lOwyyg9T*1L*NdBjePpNkF26A?B~CjudAT
+z$`}Nq)KR!Q%S+Tq#aY9w(36%{8OltQbsNCCI)3ZaT?+OnW!=H?ojM&m3x6BcM}&V;
+zFQ=j)JP1PJ_@>-<%oy%TNLoyVw0)3VQ{>mz3bbDpK6BJ}HVCR_($>T^^@)=UKNKJ1
+zKc97-&H#FFOh-8aZC2rw@BT(X=y`!XD<KWJ^yasl{KsW`c?S3!30Py36LShhC}_XB
+zAQiCIP47F$3~$qoDW;P$10tB1U@f3lsHsbnA>o9P<nzV;&7OEoEfcgZd$Ze>rmk;I
+z3uwYOSWV>}G<Tgf=<P?`Ks(!Kuj`J#w>lAkfR?y_yUBgy96L-f1@kyWT32eIMjP#4
+zi4FLbaK5<7=^jc9fqk4O6hD$CLX_uW_!vUn-vEH?pvJ{O;>3;VJ1t#596Mi_V}dMk
+zO?s+Y!?UlCFs13^;Y2n0&~w^@&*Kembp0uK;FEd{`JG`*@dN3<HDhmfAX5cJrW*o5
+z?*$1UCw95ckN^7P?5Ko~!vvY&n$D^U{p$@W5{uEoUIxZDP_!36Ncelc+qQH=02^8{
+zMniCbeIzFouR5t)Xjz#N6B1aV?GRK15>w>Tdi-jBo+^=P>M3p&_Bl9F%<2ClF9^2;
+zT-<WF^$Zezcwb~I9bcRq%Xc$QkSR?vkrZ$7FN<XTue^(f;EG7_2jL^j^_5xM>f1Y`
+zapiy;i8h^w2-(P`-c~p1Ps=xH2}QtKf7nwi4N&gC^F74aA9V{pJ8GbZYf@BQ`8ZuS
+z3G6>N$%MjN4xf_sK#!G73N<)>7}h>`3R{Gacl2pQsXyn(%$>)>#H@L2j1p3b#4BWM
+zmYovHuZRTYt54>*BFCn7XniUE_L?EIdXn#}VHB}8UntnwgQwvXx=lEd6zwcG)98%$
+zlE5Jb|IJ~{FoYk48LvWFNJzy8eoSdsaZM7cbq;EH9;Rr4!2ue2h+O+1XoB^oW8ATO
+z^4ElpJifx#>~_8>=cDpx8d!uW5z_vKWBShtw)<ozU>0W{%jWwV80KaCwS3;Hc#1yr
+zK%cPpr*#j|EjgJV4dy5~*|v|CU;1bw2{@T0toSTe3|RQ;A)N)Ut5!2_Mt_MCYRfiR
+zJuzwLaZN|fr}djYlyD7Vk>_Cl?L=tK%`E8SDZ=j`-GATZM#*>5KPH)jVX9FJGq~+8
+z)<md&wCH&xOHmT(^3{T(pMAqpa20B)x5Z6(HG-Q!v_)9*UW8Vaj(`1~P5d-^f2wHJ
+z-QKnEfV?J6F>|w<W)qL<<2#WG-$u{jVXSd=T%~Q4l>Lk8nHTuY8y9Myp~n>8lP>T(
+zxroEV@b-2RH0OCMNL+xxATROa%K4r%4$uDk477h5f8uJ>i%m=-G{{|FhI?yujx1_5
+zGnLXnI(PpW2*P*9Ta${dCg-`I5sUCm>LSp+BRtj&dV8?BIo)D#62w@G+p*ZL2sZcy
+zK#id9oNzT<64O({#&F`z(GPNbiKIvI{Lk{LawtaL07f1dKI49rVa#U+fQGL4O3e9E
+zd_0SfbCN3KA1y3}Y%mhbdgVCM=J3c<hV~>iMrO1zu8B@n{)<y&`-0@4FJQ%rFwFcz
+z$!yo@Z||;+9cZ-@MJ<^%OGH+&$ifHE29PYi?(H~R(Y+praRt{4J}lS;1LP8Sv)j>^
+zwKtIj9e7(EcqkwwNE)Uv&lk@MCSuAb9aY*TGwrLL4}x*Rz|(J~e`#}}8cm9|izbwx
+z@pD{gP+Imm_@I?511o(Mdmv00`XzntE9dJy%CVhp%}#)oMwOQRHMK6Izw+Y{n6MM&
+zUZT>T7u@V4aW*Ok!n03vH0QMc-gcilbNkIcCSkgyVOkVUsrHF5KdVXkCv!<9U+)L1
+z&3XE;QoGWqT8)M{THq)k$p=b)K0+=!O&>nra*g$LWilv&m1>pRhYHR)0;_8O;HSsu
+zg|ND6ib|&!W0fV<%uRcpl6YFYtYM`B%D^Y6Q*~%B0T4<pR+w|2;U7_X-|nvH;67h$
+z_Px9_=3>5nDLRB9i6n%=`P4quw)r2Tc@#g!cLBj;$kU^+ktBt@#{o>|_aI2hh;X{<
+z<@Oa~Z<k)q@_D-!x-pZ9D`cgDmVc*zP-YqjGsS2Io7ga!d``Qv-e`H~yrnyHIX*Nw
+z)P6~|g$5pH20_{3#pI+5mz?Vbc(Ivy=KPMiS*9%~<fC8rS*y>uk|P(PB*(I#lbQ%~
+zq3s9W5;Du$#@Fe`I>$L5bqP8h4L=6RQ~a4=@dMFjMY2NipZjue3v_Je=_n&=JNQ-q
+znq!>+!z4L<4U#t^fK<iaXFdJ0k&C@qrZr>e(M^c3pTPjK^>WdX;NByc2d$hL8j^`N
+z$u{iXTJCtF0AWcLNIDSB<k|o`W#m4XeQu+9J5iZOj3;+r%%B1C4#h>m*9E_6QsEL)
+zcCltGtV8Bk&eIAZ9~{tw3j}kLYg>>a6QLqQ%y#}uyT*D->jbQHQc3goiY+K_3=rUe
+z+v-f>K0>iu%=vUAmtl3|6mvR0^hxG&stv1So%<u44mM65pia?QBQAU|Ik8N{Ioko7
+zwdA}W_lVbm2;%^{t$JSj2v6atr8lBK*bA@pKIRx^Y0hbud6K2&a~g<aN)g9nBuH82
+z|I1A*4EICN!%F*<*p&p6g;qgvB?nB?rdtz==4LagNYX1P)rUjXs>=nC?)%-vpO3|=
+zF>!Ke&+60TmqK|Wgv4EjQf_>9u=o9Paiq{UzeA=z3wq7p91Q~6#-BUR=6~U$XrwLZ
+zA=i<<?Xmy)6TAgwmPIg&Y}k<;A<1mpi|I>omB;557TEDI>3;nSf|kfHfH2X9FADC6
+zB&IiIT+5M;Di(^!Gfnqq_G=Xayz^@-2*&meYc0j2$JQ4CugnX?Og(yA>k!ws|J#1T
+zDiWl#+?3S)4DOBU7cz^i^d6m9;+K;%a#VkJ^l2GGk}4>r^1`t5zWh6s5-X3mA&$xa
+zEn#CHaS(n2N*Mu7{kp5HdxXMncwSaW?n;kFV4@pRkS>XgK;hQw!uP8%@1!3so^5>E
+zhweuM$0hi}EdfF|LsegE3AogLKl|m%#L&>k<d{btd=f{Si*W3wAQOBMejexv`&~1x
+z|MM`Tzb3K(-)11u$}T_87rqa?EgQltlX77%<s?bE--eBpLB5eFr+bRS2-De8IOJq)
+zgt*EchZH}KNah#FH>`HoIR6rz1j-expN-~M5$4@=BXO2#gXv?;hdACA3<{X<^8zrR
+z7{AUD3;G5J$@<V>{U~<N$s711`;v_uQtlpkq@|6v)daJgIHSW?K`(CkOR%R;2vJc>
+zx@P8({9i@QSrriRwiNETTl-vBg?+b3=^I9Gq4l1%eGj`C1QTviBF*>Sw?>x#g+jc>
+zh$W}Pd*iM2$bc45?hV6N*L4u#$t?mLS*Tay4v`g$#y&hY&#OK><2rVT#*aT-2v|hr
+z*~wx-$;9+-3KZrQ?lIu>+G-1nf@neA)#ams2+x=oh-C$J$ufX~&Z(sN2WjjM%=)*N
+z!1jd&#0Lv=FCXT`UWWPF7EA6+dl<9IE5bBtj&%flVe6#vO^6LX+z~HclFZkM4!lg$
+z$2WC9g$ZXx@yH=7FD^nFN^+pURO!MS77zLUf~?|nLLq{g6MljGyaFucYjaLhgoy$N
+z@9mjuZpMKx_j6q53s(ehHyjY5OV$|-i3}D9Gp=-OjPZ@BeQL5O5neMT0)1BaIPy|-
+zk0mbG^lE3vq>uJ$ALa(fJkNjyWu3Jd(6R!1NrlTnkd4+cw4^&>^vzQ|9W&uM?qmS4
+zvzysB(Hn4jRQ`{%c2fFR+p4O6bIWxMYTZG?=m(&t!W0NkA2moN9#c*I{<+4<<H$7m
+zdQ9x-SU{3S5Yd+KN$nj}KT-eOcmnyK9EWXPP3rmJQa$szD{%W8S^1wi-!sd=&O!!6
+z##f}CJi3i9`<_nhEzbmG+vnRc%PntY3uS9`KT$xjLIFkHtA<OWd;D<jeZrA~(RYe^
+z0T1oK6@m^hiNL?{!-V7iTeyBNi^)utr7fSZbUSA}q7h6i!o3Q(1lfAKf0M|E&$H*B
+z8(0%FJWSRYj0qe)J|7J>>~mV6+Dyp7GJ}8|bMT%t5`VK~7IWn0RLq$eYe6HVAcHL^
+zK5zwfQB#*B6DR*BNM{}MxO%gJ%Xb16vO?Yg$uazWmEi9sx;>7VfIFh)mfKJlh-hy9
+z@PDPC_~X64aK4;csM_mj*!-4|m}eG(z1ctzPu9Qi{D|Cz#IRoj*ZbNDzeHpZ?h0XQ
+z7R<dRBUrs3otNMET=rgSri{a<Ls%gc^0*ZEY3-<B)hG0uoI4S#_pX%JrpWwP6RWZy
+z5&jt9VL|%)h)FKdoKeMmu|j96v(V$AxJ74-MhDwQTeNJ!Q{@|*HQQ2ZujcpbNI6pK
+z)58}R?6nhT4F_IYx14O#d`a6B*J@^ZtT|fPm#)2__Fejx{jI9dhQ@wI)nfgAw|{<J
+zI>IZjM`!?Md53jh$<f~<3vJx!Fg}vyI%|9P+HO&DJT7YdicL%O_p+D4smqlv+Ks+s
+z)rDU}){+ayzD<FO%hpc(n}7g;(PG7E?QgKn(R_Bj6TA86Y^xXENN(S=W5lDcyMLE3
+z2KWD~tQ1u5+xVgTH*&>x;W^l;T4-*Jh$!!!1;nU0vUB#4-<f$VR?E#Md=1TwVfZ}!
+zr!~2zPq3wO`GcS1ey(7(#^L3r(n|i7dy}tKQZ6(e0%dGH5&Qh~Dy;16qpi8ZyT5V>
+zbIoiwbDh3*+`zEAuog3xxPSWIihM!@<Mg)kqvL#$u7u6aB&fd0<b^#%uq>Aq<Sm=2
+zg0uv3Cm+VX`t~t-I>$59&tV|Pb4us2`XTRA{r~hW7X`S!;1bmUbk}<oL}_6fOMl%X
+zYxDkDCnQ*P$1PC}aeb`U-gHNSeV1Qd`v)zaa<4RDQaL$&p_k#Y%G0L?UzqC+m02Ng
+zE~h&O1QI#C{`pN1aCHJXi_gzy{PNuX-dWOKk=N9zwDjqHu=+CZ!d%$0H#^%97Gnk+
+zRdh&eL>pI0+FJM2ENe0`9=cX&eSO5$fw$XugvY!46gle1i`W_OU#(;4bXUT?e1Ng6
+zdBGkf<o5E!MwtcoO}=C1kIA5%VqrW}`MV%LtoiT-oxmMHEI!$|#4K^0&%hk)aZ8wd
+zN6c^>wB3FrmVU9lxUh9~=;_w7<?-s34&L%oQ8@bORbh%Sv~cpz$h9b<y2XZs;_CB(
+zU>bYt9sV5Ol9qQeER^oiJ%7zd0v)`SbR#e5#BQDcGlMv`&2giSv<alLcG(S|6Z6?a
+z*PPDx+$wte@+8q(U4*BIc%3v0flT^L@lc0|%ME&V+Fxzmrgl2f1HT=wb*B`>73xXB
+zH*ylnp85DMBvZW^2-{!f)^1g?`O8N)?BM5grsvnm#e$qp{R&N$FmUHT;@bAD*qI<J
+zeo!{TjCyb|`L&u@=<}(7X_dI28?1bYQ{z&aC=Ou|8N`E85KZKGuvINLptAm;ZUvkp
+zNM<nK)Sbir;{@5b2kq~^9%hx3uoQMZd;dbQJPM~)7x(Efrf8Codh7r&$J1Rl?kFXk
+zRMiYS;BKIKcZSRtyk%=Etn>aUsFT>R7Mh7~aHc@HPN{LlE3YJ+TTA7fO0td^wl*H>
+z`H<Jy^jm!SMb7n%m<tx3yQFglE>URyCt|{_{o>7Uvv3}c1WAb*BVOZfciukZun&2b
+z?3Ok;3F4umidR6vot9MXh`x+j#hn9-u)d;h8liGa`&K{qfpZ(S^K#_{fi?c06+Y*W
+zyd3ZYZdG2k?N7wTfZ>;=dh>LRB%C@*Z^--Ut%z(`*CyEJB!n<Zk4FLu6#nt$1-eZz
+z{8bG>Huit^2J0@rQkurEkV~49IPT2hYy9s>*Rx$}SUeBFf5h+3ZIi@2h2}=u!_GpP
+z`*sulg~<yEtsN=l;qyW!Q$oWux;|`RXDPZc#|QsL?W<UdR@rVNOep(&ew;Z|=v?z9
+z>V3<`dhZYYk&%PJTO+oKVkxg@IRJI4Zrk$S$6Mf*Jrl~*AH4eGXl?CBW*N<YuueV@
+zBo$ceYn_u&d%*r^AK=aLBkJ!~GzJ@4B@QOp#w~`uV06BA3>;Z#E>);SrDhEHIk>f|
+z>W_-txFf+IzLE;;;=eCE;3jNu3hdsWcQ@yjneXTRpTCVvr${WoN9m`8x;}$>Z(Q|a
+z1}7fCMKdqO53;J1-r}yZR`24hbNQUeMh`V2kf&K!>%gk4*4-a&p3C|T5OjGz+o@WR
+zk1#B<eIsW;{FN-YF_QSZUf%cyV&QOhP<6656L=R!o@VcKZ9Q|mgltux@ym=K7GG`+
+zI#T!F6~Gbc{O2v6(7j}*Es<0Wra88c&9F{<nT5suW64ny;4A~wN$@u3>VnNeeb~z5
+zUeTW@Hn4P}^;E)Mg;gt<$nk~(_mB*AB~d954S&rSw#C=NKot_AJjX(4M$Me-`h$B*
+zBhZTt-V#uO+-J)n6n^E52Hu`syXOzizCi8dUG@z{qri<9C@)#CO_DxZB>^*`vlR@G
+zX;)$Zctmk!Aw(v?qx_g&EG7~Pra5~|x!k;b`F@RmO6gp~MZ^pb5LdyWN)^e+L`e!$
+zR<4QKw^C1jw^lbi>lH$509HQHGe-}<r8D~mq`BJIh6&zk5U5_%LKS&_f>6X9u3jxH
+zAA+6sDSBBuSA5wGdH*mdgA5=f(b^caP=E<Fm;O_GRpb9(!BFHkSS3arNZJ*sh1LKj
+zNXt<$SS<s#s}PYGJ+qr8<0&c>(EwKt`TSQZ_c<1Dg!GjMb!ZK7;vd`)l-sGV5SsUV
+zulN@d08gJ)gQvrfyd4SmQh^C|<%bR-`8dGh>reif(z9=T7zpEMiUwIMI((3wz=<;9
+zPV>J-c`R9}_1v3MIo=Ufd5qf+0~~R`uJOMg>xzU=fD(+ND_GdTl=~(rkZI+4-00OQ
+zA!VCGo`Orp7J$af7@GJn!9*g+3R?bU>aQw(_0j<v_Ff9=GX~pEORYymcaA1<<N-zh
+zz5OpIVM23C<^|N$1RyB=Vt*4q<^^!el}F&0?`maFapl0^|Gv9&!$;|X5xjNTH$-N?
+z<mNMElm5pQIdo%xa2*3{8n?ER-}19>=u`_c*~EY#{-xscHC}|kXhumAzf4l@e3U;_
+zeiHb4;`eaTd$>0ptZAV0xC0Y(5nn?Hwa)Eqy2vnd6aWK-yZkvX7{>#&7x-eW?(s%}
+z`;rk}NDNr=^77CXq%~Xp#vdGT)8x3Oogz4-s9&SQt%IZFKe#Y;4`L;eFEpsepKo8I
+z`J#ZC9<WLbCW{}Fi?@JQDD*ID@nSZ##{W4l4PSi}SgfKp_Ld=^3yDVmM@Qv}=g)5*
+zX3QlAhkesqQR(tJlZOYGb^b_MTi%)x$;?#$;}0&m#y_({ipfUlEVc=lh{A3wrdY;c
+znw-wCj#R6sf&5FRU?b{q(V7>@%v`_l2j`PP1LDTrx<vxM0IJuca~udul)GzUy0d?0
+z#~jzw;2M9fKf{CcaM|TpAd}ODsfXYspLb(wC*-ZSv|40>w=~|Ki$x<@zy^7=rXT%P
+zGCaSA0BCdBP}q*=xpM}PB>!9vFHA>od&3nATrnr`&Jmdc(65UaItr`NkD=VIns5W#
+z+*2w2%*N8y2JR>fO4)q*!qafw9JGKVHS~Fvw5(!4B*`+z<A|1oJjsJ!t<|^V4ZEI(
+z+`3N*q!w#SBs07AFvSBe=5)@ipc}9NJv96E`3KW?l7}OQ$y8m(2@zk{h>Owy%T^Xs
+z&v1X>_ZyZk^Ta9BJxP#6;=yq|h~{5&FuYBlbe$sa{L1FH|7>m9E`!KR<J{mMB;aRv
+zOiC+6cNA-I7I=~#BL!B$XYD-BvePXX<|`cp^Hlv*fDuy2C0Lo4q6e?k1;+ch#E-y|
+zSNQG%JrD!zl*a*0k+-xo@BRaNw7svD0q10cz?<UB!!0_egwbt44+9$JQtV(Zp6bgc
+zJMCo~{_1t$%L%t(VPqMz_8nJjIXj`ozf6e-y^jz>@v^nG5OR~9@(a*mqqpAQ-PR-v
+zEM0zw`!U`Q*4fcHJ`VXH5M0F3;~|r&r}!pHp7^WG8zP~>zVYN)OsFV&?$Q>}<X?}g
+z0NhWv6fiF1z4?JAqOQhTJ%Xhb0Y?A`YFyBzMSm4a<QS>RQ2^BURX%0uvJSq33mkgi
+z)CjX-nlr#oP%u$feM(3GIRO|Zjpo@I%$zy)<Idxih$iEEwmrKiHP7%-6fq8Xsxmp;
+z0`Vj&^z3MO5s>`P861Sx;Ge6CWBgtfReRdrEK35U3<F_%0a*l>18`8{#Z#eLL_@+*
+z0{L8K$=Z;?J5YHTaM~jgS->P^TnF!;!kQ7JDOOK#se91=g()$z7O(=Bd=d&-#&*+v
+z$5?l7((NZaqC6H%LI4}4dG0*+HCyE2>3R&32<8!=6Lv5MZ$b1NC;MSt9snt$LufGC
+z6qfk-DA)?z&<u*Ls2{T=H){W+1+4q?@>Db)GJixllMUt1zz&w<GJ<JTmqygQn|`l&
+zCom%T@HiV_=x1xLvhW9{G-{~)bQx7JxWowVF|gt~-KVf9I1-dWjwldbs6g!?^aDzg
+zW)}E~1?M#8++)KD0ZF&g#Fq_UJrq)9!M>RTN`J{sI)=P-bgt!arO^8g#tTockQwju
+zc5n6RG|htx*w0`q9zH#POc|L%r)$ow&9Tw7++>+hz^jiPOn{gkihu=DC<mR)lm(uo
+zGE(YiTOyi;fCiKE;gWU0fowCw_VzNlSE?tg#Q4Z|i`qc-F*R@vv57VYf}81^p25n&
+zo~m<sW&tFY4^N_SOgO9=fSik}{Q=4iEtVO<b>JEpdh25M8EPX63YbEKQ{Xh^UUESa
+zw><=4_TcupVCpTV7ud88Zef_P;5ISb6R{9>8oW$@rJH(-Npu4_rHM9Z4zqI+86F@D
+zCTl7BB}%=;v;b3isj46;J(VNo_|5mAC=ELI>Mpf4V9o^a;BeJZS&Ce<@Ca`laH)Gi
+z9`za%UkIk^KX`yZxd8X(z><XlO5U|4J5eq@5l9tKD9pKAp&5Wy^`+37mKd;JhExXi
+z9&<1m)Fx5YrwyoAp!Mnwzy@g#?ROhw7{OF3+^nZ57rqpgTPTrrTbFTHWg(z)UpNM{
+zr!u7wICx{7dWlXvK~Z_%1D8FORe+rH3at#gDuW#DCC81Vv<*>I9;T>#KE{7XXv~~8
+zQ2BiomUU0%1fcT0_N514G?vmi094+OB2cc)DJm-fIsde!NbRZ&VtmdPi>BFCxsIZ8
+zmV7z2LtyYBP?@6|huKrv8K_)TGtNl8m}dkKQsG3NrYJ#Cc^;_zf8SM8ysS_0^8a~P
+z4X&HR1C9eZ|IfQ>aNS(5E&>+*Kkuq3PEL3OH2(kZs&5=QZ4K>yBk(`>);ls>0y6xc
+z_tq4D3jyWBKLu2mOQ|?UWk0lQp2IieGEoc51J;?e$~51=xt<k92LY7V2C*eX3B4tB
+zvpUsDbb$T^@E4-?OyvzE9;w5lsZI(4+hOe8J4$;2p$0~;O4EPcX~e+eD20zqU@Olq
+zI#vKWh+(c+da9GG0WO0gV;gtTQ7HvRSA-y4shtp*_dxrQPWOkq=-8sT)J{AIx#J{4
+zCvcMW`xO3Nbj-d0F4cd3N}P(zuM`FX+k{<o1XLpFt^b~_Jk7^NT^bW~nfP-HCH7f=
+zmD;q1OM+#=En(vpihns#{}j_MM9~_cD>0yo>n#-2{<<B+BB7T78jJ$tW>}zVW61v*
+zL(8tXAMi}MSynZdAT+hv^c_p$jRB<lj8xEHF=$}lBd=YHT_T!vkt$%II`iuS%8URd
+zl>u;jbl{8_Wy<Ym2bicZ#l+z^mMXDkG#DP~oz|0L4hS@Km1bE<BtWZ*3K|sCfW8G;
+zSZRghYp2~i`*@?>775&TJm|q2@PiG!eznf+L_P)0e3<NlIom4M*dtF8onm%)slFV7
+zD(J_0EjxXCM(sY;`&$MINbVX5t&bz!0}UhHNlZhA&_k;o7DVgeA8oQmM=zd7;nVjC
+zLz~<}?{>REE)zh<%w;IZL=w3_GOBjZuUT+`!uE#%(3!NrhR+(-Fr)hDfv8o33<|HP
+zvW;y!a&te$t=K|XU?vOCbC}##xkN{d&JVj5Arnx2?D(!gH!mm3c91{+ecXNF1GKs}
+zO;WS_wDn=HTL@$-?&)-V<3Hco{>`#l&@i+VnoeJlT)5XV6s||GA+1L-K>VXKw^Gg<
+z?a1Lu-yBs5x5wPp)mXWMFyPJw=is8f)P~6LQwXse^!V~Z)%C<6zmtJ$&zW~DehYRV
+zNe69Rx0lueTh$SmaWPXd%SAbtKU70NgmqL%r1Hp22Ca~(*P0mQ_r-+=f1KK%)Fwi_
+zzD>`1w!-C>`wMy~lSbjyqun+kTdhF@!|T8D{U6#G4lChp<cfBhxiPx<@^ZH9Wvvah
+z${WAPD|VL<L=V9CJUe_3J`pLz%l-H3Ho3d`C5-zDR+^*TF=i2@wJK(nkzoO`{_H&B
+zShF6xFM^6JJT3!PN{xMY&tqb{RSnUpyt>TG^}1rXjmDdrQHWrFxh9(EwqBo69;W~7
+zwkaY}*~Ibgq{Lw=E1;9EB?>RM{yi>y4braapQ=D9T%LjAscF*cBNVp9D*W>=t*P2I
+z$&$|~V!c&Uwn=fu|JQgY!sOz%*3VDg82G>xB>}mozGJG`XMo=6)gp+(Wm8#rk&XGv
+zT4fsq_Look#@HZ!=If&!yo2^S=4`&EFcpu%_Sf&?b0AJ0l^=TBqi!d7>UaAB)1cTw
+zSpM5qfZFiCdneeTn9%eit6aFFozxiAevQjfSga$*oU4JYW}6P)t1&&)&eKKxF<O#%
+z!k@k~qD7U|Yba9i6ovP9w<_Yye$Jb<n?2s*yN+4+(ykpJPWX<(E8m)O84?A3d)Gaq
+zDyhiUWga91z)E%;!FRRt>p|b;`@*<I8vf-JhXeCUy9V^aS|tU{#`kNbpS_e1HSep{
+z9ZE1idvX3fvM-EUe(1v^6S4Tl-vu|-4bGd%u|e+xug$nw9=n(GYG2omhe1R?XU-1H
+z-(1dW`F$B03$3vpx>J6G>IEFCbCbozva3VIxWfzznd!PyX!2oIpMLW_mX8`vclZWJ
+z$A;dzRbF%~kmG>5ty;8yMn0Tr+A(wZ6~w}V9(IhICk^UUF8X^gYR=CYbYoC81U>H=
+zeuMSg=587UdWgxU?yJ8xl}W=L5zkljh-QM$p|79-m>uGK-&DSkYcxWOShq6XjpHC~
+zqN%sL?adz&r(zk+p!z;LZpo)x8;LwQJ6Q*3gsiVVL6~NqD-3WAxX%I2B(_xb_swiP
+z$|@?Qem(<u^8xZxr?TcFA2mz;6%RJ3yCph0xYrnA<C8$OpE_(i@dO{q5qxPg-RJ#>
+zQpoFW8i|Sj&W&;&H|||M+N1{kH^}v4gFTg&w;4Qu5r(20N-uv3ned}RQ3W0TUI<nf
+ziD{2%-%Jqc|Dr3^wy-%ic$N04wbX|jmdksck1ojCug)EcMG@^>qEOy&`I+*B(fhc_
+z9nSnLg?pri?kruh-qhr`FM^t(+9IsMp<OfvUB*dO@V@wiy6(<=4naf_uJ1=VQIbjp
+z1IF?f>@)Aj&#}#OI6xSMKUt3=d?ZrC0H*;PX`Xj;(*F6_2pX$FKhE$A4xT)=+b)i^
+zfs<am!L#{}WwSQ66`%Yhd|C{WO|)BC>K8NGe%x<I1qnoOL59fnB=9Ja)T`~C$|4OI
+zAg4QCX(ay5bZA$20i2``U6JBH_PA@+GwMq)jwa7Wf@CVzG)A=%;F>gj;?Lx2DY>71
+zc79sMYNF3USUJTexbhmmnXJeaHkyey-bqZqu(*(UhB0na*}Fd~nr?S<oSlteg}BD%
+z;w9Dt7|L{KbNBekits~|)_0cv-sNYs8b;7fGJjxLMU$WB+lP2H+a1}plc7^}QdYCS
+z6lK5r^GiS)>rc%XF@NV;PEve}Yez2m28jI^-1zq5D7z~H`>ul~<f`v06JP1?8aEH`
+z@FN$(^w~x5X@Ya()R99|heAs_>KP!t#5^^;NZC(Q#ZO_oj6msBun%>2yJ6q>X7iFj
+zn6(HbyD(HG5om3jzH3PBV92#raB#H#m)Rl1$2n|JOxT9DO)A?4<1QLOsMeyMp7joE
+zj2I64vv$Z4ktp(P|MGG%pVgi-=C0w#teIA$%6)w#!;({Nl%AAB%@tbvc(=}r9Zy@?
+z6{bENztJB+nj2)4yue4+pog|n5AZjYub#}gW5=umZv83BOTbesAMmj>S_j3uKe|~b
+zZ8bD|okrn<M?praYbbk`iC)e0{kq%0zQAwww=`LCZsr8@Mu+P+Hpn^pAK6jmzlPY}
+z4n$b-V`{*Ga@^n@Q?sHzNiB}%{rKAgBNhor_G?R(gns#D1?R}1XSd32rXTNw9z^(x
+z`qb+-7WFfAyf?~S{0Rp{pGZ!9KXgVYlf!Xk%!V3UNvJXPdkEj*xuF92tv^3vR~`@C
+zontQ-hR$6d@E;AXrnM;k<|n)G?U#)|wZ;N{*ZKz-m&^2e%}D3Zfp#a+J1d7CYwh#x
+zKV~h-Mr|q<5X99D(V2(^fDgjd*<@xs&E`kLEKx+JSHNSl95S<aZdzQY+x;FW?IKan
+z%I2(0fYR}{#R@LQCm!-r3=o^kS)x#I?Q&2g$3K~!goiVOms+#&v8A6R?oRXcE_`^@
+z^E3@{n*sXi>7MPm5}h-d(doAyO;sK-fcjLwEfXO>&7-t(H^Js#31pyPjO;!3IL7Fz
+z<7`JAwH#@oZ}!=OofpU{AzhL0&#11n4V+Wa^09=3tLvvpDkm4(7E^oP-3yw8FF)9s
+zm?(shpAYMLSAJ{6j@IJD9mm;WwVIQL;vay)ss_lU$C}Gao1Qrj<xA_-T@MHB1l(zk
+z#HvJihNCs%TlCud2-WggHhE)|s@jLGRzrxJiL1-4k%KX`%UF4?iP!t-VJbZ{GiR4t
+zIw;MoXgc>TkeTTdXPga<p_?fix2Lyi>J6F%S6qK6_tr@^O}bH4dB)Iu+6fe)Ay4{_
+zt8|v0HO|eL7Oq@AcLO1PYD~?!*yteJHt`N&5J^|KlRlUjioRJ&E&2W%vzna=Dt(%_
+zc9{bbH7vo+5ydRUtOus)38W=ODoA{g3MtP)_~k7Bi6F6O==^x-AGx68hcGxdGjrl#
+zY1sAcn$Y~R?+2PwGuVt1BQ1t#snmXeZtTq;!AM8F#ZHmxGv&PO@+8@|L?K$c_mIN<
+z;+2A*O(FaLIY+)*J7bJiaT&39-pT$B7^|ppic<<iqFX7zlDW6&&ELABJ$vG{C?xpk
+zR8}qbAs=@+O9tH_mz@txFxtfLO-?Ol(#MwqBdZH<t%c$0Qfx`O?9lMC-`NUw&Zt33
+zOoDqu)yu@K+S%>z`ISB&)?P-aUQ;{z%eak{TXdrc;^dVCLp^tf;&C?+@{5(5u4FgQ
+zTif1$%Uj6~qYU^bM@9W4q*HI`U7Y%lXXFW~_$=TQ4CY%dA(rKcIQvh<tJ_7Dy{n@s
+zknpj9;nAG(z;gM}{r@%ztjX6tl@~6lsPAaFAY?TiQ1UI{MJ$U&xo6X>$=prXfa0p3
+z#t4@X;#_?E+o8Ap9VQX-ra6|XqsL|_b+95!y>ZEmA9<jcV`H+9JG)kIyV%@F4SfCg
+zbzJRu=VEe1ReuLt@aOg`_bp?*;&;9hAcWAFlxhu30vm4MoV9A=IR46f(EW}jq#HEd
+z*SaWYOjqHm8?wDvb+|7T&cwa(iln@TErqW(>JI$qyS<sfX1M9MayTHWqQg#c09y>c
+z|83#o>Af>BXEi$-L9&PuGV<xY8@pjUIQO#8D~M7V4t~H_*j;nH?fHUSylye$KO8VQ
+zCqeSBYjt5^2!^c$*GmhJa37iI`dd)AdCoRM`K_dTPi0e{aueksWSq7BLYwn1vgXAp
+z%Q4^OdV|^5{DI|LfBJvqzPMiW8k~U+dRwL0x!b0ZL<_e#a(-5htFf&r7ph*Wemk|(
+z{*QT!-;f}0IQwQ*$cOF!7hmC-y>ia4DKz^>gRC9`<0Aa{@k#X|@Dje~72A!em+$fe
+zMk_2!j6Q8$B&Kvyz8lpx!+Ic!R!mo7w>{STuZedLxK{p^^60s--v6e=jQL<RoJgP+
+z>oYu6TT5jSgh;0Ry?}|Wj)<yw&;5-5Bo*D$Ru7+z@O)aIYIbohy7cc(#fGDSjXrH0
+zuv8m&2IqPvepw!s;|Zy=<-RLRYTdZjV)d6W_N(C_sW4%qwLDNY;n0z(wbnD0x73^(
+zzALR<sj@7!9yDbtZn~1uRD5mcW3hPjDqC&DO8rLf#;Dv`v49U`+brRX^ggMpvs|tN
+zq)FdTmQ1P2T=e*$+F1_E{;~k~G*bM~+xW1MF(G82YP$JvpD$9e2lII)yF0X7mP(#3
+zmuD)hhLmoV<S*!Iyltj@2L-;fsOX67U)0F-D4hMha$06If4x6#He!Y&?e~n|;%507
+zRo<S`RFdQSKs%l}!POAdX#{2wf23%Qr%A0eb)|nu_1ZqoeZEqM4^4TK>aAvZK|F|a
+z71T9}9Vrm&?LbeOqk0X+V}dmrk~2lOvwPI0pFTWQxE1R=?K`t9lCzw+vyn<OOdP82
+z^=)4DjTrO&Rav|dn7ktDsQ&4N@3?Bi*5~)Tf6HLq!q}(Dt&+32=f_gH0ok*3y}#2%
+uMHZtyNTz`xGFkSTQ6>aI`zQ{hfeu+5Q%?GzL-_*`kj~i)8kwi9?*BjSz4ikD
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/assets/homeScreen/icon-iphone-180.png b/src/assets/homeScreen/icon-iphone-180.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6fa16123085c6c265dcf0cdbc928c342edc0e61e
+GIT binary patch
+literal 2533
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/assets/homeScreen/icon-maskable-512.png b/src/assets/homeScreen/icon-maskable-512.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1421de2cde467d29728ee1b9411856073b14562
+GIT binary patch
+literal 8961
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/platform/runtime/homeScreenSwitch.js b/src/platform/runtime/homeScreenSwitch.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd05f59e5957cff418692c436915827d10b115e8
+--- /dev/null
++++ b/src/platform/runtime/homeScreenSwitch.js
+@@ -0,0 +1,10 @@
++/*
++ * MATHMASTER OPENED FROM A PHONE'S HOME SCREEN, WITH ITS OWN NAME AND ICON AND WITHOUT THE BROWSER'S BARS: ITS ONE SWITCH.
++ *
++ * OFF as shipped. vite.config.js hands it to scripts/lib/homeScreenApp.mjs; false, the build has no such step and its
++ * files are byte for byte what they were. Turning it on is the owner's decision, after a real iPhone and a real Android
++ * phone: signing in with Google there is a thing no check here can see. tests/platform/homeScreenApp.test.mjs holds it false.
++ *
++ * Turned off again, an icon already on a phone stays and still opens MathMaster.
++ */
++export const HOME_SCREEN_APP = false;
+diff --git a/tests/browser/homeScreenApp.mjs b/tests/browser/homeScreenApp.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4be2ab0bc365a687978f31d29da653b02d9df929
+--- /dev/null
++++ b/tests/browser/homeScreenApp.mjs
+@@ -0,0 +1,71 @@
++#!/usr/bin/env node
++/*
++ * MATHMASTER FROM A PHONE'S HOME SCREEN (scripts/lib/homeScreenApp.mjs), ON, IN A PRODUCTION BUILD.
++ *
++ *   npx vite build --config tests/browser/homeScreenAppOn.vite.config.mjs --outDir /tmp/home-screen-on
++ *   node scripts/serve-static-spa.mjs /tmp/home-screen-on 5206 &
++ *   node tests/browser/homeScreenApp.mjs
++ *
++ * On a phone, Chromium itself reads the page's app and finds it whole: the name, no bars, every icon of its size. On a
++ * laptop, a Chromebook one touches and a tablet it finds no app at all. The sign-in
++ * screen opens the same everywhere, and the page asks for no more at opening than the small file that names the app.
++ *
++ * What it cannot see: a real iPhone (Safari's own "Add to Home Screen", and Google's sign-in from there) and a real
++ * Android phone's home screen. Both are a person's, before the switch is on.
++ */
++const { chromium } = await import('./guardedBrowser.mjs');
++
++const ORIGIN = process.env.HOME_SCREEN_ORIGIN || 'http://127.0.0.1:5206';
++const DEVICES = {
++  phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
++  'phone on its side': { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true },
++  'small phone, dark': { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, colorScheme: 'dark' },
++  laptop: { viewport: { width: 1366, height: 768 } },
++  'Chromebook one touches': { viewport: { width: 1366, height: 912 }, hasTouch: true, isMobile: true },
++  tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
++};
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const browser = await chromium.launch({ args: ['--no-sandbox'] });
++const open = async (device, path = '/') => {
++  const context = await browser.newContext({ ...device, screen: device.viewport });
++  const page = await context.newPage();
++  const asked = []; const errors = [];
++  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.goto(`${ORIGIN}${path}`);
++  await page.getByRole('button', { name: 'I\'m a teacher' }).waitFor({ timeout: 20_000 });
++  const chrome = await context.newCDPSession(page);
++  const told = await chrome.send('Page.getAppManifest');
++  return { context, page, asked, errors, told, words: await page.locator('.mm-login__card').evaluate((card) => card.textContent) };
++};
++
++const laptop = await open(DEVICES.laptop);
++for (const [name, device] of Object.entries(DEVICES)) {
++  const { context, page, asked, errors, told, words } = await open(device);
++  const isPhone = name.includes('phone');
++  check(words === laptop.words && words.length > 20 && !errors.length, `${name}: the sign-in screen opens, the same words as on a laptop`, errors[0] || words.slice(0, 120));
++  const ours = [...new Set(asked.filter((path) => path.includes('home-screen')))];
++  if (!isPhone) {
++    check(!told.url && !told.data && !ours.length, `${name}: no app, and nothing of it fetched`, JSON.stringify({ url: told.url, ours }));
++  } else {
++    const app = JSON.parse(told.data || '{}');
++    check(told.errors.length === 0 && app.name === 'MathMaster' && app.display === 'standalone', `${name}: Chromium reads the app: its name, no bars`, JSON.stringify(told));
++    const said = (app.icons || []).map(({ sizes }) => sizes);
++    const drawn = await page.evaluate((list) => {
++      const draw = (src) => new Promise((done) => { const image = new Image(); image.onload = () => done(`${image.naturalWidth}x${image.naturalHeight}`); image.onerror = () => done('not there'); image.src = src; });
++      return Promise.all([...list, document.querySelector('link[rel="apple-touch-icon"]')?.href || 'none'].map(draw));
++    }, (app.icons || []).map(({ src }) => src));
++    check(drawn.join() === [...said, '180x180'].join() && said.length === 3, `${name}: each icon is a picture of the size it says, the iPhone's own too`, `${drawn} for ${said}`);
++    check(ours.length < 2 && ours.every((path) => path.endsWith('.webmanifest')), `${name}: at opening no icon is fetched`, ours.join());
++  }
++  await context.close();
++}
++// Added from a page deep in the site, it still opens MathMaster's front door, and it is the same app.
++const deep = await open(DEVICES.phone, '/grades');
++const front = await open(DEVICES.phone);
++check(deep.told.url === front.told.url && JSON.parse(deep.told.data).start_url === '/', 'added from another page it is the same app, and opens at the front door');
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED` : '\nall pass');
++process.exitCode = failures.length ? 1 : process.exitCode;
+diff --git a/tests/browser/homeScreenAppOn.vite.config.mjs b/tests/browser/homeScreenAppOn.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..990bfbd7367c1d66d80837c86568eb7bf2b22c92
+--- /dev/null
++++ b/tests/browser/homeScreenAppOn.vite.config.mjs
+@@ -0,0 +1,17 @@
++/*
++ * The app's own Vite config with ONE change: MathMaster on a phone's Home Screen ON, as a build would be after the
++ * owner flips src/platform/runtime/homeScreenSwitch.js. Used only by tests/browser/homeScreenApp.mjs and to measure
++ * what it adds; the shipped constant is not touched.
++ *
++ *   npx vite build --config tests/browser/homeScreenAppOn.vite.config.mjs --outDir <a folder outside the repository>
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++import { homeScreenApp } from '../../scripts/lib/homeScreenApp.mjs';
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return { ...base, root: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), plugins: [...base.plugins, homeScreenApp(true)] };
++});
+diff --git a/tests/platform/homeScreenApp.test.mjs b/tests/platform/homeScreenApp.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dbbc6f5cd0be3b45f7ef1a4a1105909eaee43750
+--- /dev/null
++++ b/tests/platform/homeScreenApp.test.mjs
+@@ -0,0 +1,109 @@
++// MATHMASTER OPENED FROM A PHONE'S HOME SCREEN (src/platform/runtime/homeScreenSwitch.js, scripts/lib/homeScreenApp.mjs).
++//
++// Off, the build is untouched. On, a phone's page names an app: MathMaster, its icon, no browser bars. A laptop, a
++// Chromebook and a tablet are told nothing, so no browser there offers to install it. In a browser:
++// tests/browser/homeScreenApp.mjs.
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import vm from 'node:vm';
++
++import { homeScreenApp, homeScreenFiles } from '../../scripts/lib/homeScreenApp.mjs';
++import { HOME_SCREEN_APP } from '../../src/platform/runtime/homeScreenSwitch.js';
++import viteConfig from '../../vite.config.js';
++
++const PLUGIN = 'mathmaster-home-screen-app';
++const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
++const pageWith = () => homeScreenApp(true).transformIndexHtml(html);
++
++/** Runs the page's added script as a device would; gives back what it put in the head, and what it listens for. */
++const openedOn = ({ sides, coarse, head = [] }) => {
++  const script = /<script data-home-screen-app>([\s\S]*?)<\/script>/.exec(pageWith())?.[1];
++  assert.ok(script, 'the script is in the page');
++  const heard = {};
++  const window = {
++    screen: { width: sides[0], height: sides[1] },
++    matchMedia: (asked) => ({ matches: asked === '(pointer: coarse)' && coarse }),
++    addEventListener: (name, run) => { heard[name] = run; },
++    document: { createElement: (tag) => ({ tag }), head: { append: (...made) => head.push(...made.map((node) => ({ ...node }))) } },
++  };
++  vm.runInNewContext(script, Object.assign(window, { window }));
++  return { head, heard };
++};
++
++test('off as shipped, and off the build has nothing of it', () => {
++  assert.equal(HOME_SCREEN_APP, false);
++  assert.equal(homeScreenApp(false), false);
++  const names = viteConfig({ command: 'build', mode: 'production' }).plugins.flat(Infinity).filter(Boolean).map(({ name }) => name);
++  assert.ok(names.length > 2 && !names.includes(PLUGIN));
++  assert.doesNotMatch(html, /manifest|apple-touch-icon/);
++});
++
++test('the switch, and nothing else, puts it in the build', () => {
++  assert.match(readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8'), /^ {4}plugins: \[.*\bhomeScreenApp\(HOME_SCREEN_APP\)\],$/m);
++});
++
++test('the app: its name, its start, no bars, and icons of the sizes they say', () => {
++  const { manifest, files } = homeScreenFiles();
++  assert.deepEqual([manifest.name, manifest.short_name, manifest.display], ['MathMaster', 'MathMaster', 'standalone']);
++  // Its own address is given, so a new icon or a new file name is never a second app.
++  assert.deepEqual([manifest.id, manifest.start_url, manifest.scope], ['/', '/', '/']);
++  assert.deepEqual(manifest.icons.map(({ sizes, purpose }) => `${sizes} ${purpose}`), ['192x192 any', '512x512 any', '512x512 maskable']);
++  for (const { src, sizes, type } of manifest.icons) {
++    const png = files.find(({ fileName }) => `/${fileName}` === src)?.source;
++    assert.ok(png, `${src} is in the build`);
++    assert.equal(type, 'image/png');
++    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes);
++  }
++});
++
++test('every file is under /assets/ by what is in it: a browser keeps it for a year, and a changed one has a new name', () => {
++  const { files } = homeScreenFiles();
++  assert.equal(files.length, 5);
++  for (const { fileName } of files) assert.match(fileName, /^assets\/home-screen-[a-z0-9-]+-[0-9a-f]{8}\.(png|webmanifest)$/);
++  assert.equal(new Set(files.map(({ fileName }) => fileName)).size, 5);
++  const other = homeScreenFiles((name) => (name === 'icon-192' ? Buffer.from('another picture') : readFileSync(new URL(`../../src/assets/homeScreen/${name}.png`, import.meta.url))));
++  const changed = other.files.filter(({ fileName }) => !files.some((file) => file.fileName === fileName)).map(({ fileName }) => fileName.replace(/-[0-9a-f]{8}\./, '.'));
++  assert.deepEqual(changed, ['assets/home-screen-icon-192.png', 'assets/home-screen-app.webmanifest']);
++});
++
++test('on a phone, held either way, the page names the app and its files', () => {
++  const { files } = homeScreenFiles();
++  const named = (part) => `/${files.find(({ fileName }) => fileName.includes(part)).fileName}`;
++  for (const sides of [[390, 844], [844, 390], [360, 740]]) {
++    const { head } = openedOn({ sides, coarse: true });
++    assert.deepEqual(head, [
++      { tag: 'link', rel: 'manifest', href: named('webmanifest') },
++      { tag: 'link', rel: 'apple-touch-icon', href: named('iphone-180') },
++      { tag: 'meta', name: 'apple-mobile-web-app-title', content: 'MathMaster' },
++    ]);
++  }
++});
++
++test('on a laptop, a Chromebook, a tablet, or a screen that does not say, nothing is added', () => {
++  for (const [what, device] of Object.entries({
++    laptop: { sides: [1366, 768], coarse: false }, 'a small window\'s screen with a mouse': { sides: [500, 800], coarse: false },
++    'a Chromebook one touches': { sides: [1366, 912], coarse: true }, tablet: { sides: [820, 1180], coarse: true }, 'a small tablet': { sides: [600, 960], coarse: true }, 'a screen that gives one side': { sides: [0, 400], coarse: true }, 'one that gives none': { sides: [0, 0], coarse: true },
++  })) {
++    const { head, heard } = openedOn(device);
++    assert.deepEqual([head, Object.keys(heard)], [[], []], what);
++  }
++});
++
++test('the browser never offers it by itself: its own offer is held back', () => {
++  const { heard } = openedOn({ sides: [390, 844], coarse: true });
++  let held = 0;
++  heard.beforeinstallprompt({ preventDefault: () => { held += 1; } });
++  assert.equal(held, 1);
++});
++
++test('a browser where a step fails still opens MathMaster', () => {
++  assert.doesNotThrow(() => openedOn({ sides: [390, 844], coarse: true, head: { push: () => { throw new Error('no head'); } } }));
++});
++
++test('the rest of the page is word for word what it was, and the script comes before the app', () => {
++  const page = pageWith();
++  const added = /\s*<script data-home-screen-app>[\s\S]*?<\/script>/.exec(page)[0];
++  assert.equal(page.replace(added, ''), html);
++  assert.ok(page.indexOf('data-home-screen-app') < page.indexOf('</head>') && page.indexOf('data-home-screen-app') > page.indexOf('name="viewport"'));
++});
+diff --git a/vite.config.js b/vite.config.js
+index c61bdf8b01da2eb296b16adf60b2f8cebe939488..8a11dd821580bc284d1c09db7ab2368f5c8e6c0c 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -4,6 +4,8 @@ import { defineConfig } from 'vite'
+ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
++import { homeScreenApp } from './scripts/lib/homeScreenApp.mjs'
++import { HOME_SCREEN_APP } from './src/platform/runtime/homeScreenSwitch.js'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+@@ -56,7 +58,8 @@ export default defineConfig(() => {
+   // student's first load that told the browser nothing.
+   const preload = preloadOnlyWhatIsMissing()
+   return {
+-    plugins: [printedOnItsOwn(), react(), preload.plugin],
++    // From a phone's Home Screen (src/platform/runtime/homeScreenSwitch.js), OFF as shipped: no such step.
++    plugins: [printedOnItsOwn(), react(), preload.plugin, homeScreenApp(HOME_SCREEN_APP)],
+     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
+     // folds (src/platform/district/browserCarriesDistrict.js). On as shipped
+     // since R3; off, every one of the 22 writes builds to exactly the code
+-- 
+2.43.0
+

@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 03:10:54 +0000
+Subject: [PATCH] Workflow only: MathMaster from a phone's Home Screen is
+ checked in CI, in the theme job
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ .github/workflows/theme-certification.yml | 14 ++++++++++++++
+ scripts/lib/ciAreas.mjs                   |  3 +++
+ 2 files changed, 17 insertions(+)
+
+diff --git a/.github/workflows/theme-certification.yml b/.github/workflows/theme-certification.yml
+index ec48aad3f12d120533e7b9a83e539cb39d82f90f..4ae4a9ba783228ae5816783a4e6afca3c1684232 100644
+--- a/.github/workflows/theme-certification.yml
++++ b/.github/workflows/theme-certification.yml
+@@ -63,6 +63,20 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5198"
+         run: node tests/browser/colourAloneCues.mjs
++      # MathMaster from a phone's Home Screen (scripts/lib/homeScreenApp.mjs), its switch on, in a production build:
++      # Chromium reads the app a phone's page names, whole, and finds none on a laptop, a Chromebook or a tablet.
++      - name: Build with the Home Screen app on, and serve it
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite build --config tests/browser/homeScreenAppOn.vite.config.mjs --outDir /tmp/home-screen-on >/tmp/home-screen-build.log 2>&1 || { cat /tmp/home-screen-build.log; exit 1; }
++          node scripts/serve-static-spa.mjs /tmp/home-screen-on 5206 >/tmp/home-screen-static.log 2>&1 &
++          for i in {1..30}; do curl -fsS http://127.0.0.1:5206/ >/dev/null && exit 0; sleep 1; done
++          cat /tmp/home-screen-static.log; exit 1
++      - name: A phone's page names the app, and no other does
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/homeScreenApp.mjs
+       - name: Keep the certification screenshots and report
+         if: always()
+         uses: actions/upload-artifact@v4
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 10e0be211ae2d62a77446d568718ade48169471e..31fb810cad4d459cf97910415dbfcca9f0956850 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -569,6 +569,9 @@ export const CI_AREAS = {
+   'theme-certification': [
+     'src/**',
+     'index.html',
++    // MathMaster from a phone's Home Screen: the lines the build adds to that page, and their check.
++    'scripts/lib/homeScreenApp.mjs',
++    'tests/browser/homeScreenApp*',
+     'scripts/audit-theme-colors.mjs',
+     'scripts/lib/themeColorFlow.mjs',
+     'scripts/theme-color-baseline.json',
+-- 
+2.43.0
+
