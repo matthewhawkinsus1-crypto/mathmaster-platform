@@ -1,6 +1,6 @@
 # Class results a coordinator can read after two weeks (CO3, asked again)
 
-**Date:** 2 January 2027. **Lane:** coordinator reports. **Status:** a recommendation, for the owner. It replaces one part of `2026-12-29-coordinator-role.md`: when results by standard are counted. Everything else there stands, and so does what he has said yes to: only counts are kept, never a student, until 30 days after a district's contract ends.
+**Date:** 2 January 2027. **Lane:** coordinator reports. **Status:** a recommendation, for the owner. It replaces one part of `2026-12-29-coordinator-role.md`: when results by standard are counted. Everything else there stands, and so does what the owner has said yes to: only counts are kept, never a student, until 30 days after a district's contract ends.
 
 ## In short
 
