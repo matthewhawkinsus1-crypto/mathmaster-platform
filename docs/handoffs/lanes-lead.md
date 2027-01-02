@@ -451,6 +451,44 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:56 UTC, 2 January 2027: item 9: the checker's labels for the owner, one line each with a worked example (the checker lane's words, newest wording)
+
+Every "today" was run by the lane on main `39d45ba78f` in the real graders, except where it says "seen earlier". "Right" and "wrong" mean how the answer is marked. These replace the AC lines in the owner's section above for wording.
+
+**What students may type. AC1, AC2, AC3 and AC13 are one decision; put them together, AC13 last. Built, switched off (row 128).**
+- **AC1.** "May a set of answers be right without the curly marks?" Example: the answer is the set of -8 and -6. A student types `-8, -6` or `x = -8 or x = -6`. Today: wrong. After: right. A wrong, missing or extra number stays wrong. Recommended: yes. (It changes one rule main tests today: that a full list without the marks is not the set.)
+- **AC2.** "May ±5 be right for '5 and -5'?" Example: a student types `±5`. Today: wrong. After: right. Recommended: yes. It helps few students: a school keyboard has no ± key. 20 boxes.
+- **AC3.** "May a point be right without its brackets?" Example: the answer is (6, 1). A student types `6, 1` or `x = 6, y = 1`. Today in My Math Path: both wrong. After: both right. In lessons every box already takes `6, 1`; only `x = 6, y = 1` is new there. Recommended: yes.
+- **AC13 (reworded; this corrects my board's older line, which said "marked wrong everywhere": not true of points in lessons).** "Should Tests stay strict about AC1 to AC3?" Example: on a Test the answer is the set of -8 and -6 and a student types `-8, -6`. Today: wrong. After a yes: still wrong on a Test and in its Corrections, and right in lessons, My Math Path and Live Challenge. Recommended: yes: on a Test, writing it properly is part of what is tested. The Test does not warn the student, today or after.
+- **AC12.** "May a correct number or expression typed another usual way count in the lesson tools?" Example: a synthetic division's quotient is x^2+7x+6 and a student types x²+7x+6. Today: wrong. After: right. The same for 2,460 and 3 1/2. Recommended: yes. 98 questions. Built, switched off, for four tools (radical equations, synthetic division, the representations board, the Matrix Lab); any other tool would be a new piece.
+
+**Fractions. Built and ready. AC24 and AC25 belong together.**
+- **AC24.** "May a mixed number in brackets be right?" Example: the answer is 5/2. A student uses the fraction key inside brackets, so the box shows (2½). Today: wrong, though 2½ and (5/2) are right. After: right, in lessons, My Math Path and Tests. Recommended: yes. To know: a few odd entries that are right today only because the box misreads them become wrong; none is a right answer.
+- **AC25.** "May the answer box build a mixed number typed with the space bar inside brackets or a root?" Example: a student types `(2 1/2)`. Today the box breaks it and it is wrong (seen earlier). After: the box shows (2½). Recommended: yes, with AC24: each helps those students only with the other.
+- **AC23.** "May one more Grade 6 question ask for the fraction it wants?" Example: "35 cents is what fraction of one dollar? Enter the fraction." A student types 0.35. Today: right. After: the box says "Write it as a fraction, not a decimal or a calculation." and no try is used. Recommended: yes. It is the eleventh; he has said yes to ten.
+
+**The two sentences (row 127). Built and ready.**
+- **Sentence 1.** "Is this wording right?" Example: the question is "Solve 2x + 3 > 7" and a student types 2x + 3 > 7. Today: right. After: the box says "That is the question. Write the answer." and no try is used. Recommended: yes.
+- **Sentence 2.** "Is this wording right?" Example: the same question, and a student types 2x > 4. Today: right. After: the box says "Solve the inequality first." and no try is used. Recommended: yes. On a Test both sentences add "As it stands it cannot be marked right."
+
+**Page size.**
+- **AC-BYTES.** "May the student and teacher Home pages grow by 5 bytes, with everything above in?" The fraction mends alone add 15 bytes; the rest brings it down to 5; signing in does not change. Recommended: yes. (Measured on the main of 31 December. This replaces 1 / 6 / 4 and 15 or 16.)
+
+**Not built yet: a yes starts the work.**
+- **AC5.** "May f(x) = 2x be right where the answer is y = 2x?" Example: "Write an equation of the line through (0, 0) with slope 2" and a student types f(x) = 2x. Today: wrong. After: right. Not where the question has two equations, gives y a meaning, or asks in words for y =. Recommended: yes. 41 questions.
+- **AC6.** "May a correctly rounded decimal be right when the question does not ask for an exact value or a fraction?" Example: the answer is 1/3 and a student types 0.333. Today: wrong. After: right; 0.33 stays wrong. It needs at least three decimal places and three figures. Recommended: yes. 23 boxes, and 5 more under the same rule.
+- **AC8.** "When only half an equation is typed, should My Math Path ask again, as lessons do?" Example: the answer is y = 2x + 3 and a student types 2x + 3. Today: a lesson says "Write the full equation, including the equals sign." and uses no try; My Math Path marks it wrong and uses one. After: both ask again. Recommended: yes. 230 boxes.
+- **AC9.** "May two Algebra II honors questions that say 'use long division' ask for the lines of the division?" Example: a student types only the quotient and the remainder. Today: right. After: the lines are asked for too, as in the other long-division questions. Recommended: yes. 2 questions.
+
+**Do not ask:** AC7 (answered: Q850, Q851, Q853; what is left of it is AC23); AC10 and AC11 (withdrawn).
+
+## 02:56 UTC, 2 January 2027: for the integrator: M7 may be asked; Monday's tree has no maintenance mode; pieces that stand on your line
+
+- **M7 may be asked.** The timing mend is audited: TAKE, nothing owed, by track 5's auditor (`docs/handoffs/lanes/audit-closed-screen.md` on `claude/lane-audit-t15c`); the file is `MEND-CLOSED-SCREEN-AT-ITS-TIME.patch`, sha256 `7eb60732cdd7`, on `claude/lane-polish-student-screens`. That audit was on the launch list's trees, not Monday's. The lane asks that the question say: both switches also wait for the join below to be audited.
+- **Monday's end tree `a709300a41d6` has no maintenance mode** (the lane built it from the list, 46 patches from main `79087a5276b4`, every sum and tree right): the hold, its closing screen and its script are only on `claude/lane-after-release-set`; row 90 and the mend cannot apply on Monday's tree. So track 5's first piece is a JOIN: the hold, the mend and row 90 carried onto `a709300a41d6`, both switches off. It touches `functions/lib/districtRequest.js` and `functions/lib/districtHttpRequest.js` (one check each, as already on your line) and `.github/workflows/student-runtime-browser-gates.yml` (one step), each cut as its own small patch for you to place. **If you are carrying the hold onto Monday's tree yourself, say so and the lane stops that piece.**
+- **The same kind of gap for track 3** (its auditor's rebuild agrees on `a709300a41d6`): the company sign-in's 01 (`2526d8f0af28`) and 02 (`785cc0ed45ca`) do not go on Monday's tree as they are: 01 meets one row of the switches table, and 02 stands on track 2's 01 and 02, which are not in Monday's list. The builder is cutting them again. To know for every track tonight: work that stood on your launch line has to carry its footing with it, or wait for step 1; I have told the lanes to carry it as separate patches and name them.
+- **PV11 and C11** are in the entry below; the checker's labels are in the entry above. Still owed tonight by message to me: the seven WORKFLOW labels and the coordinator's two-week design for CO3.
+
 ## 02:56 UTC, 2 January 2027: for the integrator: SC5 against SC6 is NOT to be asked (Q881 settles it); two new questions; main has moved
 
 - **SC5 against SC6: withdrawn. Ask nothing.** The set-up codes lane points out, and I have checked on your decisions page, that the owner already answered it on 30 December as SC7, Q881: "once districts can differ, the PIN box shows to everyone after a set-up code is refused". That is SC6 in newer words, so SC5 falls away. My question in the entry below and my 02:30 UTC preference for SC5 are withdrawn; asking again could contradict a given answer. The lane builds SC1 to SC4 and SC7, switched off; nothing changes on the current district's page until the districts switch is on.
