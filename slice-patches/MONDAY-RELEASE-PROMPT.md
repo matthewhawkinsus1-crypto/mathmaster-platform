@@ -1,6 +1,6 @@
 # The Monday release, the new student view and the finished work that was switched off: the prompt for the owner's terminal
 
-**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 2 to 6, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
+**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 3 to 6, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
 
 **This page is not a yes.** It has two writing steps, the index file and the release, and each has its own typed yes. Not run by anybody yet.
 
@@ -43,7 +43,7 @@ It comes after the second settings release, which was closed on 1 January 2027.
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9 and 10, which are for tests only) · 2. the new student view, with a teacher's Classic choice `<STUDENT_VIEW_PULL_REQUEST>` (23, the first, `main-11`, for tests only) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
+| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9 and 10, which are for tests only) · 2. the new student view, with a teacher's Classic choice #1044 (23, the first, `main-11`, for tests only) · 3. the switch-on set, with the look-alike set `<SWITCH_ON_PULL_REQUEST>` (17) · 4. the export's mend `<EXPORT_PULL_REQUEST>` (1) · 5. the demo's two patches `<DEMO_PULL_REQUEST>` (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) |
 | How many merges that is | 6 |
 | Program files changed | `133 files changed, 3255 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | 287 functions, every definition the same; no rule, no index and no database rule changes |
