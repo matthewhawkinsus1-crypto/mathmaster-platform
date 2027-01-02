@@ -1,6 +1,6 @@
 # The Monday release, the new student view and the finished work that was switched off: the prompt for the owner's terminal
 
-**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, pull requests 6 and 7, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
+**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
 
 **This page is not a yes.** It has two writing steps, the index file and the release, and each has its own typed yes. Not run by anybody yet.
 
@@ -43,8 +43,8 @@ It comes after the second settings release, which was closed on 1 January 2027.
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
 | The commit to release | `<MONDAY_COMMIT>` |
 | Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9 and 10, which are for tests only) · 2. the new student view, with a teacher's Classic choice #1044 (25, three of them, `main-11`, `19c` and `19d`, for tests and checks only) · 3. the switch-on set, with the look-alike set #1045 (17) · 4. the export's mend #1046 (1) · 5. the demo's two patches #1047 (2) · 6. checks of today's view, tests only `<CLASSIC_CHECK_PULL_REQUEST>` (1) · 7. nothing lies on the graphing calculator's keys (`19e`, students see it) `<GRAPHING_KEYS_PULL_REQUEST>` (1) |
-| How many merges that is | 7 |
+| Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9 and 10, which are for tests only) · 2. the new student view, with a teacher's Classic choice #1044 (25, three of them, `main-11`, `19c` and `19d`, for tests and checks only) · 3. the switch-on set, with the look-alike set #1045 (17) · 4. the export's mend #1046 (1) · 5. the demo's two patches #1047 (2) · 6. #1048, two sets in one: checks of today's view, tests only (1), and nothing lies on the graphing calculator's keys (`19e`, students see it) (1) |
+| How many merges that is | 6 |
 | Program files changed | `133 files changed, 3259 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
 | Functions, rules, index | 287 functions, every definition the same; no rule, no index and no database rule changes |
 | What is sent | first the index file alone, only if step 2 says it is needed; then `functions,path-admin,hosting`, **the functions before the website**: "How new lessons start" needs them. About two and a half hours |
@@ -161,7 +161,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-monday/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 7 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. Two things look odd here and are right before the release: the functions' commit is printed with its first 12 characters only, and `≠ local HEAD` stands at both. **STOP on any other difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. Two things look odd here and are right before the release: the functions' commit is printed with its first 12 characters only, and `≠ local HEAD` stands at both. **STOP on any other difference.**
 
 **The switches:**
 
