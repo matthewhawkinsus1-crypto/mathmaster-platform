@@ -1,0 +1,99 @@
+diff --git a/docs/plans/switch-ledger/notes/graphing-calculator-enter-key.md b/docs/plans/switch-ledger/notes/graphing-calculator-enter-key.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bcc6ee9e5f775c8df1e9e790c4db7d1e982d9adc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/graphing-calculator-enter-key.md
+@@ -0,0 +1,9 @@
++# The graphing calculator's Enter key in the new student view
++
++Box **a**: a student sees it, in the new student view only. Asked for by the integrator after the polish walk found it (row N130). **The owner's yes is not recorded yet.**
++
++Beside a question on a school Chromebook (1366 wide) the calculator is narrow, and its round resize button lay over the middle of Enter: a press there added no line. The keys now leave the button 12 more pixels at their right edge, and it stands there, over nothing. Each key is still at least 44px wide. The part of the button that takes a press is 32px wide, was 44; it is as tall as before, and looks the same.
++
++And once a student moved the calculator in a window 650 tall or less, its last row of keys, Enter among them, was out of sight. The rows now share its height there as they do where it opens.
++
++Today's view is not changed. Held by `tests/browser/newStudentViewQuestion.mjs` ("the graphing calculator's keys"), which presses the middle of Enter.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index cb47ace19826351c700f73dffd4502e80c2dcb87..89894313e6accdc44353498284685ee1902fd883 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"764573816528d115","at":"+143,5","box":"a","what":"In the new student view: nothing lies on any key of the graphing calculator, and its last row of keys stays in sight when a student moves it. The owner's yes for this one is not recorded yet (notes/graphing-calculator-enter-key.md)"},
+ {"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 9c820f8fb4de613a9793bd2a950579973d3a8e73..5b065f00b35049b0505c8f72b176152dde6e16de 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -140,7 +140,11 @@ html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathma
+ }
+ /* The graphing calculator's five rows of keys share its own height the same way, 44px each where they fit and never under
+    33: in a window 650 tall or less its last row, pi, e, 0, the point, = and +, was out of sight. */
+-html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-key { min-height: clamp(33px, calc((var(--sv-q-calculator-height) - 252px) / 5), 44px); }
++html[data-question-layout='columns'] [data-graphing-calculator]:has(> [data-graphing-resize]) .gc-key { min-height: clamp(33px, calc((var(--sv-q-calculator-height) - 252px) / 5), 44px); }
++/* Its resize button lay over the middle of Enter: the keys leave it a place of its own beside them, here and where the
++   student moves it. Each key stays at least 44px wide. */
++html[data-question-layout] [data-graphing-calculator]:has(> [data-graphing-resize]) .gc-keys { padding-right: 18px; }
++html[data-question-layout] [data-graphing-resize] { right: -14px !important; width: 32px !important; }
+ html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
+ html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
+ html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index b68c7a67fe92032457c8900b83d3f1e16ffd52da..31c25a3b11a5bc0e309288157750320dcc96389a 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -427,17 +427,43 @@ const frame = () => [
+     check(errors.length === 0, `${label}, no page error`, errors.join('; '));
+     await close();
+   }])),
+-  ...[768, 650, 633, 600, 560].map((height) => [`frame: the graphing calculator's keys at 1366 by ${height}`, async () => {
+-    // A Chromebook's page is 560 to 681 tall under the browser's own bars. The resize corner lies on Enter's corner, as in today's view.
+-    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1366, height } } });
++  ...[[1366, 768], [1366, 650], [1366, 633], [1366, 600], [1366, 560], [1100, 700]].map(([width, height]) => [`frame: the graphing calculator's keys at ${width} by ${height}`, async () => {
++    // A Chromebook's page is 560 to 681 tall under the browser's own bars. Nothing lies on any key, and the resize
++    // button has its own place beside them: it lay on the middle of Enter, and a press there added no line.
++    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width, height } } });
++    const at = `at ${width} by ${height}`;
+     await press(page, /alculator$/);
+     await page.locator('[data-graphing-keys-toggle]').click();
+     await page.waitForTimeout(700);
+-    const keys = await page.locator('[data-graphing-calculator="docked"] .gc-key').evaluateAll((all) => all.map((key) => {
+-      const { left, top, bottom, width, height: tall } = key.getBoundingClientRect();
+-      return { name: key.getAttribute('aria-label') || key.innerText, tall, whole: [top + 2, bottom - 2].every((y) => key.contains(document.elementFromPoint(left + width / 3, y))) };
+-    }));
+-    check(keys.length === 35 && keys.every((key) => key.whole && key.tall >= 33), `frame: at 1366 by ${height} every key of the graphing calculator is in sight as its keys come up`, JSON.stringify([keys.length, keys.filter((key) => !key.whole || key.tall < 33)]));
++    const look = () => page.evaluate(() => {
++      const corner = document.querySelector('[data-graphing-resize]').getBoundingClientRect();
++      return [...document.querySelectorAll('[data-graphing-calculator] .gc-key')].map((key) => {
++        const { left, top, right, bottom, width: wide, height: tall } = key.getBoundingClientRect();
++        const points = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]];
++        return { name: key.getAttribute('aria-label') || key.innerText, wide, tall,
++          whole: points.every(([x, y]) => key.contains(document.elementFromPoint(left + wide * x, top + tall * y))),
++          clear: right <= corner.left || bottom <= corner.top };
++      });
++    });
++    const lines = () => page.locator('[data-graphing-calculator] [data-graphing-row-id].gc-row').count();
++    for (const where of ['as its keys come up', 'moved by the student']) {
++      if (where !== 'as its keys come up') {
++        await page.locator('[data-graphing-move]').focus(); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowRight');
++        await page.waitForTimeout(400);
++      }
++      for (const [tab, count] of [['numbers', width < 1300 ? 36 : 35], ['functions', 25], ['letters', width < 1300 ? 40 : 35]]) {
++        await page.locator(`[data-keypad-tab="${tab}"]`).click();
++        const all = await look();
++        const wrong = all.filter((key) => !key.whole || !key.clear || key.tall < 33 || key.wide < 44);
++        check(all.length === count && wrong.length === 0, `frame: ${at} every key of the graphing calculator's ${tab} is in sight with nothing on it, ${where}`, JSON.stringify([all.length, wrong]));
++      }
++      await page.locator('[data-keypad-tab="numbers"]').click();
++      const before = await lines();
++      const enter = await page.locator('[data-graphing-calculator] [data-key="enter"]').boundingBox();
++      await page.mouse.click(enter.x + enter.width / 2, enter.y + enter.height / 2);
++      await page.waitForTimeout(300);
++      check(await lines() === before + 1, `frame: ${at} a press in the middle of Enter adds a line, ${where}`, JSON.stringify([before, await lines()]));
++    }
+     await close();
+   }]),
+   ['frame: a screen with no strip of its own', async () => {
