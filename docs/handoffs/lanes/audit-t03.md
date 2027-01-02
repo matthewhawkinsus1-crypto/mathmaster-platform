@@ -2,7 +2,29 @@
 
 **Branch:** `claude/lane-audit-t03`. **Reports to:** the lanes lead. **Audits:** the track 3 lane.
 
-## Now (30 December 2026)
+## Now (2 January 2027)
+
+The owner has answered C1 to C10 (Q972 to Q981), and the track builds on them from today. No piece of it has come to me yet.
+
+**The base is rebuilt by me:** main `79087a5276b4` (tree `1916d77183a1`) and the 46 patches after it in `FINAL-LIST.tsv` at `6c60b42dc`, every sum and every tree after equal, give `a709300a41d6`. Patches 01 and 02 of this track do not go on that tree as they are (one row of the switches table has moved, and 02 stands on 01): they are to be cut again, and I will read them again.
+
+**My own answer, written before any of the builder's new work was read: what each answer must come to, and what I will try.**
+
+| Answer | What must be true, each with a test that fails without it |
+| --- | --- |
+| C1, the signed agreement is the yes | A visit starts only in a district whose record says so, written by the owner's own step and never by default; no record, no visit |
+| C2, a district may ask to be asked each time | Such a district is refused until that screen exists, and the refusal says why |
+| C3, two hours; 30 minutes | The server decides, by its own clock, at each request and not only at the start; nothing a browser sends can lengthen either; a new start is a new line |
+| C4, names and classes without a further reason | The answer holds those and nothing more: ID numbers and email addresses are not in what is sent, not only hidden on the page |
+| C5, three things stay hidden in an opened record | Support plans, discipline and family contacts are not in what is sent, wherever they are kept, copies and notes in other records too |
+| C6, the record of a visit | Who, when, why, when it ended and which student; read by that district's administrators, all of it, older ones too; refused to its teachers, its students and every other district |
+| C7, one button ends it | It ends at once, at the next request; any administrator of that district and nobody else's; a second press and a press too late do no harm; the line says who ended it |
+| C8, kept, then deleted 30 days after | They leave with the rest of the district's records, and not before; no other deletion takes them; they are in the district's own export |
+| C9, one account | The one account is a fixed one; a second is refused; nothing in the app can add one |
+| C10, two steps stay at the terminal | No page and no server function does either |
+| All of it | Off as shipped: the built site is the base's byte for byte, and every function answers as it did. View only: nothing in a visit writes but its own lines |
+
+## Before (30 December 2026)
 
 **Patch 01, third cut: TAKE. Patch 02, second cut: TAKE. Nothing is owed.** The lane reports the whole platform suite on 02: 25,595 tests, 25,593 pass, 0 fail, 2 skipped (the same two as on 01). I did not run it on that tree myself. On the integrator's end `d2941fbe7e47` with track 2's newer 01 and 02 (tree `d6272ff9178c`) the lane reports: platform 26,210 pass, 0 fail, 2 skipped; callable 226, deletion 78, purge 53, rules 618, all pass. Not run there: roster link, `tests/tools`, lint, the built website, browser jobs. I have not rebuilt that tree.
 
@@ -77,4 +99,4 @@ sha256 `9651e11a5018`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `6888e83f7572
 
 ## Other jobs
 
-Track 14's newer cuts: `docs/handoffs/lanes/audit-t14-newer-cuts.md` (01b, 01c and the last 02 and 03 TAKE; 02 and 03 wait for the owner's yes only; 04 and 05, third cut, TAKE). Track 10's batch 1: `docs/handoffs/lanes/audit-t10.md`. Track 18's third cut: `docs/handoffs/lanes/audit-t18-third-cut.md`. Track 17's second cut, asked by the lanes lead: `docs/handoffs/lanes/audit-t17-second-cut.md`. `tests/tools` on that tree: 2,165 of 2,165. Audit one has the third cut.
+Tracks 13 and 14 together: `docs/handoffs/lanes/audit-t13-t14-together.md` (TAKE, everything off). Track 14's newer cuts: `docs/handoffs/lanes/audit-t14-newer-cuts.md` (01b, 01c and the last 02 and 03 TAKE; 02 and 03 wait for the owner's yes only; 04 and 05, third cut, TAKE). Track 10's batch 1: `docs/handoffs/lanes/audit-t10.md`. Track 18's third cut: `docs/handoffs/lanes/audit-t18-third-cut.md`. Track 17's second cut, asked by the lanes lead: `docs/handoffs/lanes/audit-t17-second-cut.md`. `tests/tools` on that tree: 2,165 of 2,165. Audit one has the third cut.
