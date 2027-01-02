@@ -1,21 +1,23 @@
 diff --git a/docs/plans/switch-ledger/notes/kept-after-sign-out.md b/docs/plans/switch-ledger/notes/kept-after-sign-out.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..124db349a6d4b03b9b698f96fb2ec2e6631487d2
+index 0000000000..2a97645ef0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/kept-after-sign-out.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,11 @@
 +# What a shared device keeps after a sign-out
 +
 +Box **d**. The delete a teacher's sign-out owes is now done on the sign-in page, or as the page next starts, whichever comes first, and the app is drawn for nobody before it. A sign-out waits no longer than before.
 +
 +As before, nothing is deleted while any account's work is unsent or another tab is open: then it stays owed, and the app opens.
 +
++It keeps nobody out. When it cannot be done, the app opens all the same, with the delete still owed, and nothing is deleted under the open app.
++
 +What somebody may notice: the sign-in page can load once more, or a sign-in shows "Finishing sign in…" a little longer. The sign-in holds. With nothing owed, nothing changes, and no code is added to a first load but the question whether something is owed.
 +
 +Held by `tests/platform/storedCopy.test.mjs` and `tests/browser/realRules/storedCopyJourney.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..dfb926335715d3e9b063fdde86535a743bba81bd
+index 0000000000..dfb9263357
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
 @@ -0,0 +1,5 @@
@@ -26,49 +28,53 @@ index 0000000000000000000000000000000000000000..dfb926335715d3e9b063fdde86535a74
 +]
 diff --git a/docs/plans/switch-ledger/src/app/shell/keptAfterSignOut.js.json b/docs/plans/switch-ledger/src/app/shell/keptAfterSignOut.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..57b9871f09f9651eced783af9b33fb62327dabe3
+index 0000000000..08ec0642b9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/shell/keptAfterSignOut.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"719a40abffe9b5c5","at":"+1,47 (added)","box":"d","what":"What a shared device keeps after a sign-out: new: before App is drawn, sees to a delete that is owed; the code comes only then (notes/kept-after-sign-out.md)"}
++{"key":"0ae8762caec7cfb4","at":"+1,69 (added)","box":"d","what":"What a shared device keeps after a sign-out: App waits while a delete is owed, and never for long (notes/kept-after-sign-out.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json b/docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json
-index 1fc59f530d7fd5f8d3df65c67d26973b16f705a8..d946d018996f4561f2245be32b698dfc39fdb4dd 100644
+index 1fc59f530d..ac0e7ba773 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json
-@@ -1,3 +1,14 @@
+@@ -1,3 +1,18 @@
  [
 -{"key":"2e66fe720e0a9449","at":"+1,211 (added)","box":"d","what":"the records this browser keeps for a teacher are deleted when they sign out or a student leaves them; never while any account's work is unsent or another tab is open"}
 +{"key":"000fbe58f5c76c25","at":"+21","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
 +{"key":"026d07f62eafa24c","at":"+30,2","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
 +{"key":"1094e64b862b17c4","at":"+10,3","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
-+{"key":"127afac177986a95","at":"+129","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
++{"key":"1474d01b63190cba","at":"+131","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
 +{"key":"16f26289b6164d16","at":"+36","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
-+{"key":"281303e4c0eb4168","at":"+216,8","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
++{"key":"2706d88a2f8d5556","at":"+187,2","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
 +{"key":"2e66fe720e0a9449","at":"+1,211 (added)","box":"d","what":"the records this browser keeps for a teacher are deleted when they sign out or a student leaves them; never while any account's work is unsent or another tab is open"},
++{"key":"36ed57fa353251e8","at":"+101,2","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
 +{"key":"46c418f6d66f78bd","at":"+33,2","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
++{"key":"56fb5a1c688b81f4","at":"+221,22","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
++{"key":"5719ca12f977973b","at":"+139,9","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
 +{"key":"5d7c71ccf6edef4d","at":"+38","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
-+{"key":"c5fa2687f34bbd48","at":"+153,13","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
-+{"key":"ed63d1f2fc152272","at":"+126","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
-+{"key":"ee0fa2d0e15882aa","at":"+137,9","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"}
++{"key":"61c0af25d159490c","at":"+184,2","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
++{"key":"a0d1fa14a02e2231","at":"+155,15","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
++{"key":"aea57f90bee5e44b","at":"+128","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"},
++{"key":"f07066e80604c916","at":"+194","box":"d","what":"What a shared device keeps after a sign-out: the delete is owed until it is done, and can be done before the app opens (notes/kept-after-sign-out.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
-index 99c6b7a7ba4be86b193754b36048879dd0420b70..17cabf656fa51549678c74285c6870ebfb5e92c0 100644
+index 99c6b7a7ba..1e53eccd10 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
-@@ -1,7 +1,9 @@
- [
+@@ -2,7 +2,9 @@
  {"key":"1a01aab4a45396d2","at":"+26","box":"d","what":"takes onDemandCode, to load storedCopy.js after Home"},
  {"key":"1ad96c222386f856","at":"+39,29","box":"d","what":"loads storedCopy.js after Home, or as the teacher signs out; a sign-out waits at most 1.5 s for it, and then the delete is owed; Home's check is told what was typed there"},
-+{"key":"453c7a68f28c437c","at":"+47,5","box":"d","what":"What a shared device keeps after a sign-out: a delete that is owed is done on the sign-in page (notes/kept-after-sign-out.md)"},
  {"key":"4a82a79a7976aecb","at":"+28","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
 +{"key":"52c8cf20b7f3d872","at":"+42","box":"d","what":"What a shared device keeps after a sign-out: a delete that is owed is done on the sign-in page (notes/kept-after-sign-out.md)"},
  {"key":"87dd7a9d39eb3a86","at":"+35","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
++{"key":"94441017b4175615","at":"+47,5","box":"d","what":"What a shared device keeps after a sign-out: a delete that is owed is done on the sign-in page (notes/kept-after-sign-out.md)"},
  {"key":"9907f1140138b68b","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"f868239bf30fa682","at":"+35","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
 diff --git a/src/app/shell/AppShell.jsx b/src/app/shell/AppShell.jsx
-index 0fce4edb7e2c415a5ca87f5810ffd4cc942994f1..759ac16e2e1534cd878c574d2615cd14d110a49e 100644
+index 0fce4edb7e..759ac16e2e 100644
 --- a/src/app/shell/AppShell.jsx
 +++ b/src/app/shell/AppShell.jsx
 @@ -19,6 +19,7 @@ import { useAuth } from '../../auth/AuthProvider.jsx';
@@ -98,15 +104,19 @@ index 0fce4edb7e2c415a5ca87f5810ffd4cc942994f1..759ac16e2e1534cd878c574d2615cd14
        <App />
 diff --git a/src/app/shell/keptAfterSignOut.js b/src/app/shell/keptAfterSignOut.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..b5cc862c451d0f8a453e4215ff3dca23567c53bb
+index 0000000000..08a00c0111
 --- /dev/null
 +++ b/src/app/shell/keptAfterSignOut.js
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,69 @@
 +/*
 + * WHAT A SHARED DEVICE KEEPS AFTER A SIGN-OUT, SEEN TO BEFORE THE APP OPENS.
 + *
 + * app/teacher/storedCopy.js deletes it, and says when it may not. What is
 + * owed is done here, before App is drawn for anyone.
++ *
++ * It never keeps anyone out. Code that could not load is asked for again once
++ * somebody has signed in, and after WAIT_MS of waiting App opens with the
++ * delete still owed, as it does when there is unsent work or another tab.
 + *
 + * The code comes only when something is owed: nobody's first load has it.
 + */
@@ -118,16 +128,25 @@ index 0000000000000000000000000000000000000000..b5cc862c451d0f8a453e4215ff3dca23
 +  try { return JSON.parse(localStorage.getItem(MARK_KEY))?.due === true; } catch { return false; }
 +};
 +
-+const deleteNow = () => import('../teacher/storedCopy.js').then((copy) => copy.deleteOwed());
++export const WAIT_MS = 10000;
++const ASK_AGAIN_MS = 500;
++// App opens, or a delete begins: whichever is first stops the other, for a delete would close Firestore under App.
++const oneOrTheOther = () => {
++  let first = null;
++  const claim = (who) => () => { first ||= who; return first === who; };
++  return { mayDelete: claim('delete'), mayOpen: claim('app') };
++};
++const deleteNow = (mayDelete) => import('../teacher/storedCopy.js').then((copy) => copy.deleteOwed(mayDelete));
 +
 +/** Whether App has to wait. `status` is the account's (auth/AuthProvider.jsx). */
-+export function useKeptAfterSignOut(status, { remove = deleteNow, startAgain = () => window.location.reload() } = {}) {
++export function useKeptAfterSignOut(status, { remove = deleteNow, startAgain = () => window.location.reload(), limit = WAIT_MS } = {}) {
 +  const [waiting, setWaiting] = useState(deleteIsOwed);
-+  const [failure, setFailure] = useState(null);
++  const [failed, setFailed] = useState(0);
 +  // 'none' yet on this page, 'here', or 'left'.
 +  const [visit, setVisit] = useState('none');
 +  const [again, setAgain] = useState(false);
-+  const asked = useRef(false);
++  const asking = useRef(false);
++  const [turn] = useState(oneOrTheOther);
 +  const present = status === 'ready';
 +
 +  // In the same render, so that nothing is drawn first.
@@ -138,19 +157,28 @@ index 0000000000000000000000000000000000000000..b5cc862c451d0f8a453e4215ff3dca23
 +  if (!present && visit === 'here') setVisit('left');
 +
 +  useEffect(() => {
-+    if (!waiting || asked.current) return;
-+    asked.current = true;
-+    // False: the page is starting again.
-+    remove().then((open) => { if (open) setWaiting(false); }, setFailure);
-+  }, [waiting, remove]);
++    if (!waiting || asking.current || (failed && !present)) return undefined;
++    const ask = () => {
++      asking.current = true;
++      // False: the page is starting again.
++      remove(turn.mayDelete).then((open) => { if (open) setWaiting(false); }, () => { asking.current = false; setFailed((times) => times + 1); });
++    };
++    if (failed < 2) { ask(); return undefined; }
++    const timer = setTimeout(ask, ASK_AGAIN_MS);
++    return () => clearTimeout(timer);
++  }, [waiting, present, failed, remove, turn]);
++  useEffect(() => {
++    if (!waiting || !present) return undefined;
++    // A delete that has begun says itself when it is over (storedCopy.js DELETE_WAIT_MS).
++    const timer = setTimeout(() => { if (turn.mayOpen()) setWaiting(false); }, limit);
++    return () => clearTimeout(timer);
++  }, [waiting, present, limit, turn]);
 +  useEffect(() => { if (again) startAgain(); }, [again, startAgain]);
 +
-+  // Code that cannot load is AppErrorBoundary's to say, as App's own is; the sign-in page stays.
-+  if (failure && present) throw failure;
 +  return waiting || again;
 +}
 diff --git a/src/app/teacher/storedCopy.js b/src/app/teacher/storedCopy.js
-index cbf662894c8b89f651800e46d50092236f87833f..84c88da81e2019bd79e30b0e8e3482fdfb5a0ea2 100644
+index cbf662894c..f10366f4bd 100644
 --- a/src/app/teacher/storedCopy.js
 +++ b/src/app/teacher/storedCopy.js
 @@ -7,7 +7,9 @@
@@ -192,49 +220,60 @@ index cbf662894c8b89f651800e46d50092236f87833f..84c88da81e2019bd79e30b0e8e3482fd
  const LEAVING_KEY = 'mathmaster.storedCopy.leaving.v1';
  const TRIED_KEY = 'mathmaster.storedCopy.tried.v1';
  export const SEND_WAIT_MS = 3000;
-@@ -118,10 +123,10 @@ export const createStoredCopy = ({
+@@ -93,6 +98,8 @@ export const createStoredCopy = ({
+   const look = () => store.look(now());
+   const forget = () => { try { storage.removeItem(MARK_KEY); } catch { /* storage blocked: none was kept */ } };
+   const keep = (mark) => { try { storage.setItem(MARK_KEY, JSON.stringify(mark)); } catch { /* storage blocked: nothing is owed or remembered */ } };
++  const markAsKept = () => { try { return storage.getItem(MARK_KEY); } catch { return null; } };
++  const putBack = (text) => { try { storage.setItem(MARK_KEY, text); } catch { /* storage blocked or full: it stays owed */ } };
+   const owe = () => keep({ uid: readMark(storage)?.uid || '', ids: [], due: true });
+ 
+   // Writes on their way are given a moment to arrive.
+@@ -118,10 +125,10 @@ export const createStoredCopy = ({
    };
  
    /** 'deleted', 'nothing' (none kept), 'owed' (not tried), or 'stuck': tried, and perhaps not done, but Firestore has closed. */
 -  const remove = async () => {
-+  const remove = async (own = 1) => { // own: the tabs that are this page's, none before the app has opened
++  const remove = async (own = 1, mayDelete = () => true) => { // own: the tabs that are this page's, none before the app has opened
      const found = await look();
      if (!found) return 'nothing';
 -    if (found.unsent || found.tabs > 1) return 'owed';
-+    if (found.unsent || found.tabs > own) return 'owed';
++    if (found.unsent || found.tabs > own || !mayDelete()) return 'owed';
      return Promise.race([store.remove().then(() => 'deleted', () => 'stuck'), pause(DELETE_WAIT_MS).then(() => 'stuck')]);
    };
  
-@@ -129,7 +134,15 @@ export const createStoredCopy = ({
+@@ -129,7 +136,15 @@ export const createStoredCopy = ({
      /** Sign out, then delete what was kept. Signing out never waits on, or fails with, the delete. */
      logOut: async (signOut) => {
        await letWritesGo().catch(() => {});
 -      await signOut();
 +      // Owed from now until it is done, so that it is not lost with this page.
-+      const before = storage.getItem(MARK_KEY);
++      const before = markAsKept();
 +      owe();
 +      try {
 +        await signOut();
 +      } catch (error) {
-+        if (before === null) forget(); else storage.setItem(MARK_KEY, before);
++        if (before === null) forget(); else putBack(before);
 +        throw error;
 +      }
        const result = await letTabsGo().then(remove).catch(() => 'owed');
        if (result === 'deleted' || result === 'nothing') forget();
        else owe();
-@@ -137,6 +150,19 @@ export const createStoredCopy = ({
+@@ -137,6 +152,21 @@ export const createStoredCopy = ({
        if (result === 'deleted' || result === 'stuck') reload();
      },
  
-+    /** Before the app opens: the delete that is owed. True when the app may open, false when the page is starting again. */
-+    deleteOwed: async () => {
++    /** Before the app opens: the delete that is owed. True when the app may open, false when the page is starting again. `mayDelete` is asked last: false once the app has opened after all. */
++    deleteOwed: async (mayDelete) => {
 +      const mark = readMark(storage);
 +      if (!mark?.due || Math.abs(now() - Number(mark.tried || 0)) < TRY_AGAIN_MS) return true;
-+      const result = await remove(0).catch(() => 'owed');
++      const result = await remove(0, mayDelete).catch(() => 'owed');
 +      if (result === 'deleted' || result === 'nothing') forget();
 +      if (result !== 'stuck') return true;
-+      // Once, not again and again, should a delete not take.
-+      keep({ ...mark, tried: now() });
++      // Once, not again and again, should a delete not take: only if the time it was tried is kept.
++      const tried = now();
++      keep({ ...mark, tried });
++      if (readMark(storage)?.tried !== tried) return true;
 +      reload();
 +      return false;
 +    },
@@ -242,23 +281,59 @@ index cbf662894c8b89f651800e46d50092236f87833f..84c88da81e2019bd79e30b0e8e3482fd
      /** The students this teacher has now, by the list Home drew from. */
      followRoster: async ({ uid, ids }) => {
        if (!uid) return;
-@@ -187,6 +213,14 @@ export const logOut = (signOut) => {
+@@ -151,16 +181,17 @@ export const createStoredCopy = ({
+         current = listed;
+         due = had.ids.some((id) => !listed.includes(id));
+       }
+-      keep({ uid, ids: current, ...(due ? { due } : {}) });
++      const { tried } = had;
++      keep({ uid, ids: current, ...(due ? { due } : {}), ...(due && tried ? { tried } : {}) });
+       if (!due || !atRest()) return;
+-      // Once, not again and again, should a delete not take.
+-      if (now() - Number(session.getItem(TRIED_KEY) || 0) < TRY_AGAIN_MS) return;
++      // Once, not again and again, should a delete not take, here or before the app opened.
++      if ([session.getItem(TRIED_KEY), tried].some((at) => Math.abs(now() - Number(at || 0)) < TRY_AGAIN_MS)) return;
+       await letWritesGo();
+       if (!atRest()) return;
+       const result = await remove();
+       if (result === 'owed') return;
+       session.setItem(TRIED_KEY, String(now()));
+-      if (result !== 'stuck') keep({ uid, ids: current });
++      keep({ uid, ids: current, ...(result === 'stuck' ? { due, tried: now() } : {}) });
+       if (result !== 'nothing') reload();
+     },
+   };
+@@ -187,6 +218,28 @@ export const logOut = (signOut) => {
    return copy.logOut(signOut);
  };
  
 +/** Called before the app opens, when a delete is owed. Never throws. */
-+export const deleteOwed = async () => {
-+  try { return await inThisBrowser().deleteOwed(); } catch { return true; }
++export const deleteOwed = async (mayDelete) => {
++  try { return await inThisBrowser().deleteOwed(mayDelete); } catch { return true; }
 +};
 +
-+/** The sign-in page is up, and nobody has come: load it again, and what is owed is done there. Not behind another window: a sign-in may be open in it. */
-+export const startAgain = () => { if (!auth.currentUser && document.hasFocus()) window.location.reload(); };
++export const ALONE_MS = 5000;
++/**
++ * The sign-in page is up, and nobody has come: load it again, and what is owed
++ * is done there. Not behind another window, for a sign-in may be open in it;
++ * and only once it has stood like that for a while, for the sign-in of a window
++ * that has just closed may still be arriving. Else the next start does it.
++ */
++export const startAgain = async (untouched = () => true, {
++  someoneIn = () => Boolean(auth.currentUser), inFront = () => document.hasFocus(), reload = () => window.location.reload(), pause = wait,
++} = {}) => {
++  for (let stood = 0; !someoneIn() && inFront() && untouched(); stood += 250) {
++    if (stood >= ALONE_MS) { reload(); return; }
++    // eslint-disable-next-line no-await-in-loop
++    await pause(250);
++  }
++};
 +
  /** Called while Home is on screen; `stillHome` says so, and that nothing was typed there. Never throws. */
  export const followRoster = async (roster, stillHome) => {
    try {
 diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
-index dd4710251babd0bc608d59bc6232b52b55e53c45..ef622c7cd514f2b404bbf470cc2a71635578e6f0 100644
+index dd4710251b..59ebb9fba1 100644
 --- a/src/app/teacher/teacherPanelPrefetch.js
 +++ b/src/app/teacher/teacherPanelPrefetch.js
 @@ -39,12 +39,16 @@ export const TEACHER_PANEL_PREFETCH = Object.freeze([
@@ -275,13 +350,13 @@ index dd4710251babd0bc608d59bc6232b52b55e53c45..ef622c7cd514f2b404bbf470cc2a7163
 +  return signOut().then(() => {
 +    // ../shell/keptAfterSignOut.js. Not under anyone's typing.
 +    visitHome();
-+    code.load().then((copy) => { if (!typed) copy.startAgain(); }).catch(() => {});
++    code.load().then((copy) => copy.startAgain(() => !typed)).catch(() => {});
 +  });
  });
  let typed = false;
  /** A visit to Home, from its first moment: anything typed on it is not to be lost to a new page. Returns the end of the visit. */
 diff --git a/tests/browser/realRules/storedCopyJourney.mjs b/tests/browser/realRules/storedCopyJourney.mjs
-index 780b469ce9badf17104c54149624b3eaf5aaf58d..28f3e7b77964e0dbcad61d3b8deb090ef45141c2 100644
+index 780b469ce9..323c7f3301 100644
 --- a/tests/browser/realRules/storedCopyJourney.mjs
 +++ b/tests/browser/realRules/storedCopyJourney.mjs
 @@ -13,12 +13,13 @@
@@ -291,7 +366,7 @@ index 780b469ce9badf17104c54149624b3eaf5aaf58d..28f3e7b77964e0dbcad61d3b8deb090e
 -//   7. The code that deletes never arrives: signed out in a moment all the same, and the next Home deletes.
 +//   7. The code that deletes never arrives: signed out in a moment all the same, and the next sign-in page deletes.
  //   8. Something typed on Home, and its box left: Home does not load again over it. The next visit to Home does.
-+//   9. What a shared device keeps after a sign-out.
++//   9, A, B. What a shared device keeps after a sign-out: nobody is kept out.
  //
  // Exit code 1 on any finding.
  import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
@@ -333,7 +408,7 @@ index 780b469ce9badf17104c54149624b3eaf5aaf58d..28f3e7b77964e0dbcad61d3b8deb090e
    });
  
    await during('8. something typed on Home', async (page) => {
-@@ -238,6 +238,26 @@ try {
+@@ -238,6 +238,53 @@ try {
      await home(page);
      check(loads.count === 1 && !(await mark(page))?.due, 'the next visit to Home deletes', `${loads.count} loads`);
    });
@@ -357,14 +432,74 @@ index 780b469ce9badf17104c54149624b3eaf5aaf58d..28f3e7b77964e0dbcad61d3b8deb090e
 +    await signedInHere(page);
 +    check(true, 'and when the page loads again');
 +  });
++
++  for (const [name, arrives] of [['A. what a shared device keeps after a sign-out', true], ['B. what a shared device keeps after a sign-out', false]]) {
++    // eslint-disable-next-line no-await-in-loop
++    await during(name, async (page) => {
++      const code = '**/teacher/storedCopy.js*';
++      await page.route(code, (route) => route.abort());
++      await signInTeacher(page);
++      await openGrades(page);
++      await logOut(page);
++      await atSignIn(page);
++      await page.unroute(code);
++      let asked = 0;
++      await page.route(code, (route) => { asked += 1; if (!arrives) return undefined; return asked === 1 ? route.abort() : route.continue(); });
++      await page.reload();
++      await atSignIn(page);
++      await until(async () => asked, (count) => count > 0);
++      const from = Date.now();
++      await page.getByRole('button', { name: "I'm a student" }).click();
++      await page.getByPlaceholder('e.g. S1042').first().fill(STUDENT);
++      await page.getByLabel('PIN', { exact: true }).fill(PIN);
++      await page.locator('.mm-login__submit').first().click();
++      await signedInHere(page);
++      check(Date.now() - from < 60_000, 'the student is signed in and the app is open', `${Date.now() - from} ms`);
++      if (arrives) check(asked === 2 && await mark(page) === null, 'asked for again at the sign-in, and nothing is owed', `${asked} asked`);
++      else check((await mark(page))?.due === true, 'it is still owed');
++    });
++  }
  } catch (error) {
    check(false, 'the journey ran to its end', String(error?.stack || error));
  } finally {
 diff --git a/tests/platform/storedCopy.test.mjs b/tests/platform/storedCopy.test.mjs
-index af3a380d975ef1a385248ee243e6d4b2baabfc8b..f3653c52718408eb8001550bd4a226239a242044 100644
+index af3a380d97..f15f7f0cbc 100644
 --- a/tests/platform/storedCopy.test.mjs
 +++ b/tests/platform/storedCopy.test.mjs
-@@ -253,6 +253,122 @@ test('Home\'s check, a delete owed: the page loads again, but never over a dialo
+@@ -25,18 +25,21 @@ const storageOf = (start = {}) => {
+   return { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key), map };
+ };
+ // `looks`: what each look at the store finds, the last again and again.
+-const setUp = ({ looks = [{ unsent: 0, tabs: 1 }], mark = null, server = [], atRest = true, online = true, removeFails = false } = {}) => {
++const setUp = ({ looks = [{ unsent: 0, tabs: 1 }], mark = null, server = [], atRest = true, online = true, removeFails = false, ...refusing } = {}) => {
+   const did = [];
+   let nowMs = 1_000_000_000;
+   let at = 0;
+   const storage = storageOf(mark ? { [copy.MARK_KEY]: JSON.stringify(mark) } : {});
++  const read = storage.getItem;
++  Object.assign(storage, refusing);
++  const session = storageOf();
+   const made = copy.createStoredCopy({
+     store: {
+       look: async () => { const found = looks[Math.min(at, looks.length - 1)]; at += 1; if (found instanceof Error) throw found; return found; },
+       remove: async () => { did.push('delete'); if (removeFails) throw new Error('refused'); },
+     },
+     storage,
+-    session: storageOf(),
++    session,
+     reload: () => did.push('reload'),
+     online: () => online,
+     serverRoster: async () => { did.push('ask the server'); return server; },
+@@ -44,7 +47,7 @@ const setUp = ({ looks = [{ unsent: 0, tabs: 1 }], mark = null, server = [], atR
+     now: () => nowMs,
+     pause: async (ms) => { nowMs += ms; if (ms === 3000) await new Promise(() => {}); },
+   });
+-  return { ...made, did, mark: () => JSON.parse(storage.getItem(copy.MARK_KEY)), later: (ms) => { nowMs += ms; }, signOut: async () => { did.push('sign out'); } };
++  return { ...made, did, newTab: () => session.map.clear(), mark: () => JSON.parse(read(copy.MARK_KEY)), later: (ms) => { nowMs += ms; }, signOut: async () => { did.push('sign out'); } };
+ };
+ const HAD = { uid: 't1', ids: ['a', 'b'] };
+ 
+@@ -253,6 +256,205 @@ test('Home\'s check, a delete owed: the page loads again, but never over a dialo
    assert.deepEqual(await checkedOn((browser, follow) => { prefetch.visitHome(browser.document)(); follow(); }), ['delete', 'reload']);
  });
  
@@ -421,7 +556,7 @@ index af3a380d975ef1a385248ee243e6d4b2baabfc8b..f3653c52718408eb8001550bd4a22623
 +  for (const [types, expected] of [[false, ['sign out', 'start again']], [true, ['sign out']]]) {
 +    await inBrowser(async ({ did, signOut, type }) => {
 +      let calls = 0;
-+      const code = { load: async () => { calls += 1; if (calls === 1) throw new Error('late'); await new Promise(setImmediate); return { startAgain: () => did.push('start again') }; } };
++      const code = { load: async () => { calls += 1; if (calls === 1) throw new Error('late'); await new Promise(setImmediate); return { startAgain: (untouched) => { if (untouched()) did.push('start again'); } }; } };
 +      await prefetch.logOutAndDelete(signOut, code);
 +      if (types) type();
 +      await new Promise((resolve) => { setTimeout(resolve, 20); });
@@ -436,9 +571,9 @@ index af3a380d975ef1a385248ee243e6d4b2baabfc8b..f3653c52718408eb8001550bd4a22623
 +    const { mount } = await shim.ssrLoadModule('/tests/platform/helpers/rerenderingHookShim.mjs');
 +    const { useKeptAfterSignOut, MARK_KEY } = await shim.ssrLoadModule('/src/app/shell/keptAfterSignOut.js');
 +    const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
-+    const open = (remove) => {
++    const open = (remove, limit) => {
 +      const did = [];
-+      const tools = { remove: async () => { did.push('delete'); return remove(); }, startAgain: () => did.push('start again') };
++      const tools = { remove: async (mayDelete) => { did.push('delete'); return remove(mayDelete); }, startAgain: () => did.push('start again'), ...(limit ? { limit } : {}) };
 +      const page = mount(({ status }) => useKeptAfterSignOut(status, tools), { status: 'loading' });
 +      return { did, page, now: (status) => { page.update({ status }); return page.output; } };
 +    };
@@ -461,11 +596,42 @@ index af3a380d975ef1a385248ee243e6d4b2baabfc8b..f3653c52718408eb8001550bd4a22623
 +      assert.deepEqual([page.output, did], [true, ['delete']], 'the page is starting again');
 +    });
 +    await inBrowser(async () => {
-+      const { page, now } = open(async () => { throw new Error('gone'); });
++      let tries = 0;
++      const { did, page, now } = open(async () => { tries += 1; if (tries === 1) throw new Error('gone'); return true; });
 +      now('signedOut');
 +      await settle();
-+      assert.equal(page.output, true, 'the sign-in page stays');
-+      assert.throws(() => now('ready'), /gone/);
++      assert.deepEqual([page.output, did], [true, ['delete']], 'the sign-in page stays, and nobody is there to ask for');
++      now('ready');
++      await settle();
++      assert.deepEqual([page.output, did], [false, ['delete', 'delete']], 'asked for again as somebody signs in');
++    });
++    await inBrowser(async () => {
++      const { page, now } = open(async () => { throw new Error('gone'); }, 30);
++      now('ready');
++      await settle();
++      assert.equal(page.output, true);
++      await new Promise((resolve) => { setTimeout(resolve, 60); });
++      assert.equal(page.output, false, 'code that never comes keeps nobody out');
++    });
++    await inBrowser(async () => {
++      let may;
++      const { page, now } = open((mayDelete) => { may = mayDelete; return new Promise(() => {}); }, 30);
++      now('signedOut');
++      await new Promise((resolve) => { setTimeout(resolve, 60); });
++      assert.equal(page.output, true, 'the wait is counted from the sign-in');
++      now('ready');
++      await new Promise((resolve) => { setTimeout(resolve, 60); });
++      assert.deepEqual([page.output, may()], [false, false], 'the app is open: nothing is deleted under it');
++    });
++    await inBrowser(async () => {
++      let done;
++      const { page, now } = open((mayDelete) => { assert.equal(mayDelete(), true); return new Promise((resolve) => { done = resolve; }); }, 30);
++      now('ready');
++      await new Promise((resolve) => { setTimeout(resolve, 60); });
++      assert.equal(page.output, true, 'a delete that has begun is waited for');
++      done(true);
++      await settle();
++      assert.equal(page.output, false);
 +    });
 +    for (const mark of [null, HAD]) {
 +      await inBrowser(async () => {
@@ -482,6 +648,58 @@ index af3a380d975ef1a385248ee243e6d4b2baabfc8b..f3653c52718408eb8001550bd4a22623
 +  const shell = readFileSync(path.join(repo, 'src/app/shell/AppShell.jsx'), 'utf8');
 +  assert.match(shell, /const keptFirst = useKeptAfterSignOut\(auth\.status\);/);
 +  assert.match(shell, /if \(keptFirst\) return gate;\n {2}return \(\n {4}<Suspense/, 'before App is drawn');
++});
++
++test('what a shared device keeps after a sign-out, 7', async () => {
++  // A store that cannot be written to (full): what was tried cannot be remembered, so the page does not start again for it.
++  const it = setUp({ looks: [{ unsent: 0, tabs: 0 }], mark: OWED, removeFails: true, setItem: () => { throw new Error('full'); } });
++  for (let start = 0; start < 3; start += 1) assert.equal(await it.deleteOwed(), true);
++  assert.ok(!it.did.includes('reload'), it.did.join());
++  // The app has opened after all: nothing is deleted under it.
++  const late = setUp({ looks: [{ unsent: 0, tabs: 0 }], mark: OWED });
++  assert.equal(await late.deleteOwed(() => false), true);
++  assert.deepEqual([late.did, late.mark()], [[], OWED]);
++});
++
++test('what a shared device keeps after a sign-out, 8', async () => {
++  // Storage that refuses everything never keeps anyone signed in, nor hides why a sign-out failed.
++  const refuse = () => { throw new Error('blocked'); };
++  const it = setUp({ mark: HAD, getItem: refuse, setItem: refuse });
++  await it.logOut(it.signOut);
++  assert.equal(it.did[0], 'sign out');
++  const failed = setUp({ mark: HAD, setItem: refuse });
++  await assert.rejects(failed.logOut(async () => { throw new Error('offline'); }), /offline/);
++});
++
++test('what a shared device keeps after a sign-out, 9', async () => {
++  // Tried before the app opened: Home does not try it again at once, and the other way round.
++  const it = setUp({ looks: [{ unsent: 0, tabs: 0 }], mark: { ...OWED, uid: 't1' }, removeFails: true });
++  assert.equal(await it.deleteOwed(), false);
++  for (let visit = 0; visit < 4; visit += 1) {
++    it.newTab();
++    assert.equal(await it.deleteOwed(), true);
++    await it.followRoster({ uid: 't1', ids: ['a'] });
++    it.later(60_000);
++  }
++  assert.deepEqual([it.did, it.mark().due], [['delete', 'reload'], true]);
++  it.later(copy.TRY_AGAIN_MS);
++  await it.followRoster({ uid: 't1', ids: ['a'] });
++  it.newTab();
++  assert.equal(await it.deleteOwed(), true);
++  assert.deepEqual(it.did, ['delete', 'reload', 'delete', 'reload']);
++});
++
++test('what a shared device keeps after a sign-out, 10', async () => {
++  const stand = async ({ someoneAt = Infinity, behindAt = Infinity, touchedAt = Infinity } = {}) => {
++    let at = 0;
++    const did = [];
++    await copy.startAgain(() => at < touchedAt, { someoneIn: () => at >= someoneAt, inFront: () => at < behindAt, reload: () => did.push('reload'), pause: async (ms) => { at += ms; } });
++    return did;
++  };
++  assert.deepEqual(await stand(), ['reload']);
++  for (const [name, when] of [['a sign-in', 'someoneAt'], ['another window', 'behindAt'], ['typing', 'touchedAt']]) {
++    for (const at of [0, 1000, copy.ALONE_MS]) assert.deepEqual(await stand({ [when]: at }), [], `${name} after ${at} ms`);
++  }
 +});
 +
  test('the workspace asks on Home only, from the moment it opens', () => {
