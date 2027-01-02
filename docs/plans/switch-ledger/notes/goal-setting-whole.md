@@ -27,3 +27,20 @@ beside the district feature `studentGoals`, which is also off. A goal cycle func
 - `firestore.rules`: one deny-all block for `classGoalCycles`. The catch-all already refused it; the block says so.
 - The root administrator's test-data reset does NOT clear `classGoalCycles`: adding it would show one more line in
   the reset's preview with the switches off, which is a visible change and so a question for the owner.
+
+## Patch 02: a student's goal in the class cycle
+
+New: `functions/shared/goalKinds.mjs`, `functions/lib/goalFigureStore.js`, the student half of
+`functions/lib/goalCycleStore.js`, and two callables appended to `functions/mathPathFunctions.js`
+(`getMyGoalCycle`, `setMyCycleGoal`). All box b: each callable is refused while `studentGoals` is off and again
+while the goal cycles switch is off.
+
+Three edits touch code that existed before, all reached only behind `studentGoals` (off), box b:
+
+- `functions/lib/studentGoalStore.js` and `functions/lib/goalEvidenceStore.js` leave a goal that carries a
+  `cycleId` to its cycle. No goal carries one while the goal cycles switch is off, so every answer is as it was.
+  Combining two accounts still ends such a goal like any other.
+- `setMyGoal` refuses when the goal cycles switch is on, so a class has one way to set goals. Off as shipped.
+
+Held by `tests/integration/goalCycleStudent.test.mjs` (the switch-off refusal writes nothing; the earlier
+functions ignore cycle goals) and by the earlier goal tests, which run with the switch off and are unchanged.

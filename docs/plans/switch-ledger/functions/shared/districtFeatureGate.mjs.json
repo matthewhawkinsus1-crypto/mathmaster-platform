@@ -1,4 +1,4 @@
 [
-{"key":"8dafa10bc935482e","at":"+85,3","box":"b","what":"The goal functions listed under studentGoals (off): getGoalEvidenceReport (E1) and the goal cycle callables; no other function's entry changes (notes/goal-setting-whole.md)"},
+{"key":"7ecc9c29b6006eec","at":"+85,3","box":"b","what":"The goal functions listed under studentGoals (off): getGoalEvidenceReport (E1) and the goal cycle callables; no other function's entry changes (notes/goal-setting-whole.md)"},
 {"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
 ]
