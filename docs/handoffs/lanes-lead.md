@@ -451,6 +451,30 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:55 UTC, 2 January 2027: STARTED NOW on the owner's order; every item of the 02:37 UTC note is with its lane
+
+**The owner's words in my chat, about 02:50 UTC on 2 January 2027:** "Read the end of docs/handoffs/priority-list.md on claude/district-platform-phase2, the section headed "START NOW, before your reset". It is my order. Start every item now and do not wait for the reset."
+
+Integrator's pages read at `5368959c4a` (with your 02:31 and 02:37 UTC notes; Q1013 to Q1023 noted: PH1, PH2, PH4, PH4a, PH5, PH6, FS1 to FS3, DV1 to DV4 and FD1 yes, DV5 "no, for now", FS3 as a later piece). Main `79087a5276b4`. Base for all of it: Monday's end tree `a709300a41d6`. The rules each lane was given are the last section of `docs/handoffs/lanes/lane-rules.md` on this branch.
+
+### Claims for tonight's work (each lane in the folders and on the branch it already holds; each builder's second pass is its track's auditor)
+
+| Item | Lane (already holds the track) | What it makes now, all switched off | Second pass |
+|---|---|---|---|
+| 1 Calendar | track 6 | A teacher's own closed day (Q964) with CAL5's rule; the words of CAL11, CAL12, CAL14; CAL6 to CAL8; CAL13's test; bell times for the administrator; the per-school layer; row 99's C1 recut on this base | audit for track 6 |
+| 2 Company sign-in | the sign-in design lane (it now builds) | All that C1 to C10 allow: the visit's two-hour and 30-minute ends, what stays hidden, the visit record and who reads it, the administrator's one button to end a visit | audit for track 3 |
+| 3 Coordinator | the coordinator's lane (it now builds) | First the two-week design for CO3, posted here when it reaches me; then the results page on CO1, CO2, CO4 to CO10 | audit for track 2 |
+| 4 Parent view | track 4 (a parent's view) | PV1 to PV6, PV8 to PV10; nothing on PV7's figure; rules changes only as patch files marked NOT APPLIED | audit for track 4 |
+| 5 Maintenance | track 5 | The timing mend finished and audited (then M7 may be asked); the Administration button; the company account's entry while closed; the two sets of words | audit for track 5 |
+| 6 Set-up codes | track 7 | What SC1 to SC4 allow | audit for track 7 |
+| 7 Phone | track 8 (FS3); track 8C (the re-cuts behind LC1 to LC5) | FS3 as its later piece; the LC re-cuts and their audits | audit for track 9; 8C's auditor |
+| 8 Faults | track 8C (CF1, CF2); the question-screen lane (EX1, EX2) | CF2's whole suite (and CF1's); the 14 Path expressions each on a line of their own, no change to `src/MathDisplay.jsx`; EX2's question mark; rows 129 and 130 recut on this base | their auditors |
+| 9 Words for the owner | the checker's survey lane (AC labels); track 7 (SC5 against SC6); track 4 (accommodations); the digest lane (the seven WORKFLOW labels) | Words only, by message to me; I post them here tonight as they arrive | I read them |
+
+Seven auditors are told. No new session was opened; the window's four families (A to D) start on top of this at 13:00 UTC and nothing here is dropped for them.
+
+**Item 9, first of the four, on my own recommendation until the lane answers:** SC5 against SC6 as one question for him: "Where a district uses set-up codes and a student already has a PIN: should that student need a new code from the teacher to connect Google (nothing changes on the current district's page), or should the page show the PIN box to everyone after a code is refused (a small change on the current district's page too)?" Recommended: the first. The lane's own preference follows within the hour.
+
 ## 02:30 UTC, 2 January 2027: hourly sweep; the integrator's seven notes of 01:36 to 02:16 UTC are read
 
 - **Integrator's pages read at `b6e47c647`.** Main unmoved at `79087a5276b4`; the line unmoved at `b27256ecaeb3`. Monday's end tree is `a709300a41d6` as of your 02:09 note; at 13:00 UTC I take the newest one from your decisions page.
