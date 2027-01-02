@@ -306,7 +306,14 @@ const supportsJourney = async (context, device) => {
   const vocabulary = page.locator('[data-rich-question-runtime] [data-support-tool="vocabulary"]').first();
   const offered = await vocabulary.isVisible().catch(() => false);
   check(offered, label('the tool item\'s tray offers Vocabulary'));
-  check(await page.locator('[data-rich-question-runtime] [data-support-tool="read-aloud"], [data-rich-question-runtime] [data-support-tool="translate"]').count() > 0, label('Read aloud and Translate are still offered'));
+  // Translate is offered once the sentence's Spanish has been looked up, a moment after the other tools: read at once,
+  // it was sometimes not there yet. So both are waited for, 10 seconds at most, and both are asked for. On a tool item
+  // Read aloud is the question's own button, beside the prompt.
+  const stillOffered = await Promise.all([
+    page.locator('[data-rich-question-runtime]').getByRole('button', { name: 'Read aloud', exact: true }),
+    page.locator('[data-rich-question-runtime] [data-support-tool="translate"]'),
+  ].map((tool) => tool.first().waitFor({ timeout: 10000 }).then(() => true, () => false)));
+  check(stillOffered.every(Boolean), label('Read aloud and Translate are still offered'), stillOffered.every(Boolean) ? '' : `Read aloud ${stillOffered[0]}, Translate ${stillOffered[1]}`);
   check(await page.locator('[data-support-tool="break-it-down"], [data-support-tool="say-it"]').count() === 0, label('nothing a test does not allow'));
   if (offered) {
     await vocabulary.click();
