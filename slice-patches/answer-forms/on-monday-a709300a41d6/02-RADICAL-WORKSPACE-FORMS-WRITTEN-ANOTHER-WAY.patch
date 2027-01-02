@@ -1,0 +1,296 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 069babb4e2..45443427a1 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -203,7 +203,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (Q914) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+-| `OTHER_WRITTEN_FORMS` | `functions/shared/otherWrittenFormsSwitch.mjs` (the build defines `globalThis.__OTHER_WRITTEN_FORMS__` from it, `vite.config.js`) | off | a set typed without its braces, as `x = -8 or x = -6` or as `±5`, and a point typed without its brackets or as `x = 6, y = 1`, are marked as the same set or point in them, in a lesson, on My Math Path and in Live Challenge; a Test and its Corrections take the set or the point only in them; off, every answer is marked as before and the build is byte for byte the one without it | `otherWrittenFormsSwitchedOff.test.mjs`, `otherWrittenForms.test.mjs` |
++| `OTHER_WRITTEN_FORMS` | `functions/shared/otherWrittenFormsSwitch.mjs` (the build defines `globalThis.__OTHER_WRITTEN_FORMS__` from it, `vite.config.js`) | off | a set typed without its braces, as `x = -8 or x = -6` or as `±5`, and a point typed without its brackets or as `x = 6, y = 1`, are marked as the same set or point in them, in a lesson, on My Math Path and in Live Challenge (a Test and its Corrections take the set or the point only in them); in the Radical Equation workspace, `{-7, -2}`, `x²` and `2,025` are marked as `-7, -2`, `x^2` and `2025`; off, every answer is marked as before and the build is byte for byte the one without it | `otherWrittenFormsSwitchedOff.test.mjs`, `otherWrittenForms.test.mjs`, `otherWrittenFormsRadicalToolOff.test.mjs`, `otherWrittenFormsRadicalTool.test.mjs` |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+index 4950c117fa..c3d76fb8d2 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+@@ -1,14 +1,20 @@
+ [
+ {"key":"07071eaf049c1c5a","at":"+119","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
++{"key":"14cebd86873a835b","at":"+194","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"14ff98726b0b5451","at":"+166","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"1615aa2512391f14","at":"+182,8","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008, and a rounded candidate stands for the nearest exact one; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"1a41707e11db4a98","at":"+29","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
+ {"key":"2a309daad7012777","at":"+70,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
++{"key":"3f1243d3cb302580","at":"+44,2","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
++{"key":"410bf187d3116415","at":"+32","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"498a1fa456e2aafa","at":"+156,4","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"6314fc580191ea3a","at":"+76","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
++{"key":"71ca8ba8dc753681","at":"+229,2","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"898ba2db1f82d68c","at":"+192","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"8f960590a2b94da9","at":"+14,5","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
+ {"key":"a05baa5a068ca14c","at":"+96","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
+ {"key":"a12aeeab9e2361c0","at":"+142,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+-{"key":"b4ab34d01db244c9","at":"+30,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
++{"key":"b4ab34d01db244c9","at":"+30,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"c83e4fdf6b846cf1","at":"+198","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
++{"key":"f85c227f9b769cfc","at":"+165,2","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
+index 34f29198e6..5178960b56 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
+@@ -1,5 +1,9 @@
+ [
++{"key":"0e83ec7c2133d859","at":"+210","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
++{"key":"6a0f08f2519256fd","at":"+2","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
++{"key":"7167852c8960e35d","at":"+230,6","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"bdb42625e7ac783c","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"d21e87ed50b9067e","at":"+222","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"e92c360ac6f55e63","at":"+215,2","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"f17b7f2d0b26d3b0","at":"+224,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/other-written-forms.md b/docs/plans/switch-ledger/notes/other-written-forms.md
+index 1c0bdd8276..95835c3931 100644
+--- a/docs/plans/switch-ledger/notes/other-written-forms.md
++++ b/docs/plans/switch-ledger/notes/other-written-forms.md
+@@ -9,3 +9,8 @@ Live Challenge too), the teacher's preview and a set's part credit each ask it o
+ Off as shipped: every verdict is the base's, and the browser's build holds none of it (`globalThis.__OTHER_WRITTEN_FORMS__`). It can
+ only make a wrong answer right, never the other way. Which forms count is with the owner. The website and the functions go out
+ together when it is turned on. A stored grade is not touched; an answer marked again later is marked by the rule then in force.
++
++**The Radical Equation workspace** (`signSolutionAnalyzer`, mode `radicalSolve`), behind the same switch: a solution list in braces,
++`{-7, -2}` or `y = {-7, -2}`, is the list; `x²` typed with the power key is `x^2`; and `2,025` is 2025 where a box takes one expression or
++one number. In a list a comma still separates two values. Each is tried only where the entry could not be read at all, so no right
++answer can become wrong. Proof: `otherWrittenFormsRadicalToolOff.test.mjs` (off), `otherWrittenFormsRadicalTool.test.mjs` (on).
+diff --git a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+index 2c59784f5a..861074422c 100644
+--- a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
++++ b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+@@ -29,6 +29,7 @@ import declaration from '../declarations/signSolutionAnalyzer.mjs';
+ import { bindToolGrader } from '../toolGraderBinding.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+ import { parsePolynomial } from '../../algebraicForm.mjs';
++import { OTHER_WRITTEN_FORMS } from '../../otherWrittenFormsSwitch.mjs';
+ import { decimalTolerance, matchesNumericAnswer, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   RADICAL_SOLVE_DEFAULT,
+@@ -40,6 +41,8 @@ import {
+   sameIntervalSelection,
+   sameRadicalValueSet,
+   validRadicalCandidates,
++  writtenRadicalNumber,
++  writtenRadicalPower,
+ } from '../../toolMath/signSolutionAnalyzer/signSolutionMath.mjs';
+ 
+ const DEFAULT_NUMERATOR = Object.freeze([{ root: -2, multiplicity: 1 }, { root: 3, multiplicity: 1 }]);
+@@ -159,7 +162,8 @@ const sameTypedPolynomial = (typed, expected) => [...new Set([...typed.keys(), .
+   .every((key) => nearlyEqual(typed.get(key) || 0, expected.get(key) || 0, decimalTolerance(expected.get(key) || 0)));
+ 
+ const expressionPart = (id, label, value, expected, variable) => {
+-  const parsed = filled(value) ? parsePolynomial(entry(value)) : null;
++  let parsed = filled(value) ? parsePolynomial(entry(value)) : null;
++  if (globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) parsed ??= parsePolynomial(writtenRadicalPower(writtenRadicalNumber(entry(value))));
+   return {
+     id,
+     label,
+@@ -187,11 +191,11 @@ const radicalSolve = (question, work) => withKey(
+       const exactSides = exact === undefined ? sides : radicalSolveSides(key.equation, exact);
+       const sideMatches = (typed, side) => matchesNumericAnswer(entry(typed), sides[side], 0.01)
+         && [sides, exactSides].some((at) => at[side] !== null && matchesNumericAnswer(entry(typed), at[side], decimalTolerance(at[side])));
+-      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : sideMatches(row.left, 'left');
++      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : sideMatches((globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) ? writtenRadicalNumber(entry(row.left)) : row.left, 'left');
+       const decided = typeof row.decision === 'string' && DECISIONS.includes(row.decision) ? row.decision : '';
+       return {
+         complete: filled(row.left) && filled(row.right) && decided !== '',
+-        correct: leftRight && sideMatches(row.right, 'right') && decided === (sides.holds ? 'solution' : 'extraneous'),
++        correct: leftRight && sideMatches((globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) ? writtenRadicalNumber(entry(row.right)) : row.right, 'right') && decided === (sides.holds ? 'solution' : 'extraneous'),
+         response: `${variable} = ${value}: ${entry(row.left) || '?'} vs ${entry(row.right) || '?'}, ${decided || '?'}`,
+       };
+     }) : [];
+@@ -222,7 +226,8 @@ const radicalSolve = (question, work) => withKey(
+           isComplete: saysNone || final.kind !== 'blank',
+           isCorrect: key.solutions.length
+             ? !saysNone && Boolean(finalValues) && sameRadicalValueSet(finalValues, key.solutions)
+-            : saysNone && !finalValues,
++            // Beside "no real solution", a list in braces counts for nothing, as before.
++            : saysNone && (((globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) && /[{}]/.test(entry(work.finalAnswer))) || !finalValues),
+           response: saysNone && !finalValues ? 'no real solution' : entry(work.finalAnswer),
+         },
+       ],
+diff --git a/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs b/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
+index 43aae767ff..71b4a51c5e 100644
+--- a/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
++++ b/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
+@@ -1,4 +1,5 @@
+ import { decimalTolerance, nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
++import { OTHER_WRITTEN_FORMS } from '../../otherWrittenFormsSwitch.mjs';
+ 
+ const uniqueSorted = (values = []) => [...new Set(values.map(Number).filter(Number.isFinite))].sort((a, b) => a - b);
+ 
+@@ -206,11 +207,13 @@ export const radicalSolveKey = (spec) => {
+  */
+ const NONE_WORDS = /^(?:none|no(?: real)? (?:solutions?|values?|candidates?)|∅|\{\s*\})$/i;
+ export const parseRadicalValueList = (text, variable = 'x') => {
+-  const raw = typeof text === 'string' || typeof text === 'number' ? String(text).trim() : '';
++  let raw = typeof text === 'string' || typeof text === 'number' ? String(text).trim() : '';
+   if (!raw) return { kind: 'blank', values: [] };
+   if (NONE_WORDS.test(raw)) return { kind: 'none', values: [] };
+   const letter = /^[a-z]$/.test(variable) ? variable : 'x';
+   const prefix = new RegExp(`^${letter}\\s*=\\s*`);
++  // Other written forms: the list as a set, {−7, −2} or y = {−7, −2}.
++  if (globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) raw = raw.replace(prefix, '').match(/^\{([^{}]+)\}$/)?.[1].trim() ?? raw;
+   const pieces = raw.split(/\s*(?:,|;|\bor\b|\band\b)\s*/).filter((piece) => piece !== '');
+   const values = pieces.map((piece) => parseNumericAnswer(piece.replace(prefix, '')));
+   if (!values.length || values.some((value) => value === null)) return { kind: 'unreadable', values: [] };
+@@ -224,6 +227,12 @@ export const sameRadicalValueSet = (typed = [], expected = [], tolerance = 0.01)
+   && expected.every((value) => typed.some((entry) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))))
+   && typed.every((entry) => expected.some((value) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))));
+ 
++/** Other written forms: 2,025 is 2025. Any other comma stays, so it is still no number. */
++export const writtenRadicalNumber = (text) => (/^\s*[+\-−]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?\s*$/.test(text) ? text.replace(/,/g, '').trim() : text);
++
++/** Other written forms: x² typed with the power key is x^2. */
++export const writtenRadicalPower = (text) => text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (digits) => `^${[...digits].map((digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(digit)).join('')}`);
++
+ // "Not real" for the left side at a value where an even root is of a negative.
+ const NOT_REAL_WORDS = /^(?:undefined|not real|non-?real|imaginary|no real (?:value|number)|not a real number|dne|does not exist)$/i;
+ export const isNotRealEntry = (text) => typeof text === 'string' && NOT_REAL_WORDS.test(text.trim());
+diff --git a/tests/platform/helpers/otherWrittenFormsRadicalCases.mjs b/tests/platform/helpers/otherWrittenFormsRadicalCases.mjs
+new file mode 100644
+index 0000000000..2618005254
+--- /dev/null
++++ b/tests/platform/helpers/otherWrittenFormsRadicalCases.mjs
+@@ -0,0 +1,57 @@
++// The Radical Equation workspace's boxes with an entry written another way.
++export const RADICAL_EQUATIONS = Object.freeze({
++  // sqrt(y - 2) - 1 = 5: isolated 6, raised 36, y = 38.
++  ONE: { variable: 'y', radicand: { m: 1, b: -2 }, outside: -1, rhs: { m: 0, b: 5 } },
++  // sqrt(3y + 4) = y: raised y^2, candidates -1 and 4, and only 4 holds.
++  TWO: { variable: 'y', radicand: { m: 3, b: 4 }, outside: 0, rhs: { m: 1, b: 0 } },
++  // sqrt(x + 7) = x + 1: raised x^2 + 2x + 1, candidates -3 and 2.
++  SUM: { variable: 'x', radicand: { m: 1, b: 7 }, outside: 0, rhs: { m: 1, b: 1 } },
++  // sqrt(x) = 45: raised 2025.
++  LARGE: { variable: 'x', radicand: { m: 1, b: 0 }, outside: 0, rhs: { m: 0, b: 45 } },
++  // sqrt(x) = 25: raised 625, which is 5^4.
++  POWER: { variable: 'x', radicand: { m: 1, b: 0 }, outside: 0, rhs: { m: 0, b: 25 } },
++  // sqrt(x) + 1000 = 1005: the check's sides are 1005.
++  LARGE_SIDES: { variable: 'x', radicand: { m: 1, b: 0 }, outside: 1000, rhs: { m: 0, b: 1005 } },
++  // sqrt(x) = -5: no real solution.
++  NONE: { variable: 'x', radicand: { m: 1, b: 0 }, outside: 0, rhs: { m: 0, b: -5 } },
++});
++export const radicalPartIsRight = (tool, equation, part, work) => tool
++  .grade({ type: 'signSolutionAnalyzer', mode: 'radicalSolve', radicalEquation: RADICAL_EQUATIONS[equation] }, work)
++  .parts.find(({ id }) => id === part).isCorrect;
++
++const twoRows = [{ left: '1', right: '-1', decision: 'extraneous' }, { left: '4', right: '4', decision: 'solution' }];
++const largeRow = (left, right) => ({ candidates: '25', rows: [{ left, right, decision: 'solution' }] });
++
++// [name, equation, part, work]
++export const RADICAL_RIGHT_WHEN_ON = Object.freeze([
++  ['candidates in braces', 'TWO', 'candidates', { candidates: '{-1, 4}' }],
++  ['candidates in braces, other order', 'TWO', 'candidates', { candidates: '{4,-1}' }],
++  ['candidates in braces after the letter', 'TWO', 'candidates', { candidates: 'y = {-1, 4}' }],
++  ['one candidate in braces', 'ONE', 'candidates', { candidates: '{38}' }],
++  ['the check of candidates in braces', 'TWO', 'check', { candidates: '{-1, 4}', rows: twoRows }],
++  ['solution in braces', 'TWO', 'final', { finalAnswer: '{4}' }],
++  ['solution in braces with spaces', 'ONE', 'final', { finalAnswer: ' { 38 } ' }],
++  ['y²', 'TWO', 'raise', { raised: 'y²' }],
++  ['x²+2x+1', 'SUM', 'raise', { raised: 'x²+2x+1' }],
++  ['1 + 2x + x²', 'SUM', 'raise', { raised: '1 + 2x + x²' }],
++  ['5⁴', 'POWER', 'raise', { raised: '5⁴' }],
++  ['2,025', 'LARGE', 'raise', { raised: '2,025' }],
++  ['a side with its comma', 'LARGE_SIDES', 'check', largeRow('1,005', '1005')],
++  ['both sides with commas', 'LARGE_SIDES', 'check', largeRow('1,005', '1,005')],
++]);
++export const RADICAL_NEVER_RIGHT = Object.freeze([
++  ['a wrong value in braces', 'TWO', 'candidates', { candidates: '{1, 4}' }],
++  ['a missing value', 'TWO', 'candidates', { candidates: '{4}' }],
++  ['an extra value', 'TWO', 'final', { finalAnswer: '{-1, 4}' }],
++  ['a value between brackets of a point', 'TWO', 'candidates', { candidates: '(-1, 4)' }],
++  ['half a pair of braces', 'TWO', 'candidates', { candidates: '{-1, 4' }],
++  ['another letter', 'TWO', 'candidates', { candidates: 'x = {-1, 4}' }],
++  ['2y², not y²', 'TWO', 'raise', { raised: '2y²' }],
++  ['y³', 'TWO', 'raise', { raised: 'y³' }],
++  ['x²+1', 'SUM', 'raise', { raised: 'x²+1' }],
++  ['5³', 'POWER', 'raise', { raised: '5³' }],
++  ['20,25', 'LARGE', 'raise', { raised: '20,25' }],
++  ['2,026', 'LARGE', 'raise', { raised: '2,026' }],
++  ['a wrong side with its comma', 'LARGE_SIDES', 'check', largeRow('1,006', '1,005')],
++  ['the check of a wrong value in braces', 'TWO', 'check', { candidates: '{-1, 4}', rows: [twoRows[1], twoRows[0]] }],
++]);
+diff --git a/tests/platform/otherWrittenFormsRadicalTool.test.mjs b/tests/platform/otherWrittenFormsRadicalTool.test.mjs
+new file mode 100644
+index 0000000000..61f870a579
+--- /dev/null
++++ b/tests/platform/otherWrittenFormsRadicalTool.test.mjs
+@@ -0,0 +1,39 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import './helpers/otherWrittenFormsSwitchOn.mjs';
++import { RADICAL_NEVER_RIGHT, RADICAL_RIGHT_WHEN_ON, radicalPartIsRight } from './helpers/otherWrittenFormsRadicalCases.mjs';
++
++/*
++ * THE RADICAL EQUATION WORKSPACE WITH OTHER WRITTEN FORMS ON: a solution list
++ * in braces, a power typed as ², and a comma in a large number are the answer.
++ */
++const { default: tool } = await import('../../functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs');
++const { parseRadicalValueList, writtenRadicalNumber } = await import('../../functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs');
++
++test('on: each form is right in its box', () => {
++  for (const [name, ...entry] of RADICAL_RIGHT_WHEN_ON) assert.equal(radicalPartIsRight(tool, ...entry), true, name);
++});
++
++test('on: a wrong, missing or extra value stays wrong, and so does a list that is not a set', () => {
++  for (const [name, ...entry] of RADICAL_NEVER_RIGHT) assert.equal(radicalPartIsRight(tool, ...entry), false, name);
++});
++
++test('on: braces are read by the screen too, so its check rows open', () => {
++  assert.deepEqual(parseRadicalValueList('{-7, -2}', 'y'), { kind: 'values', values: [-7, -2] });
++  assert.deepEqual(parseRadicalValueList('y = {-7, -2}', 'y'), { kind: 'values', values: [-7, -2] });
++  assert.equal(parseRadicalValueList('{ }').kind, 'none');
++  for (const text of ['{-7, -2', '-7, -2}', '(-7, -2)', '{{-7, -2}}', '{-7},{-2}', '{,}', 'z = {-7}']) assert.equal(parseRadicalValueList(text, 'y').kind, 'unreadable', text);
++  // Two values, never the number 2025.
++  assert.deepEqual(parseRadicalValueList('2,025').values, [2, 25]);
++});
++
++test('on: only a comma every three digits is a comma in a number', () => {
++  assert.equal(writtenRadicalNumber('2,025'), '2025');
++  assert.equal(writtenRadicalNumber('-1,234,567.5'), '-1234567.5');
++  for (const text of ['2,02', '20,25', '2,0255', '0,025', '2,025,1', '2 025', '7/2', '']) assert.equal(writtenRadicalNumber(text), text, text);
++});
++
++test('on: "no real solution" with a list still typed is marked as before', () => {
++  assert.equal(radicalPartIsRight(tool, 'NONE', 'final', { finalAnswer: '{5}', noRealSolution: true }), true);
++  assert.equal(radicalPartIsRight(tool, 'NONE', 'final', { finalAnswer: '{5}' }), false);
++});
+diff --git a/tests/platform/otherWrittenFormsRadicalToolOff.test.mjs b/tests/platform/otherWrittenFormsRadicalToolOff.test.mjs
+new file mode 100644
+index 0000000000..20f241e5d2
+--- /dev/null
++++ b/tests/platform/otherWrittenFormsRadicalToolOff.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { OTHER_WRITTEN_FORMS } from '../../functions/shared/otherWrittenFormsSwitch.mjs';
++import tool from '../../functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs';
++import { parseRadicalValueList } from '../../functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs';
++import { RADICAL_NEVER_RIGHT, RADICAL_RIGHT_WHEN_ON, radicalPartIsRight } from './helpers/otherWrittenFormsRadicalCases.mjs';
++
++/* The Radical Equation workspace, off as shipped. On: otherWrittenFormsRadicalTool.test.mjs. */
++test('off: the radical workspace marks each form as it did', () => {
++  assert.equal(OTHER_WRITTEN_FORMS, false);
++  for (const [name, ...entry] of [...RADICAL_RIGHT_WHEN_ON, ...RADICAL_NEVER_RIGHT]) assert.equal(radicalPartIsRight(tool, ...entry), false, name);
++  assert.equal(parseRadicalValueList('{-7, -2}', 'y').kind, 'unreadable');
++  assert.equal(radicalPartIsRight(tool, 'NONE', 'final', { finalAnswer: '{5}', noRealSolution: true }), true);
++});
++
++test('off: every use of the rule asks the switch first', () => {
++  const read = (file) => readFileSync(new URL(`../../functions/shared/${file}`, import.meta.url), 'utf8');
++  const lines = [...read('toolMath/signSolutionAnalyzer/signSolutionMath.mjs').split('\n'), ...read('serverGrading/tools/signSolutionAnalyzer.mjs').split('\n')];
++  const uses = lines.filter((line) => /writtenRadical(Number|Power)\(|\\\{\(\[\^\{\}\]\+\)\\\}|\[\{\}\]/.test(line));
++  assert.equal(uses.length, 5);
++  for (const line of uses) assert.match(line, /\(globalThis\.__OTHER_WRITTEN_FORMS__ \?\? OTHER_WRITTEN_FORMS\)/, line);
++});

@@ -3,6 +3,8 @@
 A fix for boxes that mark an answer right when the work asked for is not done, and what goes with it. **Not applied anywhere.** Counts only here: which
 questions, and how, is with the owner.
 
+**On `main` `39d45ba78f`** (2 January) the same files apply unchanged, end `9f6226f00a8b`. Ledger as ONE merge: passes. Closest tests 2,823, 0 fail. For Monday's line: `on-monday-a709300a41d6/`.
+
 **Base:** `main` `39c9edb0c258` with the three files of `slice-patches/fractions-as-typed/`, which go ahead: tree `615c71011d1e`. `git apply --index`, in `LC_ALL=C ls` order.
 
 | File | sha256 | Tree after | What |

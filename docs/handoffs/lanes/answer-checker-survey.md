@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2027-01-02 03:21 UTC. Track 16: `answer-forms` 01 is cut again for `main` `39d45ba78f`, and all three sets are cut once on Monday's end tree `a709300a41d6`.**
+  - For `main`: new sum `ea3869c83580`, one import line moved; end `c7e117697de4`; ledger passes as ONE merge; closest tests of the three sets 2,689, 2,823 and 2,906, 0 fail; the built site unchanged with the switch off.
+  - For Monday: folders `on-monday-a709300a41d6/`; ends `26850ee4752f`, `a470f6cc5d6c`, `6fe69a64914a`; ledger passes. Code differs only where two of our files meet Monday's look-alike characters. Running: the whole suite on `a470f6cc5d6c` and the comparison of every answer. Both auditors are asked to read. NOT READY.
 - **2027-01-02 02:57 UTC. Track 16: the open questions for the owner, in plain words, newest wording** (sent to the lead at his order; every example run on `main` `39d45ba78f`). The lane recommends yes to each.
   - **AC1.** May a set of answers be right without the curly marks? The answer is {-8, -6}; a student types `-8, -6` or `x = -8 or x = -6`. Today wrong; after, right. A wrong, missing or extra number stays wrong.
   - **AC2.** May `±5` be right for 5 and -5? The answer is {-5, 5}; a student types `±5`. Today wrong; after, right. 20 boxes.

@@ -1,0 +1,215 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 423f9590c4..9b6703285c 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -17,6 +17,7 @@
+ {"key":"5ce1742a5b351674","at":"+953,3","box":"b","what":"the grouped-number rule and the form comparison read a typed look-alike as the plain character themselves, whoever calls them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"65c6c0622b00a392","at":"+30","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"78f0437155e8e557","at":"+1964,2","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"},
+ {"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"98550e97ff1369b4","at":"+1038,5","box":"d","what":"brackets round a negative number, written with a plain or a long minus or a space, mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+@@ -33,5 +34,6 @@
+ {"key":"e44f9dd7cd4255b6","at":"+1227,2","box":"d","what":"a product with a minus inside it, x_1*-x, is minus the term, so its factors and terms can still change places once x(-1) is read as a product (GRADER-NEGATIVE-IN-BRACKETS): part of a wrong answer the grader marked right"},
+ {"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"e8b186a4ac1dcdc4","at":"+9","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
++{"key":"f0f9563dff3bd006","at":"+1967","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"},
+ {"key":"f2493b4f7981755a","at":"+1050","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+index efe8aa3ab6..096c3392e9 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+@@ -4,6 +4,6 @@
+ {"key":"32f8d0cc14d9697c","at":"+110","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+ {"key":"3444305426846e87","at":"+113","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+ {"key":"3f48d02a94905f30","at":"+116","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+-{"key":"a69bf981f7338329","at":"+131,2","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+-{"key":"e84ccf2ce8092248","at":"+119,11","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"}
++{"key":"8e1956e500d93f38","at":"+130,2","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"},
++{"key":"b7562bf917f82403","at":"+119,10","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/fractionAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/fractionAnswer.mjs.json
+new file mode 100644
+index 0000000000..476dbfbaf9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/fractionAnswer.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"2b19f0593f1e528f","at":"+240,2","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"},
++{"key":"2e087620de30431a","at":"+266,5","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"},
++{"key":"c18800f26dc36e5b","at":"+284","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"},
++{"key":"dcdc9ba3ef352e88","at":"+282","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/a-mixed-number-in-brackets.md b/docs/plans/switch-ledger/notes/a-mixed-number-in-brackets.md
+new file mode 100644
+index 0000000000..15c6d28f10
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a-mixed-number-in-brackets.md
+@@ -0,0 +1,7 @@
++# A mixed number in brackets is the same number
++
++Switch: none proposed; it only stops right answers being marked wrong. **It waits for the owner's yes.**
++
++`2 1/2` was read as 5/2 where the key is a number, and `(5/2)` in its brackets, but `(2 1/2)` was marked wrong in lessons and on My Math Path. The two readers of a
++mixed number now read past one pair of brackets, with a sign before them or in them. Where a box asks for a fraction, the entry is no longer held back. Where an
++improper fraction is asked for, it is refused as without the brackets. Proof: `tests/platform/mixedNumberInBrackets.test.mjs`.
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 6145451039..dfc8a786ae 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -1888,8 +1888,10 @@ const exactDecimalOrFraction = (sign, numerator, denominator) => {
+   for (const factor of [2, 5]) while (rest % factor === 0) rest /= factor;
+   return rest === 1 ? `${sign}${numerator / denominator}` : `${sign}\\frac{${numerator}}{${denominator}}`;
+ };
++// In one pair of brackets it is the same number, a sign before them or in them: (3½), −(3½), (−3½).
++const withoutItsBrackets = (text) => text.replace(/^(-?)\((-?[^()]+)\)$/, '$1$2');
+ const mixedNumberShape = (value) => {
+-  const match = MIXED_NUMBER.exec(normalizeAnswer(value));
++  const match = MIXED_NUMBER.exec(withoutItsBrackets(normalizeAnswer(value)));
+   if (!match) return null;
+   const [whole, numerator, denominator] = [Number(match[2]), Number(match[3]), Number(match[4])];
+   const proper = denominator > 0 && numerator > 0 && numerator < denominator;
+diff --git a/functions/shared/answerFormRules.mjs b/functions/shared/answerFormRules.mjs
+index f411af29bb..3e1326725f 100644
+--- a/functions/shared/answerFormRules.mjs
++++ b/functions/shared/answerFormRules.mjs
+@@ -123,13 +123,12 @@ const fractionText = (value) => bracedFractions(value).replace(/[−–—]/g, '
+ 
+ /**
+  * Is the entry written as a fraction, a mixed number or a whole number? One
+- * pair of brackets around a fraction changes nothing, as for a complex number:
+- * the editor's own `\left(\frac38\right)`. Around a mixed number it is held
+- * back, because no grader reads one there: sent, a right answer would cost a try.
++ * pair of brackets around it changes nothing, as for a complex number: the
++ * editor's own `\left(\frac38\right)`. The graders read all of these.
+  */
+ export const isFractionForm = (value) => {
+-  const text = fractionText(value);
+-  return MIXED_SHAPES.some((shape) => shape.test(text)) || FRACTION_SHAPES.some((shape) => shape.test(withoutOuterBrackets(text)));
++  const text = withoutOuterBrackets(fractionText(value));
++  return [...FRACTION_SHAPES, ...MIXED_SHAPES].some((shape) => shape.test(text));
+ };
+ 
+ const sameAsWritten = (value, key) => plain(value) === plain(key);
+diff --git a/functions/shared/fractionAnswer.mjs b/functions/shared/fractionAnswer.mjs
+index 021c3bc6ce..79244e8e6c 100644
+--- a/functions/shared/fractionAnswer.mjs
++++ b/functions/shared/fractionAnswer.mjs
+@@ -237,7 +237,8 @@ export const parseWrittenNumber = (raw) => {
+ /*
+  * A MIXED NUMBER AS WRITTEN: `3\frac{1}{2}`, the editor's compact `3\frac12`,
+  * or a typed `3 1/2` — a whole number, then one fraction of whole numbers, a
+- * sign only in front of the whole. { negative, whole, numerator, denominator },
++ * sign only in front of the whole; or that in one pair of brackets, the sign
++ * before them or in them: (3½), −(3½), (−3½). { whole, numerator, denominator },
+  * or null for anything else (a decimal whole part, a sign inside, a letter).
+  */
+ const readWrittenMixedNumber = (raw) => {
+@@ -262,7 +263,11 @@ const readWrittenMixedNumber = (raw) => {
+     else tokens[index] = { kind: 'number', text: token.text.slice(1) };
+     return Number(token.text[0]);
+   };
+-  const negative = Boolean(accept('-'));
++  // One pair of brackets, a sign before them or in them: (3½), −(3½), (−3½).
++  // Its sign is not kept: only how the number is written is asked.
++  const signed = accept('-');
++  const bracketed = accept('(');
++  if (!signed) accept('-');
+   const whole = digits();
+   if (whole === null) return null;
+   let numerator = null;
+@@ -274,8 +279,9 @@ const readWrittenMixedNumber = (raw) => {
+     numerator = digits();
+     denominator = numerator !== null && accept('/') ? digits() : null;
+   }
++  if (bracketed && !accept(')')) return null;
+   if (numerator === null || denominator === null || index !== tokens.length) return null;
+-  return { negative, whole, numerator, denominator };
++  return { whole, numerator, denominator };
+ };
+ 
+ /**
+diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
+index 32ea18b8f9..a48424f292 100644
+--- a/tests/platform/answerFormRules.test.mjs
++++ b/tests/platform/answerFormRules.test.mjs
+@@ -194,8 +194,9 @@ test('a fraction as the math editor writes it: the box lets through what both gr
+   };
+   const all = { sent: true, right: true, lesson: true };
+   for (const entry of ['2\\frac12', '2\\,\\frac12', '2 1/2', '\\frac52', '\\left(\\frac52\\right)', '\\frac{10}4']) assert.deepEqual(await seen('5/2', entry), all, entry);
+-  // A mixed number in brackets: no grader reads one, so it is not sent and no try is lost.
+-  for (const entry of ['\\left(2\\frac12\\right)', '(2 1/2)', '2\\ \\frac12']) assert.deepEqual(await seen('5/2', entry), { sent: false, right: false, lesson: false }, entry);
++  for (const entry of ['\\left(2\\frac12\\right)', '(2 1/2)']) assert.deepEqual(await seen('5/2', entry), all, entry);
++  // No grader reads this spacing, so it is not sent and no try is lost.
++  for (const entry of ['2\\ \\frac12']) assert.deepEqual(await seen('5/2', entry), { sent: false, right: false, lesson: false }, entry);
+ });
+ 
+ test('a lesson box: the shape guard holds back exactly what the screen and the server refuse for its form, and they agree', () => {
+diff --git a/tests/platform/mixedNumberInBrackets.test.mjs b/tests/platform/mixedNumberInBrackets.test.mjs
+new file mode 100644
+index 0000000000..fb19156ed4
+--- /dev/null
++++ b/tests/platform/mixedNumberInBrackets.test.mjs
+@@ -0,0 +1,60 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { gradeFractionResponse, gradeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { isWrittenInLowestTerms } from '../../functions/shared/fractionAnswer.mjs';
++import { fractionFormProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++/*
++ * A MIXED NUMBER IN BRACKETS IS THE SAME NUMBER.
++ *
++ * `2 1/2` is read as 5/2 where the key is a number, and `(5/2)` is read in its
++ * brackets, but `(2 1/2)` was marked wrong in lessons and on My Math Path
++ * (answerEquivalence.mjs mixedNumberShape, fractionAnswer.mjs).
++ */
++const marks = async (key, typed, { prompt = 'Compute it.', ...field } = {}) => {
++  const question = { type: 'multiAnswer', prompt, answerFields: [{ id: 'a', label: 'Value', answer: key, inputProfile: 'number', ...field }] };
++  const response = { kind: 'fields', fields: [{ id: 'a', value: typed }] };
++  const plan = await mathPath.buildIssuePlan({ prompt, responseFields: [{ id: 'a', inputProfile: 'number', expected: key, ...field }] });
++  const seen = [
++    gradeOrdinaryResponse({ question, response }).isCorrect,
++    gradeServerResponse({ question, response }).isCorrect,
++    (await mathPath.gradeResponse(plan.privateGrading, { responses: { a: typed } })).isCorrect,
++  ];
++  assert.ok(seen.every((mark) => mark === seen[0]), `${key} ${typed}: every surface agrees`);
++  return seen[0];
++};
++
++test('a right mixed number in brackets is right, a sign before them or in them', async () => {
++  for (const [key, typed] of [['5/2', '(2 1/2)'], ['5/2', '\\left(2\\frac12\\right)'], ['2.5', '(2\\frac{1}{2})'], ['-5/2', '(-2 1/2)'], ['-5/2', '-(2 1/2)'], ['-5/2', '-\\left(2\\frac12\\right)'], ['7/3', '(2 1/3)']]) {
++    assert.equal(await marks(key, typed), true, `${key} ${typed}`);
++  }
++});
++
++test('a wrong one is wrong, as it is without the brackets', async () => {
++  for (const [key, typed] of [['5/2', '(2 1/3)'], ['5/2', '(-2 1/2)'], ['5/2', '-(-2 1/2)'], ['5/2', '(2 5/2)'], ['5/2', '(2 1/2'], ['5/2', '((2 1/2)'], ['5/2', '(2)(1/2)'], ['1', '(2 1/2)'], ['1', '2 1/2']]) {
++    assert.equal(await marks(key, typed), false, `${key} ${typed}`);
++  }
++});
++
++test('where an improper fraction is asked for, a mixed number in brackets is refused as one without', async () => {
++  const prompt = 'Write $1\\frac14$ as an improper fraction.';
++  for (const typed of ['1 1/4', '(1 1/4)', '\\left(1\\frac14\\right)']) assert.equal(await marks('5/4', typed, { prompt }), false, typed);
++  assert.equal(await marks('5/4', '(5/4)', { prompt }), true);
++});
++
++test('a fraction question in lowest terms takes it, and still asks for its fraction part in lowest terms', () => {
++  const question = { type: 'fraction', prompt: 'Find the slope.', answer: '7/2', acceptedAnswers: ['7/2'] };
++  for (const [typed, right] of [['3 1/2', true], ['(3 1/2)', true], ['\\left(3\\frac12\\right)', true], ['(3 2/4)', false], ['3 2/4', false]]) {
++    assert.equal(gradeFractionResponse(question, typed).isCorrect, right, typed);
++    assert.equal(fractionFormProblemForResponse(question, typed) === '', right, typed);
++  }
++});
++
++test('in lowest terms: a sign before the brackets or in them, not both, and the brackets closed', () => {
++  for (const typed of ['(3 1/2)', '-(3 1/2)', '(-3 1/2)', '-\\left(3\\frac12\\right)']) assert.equal(isWrittenInLowestTerms(typed), true, typed);
++  for (const typed of ['-(-3 1/2)', '(3 1/2', '3 1/2)', '((3 1/2)', '(3 2/4)']) assert.equal(isWrittenInLowestTerms(typed), false, typed);
++});

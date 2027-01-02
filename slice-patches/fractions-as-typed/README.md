@@ -2,6 +2,8 @@
 
 The integrator brought 01 and 02 forward; 03 is what 02 needs to help every student. **Not applied anywhere. Each of the three has every run asked of it:** see "Runs". 02 and 03 wait for the owner's yes. No switch, no question changes, nothing to publish.
 
+**On `main` `39d45ba78f`** (2 January) the same files apply unchanged: trees `18b8c128dbdb`, `ce27ebae9ea3`, `4119b03feab4`. Ledger as ONE merge: passes. Closest tests 2,689, 0 fail. For Monday's line: `on-monday-a709300a41d6/`.
+
 **Base:** `main` `666581f983f9`, tree `0d5191cb13bc`. `git apply --index`, in order.
 
 **On `main` `39c9edb0c258`** (tree `64c2a6711931`, 31 December) the same files apply unchanged. Trees after 01, 02 and 03: `a37caccaa745`, `b3b124affdb1`, `615c71011d1e`; the ledger passes for the

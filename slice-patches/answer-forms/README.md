@@ -1,6 +1,6 @@
 # Answer forms (track 16): one checker per patch, each behind a switch that is off
 
-**On `main` `39c9edb0c258`** (31 December), over `fractions-as-typed` and `unworked-answers`, the four `on-main-4c57c407` files apply unchanged; the end is `e8899d5488cc`. Ledger as ONE merge: passes. Every run asked of them is in, below. Emulator suites, on the same tree without one browser check: 870 and 168, 0 fail.
+**On `main` `39d45ba78f`** (2 January), over the other two sets (tree `9f6226f00a8b`): trees `68b6d7f2eb2f`, `77909c83b87d`, `04176f25a0a7`, `c7e117697de4`. 01 is cut again, new sum `ea3869c83580`: one import line of `vite.config.js` stands beside a new one of `main`; no other line differs. 02 to 04 are the same files. Ledger as ONE merge: passes. Closest tests 2,906, 0 fail. With the switch off the built site is the one without these files, 878 of 878. The whole suite and the browser jobs below ran on `main` `39c9edb0c258` and were not run again on this one. For Monday's line: `on-monday-a709300a41d6/`.
 
 Base: `225bf1b91d64` (`claude/lane-after-release-set`, tree `73912a073639`; an earlier version of this line named a wrong tree). Apply with `git apply --index`. **Not applied anywhere.**
 The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. Which forms count is the owner's (AC1 to AC3).
@@ -27,7 +27,7 @@ confirmed on these cuts, once the whole suite and the browser jobs are green. Th
 
 | # | sha256 | Tree after |
 | --- | --- | --- |
-| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `3d14e9572cb6cc86d47f039abaa16d0fbff60058a864dfd1e82b396462c453af` | `b0e4a896359b` |
+| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `ea3869c83580bba5938903d92f526510726cae15f7e6056abb9f1081ae6eb8d6` | `b0e4a896359b` |
 | `02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `5e2d9710a9e3ca285d14f3456c306c591d57ea3e3765dbcefeaa017184ffee9b` | `d79ddf1749c5` |
 | `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `6ffc0ad4b498ee51ff70a672ae942ab1150a0ed8b16cca53ab0153b09d782255` | `5b3dfd71b773` |
 | `04-BOARD-AND-MATRIX-LAB-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `3e361b9c0c8ad4596c0773a127c76f0379acbfa35a8e288718293173304a6636` | `cffb525cc490` |

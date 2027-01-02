@@ -1,0 +1,129 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/lineFormPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/lineFormPolicy.mjs.json
+new file mode 100644
+index 0000000000..dc377b5628
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lineFormPolicy.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"712991726e2a3f70","at":"+67","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
++{"key":"8349dfc659d62e07","at":"+53,10","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
++{"key":"86bc73cfb05689a7","at":"+95,2","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
++{"key":"a26ae697cdaf0db7","at":"+64,2","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/the-graders-read-the-question-as-written.md b/docs/plans/switch-ledger/notes/the-graders-read-the-question-as-written.md
+new file mode 100644
+index 0000000000..df5bd60b58
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/the-graders-read-the-question-as-written.md
+@@ -0,0 +1,10 @@
++# The graders read the question as it was written
++
++**What changed.** Some marking rules read the question's own English words: which forms of a line a box takes, and no mixed number where an improper
++fraction is asked for. A student whose prompt is shown in a translation was told "right" by the screen where the server, which marks the authored
++question, marks wrong. The rules now read the authored prompt on both sides. The screen keeps no authored scenario, so a scenario that has a
++translation is read on neither side: then such a rule asks for no form, for every student.
++
++**What stays.** For a question with no translated scenario, the server's marks are the same, and so is the screen for a student with no translation. No question in the repository carries one.
++
++**Where.** `functions/shared/lineFormPolicy.mjs`, and nothing in the first load. Proof: `tests/platform/gradersIgnoreStudentSupports.test.mjs`.
+diff --git a/functions/shared/lineFormPolicy.mjs b/functions/shared/lineFormPolicy.mjs
+index 99937a70db..0726fa2379 100644
+--- a/functions/shared/lineFormPolicy.mjs
++++ b/functions/shared/lineFormPolicy.mjs
+@@ -50,11 +50,21 @@ const stringsWithin = (value, found = [], depth = 0) => {
+   return found;
+ };
+ 
+-/** What the student reads for the question as a whole. */
++const hasTranslatedScenario = (question) => Object.values(isObject(question?.translations) ? question.translations : {}).some((entry) => typeof entry?.scenario === 'string');
++
++/*
++ * What the student reads for the question as a whole, AS AUTHORED: the rules
++ * that read it look for English words, and the server grades the question it
++ * was given. A screen that shows a translation keeps the authored prompt
++ * beside it (src/studentSupport.js); read without it, it said "right" where
++ * the server marks wrong. It keeps no authored scenario, so a scenario that has
++ * a translation is not read on either side.
++ */
+ export const questionTexts = (question = {}) => [
+-  ...['prompt', 'heading', 'instructions', 'stem', 'directions'].flatMap((key) => strings(question?.[key])),
++  ...strings(question?.authoredPrompt ?? question?.prompt),
++  ...['heading', 'instructions', 'stem', 'directions'].flatMap((key) => strings(question?.[key])),
+   ...strings(question?.context),
+-  ...strings(question?.context?.scenario),
++  ...(hasTranslatedScenario(question) ? [] : strings(question?.context?.scenario)),
+   ...['mathDisplay', 'supportingMath', 'equations', 'stimulus', 'table', 'graph', 'visual'].flatMap((key) => stringsWithin(question?.[key])),
+ ];
+ 
+@@ -82,7 +92,8 @@ export const lineFormDecision = (question = {}, field = {}) => {
+   const keys = answerCandidatesForField(field).filter((key) => typeof key === 'string');
+   if (!keys.length || !isLine(keys[0])) return decide('not-a-line');
+   if (!isObliqueLine(keys[0])) return decide('one-letter');
+-  if (typeof question?.prompt !== 'string') return decide('no-question-text');
++  // An authored prompt kept as '' is a question with none of its own, shown with a translated one.
++  if (typeof question?.prompt !== 'string' || question.authoredPrompt === '') return decide('no-question-text');
+   const fieldRequest = formRequestIn(fieldTexts(field));
+   if (fieldRequest) return decide('form-named-by-field', { request: fieldRequest });
+   const questionRequest = formRequestIn(questionTexts(question));
+diff --git a/tests/platform/assignmentKeySplitCoverageGate.test.mjs b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+index 8ebc7e7a6d..6deeb8314c 100644
+--- a/tests/platform/assignmentKeySplitCoverageGate.test.mjs
++++ b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+@@ -267,6 +267,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
+     'quantitiesPrompt', 'rangePrompt', 'tablePrompt', 'xInterceptExistsPrompt', 'xInterceptPrompt', 'xInterceptValuePrompt',
+     'yInterceptExistsPrompt', 'yInterceptPrompt', 'yInterceptValuePrompt', 'zerosPrompt', 'groupNoun', 'leftLabel', 'rightLabel',
+     'authoredPrompt',
++    // Whether a scenario has a translation (lineFormPolicy.mjs): the words a student reads, no key.
++    'translations',
+     // A system's two equations as the item writes them, the labels on the
+     // student's own graph (the Systems Workspace's worked solution names them).
+     'equationLabels',
+diff --git a/tests/platform/gradersIgnoreStudentSupports.test.mjs b/tests/platform/gradersIgnoreStudentSupports.test.mjs
+index 27270d981b..0fb7642e54 100644
+--- a/tests/platform/gradersIgnoreStudentSupports.test.mjs
++++ b/tests/platform/gradersIgnoreStudentSupports.test.mjs
+@@ -30,6 +30,7 @@ import { QUESTION_GRADERS } from '../../functions/shared/serverGrading/serverRes
+ import { GRADING_AUTHORITY } from '../../functions/shared/serverGrading/gradingAuthority.mjs';
+ import { gradeServerResponse, gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+ import { applyStudentSupportToQuestion } from '../../src/studentSupport.js';
++import { gradeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
+ 
+ // Every field applyStudentSupportToQuestion can add or change.
+ const SUPPORT_FIELDS = Object.freeze({
+@@ -173,3 +174,36 @@ test('a translation keeps the authored prompt for graders, and only then', () =>
+   assert.equal(seen.authoredPrompt, '');
+   assert.equal(seen.authoredPrompt ?? seen.prompt, '');
+ });
++
++/*
++ * The answer-box rules that read the question's own words (lineFormPolicy.mjs questionTexts: which line forms a box takes, no mixed number
++ * for an improper fraction) read them as authored, so a student with a translation is told what the server will mark.
++ */
++const BOXES = [
++  // [what the words decide, prompt, translated prompt, scenario, translated scenario, key, entries]
++  ['a line form named by the prompt', 'Write the line in slope-intercept form.', 'Escribe la recta en la forma pendiente-intersección.', null, null, 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
++  ['an improper fraction asked for by the prompt', 'Write $1\\frac{1}{4}$ as an improper fraction.', 'Escribe $1\\frac{1}{4}$ como fracción impropia.', null, null, '5/4', ['1\\frac{1}{4}', '5/4']],
++  ['a scenario that has a translation is read on neither side', 'Write the line.', 'Escribe la recta.', 'Use slope-intercept form.', 'Usa la forma pendiente-intersección.', 'y=-3x+5', ['3x+y=5', 'y=-3x+5'], [true, true]],
++  ['a question with a heading and no prompt of its own', undefined, 'Escribe la ecuación de la recta.', null, null, 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
++];
++test('a translation leaves every answer box marked as the server marks it', () => {
++  for (const [name, prompt, translated, scenario, translatedScenario, key, entries, expected = [false, true]] of BOXES) {
++    const question = {
++      type: 'multiAnswer',
++      ...(prompt === undefined ? { heading: 'Write the equation of the line.' } : { prompt }),
++      ...(scenario ? { context: { scenario } } : {}),
++      translations: { es: { prompt: translated, ...(scenario ? { scenario: translatedScenario } : {}) } },
++      answerFields: [{ id: 'a', label: 'Answer', answer: key }],
++    };
++    const seen = applyStudentSupportToQuestion(question, { translationLanguage: 'es' }).question;
++    assert.equal(seen.prompt, translated, name);
++    if (scenario) assert.equal(seen.context.scenario, translatedScenario, name);
++    const marks = entries.map((value) => {
++      const response = { kind: 'fields', fields: [{ id: 'a', value }] };
++      const server = gradeServerResponse({ question, response }).isCorrect;
++      assert.equal(gradeOrdinaryResponse({ question: seen, response }).isCorrect, server, `${name}: ${value}`);
++      return server;
++    });
++    assert.deepEqual(marks, expected, name);
++  }
++});

@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index e1c04a6744..3435264e38 100644
+index c113711cf0..9e0bff3e8a 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -201,6 +201,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -669,7 +669,7 @@ index 0000000000..705e7dcbf1
 +  }
 +});
 diff --git a/vite.config.js b/vite.config.js
-index c93cec336e..a8bf28a43b 100644
+index e134ba524c..9fd51f9577 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -16,6 +16,7 @@ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculator
@@ -678,9 +678,9 @@ index c93cec336e..a8bf28a43b 100644
  import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 +import { OTHER_WRITTEN_FORMS } from './functions/shared/otherWrittenFormsSwitch.mjs'
  import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
+ import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
- import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
-@@ -79,6 +80,8 @@ export default defineConfig(() => {
+@@ -80,6 +81,8 @@ export default defineConfig(() => {
        'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
        // Points placed on a number line (functions/shared/placePointSwitch.mjs).
        'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),

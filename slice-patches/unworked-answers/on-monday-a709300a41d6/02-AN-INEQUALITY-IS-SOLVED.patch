@@ -1,0 +1,565 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index 66ca235308..4b01048895 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -5,17 +5,17 @@
+ {"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"32e5cfb75212971d","at":"+52","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."},
++{"key":"427389dd00d95ad2","at":"+890,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"87b38243aa9a171f","at":"+150,7","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"8aa7023cc16ea53e","at":"+926,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+-{"key":"8d6e288bf7ec961c","at":"+909,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+-{"key":"a81fef137d4a8a32","at":"+890","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+-{"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
++{"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"fdee3da9f01a2d4c","at":"+910,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+index 248f2f3580..fde8b1c27f 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -3,10 +3,10 @@
+ {"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"7f87023d86927e5c","at":"+31,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"bc26fac97fe38646","at":"+31","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+-{"key":"ecbea7aebb066c8e","at":"+359,3","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"e0f5cff3f2fb3b3a","at":"+360,5","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+index 444a2c9eb3..df8b06a097 100644
+--- a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+@@ -4,17 +4,17 @@
+ {"key":"32c4ca8d8d894078","at":"+58,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"50701889a6a1de2f","at":"+177,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
++{"key":"75499fd4e44b7867","at":"+45,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"770beb0a3f76141e","at":"+313,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+-{"key":"84f0e8df4984c241","at":"+81,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right, read after look-alike characters are read as the plain ones; givenTypedBack.test.mjs, lookAlikeFold.test.mjs"},
+ {"key":"86aee83d14b031fc","at":"+133,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"93020ce6a9b244cf","at":"+45","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"998896106426ffe4","at":"+298","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"},
+ {"key":"b4d1f1c44bb47458","at":"+295,2","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+-{"key":"c6573bf4a764c37a","at":"+45,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"b9d9238bcaeee9ac","at":"+83,3","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words, read after look-alike characters are read as the plain ones; solvedInequality.test.mjs, lookAlikeFold.test.mjs"},
+ {"key":"c793f68d5e058cbf","at":"+288","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"d5675dd2d0a3f0d7","at":"+247","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"df2772b9e551e34c","at":"+76,5","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"e19e74e00dadf972","at":"+60,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+-{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+-{"key":"f9db2966c61a06fd","at":"+244","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
+index 9a52219e90..32bbe553ad 100644
+--- a/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"9f5710c751f0bbab","at":"+10","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"ed8a24e2b9c093b1","at":"+135","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"b169800da9c676ed","at":"+10,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"e23be2159f999d15","at":"+136","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+index d1c73b3e5e..01f91a4aac 100644
+--- a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+@@ -1,7 +1,7 @@
+ [
+-{"key":"264c2b6591b1ae1f","at":"+61","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"2d35fb85482cd7e5","at":"+688","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"bd9c63da9ae9d20f","at":"+259","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"c01f53fa6721b250","at":"+380","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"ee44a3bee3771698","at":"+270","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"333ea60b9994ce8b","at":"+382","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"7986e7b00576db07","at":"+61,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"7a1afad881bd5d49","at":"+690,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"b872feb02ce67771","at":"+260,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"be69ec0a6900ce25","at":"+272","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
+new file mode 100644
+index 0000000000..6651a8e5cc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1201b98441b7631a","at":"+1,48 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json
+new file mode 100644
+index 0000000000..8cd075c35c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"00b2c8f395132cd5","at":"+1,54 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/an-inequality-is-solved.md b/docs/plans/switch-ledger/notes/an-inequality-is-solved.md
+new file mode 100644
+index 0000000000..84dbf89a6b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/an-inequality-is-solved.md
+@@ -0,0 +1,11 @@
++# An inequality is solved when its letter stands alone
++
++**What changed.** A typed box whose key is a solved inequality, one letter against a number, and whose label or question asks to solve it, refuses an inequality that still has solving to do. In a
++lesson, on My Math Path, on a test, in Live Challenge and in a one-box question. No switch: an unsolved inequality was never the asked form.
++
++**What stays.** The solved inequality either way round and in any spelling; a box whose key or accepted answers hold an unsolved one; a question that
++shows an absolute value, whose branches may be written before they are solved; a box with a rule of its own; an item issued before. No mark already
++given is read again.
++
++**Where.** `functions/shared/solvedInequality.mjs`, `functions/shared/solvedInequalityPolicy.mjs`, and one call beside the rule before it in each grader
++(the question typed back). Proof: `tests/platform/solvedInequality.test.mjs`; counts with the patch.
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+index 2ef8846f97..dcddf7a903 100644
+--- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
++++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+@@ -1,9 +1,9 @@
+ [
+ {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+-{"key":"1dc1313790fb40f7","at":"+187,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"4849ceb85563b8ad","at":"+503","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
++{"key":"c0bfde571ff61ceb","at":"+189,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"c8a4c93e8ca3a6ae","at":"+40,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"cb103e6b2489b8a5","at":"+507","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+-{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+-{"key":"f749fad369d45af9","at":"+40,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
+ ]
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 330213396d..96657ae1b7 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -887,7 +887,8 @@ async function buildIssuePlan(question, { dataDisplays } = {}) {
+     issuable: true,
+     reason: null,
+     toolPayload: null,
+-    privateGrading: (await givenTypedBackPolicy()).withGivensGrading(question, improper.withImproperFractionGrading(question, units.withFieldUnitGrading(question, policy.withLineFormGrading(question, privateGradingDefinition(question))))),
++    // A box that asks for a solved inequality is marked so (solvedInequalityPolicy.mjs).
++    privateGrading: (await import('../shared/solvedInequalityPolicy.mjs')).withSolvedInequalityGrading(question, (await givenTypedBackPolicy()).withGivensGrading(question, improper.withImproperFractionGrading(question, units.withFieldUnitGrading(question, policy.withLineFormGrading(question, privateGradingDefinition(question)))))),
+   };
+ }
+ 
+@@ -908,6 +909,8 @@ async function valuesEquivalent(typedValue, field) {
+   if (field.mixedNumbers === false && equivalence.looksLikeMixedNumber(String(actual ?? ''))) return false;
+   // The question typed back is not its answer.
+   if (field.givens && (await import('../shared/givenTypedBack.mjs')).refusesGiven(actual, field)) return false;
++  // Nor is an inequality with the solving left to do.
++  if (field.solvedInequality && (await import('../shared/solvedInequality.mjs')).refusesUnsolved(actual, field)) return false;
+   // A box that asks for a form on top of the value (answerFormRules.mjs): an
+   // entry not written in it is refused, as the Path screen holds it back.
+   if ((await answerFormRules()).answerFormProblem(field, actual, candidates)) return false;
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index 5a6ba04635..88186ed321 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -29,6 +29,7 @@ import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mj
+ import { answerWithoutFieldUnit } from './fieldUnits.mjs';
+ import { pairKeyReader } from './pairKeyReader.mjs';
+ import { refusesGiven } from './givenTypedBack.mjs';
++import { refusesUnsolved } from './solvedInequality.mjs';
+ 
+ export const normalizeMathAnswer = normalizeAnswer;
+ export const parseNumericAnswer = asNumber;
+@@ -358,6 +359,8 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
+ 
+   // The question typed back is not its answer (givenTypedBack.mjs).
+   if (refusesGiven(studentAnswer, field)) return false;
++  // Nor is an inequality with the solving left to do (solvedInequality.mjs).
++  if (refusesUnsolved(studentAnswer, field)) return false;
+ 
+   // A number followed by the unit the box's label already shows (`15 feet`
+   // in "Height after 3 bounces (feet)", `60 mph` in "Speed, in miles per
+diff --git a/functions/shared/ordinaryResponseGrading.mjs b/functions/shared/ordinaryResponseGrading.mjs
+index 6af3c58180..0cff7d906f 100644
+--- a/functions/shared/ordinaryResponseGrading.mjs
++++ b/functions/shared/ordinaryResponseGrading.mjs
+@@ -44,6 +44,8 @@ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
+ import { refusesGiven } from './givenTypedBack.mjs';
+ import { withGivensPolicy } from './givenTypedBackPolicy.mjs';
++import { refusesUnsolved } from './solvedInequality.mjs';
++import { withSolvedInequalityPolicy } from './solvedInequalityPolicy.mjs';
+ import { lookAlikesFolded, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { responseIsBlank, serverGradingSupport, systemKeyCandidates, tableIsFilled } from './ordinaryResponse.mjs';
+ 
+@@ -79,7 +81,8 @@ export const gradeLiteralResponse = (question = {}, rawAnswer) => {
+   // look-alikes read plain; the record keeps what the student typed.
+   const read = lookAlikesFolded(answer);
+   // The question typed back is not its answer (givenTypedBackPolicy.mjs).
+-  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && !refusesGiven(read, withGivensPolicy(question, { acceptedAnswers: accepted })) && (matchesAnyAnswer(read, accepted)
++  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && !refusesGiven(read, withGivensPolicy(question, { acceptedAnswers: accepted }))
++    && !refusesUnsolved(read, withSolvedInequalityPolicy(question, { acceptedAnswers: accepted })) && (matchesAnyAnswer(read, accepted)
+     || matchesAnyNumberWithThousandsSeparators(read, accepted)
+     // The same formula written another way (literalFormulaEquivalence.mjs).
+     || accepted.some((key) => sameLiteralFormula(read, key, question.solveFor)));
+@@ -243,7 +246,7 @@ export const gradeMultiAnswerResponse = (question = {}, responsesById = {}, { fo
+     // GR03: a line field whose question asks for no form takes any equation
+     // of its line, read from the question's own words (lineFormPolicy.mjs).
+     // The screen hands this the whole question too, so both agree.
+-    const isCorrect = response.trim() !== '' && !(pending && field.followThrough) && matchesFieldAnswer(response, withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, field))));
++    const isCorrect = response.trim() !== '' && !(pending && field.followThrough) && matchesFieldAnswer(response, withSolvedInequalityPolicy(question, withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, field)))));
+     return {
+       id: field.id,
+       label: field.label || field.id,
+diff --git a/functions/shared/responseInspector.mjs b/functions/shared/responseInspector.mjs
+index 7200f585b0..0194d5da3c 100644
+--- a/functions/shared/responseInspector.mjs
++++ b/functions/shared/responseInspector.mjs
+@@ -8,6 +8,7 @@ import { resolveServerGradingQuestion } from './questionFamilyGrading.mjs';
+ import { isFamilyBackedQuestion } from './questionFamilyInstance.mjs';
+ import { answerCandidatesForField, matchesFieldAnswer, normalizeMathAnswer, parseNumericAnswer } from './answerUtils.mjs';
+ import { withGivensPolicy } from './givenTypedBackPolicy.mjs';
++import { withSolvedInequalityPolicy } from './solvedInequalityPolicy.mjs';
+ import './formSpecificFieldGrading.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
+@@ -132,7 +133,7 @@ export const buildGradingTrace = ({ question, response, grading } = {}) => {
+     // that asks for no form takes any equation of its line (GR03).
+     fields: list(question.answerFields)
+       .filter((field) => field?.id)
+-      .map((field) => traceField(withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, field))), values[String(field.id)], resultById.get(String(field.id)), keyed.get(String(field.id)))),
++      .map((field) => traceField(withSolvedInequalityPolicy(question, withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, field)))), values[String(field.id)], resultById.get(String(field.id)), keyed.get(String(field.id)))),
+   };
+ };
+ 
+diff --git a/functions/shared/responseInspectorReasons.mjs b/functions/shared/responseInspectorReasons.mjs
+index e36ef09a22..ddcee94c84 100644
+--- a/functions/shared/responseInspectorReasons.mjs
++++ b/functions/shared/responseInspectorReasons.mjs
+@@ -59,6 +59,7 @@ import { LINE_FORM_ANY } from './linearEquationForm.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
+ import { withGivensPolicy } from './givenTypedBackPolicy.mjs';
++import { withSolvedInequalityPolicy } from './solvedInequalityPolicy.mjs';
+ import {
+   gradeOrderedPairResponse,
+   gradeSystemResponse,
+@@ -256,6 +257,7 @@ const writtenFormVariants = (field) => {
+ const fieldRules = (field) => {
+   const rules = [];
+   if (isChoiceAnswerField(field)) rules.push({ rule: 'choice-option', relax: (f) => [without(f, ['inputProfile', 'inputMode', 'type'])] });
++  if (field.solvedInequality) rules.push({ rule: 'solved-inequality', relax: (f) => [without(f, ['solvedInequality'])] });
+   if (field.givens) rules.push({ rule: 'question-typed-back', relax: (f) => [without(f, ['givens'])] });
+   if (fieldRequiresSimplifiedPolynomial(field)) rules.push({ rule: 'simplified-polynomial', relax: (f) => [without(f, ['answerForm'])] });
+   if (answerFormRuleOf(field)) rules.push({ rule: answerFormRuleOf(field) === COMPLEX_STANDARD_FORM ? 'complex-standard-form' : 'fraction-form', relax: (f) => [without(f, ['answerForm'])] });
+@@ -267,7 +269,7 @@ const fieldRules = (field) => {
+ };
+ 
+ const fieldUnit = (question, authored, value) => {
+-  const field = withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, authored)));
++  const field = withSolvedInequalityPolicy(question, withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, authored))));
+   return {
+     id: String(authored.id),
+     label: text(authored.label || authored.id),
+@@ -377,7 +379,7 @@ const acceptsAny = (unit, typed, configs) => configs.some((config) => safely(()
+ 
+ // Rules that name a form of their own; the written-form default adds nothing
+ // to a sentence that already names one.
+-const NAMED_FORM_RULES = new Set(['question-typed-back', 'simplified-polynomial', 'complex-standard-form', 'fraction-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
++const NAMED_FORM_RULES = new Set(['solved-inequality', 'question-typed-back', 'simplified-polynomial', 'complex-standard-form', 'fraction-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
+ 
+ // The configurations left when `chosen` rules are switched off, in order. A
+ // rule with nothing to switch off (written-form on a box with a named form)
+@@ -685,6 +687,7 @@ const v = (value) => ({ value: shownValue(value) });
+ 
+ const EQUIVALENT_RULE_TEXT = Object.freeze({
+   'choice-option': 'it is a choice, and a choice is marked by the option picked.',
++  'solved-inequality': 'this box asks for a solved inequality, with its letter alone.',
+   'question-typed-back': 'it is the question typed back, with the work left to do.',
+   'simplified-polynomial': 'this box asks for a simplified polynomial.',
+   'complex-standard-form': 'this box asks for one complex number in standard form, a + bi.',
+diff --git a/functions/shared/solvedInequality.mjs b/functions/shared/solvedInequality.mjs
+new file mode 100644
+index 0000000000..fbcfafdd76
+--- /dev/null
++++ b/functions/shared/solvedInequality.mjs
+@@ -0,0 +1,48 @@
++/*
++ * AN INEQUALITY IS SOLVED WHEN ITS LETTER STANDS ALONE.
++ *
++ * "Solve 5g + 25 <= 75" is keyed g <= 10, and 5g <= 50 or the question's own
++ * inequality describe the same numbers, so they were marked right with the
++ * solving left to do. A box marked `solvedInequality: true`
++ * (solvedInequalityPolicy.mjs decides which) takes only an entry whose letter
++ * is alone on one side and a number on the other, either way round. What the
++ * number is stays the comparison's own business.
++ *
++ * It imports only the brackets rule beside it (givenTypedBack.mjs, which imports nothing), so answerUtils.mjs can read it.
++ */
++import { withoutOuterBrackets } from './givenTypedBack.mjs';
++
++const RELATION = /<=|>=|<|>/;
++const LETTER = /^\+?(?:1\*?)?(?:\\[A-Za-z]+|[A-Za-z])(?:_(?:\w|\{\w+\}))?$/;
++
++const sidesOf = (value) => {
++  const text = String(value ?? '')
++    .replace(/\\left(?![A-Za-z])|\\right(?![A-Za-z])|\\[,;:! ]|\\quad|\\qquad/g, ' ')
++    .replace(/\\leq?(?![A-Za-z])|≤/g, '<=').replace(/\\geq?(?![A-Za-z])|≥/g, '>=')
++    .replace(/\\lt(?![A-Za-z])/g, '<').replace(/\\gt(?![A-Za-z])/g, '>')
++    // A letter or a number the editor has put in upright type.
++    .replace(/\\(?:mathrm|mathit|mathbf|text|operatorname)\{\s*([^{}\s]+)\s*\}/g, '$1')
++    // What the editor leaves behind with nothing in it, and a mark at the end.
++    .replace(/\\(?:mathrm|mathit|mathbf|text|operatorname)\{\s*\}|_?\{\s*\}|[~&$]/g, '')
++    .replace(/\s+/g, '').replace(/[.,;]$/, '');
++  // A set, or an entry with words in it, is not one inequality: nothing is said of it here.
++  if (/^\\?\{.*[|:]/.test(text) || /\\text|[A-Za-z]{3,}/.test(text.replace(/\\(?!text)[A-Za-z]+|sqrt|abs/g, ''))) return null;
++  const sides = withoutOuterBrackets(text).split(RELATION);
++  return sides.length === 2 && sides.every(Boolean) ? sides.map((side) => side.replace(/^[({]+([A-Za-z])[)}]+$/, '$1')) : null;
++};
++const hasLetter = (side) => /[A-Za-z]/.test(side.replace(/\\?(?:[dt]?frac|sqrt|cdot|times|div|pi)(?![A-Za-z])/g, ''));
++
++/** One letter alone on one side, and no letter on the other: `x > 2`, `2 < x`, `x \ge \frac{1}{2}`. */
++export const isSolvedInequality = (value) => {
++  const sides = sidesOf(value);
++  if (!sides) return false;
++  const [left, right] = sides;
++  return (LETTER.test(left) && !hasLetter(right)) || (LETTER.test(right) && !hasLetter(left));
++};
++
++/** One inequality in which something is left to solve. False for anything that is not one inequality. */
++export const isUnsolvedInequality = (value) => Boolean(sidesOf(value)) && !isSolvedInequality(value);
++
++/** Does this box ask for a solved inequality, and is this entry one still to be solved? */
++export const refusesUnsolved = (entry, field = {}) => field?.solvedInequality === true
++  && String(entry ?? '').length <= 240 && isUnsolvedInequality(entry);
+diff --git a/functions/shared/solvedInequalityPolicy.mjs b/functions/shared/solvedInequalityPolicy.mjs
+new file mode 100644
+index 0000000000..7d71614c06
+--- /dev/null
++++ b/functions/shared/solvedInequalityPolicy.mjs
+@@ -0,0 +1,54 @@
++/*
++ * WHICH BOXES ASK FOR A SOLVED INEQUALITY (solvedInequality.mjs).
++ *
++ * A typed box whose key is one letter against a number, `x > 2`, and whose label
++ * or question asks for it in words: solve, solution, range, domain. "Write an
++ * inequality for the number of boxes" does not: any true one answers that.
++ * Four things keep such a box as it was:
++ *
++ *   - an author who lists an unsolved form among the accepted answers;
++ *   - a question that shows an absolute value: "write the two outside
++ *     inequalities" may be answered before each of them is solved;
++ *   - a label that asks for a restriction or a condition, which may be stated
++ *     before it is solved (`x + 2 >= 0`);
++ *   - a box with a rule of its own (`equivalence`, `gradingMode`, `answerForm`).
++ *
++ * Read like the rules beside it (givenTypedBackPolicy.mjs): by the assignment
++ * grader from the question, and stored at issue in a Path, test or Live
++ * Challenge private grading. An item issued before keeps what it was issued with.
++ */
++import { fieldTexts, questionTexts } from './lineFormPolicy.mjs';
++import { isSolvedInequality, isUnsolvedInequality } from './solvedInequality.mjs';
++
++const ABSOLUTE_VALUE = /\||\\[lr]?vert(?![A-Za-z])|\babs\(/;
++// The words that ask for it: the box's label, or the question's.
++const ASKS_TO_SOLVE = /\b(?:solv(?:e|es|ed|ing)|solutions?|range|domain)\b/i;
++const RESTRICTION = /\b(?:restriction|condition)s?\b/i;
++const keysOf = (field = {}) => [field?.answer, field?.expected, ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []), ...(Array.isArray(field?.accepted) ? field.accepted : [])]
++  .filter((key) => key !== undefined && key !== null);
++const isChoice = (field = {}) => [field?.type, field?.inputProfile].some((kind) => String(kind ?? '').toLowerCase() === 'choice')
++  || [field?.options, field?.choices].some((options) => Array.isArray(options) && options.length > 0);
++
++/** Does this box ask for a solved inequality? */
++export const asksForSolvedInequality = (question = {}, field = {}) => {
++  const keys = keysOf(field);
++  return isSolvedInequality(keys[0]) && !keys.some(isUnsolvedInequality) && !isChoice(field)
++    && !['equivalence', 'gradingMode', 'answerForm'].some((rule) => field?.[rule])
++    && [...fieldTexts(field), ...questionTexts(question)].some((text) => ASKS_TO_SOLVE.test(text))
++    && !fieldTexts(field).some((text) => RESTRICTION.test(text))
++    && ![...questionTexts(question), ...fieldTexts(field)].some((text) => ABSOLUTE_VALUE.test(text));
++};
++
++/** The box, marked to take only a solved inequality when that is what it asks for. */
++export const withSolvedInequalityPolicy = (question = {}, field = {}) => (
++  asksForSolvedInequality(question, field) ? { ...field, solvedInequality: true } : field
++);
++
++/** A Path private grading with the decision stored on each field (its responseFields, in order). */
++export const withSolvedInequalityGrading = (question = {}, grading = {}) => {
++  const authored = Array.isArray(question?.responseFields) ? question.responseFields : [];
++  if (!Array.isArray(grading?.fields)) return grading;
++  return { ...grading, fields: grading.fields.map((field, index) => (
++    asksForSolvedInequality(question, authored[index] || {}) ? { ...field, solvedInequality: true } : field
++  )) };
++};
+diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
+index 9a977ebd7f..92607913db 100644
+--- a/src/platform/simulation/teacherPathRuntime.js
++++ b/src/platform/simulation/teacherPathRuntime.js
+@@ -39,6 +39,8 @@ import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions
+ import { refusesMixedNumber, withImproperFractionGrading } from '../../../functions/shared/improperFractionPolicy.mjs';
+ import { refusesGiven } from '../../../functions/shared/givenTypedBack.mjs';
+ import { withGivensGrading } from '../../../functions/shared/givenTypedBackPolicy.mjs';
++import { refusesUnsolved } from '../../../functions/shared/solvedInequality.mjs';
++import { withSolvedInequalityGrading } from '../../../functions/shared/solvedInequalityPolicy.mjs';
+ import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functions/shared/pathSolutionSupport.mjs';
+ import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
+ import * as answerEquivalence from '../../../functions/shared/answerEquivalence.mjs';
+@@ -186,6 +188,8 @@ const fieldValuesEquivalent = (actual, field) => {
+   if (refusesMixedNumber(actual, field)) return false;
+   // The question typed back is not its answer.
+   if (refusesGiven(actual, field)) return false;
++  // Nor is an inequality with the solving left to do.
++  if (refusesUnsolved(actual, field)) return false;
+   if (Array.isArray(field.units) && field.units.length) {
+     const withoutUnit = answerWithoutFieldUnit(actual, field, candidates);
+     if (withoutUnit !== null && fieldValuesEquivalent(withoutUnit, { ...field, units: [] })) return true;
+@@ -500,7 +504,7 @@ export const createTeacherPathRuntime = ({
+     // and the unit a field's label shows is stored beside it (fieldUnits.mjs).
+     session.privateGrading = toolPayload
+       ? buildPrivateToolGrading(issuedQuestion)
+-      : (fieldGraded ? withGivensGrading(issuedQuestion, withImproperFractionGrading(issuedQuestion, withFieldUnitGrading(issuedQuestion, withLineFormGrading(issuedQuestion, withDigitalSatNumberRules(issuedQuestion, buildFieldGradingDefinition(issuedQuestion)))))) : null);
++      : (fieldGraded ? withSolvedInequalityGrading(issuedQuestion, withGivensGrading(issuedQuestion, withImproperFractionGrading(issuedQuestion, withFieldUnitGrading(issuedQuestion, withLineFormGrading(issuedQuestion, withDigitalSatNumberRules(issuedQuestion, buildFieldGradingDefinition(issuedQuestion))))))) : null);
+     session.privateGradingMode = toolPayload ? 'tool' : (fieldGraded ? 'fields' : 'canonical');
+     // Same rule as production: feedback, hints and the review are held beside
+     // the grading definition and released by attempt, never issued with the
+diff --git a/tests/platform/assignmentKeySplitCoverageGate.test.mjs b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+index 9d9211d078..5f1491209e 100644
+--- a/tests/platform/assignmentKeySplitCoverageGate.test.mjs
++++ b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+@@ -289,6 +289,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
+     'answerFields[].mixedNumbers',
+     // The question's own givens, read from its prompt: typed back, they are not its answer.
+     'answerFields[].givens',
++    // `solvedInequality: true`: the box takes an inequality with its letter alone.
++    'answerFields[].solvedInequality',
+     'answerFields[].gradingMode', 'answerFields[].partialCredit', 'answerFields[].scoreWeight',
+     // Which earlier parts a follow-through part builds on (SP-3): the screen
+     // writes the student's own values into its label. Its answer moves
+diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
+index cd5fcaaa17..0d7ed03e6f 100644
+--- a/tests/platform/responseInspectorReasons.test.mjs
++++ b/tests/platform/responseInspectorReasons.test.mjs
+@@ -95,6 +95,7 @@ test('each box setting that refuses an equal answer is the rule named, never the
+     [{ id: 'z', label: 'Simplified complex number', answer: '6-9i', type: 'math', answerForm: 'complexStandardForm' }, '5+1-9i', ['complex-standard-form'], 'this box asks for one complex number in standard form, a + bi.'],
+     [{ id: 'k', label: 'Equation', answer: 'y=2x+1', gradingMode: 'sidesAsKeyed' }, '2x+1=y', ['sides-as-keyed'], 'this box asks for the equation with its sides as the key has them.'],
+     [{ id: 'b', label: '3x + 4x =', answer: '7x' }, '3x+4x', ['question-typed-back'], 'it is the question typed back, with the work left to do.'],
++    [{ id: 'q', label: 'Solution', answer: 'x>2' }, '2x>4', ['solved-inequality'], 'this box asks for a solved inequality, with its letter alone.'],
+     [{ id: 'c', label: 'Simplest', type: 'choice', options: ['(3c^2d)(2c^4d)', '6c^6d^2'], answer: '6c^6d^2' }, '(3c^2d)(2c^4d)', ['choice-option'], 'it is a choice, and a choice is marked by the option picked.'],
+   ];
+   for (const [field, typed, rules, sentence] of cases) {
+diff --git a/tests/platform/solvedInequality.test.mjs b/tests/platform/solvedInequality.test.mjs
+new file mode 100644
+index 0000000000..be3b273193
+--- /dev/null
++++ b/tests/platform/solvedInequality.test.mjs
+@@ -0,0 +1,97 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++import { gradeLiteralResponse, gradeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { isSolvedInequality, isUnsolvedInequality } from '../../functions/shared/solvedInequality.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++/* AN INEQUALITY IS SOLVED WHEN ITS LETTER STANDS ALONE (functions/shared/solvedInequalityPolicy.mjs). Made-up questions, on every surface with a typed box. */
++const everywhere = async (prompt, key, typed, field = {}) => {
++  const question = { type: 'multiAnswer', prompt, answerFields: [{ id: 'a', label: 'Answer', answer: key, ...field }] };
++  const response = { kind: 'fields', fields: [{ id: 'a', value: typed }] };
++  const lesson = gradeOrdinaryResponse({ question, response }).isCorrect;
++  assert.equal(gradeServerResponse({ question, response }).isCorrect, lesson, 'the screen and the server agree');
++  const plan = await mathPath.buildIssuePlan({ prompt, responseFields: [{ id: 'a', inputProfile: 'inequality', expected: key, ...field }] });
++  const path = (await mathPath.gradeResponse(plan.privateGrading, { responses: { a: typed } })).isCorrect;
++  // A one-box question has no label of its own to read.
++  const oneBox = field.label ? lesson : gradeLiteralResponse({ type: 'literal', prompt, acceptedAnswers: [key, ...(field.acceptedAnswers || [])] }, typed).isCorrect;
++  assert.deepEqual([path, oneBox], [lesson, lesson], `${prompt} ${typed}: every surface agrees`);
++  return lesson;
++};
++const PLAN = 'A plan costs $25 and $5 for each gigabyte. You can spend $75. Solve for g, the number of gigabytes.';
++
++test('an inequality with the solving left to do is refused where a solved one is asked for', async () => {
++  for (const typed of ['5g+25<=75', '5g\\le50', 'g-10<=0', '-g\\ge-10', '50\\ge5g', '2g≤20', '6g<=5g+10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
++});
++test('the solved inequality is right in every spelling, either way round', async () => {
++  for (const typed of ['g<=10', 'g\\le10', '10\\ge g', '10>=g', 'g≤10', '\\left(g\\right)\\le10', 'g<=20/2', 'g \\leq 10.', '1g<=10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
++  assert.equal(await everywhere(PLAN, 'x>=1/2', 'x\\ge\\frac{1}{2}'), true);
++  assert.equal(await everywhere(PLAN, 'x>=1/2', '\\frac{1}{2}\\le x'), true);
++});
++test('brackets around the whole entry change nothing; two pairs side by side are not one', async () => {
++  for (const typed of ['(g<=10)', '\\left(g\\le10\\right)', '((g<=10))', '(g)<=(10)']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
++  for (const typed of ['(5g<=50)', '(5g+25)<=(75)']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
++});
++test('what the editor leaves empty, and a mark at the end, change nothing', async () => {
++  for (const typed of ['g\\le10\\text{ }', 'g\\le10\\text{}', '\\text{ }g\\le10', 'g_{}\\le10', '10>=g.', '(g<=10).']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
++  for (const typed of ['5g\\le50\\text{ }', '5g<=50.', '(5g<=50).']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
++});
++test('a solved inequality written in a way no grader reads is not called unsolved', () => {
++  for (const typed of ['{g|g<=10}', '\\{g|g\\le10\\}', 'g<=10 or g=10', '10\\ge{}g', '\\text{all }g\\le10']) assert.equal(isUnsolvedInequality(typed), false, typed);
++  for (const typed of ['5g<=50', '5g\\le{}50', '\\sqrt{2}g<=10']) assert.equal(isUnsolvedInequality(typed), true, typed);
++});
++test('the letter alone is read in the editor\'s upright type and beside a root', () => {
++  for (const typed of ['x>=sqrt(2)', 'x\\ge\\sqrt{2}', 'sqrt(2)<=x']) assert.equal(isSolvedInequality(typed), true, typed);
++  for (const typed of ['\\mathrm{x}>2', '\\text{x}>2', 'x>\\mathrm{2}', '2<\\mathit{ x }']) assert.equal(isSolvedInequality(typed), true, typed);
++  assert.equal(isSolvedInequality('\\mathrm{2x}>4'), false);
++});
++test('a restriction or a condition may be stated before it is solved', async () => {
++  assert.equal(await everywhere('Solve it. The square root is real for some x.', 'x>=-2', 'x+2>=0', { label: 'Real-domain restriction' }), true);
++  assert.equal(await everywhere('Solve it. The boat moves.', 'v>2', 'v-2>0', { label: 'Condition on v' }), true);
++});
++test('a wrong solved inequality is wrong, as before', async () => {
++  for (const typed of ['g>=10', 'g<10', 'g<=11', 'h<=10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
++});
++test('a box that does not ask for a solved inequality takes any true one', async () => {
++  for (const [prompt, label] of [['Read the graph.', 'An inequality for the number of boxes, b'], ['You need at least 15.', 'Write an inequality for b']]) {
++    assert.equal(await everywhere(prompt, 'b>=15', '2b>=30', { label }), true, label);
++    assert.equal(await everywhere(prompt, 'b>=15', '2b>=30', { label: `${label}, solved for b` }), false, label);
++  }
++  for (const label of ['Range', 'The solution set', 'Domain region 1']) assert.equal(await everywhere('Read the graph.', 'b>=15', '2b>=30', { label }), false, label);
++});
++test('an unsolved key keeps its box as it was', async () => {
++  assert.equal(await everywhere('Write the budget as an inequality.', '25+5g<=75', '5g+25<=75'), true);
++  assert.equal(await everywhere('Write the budget as an inequality.', '25+5g<=75', '5g<=50'), true);
++  assert.equal(await everywhere('Solve for y. Write the half-plane.', 'y>=2x+1', 'y-2x>=1'), true);
++  assert.equal(await everywhere('Solve for y. Write the half-plane.', '2x+1<=y', 'y-2x>=1'), true);
++});
++test('an author who also takes an unsolved form, and one who also takes a chain', async () => {
++  assert.equal(await everywhere(PLAN, 'g<=10', '5g<=50', { acceptedAnswers: ['5g<=50'] }), true);
++  assert.equal(await everywhere(PLAN, 'g<=10', '5g<=50', { acceptedAnswers: ['0<=g<=10'] }), false);
++  assert.equal(await everywhere(PLAN, 'g<=10', '0<=g<=10', { acceptedAnswers: ['0<=g<=10'] }), true);
++});
++test('the branches of an absolute value may be written before they are solved', async () => {
++  assert.equal(await everywhere('Solve $|2x-1|>5$. Write the two outside inequalities.', 'x>3', '2x-1>5'), true);
++  assert.equal(await everywhere('Solve \\(\\left\\vert2x-1\\right\\vert>5\\). Write both.', 'x>3', '2x-1>5'), true);
++});
++test('a box with a rule of its own, and an item issued before, keep their marking', async () => {
++  const issue = async (field) => (await mathPath.buildIssuePlan({ prompt: PLAN, responseFields: [{ id: 'a', inputProfile: 'inequality', expected: 'g<=10', ...field }] })).privateGrading.fields[0];
++  assert.equal((await issue({})).solvedInequality, true);
++  assert.equal('solvedInequality' in (await issue({ equivalence: 'modelEquation' })), false);
++  assert.equal('solvedInequality' in (await issue({ inputProfile: 'number', expected: '10' })), false);
++  const before = mathPath.privateGradingDefinition({ prompt: PLAN, responseFields: [{ id: 'a', inputProfile: 'inequality', expected: 'g<=10' }] });
++  assert.equal((await mathPath.gradeResponse(before, { responses: { a: '5g<=50' } })).isCorrect, true);
++});
++test('the teacher simulation reads the same policy', () => {
++  const source = readFileSync(new URL('../../src/platform/simulation/teacherPathRuntime.js', import.meta.url), 'utf8');
++  assert.match(source, /if \(refusesUnsolved\(actual, field\)\) return false;/);
++  assert.match(source, /withSolvedInequalityGrading\(issuedQuestion, withGivensGrading\(/);
++});
++
++test('an unsolved inequality pasted in look-alike characters is refused, and a solved one is right', async () => {
++  for (const typed of ['5\u{1D454}\\le50', '\uFF15\uFF47\uFF1C\uFF1D\uFF15\uFF10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
++  for (const typed of ['\u{1D454}\\le10', '\uFF47\uFF1C\uFF1D\uFF11\uFF10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), true, typed);
++});

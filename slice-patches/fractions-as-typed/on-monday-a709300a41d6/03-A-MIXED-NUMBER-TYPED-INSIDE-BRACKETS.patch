@@ -1,0 +1,239 @@
+diff --git a/docs/plans/switch-ledger/notes/a-mixed-number-typed-inside-brackets.md b/docs/plans/switch-ledger/notes/a-mixed-number-typed-inside-brackets.md
+new file mode 100644
+index 0000000000..c328d8ffa1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a-mixed-number-typed-inside-brackets.md
+@@ -0,0 +1,10 @@
++# A mixed number typed inside brackets with the space bar
++
++Switch: none proposed. **It waits for the owner's yes.**
++
++In the math box a space inside brackets leaves them. So `(2 1/2)`, typed with the space bar, was built as a broken fraction, and marked wrong whatever the grader reads. The box
++now remembers a space typed after a whole number at the end of a bracket. When digits and a slash follow, the fraction is built inside the bracket. Anything else typed after
++the space goes where it always went. The same in square brackets, in a point, and in a root typed as `sqrt(` or `cbrt(`, where the digits ran
++together instead: `sqrt(2 1/2)` was the root of 21/2.
++
++Proof: `tests/platform/mixedNumberTyping.test.mjs`, and the real math editor in `tests/browser/mathEntryContract.mjs`.
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+index 85fd4d93cb..dfe3c1401f 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -1,6 +1,10 @@
+ [
++{"key":"5c54c7234f1afa03","at":"+679,4","box":"d","what":"MIXED-NUMBER-TYPED-IN-BRACKETS (a fix, waits for the owner's yes): (2 1/2) typed with the space bar in the math box is built inside its brackets; mixedNumberTyping.test.mjs, mathEntryContract.mjs"},
++{"key":"63ba6402be093cc6","at":"+641,2","box":"d","what":"MIXED-NUMBER-TYPED-IN-BRACKETS (a fix, waits for the owner's yes): (2 1/2) typed with the space bar in the math box is built inside its brackets; mixedNumberTyping.test.mjs, mathEntryContract.mjs"},
+ {"key":"96a4e8006cb9a553","at":"+878","box":"a","what":"THE OWNER'S YES IS Q476. F39: the answer box's edge is a name high contrast can change"},
+ {"key":"bb5e218b5b97e365","at":"+899","box":"a","what":"THE OWNER'S YES IS Q476. F39: that name's own colour, the blue the edge has always had"},
++{"key":"c9bef3c3e698eafc","at":"+21","box":"d","what":"MIXED-NUMBER-TYPED-IN-BRACKETS (a fix, waits for the owner's yes): (2 1/2) typed with the space bar in the math box is built inside its brackets; mixedNumberTyping.test.mjs, mathEntryContract.mjs"},
+ {"key":"d33951c0c57e1246","at":"+30","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
++{"key":"e8a0271045e5facf","at":"+609,6","box":"d","what":"MIXED-NUMBER-TYPED-IN-BRACKETS (a fix, waits for the owner's yes): (2 1/2) typed with the space bar in the math box is built inside its brackets; mixedNumberTyping.test.mjs, mathEntryContract.mjs"},
+ {"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/math/typedFractionEntry.js.json b/docs/plans/switch-ledger/src/platform/math/typedFractionEntry.js.json
+new file mode 100644
+index 0000000000..d3e6bbabb9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/math/typedFractionEntry.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1046da9fddc3d37d","at":"+155,7","box":"d","what":"MIXED-NUMBER-TYPED-IN-BRACKETS (a fix, waits for the owner's yes): (2 1/2) typed with the space bar in the math box is built inside its brackets; mixedNumberTyping.test.mjs, mathEntryContract.mjs"},
++{"key":"2f6cef7f0e214eb0","at":"+174,14","box":"d","what":"MIXED-NUMBER-TYPED-IN-BRACKETS (a fix, waits for the owner's yes): (2 1/2) typed with the space bar in the math box is built inside its brackets; mixedNumberTyping.test.mjs, mathEntryContract.mjs"},
++{"key":"56182f6de779835c","at":"+190,2","box":"d","what":"MIXED-NUMBER-TYPED-IN-BRACKETS (a fix, waits for the owner's yes): (2 1/2) typed with the space bar in the math box is built inside its brackets; mixedNumberTyping.test.mjs, mathEntryContract.mjs"}
++]
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index cbcb263870..69461ecd0a 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -18,6 +18,7 @@ import { settleMathFieldBlur } from './platform/math/mathLiveCompat.js';
+ import {
+   TYPED_FRACTION_OPENING,
+   mixedNumberKeyStep,
++  mixedNumberLeavingStep,
+   mixedNumberSpaceStep,
+   typedFractionCommandStep,
+   typedFractionKeyStep,
+@@ -605,6 +606,12 @@ export default function MathInput({
+         if (mixed.numerator) {
+           event.preventDefault();
+           event.stopPropagation();
++          // The space left a bracket: the digits typed since go back into it.
++          if (mixed.back !== undefined) {
++            for (let typed = 0; typed < mixed.numerator.length; typed += 1) mathField.executeCommand('deleteBackward');
++            mathField.position = mixed.back;
++            mathField.insert(mixed.numerator);
++          }
+           for (let typed = 0; typed < mixed.numerator.length; typed += 1) mathField.executeCommand('deleteBackward');
+           mathField.insert(`\\frac{${mixed.numerator}}{#?}`, { selectionMode: 'placeholder' });
+           typedFractionRef.current = TYPED_FRACTION_OPENING;
+@@ -631,6 +638,8 @@ export default function MathInput({
+       if (rootStep.swallow) {
+         event.preventDefault();
+         event.stopPropagation();
++        // sqrt(2 1/2) is √(2½): the space stays in the root's bracket, and is remembered there too.
++        if (event.key === ' ') mixedNumberRef.current = mixedNumberSpaceStep(mathField.getValue?.(0, mathField.position, 'latex'));
+         return;
+       }
+       // A typed log base or subscript ends where the text says it does:
+@@ -669,6 +678,10 @@ export default function MathInput({
+         mixedNumberRef.current = mathField.position === before
+           ? mixedNumberSpaceStep(mathField.getValue?.(0, mathField.position, 'latex'))
+           : null;
++        // …but (2 1/2) is (2½): the bracket it left is remembered.
++        if (mathField.position !== before) {
++          mixedNumberRef.current = mixedNumberLeavingStep(mathField.getValue?.(0, before, 'latex'), mathField.getValue?.(0, mathField.position, 'latex'), before);
++        }
+         emit(mathField.value);
+         stabilizeMobileViewport();
+         return;
+diff --git a/src/platform/math/typedFractionEntry.js b/src/platform/math/typedFractionEntry.js
+index 4adcd913ff..6e01966e13 100644
+--- a/src/platform/math/typedFractionEntry.js
++++ b/src/platform/math/typedFractionEntry.js
+@@ -152,6 +152,13 @@ export const TYPED_FRACTION_OPENING = OPENING;
+  * Anything else after the space (a letter, an operator, Backspace, a click)
+  * forgets it, and the field behaves exactly as before: 12 345 still joins.
+  *
++ * Inside brackets the space first leaves them, as it always has: (2 x is (2)x.
++ * So (2 1/2) built ((2)1)/2. There the space also remembers where it left
++ * from (`back`), and when digits and a slash do follow, the wiring takes the
++ * digits back in, so the fraction is built inside: (2½). A square bracket is the same, and
++ * so is a coordinate of a point. In a root typed as sqrt( the space stays in
++ * the bracket, and is remembered as at the top level.
++ *
+  * mixedNumberSpaceStep — the space, with the field's latex before the caret
+  * (at the top level only: a space inside a power or a fraction leaves it).
+  * mixedNumberKeyStep — every other key; `numerator` is set when the slash
+@@ -164,11 +171,25 @@ export const mixedNumberSpaceStep = (latexBeforeCaret) => (
+   WHOLE_NUMBER_AT_END.test(String(latexBeforeCaret ?? '')) ? Object.freeze({ digits: '' }) : IDLE
+ );
+ 
++/**
++ * A space that left a group: remembered only when the group is a bracket and
++ * the caret stood at its end, after a whole number. The field reports the part
++ * before the caret without a bracket still open around it (`-(2` is `-2`), so
++ * the two are compared without their brackets.
++ */
++export const mixedNumberLeavingStep = (latexBefore, latexAfter, back) => {
++  const after = String(latexAfter ?? '').replace(/\\lbrack/g, '[').replace(/\\rbrack/g, ']');
++  const inside = after.replace(/(?:\\right)?[)\]]$/, '');
++  const bare = (latex) => String(latex ?? '').replace(/\\left|\\right|\\[lr]brack|[()[\]\s]/g, '');
++  const watching = inside !== after && bare(inside) === bare(latexBefore) && mixedNumberSpaceStep(inside);
++  return watching ? Object.freeze({ ...watching, back }) : IDLE;
++};
++
+ export const mixedNumberKeyStep = (state, event) => {
+   const key = String(event?.key ?? '');
+   if (!state || PASSIVE_KEYS.has(key)) return { state, numerator: null };
+   if (event?.isComposing || hasModifier(event)) return { state: IDLE, numerator: null };
+-  if (/^[0-9]$/.test(key)) return { state: Object.freeze({ digits: `${state.digits}${key}` }), numerator: null };
+-  if ((key === '/' || key === '÷') && state.digits) return { state: IDLE, numerator: state.digits };
++  if (/^[0-9]$/.test(key)) return { state: Object.freeze({ ...state, digits: `${state.digits}${key}` }), numerator: null };
++  if ((key === '/' || key === '÷') && state.digits) return { state: IDLE, numerator: state.digits, back: state.back };
+   return { state: IDLE, numerator: null };
+ };
+diff --git a/tests/browser/mathEntryContract.mjs b/tests/browser/mathEntryContract.mjs
+index 5fd2647993..a9a8c66dc4 100644
+--- a/tests/browser/mathEntryContract.mjs
++++ b/tests/browser/mathEntryContract.mjs
+@@ -57,6 +57,41 @@ const ANSWER_CASES = [
+   ['12 345', '12345'],
+   ['3 x', '3x'],
+   ['3.5 1/2', '\\frac{3.51}{2}'],
++  // The same inside brackets, where the space leaves them: (2 1/2) is (2½).
++  ['(2 1/2)', '\\left(2\\frac12\\right)'],
++  ['-(2 1/2)', '-\\left(2\\frac12\\right)'],
++  ['(-2 1/2)', '\\left(-2\\frac12\\right)'],
++  ['(12 3/16)', '\\left(12\\frac{3}{16}\\right)'],
++  ['(2 1/2, 3)', '\\left(2\\frac12,3\\right)'],
++  ['3(2 1/2)+1', '3\\left(2\\frac12\\right)+1'],
++  ['x(2 1/2)', 'x\\left(2\\frac12\\right)'],
++  ['(x+2 1/2)', '\\left(x+2\\frac12\\right)'],
++  ['(1,2 1/2)', '\\left(1,2\\frac12\\right)'],
++  ['[2 1/2]', '\\left\\lbrack2\\frac12\\right\\rbrack'],
++  ['x=(2 1/2)', 'x=\\left(2\\frac12\\right)'],
++  ['((2 1/2))', '\\left(\\left(2\\frac12\\right)\\right)'],
++  ['(2 1/2+1)', '\\left(2\\frac12+1\\right)'],
++  ['sqrt(2 1/2)', '\\sqrt{\\left(2\\frac12\\right)}'],
++  ['sqrt(2 1/2)+1', '\\sqrt{\\left(2\\frac12\\right)}+1'],
++  ['cbrt(12 3/8)', '\\sqrt[3]{\\left(12\\frac38\\right)}'],
++  // Where the digits must go back in: built outside, the half is lost, or the rest lands in the wrong bracket.
++  ['1/(2 1/2)', '\\frac{1}{\\left(2\\frac12\\right)}'],
++  ['((2 1/2)+1)', '\\left(\\left(2\\frac12\\right)+1\\right)'],
++  ['(2 1/2', '\\left(2\\frac12\\right)'],
++  // Anything else typed after such a space stays where it always went: after the bracket.
++  ['(2 x', '\\left(2\\right)x'],
++  ['(x+2 (x+3', '\\left(x+2\\right)\\left(x+3\\right)'],
++  ['(2 12', '\\left(2\\right)12'],
++  ['(2 +3)', '\\left(2+3\\right)'],
++  ['(2 x)', '\\left(2x\\right)'],
++  ['(12 345)', '\\left(12345\\right)'],
++  ['(1/2 )', '\\left(\\frac12\\right)'],
++  ['(2 )', '\\left(2\\right)'],
++  ['x^2 1', 'x^21'],
++  ['sqrt(2 +3)', '\\sqrt{\\left(2+3\\right)}'],
++  ['sqrt(12 345)', '\\sqrt{\\left(12345\\right)}'],
++  ['(2.5 1/2', '\\frac{\\left(2.5\\right)1}{2}'],
++  ['(2 1{Backspace}/2', '\\frac{\\left(2\\right)}{2}'],
+   // F-RADICAL-TYPING (typedRootEntry.js): the walkthrough's three spellings.
+   // A space straight after `sqrt` keeps the root open; the `)` that matches
+   // the bracket typed after it closes the root, so `/` comes after the root.
+@@ -134,6 +169,9 @@ const ANSWER_CASES = [
+ // root still ends at its own `)`.
+ const PAIR_CASES = [
+   ['(sqrt(2),3)', '(\\sqrt{(2)},3)'],
++  ['(2 1/2,3)', '(2\\frac12,3)'],
++  ['(1,2 1/2)', '(1,2\\frac12)'],
++  ['(-2 1/2,-1 1/3)', '(-2\\frac12,-1\\frac13)'],
+   ['(cbrt(x^n),1)', '(\\sqrt[3]{(x^{n})},1)'],
+ ];
+ 
+diff --git a/tests/platform/mixedNumberTyping.test.mjs b/tests/platform/mixedNumberTyping.test.mjs
+index 140c6fe85f..e397f635aa 100644
+--- a/tests/platform/mixedNumberTyping.test.mjs
++++ b/tests/platform/mixedNumberTyping.test.mjs
+@@ -9,7 +9,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ 
+-import { mixedNumberKeyStep, mixedNumberSpaceStep } from '../../src/platform/math/typedFractionEntry.js';
++import { mixedNumberKeyStep, mixedNumberLeavingStep, mixedNumberSpaceStep } from '../../src/platform/math/typedFractionEntry.js';
+ import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
+ import { componentSource } from './helpers/sourceContract.mjs';
+ 
+@@ -51,6 +51,26 @@ test('only a whole number starts the watch: not a decimal, a power, a letter or
+   }
+ });
+ 
++// What the real field reports, before the space and after it (MathLive 0.110): the part before the
++// caret comes without the bracket still open around it.
++test('inside brackets the space leaves them, and remembers where from, so (2 1/2) is (2½)', () => {
++  for (const [before, after] of [['2', '\\left(2\\right)'], ['-2', '-\\left(2\\right)'], ['-2', '\\left(-2\\right)'], ['312', '3\\left(12\\right)'], ['x2', 'x\\left(2\\right)'], ['(2', '(2)'], ['2', '\\left\\lbrack2\\right\\rbrack'], ['1,2', '\\left(1,2\\right)']]) {
++    let state = mixedNumberLeavingStep(before, after, 7);
++    assert.deepEqual(state, { digits: '', back: 7 }, after);
++    state = mixedNumberKeyStep(state, { key: '1' }).state;
++    assert.deepEqual(mixedNumberKeyStep(state, { key: '/' }), { state: null, numerator: '1', back: 7 }, after);
++  }
++});
++
++test('a space that leaves anything else, or a bracket not at its end or not after a whole number, is not remembered', () => {
++  for (const [before, after] of [
++    ['x^2', 'x^2'], ['\\frac{1}{2}', '\\frac12'], ['2', '\\sqrt{2}'], // a power, a fraction, a root
++    ['2', '2'], // a group that leaves no bracket
++    ['2', '\\left(2+x\\right)'], ['2', '\\left(23\\right)'], // the caret was inside, not at the end
++    ['2.5', '\\left(2.5\\right)'], ['x', '\\left(x\\right)'], ['', '\\left(\\right)'], ['x_1', '\\left(x_1\\right)'],
++  ]) assert.equal(mixedNumberLeavingStep(before, after, 7), null, after);
++});
++
+ test('what the field then holds is graded as the mixed number', () => {
+   assert.equal(matchesFieldAnswer('3\\frac12', { answer: '7/2' }), true);
+   assert.equal(matchesFieldAnswer('3\\frac{1}{2}', { answer: '3.5' }), true);
+@@ -61,6 +81,9 @@ test('the math field runs the rule before MathLive inserts the slash, and forget
+   const input = componentSource('src/MathInput.jsx');
+   assert.match(input, /mixedNumberRef\.current = mathField\.position === before\s*\? mixedNumberSpaceStep\(mathField\.getValue\?\.\(0, mathField\.position, 'latex'\)\)\s*: null;/);
+   assert.match(input, /for \(let typed = 0; typed < mixed\.numerator\.length; typed \+= 1\) mathField\.executeCommand\('deleteBackward'\);\s*mathField\.insert\(`\\\\frac\{\$\{mixed\.numerator\}\}\{#\?\}`, \{ selectionMode: 'placeholder' \}\);/);
++  assert.match(input, /if \(mathField\.position !== before\) \{\s*mixedNumberRef\.current = mixedNumberLeavingStep\(/);
++  assert.match(input, /if \(event\.key === ' '\) mixedNumberRef\.current = mixedNumberSpaceStep\(/, 'and in a root the space stays in');
++  assert.match(input, /mathField\.position = mixed\.back;\s*mathField\.insert\(mixed\.numerator\);/, 'the digits go back into the bracket');
+   assert.match(input, /typedFractionRef\.current = TYPED_FRACTION_OPENING;/, 'the slash rules then watch its denominator');
+   assert.ok((input.match(/mixedNumberRef\.current = null;/g) || []).length >= 4, 'a click, a keypad press and a reset forget it');
+ });

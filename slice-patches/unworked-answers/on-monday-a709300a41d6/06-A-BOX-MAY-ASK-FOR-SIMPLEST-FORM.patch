@@ -1,0 +1,554 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index 6609f19276..741231896e 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"028c78bc83b84c27","at":"+414","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"16218ec6fa4fe76b","at":"+450,42","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+-{"key":"16beadf96f476274","at":"+167","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"18f190c8840b50c5","at":"+397","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"1d05fc13cc26e663","at":"+532,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+@@ -22,6 +21,7 @@
+ {"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"d7e27c657bbeae99","at":"+167","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"fdee3da9f01a2d4c","at":"+910,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerFormKeyCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormKeyCheck.mjs.json
+index 94086fc0b4..25a64706b7 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerFormKeyCheck.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerFormKeyCheck.mjs.json
+@@ -1,4 +1,4 @@
+ [
+ {"key":"3b2380cc99b99419","at":"+1,177 (added)","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, 2026-12-20 18:03 UTC): Pre-Flight's key-in-form check reads the keys and judges them by the function the server shares (functions/shared/answerFormKeyCheck.mjs, re-exported by answerFormGrading.mjs, the chunk Pre-Flight already loads); its sentences, the survey and the probe are byte-identical. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
+-{"key":"b9a049e1e45cf9f3","at":"+40","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
++{"key":"85ca8fe4e5ba3e57","at":"+40,2","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+index 1f596ea4f4..ef38a39c5f 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+@@ -1,14 +1,15 @@
+ [
+-{"key":"0d6cb8a9f4a6fb0b","at":"+52","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"19d4e037d0a90445","at":"+53,4","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+ {"key":"316bc538f7787683","at":"+58,2","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+ {"key":"32f8d0cc14d9697c","at":"+110","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+ {"key":"3444305426846e87","at":"+113","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+ {"key":"3f48d02a94905f30","at":"+116","box":"d","what":"FRACTION-AS-THE-EDITOR-WRITES-IT (a fix): a fraction in one pair of brackets, or with a part of one digit written without braces, is read where a box asks for one; answerFormRules.test.mjs"},
+-{"key":"56acd8f9cef53270","at":"+158","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+-{"key":"5785c9b0828c7c9c","at":"+44,2","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+-{"key":"85ce8396ceb5b9de","at":"+25,3","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"4b459349a9b79604","at":"+47,3","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"4b94a9cb0accd3b2","at":"+25,6","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"517f9549adc6d86f","at":"+56,4","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"6be9aa33763f30d0","at":"+142,24","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"95d60832036b6386","at":"+2","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"a052377f1c594909","at":"+192","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"b7562bf917f82403","at":"+119,10","box":"d","what":"MIXED-NUMBER-IN-BRACKETS (a fix, waits for the owner's yes): a right mixed number written in one pair of brackets is read; mixedNumberInBrackets.test.mjs"},
+-{"key":"ddd1881232e28b95","at":"+135,8","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
++{"key":"d2faf79cd2d38c06","at":"+181,2","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+index f410669a3f..471a8e6562 100644
+--- a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+@@ -1,11 +1,11 @@
+ [
+-{"key":"0d5eb6fd236155c8","at":"+697","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+-{"key":"30812fd0f68577d7","at":"+256,2","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"390af8c048ac178d","at":"+265","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"7986e7b00576db07","at":"+61,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"7a1afad881bd5d49","at":"+690,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"7e46e52af3b3c6d9","at":"+697,2","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"b872feb02ce67771","at":"+260,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"be69ec0a6900ce25","at":"+272","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"c0ffe0fd57d33874","at":"+256,2","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"cde32a47cc50f273","at":"+71","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+-{"key":"ed035ac6c259e0eb","at":"+384","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
++{"key":"e9c07a5c8f1b64ab","at":"+384","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/answer-form-simplest-fraction.md b/docs/plans/switch-ledger/notes/answer-form-simplest-fraction.md
+new file mode 100644
+index 0000000000..5ae09f8f43
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-form-simplest-fraction.md
+@@ -0,0 +1,11 @@
++# A box may ask for a fraction in simplest form
++
++**What changes.** A new box setting, `answerForm: "simplestFraction"`, in the pattern of the owner's Q52: a fraction that can still be simplified is held back
++with "This fraction can still be simplified. Write it in simplest form.", a decimal with "Write it as a fraction in simplest form.", and neither uses a try.
++The graders refuse the same entries. It takes the place of the `fraction` setting on the six Algebra I DOL 5 review boxes whose question says "in simplest
++form". The `fraction` setting itself still asks for no simplest form, and no other box changes.
++
++**The owner's yes: Q851 (AC16).** It still needs a re-import of two lessons, a yes of its own. A lesson already given to a class keeps what
++it has.
++
++**Proof.** `tests/platform/answerFormRules.test.mjs` and `tests/platform/algebra1Dol5Review.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
+index e6485ef959..f2720656a2 100644
+--- a/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
++++ b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
+@@ -1,5 +1,5 @@
+ [
+ {"key":"05894598d2ffd0f9","at":"+296,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, 2026-12-20 18:03 UTC): Pre-Flight's key-in-form check reads the keys and judges them by the function the server shares (functions/shared/answerFormKeyCheck.mjs, re-exported by answerFormGrading.mjs, the chunk Pre-Flight already loads); its sentences, the survey and the probe are byte-identical. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
+-{"key":"bfa841de825e1534","at":"+294","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+-{"key":"c312396474433d64","at":"+18","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
++{"key":"4dde0e6e7845856d","at":"+294","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"6e13b2228207b84a","at":"+18","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
+index 808ff15298..b4e23e5ec7 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
+@@ -3,5 +3,5 @@
+ {"key":"25b2748f4624f164","at":"+41,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"712494b9672ac31f","at":"+65","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"8d3b2cbabaa6846b","at":"+21,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+-{"key":"d0e1538bb6d34905","at":"+18","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
++{"key":"e48fbc560741b856","at":"+18","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 2b1e0163fc..95aba889c4 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"1cd3eac6b8b047e5","at":"+20","box":"d","what":"a course table question has its right row in no fixed place; note: course-tables-no-fixed-place"},
+-{"key":"3beb91af8aa58673","at":"+20","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
++{"key":"5f3836df19cff508","at":"+20","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"68b731631a98e504","at":"+13,2","box":"a","what":"DECIMAL-SETTING (the owner's yes Q850): a box setting that asks for a decimal, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"6f61542d3bec367e","at":"+17","box":"c","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): the Path release identity and build time, written by npm run release:path:build because the bank changed. Only the administrator's release panel reads it. Proof: tests/platform/pathReleaseV2Artifact.test.mjs."},
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index e7a9b59938..7712e96ffe 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -8301,10 +8301,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-30T23:17:52.308Z",
++    "builtAt": "2026-12-30T23:18:16.857Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "c34354ca432f20cefde659afc3a230291021ef5a",
++    "gitCommit": "2165d3e7eae406eb6fa07e4252e9901edd8e5c5b",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 4708
++    "certificationMs": 4577
+   }
+ }
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 1137ccfb83..e18d1a51aa 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -164,7 +164,7 @@ async function answerFormRules() {
+ // The same list as answerFormRules.mjs ANSWER_FORM_RULES (this CommonJS module
+ // reads it at issue, before that module is loaded;
+ // tests/platform/answerFormRules.test.mjs keeps the two the same).
+-const ANSWER_FORM_RULES = Object.freeze(['complexStandardForm', 'fraction', 'decimal']);
++const ANSWER_FORM_RULES = Object.freeze(['complexStandardForm', 'fraction', 'decimal', 'simplestFraction']);
+ const answerFormOf = (field) => (ANSWER_FORM_RULES.includes(field?.answerForm) ? { answerForm: field.answerForm } : {});
+ 
+ // Feedback, hints and the solution review. Loaded the same lazy way, and shared
+diff --git a/functions/shared/answerFormKeyCheck.mjs b/functions/shared/answerFormKeyCheck.mjs
+index 09348aa2e6..8361278f8f 100644
+--- a/functions/shared/answerFormKeyCheck.mjs
++++ b/functions/shared/answerFormKeyCheck.mjs
+@@ -38,6 +38,7 @@ export const ANSWER_FORM_DESCRIPTIONS = Object.freeze({
+   complexStandardForm: 'a complex number in standard form, a + bi',
+   fraction: 'a fraction',
+   decimal: 'a decimal',
++  simplestFraction: 'a fraction in simplest form',
+ });
+ 
+ /**
+diff --git a/functions/shared/answerFormRules.mjs b/functions/shared/answerFormRules.mjs
+index 0eb589e5fd..161312bd4e 100644
+--- a/functions/shared/answerFormRules.mjs
++++ b/functions/shared/answerFormRules.mjs
+@@ -25,6 +25,9 @@
+  *   decimal              a decimal, or a whole number for a whole value: `0.53`,
+  *                        `.53`, `-2.5`, `1,250.5`. Never a fraction, a percent or
+  *                        a calculation.
++ *   simplestFraction     a fraction with nothing left to divide out: `5/7`,
++ *                        `-5/7`, `2 1/9`, or a whole number for a whole value.
++ *                        Never `10/14`, `4/1`, `3/-4`, a decimal or a calculation.
+  *
+  * The rule says only whether the entry is written in the form. Whether it is
+  * the right value is the field's own comparison, unchanged. The screen holds
+@@ -42,7 +45,8 @@
+ export const COMPLEX_STANDARD_FORM = 'complexStandardForm';
+ export const FRACTION_FORM = 'fraction';
+ export const DECIMAL_FORM = 'decimal';
+-export const ANSWER_FORM_RULES = Object.freeze([COMPLEX_STANDARD_FORM, FRACTION_FORM, DECIMAL_FORM]);
++export const SIMPLEST_FRACTION_FORM = 'simplestFraction';
++export const ANSWER_FORM_RULES = Object.freeze([COMPLEX_STANDARD_FORM, FRACTION_FORM, DECIMAL_FORM, SIMPLEST_FRACTION_FORM]);
+ 
+ export const ANSWER_FORM_MESSAGES = Object.freeze({
+   [COMPLEX_STANDARD_FORM]: 'Combine the real parts and the imaginary parts: write it as one complex number, a + bi.',
+@@ -50,6 +54,9 @@ export const ANSWER_FORM_MESSAGES = Object.freeze({
+   simplifyComplex: 'Simplify it to one number, a + bi.',
+   [FRACTION_FORM]: 'Write it as a fraction, not a decimal or a calculation.',
+   [DECIMAL_FORM]: 'Write it as a decimal, not a fraction, a percent or a calculation.',
++  [SIMPLEST_FRACTION_FORM]: 'Write it as a fraction in simplest form.',
++  // A fraction with something left to divide out: the same box.
++  reduceFraction: 'This fraction can still be simplified. Write it in simplest form.',
+ });
+ 
+ /** The form rule a field asks for, or null. */
+@@ -136,6 +143,22 @@ export const isFractionForm = (value) => {
+   return [...FRACTION_SHAPES, ...MIXED_SHAPES].some((shape) => shape.test(text));
+ };
+ 
++const gcd = (a, b) => (b ? gcd(b, a % b) : a);
++/**
++ * Is the entry a fraction with nothing left to divide out, a mixed number whose
++ * part is one, or a whole number? The same reading as fractionAnswer.mjs
++ * isWrittenInLowestTerms, on this module's own shapes.
++ */
++export const isSimplestFractionForm = (value) => {
++  if (!isFractionForm(value)) return false;
++  const text = fractionText(value);
++  const numbers = (text.match(/\d+/g) || []).map(Number);
++  if (numbers.length === 1) return true;
++  const [top, bottom] = numbers.slice(-2);
++  if (bottom < 2 || gcd(top, bottom) !== 1 || /[/{(]\s*\(?[+-]\s*\d+[)}]*\s*$/.test(text)) return false;
++  return numbers.length === 2 || (numbers[0] > 0 && top < bottom);
++};
++
+ /** Is the entry written as a decimal or a whole number, in one pair of brackets or none? */
+ export const isDecimalForm = (value) => {
+   const text = withoutOuterBrackets(plain(value));
+@@ -155,6 +178,7 @@ export const answerFormProblem = (field = {}, value = '', keys = []) => {
+   if (!rule || !String(value ?? '').trim()) return null;
+   if ((Array.isArray(keys) ? keys : []).some((key) => sameAsWritten(value, key))) return null;
+   if (rule === COMPLEX_STANDARD_FORM) return isComplexStandardForm(value) ? null : rule;
++  if (rule === SIMPLEST_FRACTION_FORM) return isSimplestFractionForm(value) ? null : rule;
+   if (rule === DECIMAL_FORM) return isDecimalForm(value) ? null : rule;
+   return isFractionForm(value) ? null : rule;
+ };
+@@ -165,5 +189,6 @@ export const answerFormMessage = (field = {}, value = '', keys = []) => {
+   if (!problem) return '';
+   // The sentence says what the entry lacks: terms to combine, or a term to simplify.
+   if (problem === COMPLEX_STANDARD_FORM && complexStandardFormIssue(value) === 'simplify') return ANSWER_FORM_MESSAGES.simplifyComplex;
++  if (problem === SIMPLEST_FRACTION_FORM && isFractionForm(value)) return ANSWER_FORM_MESSAGES.reduceFraction;
+   return ANSWER_FORM_MESSAGES[problem];
+ };
+diff --git a/functions/shared/responseInspectorReasons.mjs b/functions/shared/responseInspectorReasons.mjs
+index 9e812aad05..57b14c5c80 100644
+--- a/functions/shared/responseInspectorReasons.mjs
++++ b/functions/shared/responseInspectorReasons.mjs
+@@ -253,7 +253,7 @@ const writtenFormVariants = (field) => {
+   ].filter((variant) => stableStringify(variant) !== stableStringify(field));
+ };
+ 
+-const ANSWER_FORM_NAMES = Object.freeze({ complexStandardForm: 'complex-standard-form', fraction: 'fraction-form', decimal: 'decimal-form' });
++const ANSWER_FORM_NAMES = Object.freeze({ complexStandardForm: 'complex-standard-form', fraction: 'fraction-form', decimal: 'decimal-form', simplestFraction: 'simplest-fraction-form' });
+ 
+ // A box's form rules, in the order matchesFieldAnswer applies them.
+ const fieldRules = (field) => {
+@@ -381,7 +381,7 @@ const acceptsAny = (unit, typed, configs) => configs.some((config) => safely(()
+ 
+ // Rules that name a form of their own; the written-form default adds nothing
+ // to a sentence that already names one.
+-const NAMED_FORM_RULES = new Set(['solved-inequality', 'question-typed-back', 'simplified-polynomial', 'complex-standard-form', 'fraction-form', 'decimal-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
++const NAMED_FORM_RULES = new Set(['solved-inequality', 'question-typed-back', 'simplified-polynomial', 'complex-standard-form', 'fraction-form', 'decimal-form', 'simplest-fraction-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
+ 
+ // The configurations left when `chosen` rules are switched off, in order. A
+ // rule with nothing to switch off (written-form on a box with a named form)
+@@ -695,6 +695,7 @@ const EQUIVALENT_RULE_TEXT = Object.freeze({
+   'complex-standard-form': 'this box asks for one complex number in standard form, a + bi.',
+   'fraction-form': 'this box asks for a fraction.',
+   'decimal-form': 'this box asks for a decimal.',
++  'simplest-fraction-form': 'this box asks for a fraction in simplest form.',
+   'factored-form': 'this box asks for factored form.',
+   'simplest-radical-form': 'this box asks for simplest radical form.',
+   'sides-as-keyed': 'this box asks for the equation with its sides as the key has them.',
+diff --git a/scripts/content/build-algebra1-dol5-review.mjs b/scripts/content/build-algebra1-dol5-review.mjs
+index 922d93c8cb..3ee7b116b2 100644
+--- a/scripts/content/build-algebra1-dol5-review.mjs
++++ b/scripts/content/build-algebra1-dol5-review.mjs
+@@ -604,7 +604,7 @@ const q11 = {
+   questionWeight: 1,
+   prompt: 'What is the slope of the line {{A}}x {{B|signed}}y = {{C}}? Write it as a fraction in simplest form.',
+   responses: [
+-    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number', answerForm: 'fraction' },
++    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number', answerForm: 'simplestFraction' },
+   ],
+   hints: [
+     'Solve the equation for y, so it is in the form y = mx + b.',
+@@ -1142,7 +1142,7 @@ const q20 = {
+   questionWeight: 1,
+   prompt: 'What value of x makes the equation ({{p}}/{{q}})x + {{r}} = {{s}} − x true? Write it as a fraction in simplest form.',
+   responses: [
+-    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'fraction' },
++    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'simplestFraction' },
+   ],
+   hints: [
+     'Get the x-terms on one side: add x to both sides.',
+@@ -1357,7 +1357,7 @@ const q24 = {
+     ],
+   },
+   responses: [
+-    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number', answerForm: 'fraction' },
++    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number', answerForm: 'simplestFraction' },
+   ],
+   hints: [
+     'Slope is the change in y divided by the change in x. Use any two rows.',
+diff --git a/scripts/lib/pathBankAnswerSweep.mjs b/scripts/lib/pathBankAnswerSweep.mjs
+index da7d17368d..7392d21de2 100644
+--- a/scripts/lib/pathBankAnswerSweep.mjs
++++ b/scripts/lib/pathBankAnswerSweep.mjs
+@@ -592,6 +592,7 @@ export const issueAsServed = async (question) => {
+ const OUT_OF_FORM = Object.freeze({
+   fraction: ['decimal', 'trailing .0'],
+   decimal: ['keypad fraction', 'unreduced fraction', 'slash fraction', 'mixed number'],
++  simplestFraction: ['decimal', 'trailing .0', 'unreduced fraction'],
+ });
+ export const mustBeRefused = (field, tag) => (OUT_OF_FORM[field?.answerForm] || []).includes(tag);
+ 
+diff --git a/src/platform/grading/gradingContract.js b/src/platform/grading/gradingContract.js
+index 79f86ac4bb..ce6bdbcb8d 100644
+--- a/src/platform/grading/gradingContract.js
++++ b/src/platform/grading/gradingContract.js
+@@ -15,7 +15,7 @@ const clean = (value) => String(value ?? '').trim();
+ // ANSWER_FORM_RULES (tests/platform/answerFormRules.test.mjs keeps the two the
+ // same). Pre-Flight does not load the rule itself (it is on no first-load
+ // path; src/platform/interaction/useAnswerFormRules.js).
+-const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction', 'decimal']);
++const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction', 'decimal', 'simplestFraction']);
+ // The form rule itself, loaded teacher-side by the same dynamic import as the
+ // screens (src/platform/interaction/useAnswerFormRules.js), so it is on no
+ // first-load path. Once it is in, a key not written in its box's form is an
+@@ -291,7 +291,7 @@ const validateField = (field, {
+       // A complex number in standard form or a fraction (the owner's Q51 and
+       // Q52): the screen holds back, with no key to read on the Path, an entry
+       // not in the form, so every key must be in it.
+-      const form = { complexStandardForm: 'a complex number in standard form, a + bi', decimal: 'a decimal' }[field.answerForm] || 'a fraction';
++      const form = { complexStandardForm: 'a complex number in standard form, a + bi', decimal: 'a decimal', simplestFraction: 'a fraction in simplest form' }[field.answerForm] || 'a fraction';
+       if (answerFormRules) {
+         // The check the server shares (functions/shared/answerFormKeyCheck.mjs): the box's keys, and which are not in its form.
+         const notInForm = answerFormRules.answerFormKeysNotInForm(field, answerFormRules.answerFormKeysOf(field, preferredPrimary, preferredAccepted));
+diff --git a/src/platform/interaction/useAnswerFormRules.js b/src/platform/interaction/useAnswerFormRules.js
+index 65eab160a7..207d03ed80 100644
+--- a/src/platform/interaction/useAnswerFormRules.js
++++ b/src/platform/interaction/useAnswerFormRules.js
+@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
+ 
+ // The same list as answerFormRules.mjs ANSWER_FORM_RULES
+ // (tests/platform/answerFormRules.test.mjs keeps the two the same).
+-export const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction', 'decimal']);
++export const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction', 'decimal', 'simplestFraction']);
+ export const ANSWER_FORM_LOADING = 'One moment: getting this box ready to check your answer.';
+ export const asksForAnswerForm = (field) => ANSWER_FORM_SETTINGS.includes(field?.answerForm);
+ // A box whose issued item says what leaves its work to do (functions/shared/workLeft.mjs).
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index cd22dc575b..f61c97bd82 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -17,7 +17,7 @@ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+   questionCount: 1178,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":234,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-30T23:17:52.308Z",
++  builtAt: "2026-12-30T23:18:16.857Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json
+index 11416414c9..8e5a414def 100644
+--- a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json
++++ b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json
+@@ -1098,7 +1098,7 @@
+               "label": "Slope",
+               "answer": "{{sn}}/{{sd}}",
+               "inputProfile": "number",
+-              "answerForm": "fraction"
++              "answerForm": "simplestFraction"
+             }
+           ],
+           "hints": [
+@@ -2014,7 +2014,7 @@
+               "label": "x =",
+               "answer": "{{xn}}/{{xd}}",
+               "inputProfile": "number",
+-              "answerForm": "fraction"
++              "answerForm": "simplestFraction"
+             }
+           ],
+           "hints": [
+@@ -2462,7 +2462,7 @@
+               "label": "Slope",
+               "answer": "{{sp}}/{{q}}",
+               "inputProfile": "number",
+-              "answerForm": "fraction"
++              "answerForm": "simplestFraction"
+             }
+           ],
+           "hints": [
+diff --git a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json
+index 8082ec48d7..886dbb2ac8 100644
+--- a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json
++++ b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json
+@@ -1160,7 +1160,7 @@
+               "label": "Slope",
+               "answer": "{{sn}}/{{sd}}",
+               "inputProfile": "number",
+-              "answerForm": "fraction"
++              "answerForm": "simplestFraction"
+             }
+           ],
+           "hints": [
+@@ -2076,7 +2076,7 @@
+               "label": "x =",
+               "answer": "{{xn}}/{{xd}}",
+               "inputProfile": "number",
+-              "answerForm": "fraction"
++              "answerForm": "simplestFraction"
+             }
+           ],
+           "hints": [
+@@ -2578,7 +2578,7 @@
+               "label": "Slope",
+               "answer": "{{sp}}/{{q}}",
+               "inputProfile": "number",
+-              "answerForm": "fraction"
++              "answerForm": "simplestFraction"
+             }
+           ],
+           "hints": [
+diff --git a/tests/platform/answerFormKeyCheck.test.mjs b/tests/platform/answerFormKeyCheck.test.mjs
+index 737a52315a..35e15ef453 100644
+--- a/tests/platform/answerFormKeyCheck.test.mjs
++++ b/tests/platform/answerFormKeyCheck.test.mjs
+@@ -98,7 +98,7 @@ const outOfForm = (question) => {
+   for (const [collection, primaryName] of check.ANSWER_FORM_KEY_COLLECTIONS) {
+     for (const field of copy[collection] || []) {
+       if (!rules.answerFormRuleOf(field)) continue;
+-      const bad = { fraction: '0.75', decimal: '3/4' }[field.answerForm] || '5+1-9i';
++      const bad = { fraction: '0.75', decimal: '3/4', simplestFraction: '6/8' }[field.answerForm] || '5+1-9i';
+       const primaryKey = [primaryName, 'answer', 'expected', 'expectedAnswer', 'correctAnswer'].find((name) => field[name] !== undefined && String(field[name]).trim() !== '');
+       field[primaryKey || primaryName] = bad;
+     }
+diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
+index d3974d253d..597b304d1a 100644
+--- a/tests/platform/answerFormRules.test.mjs
++++ b/tests/platform/answerFormRules.test.mjs
+@@ -19,6 +19,7 @@ import { createRequire } from 'node:module';
+ import * as rules from '../../functions/shared/answerFormRules.mjs';
+ import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
+ import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { ANSWER_FORM_DESCRIPTIONS } from '../../functions/shared/answerFormKeyCheck.mjs';
+ import { withAnswerForms } from '../../functions/shared/answerFormGrading.mjs';
+ import { ANSWER_FORM_SETTINGS, loadAnswerForms, loadedAnswerForms } from '../../src/platform/interaction/useAnswerFormRules.js';
+ import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+@@ -45,7 +46,7 @@ const COMPLEX_RIGHT = ['6+(-9)*i', '6-9i', '6+-9i', '-9i+6', '6+(-9)i', '6 - 9i'
+ const COMPLEX_HELD = ['5+1+(-9)i', '(3+(-9)i)+(3+(0)i)', '6-9i+0', '-9i+6+0', '-10i+i+6', '3+3-9i'];
+ 
+ test('the rule module: the forms, and nothing but a box\'s own setting turns them on', () => {
+-  assert.deepEqual([...rules.ANSWER_FORM_RULES], ['complexStandardForm', 'fraction', 'decimal']);
++  assert.deepEqual([...rules.ANSWER_FORM_RULES], ['complexStandardForm', 'fraction', 'decimal', 'simplestFraction']);
+   for (const value of [...COMPLEX_RIGHT, '0+(4)*i', '61+0*i', '61', '2i', '-2i', 'i', '-i', '0+4i', '2i+0', '0i+5', '-9*i+0', '0*i+58', '(2i)', '(6-9i)', '\\left(6-9i\\right)', '\\frac12+3i', '\\frac12i', '5-\\frac{12}5i']) {
+     assert.equal(rules.isComplexStandardForm(value.replace(/\.$/, '')), true, value);
+   }
+@@ -216,8 +217,7 @@ test('a lesson box: the shape guard holds back exactly what the screen and the s
+     assert.equal(verdict.held === '', right, `held ${value}`);
+   }
+   assert.match(lessonVerdicts(fraction, '0.04').held, /Write it as a fraction/);
+-  // A fraction is never asked in lowest terms by this setting (Q52), even where
+-  // the prompt says "in simplest form" (the DOL5 review): as on main.
++  // A fraction is never asked in lowest terms by this setting (Q52); a box that asks for simplest form has its own (below).
+   for (const [answer, value] of [['-7/3', '-14/6'], ['3/25', '6/50']]) {
+     const verdict = lessonVerdicts({ ...fraction, answer }, value);
+     assert.deepEqual([verdict.screen, verdict.server, verdict.held], [true, true, ''], value);
+@@ -246,6 +246,23 @@ test('a box that asks for a decimal: a decimal or a whole number is marked, anyt
+   assert.equal(lessonVerdicts({ ...box, answerForm: undefined }, '1/2').server, true, 'without the setting: as before');
+ });
+ 
++test('a box that asks for simplest form: a fraction with something left to divide out is held back with its own sentence', async () => {
++  for (const value of ['5/7', '-5/7', '−5/7', '\\frac{5}{7}', '-\\frac{5}{7}', '\\frac{-5}{7}', '\\frac57', '2 1/9', '-2\\frac{1}{9}', '3', '(5/7)', '1/2', '\\left(\\frac12\\right)', '2\\frac12', '\\frac{12}5', '(2 1/9)', '\\left(2\\frac12\\right)']) assert.equal(rules.isSimplestFractionForm(value), true, value);
++  for (const value of ['10/14', '-14/6', '\\frac{6}{50}', '\\frac24', '\\left(\\frac24\\right)', '(\\frac24)', '2\\frac24', '\\frac{12}4', '(2 2/4)', '\\left(2\\frac24\\right)', '(3/-4)', '4/1', '3/-4', '\\frac{3}{-4}', '2 2/4', '1 9/2', '0 1/2', '0/5', '6/3', '0.5', '5/7+0', '']) assert.equal(rules.isSimplestFractionForm(value), false, value);
++  const reduce = 'This fraction can still be simplified. Write it in simplest form.';
++  const write = 'Write it as a fraction in simplest form.';
++  const box = { label: 'Slope', answer: '-7/3', inputProfile: 'number', answerForm: 'simplestFraction' };
++  for (const [value, right, held] of [['-7/3', true, ''], ['-\\frac{7}{3}', true, ''], ['-2 1/3', true, ''], ['-14/6', false, reduce], ['-2.3333', false, write]]) {
++    const verdict = lessonVerdicts(box, value);
++    assert.deepEqual([verdict.screen, verdict.server, verdict.held], [right, right, held], value);
++    const onPath = { label: 'Slope', inputProfile: 'number', expected: '-7/3', answerForm: 'simplestFraction' };
++    assert.equal(await pathGrade(onPath, value), right, value);
++    assert.equal(pathEntryProblem((await pathPlan(onPath)).question.responseFields[0], value), held, value);
++  }
++  assert.deepEqual([lessonVerdicts(box, '7/3').server, lessonVerdicts(box, '7/3').held], [false, ''], 'a wrong fraction is sent, and wrong');
++  assert.equal(lessonVerdicts({ ...box, answerForm: 'fraction' }, '-14/6').server, true, 'the fraction setting still asks for no simplest form');
++});
++
+ test('the form is applied where a lesson answer is marked, and only to a part not written in it', () => {
+   // The multi-answer screen and the server's dispatch apply it; the shared
+   // field grader, on every student's first load, does not carry it.
+@@ -327,13 +344,17 @@ test('Pre-Flight, with the form rule loaded teacher-side: a key not in its box\'
+   assert.equal(preflightAnswerFormsLoaded(), true);
+   const decimalKey = validateQuestionGradingContracts(question({ answer: '0.5', answerForm: 'fraction' }));
+   assert.ok(decimalKey.errors.some((e) => /asks for a fraction \(answerForm "fraction"\), but its key "0\.5" is not written that way/.test(e)), decimalKey.errors.join(' | '));
++  for (const [answer, answerForm, form] of [['1/2', 'decimal', 'a decimal'], ['2/4', 'simplestFraction', 'a fraction in simplest form']]) {
++    assert.ok(validateQuestionGradingContracts(question({ answer, answerForm })).errors.some((e) => e.includes(`asks for ${form} (answerForm "${answerForm}")`)), form);
++    assert.equal(ANSWER_FORM_DESCRIPTIONS[answerForm], form);
++  }
+   assert.ok(validateQuestionGradingContracts(question({ answer: '3+3-9i', type: 'math', answerForm: 'complexStandardForm' })).errors.some((e) => /a complex number in standard form, a \+ bi/.test(e)));
+   assert.ok(validateQuestionGradingContracts(question({ answer: '1/2', acceptedAnswers: ['0.5'], answerForm: 'fraction' })).errors.some((e) => /"0\.5"/.test(e)), 'an accepted answer too');
+   assert.deepEqual(validateQuestionGradingContracts(question({ answer: '6+(-9)*i', type: 'math', answerForm: 'complexStandardForm' })).errors.filter((e) => /answerForm/.test(e)), []);
+   assert.deepEqual(validateQuestionGradingContracts(question({ answer: '1/25', inputProfile: 'number', answerForm: 'fraction' })).errors.filter((e) => /answerForm/.test(e)), []);
+   const refused = validateQuestionGradingContracts(question({ answer: '1/25', answerForm: 'percent' })).errors.find((e) => /unsupported answerForm/.test(e));
+   assert.ok(refused);
+-  assert.match(refused, /"simplifiedPolynomial", "complexStandardForm" and "fraction" and "decimal"/);
++  assert.match(refused, /"simplifiedPolynomial", "complexStandardForm" and "fraction" and "decimal" and "simplestFraction"/);
+ });
+ 
+ // Every box in the repository that carries the setting, with its keys: the
+@@ -352,7 +373,7 @@ const lessonDraws = () => {
+   for (const entry of fs.readdirSync(root, { recursive: true }).map(String).filter((name) => name.endsWith('.json'))) {
+     const { questions } = parseAssignmentBlueprintText(fs.readFileSync(new URL(entry, root), 'utf8'));
+     for (const authored of questions) {
+-      if (!JSON.stringify(authored).match(/"answerForm":"(complexStandardForm|fraction|decimal)"/)) continue;
++      if (!JSON.stringify(authored).match(/"answerForm":"(complexStandardForm|fraction|decimal|simplestFraction)"/)) continue;
+       const seats = authored.questionFamily
+         ? Array.from({ length: LESSON_SEATS }, (_, seat) => resolveFamilyPreviewInstance(authored, { index: seat }))
+         : [{ question: authored }];
+@@ -387,7 +408,7 @@ test('every key of every box that asks for a form is written in it: the lessons'
+   const boxes = lessonBoxes();
+   const counts = boxes.reduce((tally, { field }) => ({ ...tally, [field.answerForm]: (tally[field.answerForm] || 0) + 1 }), {});
+   // The boxes listed in docs/plans/switch-ledger/notes/answer-checker-form-rules.md.
+-  assert.deepEqual(counts, { complexStandardForm: 6, fraction: 11, decimal: 2 });
++  assert.deepEqual(counts, { complexStandardForm: 6, fraction: 5, decimal: 2, simplestFraction: 6 });
+   for (const { file, field } of boxes) {
+     assert.ok(keysOf(field).length, `${file} ${field.id}: has a key`);
+   }
+diff --git a/tests/platform/kGrading_pathSchoolBankSweep.test.mjs b/tests/platform/kGrading_pathSchoolBankSweep.test.mjs
+index 531e3e8832..8c3c889f4e 100644
+--- a/tests/platform/kGrading_pathSchoolBankSweep.test.mjs
++++ b/tests/platform/kGrading_pathSchoolBankSweep.test.mjs
+@@ -154,6 +154,7 @@ test('a box that asks for a form: the sweep wants the spellings out of it refuse
+   assert.deepEqual(refused('fraction', '3/4'), ['decimal']);
+   assert.deepEqual(refused('fraction', '8/4'), ['trailing .0']);
+   assert.deepEqual(refused('decimal', '0.75'), ['keypad fraction', 'unreduced fraction', 'slash fraction']);
++  assert.deepEqual(refused('simplestFraction', '3/4'), ['unreduced fraction', 'decimal']);
+   assert.deepEqual(refused(undefined, '3/4'), []);
+ });
+ 
+diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
+index c8d090218d..42f2d6eea8 100644
+--- a/tests/platform/responseInspectorReasons.test.mjs
++++ b/tests/platform/responseInspectorReasons.test.mjs
+@@ -93,6 +93,7 @@ test('each box setting that refuses an equal answer is the rule named, never the
+     [{ id: 's', label: 'Simplified', answer: 'c^3+10c-9', answerForm: 'simplifiedPolynomial' }, '3c^3+6c-8-2c^3+4c-1', ['simplified-polynomial'], 'this box asks for a simplified polynomial.'],
+     [{ id: 'r', label: 'As a fraction', answer: '1/25', inputProfile: 'number', answerForm: 'fraction' }, '0.04', ['fraction-form'], 'this box asks for a fraction.'],
+     [{ id: 'd', label: 'As a decimal', answer: '0.04', inputProfile: 'number', answerForm: 'decimal' }, '1/25', ['decimal-form'], 'this box asks for a decimal.'],
++    [{ id: 'm', label: 'In simplest form', answer: '5/7', inputProfile: 'number', answerForm: 'simplestFraction' }, '10/14', ['simplest-fraction-form'], 'this box asks for a fraction in simplest form.'],
+     [{ id: 'z', label: 'Simplified complex number', answer: '6-9i', type: 'math', answerForm: 'complexStandardForm' }, '5+1-9i', ['complex-standard-form'], 'this box asks for one complex number in standard form, a + bi.'],
+     [{ id: 'k', label: 'Equation', answer: 'y=2x+1', gradingMode: 'sidesAsKeyed' }, '2x+1=y', ['sides-as-keyed'], 'this box asks for the equation with its sides as the key has them.'],
+     [{ id: 'b', label: '3x + 4x =', answer: '7x' }, '3x+4x', ['question-typed-back'], 'it is the question typed back, with the work left to do.'],

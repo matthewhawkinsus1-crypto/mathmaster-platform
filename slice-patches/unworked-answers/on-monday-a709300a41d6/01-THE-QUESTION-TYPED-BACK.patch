@@ -1,0 +1,756 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index b98de4f4ff..66ca235308 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -9,8 +9,11 @@
+ {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"87b38243aa9a171f","at":"+150,7","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"8aa7023cc16ea53e","at":"+926,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"8d6e288bf7ec961c","at":"+909,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"a81fef137d4a8a32","at":"+890","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+index ff5c9c84f5..248f2f3580 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -4,7 +4,9 @@
+ {"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"bc26fac97fe38646","at":"+31","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++{"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"ecbea7aebb066c8e","at":"+359,3","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
+new file mode 100644
+index 0000000000..c8ffba9ba9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fea72188de8a84ae","at":"+1,103 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json
+new file mode 100644
+index 0000000000..5e7f94c091
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7798ad1d923351e7","at":"+1,105 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+index d0fe001e8f..444a2c9eb3 100644
+--- a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+@@ -5,12 +5,16 @@
+ {"key":"50701889a6a1de2f","at":"+177,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
+ {"key":"770beb0a3f76141e","at":"+313,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"84f0e8df4984c241","at":"+81,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right, read after look-alike characters are read as the plain ones; givenTypedBack.test.mjs, lookAlikeFold.test.mjs"},
++{"key":"86aee83d14b031fc","at":"+133,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"93020ce6a9b244cf","at":"+45","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"998896106426ffe4","at":"+298","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"},
+ {"key":"b4d1f1c44bb47458","at":"+295,2","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
++{"key":"c6573bf4a764c37a","at":"+45,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"c793f68d5e058cbf","at":"+288","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"df2772b9e551e34c","at":"+76,5","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+ {"key":"e19e74e00dadf972","at":"+60,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+-{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"f9db2966c61a06fd","at":"+244","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
+new file mode 100644
+index 0000000000..9a52219e90
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9f5710c751f0bbab","at":"+10","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"ed8a24e2b9c093b1","at":"+135","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+new file mode 100644
+index 0000000000..d1c73b3e5e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"264c2b6591b1ae1f","at":"+61","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"2d35fb85482cd7e5","at":"+688","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"bd9c63da9ae9d20f","at":"+259","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"c01f53fa6721b250","at":"+380","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"ee44a3bee3771698","at":"+270","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/the-question-typed-back.md b/docs/plans/switch-ledger/notes/the-question-typed-back.md
+new file mode 100644
+index 0000000000..7d44855945
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/the-question-typed-back.md
+@@ -0,0 +1,11 @@
++# The question typed back is not its answer
++
++**What changed.** A typed box refuses the question's own given: the mathematics its instruction works on, as it stands in the question. In a
++lesson, on My Math Path, on a test, in Live Challenge and in a one-box question. No switch: the entry it refuses was never the asked form.
++
++**What stays.** Any other entry is marked as before, a given that is already the key in any spelling or order included. The rule is read from the
++question's words by the assignment grader, and stored in the private grading at issue; an item issued before keeps its marking. No mark already given
++is read again.
++
++**Where.** `functions/shared/givenTypedBack.mjs` (reading), `functions/shared/givenTypedBackPolicy.mjs` (which mathematics is a given), and one call
++beside the improper-fraction rule in each grader. Proof: `tests/platform/givenTypedBack.test.mjs`; counts with the patch.
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+index a517a95503..f6f348cb84 100644
+--- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"31b2a2303d27e911","at":"+48,6","box":"a","what":"The formula box is drawn only when the question has a formula (waits for the owner's yes) (notes/no-empty-formula-box.md)"},
+-{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
++{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
++{"key":"f379fc7ad95bd413","at":"+22","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+index 9ee3f1ac0c..2ef8846f97 100644
+--- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
++++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+@@ -1,6 +1,9 @@
+ [
+ {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"1dc1313790fb40f7","at":"+187,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"4849ceb85563b8ad","at":"+503","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
+ {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+-{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
++{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
++{"key":"f749fad369d45af9","at":"+40,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
+ ]
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 210baf2f3c..330213396d 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -147,6 +147,13 @@ async function improperFractionPolicy() {
+   return improperFractionModule;
+ }
+ 
++// The question's own givens, which are not its answer, read at issue like the line form (givenTypedBackPolicy.mjs).
++let givenTypedBackModule = null;
++async function givenTypedBackPolicy() {
++  if (!givenTypedBackModule) givenTypedBackModule = await import('../shared/givenTypedBackPolicy.mjs');
++  return givenTypedBackModule;
++}
++
+ // The form a box asks for on top of its value (answerForm; answerFormRules.mjs,
+ // the owner's Q51 and Q52), stored at issue on the box's private grading.
+ let answerFormRulesModule = null;
+@@ -880,7 +887,7 @@ async function buildIssuePlan(question, { dataDisplays } = {}) {
+     issuable: true,
+     reason: null,
+     toolPayload: null,
+-    privateGrading: improper.withImproperFractionGrading(question, units.withFieldUnitGrading(question, policy.withLineFormGrading(question, privateGradingDefinition(question)))),
++    privateGrading: (await givenTypedBackPolicy()).withGivensGrading(question, improper.withImproperFractionGrading(question, units.withFieldUnitGrading(question, policy.withLineFormGrading(question, privateGradingDefinition(question))))),
+   };
+ }
+ 
+@@ -899,6 +906,8 @@ async function valuesEquivalent(typedValue, field) {
+   if (equivalence.refusesTypedEntry(actual, candidates)) return false;
+   // A mixed number where the question asked for an improper fraction.
+   if (field.mixedNumbers === false && equivalence.looksLikeMixedNumber(String(actual ?? ''))) return false;
++  // The question typed back is not its answer.
++  if (field.givens && (await import('../shared/givenTypedBack.mjs')).refusesGiven(actual, field)) return false;
+   // A box that asks for a form on top of the value (answerFormRules.mjs): an
+   // entry not written in it is refused, as the Path screen holds it back.
+   if ((await answerFormRules()).answerFormProblem(field, actual, candidates)) return false;
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index 5630eeaf5d..5a6ba04635 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -28,6 +28,7 @@ import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './sim
+ import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { answerWithoutFieldUnit } from './fieldUnits.mjs';
+ import { pairKeyReader } from './pairKeyReader.mjs';
++import { refusesGiven } from './givenTypedBack.mjs';
+ 
+ export const normalizeMathAnswer = normalizeAnswer;
+ export const parseNumericAnswer = asNumber;
+@@ -355,6 +356,9 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
+   // (improperFractionPolicy.mjs): `1 1/4` copies "1 1/4" back.
+   if (field?.mixedNumbers === false && looksLikeMixedNumber(String(studentAnswer ?? ''))) return false;
+ 
++  // The question typed back is not its answer (givenTypedBack.mjs).
++  if (refusesGiven(studentAnswer, field)) return false;
++
+   // A number followed by the unit the box's label already shows (`15 feet`
+   // in "Height after 3 bounces (feet)", `60 mph` in "Speed, in miles per
+   // hour") is that number, graded exactly as the number alone. A different
+diff --git a/functions/shared/givenTypedBack.mjs b/functions/shared/givenTypedBack.mjs
+new file mode 100644
+index 0000000000..86479431b8
+--- /dev/null
++++ b/functions/shared/givenTypedBack.mjs
+@@ -0,0 +1,103 @@
++/*
++ * READING A GIVEN OF THE QUESTION, AND AN ENTRY THAT TYPES IT BACK.
++ *
++ * What counts as a given is decided from the question's words
++ * (givenTypedBackPolicy.mjs); this module only spells one, so that the
++ * graders can compare an entry with the givens stored on a box. It imports
++ * nothing: answerUtils.mjs reads it, and the policy reads answerUtils.
++ */
++
++/** A typed answer keeps no more characters (typedEntryGuard.mjs), so a longer given is never one. */
++export const MAX_GIVEN = 240;
++
++const RELATION = /(<=|>=|<|>|=)/;
++const TURNED = { '<=': '>=', '>=': '<=', '<': '>', '>': '<', '=': '=' };
++
++/** Brackets around the whole entry change nothing: `(3x + 4x)`. In `(x + 2)(x + 3)` the two pairs are not one. */
++export const withoutOuterBrackets = (text) => {
++  if (!/^\([^]*\)$/.test(text)) return text;
++  let depth = 0;
++  for (let at = 0; at < text.length - 1; at += 1) {
++    if (text[at] === '(') depth += 1;
++    if (text[at] === ')') depth -= 1;
++    if (depth === 0) return text;
++  }
++  return withoutOuterBrackets(text.slice(1, -1));
++};
++
++/** One spelling of the same characters, whoever typed them: the math editor, a keyboard or an author. */
++const spelled = (value) => {
++  let text = String(value ?? '')
++    .replace(/\\left(?![A-Za-z])|\\right(?![A-Za-z])|\\displaystyle|\\[,;:! ]|\\quad|\\qquad/g, ' ')
++    .replace(/[−–—]/g, '-')
++    .replace(/\\leq?(?![A-Za-z])|≤/g, '<=').replace(/\\geq?(?![A-Za-z])|≥/g, '>=')
++    .replace(/\\lt(?![A-Za-z])/g, '<').replace(/\\gt(?![A-Za-z])/g, '>')
++    .replace(/\\div(?![A-Za-z])|÷/g, '/')
++    .replace(/\\cdot(?![A-Za-z])|\\times(?![A-Za-z])|[·×⋅∙]/g, '*')
++    // The commands above end at a letter, so the spaces go after them: `y\ge x`.
++    .replace(/\s+/g, '')
++    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (power) => `^${[...power].map((sign) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(sign)).join('').replace(/-1/g, '-')}`)
++    .replace(/\\[dt]?frac(\d)(\d)/g, '\\frac{$1}{$2}');
++  for (let round = 0; round < 6 && /\\[dt]?frac/.test(text); round += 1) text = text.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
++  // As a key may be written by a program: abs(x-(-3)) is |x+3|, sqrt(x) is \\sqrt{x}, 1x + 0 is x, x^2 + 0x is x^2.
++  text = text.replace(/\\?sqrt(?=[({])/g, '√').replace(/\\?abs\(((?:[^()]|\([^()]*\))*)\)/g, '|$1|').replace(/\\[lr]?vert(?![A-Za-z])|\\mid(?![A-Za-z])/g, '|');
++  return withoutOuterBrackets(text
++    .replace(/[{}]/g, (brace) => (brace === '{' ? '(' : ')'))
++    .replace(/\((\d+(?:\.\d+)?|[A-Za-z])\)/g, '$1')
++    .replace(/\((\d+\/\d+)\)/g, '$1')
++    .replace(/\((-(?:\d+(?:\.\d+)?|\d+\/\d+))\)(?!\^)/g, '$1')
++    .replace(/\+-|-\+/g, '-').replace(/--/g, '+')
++    .replace(/\*(?=[-A-Za-z(\\])|(?<=[A-Za-z)])\*/g, '')
++    .replace(/(?<![\d.\w)^/])1(?=[A-Za-z(])/g, '')
++    .replace(/[+-]0(?:[A-Za-z](?:\^\d+)?)?(?![\d.\w(/^])/g, '')
++    .replace(/(?:=\?*|[.,;?])$/, ''));
++};
++
++// (x+2)(x+3) and (x+3)(x+2): bracketed factors in a fixed order. A term with a division keeps the order it was written in.
++const orderedFactors = (term) => {
++  if (term.includes('/')) return term;
++  const factors = term.slice(1).match(/\([^()]*\)(?:\^\d+)?|[^()]+/g) || [];
++  return factors.join('') === term.slice(1) ? term[0] + factors.sort().join('') : term;
++};
++
++/** The top-level terms of one side, each with its sign, in a fixed order. */
++const orderedTerms = (side) => {
++  const terms = [];
++  let depth = 0;
++  let term = '';
++  for (const char of side) {
++    if ('(['.includes(char)) depth += 1;
++    if (')]'.includes(char)) depth -= 1;
++    if (depth === 0 && (char === '+' || char === '-') && term && !/[+\-*/^]$/.test(term)) { terms.push(term); term = char; } else term += char;
++  }
++  terms.push(term);
++  return terms.map((piece) => orderedFactors(/^[+-]/.test(piece) ? piece : `+${piece}`)).sort().join('');
++};
++
++/** The given's canonical text: the same for the same given in another spelling, another order or turned round. */
++export const givenAsRead = (value) => {
++  const parts = spelled(value).split(RELATION);
++  if (parts.length > 3) return parts.map((part, index) => (index % 2 ? part : orderedTerms(part))).join('');
++  if (parts.length < 3) return orderedTerms(parts[0]);
++  const [left, relation, right] = parts;
++  return [`${orderedTerms(left)}${relation}${orderedTerms(right)}`, `${orderedTerms(right)}${TURNED[relation]}${orderedTerms(left)}`].sort()[0];
++};
++
++// Something is left to do in it: a sign between two things, a power, a product, a root or a bracket. `x = 2` and `-7` are not work.
++const gcd = (a, b) => (b ? gcd(b, a % b) : a);
++/** `[top, bottom]` when it is one fraction of whole numbers and nothing else, or null. */
++export const loneFraction = (value) => {
++  const parts = /^\(?[+-]?\(?(\d+)\/(\d+)\)?$/.exec(spelled(value));
++  return parts ? [Number(parts[1]), Number(parts[2])] : null;
++};
++/** One fraction in lowest terms is a number written out, not work: `3/4`. `6/8` and `40/5` still have something to do. */
++const isFinishedFraction = (value) => {
++  const [top, bottom] = loneFraction(value) || [0, 1];
++  return bottom > 1 && gcd(top, bottom) === 1;
++};
++export const isUnreducedFraction = (value) => Boolean(loneFraction(value)) && !isFinishedFraction(value);
++export const hasWork = (value) => !isFinishedFraction(value) && /[A-Za-z\d)][+\-*/^]|\d[A-Za-z(]|√|\)\(/.test(spelled(value));
++
++/** Is this entry one of the givens stored on the box? */
++export const refusesGiven = (entry, field = {}) => Array.isArray(field?.givens) && field.givens.length > 0
++  && String(entry ?? '').length <= MAX_GIVEN && field.givens.includes(givenAsRead(entry));
+diff --git a/functions/shared/givenTypedBackPolicy.mjs b/functions/shared/givenTypedBackPolicy.mjs
+new file mode 100644
+index 0000000000..ca09aeb038
+--- /dev/null
++++ b/functions/shared/givenTypedBackPolicy.mjs
+@@ -0,0 +1,105 @@
++/*
++ * THE QUESTION TYPED BACK IS NOT ITS ANSWER.
++ *
++ * A typed answer is compared by its mathematics, so what a question gives
++ * ("Solve 2x + 3 > 7", "Simplify 3x + 4x - 5", "Find 1/2 + 1/3") has the
++ * key's mathematics too. Nothing asked for has been done to it.
++ *
++ * So a box refuses an entry that is one of the question's own GIVENS: the
++ * mathematics an instruction of the question works on ("solve", "simplify",
++ * "find", "write"), as it stands in the prompt or in the box's own label, and
++ * the problem a label states with nothing after its equals sign (`1/2 + 1/3 =`).
++ * Its terms in another order, and an inequality with its sides turned round,
++ * are the same given.
++ *
++ * It is never a reason to refuse an answer that was asked for:
++ *
++ *   - mathematics nobody is told to work on is no given (a student's claim, a
++ *     proposed answer, a condition such as "when x = 2");
++ *   - one fraction in lowest terms is a number, not work left to do; nor is a
++ *     question about a reflection, a rotation, a translation or an inverse read,
++ *     whose answer may be the given itself;
++ *   - a given that is already the key, up to the order of its terms, is
++ *     dropped: then there was nothing to do, and the box marks as before;
++ *   - any other entry, however unfinished, is marked as before.
++ *
++ * Read like the improper-fraction rule beside it (improperFractionPolicy.mjs):
++ * from the question's words by the assignment grader, on the device and the
++ * server alike, and stored at issue in a Path, test or Live Challenge private
++ * grading, which keeps no prompt. An item issued before this keeps what it was
++ * issued with. No mark already given is read again.
++ */
++import { fieldTexts, questionTexts } from './lineFormPolicy.mjs';
++import { MAX_GIVEN, givenAsRead, hasWork, isUnreducedFraction } from './givenTypedBack.mjs';
++
++const INSTRUCTION = 'solve|simplify|evaluate|find|compute|calculate|expand|multiply|divide|add|subtract|combine|factor|rewrite|write|express|convert|reduce|determine|distribute|what is';
++// The last instruction before the mathematics, in the same sentence, with no one else's statement between them.
++// "A student solves ..." sets the same task; "a student writes ..." is that student's answer, which may be right.
++const INSTRUCTED = new RegExp(`\\b(?:${INSTRUCTION}|solves|simplifies|expands|factors)\\b(?![^]*\\b(?:${INSTRUCTION}|solves|simplifies|expands|factors)\\b)([^.?!;$]*)$`, 'i');
++const SOMEONE_SAYS = /\b(?:writes?|wrote|claims?|says?|proposes?|gets?|answers?|when|where|if|given that|using|so that|such that|student|inverse|reflect\w*|translat\w*|rotat\w*|shift\w*|image|parallel|perpendicular)\b|\bto\s*$/i;
++const MAY_BE_ITSELF = /\b(?:reflect|translat|rotat|inverse)\w*/i;
++const MATH = /\$\$([^$]+)\$\$|\$([^$]+)\$|\\\(([^]*?)\\\)|\\\[([^]*?)\\\]/g;
++
++const givensIn = (text) => {
++  const found = [];
++  let last = 0;
++  let before = '';
++  for (const match of text.matchAll(MATH)) {
++    before += text.slice(last, match.index);
++    last = match.index + match[0].length;
++    const instructed = INSTRUCTED.exec(before);
++    if (instructed && !SOMEONE_SAYS.test(instructed[1])) found.push(match[1] ?? match[2] ?? match[3] ?? match[4]);
++    before += ' ';
++  }
++  // A prompt typed without math signs: what follows the instruction, to the end of its sentence.
++  if (!last) {
++    for (const [, rest] of text.matchAll(new RegExp(`(?:^|[.?!:]\\s+)(?:${INSTRUCTION})\\b:?\\s+([^?!]*?)(?:[.?!](?:\\s|$)|$)`, 'gi'))) {
++      const task = rest.replace(/^(?:[A-Za-z]{2,}:?\s+)+/, '');
++      found.push(task, task.replace(/\s+(?:for|as|in|to|by|and|completely)\s[^]*$/i, ''));
++    }
++  }
++  return found;
++};
++
++// What a one-box question shows beside its prompt: a formula to solve, a sum of two fractions.
++const shownGivens = ({ type, formula, formulaLatex, n1, d1, n2, d2 } = {}) => [
++  ...(type === 'literal' ? [formula, formulaLatex].filter((shown) => typeof shown === 'string') : []),
++  ...(type === 'fraction' && [n1, d1, n2, d2].every((part) => /^-?\d+$/.test(String(part))) ? [`${n1}/${d1}+${n2}/${d2}`] : []),
++];
++
++// A box that states its own problem: `1/2 + 1/3 =` beside it, whatever the prompt says.
++const statedByLabel = ({ label } = {}) => {
++  const stated = typeof label === 'string' ? /^([^=<>≤≥]+)=\s*$/.exec(label.replace(/\$|\\[()]/g, '').trim()) : null;
++  return stated ? [stated[1]] : [];
++};
++
++const keysOf = (field = {}) => [field?.answer, field?.expected, ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []), ...(Array.isArray(field?.accepted) ? field.accepted : [])]
++  .filter((key) => typeof key === 'string' || typeof key === 'number');
++
++/** The question's givens for one box, as givenAsRead writes them; none that is already a key. */
++export const givensFor = (question = {}, field = {}) => {
++  const keys = new Set(keysOf(field).map(givenAsRead));
++  const texts = [...questionTexts(question), ...fieldTexts(field)].filter((text) => text.length <= 4000);
++  // The image under one of these may be the given itself: y = x^2 + 3 over the y-axis.
++  if (texts.some((text) => MAY_BE_ITSELF.test(text))) return [];
++  // A key written unreduced asks for no lowest terms, so an unreduced given of the same value is as right as it is.
++  const anyFraction = keysOf(field).some(isUnreducedFraction);
++  return [...new Set([...texts.flatMap(givensIn), ...shownGivens(question), ...statedByLabel(field)].filter((given) => given.length <= MAX_GIVEN && hasWork(given) && !(anyFraction && isUnreducedFraction(given))).map(givenAsRead))]
++    .filter((given) => !keys.has(given)).slice(0, 12);
++};
++
++/** The box, with the question's givens on it. */
++export const withGivensPolicy = (question = {}, field = {}) => {
++  const givens = givensFor(question, field);
++  return givens.length ? { ...field, givens } : field;
++};
++
++/** A Path private grading with each box's givens stored on it (its responseFields, in order). */
++export const withGivensGrading = (question = {}, grading = {}) => {
++  const authored = Array.isArray(question?.responseFields) ? question.responseFields : [];
++  if (!Array.isArray(grading?.fields)) return grading;
++  return { ...grading, fields: grading.fields.map((field, index) => {
++    const { givens } = withGivensPolicy(question, authored[index] || {});
++    return givens && String(authored[index]?.inputProfile || '').toLowerCase() !== 'choice' ? { ...field, givens } : field;
++  }) };
++};
+diff --git a/functions/shared/ordinaryResponseGrading.mjs b/functions/shared/ordinaryResponseGrading.mjs
+index 30dc4756da..6af3c58180 100644
+--- a/functions/shared/ordinaryResponseGrading.mjs
++++ b/functions/shared/ordinaryResponseGrading.mjs
+@@ -42,6 +42,8 @@ import {
+ import { numericSetCredit } from './numericSetCredit.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
++import { refusesGiven } from './givenTypedBack.mjs';
++import { withGivensPolicy } from './givenTypedBackPolicy.mjs';
+ import { lookAlikesFolded, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { responseIsBlank, serverGradingSupport, systemKeyCandidates, tableIsFilled } from './ordinaryResponse.mjs';
+ 
+@@ -76,7 +78,8 @@ export const gradeLiteralResponse = (question = {}, rawAnswer) => {
+   // by their own parsers.) Those readers are given the answer with its
+   // look-alikes read plain; the record keeps what the student typed.
+   const read = lookAlikesFolded(answer);
+-  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && (matchesAnyAnswer(read, accepted)
++  // The question typed back is not its answer (givenTypedBackPolicy.mjs).
++  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && !refusesGiven(read, withGivensPolicy(question, { acceptedAnswers: accepted })) && (matchesAnyAnswer(read, accepted)
+     || matchesAnyNumberWithThousandsSeparators(read, accepted)
+     // The same formula written another way (literalFormulaEquivalence.mjs).
+     || accepted.some((key) => sameLiteralFormula(read, key, question.solveFor)));
+@@ -129,7 +132,8 @@ export const gradeFractionResponse = (question = {}, rawAnswer) => {
+   // filled in its key, so the key is derived from its operands when missing.
+   const key = shape === FRACTION_QUESTION_SHAPES.OPERANDS ? fractionSumAnswerKey(question) : question;
+   const isComplete = answer !== '';
+-  const isCorrect = isComplete && !refusesTypedEntry(answer, fractionAnswerCandidates(question)) && (shape === FRACTION_QUESTION_SHAPES.AUTHORED_ANSWER
++  const isCorrect = isComplete && !refusesTypedEntry(answer, fractionAnswerCandidates(question))
++    && !refusesGiven(answer, withGivensPolicy(question, { acceptedAnswers: fractionAnswerCandidates(question) })) && (shape === FRACTION_QUESTION_SHAPES.AUTHORED_ANSWER
+     ? matchesAuthoredFractionAnswer(question, answer)
+     : compareMathAnswer(answer, `\\frac{${key?.ansNum}}{${key?.ansDen}}`));
+   return {
+@@ -239,7 +243,7 @@ export const gradeMultiAnswerResponse = (question = {}, responsesById = {}, { fo
+     // GR03: a line field whose question asks for no form takes any equation
+     // of its line, read from the question's own words (lineFormPolicy.mjs).
+     // The screen hands this the whole question too, so both agree.
+-    const isCorrect = response.trim() !== '' && !(pending && field.followThrough) && matchesFieldAnswer(response, withImproperFractionPolicy(question, withLineFormPolicy(question, field)));
++    const isCorrect = response.trim() !== '' && !(pending && field.followThrough) && matchesFieldAnswer(response, withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, field))));
+     return {
+       id: field.id,
+       label: field.label || field.id,
+diff --git a/functions/shared/responseInspector.mjs b/functions/shared/responseInspector.mjs
+index fc1726e14c..7200f585b0 100644
+--- a/functions/shared/responseInspector.mjs
++++ b/functions/shared/responseInspector.mjs
+@@ -7,6 +7,7 @@ import { deliveredQuestionForGrading } from './serverGrading/deliveredQuestion.m
+ import { resolveServerGradingQuestion } from './questionFamilyGrading.mjs';
+ import { isFamilyBackedQuestion } from './questionFamilyInstance.mjs';
+ import { answerCandidatesForField, matchesFieldAnswer, normalizeMathAnswer, parseNumericAnswer } from './answerUtils.mjs';
++import { withGivensPolicy } from './givenTypedBackPolicy.mjs';
+ import './formSpecificFieldGrading.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
+@@ -131,7 +132,7 @@ export const buildGradingTrace = ({ question, response, grading } = {}) => {
+     // that asks for no form takes any equation of its line (GR03).
+     fields: list(question.answerFields)
+       .filter((field) => field?.id)
+-      .map((field) => traceField(withImproperFractionPolicy(question, withLineFormPolicy(question, field)), values[String(field.id)], resultById.get(String(field.id)), keyed.get(String(field.id)))),
++      .map((field) => traceField(withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, field))), values[String(field.id)], resultById.get(String(field.id)), keyed.get(String(field.id)))),
+   };
+ };
+ 
+diff --git a/functions/shared/responseInspectorReasons.mjs b/functions/shared/responseInspectorReasons.mjs
+index e9e2faa51e..e36ef09a22 100644
+--- a/functions/shared/responseInspectorReasons.mjs
++++ b/functions/shared/responseInspectorReasons.mjs
+@@ -58,6 +58,7 @@ import { generateStableUUID, stableStringify } from './idUtils.mjs';
+ import { LINE_FORM_ANY } from './linearEquationForm.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
++import { withGivensPolicy } from './givenTypedBackPolicy.mjs';
+ import {
+   gradeOrderedPairResponse,
+   gradeSystemResponse,
+@@ -255,6 +256,7 @@ const writtenFormVariants = (field) => {
+ const fieldRules = (field) => {
+   const rules = [];
+   if (isChoiceAnswerField(field)) rules.push({ rule: 'choice-option', relax: (f) => [without(f, ['inputProfile', 'inputMode', 'type'])] });
++  if (field.givens) rules.push({ rule: 'question-typed-back', relax: (f) => [without(f, ['givens'])] });
+   if (fieldRequiresSimplifiedPolynomial(field)) rules.push({ rule: 'simplified-polynomial', relax: (f) => [without(f, ['answerForm'])] });
+   if (answerFormRuleOf(field)) rules.push({ rule: answerFormRuleOf(field) === COMPLEX_STANDARD_FORM ? 'complex-standard-form' : 'fraction-form', relax: (f) => [without(f, ['answerForm'])] });
+   if (own(FORM_MODE_RULES, field.gradingMode)) rules.push({ rule: own(FORM_MODE_RULES, field.gradingMode), relax: (f) => [without(f, ['gradingMode'])] });
+@@ -265,7 +267,7 @@ const fieldRules = (field) => {
+ };
+ 
+ const fieldUnit = (question, authored, value) => {
+-  const field = withImproperFractionPolicy(question, withLineFormPolicy(question, authored));
++  const field = withGivensPolicy(question, withImproperFractionPolicy(question, withLineFormPolicy(question, authored)));
+   return {
+     id: String(authored.id),
+     label: text(authored.label || authored.id),
+@@ -375,7 +377,7 @@ const acceptsAny = (unit, typed, configs) => configs.some((config) => safely(()
+ 
+ // Rules that name a form of their own; the written-form default adds nothing
+ // to a sentence that already names one.
+-const NAMED_FORM_RULES = new Set(['simplified-polynomial', 'complex-standard-form', 'fraction-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
++const NAMED_FORM_RULES = new Set(['question-typed-back', 'simplified-polynomial', 'complex-standard-form', 'fraction-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
+ 
+ // The configurations left when `chosen` rules are switched off, in order. A
+ // rule with nothing to switch off (written-form on a box with a named form)
+@@ -683,6 +685,7 @@ const v = (value) => ({ value: shownValue(value) });
+ 
+ const EQUIVALENT_RULE_TEXT = Object.freeze({
+   'choice-option': 'it is a choice, and a choice is marked by the option picked.',
++  'question-typed-back': 'it is the question typed back, with the work left to do.',
+   'simplified-polynomial': 'this box asks for a simplified polynomial.',
+   'complex-standard-form': 'this box asks for one complex number in standard form, a + bi.',
+   'fraction-form': 'this box asks for a fraction.',
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index b707dc4798..209a5b5157 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -19,7 +19,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+   // Correctness comes from the shared grading contract, never from logic local
+   // to this screen: the deadline finalizer marks the same response with the
+   // same call, so a manual Submit and an auto-submit cannot disagree.
+-  const graded = gradeLiteralResponse({ acceptedAnswers: safeAcceptedAnswers, solveFor }, answer);
++  const graded = gradeLiteralResponse({ ...question, acceptedAnswers: safeAcceptedAnswers }, answer);
+   // An entry left unfinished (`C/2 +`) or longer than an answer may be is not
+   // ready to submit, and uses no try (typedEntryGuard.mjs; #557, #558).
+   const entryProblem = typedEntryNotice(answer, { keys: safeAcceptedAnswers });
+diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
+index 3e6ee4b2ab..9a977ebd7f 100644
+--- a/src/platform/simulation/teacherPathRuntime.js
++++ b/src/platform/simulation/teacherPathRuntime.js
+@@ -37,6 +37,8 @@ import { followThroughKeys, publicFollowThrough } from '../../../functions/share
+ import { withLineFormGrading } from '../../../functions/shared/lineFormPolicy.mjs';
+ import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions/shared/fieldUnitReading.mjs';
+ import { refusesMixedNumber, withImproperFractionGrading } from '../../../functions/shared/improperFractionPolicy.mjs';
++import { refusesGiven } from '../../../functions/shared/givenTypedBack.mjs';
++import { withGivensGrading } from '../../../functions/shared/givenTypedBackPolicy.mjs';
+ import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functions/shared/pathSolutionSupport.mjs';
+ import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
+ import * as answerEquivalence from '../../../functions/shared/answerEquivalence.mjs';
+@@ -182,6 +184,8 @@ const fieldValuesEquivalent = (actual, field) => {
+   // fraction, and a number followed by the unit stored from the field's
+   // label is that number (functions/shared/fieldUnits.mjs).
+   if (refusesMixedNumber(actual, field)) return false;
++  // The question typed back is not its answer.
++  if (refusesGiven(actual, field)) return false;
+   if (Array.isArray(field.units) && field.units.length) {
+     const withoutUnit = answerWithoutFieldUnit(actual, field, candidates);
+     if (withoutUnit !== null && fieldValuesEquivalent(withoutUnit, { ...field, units: [] })) return true;
+@@ -496,7 +500,7 @@ export const createTeacherPathRuntime = ({
+     // and the unit a field's label shows is stored beside it (fieldUnits.mjs).
+     session.privateGrading = toolPayload
+       ? buildPrivateToolGrading(issuedQuestion)
+-      : (fieldGraded ? withImproperFractionGrading(issuedQuestion, withFieldUnitGrading(issuedQuestion, withLineFormGrading(issuedQuestion, withDigitalSatNumberRules(issuedQuestion, buildFieldGradingDefinition(issuedQuestion))))) : null);
++      : (fieldGraded ? withGivensGrading(issuedQuestion, withImproperFractionGrading(issuedQuestion, withFieldUnitGrading(issuedQuestion, withLineFormGrading(issuedQuestion, withDigitalSatNumberRules(issuedQuestion, buildFieldGradingDefinition(issuedQuestion)))))) : null);
+     session.privateGradingMode = toolPayload ? 'tool' : (fieldGraded ? 'fields' : 'canonical');
+     // Same rule as production: feedback, hints and the review are held beside
+     // the grading definition and released by attempt, never issued with the
+diff --git a/tests/platform/assignmentKeySplitCoverageGate.test.mjs b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+index 6deeb8314c..9d9211d078 100644
+--- a/tests/platform/assignmentKeySplitCoverageGate.test.mjs
++++ b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+@@ -287,6 +287,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
+     'answerFields[].equivalence', 'answerFields[].lineForm', 'answerFields[].numberRules', 'answerFields[].allowArithmetic',
+     // `mixedNumbers: false`: the box asks for an improper fraction, as its prompt says (#724).
+     'answerFields[].mixedNumbers',
++    // The question's own givens, read from its prompt: typed back, they are not its answer.
++    'answerFields[].givens',
+     'answerFields[].gradingMode', 'answerFields[].partialCredit', 'answerFields[].scoreWeight',
+     // Which earlier parts a follow-through part builds on (SP-3): the screen
+     // writes the student's own values into its label. Its answer moves
+diff --git a/tests/platform/givenTypedBack.test.mjs b/tests/platform/givenTypedBack.test.mjs
+new file mode 100644
+index 0000000000..86187ea81c
+--- /dev/null
++++ b/tests/platform/givenTypedBack.test.mjs
+@@ -0,0 +1,145 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++import { gradeFractionResponse, gradeLiteralResponse, gradeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { withGivensPolicy } from '../../functions/shared/givenTypedBackPolicy.mjs';
++import * as teacherSimulation from '../../src/platform/simulation/teacherPathRuntime.js';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++/* THE QUESTION TYPED BACK IS NOT ITS ANSWER (functions/shared/givenTypedBackPolicy.mjs). Made-up questions, on every surface with a typed box. */
++
++const inLesson = (prompt, key, typed, field = {}) => {
++  const question = { type: 'multiAnswer', prompt, answerFields: [{ id: 'a', label: 'Answer', answer: key, ...field }] };
++  const response = { kind: 'fields', fields: [{ id: 'a', value: typed }] };
++  const screen = gradeOrdinaryResponse({ question, response }).isCorrect;
++  assert.equal(gradeServerResponse({ question, response }).isCorrect, screen, 'the screen and the server agree');
++  return screen;
++};
++const onPath = async (prompt, key, typed, field = {}) => {
++  const plan = await mathPath.buildIssuePlan({ prompt, responseFields: [{ id: 'a', inputProfile: 'expression', expected: key, ...field }] });
++  return (await mathPath.gradeResponse(plan.privateGrading, { responses: { a: typed } })).isCorrect;
++};
++const inOneBox = (prompt, key, typed) => gradeLiteralResponse({ type: 'literal', prompt, acceptedAnswers: [key] }, typed).isCorrect;
++const everywhere = async (...entry) => ({ lesson: inLesson(...entry), path: await onPath(...entry), oneBox: inOneBox(...entry) });
++const all = (value) => ({ lesson: value, path: value, oneBox: value });
++
++// [prompt, key, the given typed back, right answers]
++const TASKS = [
++  ['Solve $2x+3>7$.', 'x>2', ['2x+3>7', '7<2x+3', '3+2x>7', '2x + 3 \\gt 7', '2x+3>7.'], ['x>2', '2<x']],
++  ['Solve $5y - 2 \\le y$. Write the solution as an inequality.', 'y<=1/2', ['5y-2\\le y', '5y-2≤y', 'y\\ge5y-2'], ['y<=1/2', 'y\\le\\frac{1}{2}', '0.5\\ge y']],
++  ['Simplify $3x+4x-5$.', '7x-5', ['3x+4x-5', '4x+3x-5', '3\\cdot x+4x−5'], ['7x-5', '-5+7x']],
++  ['Simplify: \\(x^2\\cdot x^4\\)', 'x^6', ['x^2\\cdot x^4', 'x²·x^4', 'x^{2}x^{4}'], ['x^6', 'x^{6}']],
++  ['Find $\\frac{1}{2}+\\frac{1}{3}$.', '5/6', ['\\frac{1}{2}+\\frac{1}{3}', '1/3+1/2', '\\frac12+\\frac13'], ['5/6', '\\frac{5}{6}', '10/12']],
++  ['Simplify the expression 3x + 4x - 5.', '7x-5', ['3x+4x-5'], ['7x-5']],
++  ['A student solves $-7x\\le-42$ and writes $x\\le6$. Correct the solution.', 'x>=6', ['-7x\\le-42'], ['x>=6', '6\\le x']],
++];
++
++test('the question typed back is refused in a lesson, on My Math Path and in a one-box question', async () => {
++  for (const [prompt, key, givens] of TASKS) for (const typed of givens) assert.deepEqual(await everywhere(prompt, key, typed), all(false), `${prompt} ${typed}`);
++});
++
++test('a right answer to the same question stays right', async () => {
++  for (const [prompt, key, , rights] of TASKS) for (const typed of rights) assert.deepEqual(await everywhere(prompt, key, typed), all(true), `${prompt} ${typed}`);
++});
++
++test('the question typed back in brackets is still the question; bracketed factors are not one pair', async () => {
++  for (const typed of ['(3x+4x-5)', '\\left(3x+4x-5\\right)', '((4x+3x-5))']) assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', typed), all(false), typed);
++  assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', '(7x-5)'), all(true));
++  assert.deepEqual(await everywhere('Factor $x^2+5x+6$.', '(x+2)(x+3)', '(x+3)(x+2)'), all(true));
++});
++
++test('what the question says its work comes to is no given', async () => {
++  assert.deepEqual(await everywhere('The sum simplifies to $10/12$. Enter it.', '5/6', '10/12'), all(true));
++});
++
++test('any other entry is marked as before: an answer half worked is not the given', async () => {
++  assert.deepEqual(await everywhere('Find $\\frac{1}{2}+\\frac{1}{3}$.', '5/6', '3/6+2/6'), all(true));
++  assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', '3x+3x+x-5'), all(true));
++});
++
++test('mathematics nobody is told to work on is not a given', async () => {
++  for (const [prompt, key, typed] of [
++    ['A graph has a solid boundary. Student A writes $y>x+4$. Student B writes $y\\ge x+4$. Which inequality matches it?', 'y>=1*x+4', 'y\\ge x+4'],
++    ['A point is above the line. Student B writes $y\\ge x+4$. Write an inequality for the region.', 'y-x>=4', 'y\\ge x+4'],
++    ['The student simplifies correctly to $\\frac{x+1}{x+2}$ and stops. Give the quotient.', '(x+1)/(x+2)', '\\frac{x+1}{x+2}'],
++    ['For $q(x)=x^2$ restricted to $-2\\le x\\le1$, write the domain.', '-2<=x<=1', '-2\\le x\\le1'],
++    ['Evaluate the expression when $x+1=3$.', '3=x+1', 'x+1=3'],
++  ]) assert.deepEqual(await everywhere(prompt, key, typed), all(true), prompt);
++});
++
++test('a given that is already the key, in any spelling or order, is still the answer', async () => {
++  for (const [prompt, key, typed] of [
++    ['Simplify $3+2x$ if you can.', '2x+3', '3+2x'],
++    ['Solve $|x-8|>5$. Write the inequality without its solution.', 'abs(x-(8))>5', '|x-8|>5'],
++    ['Factor $(x+3)(x+2)$ completely.', '(x+2)(x+3)', '(x+3)(x+2)'],
++    ['Simplify $x+7$.', 'x-(-7)', 'x+7'],
++    ['Simplify $x-4$.', '1x-4+0', 'x-4'],
++  ]) assert.deepEqual(await everywhere(prompt, key, typed), all(true), prompt);
++});
++
++test('a right answer that looks like the given is never refused', () => {
++  assert.equal(inLesson('Write $y=-(x)^2+1$ in complete standard form.', 'y=-1x^2+0x+1', 'y=-x^2+1'), true);
++  assert.equal(inLesson('Find $\\frac{3}{4}$ of $1$.', '0.75', '3/4'), true);
++  assert.equal(inLesson('Multiply $\\frac{2}{3}$ by $\\frac{5}{5}$.', '10/15', '2/3'), true);
++  for (const prompt of ['Reflect $y=x^2+3$ over the y-axis. Write its equation.', 'Write $y=x^2+3$ reflected in the y-axis.', 'Find the inverse of $y=x^2+3$.', 'Write the image of $y=x^2+3$ under this map.', 'Find the line parallel through (0,1) with $y=x^2+3$ beside it.', 'Translate the graph. Write $y=x^2+3$ after it.']) assert.deepEqual(withGivensPolicy({ prompt }, { answer: 'y=(-x)^2+3' }).givens, undefined, prompt);
++});
++
++test('a product with a negative number is the same given with or without its sign', () => {
++  for (const typed of ['2(-3)', '2*(-3)', '2\\cdot-3', '2\\times(-3)', '2·(−3)']) assert.equal(inLesson('Evaluate $2(-3)$.', '-6', typed), false, typed);
++  assert.equal(inLesson('Evaluate $2(-3)$.', '-6', '-6'), true);
++});
++
++test('a fraction still to be simplified is a given, unless the key is unreduced too', () => {
++  assert.equal(inLesson('Evaluate $40/5$.', '8', '40/5'), false);
++  assert.equal(inLesson('Simplify $\\frac{4}{8}$.', '1/2', '4/8'), false);
++  assert.equal(inLesson('Simplify $\\frac{4}{8}$.', '2/4', '4/8'), true, 'the author asks for no lowest terms');
++});
++
++test('an accepted answer the author lists is never refused', () => {
++  assert.equal(inLesson('Simplify $3x+4x$.', '7x', '3x+4x', { acceptedAnswers: ['4x+3x'] }), true);
++});
++
++test('a box that states its own problem refuses it, whatever the prompt says', () => {
++  assert.equal(inLesson('Evaluate each one.', '5/6', '1/2+1/3', { label: '1/2 + 1/3 =' }), false);
++  assert.equal(inLesson('Evaluate each one.', '5/6', '5/6', { label: '1/2 + 1/3 =' }), true);
++  assert.equal(inLesson('Evaluate $10^0$.', '1', '10⁰', { label: '10⁰ =' }), false);
++  assert.equal(inLesson('Simplify each one.', 'x^6', 'x²·x⁴', { label: '$x^{2}\\cdot x^{4}$ =' }), false);
++  assert.equal(inLesson('Write each one again.', '2x+3', '3+2x', { label: '3 + 2x =' }), true, 'already the key');
++  assert.equal(inLesson('Find each one.', '7', '7', { label: 'f(2) =' }), true);
++});
++
++test('a one-box question refuses the formula and the sum it shows', () => {
++  const formula = { type: 'literal', formula: 'x + 2x = P', solveFor: 'P', acceptedAnswers: ['P=3x'] };
++  assert.equal(gradeLiteralResponse(formula, 'P=3x').isCorrect, true);
++  assert.equal(gradeLiteralResponse({ ...formula, formula: 'P=x+2x' }, 'P=x+2x').isCorrect, false);
++  const sum = { type: 'fraction', n1: 1, d1: 2, n2: 1, d2: 3, ansNum: 5, ansDen: 6 };
++  assert.equal(gradeFractionResponse(sum, '5/6').isCorrect, true);
++  assert.equal(gradeFractionResponse(sum, '1/2+1/3').isCorrect, false);
++  assert.match(readFileSync(new URL('../../src/LiteralGrader.jsx', import.meta.url), 'utf8'), /gradeLiteralResponse\(\{ \.\.\.question, /, 'the screen hands its grader the whole question');
++});
++
++test('the box is told at issue, in the private grading only, and an item issued before keeps its marking', async () => {
++  const question = { prompt: 'Solve $2x+3>7$.', responseFields: [{ id: 'a', inputProfile: 'inequality', expected: 'x>2' }] };
++  const { privateGrading } = await mathPath.buildIssuePlan(question);
++  assert.equal(privateGrading.fields[0].givens.length, 1);
++  assert.equal((await mathPath.gradeResponse(mathPath.privateGradingDefinition(question), { responses: { a: '2x+3>7' } })).isCorrect, true);
++  const plain = await mathPath.buildIssuePlan({ prompt: 'What is the slope?', responseFields: [{ id: 'a', inputProfile: 'number', expected: '2' }] });
++  assert.equal('givens' in plain.privateGrading.fields[0], false);
++});
++
++test('the teacher simulation reads the same policy', () => {
++  assert.ok(teacherSimulation);
++  const source = readFileSync(new URL('../../src/platform/simulation/teacherPathRuntime.js', import.meta.url), 'utf8');
++  assert.match(source, /if \(refusesGiven\(actual, field\)\) return false;/);
++  assert.match(source, /withGivensGrading\(issuedQuestion, withImproperFractionGrading\(/);
++});
++
++test('the question pasted back in look-alike characters is the question too, and a right answer in them is right', async () => {
++  for (const typed of ['2\u{1D465}+3>7', '\uFF12\uFF58\uFF0B\uFF13\uFF1E\uFF17', '\\mathit{2x}+3>7']) assert.deepEqual(await everywhere('Solve $2x+3>7$.', 'x>2', typed), all(false), typed);
++  assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', '3\u{1D465}+4\u{1D465}-5'), all(false));
++  assert.deepEqual(await everywhere('Simplify $3x+4x-5$.', '7x-5', '7\u{1D465}-5'), all(true));
++  for (const typed of ['\u{1D465}>2', '\uFF58\uFF1E\uFF12']) assert.deepEqual(await everywhere('Solve $2x+3>7$.', 'x>2', typed), all(true), typed);
++});
+diff --git a/tests/platform/gradersIgnoreStudentSupports.test.mjs b/tests/platform/gradersIgnoreStudentSupports.test.mjs
+index 0fb7642e54..24450994b8 100644
+--- a/tests/platform/gradersIgnoreStudentSupports.test.mjs
++++ b/tests/platform/gradersIgnoreStudentSupports.test.mjs
+@@ -183,6 +183,7 @@ const BOXES = [
+   // [what the words decide, prompt, translated prompt, scenario, translated scenario, key, entries]
+   ['a line form named by the prompt', 'Write the line in slope-intercept form.', 'Escribe la recta en la forma pendiente-intersección.', null, null, 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
+   ['an improper fraction asked for by the prompt', 'Write $1\\frac{1}{4}$ as an improper fraction.', 'Escribe $1\\frac{1}{4}$ como fracción impropia.', null, null, '5/4', ['1\\frac{1}{4}', '5/4']],
++  ['the question typed back', 'Simplify $3x+4x-5$.', 'Simplifica $3x+4x-5$.', null, null, '7x-5', ['3x+4x-5', '7x-5']],
+   ['a scenario that has a translation is read on neither side', 'Write the line.', 'Escribe la recta.', 'Use slope-intercept form.', 'Usa la forma pendiente-intersección.', 'y=-3x+5', ['3x+y=5', 'y=-3x+5'], [true, true]],
+   ['a question with a heading and no prompt of its own', undefined, 'Escribe la ecuación de la recta.', null, null, 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
+ ];
+diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
+index f917b813fa..cd5fcaaa17 100644
+--- a/tests/platform/responseInspectorReasons.test.mjs
++++ b/tests/platform/responseInspectorReasons.test.mjs
+@@ -94,6 +94,7 @@ test('each box setting that refuses an equal answer is the rule named, never the
+     [{ id: 'r', label: 'As a fraction', answer: '1/25', inputProfile: 'number', answerForm: 'fraction' }, '0.04', ['fraction-form'], 'this box asks for a fraction.'],
+     [{ id: 'z', label: 'Simplified complex number', answer: '6-9i', type: 'math', answerForm: 'complexStandardForm' }, '5+1-9i', ['complex-standard-form'], 'this box asks for one complex number in standard form, a + bi.'],
+     [{ id: 'k', label: 'Equation', answer: 'y=2x+1', gradingMode: 'sidesAsKeyed' }, '2x+1=y', ['sides-as-keyed'], 'this box asks for the equation with its sides as the key has them.'],
++    [{ id: 'b', label: '3x + 4x =', answer: '7x' }, '3x+4x', ['question-typed-back'], 'it is the question typed back, with the work left to do.'],
+     [{ id: 'c', label: 'Simplest', type: 'choice', options: ['(3c^2d)(2c^4d)', '6c^6d^2'], answer: '6c^6d^2' }, '(3c^2d)(2c^4d)', ['choice-option'], 'it is a choice, and a choice is marked by the option picked.'],
+   ];
+   for (const [field, typed, rules, sentence] of cases) {
