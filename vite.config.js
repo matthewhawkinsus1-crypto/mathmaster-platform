@@ -22,6 +22,7 @@ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLE
 import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+import { CLASSIC_STARTING_VALUES } from './functions/shared/teacherSettingsSurfaceSwitch.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
 
@@ -93,6 +94,7 @@ export default defineConfig(() => {
       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
       // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), ON; off, folded out.
       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+      'globalThis.__CLASSIC_STARTING_VALUES__': JSON.stringify(CLASSIC_STARTING_VALUES),
       // Classwork's fill-in-the-word notes (the same module), ON; off, folded out.
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.

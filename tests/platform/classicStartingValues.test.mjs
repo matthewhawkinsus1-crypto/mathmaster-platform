@@ -1,0 +1,77 @@
+// ONE SETTINGS SURFACE IN BOTH TEACHER VIEWS: the Classic view's way into
+// "How new lessons start" (docs/handoffs/lanes/teacher-settings-notes-helper.md,
+// piece C). Off as shipped: the Classic view is then what it was.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { CLASSIC_STARTING_VALUES, classicStartingValuesOn } from '../../functions/shared/teacherSettingsSurfaceSwitch.mjs';
+import { TEACHING_SETTING_GROUPS } from '../../functions/shared/teachingSettings.mjs';
+import { CLASSIC_STARTING_VALUES_WORDS } from '../../src/components/teacher/startingValues/classicStartingValuesWords.js';
+
+const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+/** The part of a source from one marker up to the next (or the end). */
+const between = (source, from, to) => {
+  const start = source.indexOf(from);
+  assert.notEqual(start, -1, `"${from}" is in the source`);
+  const end = to ? source.indexOf(to, start + from.length) : -1;
+  return source.slice(start, end === -1 ? undefined : end);
+};
+
+test('it ships off, and one word turns it on', () => {
+  assert.equal(CLASSIC_STARTING_VALUES, false);
+  assert.equal(classicStartingValuesOn(), false);
+  globalThis.__CLASSIC_STARTING_VALUES__ = true;
+  try {
+    assert.equal(classicStartingValuesOn(), true);
+    globalThis.__TEACHING_SETTINGS__ = false;
+    assert.equal(classicStartingValuesOn(), false, 'it needs the starting values themselves');
+  } finally {
+    delete globalThis.__CLASSIC_STARTING_VALUES__;
+    delete globalThis.__TEACHING_SETTINGS__;
+  }
+  const config = read('vite.config.js');
+  assert.match(config, /^import \{ CLASSIC_STARTING_VALUES \} from '\.\/functions\/shared\/teacherSettingsSurfaceSwitch\.mjs'$/m);
+  assert.match(config, /^\s*'globalThis\.__CLASSIC_STARTING_VALUES__': JSON\.stringify\(CLASSIC_STARTING_VALUES\),$/m);
+});
+
+test('the Classic view shows it in Class settings, only behind the switch, and loads nothing until then', () => {
+  const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
+  const classesTab = between(workspace, "{teacherTab === 'classes' && !nv?.view && (", "{teacherTab === 'grades'");
+  // On: the heading, then the row for the class in hand. Off: the heading alone, as it was.
+  const shown = classesTab.match(/\{globalThis\.__CLASSIC_STARTING_VALUES__ \? \(([\s\S]*?)\) : ([^\n]*)\}\n/);
+  assert.ok(shown, 'the row is drawn only behind the switch');
+  const [, on, off] = shown;
+  const heading = '<h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>';
+  assert.equal(off, heading);
+  assert.ok(on.includes(heading));
+  assert.match(on, /<Suspense fallback=\{null\}><ClassicStartingValuesRow classes=\{classes\} classId=\{activeClass\?\.classId \|\| null\} assignments=\{assignments\} \/><\/Suspense>/);
+  // The row stands before the class and bell settings, so it is the first thing read.
+  assert.ok(classesTab.indexOf('<ClassicStartingValuesRow') < classesTab.indexOf('<ClassCourseSettings'));
+  // Nowhere else in the Classic workspace.
+  assert.equal(workspace.split('<ClassicStartingValuesRow').length - 1, 1);
+
+  // Its code, page and styles come only when the row is drawn; switched off, the build has no import of them.
+  assert.match(workspace, /^const ClassicStartingValuesRow = globalThis\.__CLASSIC_STARTING_VALUES__ \? lazy\(\(\) => import\('\.\.\/\.\.\/components\/teacher\/startingValues\/ClassicStartingValuesRow\.jsx'\)\) : null;$/m);
+  assert.doesNotMatch(workspace, /^import .*startingValues\//m);
+});
+
+test('the row opens the one page both views share, for the class in hand', () => {
+  const row = read('src/components/teacher/startingValues/ClassicStartingValuesRow.jsx');
+  assert.match(row, /^import OpenStartingValues from '\.\/OpenStartingValues\.jsx';$/m);
+  assert.match(row, /<OpenStartingValues classes=\{classes\} classId=\{classId\} assignments=\{assignments\}>/);
+  // The new view's row opens the very same component.
+  assert.match(read('src/components/teacher/next/ClassSettingsWithStartingValues.jsx'), /^import OpenStartingValues from '\.\.\/startingValues\/OpenStartingValues\.jsx';$/m);
+});
+
+test('its words are plain: what it is, what it does, and what students will notice', () => {
+  const { title, does, studentsNotice, button } = CLASSIC_STARTING_VALUES_WORDS;
+  assert.equal(title, 'How new lessons start');
+  assert.equal(button, 'Choose');
+  for (const sentence of [does, studentsNotice]) assert.match(sentence, /^[A-Z][^.]*\.$/);
+  assert.match(studentsNotice, /lesson you have already given/i, 'it says nothing given changes');
+  // It names what the page holds: a group added to the page is named here too.
+  assert.equal(TEACHING_SETTING_GROUPS.length, 4, 'a new group of settings is named in the Classic row as well');
+  for (const word of ['due', 'late', 'sections', 'questions', 'Warm-Up', 'exit ticket']) assert.ok(does.includes(word), word);
+  assert.doesNotMatch(JSON.stringify(CLASSIC_STARTING_VALUES_WORDS), /—|\bAI\b/);
+});

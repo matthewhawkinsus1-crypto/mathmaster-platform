@@ -16,7 +16,7 @@
  * .js) instead of importing them, so they are not downloaded before Home.
  */
 import { weeklyPathLine } from '../../platform/teacher/needsAttention.js';
-import { Suspense, use, useEffect, useState } from 'react';
+import { Suspense, lazy, use, useEffect, useState } from 'react';
 // Shared with App so the sheets form their own chunk that links before App.css.
 import '../shell/leadingStyles.js';
 // The teacher's own sheets, here and not on a student's first load (PF01). The
@@ -61,6 +61,10 @@ import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChro
 // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
 import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loadedAuthoringKit, prefetchAuthoringKit } from './authoringKitLoader.js';
 import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+
+// The Classic view's way into "How new lessons start" (CLASSIC_STARTING_VALUES, off): its code comes when the
+// row is drawn, and switched off the build holds no import of it at all.
+const ClassicStartingValuesRow = globalThis.__CLASSIC_STARTING_VALUES__ ? lazy(() => import('../../components/teacher/startingValues/ClassicStartingValuesRow.jsx')) : null;
 
 
 
@@ -1541,7 +1545,13 @@ export default function TeacherWorkspace({
 
           {teacherTab === 'classes' && !nv?.view && (
             <div>
-              <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
+              {/* Switched off, this is the heading alone, exactly as it was built before (CLASSIC_STARTING_VALUES). */}
+              {globalThis.__CLASSIC_STARTING_VALUES__ ? (
+                <>
+                  <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
+                  <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>
+                </>
+              ) : <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>}
               <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
               <ClassScheduleSettings
                 classPeriods={CLASS_PERIODS}
