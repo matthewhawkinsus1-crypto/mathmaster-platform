@@ -37,6 +37,8 @@ It also applies with `kept-after-sign-out/` before it.
 - `tests/platform/kSweep_v5AssignmentBanks.test.mjs` and `numberBoxArithmetic.test.mjs` expected the old rule in places, and now expect this one.
 - Every question of every bank, stored and sent again: 53,178 number boxes, and none holds back its own key.
 - On the first cut: no right answer became wrong in the sweep of every question, and the real-browser check of the boxes, on a Chromebook and a phone, was green. The mend changes no grader and no screen.
-- The whole platform suite is running on this cut.
+- The whole platform suite on the second cut: 1 failed, the test the third cut mends; every other green. With the mend that file is 14 of 14.
+- Step Algebra's structure tools and the fraction template, in a real browser: green.
+- Audit seven: TAKE, for this cut.
 
 **When it goes out:** best while no test is open. A test answer typed before the release and graded after it follows the new rule.
