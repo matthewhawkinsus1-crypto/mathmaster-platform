@@ -1,0 +1,289 @@
+diff --git a/docs/plans/switch-ledger/src/app/shell/Closing.jsx.json b/docs/plans/switch-ledger/src/app/shell/Closing.jsx.json
+index 7c55b4f2d..5df048644 100644
+--- a/docs/plans/switch-ledger/src/app/shell/Closing.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/Closing.jsx.json
+@@ -1,3 +1,12 @@
+ [
+-{"key":"676e685e24f7dd1c","at":"+1,157 (added)","box":"b","what":"New file: the notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"}
++{"key":"1fa163da51621201","at":"+77,2","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"2011f71467d94e3d","at":"+22,2","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"2df8dc3b698db2fc","at":"+75","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"359ce5f61964e52e","at":"+95","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"676e685e24f7dd1c","at":"+1,157 (added)","box":"b","what":"New file: the notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"68d8b74a5baa939a","at":"+126,6","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"94f8ffb26a4b23a5","at":"+17","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"97e1882e7368a81b","at":"+26","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"c0d264bce9eb46bd","at":"+33","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"c8a9888d05a7e19d","at":"+84,0","box":"b","what":"The notice and the closed screen, loaded only with SHOW_MAINTENANCE on (off)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceListener.js.json b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceListener.js.json
+new file mode 100644
+index 000000000..f1aba3bd7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceListener.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9cb3a6be12338668","at":"+1,23 (added)","box":"b","what":"New file: a refused listener starts again when the sign-in changes, loaded only with SHOW_MAINTENANCE on (off)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWords.js.json b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWords.js.json
+new file mode 100644
+index 000000000..d450b7f12
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b9452613ea3d0792","at":"+1,22 (added)","box":"b","what":"New file: the owner's words (Q1006, Q1007), loaded only with SHOW_MAINTENANCE on (off)"}
++]
+diff --git a/src/app/shell/Closing.jsx b/src/app/shell/Closing.jsx
+index b92c57943..dcc9acdf3 100644
+--- a/src/app/shell/Closing.jsx
++++ b/src/app/shell/Closing.jsx
+@@ -14,20 +14,23 @@
+  */
+ import { useEffect, useRef, useState } from 'react';
+ import { createRoot } from 'react-dom/client';
+-import { onAuthStateChanged } from 'firebase/auth';
++import { onAuthStateChanged, onIdTokenChanged } from 'firebase/auth';
+ import { doc, onSnapshot } from 'firebase/firestore';
+ import { httpsCallable } from 'firebase/functions';
+ import { auth, db, functions } from '../../firebase.js';
+ import { useModalDialog } from '../../ui/Dialog.jsx';
++import { keepListening } from '../../platform/maintenance/maintenanceListener.js';
++import { closedWords, noticeWords } from '../../platform/maintenance/maintenanceWords.js';
+ import { createMaintenanceWatch } from '../../platform/maintenance/maintenanceWatch.js';
+ import { recordClientDiagnostic } from '../../platform/runtime/clientDiagnostics.js';
+-import { MAINTENANCE_FLAG_PATH, PHASE, clockText } from '../../../functions/shared/maintenance.mjs';
++import { MAINTENANCE_FLAG_PATH } from '../../../functions/shared/maintenance.mjs';
+ 
+ const NOTHING = { show: 'nothing' };
+ 
+ function ClosedScreen({ state, nowMs }) {
+   const dialogRef = useRef(null);
+   const [before] = useState(() => document.activeElement);
++  const { title, when, rest } = closedWords(state, nowMs);
+   // Counted among the app's own dialogs, so that one open under it leaves the focus alone.
+   // First, so that it has let go before the effect below gives the focus back.
+   useModalDialog(dialogRef, { closeOnEscape: false, returnFocus: false });
+@@ -69,26 +72,16 @@ function ClosedScreen({ state, nowMs }) {
+       }}
+     >
+       <section style={{ width: 'min(560px, 100%)', boxSizing: 'border-box', padding: 24, borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', textAlign: 'center' }}>
+-        <h1 id="mm-closed-title" tabIndex={-1} style={{ margin: '0 0 12px', fontSize: 'calc(24 * var(--mm-px))', lineHeight: 1.25, letterSpacing: 'normal', outline: 'none', color: 'var(--mm-text-strong)' }}>MathMaster is closed for an update</h1>
++        <h1 id="mm-closed-title" tabIndex={-1} style={{ margin: '0 0 12px', fontSize: 'calc(24 * var(--mm-px))', lineHeight: 1.25, letterSpacing: 'normal', outline: 'none', color: 'var(--mm-text-strong)' }}>{title}</h1>
+         <div id="mm-closed-text" style={{ fontSize: 'calc(16 * var(--mm-px))', lineHeight: 1.5 }}>
+-          <p style={{ margin: '0 0 12px' }}>
+-            {state.overdue ? 'It is taking longer than planned.' : `It should be back by ${clockText(state.reopensAtMs, nowMs)}.`}
+-          </p>
+-          <p style={{ margin: 0 }}>Leave this page open. Your work is still here, under this message, and the page opens again by itself.</p>
++          <p style={{ margin: '0 0 12px' }}>{when}</p>
++          <p style={{ margin: 0 }}>{rest}</p>
+         </div>
+       </section>
+     </dialog>
+   );
+ }
+ 
+-const sentenceFor = ({ show, state, nowMs }) => {
+-  if (show === 'let-in') return `MathMaster is closed for everyone else${state.overdue ? '' : ` until ${clockText(state.reopensAtMs, nowMs)}`}. You are let in.`;
+-  const hours = `MathMaster closes for an update at ${clockText(state.closesAtMs, nowMs)}, and should be back by ${clockText(state.reopensAtMs, nowMs)}.`;
+-  return state.phase === PHASE.LAST_CALL
+-    ? `${hours} Submit or save your work now. No new Test or Live Challenge can start before then.`
+-    : `${hours} Submit or save your work before then.`;
+-};
+-
+ function NoticeBar({ view, onHide }) {
+   return (
+     <div
+@@ -99,7 +92,7 @@ function NoticeBar({ view, onHide }) {
+         background: 'var(--mm-warning-bg)', color: 'var(--mm-text-strong)', borderBottom: '1px solid var(--mm-border)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.4,
+       }}
+     >
+-      <span>{sentenceFor(view)}</span>
++      <span>{noticeWords(view)}</span>
+       <button
+         type="button"
+         aria-label="Hide this notice"
+@@ -130,8 +123,12 @@ function MaintenanceNotice() {
+   useEffect(() => {
+     if (!uid) return undefined;
+     const watch = createMaintenanceWatch({ ask: askServer, onView: setView });
+-    // A listener that fails ends without a word: nothing about a closing may stop the app.
+-    const unsubscribe = onSnapshot(doc(db, MAINTENANCE_FLAG_PATH), (snapshot) => watch.flagChanged(snapshot.data()), () => {});
++    // A listener that is refused says nothing: nothing about a closing may stop the app. It is started again when the sign-in changes.
++    const unsubscribe = keepListening({
++      listen: (onData, onRefused) => onSnapshot(doc(db, MAINTENANCE_FLAG_PATH), (snapshot) => onData(snapshot.data()), onRefused),
++      whenSignInChanges: (changed) => onIdTokenChanged(auth, changed),
++      onData: (data) => watch.flagChanged(data),
++    });
+     // A sleeping tab's timers stop: it looks at the time as soon as it is seen again.
+     document.addEventListener('visibilitychange', watch.look);
+     window.addEventListener('online', watch.look);
+diff --git a/src/platform/maintenance/maintenanceListener.js b/src/platform/maintenance/maintenanceListener.js
+new file mode 100644
+index 000000000..59ae2fd1c
+--- /dev/null
++++ b/src/platform/maintenance/maintenanceListener.js
+@@ -0,0 +1,23 @@
++/*
++ * THE PAGE GOES ON HEARING OF A CLOSING. The database ends a refused listener
++ * for good. An account's first sign-in is known to the page before its role has
++ * arrived, and a refusal in that moment would have left the page deaf until it
++ * was loaded again. So a listener that was refused is started once more each
++ * time the sign-in changes (its role arrives, or it is renewed), and no
++ * sooner. One that works is left alone.
++ */
++export const keepListening = ({ listen, whenSignInChanges, onData }) => {
++  let refused = false;
++  let stopListening = () => {};
++  const start = () => {
++    refused = false;
++    stopListening = listen(onData, () => { refused = true; });
++  };
++  start();
++  const stopWatching = whenSignInChanges(() => { if (refused) start(); });
++  return () => {
++    refused = false;
++    stopWatching();
++    stopListening();
++  };
++};
+diff --git a/src/platform/maintenance/maintenanceWords.js b/src/platform/maintenance/maintenanceWords.js
+new file mode 100644
+index 000000000..bfe3b4fec
+--- /dev/null
++++ b/src/platform/maintenance/maintenanceWords.js
+@@ -0,0 +1,22 @@
++/*
++ * WHAT PEOPLE READ BEFORE AND WHILE MATHMASTER IS CLOSED: the owner's words
++ * (Q1006 and Q1007, 2 January 2027), with the real closing's own times. Shown by
++ * src/app/shell/Closing.jsx, which holds no words of its own about a closing.
++ */
++import { clockText } from '../../../functions/shared/maintenance.mjs';
++
++const HALF_A_DAY_MS = 12 * 60 * 60 * 1000;
++/** "12:30 AM". The day is named only when the time is half a day or more after `fromMs`: nearer, it cannot be another one. */
++const timeAfter = (ms, fromMs) => clockText(ms, ms - fromMs < HALF_A_DAY_MS ? ms : fromMs);
++
++/** The closed screen: its heading, when it is back, and what to do meanwhile. */
++export const closedWords = (state, nowMs) => ({
++  title: 'MathMaster is closed for an update',
++  when: state.overdue ? 'It is taking longer than planned.' : `It should be back by ${timeAfter(state.reopensAtMs, nowMs)}.`,
++  rest: 'Leave this page open. Your work is still here, under this message, and the page opens again by itself.',
++});
++
++/** The line above the app: before a closing, and for somebody let in while it lasts. */
++export const noticeWords = ({ show, state, nowMs }) => (show === 'let-in'
++  ? `MathMaster is closed for everyone else${state.overdue ? '' : ` until ${timeAfter(state.reopensAtMs, nowMs)}`}. You are let in.`
++  : `MathMaster closes for an update at ${timeAfter(state.closesAtMs, nowMs)}, and should be back by ${timeAfter(state.reopensAtMs, state.closesAtMs)}. Submit or save your work before then.`);
+diff --git a/tests/browser/maintenanceNotice.mjs b/tests/browser/maintenanceNotice.mjs
+index 378a6405b..3e818fe3c 100644
+--- a/tests/browser/maintenanceNotice.mjs
++++ b/tests/browser/maintenanceNotice.mjs
+@@ -88,7 +88,7 @@ try {
+     await closeIn(page, 12);
+     await page.waitForSelector(NOTICE);
+     const said = await page.locator(NOTICE).innerText();
+-    check(/^MathMaster closes for an update at \d+:\d\d [AP]M, and should be back by \d+:\d\d [AP]M\. Submit or save your work now\./.test(said), 'student: the notice says when it closes and when it is back', said);
++    check(/^MathMaster closes for an update at \d+:\d\d [AP]M, and should be back by \d+:\d\d [AP]M\. Submit or save your work before then\./.test(said), 'student: the notice says when it closes and when it is back', said);
+     await shot(page, 'student-notice');
+     await page.getByRole('button', { name: 'Hide this notice' }).click();
+     check(await page.locator(NOTICE).count() === 0, 'student: Hide hides it');
+diff --git a/tests/platform/maintenanceListener.test.mjs b/tests/platform/maintenanceListener.test.mjs
+new file mode 100644
+index 000000000..10815f1c0
+--- /dev/null
++++ b/tests/platform/maintenanceListener.test.mjs
+@@ -0,0 +1,49 @@
++// THE PAGE GOES ON HEARING OF A CLOSING WHEN ITS FIRST READING IS REFUSED
++// (src/platform/maintenance/maintenanceListener.js). A first-time account is signed in before its role has arrived; the
++// database ends a refused listener for good, and the page would have heard nothing until it was loaded again.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { keepListening } from '../../src/platform/maintenance/maintenanceListener.js';
++
++const world = () => {
++  const made = [];
++  let tokenChanged = null;
++  const heard = [];
++  const stop = keepListening({
++    listen: (onData, onRefused) => { const one = { onData, onRefused, ended: false }; made.push(one); return () => { one.ended = true; }; },
++    whenSignInChanges: (told) => { tokenChanged = told; return () => { tokenChanged = null; }; },
++    onData: (data) => heard.push(data),
++  });
++  return { made, heard, stop, token: () => tokenChanged?.(), watchesSignIn: () => tokenChanged !== null };
++};
++
++test('refused once, it listens again when the sign-in has its role, and hears the closing', () => {
++  const it = world();
++  assert.equal(it.made.length, 1);
++  it.made[0].onRefused(new Error('permission-denied'));
++  assert.equal(it.made.length, 1, 'not in a rush: nothing has changed yet');
++  it.token();
++  assert.equal(it.made.length, 2);
++  it.made[1].onData({ closed: true });
++  assert.deepEqual(it.heard, [{ closed: true }]);
++});
++
++test('a listener that works is left alone, however often the sign-in is renewed', () => {
++  const it = world();
++  it.made[0].onData(undefined);
++  it.token();
++  it.token();
++  assert.equal(it.made.length, 1);
++  assert.equal(it.made[0].ended, false);
++});
++
++test('refused each time, it tries once for each change and no more; stopped, never again', () => {
++  const it = world();
++  for (let change = 1; change <= 3; change += 1) { it.made.at(-1).onRefused(new Error('no')); it.token(); it.token(); assert.equal(it.made.length, change + 1); }
++  it.stop();
++  assert.equal(it.made.at(-1).ended, true);
++  assert.equal(it.watchesSignIn(), false);
++  it.made.at(-1).onRefused(new Error('no'));
++  assert.equal(it.made.length, 4);
++});
+diff --git a/tests/platform/maintenanceWords.test.mjs b/tests/platform/maintenanceWords.test.mjs
+new file mode 100644
+index 000000000..9a70beec5
+--- /dev/null
++++ b/tests/platform/maintenanceWords.test.mjs
+@@ -0,0 +1,38 @@
++// WHAT PEOPLE READ BEFORE AND WHILE MATHMASTER IS CLOSED: the owner's words (Q1006 and Q1007, 2 January 2027),
++// with the real closing's own times (src/platform/maintenance/maintenanceWords.js, shown by src/app/shell/Closing.jsx).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { PHASE } from '../../functions/shared/maintenance.mjs';
++import { closedWords, noticeWords } from '../../src/platform/maintenance/maintenanceWords.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const CLOSES = Date.parse('2027-01-13T04:30:00Z'); // 10:30 PM in Texas
++const REOPENS = Date.parse('2027-01-13T06:30:00Z'); // 12:30 AM
++const state = (more = {}) => ({ phase: PHASE.CLOSED, closesAtMs: CLOSES, reopensAtMs: REOPENS, overdue: false, ...more });
++
++test('the closed screen, word for word (Q1006)', () => {
++  const { title, when, rest } = closedWords(state(), REOPENS - 1000 * 60 * 20);
++  assert.equal(`${title}. ${when} ${rest}`, 'MathMaster is closed for an update. It should be back by 12:30 AM. Leave this page open. Your work is still here, under this message, and the page opens again by itself.');
++});
++
++test('the notice before it, word for word, the day ahead and in the last minutes alike (Q1007)', () => {
++  const words = 'MathMaster closes for an update at 10:30 PM, and should be back by 12:30 AM. Submit or save your work before then.';
++  for (const phase of [PHASE.ANNOUNCED, PHASE.LAST_CALL]) assert.equal(noticeWords({ show: 'notice', state: state({ phase }), nowMs: CLOSES - 60_000 }), words);
++  // A day ahead, "10:30 PM" alone would be read as tonight: the day is named. The return is two hours after that.
++  assert.equal(noticeWords({ show: 'notice', state: state({ phase: PHASE.ANNOUNCED }), nowMs: CLOSES - 24 * 3600_000 }), words.replace('10:30 PM', '10:30 PM on Tuesday, January 12'));
++});
++
++test('the times are the real closing\'s: another hour, another sentence', () => {
++  assert.match(closedWords(state({ reopensAtMs: REOPENS + 3600_000 }), REOPENS).when, /^It should be back by 1:30 AM\.$/);
++  assert.equal(closedWords(state({ overdue: true }), REOPENS + 1).when, 'It is taking longer than planned.');
++  assert.equal(noticeWords({ show: 'let-in', state: state(), nowMs: REOPENS - 1000 }), 'MathMaster is closed for everyone else until 12:30 AM. You are let in.');
++});
++
++test('the screen shows these words and holds none of its own', () => {
++  const screen = executableSource(fs.readFileSync(new URL('../../src/app/shell/Closing.jsx', import.meta.url), 'utf8'));
++  assert.match(screen, /closedWords\(state, nowMs\)/);
++  assert.match(screen, /noticeWords\(view\)/);
++  assert.doesNotMatch(screen, /closes for an update|Leave this page open|should be back/);
++});

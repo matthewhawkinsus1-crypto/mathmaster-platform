@@ -2,6 +2,16 @@
 
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, tree `e0e6a530627c`. Pieces 1 and 2 are cut: `slice-patches/lane-t05-maintenance/README.md` holds the patches, their sha256 and trees. **Audit: TAKE on both at `10ad407e6`, nothing owed** (`docs/handoffs/lanes/audit-t05.md` on `claude/lane-audit-t15c`). The whole unit suite has since passed: READY.
 
+## 0. Since 2 January 2027
+
+The owner said yes to M1 to M6 (Q1003 to Q1008). M7 is held until patch 5 below is audited.
+
+**Four pieces cut, all off, NOT READY** (no audit yet, whole suite running): `slice-patches/lane-t05-maintenance/on-launch-line/README.md`, base `b27256ecaeb3`. The company account (Q1005), the words (Q1006, Q1007) with the listener, a closing that reaches every clock, the button (Q1004).
+
+On a recommendation, not yet the owner's:
+
+- **M8.** When a closing runs late, may the closed screen say "It is taking longer than planned." in place of the return time? Recommend yes.
+
 ## 1. It is already built, and on the base, switched off
 
 The design is `docs/plans/2026-12-28-maintenance-mode.md`; the owner said yes to its nine questions (Q661 to Q669). Not built twice here.

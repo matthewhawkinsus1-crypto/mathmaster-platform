@@ -1,0 +1,152 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/maintenance.js.json b/docs/plans/switch-ledger/functions/lib/maintenance.js.json
+index 9952b5aad..8d08e2d15 100644
+--- a/docs/plans/switch-ledger/functions/lib/maintenance.js.json
++++ b/docs/plans/switch-ledger/functions/lib/maintenance.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"138097c83f612a06","at":"+1,233 (added)","box":"b","what":"New file: the hold. Every way in asks holdWhileClosed first, off: no read"}
++{"key":"06793209ecb04f94","at":"+21,3","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"138097c83f612a06","at":"+1,233 (added)","box":"b","what":"New file: the hold. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"1446afbc98b90a5c","at":"+130,12","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"1c7189a48b1f33ad","at":"+188","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"72f817ee77808b86","at":"+161","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"8737312bd1d6f771","at":"+212","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"e40ab9169ca145f2","at":"+246","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/maintenance-mode.md b/docs/plans/switch-ledger/notes/maintenance-mode.md
+index 97c45eb4d..dd19bb0fb 100644
+--- a/docs/plans/switch-ledger/notes/maintenance-mode.md
++++ b/docs/plans/switch-ledger/notes/maintenance-mode.md
+@@ -50,3 +50,11 @@ One change in the server's check: a closing happens only if the tool looked agai
+ ## The closed screen was sometimes a minute late (31 December)
+ 
+ `maintenanceWatch.js` read the clock once for what shows and again for its next timer. When the closing, or the return time, fell between the two, it was missed, and the page looked again only 60 seconds later. One reading now serves both, and a timer is rounded up to a whole millisecond. Behind `SHOW_MAINTENANCE`, still off. Box (b).
++
++## The company's own account (Q1005, 2 January 2027)
++
++While closed, the hold lets in the account the owner has named in `functions/shared/platformRoles.mjs`, as it does the administrator. Nobody is named as shipped, and its labels are off (`issueRoleClaims`). Behind `holdWhileClosed`, off. Box (b). Held by `tests/platform/maintenanceHold.test.mjs`.
++
++## The words, and the listener (Q1006, Q1007)
++
++The closed screen and the notice say the owner's words, from one file (`src/platform/maintenance/maintenanceWords.js`), the last 15 minutes included. A time less than 12 hours off names no day: in the owner's own example the return is after midnight. A listener that was refused starts again when the sign-in changes (`maintenanceListener.js`). Behind `SHOW_MAINTENANCE`, off. Box (b).
+diff --git a/functions/lib/maintenance.js b/functions/lib/maintenance.js
+index 4b13b2f6e..b4833fd5a 100644
+--- a/functions/lib/maintenance.js
++++ b/functions/lib/maintenance.js
+@@ -18,7 +18,9 @@
+  * screen keep the work and try again for that code, and take several others as
+  * a final no.
+  *
+- * Who still gets in: the root administrator; the made-up accounts on a private
++ * Who still gets in: the root administrator; the company's own account, when
++ * the owner has named one and its labels are on (Q1005;
++ * shared/platformRoles.mjs: nobody as shipped); the made-up accounts on a private
+  * list; whoever asks an ALWAYS_OPEN function; and a teacher who signed in
+  * before the closing, for the one question "who am I", because any failure of
+  * that one signs them out and clears the drafts kept in their tab.
+@@ -125,6 +127,18 @@ const callerUid = (name, request) => {
+   return typeof typed === "string" && typed.trim() ? `student:${typed.trim().toUpperCase()}` : null;
+ };
+ 
++/**
++ * The administrator, or the company's own account (Q1005). Its label comes only from resolveSignedInRole, so for that
++ * one question its proved address is enough: a first sign-in during a closing has no label yet.
++ */
++const runsThePlatform = async (auth, name = null) => {
++  if (auth?.token?.rootAdmin === true) return true;
++  const roles = await import("../shared/platformRoles.mjs");
++  if (!auth?.token || !roles.roleSwitches().issueRoleClaims) return false;
++  return roles.isPlatformAdmin(auth)
++    || (name === "resolveSignedInRole" && auth.token.email_verified === true && roles.isPlatformAdminEmail(auth.token.email));
++};
++
+ const signedInBefore = (request, ms) => Number.isFinite(request?.auth?.token?.auth_time) && request.auth.token.auth_time * 1000 < ms;
+ const isTeacherAskingWho = (name, request, state) => name === "resolveSignedInRole"
+   && request?.auth?.token?.role === "teacher" && signedInBefore(request, state.closesAtMs);
+@@ -144,7 +158,7 @@ async function refuseWhileClosed(name, request) {
+     return;
+   }
+   if (state.phase !== PHASE.CLOSED) return;
+-  if (request?.auth?.token?.rootAdmin === true || isTeacherAskingWho(name, request, state)) return;
++  if (isTeacherAskingWho(name, request, state) || await runsThePlatform(request?.auth, name)) return;
+   if (await isLetIn(callerUid(name, request))) return;
+   throw refusal(closedSentence(state, now), state, now);
+ }
+@@ -171,7 +185,7 @@ async function onlyToldWhoTheyAre(request) {
+   if (!holdIsOn()) return false;
+   const { PHASE } = await loadShared();
+   const state = await maintenanceState();
+-  return state.phase === PHASE.CLOSED && request?.auth?.token?.rootAdmin !== true && !(await isLetIn(request?.auth?.uid));
++  return state.phase === PHASE.CLOSED && !(await runsThePlatform(request?.auth, "resolveSignedInRole")) && !(await isLetIn(request?.auth?.uid));
+ }
+ 
+ /** The refusal itself, for a handler that finds its caller may not go on. */
+@@ -195,7 +209,7 @@ async function maintenanceStatusFor(request) {
+   const { PHASE } = await loadShared();
+   const state = await maintenanceState();
+   const closed = state.phase === PHASE.CLOSED;
+-  return { ...state, serverNowMs: clock(), letIn: !closed || request?.auth?.token?.rootAdmin === true || await isLetIn(request?.auth?.uid) };
++  return { ...state, serverNowMs: clock(), letIn: !closed || await runsThePlatform(request?.auth) || await isLetIn(request?.auth?.uid) };
+ }
+ 
+ /** TESTS ONLY: the switch, the clock and the reader, until the returned function is called. */
+@@ -229,5 +243,6 @@ module.exports = {
+   onlyToldWhoTheyAre,
+   refuseStartBeforeClosing,
+   refuseWhileClosed,
++  runsThePlatform,
+   standInMaintenanceForTest,
+ };
+diff --git a/tests/platform/maintenanceHold.test.mjs b/tests/platform/maintenanceHold.test.mjs
+index 117c5daf6..e02bde734 100644
+--- a/tests/platform/maintenanceHold.test.mjs
++++ b/tests/platform/maintenanceHold.test.mjs
+@@ -60,6 +60,13 @@ const call = async (name, auth = student, data = {}) => {
+   return { ...outcome, ran };
+ };
+ 
++/** One callable, asked by a sign-in with no district label: a company account carries none. */
++const callBare = async (name, auth) => {
++  let ran = 0;
++  const outcome = await withCallerDistrict(name, async () => { ran += 1; return 'answered'; })({ auth, data: {} }).then((value) => ({ value }), (error) => ({ error }));
++  return { ...outcome, ran };
++};
++
+ test('closed only between its times; a release opens by itself, a data closing stays until its limit', () => {
+   const flag = closing();
+   assert.equal(phaseAt(flag, CLOSES - 25 * HOUR), PHASE.OPEN);
+@@ -310,3 +317,34 @@ test('resolveSignedInRole while closed: a teacher who reloads is told who they a
+   assert.equal(removed.error?.code, 'unavailable');
+   assert.equal(removed.wrote, false);
+ });
++
++// Q1005: the company's own account, when there is one. Who that is stays the owner's word: the list in
++// functions/shared/platformRoles.mjs is empty as shipped, and its labels are switched off.
++test('closed: a company administrator account is let in, and only the one the owner has named, with its labels on', async () => {
++  const roles = await import('../../functions/shared/platformRoles.mjs');
++  const company = (token = {}) => ({ uid: 'company-1', token: { platformAdmin: true, email: 'company@example.test', email_verified: true, auth_time: (CLOSES + 1000) / 1000, ...token } });
++  const asked = async (name, auth) => { const { error, ran } = await callBare(name, auth); return ran === 1 ? 'in' : error?.code; };
++  const undo = [];
++  try {
++    standIn();
++    assert.equal(await asked('listClasses', company()), 'unavailable', 'as shipped: nobody is named');
++    undo.push(roles.standInPlatformAdminEmailsForTest(['company@example.test']));
++    assert.equal(await asked('listClasses', company()), 'unavailable', 'named, with the labels still off');
++    undo.push(roles.standInRoleSwitchesForTest({ issueRoleClaims: true }));
++    assert.equal(await asked('listClasses', company()), 'in');
++    assert.equal((await hold.maintenanceStatusFor({ auth: company() })).letIn, true, 'and its page shows no closed screen');
++    assert.equal(await hold.onlyToldWhoTheyAre({ auth: company() }), false, 'it signs in as on any day');
++    assert.equal(await asked('listClasses', company({ email: 'other@example.test' })), 'unavailable', 'the label on another address');
++    assert.equal(await asked('listClasses', company({ platformAdmin: undefined })), 'unavailable', 'the address without its label');
++    assert.equal(await asked('listClasses', company({ role: 'teacher' })), 'unavailable', 'a teacher is never one');
++    assert.equal(await asked('listClasses', company({ email_verified: false })), 'unavailable');
++    // Its first sign-in of the day is in the closing itself: no label yet, for that one question alone.
++    const first = { platformAdmin: undefined };
++    assert.equal(await asked('resolveSignedInRole', company(first)), 'in');
++    assert.equal(await hold.onlyToldWhoTheyAre({ auth: company(first) }), false);
++    assert.equal(await asked('resolveSignedInRole', company({ ...first, email_verified: undefined })), 'unavailable', 'an address nobody has proved');
++    assert.equal(await asked('resolveSignedInRole', company({ ...first, email: 'other@example.test' })), 'unavailable');
++  } finally {
++    undo.forEach((restoreIt) => restoreIt());
++  }
++});

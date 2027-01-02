@@ -1,0 +1,106 @@
+diff --git a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
+index b2bdcb0ab..2f7fb964d 100644
+--- a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
++++ b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceWatch.js.json
+@@ -1,9 +1,9 @@
+ [
++{"key":"27842c6350f624b6","at":"+64,6","box":"b","what":"When the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"},
+ {"key":"70532bc1ededd7f6","at":"+49,2","box":"b","what":"The closed screen comes at its time: an asking can be counted from the reading of the clock already taken. Behind SHOW_MAINTENANCE (off)"},
+ {"key":"7da895697e9c1b3b","at":"+54","box":"b","what":"The closed screen comes at its time: what shows is worked out from the reading it is given. Behind SHOW_MAINTENANCE (off)"},
+-{"key":"b9f695738912a48c","at":"+64,4","box":"b","what":"The closed screen comes at its time: one reading of the clock for the phase, the view, the asking and the timer. Behind SHOW_MAINTENANCE (off)"},
+-{"key":"bd0380f02dde1174","at":"+73,2","box":"b","what":"The closed screen comes at its time: the view and the asking use that one reading. Behind SHOW_MAINTENANCE (off)"},
+-{"key":"cc606957a698b180","at":"+78,3","box":"b","what":"The closed screen comes at its time: the next timer uses that one reading, rounded up to a whole millisecond. Behind SHOW_MAINTENANCE (off)"},
++{"key":"c3560711203196a9","at":"+18","box":"b","what":"When the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"},
++{"key":"c62677ec147ed415","at":"+84,4","box":"b","what":"When the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"},
+ {"key":"d969744572a12b84","at":"+1,127 (added)","box":"b","what":"New file: when the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"},
+-{"key":"e475252285dbf973","at":"+69,3","box":"b","what":"The closed screen comes at its time: the askings are counted from that one reading. Behind SHOW_MAINTENANCE (off)"}
++{"key":"e50bea32d2e82f3b","at":"+71,11","box":"b","what":"When the notice and the closed screen show, loaded only with SHOW_MAINTENANCE on (off)"}
+ ]
+diff --git a/src/platform/maintenance/maintenanceWatch.js b/src/platform/maintenance/maintenanceWatch.js
+index fcf2b4f83..9ce5535b9 100644
+--- a/src/platform/maintenance/maintenanceWatch.js
++++ b/src/platform/maintenance/maintenanceWatch.js
+@@ -15,7 +15,7 @@
+  *   - the pages ask at slightly different moments, so that they do not all
+  *     arrive at once.
+  */
+-import { PHASE, believedFlag, maintenanceStateOf } from '../../../functions/shared/maintenance.mjs';
++import { PHASE, believedFlag, databaseTimeMs, maintenanceFlagProblems, maintenanceStateOf } from '../../../functions/shared/maintenance.mjs';
+ 
+ const SECOND = 1000;
+ /** Up to this long after closing, or after the return time, before a page asks. */
+@@ -65,18 +65,25 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(),
+     const here = clock();
+     const nowMs = here + (ahead ?? 0);
+     const state = maintenanceStateOf(known, nowMs);
++    const isSet = maintenanceFlagProblems(known).length === 0;
++    const noticeIn = isSet ? databaseTimeMs(known.noticeFrom) - nowMs : 0;
+     if (unanswered && (closed || state.phase !== PHASE.OPEN)) { /* asked again at its own time */ }
+     else if (state.phase === PHASE.CLOSED && !closed) askIn(ahead === null ? 0 : openAsOf === state.closesAtMs ? ASK_AGAIN_MS : within(ASK_WITHIN_MS.closing), here);
+     else if (closed && state.phase !== PHASE.CLOSED) askIn(within(ASK_WITHIN_MS.opening), here);
+     else if (state.phase !== PHASE.OPEN && ahead === null) askIn(within(ASK_WITHIN_MS.announced), here);
+-    else if (state.phase === PHASE.OPEN && !closed) { askAt = null; unanswered = false; }
++    else if (state.phase === PHASE.OPEN && !closed) {
++      // Open, by this clock. Until the server has said what time it is, that clock may be behind a notice put up just
++      // now, or hours ahead of the whole closing: the server is asked.
++      if (!isSet || ahead !== null || (unanswered && noticeIn <= 0)) { askAt = null; unanswered = false; }
++      else if (!unanswered) askIn(within(ASK_WITHIN_MS.announced), here);
++    }
+     onView(viewOf(state, nowMs));
+     if (askAt !== null && askAt <= here && !asking) { answer(); return; }
+     clearTimer(timer);
+     timer = null;
+-    if (state.phase === PHASE.OPEN && !closed) return;
++    if (state.phase === PHASE.OPEN && !closed && askAt === null && noticeIn <= 0) return;
+     // What is not ahead of this reading was seen by it, above. Rounded up: a timer drops part of a millisecond, and would come before its time.
+-    const next = [askAt === null ? null : askAt - here, state.closesAtMs - nowMs, state.closesAtMs - 15 * 60 * SECOND - nowMs, state.reopensAtMs - nowMs, LOOK_EVERY_MS].filter((ms) => ms !== null && ms > 0);
++    const next = [askAt === null ? null : askAt - here, noticeIn, state.closesAtMs - nowMs, state.closesAtMs - 15 * 60 * SECOND - nowMs, state.reopensAtMs - nowMs, LOOK_EVERY_MS].filter((ms) => ms !== null && ms > 0);
+     timer = setTimer(look, Math.max(Math.ceil(Math.min(...next)), 50));
+   };
+ 
+diff --git a/tests/platform/maintenanceWatch.test.mjs b/tests/platform/maintenanceWatch.test.mjs
+index 59e3a4b08..d31417738 100644
+--- a/tests/platform/maintenanceWatch.test.mjs
++++ b/tests/platform/maintenanceWatch.test.mjs
+@@ -139,6 +139,41 @@ test('the closing and the return time are never missed by a hair', async () => {
+   }
+ });
+ 
++// The notice goes up "from now", by the server's clock. A device a little behind it took that for later, had nothing to
++// wait for, and never looked again: no notice and no closed screen. One hours ahead took the closing for over.
++test('a closing set just now reaches every page, whatever its own clock says', async () => {
++  for (const wrongBy of [0, -1, -2000, -2 * MIN, -3 * HOUR, 3 * MIN, 26 * HOUR]) {
++    const words = `the device's clock is ${wrongBy / 1000} s off`;
++    const it = page({ startsAt: CLOSES - 40 * MIN, wrongBy });
++    await it.record(flagOf({ setAt: at(CLOSES - 40 * MIN), noticeFrom: at(CLOSES - 40 * MIN) }));
++    await it.until(CLOSES - 40 * MIN + ASK_WITHIN_MS.announced + 100);
++    assert.equal(it.show(), 'notice', `${words}: the notice`);
++    await it.until(CLOSES + 1000);
++    assert.equal(it.show(), 'closed', `${words}: the closed screen`);
++  }
++});
++
++test('the last 15 minutes are said at their moment, not at the next minute\'s look', async () => {
++  const said = async (startsAt) => {
++    const it = page({ startsAt });
++    await it.record(flagOf());
++    await it.until(CLOSES - 15 * MIN - 100);
++    assert.equal(it.seen.last.state.phase, 'announced');
++    await it.until(CLOSES - 15 * MIN + 200);
++    return it.seen.last.state.phase;
++  };
++  // Opened at moments that no minute's look from there would fall on.
++  for (const before of [47.3, 31.5, 16.7]) assert.equal(await said(CLOSES - before * MIN), 'last-call', `opened ${before} minutes before`);
++});
++
++test('a record of a closing long over is asked about once, and no more', async () => {
++  const it = page({ startsAt: REOPENS + 20 * HOUR });
++  await it.record(flagOf());
++  await it.until(REOPENS + 30 * HOUR);
++  assert.equal(it.show(), 'nothing');
++  assert.equal(it.seen.asked.length, 1);
++});
++
+ test('a page opened while closed shows the closed screen at once; somebody let in sees a line instead', async () => {
+   const it = page({ startsAt: CLOSES + HOUR });
+   await it.record(flagOf());

@@ -1,0 +1,16 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 2e2674b9c..5ea935317 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -571,6 +571,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewGrades.mjs
++      - name: Closing MathMaster, the notice and the closed screen over open work (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/maintenanceNotice.mjs
+ 
+   # Student pass 3's drivers, continued (see pass3-student-screens).
+   pass3-student-screens-2:

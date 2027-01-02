@@ -1,0 +1,2118 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 16d0365d2..ec85a2243 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -217,6 +217,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
++| `MAINTENANCE_SWITCHES.closeFromThePage` | `functions/lib/maintenance.js` (Q1004, 2 January 2027; `functions/lib/maintenanceControl.js`) | off | the function `maintenanceControl` lets the administrator close and open MathMaster, with the typed command's own checks. Off, it refuses everybody and reads nothing (`tests/integration/callableIsolation/maintenanceButton.test.mjs`, "as shipped it is off") |
++| `MAINTENANCE_BUTTON` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__MAINTENANCE_BUTTON__` from it, `vite.config.js`). Turned on after `closeFromThePage` | off | Administration, Classes & rosters, has the card "Close for maintenance" first. Off, it is in no file of the build (`tests/platform/maintenanceButton.test.mjs`) |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/lib/maintenance.js.json b/docs/plans/switch-ledger/functions/lib/maintenance.js.json
+index 8d08e2d15..7101a1736 100644
+--- a/docs/plans/switch-ledger/functions/lib/maintenance.js.json
++++ b/docs/plans/switch-ledger/functions/lib/maintenance.js.json
+@@ -1,9 +1,14 @@
+ [
+ {"key":"06793209ecb04f94","at":"+21,3","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
+ {"key":"138097c83f612a06","at":"+1,233 (added)","box":"b","what":"New file: the hold. Every way in asks holdWhileClosed first, off: no read"},
+-{"key":"1446afbc98b90a5c","at":"+130,12","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
+ {"key":"1c7189a48b1f33ad","at":"+188","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"3ee2b5e3f535e493","at":"+218","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
+ {"key":"72f817ee77808b86","at":"+161","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"777281b3c59500e5","at":"+243","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
+ {"key":"8737312bd1d6f771","at":"+212","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
+-{"key":"e40ab9169ca145f2","at":"+246","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"}
++{"key":"a427969b15426b7c","at":"+37,2","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"b5bf8622af2290dd","at":"+220","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"b9c539cfc2cd7246","at":"+240","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"c88d7a9de8542daf","at":"+53","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"},
++{"key":"d3cebdfe82eb5c27","at":"+132,12","box":"b","what":"The hold, and the button's own switch. Every way in asks holdWhileClosed first, off: no read"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/maintenanceControl.js.json b/docs/plans/switch-ledger/functions/lib/maintenanceControl.js.json
+new file mode 100644
+index 000000000..5a223ba1f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/maintenanceControl.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8d82501c5fc52786","at":"+1,113 (added)","box":"b","what":"New file: closing and opening from the Administration page (Q1004), reached only with closeFromThePage on (off)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index 597c5f4d0..6d6ba8dd3 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"0620cdb1420bd224","at":"+257","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"064e0b71d9a921c7","at":"+51,13","box":"b","what":"One new function, maintenanceControl (Q1004): refuses everybody and reads nothing while closeFromThePage is off"},
++{"key":"11780f4771c8326d","at":"+16","box":"b","what":"One new function, maintenanceControl (Q1004): refuses everybody and reads nothing while closeFromThePage is off"},
+ {"key":"70f585b40b7e3017","at":"+208,2","box":"c","what":"R1: a comment only, the creation stamp still returns at once: requestDistrictFromAccount is off as shipped"},
+ {"key":"8c78b4feebdeceac","at":"+275","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"aa875d1fbad3c438","at":"+139","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+diff --git a/docs/plans/switch-ledger/functions/shared/maintenanceJobs.mjs.json b/docs/plans/switch-ledger/functions/shared/maintenanceJobs.mjs.json
+new file mode 100644
+index 000000000..beaf8fa95
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/maintenanceJobs.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9372c71a94839c91","at":"+1,82 (added)","box":"b","what":"Moved from scripts/lib: which jobs a closing skips, by name; loaded only by maintenanceControl, off"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/maintenancePlan.mjs.json b/docs/plans/switch-ledger/functions/shared/maintenancePlan.mjs.json
+new file mode 100644
+index 000000000..832c380c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/maintenancePlan.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9a0614e8577e7aad","at":"+1,439 (added)","box":"b","what":"Moved from scripts/lib/maintenanceMode.mjs: what the command and the button look at and decide; no app or server code loads it but maintenanceControl, off"}
++]
+diff --git a/docs/plans/switch-ledger/notes/maintenance-mode.md b/docs/plans/switch-ledger/notes/maintenance-mode.md
+index dd19bb0fb..b0e63d9d2 100644
+--- a/docs/plans/switch-ledger/notes/maintenance-mode.md
++++ b/docs/plans/switch-ledger/notes/maintenance-mode.md
+@@ -58,3 +58,13 @@ While closed, the hold lets in the account the owner has named in `functions/sha
+ ## The words, and the listener (Q1006, Q1007)
+ 
+ The closed screen and the notice say the owner's words, from one file (`src/platform/maintenance/maintenanceWords.js`), the last 15 minutes included. A time less than 12 hours off names no day: in the owner's own example the return is after midnight. A listener that was refused starts again when the sign-in changes (`maintenanceListener.js`). Behind `SHOW_MAINTENANCE`, off. Box (b).
++
++## A closing set just now reaches every page (2 January 2027)
++
++A page whose own clock was behind, by any amount, took a notice put up "from now" for a later one, had nothing to wait for, and never looked again: no notice and no closed screen. One whose clock was many hours ahead took the closing for over. Now, while a real closing is on record and the server has not yet said what time it is, the page asks. `maintenanceWatch.js`, behind `SHOW_MAINTENANCE`, off. Box (b).
++
++## The button (Q1004)
++
++**Two switches, both off:** `closeFromThePage` on the server (`functions/lib/maintenance.js`) and `MAINTENANCE_BUTTON` on the page (`maintenanceSwitch.js`). Box (b).
++
++What is looked at and decided moved from `scripts/lib/maintenanceMode.mjs` to `functions/shared/maintenancePlan.mjs`, so the typed command and the button run the same code; the command's words and its plans are the same. One new deployed function, `maintenanceControl`: 258 callables. Off, it refuses everybody and reads nothing.
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index f6db35aa2..784946eb0 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -5,6 +5,7 @@
+ {"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"445080fdeeb98afe","at":"+178,10","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"6464b0baf021c670","at":"+269,2","box":"b","what":"The button's card is reached only with MAINTENANCE_BUTTON on (off): folded out of the build"},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"871156395156c767","at":"+167,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"940c7387a7f534cb","at":"+13,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+index ac749793c..474d753fd 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"28281f27e9e3fb12","at":"+144,50","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"309ad6a99ee0f896","at":"+100,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"35421f4d7cb7923b","at":"+111","box":"b","what":"The button's card comes first on Classes & rosters only with MAINTENANCE_BUTTON on (off): folded out of the build"},
+ {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"5d039efb51f09c9b","at":"+77","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"631a7b4764ed2dbc","at":"+110","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
+diff --git a/docs/plans/switch-ledger/src/components/admin/MaintenanceControl.jsx.json b/docs/plans/switch-ledger/src/components/admin/MaintenanceControl.jsx.json
+new file mode 100644
+index 000000000..34528dd7e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/MaintenanceControl.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bf8b2e9a55d99bc7","at":"+1,178 (added)","box":"b","what":"New file: the button's card, loaded only with MAINTENANCE_BUTTON on (off)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceControlModel.js.json b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceControlModel.js.json
+new file mode 100644
+index 000000000..9199888b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceControlModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"13305b05cd9ef03c","at":"+1,55 (added)","box":"b","what":"New file: what the button's card offers and says, loaded only with MAINTENANCE_BUTTON on (off)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceSwitch.js.json b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceSwitch.js.json
+index 34a6a29a7..bb3b0478d 100644
+--- a/docs/plans/switch-ledger/src/platform/maintenance/maintenanceSwitch.js.json
++++ b/docs/plans/switch-ledger/src/platform/maintenance/maintenanceSwitch.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"1f8e40168b580266","at":"+12,7","box":"b","what":"The two build switches of closing for maintenance, both off"},
+ {"key":"7f0435c3a91ef98d","at":"+1,11 (added)","box":"b","what":"New file: the switch SHOW_MAINTENANCE, off"}
+ ]
+diff --git a/functions/lib/maintenance.js b/functions/lib/maintenance.js
+index b4833fd5a..10f74a7d6 100644
+--- a/functions/lib/maintenance.js
++++ b/functions/lib/maintenance.js
+@@ -34,7 +34,8 @@
+ const logger = require("firebase-functions/logger");
+ const { HttpsError } = require("firebase-functions/v2/https");
+ 
+-const MAINTENANCE_SWITCHES = Object.freeze({ holdWhileClosed: false });
++/** closeFromThePage: the button on the Administration page (lib/maintenanceControl.js). Off, it refuses everybody. */
++const MAINTENANCE_SWITCHES = Object.freeze({ holdWhileClosed: false, closeFromThePage: false });
+ const FLAG_CACHE_MS = 15 * 1000;
+ const READ_WAIT_MS = 2000;
+ 
+@@ -49,6 +50,7 @@ const STARTS_SOMETHING = Object.freeze({
+ 
+ let switchesForTest = null;
+ const holdIsOn = () => (switchesForTest ?? MAINTENANCE_SWITCHES).holdWhileClosed === true;
++const buttonIsOn = () => (switchesForTest ?? MAINTENANCE_SWITCHES).closeFromThePage === true;
+ 
+ let shared = null;
+ const loadShared = async () => {
+@@ -128,16 +130,16 @@ const callerUid = (name, request) => {
+ };
+ 
+ /**
+- * The administrator, or the company's own account (Q1005). Its label comes only from resolveSignedInRole, so for that
++ * The company's own account (Q1005). Its label comes only from resolveSignedInRole, so for that
+  * one question its proved address is enough: a first sign-in during a closing has no label yet.
+  */
+-const runsThePlatform = async (auth, name = null) => {
+-  if (auth?.token?.rootAdmin === true) return true;
++const isCompanyAccount = async (auth, name = null) => {
+   const roles = await import("../shared/platformRoles.mjs");
+   if (!auth?.token || !roles.roleSwitches().issueRoleClaims) return false;
+   return roles.isPlatformAdmin(auth)
+     || (name === "resolveSignedInRole" && auth.token.email_verified === true && roles.isPlatformAdminEmail(auth.token.email));
+ };
++const runsThePlatform = async (auth, name = null) => auth?.token?.rootAdmin === true || isCompanyAccount(auth, name);
+ 
+ const signedInBefore = (request, ms) => Number.isFinite(request?.auth?.token?.auth_time) && request.auth.token.auth_time * 1000 < ms;
+ const isTeacherAskingWho = (name, request, state) => name === "resolveSignedInRole"
+@@ -213,9 +215,9 @@ async function maintenanceStatusFor(request) {
+ }
+ 
+ /** TESTS ONLY: the switch, the clock and the reader, until the returned function is called. */
+-function standInMaintenanceForTest({ on = true, now = null, read = null } = {}) {
++function standInMaintenanceForTest({ on = true, button = false, now = null, read = null } = {}) {
+   const [clockBefore, readBefore] = [clock, readDocument];
+-  switchesForTest = { holdWhileClosed: on };
++  switchesForTest = { holdWhileClosed: on, closeFromThePage: button };
+   if (now) clock = now;
+   if (read) readDocument = read;
+   flag.forget();
+@@ -235,14 +237,15 @@ module.exports = {
+   MAINTENANCE_SWITCHES,
+   READ_WAIT_MS,
+   STARTS_SOMETHING,
++  buttonIsOn,
+   closedRefusal,
+   holdIsOn,
++  isCompanyAccount,
+   jobIsHeld,
+   maintenanceState,
+   maintenanceStatusFor,
+   onlyToldWhoTheyAre,
+   refuseStartBeforeClosing,
+   refuseWhileClosed,
+-  runsThePlatform,
+   standInMaintenanceForTest,
+ };
+diff --git a/functions/lib/maintenanceControl.js b/functions/lib/maintenanceControl.js
+new file mode 100644
+index 000000000..f65db84f0
+--- /dev/null
++++ b/functions/lib/maintenanceControl.js
+@@ -0,0 +1,114 @@
++"use strict";
++
++/**
++ * THE BUTTON THAT CLOSES AND OPENS MATHMASTER, ON THE SERVER (Q1004;
++ * docs/plans/2026-12-28-maintenance-mode.md, section 6).
++ *
++ * BEHIND closeFromThePage (functions/lib/maintenance.js), SHIPPED OFF. Off, it
++ * refuses everybody and reads nothing.
++ *
++ * It looks and decides with the typed command's own code
++ * (functions/shared/maintenancePlan.mjs), so the button can do nothing the
++ * command would refuse. Every request LOOKS, and writes nothing unless it also
++ * says `write: true` and gives the `plan` its last look was given: when anything
++ * the look found has changed since, the plan is another one and nothing is
++ * written. The change and its line in the audit log are one write.
++ *
++ *   { action: 'status' }
++ *   { action: 'close', kind, closesAt, reopensAt, emergency? }   the notice goes up; it does not close yet
++ *   { action: 'confirm', emergency? }                            the last look, in the last 15 minutes: only this closes it
++ *   { action: 'extend', reopensAt, emergency? }
++ *   { action: 'reopen' }                                         opens it now, or calls it off
++ *
++ * Times are the school's, "YYYY-MM-DDTHH:MM". Who may: the root administrator,
++ * and the company's own account when the owner has named one (Q1005); the
++ * caller checks that (functions/platformFunctions.js).
++ */
++
++const { HttpsError } = require("firebase-functions/v2/https");
++const { ADMIN_AUDIT_COLLECTION } = require("./auth");
++const { districtStampFor } = require("./districtStamp");
++
++const ACTIONS = Object.freeze(["status", "close", "confirm", "extend", "reopen"]);
++const TEXTS = Object.freeze({ kind: 20, closesAt: 16, reopensAt: 16, emergency: 500, plan: 16 });
++/** What the database answers when the record is not as it was read: nothing was written. */
++const CHANGED_CODES = Object.freeze([5, 6, 9, 10]);
++
++const readInput = (data) => {
++  const input = { action: data?.action, write: data?.write ?? false };
++  if (!ACTIONS.includes(input.action) || typeof input.write !== "boolean") throw new HttpsError("invalid-argument", "That is not something this can do.");
++  for (const [name, longest] of Object.entries(TEXTS)) {
++    const value = data?.[name] ?? "";
++    if (typeof value !== "string" || value.length > longest) throw new HttpsError("invalid-argument", "Part of what was sent could not be read. Nothing was changed.");
++    input[name] = value.trim();
++  }
++  return input;
++};
++
++/**
++ * How a line of the audit log is stamped. The company's own account is in no district: its line is kept with the
++ * program's own district's, as the platform's other records are.
++ */
++const auditStampFor = async (company) => {
++  if (!company) return districtStampFor();
++  const [{ stampDistrict }, { resolveDistrictProfile }] = await Promise.all([import("../shared/districtTenancy.mjs"), import("../shared/districtProfile.mjs")]);
++  return (ref, line) => stampDistrict(ref, line, resolveDistrictProfile().id);
++};
++
++/** `actor`: { uid, email } of who asks; `company`: whether it is the company's own account. */
++async function controlMaintenance({ db, values, data, actor, company = false, holdIsOn, nowMs = Date.now(), project = process.env.GCLOUD_PROJECT || "" }) {
++  const input = readInput(data);
++  const [plans, jobs, { maintenanceStateOf, maintenanceFlagProblems }] = await Promise.all([
++    import("../shared/maintenancePlan.mjs"), import("../shared/maintenanceJobs.mjs"), import("../shared/maintenance.mjs"),
++  ]);
++  const place = plans.MAINTENANCE_FLAG_PATH;
++  const found = await plans.readRecord(db, place);
++  const view = (data_, more = {}) => ({
++    state: maintenanceStateOf(data_, nowMs), hasRecord: data_ !== null, confirmed: Boolean(data_?.confirmedAt), holdIsOn, serverNowMs: nowMs, written: false, ...more,
++  });
++  if (input.action === "status") {
++    const state = maintenanceStateOf(found.data, nowMs);
++    return view(found.data, { jobs: state.phase === "open" ? [] : jobs.jobsOfClosing(state, nowMs) });
++  }
++
++  const stamp = (ms) => values.Timestamp.fromMillis(ms);
++  const facts = input.action === "reopen" ? null : await plans.readFacts(db, { FieldPath: values.FieldPath, nowMs });
++  const common = { project, found, facts, nowMs, stamp, emergency: input.emergency, words: plans.PAGE_WORDS };
++  const at = (text) => plans.schoolTimeMs(text) ?? Number.NaN;
++  const plan = {
++    close: () => plans.planClosing({ ...common, kind: input.kind, closesAtMs: at(input.closesAt), reopensAtMs: at(input.reopensAt) }),
++    confirm: () => plans.planConfirm(common),
++    extend: () => plans.planExtend({ ...common, reopensAtMs: at(input.reopensAt) }),
++    reopen: () => plans.planReopen(common),
++  }[input.action]();
++  const reasons = [...plan.reasons];
++  if (!holdIsOn && input.action !== "reopen") reasons.unshift("The server's part of closing is switched off, so this would close nothing.");
++  const may = reasons.length === 0;
++  const missed = input.action === "reopen" ? jobs.closedSpan(found.data, nowMs + 30_000) : null;
++  const look = {
++    reasons, plan: may ? plan.fingerprint : null, passedOver: plan.findings?.inside ?? [], notes: plan.findings?.notes ?? [],
++    jobs: !may ? [] : input.action === "reopen" ? (missed ? jobs.jobLines(missed) : []) : jobs.jobsOfClosing(maintenanceStateOf(plan.after.data, nowMs), nowMs),
++    problems: found.exists ? maintenanceFlagProblems(found.data) : [],
++  };
++  if (!input.write) return view(found.data, look);
++
++  if (!may) throw new HttpsError("failed-precondition", `Nothing was changed. ${reasons.join(" ")}`);
++  if (input.plan !== plan.fingerprint) throw new HttpsError("failed-precondition", "Something changed since you looked. Nothing was written. Look again.");
++  const batch = db.batch();
++  plans.putPlan(batch, { db, plan, values });
++  const auditRef = db.collection(ADMIN_AUDIT_COLLECTION).doc();
++  const stampLine = await auditStampFor(company);
++  batch.create(auditRef, stampLine(auditRef, {
++    actorUid: actor.uid, actorEmail: actor.email, action: `maintenance_${input.action}`, target: place, createdAt: values.FieldValue.serverTimestamp(),
++    details: { plan: plan.fingerprint, terms: plan.terms, emergency: input.emergency, passedOver: look.passedOver.slice(0, 50), passedOverCount: look.passedOver.length },
++  }));
++  try {
++    await batch.commit();
++  } catch (error) {
++    if (CHANGED_CODES.includes(error?.code)) throw new HttpsError("failed-precondition", "Something changed since you looked. Nothing was written. Look again.");
++    throw new HttpsError("unavailable", "It is not known whether that was written. Look again before you do anything else.");
++  }
++  return view(plan.after.data, { ...look, plan: null, written: true });
++}
++
++module.exports = { controlMaintenance };
+diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
+index 15d45a396..449a0ad97 100644
+--- a/functions/platformFunctions.js
++++ b/functions/platformFunctions.js
+@@ -14,7 +14,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
+ const logger = require("firebase-functions/logger");
+ const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+ const { countRun } = require("./lib/scheduledRunRecord");
+-const { maintenanceStatusFor } = require("./lib/maintenance");
++const { buttonIsOn, holdIsOn, isCompanyAccount, maintenanceStatusFor } = require("./lib/maintenance");
+ const { jobWalkDistrict } = require("./lib/jobWalkScope");
+ const liveSpotlight = require("./lib/liveSpotlight");
+ const studentSessionSummary = require("./lib/studentSessionSummary");
+@@ -49,6 +49,19 @@ exports.platformBuildInfo = onCall({ maxInstances: 2 }, withCallerDistrict("plat
+ // nothing about anybody but the caller. With the switch off it says "open".
+ exports.maintenanceStatus = onCall({ maxInstances: 5 }, withCallerDistrict("maintenanceStatus", (request) => maintenanceStatusFor(request)));
+ 
++// CLOSING AND OPENING FROM THE ADMINISTRATION PAGE (lib/maintenanceControl.js; Q1004). Off as shipped
++// (closeFromThePage): it refuses everybody and reads nothing. The root administrator's, and the company's
++// own account's once the owner has named one (Q1005).
++exports.maintenanceControl = onCall({ maxInstances: 2, timeoutSeconds: 300, memory: "1GiB" }, withCallerDistrict("maintenanceControl", async (request) => {
++  if (!buttonIsOn()) throw new HttpsError("failed-precondition", "Closing MathMaster from this page is switched off.");
++  const company = await isCompanyAccount(request.auth);
++  const actor = company ? { uid: request.auth.uid, email: request.auth.token.email } : await requireRootAdmin(request);
++  const { FieldPath, Timestamp } = require("firebase-admin/firestore");
++  return require("./lib/maintenanceControl").controlMaintenance({
++    db: getFirestore(), values: { FieldPath, FieldValue, Timestamp }, data: request.data, actor, holdIsOn: holdIsOn(), company,
++  });
++}));
++
+ // CRASH COUNTS THE OWNER CAN SEE (lib/platformHealth.js, shared/crashReport.mjs).
+ // Off unless the root administrator turns it on. A device sends counts in
+ // closed-shape buckets, never a student, an answer, question text or a stack.
+diff --git a/scripts/lib/maintenanceJobs.mjs b/functions/shared/maintenanceJobs.mjs
+similarity index 90%
+rename from scripts/lib/maintenanceJobs.mjs
+rename to functions/shared/maintenanceJobs.mjs
+index 83247a233..441b980fb 100644
+--- a/scripts/lib/maintenanceJobs.mjs
++++ b/functions/shared/maintenanceJobs.mjs
+@@ -1,4 +1,4 @@
+-// WHICH SCHEDULED JOBS A CLOSING SKIPS, BY NAME, for scripts/maintenance-mode.mjs
++// WHICH SCHEDULED JOBS A CLOSING SKIPS, BY NAME, for scripts/maintenance-mode.mjs and the button (functions/lib/maintenanceControl.js)
+ // (docs/plans/2026-12-28-maintenance-mode.md, section 6). Pure: it reads nothing.
+ //
+ // While MathMaster is closed every job waits (functions/lib/maintenance.js jobIsHeld): its run ends at once. One that
+@@ -6,8 +6,8 @@
+ // next week: those are what a person must be told.
+ //
+ // tests/platform/maintenanceJobs.test.mjs holds this list to the deployed functions, so a new job must be added here.
+-import { isConfirmed, databaseTimeMs, maintenanceFlagProblems, MAINTENANCE_KINDS, LONGEST_CLOSING_MS } from '../../functions/shared/maintenance.mjs';
+-import { schoolTimeMs, schoolTimeText } from './maintenanceMode.mjs';
++import { isConfirmed, databaseTimeMs, maintenanceFlagProblems, MAINTENANCE_KINDS, LONGEST_CLOSING_MS } from './maintenance.mjs';
++import { schoolTimeMs, schoolTimeText } from './maintenancePlan.mjs';
+ 
+ const often = (schedule) => Object.freeze({ schedule, after: null });
+ const NEXT_NIGHT = 'It does this night\'s work with the next night\'s.';
+@@ -67,6 +67,9 @@ export const closedSpan = (data, nowMs) => {
+   return { fromMs, toMs: Math.min(nowMs, lastMs) };
+ };
+ 
++/** The jobs a closing that is set skips, from its time to its return time, or to now when it is late. */
++export const jobsOfClosing = (state, nowMs) => (state.closesAtMs === null ? [] : jobLines({ fromMs: state.closesAtMs, toMs: Math.max(state.reopensAtMs, Math.min(nowMs, state.opensByItselfAtMs)) }));
++
+ /** What the tool says about the jobs of a closing from `fromMs` to `toMs`. */
+ export const jobLines = (span) => {
+   const all = Object.keys(JOB_SCHEDULES).length;
+diff --git a/functions/shared/maintenancePlan.mjs b/functions/shared/maintenancePlan.mjs
+new file mode 100644
+index 000000000..f688633db
+--- /dev/null
++++ b/functions/shared/maintenancePlan.mjs
+@@ -0,0 +1,439 @@
++// CLOSING MATHMASTER FOR MAINTENANCE: what is looked at, and what is decided
++// (docs/plans/2026-12-28-maintenance-mode.md, section 6; the owner's answers
++// Q661 to Q669, and Q1004: the button runs the same checks as the typed command).
++// What the flag means is maintenance.mjs, beside this.
++//
++// SERVER ONLY. Two things ask it, and nothing else does, so they cannot disagree:
++//   scripts/maintenance-mode.mjs       the command (scripts/lib/maintenanceMode.mjs writes, with a receipt)
++//   functions/lib/maintenanceControl.js  the button on the Administration page (writes, with a line in the audit log)
++//
++//   readFacts(db, { FieldPath, nowMs })      everything looked at; reads only
++//   findingsIn(facts, { ... })               { running, inside, notes }
++//   planClosing / planConfirm / planExtend / planReopen / planLetIn
++//                                            { reasons, before, after, fingerprint, ... }; [] reasons means it may be written
++//   putPlan(batch, ...)                      the one write, with the update time read as its precondition
++//
++// A RUNNING TIMED TEST IS NEVER PASSED OVER. Everything else inside the
++// closing (from 10 minutes before it to 10 minutes after it) is passed over
++// only in an emergency, with the reason typed out.
++//
++// A CLOSING TAKES TWO WRITES. The first puts the notice up. The second
++// (planConfirm) is made in the last 15 minutes, after looking again: without
++// it nothing closes.
++//
++// Nothing here names a student: a finding is a kind, a record's own place and a count.
++
++import crypto from 'node:crypto';
++import { createRequire } from 'node:module';
++
++import { CLASS_PERIODS, resolvePeriodWindow } from './classSchedule.mjs';
++import { parseInstant, zonedDateKey, zonedInstant, zonedParts } from './instructionalCalendar.mjs';
++import {
++  LAST_CALL_MS, LONGEST_CLOSING_MS, MAINTENANCE_ACCESS_PATH, MAINTENANCE_FLAG_PATH, MAINTENANCE_KINDS, MAX_LET_IN, PHASE,
++  clockText, databaseTimeMs, maintenanceFlagProblems, maintenanceStateOf,
++} from './maintenance.mjs';
++import { schoolYearClosedDateKeys } from './schoolYearCalendar.mjs';
++import { SCHOOL_TIME_ZONE } from './sectionDeadline.mjs';
++import { resolveStudentDeadlines, resolveStudentOverride } from './studentAssignmentOverrides.mjs';
++import { withStudentSupportDates } from './supportDeadline.mjs';
++import { resolveClassWindows } from './testCycleAvailability.mjs';
++
++const require = createRequire(import.meta.url);
++const secureExam = require('../lib/secureExam.js');
++
++export { MAINTENANCE_ACCESS_PATH, MAINTENANCE_FLAG_PATH, MAINTENANCE_KINDS };
++export const ACTIONS = Object.freeze(['close', 'confirm', 'extend', 'reopen', 'let-in']);
++
++const MINUTE = 60 * 1000;
++const HOUR = 60 * MINUTE;
++export const MARGIN_MS = 10 * MINUTE;
++export const PLANNED_NOTICE_MS = 24 * HOUR;
++export const EMERGENCY_NOTICE_MS = 30 * MINUTE;
++/** The last look is written at least this long before closing, so every server program has read it. */
++export const CONFIRM_BEFORE_MS = MINUTE;
++export const SEEN_LATELY_MS = 15 * MINUTE;
++/** An untimed Test touched this lately is somebody at work. */
++export const UNTIMED_RECENT_MS = 2 * HOUR;
++/** What is open now matters to a closing this near. A day ahead it is only a number; the last look asks again. */
++export const SOON_MS = 3 * HOUR;
++/** The first school week of January 2027: nothing planned; an emergency on the owner's word. */
++export const NOTHING_PLANNED = Object.freeze({ from: '2027-01-05', to: '2027-01-08' });
++
++/** How a reason names what to do about it: by the command's words, or by the page's. */
++export const COMMAND_WORDS = Object.freeze({
++  kind: 'Say what it is for: --kind release, or --kind data (a purge, a restore, a labelling).',
++  closesAt: '--closes-at is a school time, "YYYY-MM-DD HH:MM".',
++  reopensAt: '--reopens-at is a school time, "YYYY-MM-DD HH:MM".',
++  reason: '(--emergency)', shortReason: '(--emergency "<reason>")', extend: 'Extend it (--extend)', reopen: 'open MathMaster (--reopen)', openEarlier: 'To open earlier: --reopen.',
++});
++export const PAGE_WORDS = Object.freeze({
++  kind: 'Say what it is for: an update, or work on records.',
++  closesAt: 'Say when it closes: a day and a time.',
++  reopensAt: 'Say when it is back: a day and a time.',
++  reason: 'below', shortReason: 'below', extend: 'Give it a later return time', reopen: 'open MathMaster', openEarlier: 'To open earlier, open MathMaster now.',
++});
++
++export const text = (value) => String(value ?? '').trim();
++export const isMap = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
++
++/* ------------------------------------------------------------------ times */
++
++/** "2027-01-12 22:30" in the school's zone, in milliseconds, or null (a time the clock skips in March is null too). */
++export const schoolTimeMs = (value, timeZone = SCHOOL_TIME_ZONE) => {
++  const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(text(value));
++  if (!match) return null;
++  const [year, month, day, hour, minute] = match.slice(1).map(Number);
++  const ms = zonedInstant({ year, month, day, hour, minute }, timeZone);
++  const back = zonedParts(ms, timeZone);
++  return back && back.year === year && back.month === month && back.day === day && back.hour === hour && back.minute === minute ? ms : null;
++};
++export const schoolTimeText = (ms, timeZone = SCHOOL_TIME_ZONE) => `${zonedDateKey(ms, timeZone)} ${clockText(ms, ms, timeZone)}`;
++
++/** Whether a day has no classes: a weekend or a day the district is closed, and no period with times on it either. */
++export const isDayWithoutClasses = (dateKey, schedules, timeZone = SCHOOL_TIME_ZONE) => {
++  const [year, month, day] = dateKey.split('-').map(Number);
++  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
++  if (weekday !== 0 && weekday !== 6 && !schoolYearClosedDateKeys().has(dateKey)) return false;
++  const noon = zonedInstant({ year, month, day, hour: 12 }, timeZone);
++  // A special timetable set for that very day means classes meet; the weekly pattern alone does not (it repeats through every break).
++  return !schedules.some((schedule) => schedule?.modifiedSchedules?.[dateKey]
++    && CLASS_PERIODS.some((classPeriod) => resolvePeriodWindow({ schedule, classPeriod, nowValue: noon, timeZone })));
++};
++
++/** Why a planned closing may not be at this time; [] when it may: 22:05 to 05:00, or any hour on a day without classes. */
++export const plannedHoursProblems = ({ closesAtMs, reopensAtMs, schedules = [], timeZone = SCHOOL_TIME_ZONE }) => {
++  const problems = [];
++  const free = new Map();
++  for (let ms = closesAtMs; ms < reopensAtMs; ms += MINUTE) {
++    const dateKey = zonedDateKey(ms, timeZone);
++    if (!free.has(dateKey)) free.set(dateKey, isDayWithoutClasses(dateKey, schedules, timeZone));
++    const { hour, minute } = zonedParts(ms, timeZone);
++    const clock = hour * 60 + minute;
++    if (!free.get(dateKey) && clock >= 5 * 60 && clock < 22 * 60 + 5) {
++      problems.push(`A planned closing is between 22:05 and 05:00, or on a day without classes. At ${schoolTimeText(ms, timeZone)} it is neither.`);
++      break;
++    }
++  }
++  const [first, last] = [zonedDateKey(closesAtMs, timeZone), zonedDateKey(reopensAtMs - 1, timeZone)];
++  if (last >= NOTHING_PLANNED.from && first <= NOTHING_PLANNED.to) problems.push('Nothing planned from 5 to 8 January 2027 (Q666): only an emergency, on the owner\'s word.');
++  return problems;
++};
++
++/* ---------------------------------------------------------------- looking */
++
++const START_KEY = /^(release|open|start|created|updated|changed|published|saved|synced|noticeFrom)/i;
++const END_KEY = /due|clos|deadline|until|end|expir|cutoff|final/i;
++const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
++
++/**
++ * Every time in a record that lies inside the closing, by where it is in the
++ * record. It reads ANY field, not a list of known ones, so a new kind of
++ * deadline is found without changing this file. A field that only says when
++ * something began or was changed is passed over; a date alone counts as its
++ * end of day, and only where the field's name says an end.
++ */
++export const timesInside = (record, { fromMs, toMs, timeZone = SCHOOL_TIME_ZONE }) => {
++  const found = [];
++  const add = (where, ms) => { if (ms !== null && ms >= fromMs && ms <= toMs) found.push({ where, ms }); };
++  const walk = (value, where, key) => {
++    if (value === null || value === undefined || typeof value === 'boolean') return;
++    if (typeof value === 'object') {
++      const time = databaseTimeMs(value) ?? (value instanceof Date ? value.getTime() : null);
++      if (time !== null) {
++        if (!START_KEY.test(key)) add(where, time);
++        return;
++      }
++      if (Array.isArray(value)) value.forEach((entry) => walk(entry, `${where}[]`, key));
++      else {
++        // A window with an opening and a close: any part of it inside counts.
++        const [opens, closes] = [parseInstant(value.opensAt ?? null, { timeZone }), parseInstant(value.closesAt ?? null, { timeZone })];
++        if (opens !== null && closes !== null && opens < fromMs && closes > toMs) found.push({ where: `${where}.closesAt`, ms: closes });
++        else if (opens !== null && closes !== null && opens >= fromMs && opens <= toMs) found.push({ where: `${where}.opensAt`, ms: opens });
++        for (const [name, entry] of Object.entries(value)) walk(entry, where ? `${where}.${name}` : name, name);
++      }
++      return;
++    }
++    if (START_KEY.test(key)) return;
++    if (typeof value === 'number') add(where, value);
++    else if (typeof value === 'string' && DATE_ONLY.test(value)) { if (END_KEY.test(key)) add(where, parseInstant(value, { endOfDay: true, timeZone })); }
++    else if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) add(where, parseInstant(value, { timeZone }));
++  };
++  walk(record, '', '');
++  return found;
++};
++
++const PAGE = 300;
++const readAll = async (query, FieldPath) => {
++  const docs = [];
++  let last = null;
++  for (;;) {
++    let page = query.orderBy(FieldPath.documentId()).limit(PAGE);
++    if (last) page = page.startAfter(last);
++    const snapshot = await page.get(); // eslint-disable-line no-await-in-loop
++    snapshot.docs.forEach((entry) => docs.push({ id: entry.id, data: entry.data() }));
++    if (snapshot.docs.length < PAGE) return docs;
++    last = snapshot.docs.at(-1);
++  }
++};
++
++const SCANNED = Object.freeze(['assignments', 'studentAssignmentOverrides', 'testCycleRecords', 'testCycleCorrectionPlans', 'testCycleRetestPlans']);
++
++/** Everything the look needs, read once. Nothing is written. */
++export const readFacts = async (db, { FieldPath, nowMs }) => {
++  const everyStudent = db.collection('grades').select('classId', 'classPeriod', 'profile', 'status');
++  const [scanned, classes, students, sessions, rooms, settings, seen] = await Promise.all([
++    Promise.all(SCANNED.map(async (name) => [name, await readAll(db.collection(name), FieldPath)])),
++    readAll(db.collection('classes').select('period', 'classPeriod', 'status'), FieldPath),
++    readAll(everyStudent, FieldPath),
++    db.collection('examSessions').where('status', 'in', ['in_progress', ...secureExam.LOCKED_STATES]).get(),
++    db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get(),
++    (async () => {
++      const districts = await db.collection('districts').listDocuments();
++      const places = ['settings/classSchedule', ...districts.map((ref) => `districts/${ref.id}/settings/classSchedule`)];
++      return (await Promise.all(places.map((place) => db.doc(place).get()))).filter((entry) => entry.exists).map((entry) => entry.data());
++    })(),
++    db.collection('presence').where('updatedAt', '>=', nowMs - SEEN_LATELY_MS).count().get(),
++  ]);
++  return {
++    records: Object.fromEntries(scanned), classes, students,
++    sessions: sessions.docs.map((entry) => ({ id: entry.id, data: entry.data() })),
++    rooms: rooms.docs.map((entry) => entry.id), schedules: settings, seenLately: seen.data().count,
++  };
++};
++
++const isActive = (data) => !['archived', 'disabled', 'inactive'].includes(text(data?.status).toLowerCase());
++
++/** Per student, as the finalizer works it out: their own extension, their extra time, their Test's days. */
++const deadlinesOfStudents = (facts, { fromMs, toMs, timeZone }) => {
++  const overrides = new Map((facts.records.studentAssignmentOverrides ?? []).map(({ data }) => [`${text(data.assignmentId)}\u0000${text(data.studentId)}`, data]));
++  const found = new Map();
++  for (const { id: assignmentId, data: assignment } of facts.records.assignments ?? []) {
++    const classIds = Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds.map(text).filter(Boolean) : [];
++    for (const { id: studentId, data: student } of facts.students) {
++      const privateOverride = overrides.get(`${assignmentId}\u0000${studentId}`) ?? null;
++      const theirs = privateOverride !== null || !classIds.length || classIds.includes(text(student.classId));
++      if (!theirs || !isActive(student)) continue; // eslint-disable-line no-continue
++      const withSupport = withStudentSupportDates(assignment, studentId, student.profile ?? null, { timeZone });
++      const times = resolveStudentDeadlines({ assignment: withSupport, override: resolveStudentOverride({ assignment: withSupport, studentId, privateOverride }), timeZone });
++      if ([times.classDueAtMs, times.dueAtMs, times.classFinalAtMs, times.finalCloseAtMs].some((ms) => ms !== null && ms >= fromMs && ms <= toMs)) {
++        found.set(assignmentId, (found.get(assignmentId) ?? 0) + 1);
++      }
++    }
++  }
++  return found;
++};
++
++/**
++ * What lies in the closing. `running`: a timed Test whose clock would run
++ * while closed (never passed over). `inside`: what only an emergency's typed
++ * reason passes over. `notes`: numbers to look at, never a stop.
++ */
++export const findingsIn = (facts, { closesAtMs, reopensAtMs, nowMs, timeZone = SCHOOL_TIME_ZONE }) => {
++  const [fromMs, toMs] = [closesAtMs - MARGIN_MS, reopensAtMs + MARGIN_MS];
++  const window = { fromMs, toMs, timeZone };
++  const running = [];
++  const inside = [];
++  const notes = [];
++
++  const soon = closesAtMs - nowMs <= SOON_MS;
++  const openNow = (entry) => (soon ? inside : notes).push(entry);
++
++  let paused = 0;
++  let old = 0;
++  for (const { id, data } of facts.sessions) {
++    const deadline = secureExam.deadlineFor(data, nowMs);
++    if (deadline === null) {
++      if (nowMs - (Number(data.updatedAt) || 0) <= UNTIMED_RECENT_MS) openNow(`A Test without a clock was worked on in the last 2 hours (examSessions/${id}).`);
++      else old += 1;
++    } else if (secureExam.isExpired(data, nowMs)) old += 1;
++    else if (secureExam.clockPausedSince(data) !== null) paused += 1;
++    else if (deadline + secureExam.AUTO_FINALIZE_GRACE_MS >= fromMs) running.push(`A timed Test is running until ${schoolTimeText(deadline, timeZone)} (examSessions/${id}).`);
++  }
++  if (paused) notes.push(`${paused} timed Test(s) are paused by a teacher: their clock is stopped, and stays stopped.`);
++  if (old) notes.push(`${old} unfinished Test(s) are not running (time over, or no clock and untouched for 2 hours).`);
++  facts.rooms.forEach((id) => openNow(`A Live Challenge room is open (liveChallengeRooms/${id}).`));
++
++  for (const [assignmentId, students] of deadlinesOfStudents(facts, window)) inside.push(`A deadline of ${students} student(s) is inside it (assignments/${assignmentId}).`);
++  for (const [collection, docs] of Object.entries(facts.records)) {
++    for (const { id, data } of docs) {
++      const times = timesInside(data, window);
++      if (times.length) inside.push(`${collection}/${id} has a time inside it: ${[...new Set(times.map(({ where, ms }) => `${where} ${schoolTimeText(ms, timeZone)}`))].slice(0, 3).join(', ')}.`);
++    }
++  }
++  const periodOf = new Map(facts.classes.map(({ id, data }) => [id, text(data.period || data.classPeriod)]));
++  for (const { id, data } of facts.records.assignments ?? []) {
++    if (!isMap(data.testAvailability)) continue; // eslint-disable-line no-continue
++    const overlaps = Object.keys(data.testAvailability.classWindows ?? {}).some((classId) => facts.schedules.some((schedule) => resolveClassWindows({
++      availability: data.testAvailability, classId, classPeriod: periodOf.get(classId), schedule, timeZone,
++    }).some((entry) => Number(entry.opensAt) <= toMs && Number(entry.closesAt) >= fromMs)));
++    if (overlaps) inside.push(`A class's Test time is inside it (assignments/${id}).`);
++  }
++
++  for (let ms = fromMs, day = null; ms <= toMs + 24 * HOUR; ms += HOUR) {
++    const dateKey = zonedDateKey(ms, timeZone);
++    if (dateKey === day) continue; // eslint-disable-line no-continue
++    day = dateKey;
++    const weekend = [0, 6].includes(new Date(`${dateKey}T00:00:00Z`).getUTCDay());
++    // eslint-disable-next-line no-loop-func
++    const meets = facts.schedules.some((schedule) => CLASS_PERIODS.some((classPeriod) => {
++      if ((weekend || schoolYearClosedDateKeys().has(dateKey)) && !schedule?.modifiedSchedules?.[dateKey]) return false;
++      const period = resolvePeriodWindow({ schedule, classPeriod, nowValue: ms, timeZone });
++      return period && period.startMs <= toMs && period.endMs >= fromMs;
++    }));
++    if (meets) inside.push(`A class period meets during it, on ${dateKey}.`);
++    const [year, month, date] = dateKey.split('-').map(Number);
++    if (new Date(`${dateKey}T00:00:00Z`).getUTCDay() === 1) {
++      const midnight = zonedInstant({ year, month, day: date }, timeZone);
++      const sends = zonedInstant({ year, month, day: date, hour: 7 }, timeZone);
++      if (midnight >= fromMs && midnight <= toMs) inside.push('The My Path week ends during it (Sunday midnight).');
++      if (sends >= fromMs && sends <= toMs) inside.push('The weekly My Path grades are sent during it (Monday 07:00).');
++    }
++  }
++  if (!facts.schedules.length) inside.push('No timetable could be read, so class periods could not be checked.');
++  notes.push(`${facts.seenLately} student(s) were seen in the last 15 minutes.`);
++  return { running, inside, notes };
++};
++
++/* ---------------------------------------------------------------- planning */
++
++export const updateTimeText = (stamp) => (stamp ? `${stamp.seconds}.${String(stamp.nanoseconds).padStart(9, '0')}` : null);
++export const readRecord = async (db, place) => {
++  const snapshot = await db.doc(place).get();
++  return snapshot.exists ? { exists: true, data: snapshot.data(), updateTime: updateTimeText(snapshot.updateTime) } : { exists: false, data: null, updateTime: null };
++};
++
++/** Values as a receipt keeps them: a database time is written { time: "<seconds>.<nanoseconds>" }. */
++export const toReceipt = (value) => {
++  if (databaseTimeMs(value) !== null) return { time: updateTimeText(value) };
++  if (Array.isArray(value)) return value.map(toReceipt);
++  if (isMap(value)) return Object.fromEntries(Object.keys(value).sort().map((key) => [key, toReceipt(value[key])]));
++  return value ?? null;
++};
++export const fromReceipt = (value, Timestamp) => {
++  if (isMap(value) && Object.keys(value).length === 1 && typeof value.time === 'string') return new Timestamp(...value.time.split('.').map(Number));
++  if (isMap(value)) return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, fromReceipt(entry, Timestamp)]));
++  return Array.isArray(value) ? value.map((entry) => fromReceipt(entry, Timestamp)) : value;
++};
++export const stateText = (state) => JSON.stringify(state.exists ? toReceipt(state.data) : null);
++
++const finish = ({ action, project, place, found, after = undefined, reasons, findings = null, terms = {} }) => ({
++  action, project, place, reasons, before: found, after, findings, terms,
++  fingerprint: reasons.length ? null : crypto.createHash('sha256').update(JSON.stringify({
++    action, project, place, before: [stateText(found), found.updateTime], terms, passedOver: findings?.inside ?? [],
++  })).digest('hex').slice(0, 16),
++});
++
++const findingReasons = (findings, emergency, words) => [
++  ...findings.running.map((entry) => `${entry} Nothing passes over a running Test.`),
++  ...(emergency ? [] : findings.inside.map((entry) => `${entry} Choose another time, or, in a real emergency, type the reason ${words.reason}.`)),
++];
++/** A closing for data work stays closed until somebody opens it: what it would then run into, for the person to see. Never a stop. */
++const ifNotOpened = (facts, { kind, closesAtMs, reopensAtMs, nowMs, findings }) => {
++  if (kind !== MAINTENANCE_KINDS.DATA) return findings;
++  const until = closesAtMs + LONGEST_CLOSING_MS.data;
++  const seen = new Set(findings.inside);
++  const more = findingsIn(facts, { closesAtMs, reopensAtMs: until, nowMs }).inside.filter((entry) => !seen.has(entry));
++  if (!more.length) return findings;
++  return { ...findings, notes: [...findings.notes, `It stays closed after ${schoolTimeText(reopensAtMs)} until somebody opens it, to ${schoolTimeText(until)} at the latest. By then it would also run into ${more.length} more: ${more.slice(0, 3).join(' ')}`] };
++};
++const emergencyProblems = (emergency, words) => (emergency && text(emergency).length < 15 ? [`The reason for an emergency is a sentence, not a word ${words.shortReason}.`] : []);
++
++/** The notice, and the time it closes. `emergency` is the typed reason, or ''. `stamp(ms)` makes a database time. */
++export const planClosing = ({ project, kind, closesAtMs, reopensAtMs, emergency = '', found, facts, nowMs, stamp, words = COMMAND_WORDS }) => {
++  const reasons = [...emergencyProblems(emergency, words)];
++  if (!Object.values(MAINTENANCE_KINDS).includes(kind)) reasons.push(words.kind);
++  if (!Number.isFinite(closesAtMs)) reasons.push(words.closesAt);
++  if (!Number.isFinite(reopensAtMs)) reasons.push(words.reopensAt);
++  if (reasons.length) return finish({ action: 'close', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
++  if (reopensAtMs <= closesAtMs) reasons.push('It would reopen before it closes.');
++  else if (reopensAtMs - closesAtMs > LONGEST_CLOSING_MS[kind]) reasons.push(`A closing of this kind is at most ${LONGEST_CLOSING_MS[kind] / HOUR} hours.`);
++  if (reasons.length) return finish({ action: 'close', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
++  const notice = emergency ? EMERGENCY_NOTICE_MS : PLANNED_NOTICE_MS;
++  if (closesAtMs - nowMs < notice) reasons.push(emergency ? 'Even an emergency gets 30 minutes of notice.' : 'A planned closing gets a full day of notice.');
++  if (!emergency) reasons.push(...plannedHoursProblems({ closesAtMs, reopensAtMs, schedules: facts.schedules }));
++  if (maintenanceStateOf(found.data, nowMs).phase !== PHASE.OPEN) reasons.push(`A closing is already announced or running. ${words.extend} or ${words.reopen} first.`);
++  const findings = ifNotOpened(facts, { kind, closesAtMs, reopensAtMs, nowMs, findings: findingsIn(facts, { closesAtMs, reopensAtMs, nowMs }) });
++  reasons.push(...findingReasons(findings, emergency, words));
++  const now = stamp(nowMs);
++  return finish({
++    action: 'close', project, place: MAINTENANCE_FLAG_PATH, found, reasons, findings,
++    terms: { kind, closesAtMs, reopensAtMs, emergency },
++    after: { exists: true, data: { closed: true, kind, noticeFrom: now, setAt: now, closesAt: stamp(closesAtMs), reopensAt: stamp(reopensAtMs) } },
++  });
++};
++
++const runningClosing = (found, nowMs) => (maintenanceFlagProblems(found.data).length ? null : maintenanceStateOf(found.data, nowMs));
++
++/** The last look, in the last 15 minutes: only this makes it close. */
++export const planConfirm = ({ project, emergency = '', found, facts, nowMs, stamp, words = COMMAND_WORDS }) => {
++  const state = runningClosing(found, nowMs);
++  const reasons = [...emergencyProblems(emergency, words)];
++  if (!state || state.phase !== PHASE.LAST_CALL) {
++    reasons.push(state?.phase === PHASE.ANNOUNCED
++      ? `The last look is made in the last ${LAST_CALL_MS / MINUTE} minutes: from ${schoolTimeText(state.closesAtMs - LAST_CALL_MS)}.`
++      : 'No closing is about to begin.');
++    return finish({ action: 'confirm', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
++  }
++  if (state.closesAtMs - nowMs < CONFIRM_BEFORE_MS) reasons.push('It closes in less than a minute: too late for every server program to hear of it. Nothing will close. Announce it again.');
++  const { closesAtMs, reopensAtMs, kind } = state;
++  const findings = ifNotOpened(facts, { kind, closesAtMs, reopensAtMs, nowMs, findings: findingsIn(facts, { closesAtMs, reopensAtMs, nowMs }) });
++  reasons.push(...findingReasons(findings, emergency, words));
++  return finish({
++    action: 'confirm', project, place: MAINTENANCE_FLAG_PATH, found, reasons, findings, terms: { closesAtMs: state.closesAtMs, reopensAtMs: state.reopensAtMs, emergency },
++    after: { exists: true, data: { ...found.data, confirmedAt: stamp(nowMs) } },
++  });
++};
++
++/** A later return time for a closing that is announced or running, after looking at the time it adds. */
++export const planExtend = ({ project, reopensAtMs, emergency = '', found, facts, nowMs, stamp, words = COMMAND_WORDS }) => {
++  const state = runningClosing(found, nowMs);
++  const reasons = [...emergencyProblems(emergency, words)];
++  if (!state || state.phase === PHASE.OPEN) reasons.push('No closing is announced or running.');
++  if (!Number.isFinite(reopensAtMs)) reasons.push(words.reopensAt);
++  if (reasons.length) return finish({ action: 'extend', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
++  if (reopensAtMs <= state.reopensAtMs) reasons.push(`It already reopens at ${schoolTimeText(state.reopensAtMs)}. ${words.openEarlier}`);
++  if (reopensAtMs - state.closesAtMs > LONGEST_CLOSING_MS[state.kind]) reasons.push(`A closing of this kind is at most ${LONGEST_CLOSING_MS[state.kind] / HOUR} hours, counted from when it closed.`);
++  const from = Math.max(nowMs, state.closesAtMs);
++  if (!reasons.length && !emergency) reasons.push(...plannedHoursProblems({ closesAtMs: from, reopensAtMs, schedules: facts.schedules }));
++  const findings = findingsIn(facts, { closesAtMs: from, reopensAtMs, nowMs });
++  reasons.push(...findingReasons(findings, emergency, words));
++  return finish({
++    action: 'extend', project, place: MAINTENANCE_FLAG_PATH, found, reasons, findings, terms: { reopensAtMs, emergency },
++    after: { exists: true, data: { ...found.data, reopensAt: stamp(reopensAtMs) } },
++  });
++};
++
++/** Open MathMaster, call a closing off, or clear away an old record. Always allowed: the record is deleted. */
++export const planReopen = ({ project, found }) => finish({
++  action: 'reopen', project, place: MAINTENANCE_FLAG_PATH, found, after: { exists: false, data: null },
++  reasons: found.exists ? [] : ['There is no closing: MathMaster is open.'],
++});
++
++/** The private list of made-up accounts let in while closed (Q668); an empty list removes it. */
++export const planLetIn = ({ project, uids, found }) => {
++  const list = [...new Set((uids ?? []).map(text).filter(Boolean))].sort();
++  const reasons = [];
++  if (list.length > MAX_LET_IN) reasons.push(`At most ${MAX_LET_IN} made-up accounts.`);
++  if (!list.length && !found.exists) reasons.push('There is no list.');
++  return finish({
++    action: 'let-in', project, place: MAINTENANCE_ACCESS_PATH, found, reasons, terms: { uids: list },
++    after: list.length ? { exists: true, data: { uids: list } } : { exists: false, data: null },
++  });
++};
++
++/* ----------------------------------------------------------------- writing */
++
++/** Put a plan's one change into `batch`. It fails if the record was changed since it was read. */
++export const putPlan = (batch, { db, plan, values: { FieldPath, FieldValue, Timestamp } }) => {
++  const ref = db.doc(plan.place);
++  if (!plan.before.exists) return batch.create(ref, plan.after.data);
++  const [seconds, nanoseconds] = plan.before.updateTime.split('.').map(Number);
++  const precondition = { lastUpdateTime: new Timestamp(seconds, nanoseconds) };
++  if (!plan.after.exists) return batch.delete(ref, precondition);
++  // An update naming every field, and removing each one the new record does not have.
++  const pairs = [
++    ...Object.entries(plan.after.data).flatMap(([key, value]) => [new FieldPath(key), value]),
++    ...Object.keys(plan.before.data).filter((key) => !Object.hasOwn(plan.after.data, key)).flatMap((key) => [new FieldPath(key), FieldValue.delete()]),
++  ];
++  return batch.update(ref, ...pairs, precondition);
++};
+diff --git a/scripts/lib/maintenanceMode.mjs b/scripts/lib/maintenanceMode.mjs
+index 7cc7aa326..7d6c581e1 100644
+--- a/scripts/lib/maintenanceMode.mjs
++++ b/scripts/lib/maintenanceMode.mjs
+@@ -1,65 +1,19 @@
+-// CLOSING MATHMASTER FOR MAINTENANCE: what the tool looks at, decides and
+-// writes (docs/plans/2026-12-28-maintenance-mode.md, section 6; the owner's
+-// answers Q661 to Q669). The command is scripts/maintenance-mode.mjs. What the
+-// flag means is functions/shared/maintenance.mjs, the server's own file.
++// CLOSING MATHMASTER FOR MAINTENANCE: the command's own half (scripts/maintenance-mode.mjs;
++// docs/plans/2026-12-28-maintenance-mode.md, section 6). What it looks at and decides is
++// functions/shared/maintenancePlan.mjs, which the button on the Administration page asks too.
+ //
+-//   readFacts(db, { fromMs, toMs, nowMs })   everything looked at; reads only
+-//   findingsIn(facts, { fromMs, toMs, nowMs }) { running, inside, notes }
+-//   planClosing / planConfirm / planExtend / planReopen / planLetIn
+-//                                            { reasons, before, after, fingerprint, ... }; [] reasons means it may be written
+-//   applyPlan(...)                           the one write, with the update time read as its precondition, and a receipt
+-//   guardClosing(...)                        beside a restore: puts today's closing back if an older record replaces it
+-//
+-// A RUNNING TIMED TEST IS NEVER PASSED OVER. Everything else inside the
+-// closing (from 10 minutes before it to 10 minutes after it) is passed over
+-// only in an emergency, with the reason typed out.
+-//
+-// A CLOSING TAKES TWO WRITES. The first puts the notice up. The second
+-// (planConfirm) is made in the last 15 minutes, after looking again: without
+-// it nothing closes.
+-//
+-// Nothing printed or kept names a student: a finding is a kind, a record's own
+-// place and a count.
++//   applyPlan(...)      the one write, and a receipt in a new directory
++//   guardOnce(...)      beside a restore: puts today's closing back if an older record replaces it
+ 
+-import crypto from 'node:crypto';
+ import fs from 'node:fs';
+-import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+-import { CLASS_PERIODS, resolvePeriodWindow } from '../../functions/shared/classSchedule.mjs';
+-import { parseInstant, zonedDateKey, zonedInstant, zonedParts } from '../../functions/shared/instructionalCalendar.mjs';
+-import {
+-  LAST_CALL_MS, LONGEST_CLOSING_MS, MAINTENANCE_ACCESS_PATH, MAINTENANCE_FLAG_PATH, MAINTENANCE_KINDS, MAX_LET_IN, PHASE,
+-  clockText, databaseTimeMs, maintenanceFlagProblems, maintenanceStateOf,
+-} from '../../functions/shared/maintenance.mjs';
+-import { schoolYearClosedDateKeys } from '../../functions/shared/schoolYearCalendar.mjs';
+-import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
+-import { resolveStudentDeadlines, resolveStudentOverride } from '../../functions/shared/studentAssignmentOverrides.mjs';
+-import { withStudentSupportDates } from '../../functions/shared/supportDeadline.mjs';
+-import { resolveClassWindows } from '../../functions/shared/testCycleAvailability.mjs';
++import { MAINTENANCE_FLAG_PATH, PHASE, databaseTimeMs, maintenanceStateOf } from '../../functions/shared/maintenance.mjs';
++import { fromReceipt, putPlan, readRecord, stateText, text, toReceipt } from '../../functions/shared/maintenancePlan.mjs';
+ 
+-const require = createRequire(import.meta.url);
+-const secureExam = require('../../functions/lib/secureExam.js');
+-
+-export { MAINTENANCE_ACCESS_PATH, MAINTENANCE_FLAG_PATH, MAINTENANCE_KINDS };
++export * from '../../functions/shared/maintenancePlan.mjs';
+ export const MAINTENANCE_RECEIPT_FILE = 'maintenance-receipt.json';
+ export const MAINTENANCE_RECEIPT_KIND = 'mathmaster-maintenance';
+-export const ACTIONS = Object.freeze(['close', 'confirm', 'extend', 'reopen', 'let-in']);
+-
+-const MINUTE = 60 * 1000;
+-const HOUR = 60 * MINUTE;
+-export const MARGIN_MS = 10 * MINUTE;
+-export const PLANNED_NOTICE_MS = 24 * HOUR;
+-export const EMERGENCY_NOTICE_MS = 30 * MINUTE;
+-/** The last look is written at least this long before closing, so every server program has read it. */
+-export const CONFIRM_BEFORE_MS = MINUTE;
+-export const SEEN_LATELY_MS = 15 * MINUTE;
+-/** An untimed Test touched this lately is somebody at work. */
+-export const UNTIMED_RECENT_MS = 2 * HOUR;
+-/** What is open now matters to a closing this near. A day ahead it is only a number; the last look asks again. */
+-export const SOON_MS = 3 * HOUR;
+-/** The first school week of January 2027: nothing planned; an emergency on the owner's word. */
+-export const NOTHING_PLANNED = Object.freeze({ from: '2027-01-05', to: '2027-01-08' });
+ 
+ export class MaintenanceRefused extends Error {
+   constructor(reasons) {
+@@ -77,368 +31,12 @@ export class MaintenanceWriteUncertain extends Error {
+   }
+ }
+ 
+-const text = (value) => String(value ?? '').trim();
+-const isMap = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+-
+-/* ------------------------------------------------------------------ times */
+-
+-/** "2027-01-12 22:30" in the school's zone, in milliseconds, or null (a time the clock skips in March is null too). */
+-export const schoolTimeMs = (value, timeZone = SCHOOL_TIME_ZONE) => {
+-  const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(text(value));
+-  if (!match) return null;
+-  const [year, month, day, hour, minute] = match.slice(1).map(Number);
+-  const ms = zonedInstant({ year, month, day, hour, minute }, timeZone);
+-  const back = zonedParts(ms, timeZone);
+-  return back && back.year === year && back.month === month && back.day === day && back.hour === hour && back.minute === minute ? ms : null;
+-};
+-export const schoolTimeText = (ms, timeZone = SCHOOL_TIME_ZONE) => `${zonedDateKey(ms, timeZone)} ${clockText(ms, ms, timeZone)}`;
+-
+-/** Whether a day has no classes: a weekend or a day the district is closed, and no period with times on it either. */
+-export const isDayWithoutClasses = (dateKey, schedules, timeZone = SCHOOL_TIME_ZONE) => {
+-  const [year, month, day] = dateKey.split('-').map(Number);
+-  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+-  if (weekday !== 0 && weekday !== 6 && !schoolYearClosedDateKeys().has(dateKey)) return false;
+-  const noon = zonedInstant({ year, month, day, hour: 12 }, timeZone);
+-  // A special timetable set for that very day means classes meet; the weekly pattern alone does not (it repeats through every break).
+-  return !schedules.some((schedule) => schedule?.modifiedSchedules?.[dateKey]
+-    && CLASS_PERIODS.some((classPeriod) => resolvePeriodWindow({ schedule, classPeriod, nowValue: noon, timeZone })));
+-};
+-
+-/** Why a planned closing may not be at this time; [] when it may: 22:05 to 05:00, or any hour on a day without classes. */
+-export const plannedHoursProblems = ({ closesAtMs, reopensAtMs, schedules = [], timeZone = SCHOOL_TIME_ZONE }) => {
+-  const problems = [];
+-  const free = new Map();
+-  for (let ms = closesAtMs; ms < reopensAtMs; ms += MINUTE) {
+-    const dateKey = zonedDateKey(ms, timeZone);
+-    if (!free.has(dateKey)) free.set(dateKey, isDayWithoutClasses(dateKey, schedules, timeZone));
+-    const { hour, minute } = zonedParts(ms, timeZone);
+-    const clock = hour * 60 + minute;
+-    if (!free.get(dateKey) && clock >= 5 * 60 && clock < 22 * 60 + 5) {
+-      problems.push(`A planned closing is between 22:05 and 05:00, or on a day without classes. At ${schoolTimeText(ms, timeZone)} it is neither.`);
+-      break;
+-    }
+-  }
+-  const [first, last] = [zonedDateKey(closesAtMs, timeZone), zonedDateKey(reopensAtMs - 1, timeZone)];
+-  if (last >= NOTHING_PLANNED.from && first <= NOTHING_PLANNED.to) problems.push('Nothing planned from 5 to 8 January 2027 (Q666): only an emergency, on the owner\'s word.');
+-  return problems;
+-};
+-
+-/* ---------------------------------------------------------------- looking */
+-
+-const START_KEY = /^(release|open|start|created|updated|changed|published|saved|synced|noticeFrom)/i;
+-const END_KEY = /due|clos|deadline|until|end|expir|cutoff|final/i;
+-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+-
+-/**
+- * Every time in a record that lies inside the closing, by where it is in the
+- * record. It reads ANY field, not a list of known ones, so a new kind of
+- * deadline is found without changing this file. A field that only says when
+- * something began or was changed is passed over; a date alone counts as its
+- * end of day, and only where the field's name says an end.
+- */
+-export const timesInside = (record, { fromMs, toMs, timeZone = SCHOOL_TIME_ZONE }) => {
+-  const found = [];
+-  const add = (where, ms) => { if (ms !== null && ms >= fromMs && ms <= toMs) found.push({ where, ms }); };
+-  const walk = (value, where, key) => {
+-    if (value === null || value === undefined || typeof value === 'boolean') return;
+-    if (typeof value === 'object') {
+-      const time = databaseTimeMs(value) ?? (value instanceof Date ? value.getTime() : null);
+-      if (time !== null) {
+-        if (!START_KEY.test(key)) add(where, time);
+-        return;
+-      }
+-      if (Array.isArray(value)) value.forEach((entry) => walk(entry, `${where}[]`, key));
+-      else {
+-        // A window with an opening and a close: any part of it inside counts.
+-        const [opens, closes] = [parseInstant(value.opensAt ?? null, { timeZone }), parseInstant(value.closesAt ?? null, { timeZone })];
+-        if (opens !== null && closes !== null && opens < fromMs && closes > toMs) found.push({ where: `${where}.closesAt`, ms: closes });
+-        else if (opens !== null && closes !== null && opens >= fromMs && opens <= toMs) found.push({ where: `${where}.opensAt`, ms: opens });
+-        for (const [name, entry] of Object.entries(value)) walk(entry, where ? `${where}.${name}` : name, name);
+-      }
+-      return;
+-    }
+-    if (START_KEY.test(key)) return;
+-    if (typeof value === 'number') add(where, value);
+-    else if (typeof value === 'string' && DATE_ONLY.test(value)) { if (END_KEY.test(key)) add(where, parseInstant(value, { endOfDay: true, timeZone })); }
+-    else if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) add(where, parseInstant(value, { timeZone }));
+-  };
+-  walk(record, '', '');
+-  return found;
+-};
+-
+-const PAGE = 300;
+-const readAll = async (query, FieldPath) => {
+-  const docs = [];
+-  let last = null;
+-  for (;;) {
+-    let page = query.orderBy(FieldPath.documentId()).limit(PAGE);
+-    if (last) page = page.startAfter(last);
+-    const snapshot = await page.get(); // eslint-disable-line no-await-in-loop
+-    snapshot.docs.forEach((entry) => docs.push({ id: entry.id, data: entry.data() }));
+-    if (snapshot.docs.length < PAGE) return docs;
+-    last = snapshot.docs.at(-1);
+-  }
+-};
+-
+-const SCANNED = Object.freeze(['assignments', 'studentAssignmentOverrides', 'testCycleRecords', 'testCycleCorrectionPlans', 'testCycleRetestPlans']);
+-
+-/** Everything the look needs, read once. Nothing is written. */
+-export const readFacts = async (db, { FieldPath, nowMs }) => {
+-  const everyStudent = db.collection('grades').select('classId', 'classPeriod', 'profile', 'status');
+-  const [scanned, classes, students, sessions, rooms, settings, seen] = await Promise.all([
+-    Promise.all(SCANNED.map(async (name) => [name, await readAll(db.collection(name), FieldPath)])),
+-    readAll(db.collection('classes').select('period', 'classPeriod', 'status'), FieldPath),
+-    readAll(everyStudent, FieldPath),
+-    db.collection('examSessions').where('status', 'in', ['in_progress', ...secureExam.LOCKED_STATES]).get(),
+-    db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get(),
+-    (async () => {
+-      const districts = await db.collection('districts').listDocuments();
+-      const places = ['settings/classSchedule', ...districts.map((ref) => `districts/${ref.id}/settings/classSchedule`)];
+-      return (await Promise.all(places.map((place) => db.doc(place).get()))).filter((entry) => entry.exists).map((entry) => entry.data());
+-    })(),
+-    db.collection('presence').where('updatedAt', '>=', nowMs - SEEN_LATELY_MS).count().get(),
+-  ]);
+-  return {
+-    records: Object.fromEntries(scanned), classes, students,
+-    sessions: sessions.docs.map((entry) => ({ id: entry.id, data: entry.data() })),
+-    rooms: rooms.docs.map((entry) => entry.id), schedules: settings, seenLately: seen.data().count,
+-  };
+-};
+-
+-const isActive = (data) => !['archived', 'disabled', 'inactive'].includes(text(data?.status).toLowerCase());
+-
+-/** Per student, as the finalizer works it out: their own extension, their extra time, their Test's days. */
+-const deadlinesOfStudents = (facts, { fromMs, toMs, timeZone }) => {
+-  const overrides = new Map((facts.records.studentAssignmentOverrides ?? []).map(({ data }) => [`${text(data.assignmentId)}\u0000${text(data.studentId)}`, data]));
+-  const found = new Map();
+-  for (const { id: assignmentId, data: assignment } of facts.records.assignments ?? []) {
+-    const classIds = Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds.map(text).filter(Boolean) : [];
+-    for (const { id: studentId, data: student } of facts.students) {
+-      const privateOverride = overrides.get(`${assignmentId}\u0000${studentId}`) ?? null;
+-      const theirs = privateOverride !== null || !classIds.length || classIds.includes(text(student.classId));
+-      if (!theirs || !isActive(student)) continue; // eslint-disable-line no-continue
+-      const withSupport = withStudentSupportDates(assignment, studentId, student.profile ?? null, { timeZone });
+-      const times = resolveStudentDeadlines({ assignment: withSupport, override: resolveStudentOverride({ assignment: withSupport, studentId, privateOverride }), timeZone });
+-      if ([times.classDueAtMs, times.dueAtMs, times.classFinalAtMs, times.finalCloseAtMs].some((ms) => ms !== null && ms >= fromMs && ms <= toMs)) {
+-        found.set(assignmentId, (found.get(assignmentId) ?? 0) + 1);
+-      }
+-    }
+-  }
+-  return found;
+-};
+-
+-/**
+- * What lies in the closing. `running`: a timed Test whose clock would run
+- * while closed (never passed over). `inside`: what only an emergency's typed
+- * reason passes over. `notes`: numbers to look at, never a stop.
+- */
+-export const findingsIn = (facts, { closesAtMs, reopensAtMs, nowMs, timeZone = SCHOOL_TIME_ZONE }) => {
+-  const [fromMs, toMs] = [closesAtMs - MARGIN_MS, reopensAtMs + MARGIN_MS];
+-  const window = { fromMs, toMs, timeZone };
+-  const running = [];
+-  const inside = [];
+-  const notes = [];
+-
+-  const soon = closesAtMs - nowMs <= SOON_MS;
+-  const openNow = (entry) => (soon ? inside : notes).push(entry);
+-
+-  let paused = 0;
+-  let old = 0;
+-  for (const { id, data } of facts.sessions) {
+-    const deadline = secureExam.deadlineFor(data, nowMs);
+-    if (deadline === null) {
+-      if (nowMs - (Number(data.updatedAt) || 0) <= UNTIMED_RECENT_MS) openNow(`A Test without a clock was worked on in the last 2 hours (examSessions/${id}).`);
+-      else old += 1;
+-    } else if (secureExam.isExpired(data, nowMs)) old += 1;
+-    else if (secureExam.clockPausedSince(data) !== null) paused += 1;
+-    else if (deadline + secureExam.AUTO_FINALIZE_GRACE_MS >= fromMs) running.push(`A timed Test is running until ${schoolTimeText(deadline, timeZone)} (examSessions/${id}).`);
+-  }
+-  if (paused) notes.push(`${paused} timed Test(s) are paused by a teacher: their clock is stopped, and stays stopped.`);
+-  if (old) notes.push(`${old} unfinished Test(s) are not running (time over, or no clock and untouched for 2 hours).`);
+-  facts.rooms.forEach((id) => openNow(`A Live Challenge room is open (liveChallengeRooms/${id}).`));
+-
+-  for (const [assignmentId, students] of deadlinesOfStudents(facts, window)) inside.push(`A deadline of ${students} student(s) is inside it (assignments/${assignmentId}).`);
+-  for (const [collection, docs] of Object.entries(facts.records)) {
+-    for (const { id, data } of docs) {
+-      const times = timesInside(data, window);
+-      if (times.length) inside.push(`${collection}/${id} has a time inside it: ${[...new Set(times.map(({ where, ms }) => `${where} ${schoolTimeText(ms, timeZone)}`))].slice(0, 3).join(', ')}.`);
+-    }
+-  }
+-  const periodOf = new Map(facts.classes.map(({ id, data }) => [id, text(data.period || data.classPeriod)]));
+-  for (const { id, data } of facts.records.assignments ?? []) {
+-    if (!isMap(data.testAvailability)) continue; // eslint-disable-line no-continue
+-    const overlaps = Object.keys(data.testAvailability.classWindows ?? {}).some((classId) => facts.schedules.some((schedule) => resolveClassWindows({
+-      availability: data.testAvailability, classId, classPeriod: periodOf.get(classId), schedule, timeZone,
+-    }).some((entry) => Number(entry.opensAt) <= toMs && Number(entry.closesAt) >= fromMs)));
+-    if (overlaps) inside.push(`A class's Test time is inside it (assignments/${id}).`);
+-  }
+-
+-  for (let ms = fromMs, day = null; ms <= toMs + 24 * HOUR; ms += HOUR) {
+-    const dateKey = zonedDateKey(ms, timeZone);
+-    if (dateKey === day) continue; // eslint-disable-line no-continue
+-    day = dateKey;
+-    const weekend = [0, 6].includes(new Date(`${dateKey}T00:00:00Z`).getUTCDay());
+-    // eslint-disable-next-line no-loop-func
+-    const meets = facts.schedules.some((schedule) => CLASS_PERIODS.some((classPeriod) => {
+-      if ((weekend || schoolYearClosedDateKeys().has(dateKey)) && !schedule?.modifiedSchedules?.[dateKey]) return false;
+-      const period = resolvePeriodWindow({ schedule, classPeriod, nowValue: ms, timeZone });
+-      return period && period.startMs <= toMs && period.endMs >= fromMs;
+-    }));
+-    if (meets) inside.push(`A class period meets during it, on ${dateKey}.`);
+-    const [year, month, date] = dateKey.split('-').map(Number);
+-    if (new Date(`${dateKey}T00:00:00Z`).getUTCDay() === 1) {
+-      const midnight = zonedInstant({ year, month, day: date }, timeZone);
+-      const sends = zonedInstant({ year, month, day: date, hour: 7 }, timeZone);
+-      if (midnight >= fromMs && midnight <= toMs) inside.push('The My Path week ends during it (Sunday midnight).');
+-      if (sends >= fromMs && sends <= toMs) inside.push('The weekly My Path grades are sent during it (Monday 07:00).');
+-    }
+-  }
+-  if (!facts.schedules.length) inside.push('No timetable could be read, so class periods could not be checked.');
+-  notes.push(`${facts.seenLately} student(s) were seen in the last 15 minutes.`);
+-  return { running, inside, notes };
+-};
+-
+-/* ---------------------------------------------------------------- planning */
+-
+-const updateTimeText = (stamp) => (stamp ? `${stamp.seconds}.${String(stamp.nanoseconds).padStart(9, '0')}` : null);
+-export const readRecord = async (db, place) => {
+-  const snapshot = await db.doc(place).get();
+-  return snapshot.exists ? { exists: true, data: snapshot.data(), updateTime: updateTimeText(snapshot.updateTime) } : { exists: false, data: null, updateTime: null };
+-};
+-
+-/** Values as a receipt keeps them: a database time is written { time: "<seconds>.<nanoseconds>" }. */
+-const toReceipt = (value) => {
+-  if (databaseTimeMs(value) !== null) return { time: updateTimeText(value) };
+-  if (Array.isArray(value)) return value.map(toReceipt);
+-  if (isMap(value)) return Object.fromEntries(Object.keys(value).sort().map((key) => [key, toReceipt(value[key])]));
+-  return value ?? null;
+-};
+-const fromReceipt = (value, Timestamp) => {
+-  if (isMap(value) && Object.keys(value).length === 1 && typeof value.time === 'string') return new Timestamp(...value.time.split('.').map(Number));
+-  if (isMap(value)) return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, fromReceipt(entry, Timestamp)]));
+-  return Array.isArray(value) ? value.map((entry) => fromReceipt(entry, Timestamp)) : value;
+-};
+-const stateText = (state) => JSON.stringify(state.exists ? toReceipt(state.data) : null);
+-
+-const finish = ({ action, project, place, found, after = undefined, reasons, findings = null, terms = {} }) => ({
+-  action, project, place, reasons, before: found, after, findings, terms,
+-  fingerprint: reasons.length ? null : crypto.createHash('sha256').update(JSON.stringify({
+-    action, project, place, before: [stateText(found), found.updateTime], terms, passedOver: findings?.inside ?? [],
+-  })).digest('hex').slice(0, 16),
+-});
+-
+-const findingReasons = (findings, emergency) => [
+-  ...findings.running.map((entry) => `${entry} Nothing passes over a running Test.`),
+-  ...(emergency ? [] : findings.inside.map((entry) => `${entry} Choose another time, or, in a real emergency, type the reason (--emergency).`)),
+-];
+-/** A closing for data work stays closed until somebody opens it: what it would then run into, for the person to see. Never a stop. */
+-const ifNotOpened = (facts, { kind, closesAtMs, reopensAtMs, nowMs, findings }) => {
+-  if (kind !== MAINTENANCE_KINDS.DATA) return findings;
+-  const until = closesAtMs + LONGEST_CLOSING_MS.data;
+-  const seen = new Set(findings.inside);
+-  const more = findingsIn(facts, { closesAtMs, reopensAtMs: until, nowMs }).inside.filter((entry) => !seen.has(entry));
+-  if (!more.length) return findings;
+-  return { ...findings, notes: [...findings.notes, `It stays closed after ${schoolTimeText(reopensAtMs)} until somebody opens it, to ${schoolTimeText(until)} at the latest. By then it would also run into ${more.length} more: ${more.slice(0, 3).join(' ')}`] };
+-};
+-const emergencyProblems = (emergency) => (emergency && text(emergency).length < 15 ? ['The reason for an emergency is a sentence, not a word (--emergency "<reason>").'] : []);
+-
+-/** The notice, and the time it closes. `emergency` is the typed reason, or ''. `stamp(ms)` makes a database time. */
+-export const planClosing = ({ project, kind, closesAtMs, reopensAtMs, emergency = '', found, facts, nowMs, stamp }) => {
+-  const reasons = [...emergencyProblems(emergency)];
+-  if (!Object.values(MAINTENANCE_KINDS).includes(kind)) reasons.push('Say what it is for: --kind release, or --kind data (a purge, a restore, a labelling).');
+-  if (!Number.isFinite(closesAtMs)) reasons.push('--closes-at is a school time, "YYYY-MM-DD HH:MM".');
+-  if (!Number.isFinite(reopensAtMs)) reasons.push('--reopens-at is a school time, "YYYY-MM-DD HH:MM".');
+-  if (reasons.length) return finish({ action: 'close', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
+-  if (reopensAtMs <= closesAtMs) reasons.push('It would reopen before it closes.');
+-  else if (reopensAtMs - closesAtMs > LONGEST_CLOSING_MS[kind]) reasons.push(`A closing of this kind is at most ${LONGEST_CLOSING_MS[kind] / HOUR} hours.`);
+-  if (reasons.length) return finish({ action: 'close', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
+-  const notice = emergency ? EMERGENCY_NOTICE_MS : PLANNED_NOTICE_MS;
+-  if (closesAtMs - nowMs < notice) reasons.push(emergency ? 'Even an emergency gets 30 minutes of notice.' : 'A planned closing gets a full day of notice.');
+-  if (!emergency) reasons.push(...plannedHoursProblems({ closesAtMs, reopensAtMs, schedules: facts.schedules }));
+-  if (maintenanceStateOf(found.data, nowMs).phase !== PHASE.OPEN) reasons.push('A closing is already announced or running. Extend it (--extend) or open MathMaster (--reopen) first.');
+-  const findings = ifNotOpened(facts, { kind, closesAtMs, reopensAtMs, nowMs, findings: findingsIn(facts, { closesAtMs, reopensAtMs, nowMs }) });
+-  reasons.push(...findingReasons(findings, emergency));
+-  const now = stamp(nowMs);
+-  return finish({
+-    action: 'close', project, place: MAINTENANCE_FLAG_PATH, found, reasons, findings,
+-    terms: { kind, closesAtMs, reopensAtMs, emergency },
+-    after: { exists: true, data: { closed: true, kind, noticeFrom: now, setAt: now, closesAt: stamp(closesAtMs), reopensAt: stamp(reopensAtMs) } },
+-  });
+-};
+-
+-const runningClosing = (found, nowMs) => (maintenanceFlagProblems(found.data).length ? null : maintenanceStateOf(found.data, nowMs));
+-
+-/** The last look, in the last 15 minutes: only this makes it close. */
+-export const planConfirm = ({ project, emergency = '', found, facts, nowMs, stamp }) => {
+-  const state = runningClosing(found, nowMs);
+-  const reasons = [...emergencyProblems(emergency)];
+-  if (!state || state.phase !== PHASE.LAST_CALL) {
+-    reasons.push(state?.phase === PHASE.ANNOUNCED
+-      ? `The last look is made in the last ${LAST_CALL_MS / MINUTE} minutes: from ${schoolTimeText(state.closesAtMs - LAST_CALL_MS)}.`
+-      : 'No closing is about to begin.');
+-    return finish({ action: 'confirm', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
+-  }
+-  if (state.closesAtMs - nowMs < CONFIRM_BEFORE_MS) reasons.push('It closes in less than a minute: too late for every server program to hear of it. Nothing will close. Announce it again.');
+-  const { closesAtMs, reopensAtMs, kind } = state;
+-  const findings = ifNotOpened(facts, { kind, closesAtMs, reopensAtMs, nowMs, findings: findingsIn(facts, { closesAtMs, reopensAtMs, nowMs }) });
+-  reasons.push(...findingReasons(findings, emergency));
+-  return finish({
+-    action: 'confirm', project, place: MAINTENANCE_FLAG_PATH, found, reasons, findings, terms: { closesAtMs: state.closesAtMs, reopensAtMs: state.reopensAtMs, emergency },
+-    after: { exists: true, data: { ...found.data, confirmedAt: stamp(nowMs) } },
+-  });
+-};
+-
+-/** A later return time for a closing that is announced or running, after looking at the time it adds. */
+-export const planExtend = ({ project, reopensAtMs, emergency = '', found, facts, nowMs, stamp }) => {
+-  const state = runningClosing(found, nowMs);
+-  const reasons = [...emergencyProblems(emergency)];
+-  if (!state || state.phase === PHASE.OPEN) reasons.push('No closing is announced or running.');
+-  if (!Number.isFinite(reopensAtMs)) reasons.push('--reopens-at is a school time, "YYYY-MM-DD HH:MM".');
+-  if (reasons.length) return finish({ action: 'extend', project, place: MAINTENANCE_FLAG_PATH, found, reasons });
+-  if (reopensAtMs <= state.reopensAtMs) reasons.push(`It already reopens at ${schoolTimeText(state.reopensAtMs)}. To open earlier: --reopen.`);
+-  if (reopensAtMs - state.closesAtMs > LONGEST_CLOSING_MS[state.kind]) reasons.push(`A closing of this kind is at most ${LONGEST_CLOSING_MS[state.kind] / HOUR} hours, counted from when it closed.`);
+-  const from = Math.max(nowMs, state.closesAtMs);
+-  if (!reasons.length && !emergency) reasons.push(...plannedHoursProblems({ closesAtMs: from, reopensAtMs, schedules: facts.schedules }));
+-  const findings = findingsIn(facts, { closesAtMs: from, reopensAtMs, nowMs });
+-  reasons.push(...findingReasons(findings, emergency));
+-  return finish({
+-    action: 'extend', project, place: MAINTENANCE_FLAG_PATH, found, reasons, findings, terms: { reopensAtMs, emergency },
+-    after: { exists: true, data: { ...found.data, reopensAt: stamp(reopensAtMs) } },
+-  });
+-};
+-
+-/** Open MathMaster, call a closing off, or clear away an old record. Always allowed: the record is deleted. */
+-export const planReopen = ({ project, found }) => finish({
+-  action: 'reopen', project, place: MAINTENANCE_FLAG_PATH, found, after: { exists: false, data: null },
+-  reasons: found.exists ? [] : ['There is no closing: MathMaster is open.'],
+-});
+-
+-/** The private list of made-up accounts let in while closed (Q668); an empty list removes it. */
+-export const planLetIn = ({ project, uids, found }) => {
+-  const list = [...new Set((uids ?? []).map(text).filter(Boolean))].sort();
+-  const reasons = [];
+-  if (list.length > MAX_LET_IN) reasons.push(`At most ${MAX_LET_IN} made-up accounts.`);
+-  if (!list.length && !found.exists) reasons.push('There is no list.');
+-  return finish({
+-    action: 'let-in', project, place: MAINTENANCE_ACCESS_PATH, found, reasons, terms: { uids: list },
+-    after: list.length ? { exists: true, data: { uids: list } } : { exists: false, data: null },
+-  });
+-};
+-
+ /* ----------------------------------------------------------------- writing */
+ 
+-const write = async ({ db, plan, values: { FieldPath, FieldValue, Timestamp } }) => {
+-  const ref = db.doc(plan.place);
+-  if (!plan.before.exists) return ref.create(plan.after.data);
+-  const [seconds, nanoseconds] = plan.before.updateTime.split('.').map(Number);
+-  const precondition = { lastUpdateTime: new Timestamp(seconds, nanoseconds) };
+-  if (!plan.after.exists) return ref.delete(precondition);
+-  // An update naming every field, and removing each one the new record does not have.
+-  const pairs = [
+-    ...Object.entries(plan.after.data).flatMap(([key, value]) => [new FieldPath(key), value]),
+-    ...Object.keys(plan.before.data).filter((key) => !Object.hasOwn(plan.after.data, key)).flatMap((key) => [new FieldPath(key), FieldValue.delete()]),
+-  ];
+-  return ref.update(...pairs, precondition);
++const write = async ({ db, plan, values }) => {
++  const batch = db.batch();
++  putPlan(batch, { db, plan, values });
++  await batch.commit();
+ };
+ 
+ /** Write a plan that has no reasons against it, whose fingerprint is the one typed. Leaves a receipt in a new directory. */
+diff --git a/scripts/maintenance-mode.mjs b/scripts/maintenance-mode.mjs
+index 313dfbb36..e59328594 100644
+--- a/scripts/maintenance-mode.mjs
++++ b/scripts/maintenance-mode.mjs
+@@ -48,7 +48,7 @@ import {
+   MAINTENANCE_ACCESS_PATH, MAINTENANCE_FLAG_PATH, MaintenanceRefused, MaintenanceWriteUncertain, applyPlan, guardOnce, guardReceiptProblems,
+   planClosing, planConfirm, planExtend, planLetIn, planReopen, readFacts, readRecord, schoolTimeMs, schoolTimeText,
+ } from './lib/maintenanceMode.mjs';
+-import { closedSpan, jobLines } from './lib/maintenanceJobs.mjs';
++import { closedSpan, jobLines, jobsOfClosing } from '../functions/shared/maintenanceJobs.mjs';
+ import { maintenanceFlagProblems, maintenanceStateOf } from '../functions/shared/maintenance.mjs';
+ 
+ const ACTION_FLAGS = ['--status', '--close', '--confirm', '--extend', '--reopen', '--let-in-nobody', '--guard'];
+@@ -111,8 +111,6 @@ const say = (state, found) => {
+   if (state.phase === 'closed') return `CLOSED (${state.kind}): ${times}.${state.overdue ? ' PAST ITS TIME.' : ''} It opens by itself at ${schoolTimeText(state.opensByItselfAtMs)}.`;
+   return `OPEN, a closing is ${state.phase === 'last-call' ? 'minutes away' : 'announced'} (${state.kind}): ${times}.${found.data.confirmedAt ? '' : ' It closes only after --confirm in the last 15 minutes.'}`;
+ };
+-/** The jobs a closing that is set skips, from its time to its return time, or to now when it is late. */
+-const jobsOf = (state, nowMs) => (state.closesAtMs === null ? [] : jobLines({ fromMs: state.closesAtMs, toMs: Math.max(state.reopensAtMs, Math.min(nowMs, state.opensByItselfAtMs)) }));
+ /** The jobs it has skipped, as MathMaster is opened: every server program knows within 30 seconds. */
+ const jobsMissed = (data, nowMs) => {
+   const span = closedSpan(data, nowMs + 30_000);
+@@ -133,7 +131,7 @@ try {
+     const found = await readRecord(db, MAINTENANCE_FLAG_PATH);
+     const state = maintenanceStateOf(found.data, Date.now());
+     console.log(say(state, found));
+-    (state.phase === 'open' ? jobsMissed(found.data, Date.now()) : jobsOf(state, Date.now())).forEach((line) => console.log(`  - ${line}`));
++    (state.phase === 'open' ? jobsMissed(found.data, Date.now()) : jobsOfClosing(state, Date.now())).forEach((line) => console.log(`  - ${line}`));
+     process.exit(0);
+   }
+   if (action === '--guard') {
+@@ -173,7 +171,7 @@ try {
+     '--let-in-nobody': () => planLetIn({ project, uids: [], found }),
+   }[action]();
+   // What the scheduled jobs do: said, never written, and no part of the plan's fingerprint.
+-  const jobs = plan.reasons.length ? [] : action === '--reopen' ? jobsMissed(found.data, nowMs) : plan.after.exists && place === MAINTENANCE_FLAG_PATH ? jobsOf(maintenanceStateOf(plan.after.data, nowMs), nowMs) : [];
++  const jobs = plan.reasons.length ? [] : action === '--reopen' ? jobsMissed(found.data, nowMs) : plan.after.exists && place === MAINTENANCE_FLAG_PATH ? jobsOfClosing(maintenanceStateOf(plan.after.data, nowMs), nowMs) : [];
+ 
+   if (!execute) {
+     console.log(`DRY RUN. Nothing was written. ${place} in project "${project}".`);
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index d67e12ba7..874dc4dbd 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -266,6 +266,8 @@ export const AssignmentAiHealth = teacherPanel(() => import('../components/admin
+ export const PlatformHealth = teacherPanel(() => import('../components/admin/PlatformHealth.jsx'));
+ // Administration's "Your school" (platform/admin/yourSchoolSwitch.js), beside Classes & rosters. Off, the statement and its import() fold away.
+ if (globalThis.__YOUR_SCHOOL__) ClassesAdmin.YourSchool = teacherPanel(() => import('../components/admin/YourSchool.jsx'));
++// The button that closes and opens MathMaster (platform/maintenance/maintenanceSwitch.js, off), the same way.
++if (globalThis.__MAINTENANCE_BUTTON__) ClassesAdmin.MaintenanceControl = teacherPanel(() => import('../components/admin/MaintenanceControl.jsx'));
+ export const PathCoverageAudit = teacherPanel(() => import('../components/teacher/PathCoverageAudit.jsx'));
+ export const AttendanceHistoryPanel = teacherPanel(() => import('../components/teacher/AttendanceHistoryPanel.jsx'));
+ export const ParentContactCenter = teacherPanel(() => import('../components/teacher/ParentContactCenter.jsx'));
+diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
+index 8383e49ed..7776f107b 100644
+--- a/src/app/teacher/administrationView.jsx
++++ b/src/app/teacher/administrationView.jsx
+@@ -108,7 +108,7 @@ export function renderAdministration(scope) {
+                 left in the build. */}
+             {globalThis.__YOUR_SCHOOL__ && adminTab === 'school'
+               ? <ClassesAdmin.YourSchool onOpenSection={setAdminTab} onOpenScreen={(tab) => { setTeacherWorkspaceMode('teacher'); setTeacherTab(tab); }} />
+-              : adminTab === 'classes' && <PlatformHealth><ClassesAdmin /></PlatformHealth>}
++              : adminTab === 'classes' && (globalThis.__MAINTENANCE_BUTTON__ ? <><ClassesAdmin.MaintenanceControl /><PlatformHealth><ClassesAdmin /></PlatformHealth></> : <PlatformHealth><ClassesAdmin /></PlatformHealth>)}
+             {adminTab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="admin" onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
+             {adminTab === 'coverage' && <PathCoverageAudit />}
+             {adminTab === 'ai' && <AssignmentAiHealth />}
+diff --git a/src/components/admin/MaintenanceControl.jsx b/src/components/admin/MaintenanceControl.jsx
+new file mode 100644
+index 000000000..595a38f12
+--- /dev/null
++++ b/src/components/admin/MaintenanceControl.jsx
+@@ -0,0 +1,178 @@
++import { useCallback, useEffect, useRef, useState } from 'react';
++import { httpsCallable } from 'firebase/functions';
++import { describeAuthError } from '../../auth/authService';
++import { functions } from '../../firebase.js';
++import { ACTION_WORDS, actionsFor, sendable, statusWords } from '../../platform/maintenance/maintenanceControlModel.js';
++
++/*
++ * CLOSE MATHMASTER AND OPEN IT AGAIN (Q1004; docs/plans/2026-12-28-maintenance-mode.md).
++ *
++ * Two presses, always: the first asks the server to look and changes nothing;
++ * what it found is shown; the second writes that very plan. The server decides,
++ * with the same checks as the typed command, and refuses when anything changed
++ * in between. Changing a field throws the look away.
++ *
++ * In no file of the build unless MAINTENANCE_BUTTON is on.
++ */
++
++const panel = { border: '1px solid var(--mm-border)', borderRadius: 12, padding: '20px 22px', marginBottom: 18, background: 'var(--mm-surface)', textAlign: 'left' };
++const heading = { margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const small = { margin: '0 0 8px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const muted = { margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 };
++const quiet = { minHeight: 44, padding: '0 14px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700, cursor: 'pointer' };
++const primary = { ...quiet, border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 800 };
++const field = { display: 'block', width: '100%', boxSizing: 'border-box', minHeight: 44, marginTop: 4, padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))', fontFamily: 'inherit' };
++const label = { display: 'block', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)' };
++const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, margin: '12px 0' };
++const boxed = (tone) => ({ marginTop: 14, padding: '12px 14px', borderRadius: 10, border: `1px solid var(--mm-${tone === 'no' ? 'error-border-soft' : 'border'})`, background: tone === 'no' ? 'var(--mm-danger-soft)' : 'var(--mm-surface-sunken)' });
++
++const EMPTY = { kind: 'release', closesAt: '', reopensAt: '', isEmergency: false, emergency: '' };
++const AGAIN_MS = 60_000;
++const control = (data) => httpsCallable(functions, 'maintenanceControl', { timeout: 300_000 })(data).then((result) => result.data);
++
++function Lines({ title, lines }) {
++  if (!lines?.length) return null;
++  return (
++    <>
++      <h4 style={{ ...small, margin: '10px 0 4px', fontSize: 'calc(14 * var(--mm-px))' }}>{title}</h4>
++      <ul style={{ margin: 0, paddingLeft: 20, fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{lines.map((line) => <li key={line}>{line}</li>)}</ul>
++    </>
++  );
++}
++
++export default function MaintenanceControl() {
++  const [status, setStatus] = useState(null);
++  const [form, setForm] = useState(EMPTY);
++  const [chosen, setChosen] = useState(null);
++  const [look, setLook] = useState(null);
++  const [busy, setBusy] = useState('');
++  const [error, setError] = useState('');
++  const [done, setDone] = useState('');
++  const found = useRef(null);
++
++  const refresh = useCallback(async () => {
++    try {
++      setStatus(await control({ action: 'status' }));
++    } catch (caught) {
++      setError(describeAuthError(caught));
++    }
++  }, []);
++  useEffect(() => { refresh(); }, [refresh]);
++  // While a closing is on its way or running, where it stands is asked for again each minute.
++  const phase = status?.state.phase ?? 'open';
++  useEffect(() => {
++    if (phase === 'open') return undefined;
++    const timer = setInterval(refresh, AGAIN_MS);
++    return () => clearInterval(timer);
++  }, [phase, refresh]);
++  useEffect(() => { if (look) found.current?.focus(); }, [look]);
++
++  const actions = actionsFor(status);
++  const action = actions.includes(chosen) ? chosen : actions[0];
++  const words = action && ACTION_WORDS[action];
++  const change = (name) => (event) => {
++    const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
++    setForm((before) => ({ ...before, [name]: value }));
++    setLook(null);
++    setDone('');
++  };
++  const choose = (next) => { setChosen(next); setLook(null); setError(''); setDone(''); };
++  const ask = async (write) => {
++    setBusy(write ? 'write' : 'look');
++    setError('');
++    setDone('');
++    try {
++      const answer = await control({ ...sendable(action, form), ...(write ? { write: true, plan: look.plan } : {}) });
++      setStatus(answer);
++      if (write) {
++        setLook(null);
++        setChosen(null);
++        setForm(EMPTY);
++        setDone([words.done, ...answer.jobs].join(' '));
++      } else setLook({ ...answer, action });
++    } catch (caught) {
++      setLook(null);
++      setError(describeAuthError(caught));
++      if (write) await refresh();
++    } finally {
++      setBusy('');
++    }
++  };
++  const said = status && statusWords(status);
++
++  return (
++    <section style={panel} aria-labelledby="maintenance-control-title" data-maintenance-control={phase}>
++      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
++        <h2 id="maintenance-control-title" style={heading}>Close for maintenance</h2>
++        <button type="button" style={quiet} onClick={() => { setError(''); refresh(); }} disabled={busy !== ''}>Refresh</button>
++      </div>
++      <div role="status">
++        <p style={{ ...muted, color: 'var(--mm-text-strong)', fontWeight: 700 }}>{said ? said.title : error ? '' : 'Asking the server…'}</p>
++        {said?.detail ? <p style={muted}>{said.detail}</p> : null}
++        {status && !globalThis.__SHOW_MAINTENANCE__ ? <p style={muted}>People would see no notice and no closed screen: that part is switched off.</p> : null}
++        {done ? <p style={muted}>{done}</p> : null}
++      </div>
++      {error ? <p role="alert" style={{ ...muted, color: 'var(--mm-danger-text)' }}>{error}</p> : null}
++
++      {actions.length > 1 ? (
++        <div role="group" aria-label="What to do" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
++          {actions.map((entry) => <button key={entry} type="button" aria-pressed={entry === action} style={entry === action ? { ...quiet, borderColor: 'var(--mm-primary)', background: 'var(--mm-primary-soft)' } : quiet} onClick={() => choose(entry)} disabled={busy !== ''}>{ACTION_WORDS[entry].title}</button>)}
++        </div>
++      ) : null}
++
++      {action ? (
++        <form style={{ marginTop: 14 }} onSubmit={(event) => { event.preventDefault(); if (!busy) ask(false); }}>
++          <h3 style={small}>{words.title}</h3>
++          {action === 'close' ? (
++            <p style={{ ...muted, margin: 0 }}>Teachers and students are kept out until it opens. Planned: between 10:05 PM and 5:00 AM or on a day without classes, with a full day of notice. {form.kind === 'data' ? 'Work on records stays closed until you open it, 12 hours at most.' : 'An update opens by itself at its return time, 4 hours at most.'}</p>
++          ) : null}
++          <div style={grid}>
++            {action === 'close' ? (
++              <>
++                <label style={label}>What for
++                  <select style={field} value={form.kind} onChange={change('kind')} disabled={busy !== ''}>
++                    <option value="release">An update</option>
++                    <option value="data">Work on records</option>
++                  </select>
++                </label>
++                <label style={label}>Closes, school time
++                  <input type="datetime-local" style={field} value={form.closesAt} onChange={change('closesAt')} disabled={busy !== ''} required />
++                </label>
++              </>
++            ) : null}
++            {action === 'close' || action === 'extend' ? (
++              <label style={label}>Back by, school time
++                <input type="datetime-local" style={field} value={form.reopensAt} onChange={change('reopensAt')} disabled={busy !== ''} required />
++              </label>
++            ) : null}
++          </div>
++          {action === 'reopen' ? null : (
++            <>
++              <label style={{ ...label, display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, fontWeight: 400 }}>
++                <input type="checkbox" checked={form.isEmergency} onChange={change('isEmergency')} disabled={busy !== ''} style={{ width: 20, height: 20 }} />
++                A real emergency: pass over deadlines, class periods and Live Challenges. A running timed Test is never passed over.
++              </label>
++              {form.isEmergency ? (
++                <label style={{ ...label, marginBottom: 12 }}>The reason, in a sentence
++                  <textarea style={field} rows={2} maxLength={500} value={form.emergency} onChange={change('emergency')} disabled={busy !== ''} required />
++                </label>
++              ) : null}
++            </>
++          )}
++          <button type="submit" style={look ? quiet : primary} disabled={busy !== ''}>{busy === 'look' ? 'Looking…' : words.look}</button>
++        </form>
++      ) : null}
++
++      {look ? (
++        <div ref={found} tabIndex={-1} style={{ ...boxed(look.plan ? 'yes' : 'no'), outline: 'none' }} data-maintenance-look={look.plan ? 'may' : 'may-not'}>
++          <h3 style={{ ...small, margin: 0 }}>{look.plan ? 'It may be done. Nothing is changed yet.' : 'It cannot be done. Nothing was changed.'}</h3>
++          <Lines title="Why not" lines={look.reasons} />
++          <Lines title="Passed over, for the emergency" lines={look.plan ? look.passedOver : []} />
++          <Lines title="To know" lines={look.notes} />
++          <Lines title="The scheduled jobs" lines={look.jobs} />
++          {look.plan ? <button type="button" style={{ ...primary, marginTop: 12 }} onClick={() => ask(true)} disabled={busy !== ''}>{busy === 'write' ? 'Working…' : ACTION_WORDS[look.action].write}</button> : null}
++        </div>
++      ) : null}
++    </section>
++  );
++}
+diff --git a/src/platform/maintenance/maintenanceControlModel.js b/src/platform/maintenance/maintenanceControlModel.js
+new file mode 100644
+index 000000000..c4bb06ec0
+--- /dev/null
++++ b/src/platform/maintenance/maintenanceControlModel.js
+@@ -0,0 +1,55 @@
++/*
++ * THE BUTTON THAT CLOSES AND OPENS MATHMASTER: what the card on the
++ * Administration page offers and says in each state (Q1004;
++ * src/components/admin/MaintenanceControl.jsx). It decides nothing: the server
++ * looks, and refuses (functions/lib/maintenanceControl.js). Times are the
++ * server's, which it sends with every answer.
++ */
++import { LAST_CALL_MS, PHASE, clockText } from '../../../functions/shared/maintenance.mjs';
++
++/** Each action in words: the button that looks, the button that then writes, and what is said after. */
++export const ACTION_WORDS = Object.freeze({
++  close: { title: 'Close MathMaster', look: 'Check this time', write: 'Put the notice up', done: 'The notice is up. It does not close until you look again in the last 15 minutes.' },
++  confirm: { title: 'The last look', look: 'Look again', write: 'Close at that time', done: 'It will close at that time.' },
++  extend: { title: 'A later return time', look: 'Check this time', write: 'Use this return time', done: 'The return time is changed.' },
++  reopen: { title: 'Open MathMaster', look: 'Open MathMaster…', write: 'Open it now', done: 'MathMaster is open, everywhere within 30 seconds.' },
++});
++
++/** What may be asked for now, the one that matters most first. */
++export const actionsFor = (status) => {
++  if (!status) return [];
++  const { state: { phase }, hasRecord, confirmed } = status;
++  if (phase === PHASE.OPEN) return hasRecord ? ['close', 'reopen'] : ['close'];
++  return phase === PHASE.LAST_CALL && !confirmed ? ['confirm', 'extend', 'reopen'] : ['extend', 'reopen'];
++};
++
++export const statusWords = ({ state, confirmed, holdIsOn, hasRecord, serverNowMs }) => {
++  const time = (ms) => clockText(ms, serverNowMs);
++  if (state.phase === PHASE.OPEN) {
++    return {
++      title: 'MathMaster is open.',
++      detail: !holdIsOn ? 'The server\'s part of closing is switched off, so nothing can close it yet.' : hasRecord ? 'A closing that is over, or that nobody looked at again, is still on record. Opening clears it away.' : '',
++    };
++  }
++  if (state.phase === PHASE.CLOSED) {
++    return {
++      title: 'MathMaster is closed.',
++      detail: state.overdue
++        ? `It is past its return time. It stays closed until you open it, or until ${time(state.opensByItselfAtMs)}.`
++        : state.kind === 'data' ? `People are told ${time(state.reopensAtMs)}. It stays closed until you open it, or until ${time(state.opensByItselfAtMs)}.` : `It opens by itself at ${time(state.opensByItselfAtMs)}.`,
++    };
++  }
++  if (confirmed) return { title: `It closes at ${time(state.closesAtMs)}.`, detail: `People are told it should be back by ${time(state.reopensAtMs)}.` };
++  return {
++    title: `The notice is up. It is to close at ${time(state.closesAtMs)}.`,
++    detail: state.phase === PHASE.LAST_CALL ? 'Nothing closes unless you look again now.' : `It does not close by itself. Come back from ${time(state.closesAtMs - LAST_CALL_MS)} and look again.`,
++  };
++};
++
++/** What is sent for an action, from what the form holds. */
++export const sendable = (action, { kind, closesAt, reopensAt, isEmergency, emergency }) => ({
++  action,
++  ...(action === 'close' ? { kind, closesAt } : {}),
++  ...(action === 'close' || action === 'extend' ? { reopensAt } : {}),
++  ...(action === 'reopen' ? {} : { emergency: isEmergency ? emergency : '' }),
++});
+diff --git a/src/platform/maintenance/maintenanceSwitch.js b/src/platform/maintenance/maintenanceSwitch.js
+index b369c5d7b..265d6731a 100644
+--- a/src/platform/maintenance/maintenanceSwitch.js
++++ b/src/platform/maintenance/maintenanceSwitch.js
+@@ -9,3 +9,10 @@
+  * when the server says it is closed.
+  */
+ export const SHOW_MAINTENANCE = false;
++
++/*
++ * THE BUTTON ON THE ADMINISTRATION PAGE that closes and opens MathMaster (Q1004).
++ * Off as shipped: the build leaves it out. The server has its own switch for it
++ * (functions/lib/maintenance.js, closeFromThePage). Turn that one on first.
++ */
++export const MAINTENANCE_BUTTON = false;
+diff --git a/tests/browser/maintenanceNotice.mjs b/tests/browser/maintenanceNotice.mjs
+index 3e818fe3c..567ef034b 100644
+--- a/tests/browser/maintenanceNotice.mjs
++++ b/tests/browser/maintenanceNotice.mjs
+@@ -10,6 +10,8 @@
+  *             the focus, once the server says open
+  *   phone     the same screen at 360 px, dark: nothing scrolls sideways
+  *   let in    the administrator sees a line and works on
++ *   button    the administrator's card (Q1004): looking writes nothing, a refusal says why, the second press writes,
++ *             the last look is offered when it counts, and it opens again; by keyboard, on a laptop and a dark phone
+  *
+  *   node tests/browser/maintenanceNotice.mjs [--shots=<dir>]
+  *
+@@ -162,6 +164,54 @@ try {
+     check(errors.length === 0, 'a dialog open under it: no page error', errors);
+     await context.close();
+   }
++  for (const [tag, size] of [['laptop', { viewport: { width: 1366, height: 768 }, colorScheme: 'light' }], ['phone', { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'dark' }]]) {
++    const { context, page, errors } = await open({ params: { rootAdmin: '1' }, ready: '#root main, #root nav', ...size });
++    await page.evaluate(() => { window.__mmHarness.maintenanceLetIn = true; });
++    await page.getByRole('button', { name: 'Administration', exact: true }).first().evaluate((button) => button.click());
++    await page.getByRole('tab', { name: 'Classes & rosters' }).evaluate((button) => button.click());
++    const card = page.locator('[data-maintenance-control]');
++    await card.getByText('MathMaster is open.').waitFor({ timeout: 60000 });
++    const record = () => page.evaluate(() => { const found = window.__mmHarnessStore.get('platformFlags/maintenance'); return found ? { closed: found.closed, confirmed: Boolean(found.confirmedAt) } : null; });
++    // The page's own day and hour: 40 minutes from now, and two hours after that.
++    const [closes, back] = await page.evaluate(() => [40, 160].map((minutes) => { const at = new Date(Date.now() + minutes * 60000); return new Date(at - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }));
++    await card.getByLabel('Closes, school time').fill(closes);
++    await card.getByLabel('Back by, school time').fill(back);
++    await card.getByRole('button', { name: 'Check this time' }).press('Enter');
++    await card.getByText('It cannot be done. Nothing was changed.').waitFor();
++    check(await card.getByText('A planned closing gets a full day of notice.').isVisible() && await card.getByRole('button', { name: 'Put the notice up' }).count() === 0, `button, ${tag}: a refusal says why, and offers nothing to press`);
++    await card.getByLabel(/A real emergency/).check();
++    check(await card.locator('[data-maintenance-look]').count() === 0, `button, ${tag}: a changed form throws the look away`);
++    await card.getByLabel('The reason, in a sentence').fill('Saved work is being lost right now');
++    await card.getByRole('button', { name: 'Check this time' }).press('Enter');
++    await card.getByText('It may be done. Nothing is changed yet.').waitFor();
++    check(await record() === null && await card.getByText('A class period meets during it').isVisible(), `button, ${tag}: looking writes nothing, and says what is passed over`);
++    check(await page.evaluate(() => document.activeElement?.dataset.maintenanceLook === 'may'), `button, ${tag}: what it found has the focus`);
++    check(!await sideways(page), `button, ${tag}: nothing scrolls sideways`);
++    await shot(page, `button-${tag}`);
++    await card.getByRole('button', { name: 'Put the notice up' }).press('Enter');
++    await card.getByText(/The notice is up\. It is to close at/).waitFor();
++    const shown = await page.waitForSelector(NOTICE, { timeout: 20000 }).then(() => true, () => false);
++    check((await record())?.closed === true && shown, `button, ${tag}: the second press puts the notice up, and everybody's page shows it`);
++    check(await card.getByRole('button', { name: 'The last look' }).count() === 0, `button, ${tag}: the last look is not offered 40 minutes ahead`);
++    await page.evaluate(() => {
++      const store = window.__mmHarnessStore;
++      const at = (ms) => ({ __ts: Date.now() + ms });
++      store.importDoc('platformFlags/maintenance', { closed: true, kind: 'release', setAt: at(-3600000), noticeFrom: at(-3600000), closesAt: at(600000), reopensAt: at(4200000) });
++    });
++    await card.getByRole('button', { name: 'Refresh' }).press('Enter');
++    await card.getByText('Nothing closes unless you look again now.').waitFor();
++    await card.getByRole('button', { name: 'Look again' }).press('Enter');
++    await card.getByRole('button', { name: 'Close at that time' }).press('Enter');
++    await card.getByText(/^It closes at/).waitFor();
++    check((await record())?.confirmed === true, `button, ${tag}: the last look makes it close`);
++    await card.getByRole('button', { name: 'Open MathMaster', exact: true }).press('Enter');
++    await card.getByRole('button', { name: 'Open MathMaster…' }).press('Enter');
++    await card.getByRole('button', { name: 'Open it now' }).press('Enter');
++    await card.getByText('MathMaster is open.', { exact: true }).waitFor();
++    check(await record() === null && await page.locator(NOTICE).count() === 0, `button, ${tag}: it opens, and the notice goes`);
++    check(errors.length === 0, `button, ${tag}: no page error`, errors);
++    await context.close();
++  }
+   // The closed screen's own file does not load, or breaks: the app is as on any day.
+   for (const [words, file, body] of [
+     ['its file does not load', /\/src\/app\/shell\/Closing\.jsx/, null],
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 790b226b7..16ad9fcc4 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -510,6 +510,24 @@ const handlers = {
+     const state = maintenanceStateOf(harnessStore.get(MAINTENANCE_FLAG_PATH), Date.now());
+     return { ...state, serverNowMs: Date.now(), letIn: state.phase !== PHASE.CLOSED || harness.maintenanceLetIn === true };
+   },
++  // functions/lib/maintenanceControl.js, with its switch on. What it decides is the server's own test's to hold
++  // (tests/integration/callableIsolation/maintenanceButton.test.mjs): here a planned closing tonight is refused, and an emergency passes.
++  maintenanceControl: ({ action, write = false, plan = null, kind, closesAt, reopensAt, emergency = '' } = {}) => {
++    const found = harnessStore.get(MAINTENANCE_FLAG_PATH) ?? null;
++    const view = (data, more = {}) => ({ state: maintenanceStateOf(data, Date.now()), hasRecord: data !== null, confirmed: Boolean(data?.confirmedAt), holdIsOn: true, serverNowMs: Date.now(), written: false, jobs: [], ...more });
++    if (action === 'status') return view(found);
++    const reasons = action === 'close' && !emergency ? ['A planned closing gets a full day of notice.'] : [];
++    const look = { reasons, plan: reasons.length ? null : 'f'.repeat(16), passedOver: emergency ? ['A class period meets during it, on 2027-01-13.'] : [], notes: ['3 student(s) were seen in the last 15 minutes.'], jobs: ['No daily or weekly job falls inside.'] };
++    if (!write) return view(found, look);
++    if (!look.plan || plan !== look.plan) throw rejection('failed-precondition', 'Something changed since you looked. Nothing was written. Look again.');
++    const stored = (ms) => ({ __ts: ms }); // as importDoc takes a time in
++    const before = Object.fromEntries(Object.entries(found ?? {}).map(([key, value]) => [key, typeof value?.toMillis === 'function' ? stored(value.toMillis()) : value]));
++    const next = action === 'reopen' ? null : action === 'confirm' ? { ...before, confirmedAt: stored(Date.now()) }
++      : action === 'extend' ? { ...before, reopensAt: stored(Date.parse(reopensAt)) }
++        : { closed: true, kind, setAt: stored(Date.now()), noticeFrom: stored(Date.now()), closesAt: stored(Date.parse(closesAt)), reopensAt: stored(Date.parse(reopensAt)) };
++    harnessStore.importDoc(MAINTENANCE_FLAG_PATH, next);
++    return view(harnessStore.get(MAINTENANCE_FLAG_PATH) ?? null, { ...look, plan: null, written: true });
++  },
+   // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
+   applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
+     const cls = requireClassTeacher(classId);
+diff --git a/tests/browser/teacherWorkflow/maintenance.vite.config.mjs b/tests/browser/teacherWorkflow/maintenance.vite.config.mjs
+index 073137d22..315b6595b 100644
+--- a/tests/browser/teacherWorkflow/maintenance.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/maintenance.vite.config.mjs
+@@ -1,6 +1,6 @@
+ /*
+  * The teacher-workflow harness (vite.config.mjs, the real app with in-memory
+- * fakes) with the maintenance notice's build switch defined ON, for
++ * fakes) with the maintenance notice's build switch, and the button's, defined ON, for
+  * tests/browser/maintenanceNotice.mjs. Test only: the app's own vite.config.js
+  * defines it from src/platform/maintenance/maintenanceSwitch.js, which stays
+  * false (tests/platform/maintenanceWatch.test.mjs).
+@@ -9,7 +9,7 @@ import base from './vite.config.mjs';
+ 
+ export default {
+   ...base,
+-  define: { ...base.define, 'globalThis.__SHOW_MAINTENANCE__': 'true' },
++  define: { ...base.define, 'globalThis.__SHOW_MAINTENANCE__': 'true', 'globalThis.__MAINTENANCE_BUTTON__': 'true' },
+   // Its own dependency cache, so it never invalidates the plain harness's when both run.
+   cacheDir: `${base.cacheDir}-maintenance`,
+ };
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 8cd5cc32a..20b38c9b9 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9362,6 +9362,7 @@
+     "listStudentSecureExamSessions": "The caller's own secure exam sessions; takes nothing.",
+     "loadMyExtensionReasons": "The caller's own attendance extensions; takes nothing.",
+     "lockPreproductionResetForProduction": "Locks that reset for good (the root administrator); takes no record id.",
++    "maintenanceControl": "Closes and opens the whole platform for maintenance (Q1004); the root administrator's and the company account's only, switched off as shipped; takes no record id.",
+     "maintenanceStatus": "Says whether MathMaster is closed for maintenance, and whether the caller is let in; takes no record id.",
+     "managePlatformHealthReporting": "The platform's crash-reporting switch (status, set, purge); takes no record id.",
+     "migrateAssignmentPrivacy": "A platform migration over every assignment (the root administrator); takes no record id.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index fbc2cf4a2..089fde740 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -150,6 +150,7 @@ const publishTarget = ({ call, A }) => call('publishTeamsSyncTargets', { classId
+ /** Callable -> its module and what is done with it. */
+ export const CALLABLES = Object.freeze({
+   // ---- platformFunctions.js: the platform's own health reporting ----
++  maintenanceControl: { module: 'platformFunctions.js', ...noRecordId('Closes and opens the whole platform for maintenance (Q1004); the root administrator\'s and the company account\'s only, switched off as shipped; takes no record id.') },
+   maintenanceStatus: { module: 'platformFunctions.js', ...noRecordId('Says whether MathMaster is closed for maintenance, and whether the caller is let in; takes no record id.') },
+   platformBuildInfo: { module: 'platformFunctions.js', ...noRecordId('Says which build is deployed; reads and names no district record.') },
+   reportClientCrashes: { module: 'platformFunctions.js', ...noRecordId('Counts crashes into the platform\'s health counters (closed-shape buckets); takes no record id.') },
+diff --git a/tests/integration/callableIsolation/maintenanceButton.test.mjs b/tests/integration/callableIsolation/maintenanceButton.test.mjs
+new file mode 100644
+index 000000000..79346d3e7
+--- /dev/null
++++ b/tests/integration/callableIsolation/maintenanceButton.test.mjs
+@@ -0,0 +1,195 @@
++/*
++ * THE BUTTON THAT CLOSES AND OPENS MATHMASTER, ON THE SERVER (Q1004; functions/lib/maintenanceControl.js,
++ * functions/platformFunctions.js maintenanceControl; docs/plans/2026-12-28-maintenance-mode.md).
++ *
++ * HOW TO RUN:  npm run test:callable-isolation:emulator
++ * It is there because that suite runs one file at a time: what is looked at is the WHOLE database, and a deadline
++ * another file wrote meanwhile rightly makes the plan another one.
++ *
++ * The real Cloud Function against a real Firestore: who may use it; that looking writes nothing; that what it finds is
++ * what the typed command finds; that it writes only the plan that was looked at, once, with one line in the audit log in
++ * the same write; and the whole way from the notice to open again.
++ */
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++import { PHASE, maintenanceStateOf } from '../../../functions/shared/maintenance.mjs';
++import { planClosing, readFacts, readRecord, schoolTimeMs } from '../../../functions/shared/maintenancePlan.mjs';
++import * as roles from '../../../functions/shared/platformRoles.mjs';
++import { zonedParts } from '../../../functions/shared/instructionalCalendar.mjs';
++import { db, fns, refusal, studentRequest, teacherRequest } from '../testCycleCertificationHarness.mjs';
++
++const require = createRequire(import.meta.url);
++const { standInMaintenanceForTest } = require('../../../functions/lib/maintenance.js');
++const { FieldPath, Timestamp } = createRequire(new URL('../../../functions/index.js', import.meta.url))('firebase-admin/firestore');
++
++const FLAG = 'platformFlags/maintenance';
++const MIN = 60_000;
++const WHY = 'Saved work is being lost right now';
++const PLACES = ['assignments/mb-lesson', 'classes/mb-class', 'grades/MB_STUDENT', 'settings/classSchedule'];
++let restore = () => {};
++let undo = [];
++
++const administrator = (data) => ({ auth: { uid: 'mb-admin', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data, rawRequest: { headers: {} } });
++const company = (data) => ({ auth: { uid: 'mb-company', token: { platformAdmin: true, email: 'company@example.test', email_verified: true } }, data, rawRequest: { headers: {} } });
++const ask = (data, who = administrator) => fns.maintenanceControl.run(who(data));
++const flag = async () => (await db.doc(FLAG).get()).data();
++const audits = async () => (await db.collection('adminAuditLog').where('target', '==', FLAG).get()).docs.map((entry) => entry.data());
++const typed = (ms) => {
++  const p = zonedParts(ms, 'America/Chicago');
++  const two = (n) => String(n).padStart(2, '0');
++  return `${p.year}-${two(p.month)}-${two(p.day)}T${two(p.hour)}:${two(p.minute)}`;
++};
++const minute = (ms) => Math.floor(ms / MIN) * MIN;
++const closing = (inMinutes = 40, more = {}) => {
++  const closes = minute(Date.now() + inMinutes * MIN);
++  return { action: 'close', kind: 'data', closesAt: typed(closes), reopensAt: typed(closes + 60 * MIN), emergency: WHY, ...more };
++};
++/** Look, then write what was looked at. */
++const write = async (data, who = administrator) => ask({ ...data, write: true, plan: (await ask(data, who)).plan }, who);
++const on = ({ hold = true, button = true } = {}) => { restore(); restore = standInMaintenanceForTest({ on: hold, button }); };
++/** The announced closing, brought nearer, as time passing would. */
++const bringNearer = async (inMinutes) => {
++  const closes = minute(Date.now() + inMinutes * MIN);
++  await db.doc(FLAG).update({ closesAt: Timestamp.fromMillis(closes), reopensAt: Timestamp.fromMillis(closes + 60 * MIN) });
++};
++const clear = async () => {
++  await Promise.all([db.doc(FLAG).delete(), ...PLACES.map((place) => db.doc(place).delete())]);
++  const lines = await db.collection('adminAuditLog').where('target', '==', FLAG).get();
++  await Promise.all(lines.docs.map((entry) => entry.ref.delete()));
++};
++
++before(async () => {
++  assert.match(String(process.env.GCLOUD_PROJECT), /^demo-/);
++  const emptied = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${process.env.GCLOUD_PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
++  assert.equal(emptied.ok, true, 'the emulator emptied of what the file before this one left');
++});
++beforeEach(async () => {
++  await db.doc('settings/classSchedule').set({ version: 2 });
++  await db.doc('classes/mb-class').set({ period: 'Period 1', status: 'active' });
++  await db.doc('grades/MB_STUDENT').set({ classId: 'mb-class', status: 'active' });
++  on();
++});
++afterEach(async () => { restore(); restore = () => {}; undo.forEach((back) => back()); undo = []; await clear(); });
++after(() => restore());
++
++test('as shipped it is off: it refuses the administrator and reads and writes nothing of a closing', async () => {
++  restore(); restore = () => {};
++  const refused = await refusal(ask({ action: 'status' }));
++  assert.equal(refused.code, 'failed-precondition');
++  assert.match(refused.message, /switched off/);
++  on({ button: false });
++  assert.equal((await refusal(ask(closing()))).code, 'failed-precondition', 'the hold alone does not turn it on');
++  assert.equal(await flag(), undefined);
++});
++
++test('the administrator alone, and the company\'s own account once the owner has named it', async () => {
++  for (const request of [teacherRequest({ action: 'status' }), studentRequest('MB_STUDENT', { action: 'status' }), { data: { action: 'status' }, rawRequest: { headers: {} } }, company({ action: 'status' })]) {
++    assert.ok(['permission-denied', 'unauthenticated'].includes((await refusal(fns.maintenanceControl.run(request)))?.code)); // eslint-disable-line no-await-in-loop
++  }
++  assert.equal((await ask({ action: 'status' })).state.phase, PHASE.OPEN);
++  undo.push(roles.standInPlatformAdminEmailsForTest(['company@example.test']), roles.standInRoleSwitchesForTest({ issueRoleClaims: true }));
++  await write(closing(), company);
++  assert.equal((await flag()).closed, true);
++  assert.deepEqual((await audits()).map((line) => [line.actorEmail, line.action]), [['company@example.test', 'maintenance_close']]);
++  await write({ action: 'reopen' }, company);
++  assert.equal(await flag(), undefined, 'and it opens');
++});
++
++test('looking writes nothing, and finds what the typed command finds', async () => {
++  const data = closing();
++  await db.doc('assignments/mb-lesson').set({ assignedClassIds: ['mb-class'], dueAt: Timestamp.fromMillis(Date.now() + 50 * MIN), status: 'published' });
++  const look = await ask({ ...data, emergency: '' });
++  assert.equal(look.written, false);
++  assert.equal(look.plan, null, 'refused: there is nothing to write');
++  assert.ok(look.reasons.some((entry) => /deadline of 1 student/.test(entry)), look.reasons.join('\n'));
++  assert.doesNotMatch(JSON.stringify(look), /--[a-z]/, 'it speaks the page\'s words, not the command\'s');
++
++  const passed = await ask(data);
++  const nowMs = Date.now();
++  const command = planClosing({
++    project: 'x', kind: 'data', closesAtMs: schoolTimeMs(data.closesAt), reopensAtMs: schoolTimeMs(data.reopensAt), emergency: WHY,
++    found: await readRecord(db, FLAG), facts: await readFacts(db, { FieldPath, nowMs }), nowMs, stamp: (ms) => Timestamp.fromMillis(ms),
++  });
++  assert.deepEqual(passed.passedOver, command.findings.inside);
++  assert.ok(passed.passedOver.length > 0 && passed.plan && passed.jobs.length > 0);
++  assert.equal(await flag(), undefined);
++  assert.deepEqual(await audits(), []);
++});
++
++test('a running timed Test is never passed over, whatever reason is typed', async () => {
++  await db.doc('examSessions/mb-exam').set({ status: 'in_progress', studentId: 'MB_STUDENT', startedAt: Date.now() - 10 * MIN, timeLimitSeconds: 2 * 60 * 60, updatedAt: Date.now() });
++  try {
++    const look = await ask(closing());
++    assert.ok(look.reasons.some((entry) => /Nothing passes over a running Test/.test(entry)), look.reasons.join('\n'));
++    assert.equal((await refusal(ask({ ...closing(), write: true, plan: 'a'.repeat(16) }))).code, 'failed-precondition');
++    assert.equal(await flag(), undefined);
++  } finally {
++    await db.doc('examSessions/mb-exam').delete();
++  }
++});
++
++test('it writes only what was looked at: no plan, an old plan, or a changed record writes nothing', async () => {
++  const data = closing();
++  const { plan } = await ask(data);
++  assert.equal((await refusal(ask({ ...data, write: true }))).code, 'failed-precondition');
++  assert.equal((await refusal(ask({ ...data, emergency: `${WHY}, again`, write: true, plan }))).code, 'failed-precondition', 'another reason is another plan');
++  await db.doc('assignments/mb-lesson').set({ assignedClassIds: ['mb-class'], dueAt: Timestamp.fromMillis(Date.now() + 50 * MIN), status: 'published' });
++  const changed = await refusal(ask({ ...data, write: true, plan }));
++  assert.equal(changed.code, 'failed-precondition', 'a deadline that came since');
++  assert.match(changed.message, /Something changed/);
++  assert.equal(await flag(), undefined);
++  assert.deepEqual(await audits(), [], 'and no line says it was');
++});
++
++test('the whole way: announced, looked at again in the last 15 minutes, closed, given longer, opened', async () => {
++  const data = closing();
++  const look = await ask(data);
++  assert.equal((await ask({ ...data, write: true, plan: look.plan })).written, true);
++  assert.equal(maintenanceStateOf(await flag(), Date.now()).phase, PHASE.ANNOUNCED);
++  assert.equal((await ask({ action: 'status' })).state.phase, PHASE.ANNOUNCED);
++  assert.ok((await ask({ action: 'confirm' })).reasons.some((entry) => /last 15 minutes/.test(entry)), 'too early');
++
++  await bringNearer(5);
++  assert.equal(maintenanceStateOf(await flag(), Date.now() + 6 * MIN).phase, PHASE.OPEN, 'not looked at again: it does not close');
++  await write({ action: 'confirm', emergency: WHY });
++  assert.equal(maintenanceStateOf(await flag(), Date.now() + 6 * MIN).phase, PHASE.CLOSED);
++
++  const back = minute(Date.now() + 5 * 60 * MIN);
++  await write({ action: 'extend', reopensAt: typed(back), emergency: WHY });
++  assert.equal((await flag()).reopensAt.toMillis(), back);
++  assert.equal((await write({ action: 'reopen' })).state.phase, PHASE.OPEN);
++  assert.equal(await flag(), undefined);
++
++  const lines = (await audits()).sort((a, b) => a.createdAt.toMillis() - b.createdAt.toMillis());
++  assert.deepEqual(lines.map((line) => line.action), ['maintenance_close', 'maintenance_confirm', 'maintenance_extend', 'maintenance_reopen']);
++  assert.ok(lines.every((line) => line.actorEmail === ROOT_ADMIN_EMAIL && line.district));
++  assert.equal(lines[0].details.emergency, WHY);
++  assert.equal(lines[0].details.plan, look.plan);
++});
++
++test('with the server\'s hold off it says so and closes nothing; it can still clear a record away', async () => {
++  on({ hold: false });
++  const look = await ask(closing());
++  assert.ok(look.reasons.some((entry) => /would close nothing/.test(entry)));
++  assert.equal(look.plan, null);
++  // Looked at while it was on, and pressed after it was switched off: refused, for that reason.
++  on();
++  const data = closing();
++  const { plan } = await ask(data);
++  assert.ok(plan);
++  on({ hold: false });
++  assert.match((await refusal(ask({ ...data, write: true, plan }))).message, /would close nothing/);
++  assert.equal(await flag(), undefined);
++  await db.doc(FLAG).set({ closed: true });
++  assert.equal((await write({ action: 'reopen' })).written, true);
++  assert.equal(await flag(), undefined);
++});
++
++test('what is not a request is refused, and nothing is read for it', async () => {
++  for (const data of [{}, { action: 'let-in' }, { action: 'close', kind: 7 }, { action: 'close', closesAt: { a: 1 } }, { action: 'reopen', write: 'yes' }, { action: 'close', emergency: 'x'.repeat(501) }]) {
++    assert.equal((await refusal(ask(data)))?.code, 'invalid-argument', JSON.stringify(data).slice(0, 60)); // eslint-disable-line no-await-in-loop
++  }
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index c67abf820..27a3a276e 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -33,8 +33,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
+ export const WRAPPED = Object.freeze([
+   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
+   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
+-  // functions/platformFunctions.js: five callables, the presence trigger, four scheduled jobs.
+-  'managePlatformHealthReporting', 'maintenanceStatus', 'platformBuildInfo', 'reportClientCrashes', 'setStudentDataCaptureSwitch',
++  // functions/platformFunctions.js: six callables, the presence trigger, four scheduled jobs.
++  'managePlatformHealthReporting', 'maintenanceControl', 'maintenanceStatus', 'platformBuildInfo', 'reportClientCrashes', 'setStudentDataCaptureSwitch',
+   'archiveStudentPresenceSession',
+   'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth', 'reduceStudentAnswerHistory',
+   // functions/entry.js: three callables and the answer-key shadow trigger.
+@@ -193,7 +193,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 262, wrapped: 262 },
++    callable: { functions: 263, wrapped: 263 },
+     event: { functions: 12, wrapped: 11 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/maintenanceButton.test.mjs b/tests/platform/maintenanceButton.test.mjs
+new file mode 100644
+index 000000000..e775b95ed
+--- /dev/null
++++ b/tests/platform/maintenanceButton.test.mjs
+@@ -0,0 +1,60 @@
++// THE BUTTON THAT CLOSES AND OPENS MATHMASTER, ON THE ADMINISTRATION PAGE (Q1004): what it offers and says in each state
++// (src/platform/maintenance/maintenanceControlModel.js), and that as shipped it is in no file of the build.
++// What the server does for it: tests/integration/callableIsolation/maintenanceButton.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++import { PHASE } from '../../functions/shared/maintenance.mjs';
++import { ACTION_WORDS, actionsFor, sendable, statusWords } from '../../src/platform/maintenance/maintenanceControlModel.js';
++import { MAINTENANCE_BUTTON } from '../../src/platform/maintenance/maintenanceSwitch.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (file) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const CLOSES = Date.parse('2027-01-13T04:30:00Z'); // 10:30 PM in Texas
++const status = (phase, more = {}) => ({ state: { phase, closesAtMs: CLOSES, reopensAtMs: CLOSES + 7200_000, opensByItselfAtMs: CLOSES + 7200_000, kind: 'release', overdue: false }, hasRecord: true, confirmed: false, holdIsOn: true, serverNowMs: CLOSES - 600_000, ...more });
++
++test('it ships off, on the page and on the server, and the build leaves it out', () => {
++  assert.equal(MAINTENANCE_BUTTON, false);
++  assert.equal(createRequire(import.meta.url)('../../functions/lib/maintenance.js').MAINTENANCE_SWITCHES.closeFromThePage, false);
++  assert.match(read('vite.config.js'), /'globalThis\.__MAINTENANCE_BUTTON__': JSON\.stringify\(MAINTENANCE_BUTTON\)/);
++  assert.match(executableSource(read('src/app/lazyScreens.js')), /if \(globalThis\.__MAINTENANCE_BUTTON__\) ClassesAdmin\.MaintenanceControl = /);
++  // One arm of a choice, not a child of its own: with the switch off nothing of it is left. The card is the platform administrator's: a district's has another screen.
++  const view = executableSource(read('src/app/teacher/administrationView.jsx'));
++  assert.match(view, /globalThis\.__MAINTENANCE_BUTTON__ \? <><ClassesAdmin\.MaintenanceControl \/><PlatformHealth><ClassesAdmin \/><\/PlatformHealth><\/> : <PlatformHealth><ClassesAdmin \/><\/PlatformHealth>\)/);
++  assert.equal(view.match(/MaintenanceControl/g).length, 1);
++});
++
++test('what it offers in each state: the last look only when it counts, and opening always when there is something to open', () => {
++  assert.deepEqual(actionsFor(status(PHASE.OPEN, { hasRecord: false })), ['close']);
++  assert.deepEqual(actionsFor(status(PHASE.OPEN)), ['close', 'reopen'], 'a record left behind is cleared away');
++  assert.deepEqual(actionsFor(status(PHASE.ANNOUNCED)), ['extend', 'reopen']);
++  assert.deepEqual(actionsFor(status(PHASE.LAST_CALL)), ['confirm', 'extend', 'reopen']);
++  assert.deepEqual(actionsFor(status(PHASE.LAST_CALL, { confirmed: true })), ['extend', 'reopen']);
++  assert.deepEqual(actionsFor(status(PHASE.CLOSED, { confirmed: true })), ['extend', 'reopen']);
++  assert.deepEqual(actionsFor(null), []);
++  for (const action of ['close', 'confirm', 'extend', 'reopen']) assert.ok(ACTION_WORDS[action].look && ACTION_WORDS[action].write && ACTION_WORDS[action].done);
++});
++
++test('what it says: that nothing closes without the last look, and from when', () => {
++  assert.equal(statusWords(status(PHASE.OPEN, { hasRecord: false })).title, 'MathMaster is open.');
++  const announced = statusWords(status(PHASE.ANNOUNCED, { serverNowMs: CLOSES - 86400_000 }));
++  assert.match(announced.title, /^The notice is up\. It is to close at 10:30 PM on Tuesday, January 12\.$/);
++  assert.match(announced.detail, /It does not close by itself\. Come back from 10:15 PM on Tuesday, January 12/);
++  assert.match(statusWords(status(PHASE.LAST_CALL)).detail, /Nothing closes unless you look again now\./);
++  assert.match(statusWords(status(PHASE.LAST_CALL, { confirmed: true })).title, /It closes at 10:30 PM\./);
++  assert.match(statusWords(status(PHASE.CLOSED)).detail, /It opens by itself at 12:30 AM/);
++  const late = status(PHASE.CLOSED);
++  late.state.kind = 'data'; late.state.overdue = true; late.state.opensByItselfAtMs = CLOSES + 12 * 3600_000; late.serverNowMs = CLOSES + 3 * 3600_000;
++  assert.match(statusWords(late).detail, /past its return time\. It stays closed until you open it, or until 10:30 AM/);
++  assert.match(statusWords(status(PHASE.OPEN, { hasRecord: false, holdIsOn: false })).detail, /server's part of closing is switched off/);
++});
++
++test('only what an action needs is sent, and a reason only in an emergency', () => {
++  const form = { kind: 'release', closesAt: '2027-01-12T22:30', reopensAt: '2027-01-13T00:30', isEmergency: false, emergency: 'typed and then unticked' };
++  assert.deepEqual(sendable('close', form), { action: 'close', kind: 'release', closesAt: form.closesAt, reopensAt: form.reopensAt, emergency: '' });
++  assert.deepEqual(sendable('confirm', { ...form, isEmergency: true }), { action: 'confirm', emergency: 'typed and then unticked' });
++  assert.deepEqual(sendable('extend', form), { action: 'extend', reopensAt: form.reopensAt, emergency: '' });
++  assert.deepEqual(sendable('reopen', form), { action: 'reopen' });
++});
+diff --git a/tests/platform/maintenanceJobs.test.mjs b/tests/platform/maintenanceJobs.test.mjs
+index a111c8ac5..e8c9e85d2 100644
+--- a/tests/platform/maintenanceJobs.test.mjs
++++ b/tests/platform/maintenanceJobs.test.mjs
+@@ -1,10 +1,10 @@
+-// WHICH SCHEDULED JOBS A CLOSING SKIPS, BY NAME (scripts/lib/maintenanceJobs.mjs;
++// WHICH SCHEDULED JOBS A CLOSING SKIPS, BY NAME (functions/shared/maintenanceJobs.mjs;
+ // docs/plans/2026-12-28-maintenance-mode.md, section 6: "any skipped job is listed by name").
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ 
+ import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+-import { JOB_SCHEDULES, closedSpan, jobLines, jobsSkipped } from '../../scripts/lib/maintenanceJobs.mjs';
++import { JOB_SCHEDULES, closedSpan, jobLines, jobsSkipped } from '../../functions/shared/maintenanceJobs.mjs';
+ import { schoolTimeMs } from '../../scripts/lib/maintenanceMode.mjs';
+ 
+ const t = (text) => { const ms = schoolTimeMs(text); assert.ok(ms, text); return ms; };
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 6e5fdde69..9bd675a22 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -297,6 +297,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     initializeStarterPathQuestionBank: 'Fills the shared question bank.',
+     managePlatformHealthReporting: 'Who may report platform health: a platform setting.',
+     platformBuildInfo: 'Which build is deployed.',
++    maintenanceControl: 'Closes and opens the whole deployment for maintenance; the platform administrator\'s alone, switched off as shipped; and its admin audit entry.',
+     maintenanceStatus: 'Whether the whole deployment is closed for maintenance.',
+     prunePlatformHealth: 'Trims the platform health counters.',
+     rebuildPathCoverage: 'Rebuilds the coverage of the shared question bank.',
+diff --git a/tests/rules/maintenanceTool.test.mjs b/tests/rules/maintenanceTool.test.mjs
+index 59e1b9cf3..51fbda199 100644
+--- a/tests/rules/maintenanceTool.test.mjs
++++ b/tests/rules/maintenanceTool.test.mjs
+@@ -194,7 +194,7 @@ test('it names the jobs a closing skips: before it is set, while it runs, and as
+   const at = (ms) => Timestamp.fromMillis(ms);
+   const closes = day - 11 * 60 * MIN;
+   await db.doc(FLAG).set({ closed: true, kind: 'data', setAt: at(closes - 1500 * MIN), noticeFrom: at(closes - 1500 * MIN), confirmedAt: at(closes - 5 * MIN), closesAt: at(closes), reopensAt: at(closes + 60 * MIN) });
+-  const { jobLines, closedSpan } = await import('../../scripts/lib/maintenanceJobs.mjs');
++  const { jobLines, closedSpan } = await import('../../functions/shared/maintenanceJobs.mjs');
+   const expected = jobLines(closedSpan(await flag(), Date.now()));
+   assert.ok(expected.length >= 1);
+   for (const said of [tool('--status').stdout, tool('--reopen').stdout]) for (const line of expected) assert.ok(said.includes(line), `${line}\n---\n${said}`);
+diff --git a/vite.config.js b/vite.config.js
+index b653ce7b7..87ee9e5d7 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -21,7 +21,7 @@ import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesD
+ import { CURRENT_DISTRICT_ID as SCREENS_DISTRICT } from './functions/shared/districtProfileData.mjs'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+-import { SHOW_MAINTENANCE } from './src/platform/maintenance/maintenanceSwitch.js'
++import { MAINTENANCE_BUTTON, SHOW_MAINTENANCE } from './src/platform/maintenance/maintenanceSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { DISTRICT_CALENDAR_SETS, PACING_BY_DISTRICT } from './functions/shared/pacingCalendars.mjs'
+ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+@@ -95,6 +95,7 @@ export default defineConfig(() => {
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+       'globalThis.__SHOW_MAINTENANCE__': JSON.stringify(SHOW_MAINTENANCE),
++      'globalThis.__MAINTENANCE_BUTTON__': JSON.stringify(MAINTENANCE_BUTTON),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+       // A new teacher's first day (src/platform/teacher/firstDay/firstDaySwitch.js), OFF as shipped: folded out.
