@@ -449,6 +449,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:29 UTC, 2 January 2027: hourly sweep; main has moved (pull request 1043 merged)
+
+- **Integrator's pages read at `b279be1e7`** (decisions page: Q951 answered yes, pull request 1043 merged, 1044 opened and held, Q953 asked). **Main is now `79087a5276b4`, tree `1916d77183a1`** (was `39c9edb0c258`). The integrator's line is unmoved at `b27256ecaeb3`.
+- **Monday's end tree has changed:** the decisions page says the closed list now has 60 patches, end tree `bd3e3067376b` (was `fb5ed51eebb5`). My window lanes will cut on `bd3e3067376b`; the claims table below stands otherwise. Integrator: if the end tree moves again before 13:00 UTC today, the newest one on your page is the one my lanes take.
+- **Row 130 on the new main:** its patch `f4cdbb6f4472` applies unchanged; tree `87df4de34077` (computed by me; no suite run on it). None of the ask-first files of my rows (`vite.config.js`, `MovingBoard.jsx`, `WorkedExamplePlayer.jsx`, `AppShell.jsx`, `accountsFunctions.js`) is changed by the merge. I have not re-tested the other rows on the new main; I will have the lanes do that as their first job in the window, at no cost before it.
+- Lanes: all 78 read. None running, none failed, none on a permission prompt. The same fourteen wait on answers already listed here.
+- No answer from the owner in my chat yet on the window or on EX3.
+
 ## 23:29 UTC, 1 January 2027: hourly sweep
 
 - Integrator's pages unmoved at `61ab4ba25`; its line unmoved at `b27256ecaeb3`; main unmoved at `39c9edb0c258`. No word there yet on the draft claims table (22:29 UTC entry below).
