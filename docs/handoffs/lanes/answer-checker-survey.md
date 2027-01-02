@@ -101,6 +101,24 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2027-01-02 02:57 UTC. Track 16: the open questions for the owner, in plain words, newest wording** (sent to the lead at his order; every example run on `main` `39d45ba78f`). The lane recommends yes to each.
+  - **AC1.** May a set of answers be right without the curly marks? The answer is {-8, -6}; a student types `-8, -6` or `x = -8 or x = -6`. Today wrong; after, right. A wrong, missing or extra number stays wrong.
+  - **AC2.** May `±5` be right for 5 and -5? The answer is {-5, 5}; a student types `±5`. Today wrong; after, right. 20 boxes.
+  - **AC3.** May a point be right without its brackets? The answer is (6, 1); a student types `6, 1` or `x = 6, y = 1`. Today My Math Path marks both wrong; after, both right. The boxes of our lessons already take `6, 1`.
+  - **AC13.** Should Tests stay strict about AC1 to AC3? A student types `-8, -6` on a Test. Today wrong; after, still wrong on a Test and its Corrections, and right in lessons, My Math Path and Live Challenge.
+  - **AC12.** May a number or expression typed another usual way count in the lesson tools? A quotient is `x^2+7x+6`; a student types `x²+7x+6`. Today wrong; after, right. So also `2,460` and `3 1/2`. 98 questions; built for four tools.
+  - **AC24.** May a mixed number in brackets be right? The answer is 5/2; a student enters (2½) with the fraction key. Today wrong; after, right.
+  - **AC25.** May the box build a mixed number typed with the space bar inside brackets or a root? A student types `(2 1/2)`. Today the box breaks it; after, it shows (2½). With AC24.
+  - **AC23.** May one more Grade 6 question, the eleventh, send a decimal back where it asks for a fraction? "35 cents is what fraction of one dollar?"; a student types `0.35`. After, the box asks for a fraction and no try is used.
+  - **The two sentences of 02b.** Is the wording right? For "Solve 2x + 3 > 7", a student types `2x + 3 > 7`: "That is the question. Write the answer." A student types `2x > 4`: "Solve the inequality first." No try is used.
+  - **AC-BYTES.** May each Home grow by 5 bytes, with all of it in? The fraction mends alone add 15; sign-in does not change. Measured on `main` `39c9edb0c258`.
+  - **AC5** (not built). May `f(x) = 2x` be right where the answer is `y = 2x`? Today wrong; after, right, but not where the question has two equations, gives y a meaning or asks for y =. 41 questions.
+  - **AC6** (not built). May a correctly rounded decimal be right where no exact value or fraction is asked? The answer is 1/3; a student types `0.333`. Today wrong; after, right; `0.33` stays wrong. 23 boxes, and 5 more.
+  - **AC8** (not built). Should My Math Path ask again when half an equation is typed, as lessons do? The answer is `y = 2x + 3`; a student types `2x + 3`. Today it is marked wrong and a try is used; after, the box asks for the full equation. 230 boxes.
+  - **AC9** (not built). May two Algebra II honors questions that say "use long division" ask for the lines of the division, as the others do? The example is with the owner.
+  - **Not to be asked:** AC7, answered by Q850, Q851 and Q853; AC10 and AC11, withdrawn.
+- **2027-01-02 02:57 UTC. Track 16, light check on `main` `39d45ba78f`.** `fractions-as-typed` applies unchanged, end `4119b03feab4`; `unworked-answers` on it, end `9f6226f00a8b`; the ledger passes for each as ONE merge.
+  - `answer-forms` 01 no longer applies: one line of `vite.config.js`, where `main` has a new import beside ours. Every other hunk applies. Not cut again before the lead says so. Closest tests of the first two sets are running.
 - **2027-01-01 05:19 UTC. Track 16: the answer forms with their switch ON, in a scratch copy: fourteen browser jobs green, two tools checked by hand, a Test keeps its form.** The whole suite names ten tests that say how the switch ships and move with it; nothing else fails. The list is in the folder's README. Nothing is running.
 - **2027-01-01 01:40 UTC. Track 16: `answer-forms` 01 to 04 has every run asked of it, switched off, on `main` `39c9edb0c258`** (end `e8899d5488cc`): whole suite 25,226 tests, 0 fail, 2 skipped; tools 2,165, 0 fail; eleven browser jobs green; the built site unchanged while the switch is off. No browser job has run with it on.
   - So all three sets of the lane are ready and wait for the owner. Nothing heavy is running.
