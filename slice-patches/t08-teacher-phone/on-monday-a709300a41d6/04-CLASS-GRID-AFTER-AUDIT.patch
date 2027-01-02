@@ -1,0 +1,172 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 18:15:13 +0000
+Subject: [PATCH 4/5] Teacher pages on a phone, piece 4: the Class grid stays
+ if the list's file does not arrive, and an arrow keeps the keyboard
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ .../switch-ledger/notes/teacher-phone.md      |  4 ++++
+ .../teacher/next/GradebookGrid.jsx.json       |  2 +-
+ .../teacher/phone/ClassGridLessons.jsx.json   |  2 +-
+ .../teacher/phone/classGridPhone.css.json     |  2 +-
+ src/components/teacher/next/GradebookGrid.jsx |  7 +++++--
+ .../teacher/phone/ClassGridLessons.jsx        |  7 ++++---
+ .../teacher/phone/classGridPhone.css          |  1 +
+ .../teacherPhoneClassGridJourneys.mjs         | 20 ++++++++++++++++---
+ 8 files changed, 34 insertions(+), 11 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone.md b/docs/plans/switch-ledger/notes/teacher-phone.md
+index 6885ca58a451b076b31e54260ddfff6f5339274e..d940d7d4aa958be00ab104ea9a9d7bb28c44eab2 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone.md
+@@ -16,3 +16,7 @@ On a phone the class is listed for one lesson, with arrows and a list to change
+ ## Piece 3: Students
+ 
+ The same table as one block a student, by a stylesheet alone; the block presses "Open". No word is added but "Supports:" and "Math Path:" before those two facts, which are the table's own headings. Held by `tests/browser/teacherWorkflow/teacherPhoneStudentsJourneys.mjs`.
++
++## Piece 4: two faults the audit found in piece 2
++
++With the switch on: if the list's own file does not arrive, the grid stays, on a laptop too, where the page was lost before. And an arrow at the first or last lesson stays and does nothing, so the keyboard keeps its place. Both are held by `teacherPhoneClassGridJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+index bc7c1720238838495fdb53a087bf04405aea021e..853a41f43f30ab4e14845bfd8731f83159b341db 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+@@ -1,9 +1,9 @@
+ [
+-{"key":"027e89a8a7547729","at":"+23,4","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded to the line it was; notes/teacher-phone.md"},
+ {"key":"0b4249247467942d","at":"+80","box":"c","what":"Today's district reads the same words; one without the sync reads its own tab's name"},
+ {"key":"3da7bf12bd95e508","at":"+89","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"55a2b0e88ebc7b86","at":"+98,4","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded to the line it was; notes/teacher-phone.md"},
+ {"key":"610b07cd6ebbe54e","at":"+18,2","box":"a","what":"The new view only: Class grid offers the classes on the page"},
++{"key":"69fb092a0e0a7701","at":"+23,7","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded to the line it was; notes/teacher-phone.md"},
+ {"key":"77d77ca4d496d27a","at":"+12","box":"b","what":"TEACHER-PHONE: Behind TEACHER_PHONE_LAYOUT, off as shipped: folded to the line it was; notes/teacher-phone.md"},
+ {"key":"9dfe08d160d4bedc","at":"+63","box":"a","what":"The new view only: Class grid offers the classes on the page"},
+ {"key":"b0c883a944b68b0b","at":"+25","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json b/docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json
+index 26c6ddc66891e60766e424adbf9b5aa86917ead2..fa97b3ee3ce1538e769746bdf4c026e7a87612e7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/ClassGridLessons.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4f0d980755b560a1","at":"+1,54 (added)","box":"b","what":"TEACHER-PHONE: The class for one lesson, on a phone: asked for only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++{"key":"1233da9957468b96","at":"+1,55 (added)","box":"b","what":"TEACHER-PHONE: The class for one lesson, on a phone: asked for only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json
+index 47e4b9f30ad70eb8312fc28e5ad325c4fb839432..38d25c33d5efdde5831985b32a6d08c78b688f4f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/classGridPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"227131ab60852ef2","at":"+1,19 (added)","box":"b","what":"TEACHER-PHONE: The Class grid's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++{"key":"44ffa37c02f3e0be","at":"+1,20 (added)","box":"b","what":"TEACHER-PHONE: The Class grid's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/next/GradebookGrid.jsx b/src/components/teacher/next/GradebookGrid.jsx
+index 257665ef8aab37362044327961605bbd88ae4181..30a2cd1edfcad8c3ee46c7c8b33ef46b12c3f0db 100644
+--- a/src/components/teacher/next/GradebookGrid.jsx
++++ b/src/components/teacher/next/GradebookGrid.jsx
+@@ -21,8 +21,11 @@ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+ // On a phone, one lesson at a time in place of the grid (TEACHER_PHONE_LAYOUT, off as shipped). Asked for here and not
+-// imported above: an import moves the files of the build with the switch off, though nothing of it is used.
+-const ClassGridLessons = globalThis.__TEACHER_PHONE_LAYOUT__ ? lazy(() => import('../phone/ClassGridLessons.jsx')) : null;
++// imported above: an import moves the files of the build with the switch off, though nothing of it is used. If it does
++// not arrive nothing is drawn, and the grid stays: a laptop, which does not need it, must not lose the page for it.
++const ClassGridLessons = globalThis.__TEACHER_PHONE_LAYOUT__
++  ? lazy(() => import('../phone/ClassGridLessons.jsx').catch(() => ({ default: () => null })))
++  : null;
+ 
+ export default function GradebookGrid({
+   classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
+diff --git a/src/components/teacher/phone/ClassGridLessons.jsx b/src/components/teacher/phone/ClassGridLessons.jsx
+index 0090e47075ed867d3ab0b3e3a102dd36bcdbc683..9045801a828e510fe55ab159b7b472ae7a70da0d 100644
+--- a/src/components/teacher/phone/ClassGridLessons.jsx
++++ b/src/components/teacher/phone/ClassGridLessons.jsx
+@@ -20,15 +20,16 @@ export default function ClassGridLessons({ grid, onOpenWork, onOpenAssignment, o
+   const { columns, rows } = grid;
+   const at = Math.max(0, columns.findIndex((column) => column.assignmentId === lessonId));
+   const lesson = columns[at];
+-  const go = (step) => setLessonId(columns[at + step].assignmentId);
++  // At the first and the last lesson an arrow stays, and does nothing: taken away it would take the keyboard's place with it.
++  const go = (step) => { if (columns[at + step]) setLessonId(columns[at + step].assignmentId); };
+   return (
+     <div className="tp-lessons">
+       <div className="tp-lessons__pick">
+-        <button type="button" className="tw-btn" aria-label="Newer lesson" disabled={at === 0} onClick={() => go(-1)}><span aria-hidden="true">‹</span></button>
++        <button type="button" className="tw-btn" aria-label="Newer lesson" aria-disabled={at === 0} onClick={() => go(-1)}><span aria-hidden="true">‹</span></button>
+         <select className="tw-select" aria-label="Lesson" value={lesson.assignmentId} onChange={(event) => setLessonId(event.target.value)}>
+           {columns.map((column) => <option key={column.assignmentId} value={column.assignmentId}>{column.title}</option>)}
+         </select>
+-        <button type="button" className="tw-btn" aria-label="Older lesson" disabled={at === columns.length - 1} onClick={() => go(1)}><span aria-hidden="true">›</span></button>
++        <button type="button" className="tw-btn" aria-label="Older lesson" aria-disabled={at === columns.length - 1} onClick={() => go(1)}><span aria-hidden="true">›</span></button>
+       </div>
+       <div className="tp-lessons__about">
+         <span role="status">Lesson {at + 1} of {columns.length}</span>
+diff --git a/src/components/teacher/phone/classGridPhone.css b/src/components/teacher/phone/classGridPhone.css
+index c5bceddf42091035dd1300a6a4d9f06f05f70eb0..6c1ec594fcd4a2d87aaf9affa95433c681518518 100644
+--- a/src/components/teacher/phone/classGridPhone.css
++++ b/src/components/teacher/phone/classGridPhone.css
+@@ -8,6 +8,7 @@
+   html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons { min-width: 0; }
+   html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__pick { display: flex; gap: 8px; }
+   html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__pick > button { flex: 0 0 44px; min-height: 44px !important; padding: 0; font-size: calc(22 * var(--mm-px)); line-height: 1; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__pick > button[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+   html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__pick > select { flex: 1 1 0; min-width: 0; min-height: 44px !important; }
+   html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); }
+   html[data-teacher-view='new'] .mm-dashboard-content .tp-lessons__about > button { min-height: 44px !important; }
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
+index d5bcbc95e7c58b6afaf11ef94bbb9110f456079a..5cfa6172abadb4bb8ea73b82686359f82f4b5f66 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneClassGridJourneys.mjs
+@@ -15,10 +15,11 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
+ const failures = [];
+ const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
+ 
+-const openGrid = async (width, height, colorScheme = 'light') => {
++const openGrid = async (width, height, colorScheme = 'light', { without = null } = {}) => {
+   const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
+   await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
+   const page = await context.newPage();
++  if (without) await context.route(without, (route) => route.abort());
+   page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
+   await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
+   await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
+@@ -53,12 +54,19 @@ for (const [width, height, scheme] of [[390, 844, 'light'], [360, 740, 'dark']])
+     check(said.length === wants.length && wrong < 0 && await pick.evaluate((node) => node.selectedOptions[0].textContent) === here.lessons[at] && await page.getByText(`Lesson ${at + 1} of ${here.lessons.length}`, { exact: true }).count() === 1, `${width}: lesson ${at + 1}: every student's grade, colour and words are the grid's`, wrong < 0 ? `${said.length} of ${wants.length}` : `${JSON.stringify(said[wrong])} for ${JSON.stringify(wants[wrong])}`);
+   };
+   await same(0);
+-  check(await page.getByRole('button', { name: 'Newer lesson' }).isDisabled(), `${width}: on the newest lesson there is no newer one`);
++  check(await page.getByRole('button', { name: 'Newer lesson' }).getAttribute('aria-disabled') === 'true', `${width}: on the newest lesson there is no newer one`);
+   await page.getByRole('button', { name: 'Older lesson' }).tap();
+   await same(1);
+   await pick.selectOption({ index: here.lessons.length - 1 });
+   await same(here.lessons.length - 1);
+-  check(await page.getByRole('button', { name: 'Older lesson' }).isDisabled(), `${width}: on the oldest lesson there is no older one`);
++  check(await page.getByRole('button', { name: 'Older lesson' }).getAttribute('aria-disabled') === 'true', `${width}: on the oldest lesson there is no older one`);
++  await pick.selectOption({ index: 1 });
++  const newer = page.getByRole('button', { name: 'Newer lesson' });
++  await newer.focus();
++  await page.keyboard.press('Enter');
++  await page.keyboard.press('Enter');
++  await same(0);
++  check(await newer.evaluate((node) => node === document.activeElement), `${width}: at the newest lesson the keyboard stays on the arrow`);
+   await pick.selectOption({ index: 1 });
+ 
+   for (const percent of [100, 150, 200]) {
+@@ -98,6 +106,12 @@ for (const [width, height, scheme] of [[390, 844, 'light'], [360, 740, 'dark']])
+   await context.close();
+ }
+ 
++// The list's own file does not arrive: the grid stays, on a phone and on a laptop, which does not need it.
++for (const [width, height] of [[390, 844], [1366, 768]]) {
++  const lost = await openGrid(width, height, 'light', { without: /ClassGridLessons/ });
++  check(await lost.grid.isVisible() && await lost.list.count() === 0 && (await readGrid(lost.page)).rows.length === known.rows.length, `${width}: with the list's file blocked, the whole grid is there`);
++  await lost.context.close();
++}
+ const tablet = await openGrid(601, 844);
+ check(await tablet.grid.isVisible() && await tablet.list.count() === 0, '601: the grid, and no list');
+ await tablet.page.setViewportSize({ width: 390, height: 844 });
+-- 
+2.43.0
+
