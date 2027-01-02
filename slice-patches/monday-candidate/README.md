@@ -9,8 +9,8 @@ Base: main `39c9edb0c258`. 63 patches, no clash. **End tree: `261cd45ad920`.** E
 | 1. The keypad set, with `main-9` and `main-10`. **On main** since 2 January (`79087a5276b4`) | 16 | `1916d77183a1` | clean |
 | 2. The new student view, with `main-11`, 19b, 57x, 19c and 19d. **On main** since 2 January (`39d45ba78f23`) | 25 | `6469ad86b0be` | clean |
 | 3. The switch-on set, with the look-alike set. **On main** since 2 January (`f46240325025`) | 17 | `ca35b80d3408` | clean |
-| 4. The export mend. Pull request 1046 | 1 | `e4135329d192` | clean |
-| 5. The demo's patches 1 and 2 | 2 | `c54a79ac1c45` | clean |
+| 4. The export mend. **On main** since 2 January (`d70dfb3a1520`) | 1 | `e4135329d192` | clean |
+| 5. The demo's patches 1 and 2. Pull request 1047 | 2 | `c54a79ac1c45` | clean |
 | 6. The classic view is checked (tests only) | 1 | `a709300a41d6` | clean |
 | 7. Nothing on the graphing keys (19e) | 1 | `261cd45ad920` | clean |
 
