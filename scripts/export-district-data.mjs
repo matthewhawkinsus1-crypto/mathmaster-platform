@@ -24,7 +24,7 @@
 import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
-import { exportDistrictData } from './lib/districtExport.mjs';
+import { expectedWithoutDistrictLines, exportDistrictData } from './lib/districtExport.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--assume-single-district'],
@@ -74,6 +74,7 @@ try {
     console.log(`Exported district "${manifest.district}" from project "${manifest.project}" to ${outDir}`);
     console.log(`  ${manifest.totals.documents} records in ${manifest.totals.collections} collection files, ${manifest.totals.bytes} bytes.`);
     manifest.warnings.forEach((warning) => console.log(`  Note: ${warning}`));
+    expectedWithoutDistrictLines(manifest).forEach((line) => console.log(`  Not this district's, and not against completeness: ${line}`));
     if (!manifest.complete) {
       console.error('\nTHIS EXPORT IS NOT COMPLETE:');
       manifest.incompleteBecause.forEach((reason) => console.error(`  ${reason}`));

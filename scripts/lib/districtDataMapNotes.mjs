@@ -193,8 +193,8 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   authThrottle: {
-    holds: 'A counter of recent failed sign-in attempts for one student account, with a lock-out time.',
-    keyedBy: 'student_ + student id (uppercased)',
+    holds: 'A counter of recent failed attempts, with a lock-out time: wrong sign-in attempts for one student ID, or wrong attempts by one signed-in Google account to link itself to a student ID.',
+    keyedBy: 'student_ + student id (uppercased), or googleLink_ + account id',
     studentData: ['ids'],
     other: '',
     readFrom: 'functions/lib/auth.js',

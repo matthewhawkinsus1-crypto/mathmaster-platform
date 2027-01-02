@@ -217,6 +217,7 @@ const certificateText = (certificate) => [
   '## Still in the database',
   '',
   ...(certificate.remaining.length ? certificate.remaining.map((entry) => `- ${entry.collection}: ${entry.documents} record(s)`) : ['Nothing of this district\'s. The database was read again after the deletes to check.']),
+  ...(certificate.leftAsNobodys ?? []).map((entry) => `- Not this district's, and left where they are: ${entry.collection}, ${entry.documents} record(s). ${entry.why}`),
   ...(certificate.notDeletedChangedSinceExport ? [`- ${certificate.notDeletedChangedSinceExport} record(s) changed after the export and were NOT deleted, so no change was lost unexported (listed, for the operator only, in ${PURGE_CHANGED_FILE}). Export the district again and purge with the new export.`] : []),
   '',
   '## Not deleted by this tool',
@@ -415,6 +416,8 @@ export const purgeDistrictData = async ({
     kept: deletedPlan.kept,
     remaining,
     remainingNotes: after.incompleteBecause,
+    // Records that carry no district by design and are no district's: never in the export, never deleted, still there.
+    leftAsNobodys: after.leftAsNobodys,
     notDeletedChangedSinceExport: changedSinceExport.length,
     notDeleted: NOT_COVERED_BY_EXPORT,
   };

@@ -25,6 +25,14 @@
 // marked incomplete. A record stamped with ANOTHER district is never taken,
 // and under the assumption it proves the assumption false (incomplete).
 //
+// NOBODY'S BY DESIGN. A few collections hold records that carry no district
+// on purpose (districtCompleteness.mjs EXPECTED_WITHOUT_DISTRICT, the one
+// list). Without the assumption such a record is never taken for any
+// district, so never deleted; it is counted apart, and the export is
+// complete beside it (see isNobodysByDesign). Unless it is named for one of
+// the district's own people: then it may be theirs, and the export is not
+// complete, as it was not before (see namesOneOfTheDistricts).
+//
 // WHAT IS NEVER READ: a platform collection (the shared question bank, the
 // platform's health counters), and the platform's own `settings` documents.
 // WHAT IS REPORTED AND NOT TAKEN: a top-level collection the inventory does
@@ -57,6 +65,8 @@ import {
   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
 } from '../../tests/platform/tenancy/tenancyInventory.mjs';
 import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
+import { namesNoDistrict } from '../../functions/shared/districtTenancy.mjs';
+import { EXPECTED_WITHOUT_DISTRICT } from './districtCompleteness.mjs';
 import { decideBackend } from './districtDataCli.mjs';
 import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 
@@ -82,6 +92,8 @@ export const SKIP_REASONS = Object.freeze({
   SHARED_DOCUMENT: 'one-document-for-the-whole-deployment',
   SHARED_DOCUMENT_UNCLEAR: 'one-document-for-the-whole-deployment-that-says-a-district-or-holds-records',
   UNSTAMPED: 'no-district-on-record',
+  EXPECTED_WITHOUT_DISTRICT: 'no-district-on-record-by-design',
+  UNSTAMPED_NAMING_THE_DISTRICTS_OWN: 'no-district-on-record-and-named-for-one-of-the-districts-own',
   PARENT_MISSING_UNSTAMPED: 'parent-missing-and-no-district-on-record',
   OTHER_DISTRICT: 'another-districts-record',
 });
@@ -95,6 +107,8 @@ export const SKIP_REASON_TEXT = Object.freeze({
   [SKIP_REASONS.SHARED_DOCUMENT]: 'One document for the whole deployment, which never says a district: the settings the real districts use. The demo district leaves it as it is; its own copies sit under its own record and are taken.',
   [SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR]: 'One document for the whole deployment that says a district, or has records under it, which it never should. Left where it is: look at it by hand.',
   [SKIP_REASONS.UNSTAMPED]: 'The record does not say which district it belongs to, and the export was not told to assume one district.',
+  [SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT]: 'The record carries no district by design: it is no district\'s, so it is in no district\'s export and no deletion of a district touches it. Left where it is.',
+  [SKIP_REASONS.UNSTAMPED_NAMING_THE_DISTRICTS_OWN]: 'The record carries no district, as its kind may by design, but it is named for one of this district\'s own people, so it may be the district\'s. Left out, and the export is not complete beside it. It goes when that person next signs in (one named googleLink_: when that account is linked to its student ID), or, for a student, when a teacher resets the PIN (the student then chooses a new one); a wrong guess for that person now writes the district on it. Export again after any of them.',
   [SKIP_REASONS.PARENT_MISSING_UNSTAMPED]: 'The record sits under a document that no longer exists, and does not itself say which district it belongs to.',
   [SKIP_REASONS.OTHER_DISTRICT]: 'The record says it belongs to another district.',
 });
@@ -102,6 +116,7 @@ export const SKIP_REASON_TEXT = Object.freeze({
 /** Reasons that mean "this export cannot claim to hold all of the district's data". */
 const INCOMPLETE_ALWAYS = Object.freeze([
   SKIP_REASONS.UNCLASSIFIED_SETTINGS_DOC, SKIP_REASONS.UNCLASSIFIED_COLLECTION, SKIP_REASONS.UNSTAMPED, SKIP_REASONS.PARENT_MISSING_UNSTAMPED,
+  SKIP_REASONS.UNSTAMPED_NAMING_THE_DISTRICTS_OWN,
   SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR,
 ]);
 
@@ -116,6 +131,49 @@ const INCOMPLETE_ALWAYS = Object.freeze([
  */
 const SHARED_PATHS = new Set(Object.values(SHARED_SETTINGS_DOCS).map((place) => place.join('/')));
 const isSharedForTheDemo = (district, documentPath) => district === DEMO_DISTRICT_ID && SHARED_PATHS.has(documentPath);
+
+/**
+ * Whether a record is nobody's by design: a document of a top-level collection that EXPECTED_WITHOUT_DISTRICT names
+ * (the one list, which readiness and the backfill read too), that carries no district (none, null or an empty
+ * text, as the count of that list has it) and holds nothing under it. Asked only where the record would otherwise
+ * be "no district on record": it is then never taken, for any district, so never deleted, and the export is
+ * complete beside it UNLESS it is named for one of the district's own (namesOneOfTheDistricts). A record of such
+ * a collection that names a district, or whose district is something else than a district's name, or that holds
+ * records under it, is judged as every record is; so is every other collection.
+ */
+const isNobodysByDesign = (collectionPath, data, subcollections) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collectionPath)
+  && namesNoDistrict(data?.[DISTRICT_FIELD]) && subcollections.length === 0;
+
+/**
+ * Whether a record that is nobody's by design is named for one of the district's own PEOPLE. Such a record is
+ * named for what was typed or for the account that typed it, after a word and an underscore (`student_<ID>`,
+ * `googleLink_<uid>`): if what follows the first underscore is one of the district's people, it may be about
+ * that person. `own` is the people, gathered as the walk takes the district's records (personNamesOf).
+ */
+const namesOneOfTheDistricts = (id, own) => {
+  const whole = personName(id);
+  const cut = whole.indexOf('_');
+  return cut >= 0 && own.has(whole.slice(cut + 1));
+};
+/** A name as the sign-in compares it: without the spaces around it, whatever the letters' case. */
+const personName = (value) => String(value).trim().toLowerCase();
+/**
+ * The people a taken top-level record says: a student by the name of their `grades` record, of an alias or of
+ * their credentials (each is named by a student ID), and an account by the `uid` a directory record holds.
+ * People's records only: a class, a class code or an assignment is no person, and a counter named for one (a
+ * class code typed where the ID goes) is about nobody; no sign-in would ever clear it.
+ */
+const STUDENT_ID_NAMED = Object.freeze(['grades', 'studentAliases', 'studentCredentials']);
+const UID_HOLDING = Object.freeze(['teacherDirectory', 'studentDirectory']);
+const personNamesOf = ({ collectionPath, id, data }) => [
+  ...(STUDENT_ID_NAMED.includes(collectionPath) ? [personName(id)] : []),
+  ...(UID_HOLDING.includes(collectionPath) && isText(data?.uid) ? [personName(data.uid)] : []),
+];
+
+/** A line for each collection with records left where they are because they are nobody's by design, from a manifest. */
+export const expectedWithoutDistrictLines = (manifest) => (manifest?.skipped ?? [])
+  .filter((entry) => entry.reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT)
+  .map((entry) => `${entry.collection}: ${entry.documents} record(s) with no district, left where they are and in no district's export: ${entry.detail}.`);
 
 /**
  * What a Firestore export of this kind does NOT hold, whatever it is run on.
@@ -291,6 +349,14 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
     tally.set(key, (tally.get(key) ?? 0) + count);
   };
   const warnings = new Set();
+  // The district's own people (personNamesOf), and the records that are nobody's by design, judged against those
+  // people once every collection has been walked.
+  const own = new Set();
+  const nobodys = [];
+  const taken = async (record) => {
+    personNamesOf(record).forEach((name) => own.add(name));
+    await visit(record);
+  };
 
   /** OWNED: the documents here are the district's. DECIDE: each document says for itself. */
   const walkCollection = async (collectionRef, collectionPath, mode, onlyIds = null) => {
@@ -325,10 +391,11 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
           // No document here, only subcollections under where one was.
           childMode = mode === 'OWNED' || assumeSingleDistrict ? 'OWNED' : 'DECIDE';
         } else if (match === DISTRICT_MATCH.UNSTAMPED && mode !== 'OWNED' && !assumeSingleDistrict) {
-          skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
+          if (isNobodysByDesign(collectionPath, data, subcollections[index])) nobodys.push({ collectionPath, id: ref.id });
+          else skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
           continue;
         }
-        if (exists) await visit({ collectionPath, path: ref.path, id: ref.id, data, createTime: snapshot.createTime ?? null, updateTime: snapshot.updateTime ?? null });
+        if (exists) await taken({ collectionPath, path: ref.path, id: ref.id, data, createTime: snapshot.createTime ?? null, updateTime: snapshot.updateTime ?? null });
         for (const sub of sortedById(subcollections[index])) await walkCollection(sub, `${collectionPath}/${sub.id}`, childMode);
       }
     }
@@ -358,6 +425,8 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
   // The district's own record and what sits under it: the district's by its place, not by a field.
   await walkCollection(db.collection(DISTRICT_RECORDS_COLLECTION), DISTRICT_RECORDS_COLLECTION, 'OWNED', { take: (id) => id === district });
 
+  nobodys.forEach(({ collectionPath, id }) => skip(collectionPath, namesOneOfTheDistricts(id, own) ? SKIP_REASONS.UNSTAMPED_NAMING_THE_DISTRICTS_OWN : SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT));
+
   const skipped = [
     ...topLevelNames(inventory).filter((name) => inventory.collections[name] === TENANCY_SCOPES.PLATFORM)
       .map((name) => ({ collection: name, reason: SKIP_REASONS.PLATFORM, documents: null, detail: inventory.platformReasons[name] ?? '' })),
@@ -365,7 +434,7 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
       .map((name) => ({ collection: name, reason: SKIP_REASONS.UNCLASSIFIED_COLLECTION, documents: null, detail: '' })),
     ...[...tally.entries()].map(([key, documents]) => {
       const [collection, reason] = key.split('\n');
-      return { collection, reason, documents, detail: '' };
+      return { collection, reason, documents, detail: reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT ? EXPECTED_WITHOUT_DISTRICT[collection] : '' };
     }),
   ].sort((left, right) => byCodePoint(left.collection, right.collection) || byCodePoint(left.reason, right.reason));
 
@@ -374,7 +443,10 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
     .map((entry) => `${entry.collection}: ${entry.documents === null ? '' : `${entry.documents} record(s). `}${entry.reason === SKIP_REASONS.OTHER_DISTRICT
       ? 'A record says it belongs to another district, so "one district" cannot be assumed.'
       : SKIP_REASON_TEXT[entry.reason]}`);
-  return { skipped, warnings: [...warnings].sort(byCodePoint), complete: incompleteBecause.length === 0, incompleteBecause };
+  // What is left where it is as nobody's: for the deletion certificate, which says what it did not delete and why.
+  const leftAsNobodys = skipped.filter((entry) => entry.reason === SKIP_REASONS.EXPECTED_WITHOUT_DISTRICT)
+    .map((entry) => ({ collection: entry.collection, documents: entry.documents, why: `${SKIP_REASON_TEXT[entry.reason]} (${entry.detail})` }));
+  return { skipped, warnings: [...warnings].sort(byCodePoint), complete: incompleteBecause.length === 0, incompleteBecause, leftAsNobodys };
 };
 
 /**
