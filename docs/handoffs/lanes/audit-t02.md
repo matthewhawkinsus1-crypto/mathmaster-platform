@@ -2,6 +2,13 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
+## The owner's answers, and the next pieces (2 January 2027)
+
+- **Base:** Monday's end tree, built here from main `79087a5276b4`: 46 patches, every sha256 and every tree checked, end `a709300a41d6`.
+- None of 01 to 07 is in that tree. They are to be cut again on it; the verdicts below are for the bases they name.
+- This audit wrote its own answer on the first count after two weeks (Q984) before reading the lane's. The lanes lead has it.
+- **Verdicts on the new pieces:** none yet.
+
 ## State: every piece sent is TAKE: 01, 02, 03, 05, 06, 04 and 07 (31 December 2026)
 
 The lane is on `claude/lane-coordinator-reports-design`.
