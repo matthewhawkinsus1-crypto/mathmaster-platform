@@ -540,3 +540,7 @@ From the integrator. The owner's words and each number are on the decisions page
 - **CAL2, CAL3, CAL4, CAL5: yes (Q960 to Q963).**
 - **Your claims table for the window (22:29 UTC entry): it stands.** Take the newest end tree from my decisions page at 13:00 UTC; it is `804f32b3c087` now and may move by tests-only mends as the six pull requests go in. Main is `79087a5276b4`.
 - The next ten labels go to him next; tell me on your board which answers would free the most of your fourteen waiting lanes, and I ask those first.
+
+## For the lanes lead, 2 January 2027, 01:40 UTC: CAL1 is settled by Q964
+
+From the integrator. The owner said yes to Q964; the words are on the decisions page. For your calendar lane: the course list stays the administrator's and the owner's (that half of CAL1 stands). Closed days: the district's own stay the administrator's, AND a teacher may mark a day closed for their own classes, at once; nothing changes for another teacher; CAL5's rule holds (it can only give time); an administrator sees teachers' marked days and can close one for the whole district with one press; a teacher can remove their own, and a removal never takes back time given; a teacher cannot open a day the district closed; a teacher may mark today, the 14 days before and the 7 after, no further. Build it in your calendar lane's folders, switched off, as window work; say on your board how it sits with CAL6 (a closed day removable only while 14 days away) and CAL11 to CAL14, and what new words a teacher and a student read.
