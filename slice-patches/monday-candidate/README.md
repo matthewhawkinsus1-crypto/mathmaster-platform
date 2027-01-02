@@ -7,8 +7,8 @@ Base: main `39c9edb0c258`. 62 patches, no clash. **End tree: `a709300a41d6`.** E
 | Pull request | Patches | Tree after it | Switch ledger, against the tree before it |
 | --- | --- | --- | --- |
 | 1. The keypad set, with `main-9` and `main-10`. **On main** since 2 January (`79087a5276b4`) | 16 | `1916d77183a1` | clean |
-| 2. The new student view, with `main-11`, 19b, 57x, 19c and 19d | 25 | `6469ad86b0be` | clean |
-| 3. The switch-on set, with the look-alike set | 17 | `ca35b80d3408` | clean |
+| 2. The new student view, with `main-11`, 19b, 57x, 19c and 19d. **On main** since 2 January (`39d45ba78f23`) | 25 | `6469ad86b0be` | clean |
+| 3. The switch-on set, with the look-alike set. Pull request 1045 | 17 | `ca35b80d3408` | clean |
 | 4. The export mend | 1 | `e4135329d192` | clean |
 | 5. The demo's patches 1 and 2 | 2 | `c54a79ac1c45` | clean |
 | 6. The classic view is checked (tests only) | 1 | `a709300a41d6` | clean |
