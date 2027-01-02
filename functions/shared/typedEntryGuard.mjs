@@ -50,6 +50,100 @@
  * Pure, and imports nothing: it is in every student's first load.
  */
 
+/*
+ * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (classroom faults, CF4;
+ * docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit three
+ * confirmed it; the owner's yes, 2026-12-18). A pasted equation, the
+ * character palette or a Japanese or Chinese input method can put 𝑥
+ * (U+1D465, mathematical italic) or ｘ (U+FF58, full width) into the field
+ * where a typed x would be. It looks right and was graded wrong. With
+ * FOLD_LOOK_ALIKE_CHARACTERS on, before anything else reads the text (and
+ * after asEditorSpelling, which keeps turning ² into ^{2}):
+ *
+ *   - U+1D400–1D7FF, the mathematical-alphanumeric block, each character on
+ *     its own to its plain letter or digit (NFKC of that one character:
+ *     𝑥 → x, 𝐱 → x, 𝟐 → 2); ℎ U+210E (the italic h the block leaves out) → h;
+ *   - U+FF01–FF5E, the full-width block, each to the ASCII character 0xFEE0
+ *     below it (ｘ → x, ＋ → +, １ → 1, ＾ → ^, ／ → /);
+ *   - ′ U+2032 and ‘ ’ → '; “ ” → ";
+ *   - \mathit{…}, \mathsf{…} and \mathcal{…} → their contents, as \mathrm{…}
+ *     already is (WORD_GROUP), nested braces and all (\mathit{x^{2}} →
+ *     x^{2}); a group whose closing brace is missing stays as typed (CF5).
+ *
+ * WHERE (audit seven, Q916). A typed answer is folded here, by
+ * withoutTrailingFullStop and hasDanglingOperator, before any rule reads it: a
+ * rule that read the raw text would miss a look-alike the comparison after it
+ * reads plain, and 2𝑥(-5) would be right for 2x-5, where 2x(-5) is wrong. So an
+ * answer in any disguise gets the verdict of its plain spelling. The key is
+ * folded where the two are compared (answerEquivalence.mjs
+ * normalizeStructuralMathLive).
+ *
+ * Its place there, after asEditorSpelling, does not change a verdict: the two
+ * read disjoint characters and neither writes one the other reads, and
+ * lookAlikeFold.test.mjs grades every row and every key the fold touches in
+ * both orders (CF5).
+ *
+ * Never a whole-string NFKC: that would read 5² as 52, 2ⁿ as 2n, eˣ as ex
+ * and a₁ as a1. And never ÷ or \div: a division sign is not another face of
+ * a letter, and each grader keeps its own reading of it. Superscripts and subscripts other than the digits
+ * asEditorSpelling reads stay as they are, ± stays ± (answerUtils reads it
+ * for "±" answer lists), and ½ is not folded.
+ *
+ * The same text is folded for the key and for the student, in the browser's
+ * instant check and on the server alike (this module is both), so a key holds
+ * its meaning: tests/platform/lookAlikeFold.test.mjs sweeps every authored key
+ * and finds none the fold changes.
+ *
+ * ON AS SHIPPED. It changes how every typed answer on the platform is read,
+ * and the browser's instant check and the server's grade must turn it on (or
+ * off again) in the same release (hosting and functions together), or a student would be
+ * told "right" by one and "wrong" by the other. Off, the build drops it: the
+ * grader reads exactly what it read before.
+ */
+export const FOLD_LOOK_ALIKE_CHARACTERS = true;
+
+// \mathit{…}, \mathsf{…}, \mathcal{…}: the command and its own braces go and
+// what they hold stays, braces inside it included (\mathit{x^{2}} → x^{2}).
+// The group ends at the brace that balances the opening one, counting \{ and
+// \} as characters, not braces; a group with no such brace is left as typed.
+const FONT_COMMAND = /\\(?:mathit|mathsf|mathcal)\{/g;
+const withoutFontGroups = (value) => {
+  let text = value;
+  let from = 0;
+  for (let guard = 0; guard < 64; guard += 1) {
+    FONT_COMMAND.lastIndex = from;
+    const command = FONT_COMMAND.exec(text);
+    if (!command) break;
+    const open = command.index + command[0].length;
+    let depth = 1;
+    let at = open;
+    for (; at < text.length && depth > 0; at += 1) {
+      if (text[at] === '\\') at += 1;
+      else if (text[at] === '{') depth += 1;
+      else if (text[at] === '}') depth -= 1;
+    }
+    if (depth > 0) {
+      from = open;
+      continue;
+    }
+    text = `${text.slice(0, command.index)}${text.slice(open, at - 1)}${text.slice(at)}`;
+    from = command.index;
+  }
+  FONT_COMMAND.lastIndex = 0;
+  return text;
+};
+export const foldLookAlikeCharacters = (value) => {
+  const text = String(value ?? '')
+    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (character) => character.normalize('NFKC'))
+    .replace(/\u210E/g, 'h')
+    .replace(/[\uFF01-\uFF5E]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
+    .replace(/[\u2032\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"');
+  return withoutFontGroups(text);
+};
+/** The text with its look-alikes read as the plain characters; as given while the switch is off. */
+export const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
+
 /** What the attempt record keeps of one typed box, and what a comparison reads. */
 export const MAX_TYPED_ANSWER_LENGTH = 240;
 
@@ -84,7 +178,7 @@ const CONNECTIVES = /\\(?:text|mathrm|operatorname)\{\s*(?:or|and)\s*\}|\\(?:lor
  * An absolute-value bar is read as something there: it cannot be told open
  * from close, and `5*|x|*y^2` is a finished product.
  */
-const marksOf = (value) => String(value ?? '')
+const marksOf = (value) => String(lookAlikesFolded(value ?? ''))
   .replace(EDITOR_BOOKKEEPING, '')
   .replace(PRODUCT_SIGNS, '*')
   .replace(MINUS_SIGNS, '-')
@@ -181,14 +275,18 @@ export const typedEntryNotice = (value, { words = false, keys = [], tries = true
  * never eaten. A key that itself ends with a full stop keeps the entry as
  * typed, so an author's `etc.` still matches. No other trailing character is
  * forgiven. An over-long entry is never stripped (see below).
+ *
+ * A look-alike character is read as the plain one here too (above), so every
+ * rule after this step reads what the comparison reads.
  */
-export const withoutTrailingFullStop = (value, keys = []) => {
-  if (typeof value !== 'string') return value;
+export const withoutTrailingFullStop = (typedValue, keys = []) => {
+  if (typeof typedValue !== 'string') return typedValue;
   // An over-long entry is returned as it came, so the length guard still sees
   // it: the wire keeps 241 characters, and a cut entry ending `+0.` would
   // otherwise come back as 240 and be graded (#558; the audit of Q30a). The
   // check is here, not at each caller, so no caller can strip first.
-  if (isOverLongAnswer(value)) return value;
+  if (isOverLongAnswer(typedValue)) return typedValue;
+  const value = lookAlikesFolded(typedValue);
   const trimmed = value.replace(/\s+$/, '');
   if (!trimmed.endsWith('.')) return value;
   const body = trimmed.slice(0, -1);

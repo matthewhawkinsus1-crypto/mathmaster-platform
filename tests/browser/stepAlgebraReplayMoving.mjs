@@ -4,7 +4,7 @@
 //   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraReplayMoving.mjs
 //
-// The switch is on in that server and nowhere else. The lesson's own replay, in
+// The switch is on in that server whatever the shipped constant says. The lesson's own replay, in
 // the real QuestionEngine (the feedbackTeaches harness), on a laptop and a
 // 360 px phone:
 //
@@ -15,7 +15,16 @@
 //   "reduce motion" and "No movement": the finished step at once;
 //   on the DOL there is none of it;
 //   nothing scrolls sideways or is cut off on the phone, at 200% text, in the
-//     dark theme and in forced colours.
+//     dark theme and in forced colours;
+//   the words, the terms (a crossed-out one too), the tile and the lines have
+//     4.5:1 contrast in the light and the dark theme;
+//   Read aloud is named for its step and says it, with its why;
+//   Enter on Next plays a step, focus stays on Next, and the polite live region
+//     holds every step whole: the move, on both sides, and the line it ends on;
+//   the lesson's own moves come in order, each from the line the last one ended
+//     on, and the check puts the value into the first equation;
+//   the next question on the skill gets the first move only, "Step 1 of 4";
+//   in forced colours the tile, the line crossing out and the new line keep an edge.
 //
 // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/stepAlgebraReplayMoving.
 import { mkdirSync } from 'node:fs';
@@ -38,7 +47,7 @@ const check = (ok, label, detail = '') => {
 const LAPTOP = { name: 'laptop', viewport: { width: 1366, height: 768 } };
 const PHONE = { name: 'phone', viewport: { width: 360, height: 740 } };
 
-const open = async (device, { role = 'classwork', q = 'replay', contextOptions = {}, textScale = 1, theme = null } = {}) => {
+const open = async (device, { role = 'classwork', q = 'replay', contextOptions = {}, textScale = 1, theme = null, support = '' } = {}) => {
   const context = await browser.newContext({ viewport: device.viewport, ...contextOptions });
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
@@ -47,7 +56,7 @@ const open = async (device, { role = 'classwork', q = 'replay', contextOptions =
     const cdp = await context.newCDPSession(page);
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * textScale), fixed: Math.round(13 * textScale) } });
   }
-  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}`, { waitUntil: 'networkidle' });
+  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=${q}&role=${role}${support ? `&support=${support}` : ''}`, { waitUntil: 'networkidle' });
   if (theme) await page.evaluate((scheme) => { document.documentElement.dataset.theme = scheme; document.documentElement.style.colorScheme = scheme; }, theme);
   await page.locator('[data-feedback-fixture]').waitFor();
   await page.waitForTimeout(600);
@@ -181,6 +190,149 @@ for (const [name, options] of [
   await page.waitForTimeout(600);
   await fits(page, player, name);
   await page.screenshot({ path: path.join(ARTIFACTS, `${name.replace(/\W+/g, '-')}.png`) });
+  await context.close();
+}
+
+// Every step, at 200% text on the narrowest phone, and its contrast in both themes.
+const contrastProblems = (player) => player.evaluate((root) => {
+  const parse = (value) => { const match = value.match(/rgba?\(([^)]+)\)/); if (!match) return null; const [r, g, b, a = '1'] = match[1].split(/[,/ ]+/).filter(Boolean); return { r: Number(r), g: Number(g), b: Number(b), a: Number(a) }; };
+  const luminance = ({ r, g, b }) => { const channel = (value) => { const s = value / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b); };
+  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+  const found = [];
+  let measured = 0;
+  root.querySelectorAll('[data-moving-words], [data-moving-term], [data-moving-tile], [data-moving-line]').forEach((element) => {
+    if (!element.textContent.trim() || element.getBoundingClientRect().width <= 1) return;
+    measured += 1;
+    const layers = [];
+    let opacity = 1;
+    for (let node = element; node; node = node.parentElement) {
+      opacity *= Number(getComputedStyle(node).opacity);
+      const colour = parse(getComputedStyle(node).backgroundColor);
+      if (colour && colour.a > 0 && !(layers.at(-1)?.a >= 1)) layers.push(colour);
+    }
+    const background = layers.reverse().reduce((under, top) => over(top, under), { r: 255, g: 255, b: 255, a: 1 });
+    const text = parse(getComputedStyle(element).color);
+    const [light, dark] = [luminance(over({ ...text, a: text.a * opacity }, background)), luminance(background)].sort((a, b) => b - a);
+    const ratio = (light + 0.05) / (dark + 0.05);
+    if (ratio < 4.5) found.push(`"${element.textContent.trim().slice(0, 24)}" ${ratio.toFixed(2)}:1`);
+  });
+  if (measured < 3) found.push(`only ${measured} parts measured`);
+  return found;
+});
+for (const [name, device, options] of [
+  ['200% text at 320 px', { name: 'narrow', viewport: { width: 320, height: 640 } }, { textScale: 2 }],
+  ['light theme', LAPTOP, { theme: 'light', contextOptions: { colorScheme: 'light' } }],
+  ['dark theme', LAPTOP, { theme: 'dark', contextOptions: { colorScheme: 'dark' } }],
+]) {
+  const { page, context, player } = await open(device, { ...options, contextOptions: { ...options.contextOptions, reducedMotion: 'reduce' } });
+  await player.waitFor();
+  for (let slide = 2; slide <= 5; slide += 1) {
+    await next(player);
+    await page.waitForTimeout(200);
+    check(await player.locator('[data-moving-board]').count() === 1, `${name}, step ${slide - 1}: the moving board is there`);
+    if (options.textScale) await fits(page, player, `${name}, step ${slide - 1}`);
+    else {
+      const problems = await contrastProblems(player);
+      check(problems.length === 0, `${name}, step ${slide - 1}: 4.5:1 contrast, what is crossed out too`, problems.join('; '));
+    }
+  }
+  await context.close();
+}
+
+// What stepAlgebraReplay.mjs holds of the still example, asked of the moving one.
+const told = (player) => player.evaluate((root) => {
+  const flat = (element) => (element?.textContent || '').replace(/\s+/g, ' ').trim();
+  const words = (element) => (element?.innerText || '').replace(/\s+/g, ' ').trim();
+  const region = root.querySelector('[data-example-slide]');
+  const spoken = region.querySelector('[data-moving-spoken]');
+  const edge = (element, side) => { const style = getComputedStyle(element); return style[`border${side}Style`] !== 'none' && parseFloat(style[`border${side}Width`]) >= 1; };
+  return {
+    board: root.querySelector('[data-moving-board]')?.dataset.movingBoard || '',
+    label: words(root.querySelector('[data-example-slide-label]')), move: words(root.querySelector('[data-moving-words]')),
+    text: words(region), next: words(root.querySelector('[data-example-next]')), faded: root.hasAttribute('data-example-faded'), count: Number(root.dataset.exampleSlideCount),
+    spoken: flat(spoken), heard: region.getAttribute('aria-live') === 'polite' && region.getAttribute('aria-atomic') === 'true' && Boolean(spoken) && !spoken.closest('[aria-hidden="true"]') && getComputedStyle(spoken).display !== 'none',
+    // Each side's terms, then the line it ends on, as drawn, no spaces: "5x+3=2x-9".
+    from: [...root.querySelectorAll('[data-moving-side]')].map((side) => [...side.querySelectorAll('math-span')].map(flat).join('').replace(/[\s{}]/g, '')).join('='),
+    to: [...(root.querySelector('[data-moving-line="after"]')?.querySelectorAll('math-span') || [])].map(flat).join('').replace(/[\s{}]/g, ''),
+    tiles: [...root.querySelectorAll('[data-moving-tile]')].map((tile) => edge(tile, 'Left')), strikes: [...root.querySelectorAll('[data-moving-strike="on"]')].map((line) => edge(line, 'Top')),
+    after: root.querySelector('[data-moving-line="after"]') ? edge(root.querySelector('[data-moving-line="after"]'), 'Left') : false,
+  };
+});
+for (const [device, forced] of [[LAPTOP, false], [PHONE, false], [LAPTOP, true]]) {
+  const { page, context, player } = await open(device, { contextOptions: { reducedMotion: 'reduce', ...(forced ? { forcedColors: 'active' } : {}) } });
+  await player.waitFor();
+  const where = `${device.name}${forced ? ', forced colours' : ''}, the whole example`;
+  const steps = [];
+  for (let slide = 2; slide <= 5; slide += 1) {
+    await next(player);
+    await page.waitForTimeout(150);
+    steps.push(await told(player));
+  }
+  if (forced) {
+    check(steps.every((step) => step.after && step.tiles.every(Boolean) && step.strikes.every(Boolean)) && steps[0].tiles.length === 2 && steps[0].strikes.length === 2, `${where}: the tile, the line crossing out and the new line keep an edge`, JSON.stringify(steps.map(({ after, tiles, strikes }) => ({ after, tiles, strikes }))));
+    await context.close();
+    continue;
+  }
+  check(steps.map((step) => step.label).join(' | ') === 'Step 1 of 4 | Step 2 of 4 | Step 3 of 4 | Step 4 of 4' && steps.map((step) => step.board).join(' ') === 'move move move check', `${where}: three moves, then the check`, steps.map((step) => `${step.label} ${step.board}`).join(' | '));
+  check(/^Subtract .* on both sides \| Subtract .* on both sides \| Divide by .* on both sides \| Check .* in the first equation$/.test(steps.map((step) => step.move).join(' | ')), `${where}: the lesson's own moves, in order, and the check goes back to the first equation`, steps.map((step) => step.move).join(' | '));
+  check(steps[0].from.length > 3 && steps[1].from === steps[0].to && steps[2].from === steps[1].to, `${where}: each move starts from the line the last one ended on`, steps.slice(0, 3).map((step) => `${step.from} to ${step.to}`).join(' | '));
+  check(steps[0].from.includes('=') && !/4x\+7/.test(steps.map((step) => step.from + step.to).join(' ')), `${where}: it is a sibling, not the student's equation`);
+  check(steps.every((step) => step.heard && /=/.test(step.spoken)) && steps.slice(0, 3).every((step) => /on both sides:/.test(step.spoken)) && /^Check: .* into .* Both sides equal /.test(steps[3].spoken), `${where}: the live region reads each step whole, the move and its result`, steps.map((step) => step.spoken).join(' | '));
+  check(steps.every((step) => /Why:/.test(step.text)), `${where}: every step says why`);
+  await next(player);
+  await page.waitForTimeout(150);
+  const last = await told(player);
+  check(/Answer:/.test(last.text) && last.next === 'Your turn', `${where}: then the answer and "Your turn"`, last.text.slice(0, 80));
+  await context.close();
+}
+for (const device of [LAPTOP, PHONE]) {
+  const { page, context, player } = await open(device, { q: 'replay2', contextOptions: { reducedMotion: 'reduce' } });
+  await player.waitFor();
+  const first = await told(player);
+  await next(player);
+  await page.waitForTimeout(150);
+  const state = await told(player);
+  check(first.faded && first.count === 2 && state.board === 'move' && state.label === 'Step 1 of 4', `${device.name}, the next question on the skill: the first move only, "Step 1 of 4"`, JSON.stringify([first.count, state.label]));
+  check(/The rest is yours/.test(state.text) && state.next === 'Your turn' && !/Answer:/.test(await player.innerText()), `${device.name}, the next question on the skill: the rest is left to the student, and no answer is shown`);
+  await context.close();
+}
+
+{
+  const { page, context, player } = await open(LAPTOP, { contextOptions: { reducedMotion: 'reduce' } });
+  await player.waitFor();
+  await player.locator('[data-example-next]').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  if (await player.locator('[data-why-skip]').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
+  const state = await player.evaluate((root) => {
+    const region = root.querySelector('[data-example-slide]');
+    return {
+      slide: Number(root.dataset.exampleSlideNumber), onNext: Boolean(document.activeElement?.hasAttribute('data-example-next')),
+      live: region.getAttribute('aria-live'), atomic: region.getAttribute('aria-atomic'),
+      said: region.querySelector('[data-moving-spoken]')?.textContent || '', hidden: Boolean(region.querySelector('[data-moving-spoken]')?.closest('[aria-hidden="true"]')),
+    };
+  });
+  check(state.slide === 2 && state.onNext, 'keyboard: Enter plays the first step, and focus stays on Next', JSON.stringify(state));
+  check(state.live === 'polite' && state.atomic === 'true' && !state.hidden && /on both sides:.*=/.test(state.said), 'the live region holds the move and its result, whole', state.said);
+  await context.close();
+}
+
+// Read aloud: named for its step, and it says the step's sentence and its why.
+{
+  const { page, context, player } = await open(LAPTOP, { support: 'read', contextOptions: { reducedMotion: 'reduce' } });
+  await player.waitFor();
+  await page.evaluate(() => {
+    window.__mmSpoken = [];
+    if (window.speechSynthesis) window.speechSynthesis.speak = (utterance) => { window.__mmSpoken.push(utterance.text); };
+  });
+  await next(player);
+  await page.waitForTimeout(200);
+  const read = player.locator('button', { hasText: 'Read' });
+  check(await read.count() === 1 && await read.first().getAttribute('aria-label') === 'Read the worked example, step 1 of 4 aloud', 'Read aloud is on the step, and its name says which');
+  await read.first().click();
+  await page.waitForTimeout(300);
+  const spoken = (await page.evaluate(() => window.__mmSpoken)).join(' ').replace(/\s+/g, ' ');
+  check(/Step 1 of 4/.test(spoken) && /on both sides/.test(spoken) && /Why:/.test(spoken), 'Read aloud says the step as a sentence, then its why', spoken.slice(0, 160));
   await context.close();
 }
 

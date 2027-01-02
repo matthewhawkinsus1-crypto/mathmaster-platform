@@ -3,7 +3,7 @@
 /**
  * ONE SMALL RECORD PER SCHEDULED JOB RUN
  * (docs/plans/2026-12-22-scheduled-run-record-design.md). Behind
- * recordScheduledRuns, shipped OFF: off, a job's handler is called as before,
+ * recordScheduledRuns, shipped ON. Off, a job's handler is called as before,
  * nothing is read or written, and countRun() does not even work its numbers
  * out.
  *
@@ -26,7 +26,7 @@
 const { AsyncLocalStorage } = require("node:async_hooks");
 const logger = require("firebase-functions/logger");
 
-const SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: false });
+const SCHEDULED_RUN_SWITCHES = Object.freeze({ recordScheduledRuns: true });
 const SCHEDULED_RUNS_COLLECTION = "scheduledJobRuns";
 const KEEP_DAYS = 14;
 const WRITE_WAIT_MS = 2000;

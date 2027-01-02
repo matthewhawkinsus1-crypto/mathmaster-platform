@@ -42,7 +42,7 @@ import {
 import { numericSetCredit } from './numericSetCredit.mjs';
 import { withLineFormPolicy } from './lineFormPolicy.mjs';
 import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
-import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+import { lookAlikesFolded, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 import { responseIsBlank, serverGradingSupport, systemKeyCandidates, tableIsFilled } from './ordinaryResponse.mjs';
 
 // What a response is, and whether the server can mark it, are in a file with no
@@ -73,11 +73,13 @@ export const gradeLiteralResponse = (question = {}, rawAnswer) => {
   // (An unfinished or over-long entry is never right: typedEntryGuard.mjs.
   // Each grader here asks, because not every reader below goes through
   // matchesFieldAnswer or sameValue: a grouped number and a pair are read
-  // by their own parsers.)
-  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && (matchesAnyAnswer(answer, accepted)
-    || matchesAnyNumberWithThousandsSeparators(answer, accepted)
+  // by their own parsers.) Those readers are given the answer with its
+  // look-alikes read plain; the record keeps what the student typed.
+  const read = lookAlikesFolded(answer);
+  const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && (matchesAnyAnswer(read, accepted)
+    || matchesAnyNumberWithThousandsSeparators(read, accepted)
     // The same formula written another way (literalFormulaEquivalence.mjs).
-    || accepted.some((key) => sameLiteralFormula(answer, key, question.solveFor)));
+    || accepted.some((key) => sameLiteralFormula(read, key, question.solveFor)));
   return {
     isComplete,
     isCorrect,
@@ -283,14 +285,15 @@ export const gradeTableResponse = (question = {}, responsesByKey = {}) => {
   const answers = table.answers || {};
   const parts = tableEditableKeys(question).map((key) => {
     const response = text(responsesByKey?.[key]);
+    const read = lookAlikesFolded(response);
     const graded = Object.prototype.hasOwnProperty.call(answers, key);
     return {
       id: key,
       label: `Table blank ${key}`,
       graded,
       isComplete: response.trim() !== '',
-      isCorrect: graded && response.trim() !== '' && !refusesTypedEntry(response, answers[key]) && (compareMathAnswer(response, answers[key])
-        || matchesAnyNumberWithThousandsSeparators(response, [answers[key]])),
+      isCorrect: graded && response.trim() !== '' && !refusesTypedEntry(response, answers[key]) && (compareMathAnswer(read, answers[key])
+        || matchesAnyNumberWithThousandsSeparators(read, [answers[key]])),
       response,
     };
   });

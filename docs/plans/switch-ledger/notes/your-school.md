@@ -1,6 +1,6 @@
 # Administration's "Your school" page, first slice
 
-Box **b**: behind `YOUR_SCHOOL`, which is off. The owner's yes to build it: Q343, 23 December 2026. The yes to merge it, switch off: Q406, 24 December 2026. Turning it on is its own question.
+Box **b**: behind `YOUR_SCHOOL`, which came off. The owner's yes to build it: Q343, 23 December 2026. The yes to merge it, switch off: Q406, 24 December 2026. **The switch on is a patch of its own** (box a; Q920): a website release. To turn it back: the constant to false, and a website release.
 
 **With the switch off, nothing changes:** the built files are the same, byte for byte.
 

@@ -73,6 +73,8 @@ Audit two's two tests, added in the re-cut on main 6371bbbf (after CF4 merged; t
 
 ## ITA: secure Test item analysis, behind `recommendations` (off)
 
+**The switch on is a patch of its own** (box a; Q919): on for the current district, in `functions/shared/districtProfileData.mjs` and the site's copy in `districtLaterScreens.js`. What follows is how it was built, off.
+
 Seventeen hunks: thirteen box **b (behind a switch that is off, or loaded by nothing)** and four box **c (no behaviour change)**, in `functions/shared/districtFeatures.mjs`, `functions/shared/districtFeatureGate.mjs`, the new `functions/shared/testItemAnalysis.mjs`, `functions/testCycleFunctions.js`, `src/components/teacher/TestCycleControls.jsx`, the new `src/components/teacher/TestItemAnalysis.jsx` and `src/platform/district/districtLaterScreens.js`.
 
 The approved page (`docs/plans/2026-12-17-recommendations-from-student-data.md`, on the spine): 8.1 item 7 and the section 10 first slice, "just the facts by item and by TEKS". The new switch `DISTRICT_FEATURES.recommendations` is set by no district profile, so it is off for every district.

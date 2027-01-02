@@ -157,6 +157,7 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
       disciplineTracker: true,
       lmsSync: true,
       aiAssist: true,
+      recommendations: true,
     },
   },
 });

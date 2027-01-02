@@ -1,3 +1,6 @@
 [
-{"key":"63ec50314a8b04ad","at":"+1,35 (added)","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; the switch itself, new file"}
+{"key":"63ec50314a8b04ad","at":"+1,35 (added)","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; the switch itself, new file"},
+{"key":"cf907d1ab8658a00","at":"+15","box":"a","what":"TEST_BLANK_ANSWER_SWITCHES.useToolRule on (Q913): on a Test, a tool the student never touched is unanswered, for the student's count, the teacher's 'left blank' and the skills record; no score changes (secureTestBlankAnswer.test.mjs, both)"},
+{"key":"da06445569848387","at":"+19","box":"a","what":"TEST_BLANK_ANSWER_SWITCHES.useToolRule on (Q913): on a Test, a tool the student never touched is unanswered, for the student's count, the teacher's 'left blank' and the skills record; no score changes (secureTestBlankAnswer.test.mjs, both)"},
+{"key":"df088300696ff1a9","at":"+5,2","box":"a","what":"TEST_BLANK_ANSWER_SWITCHES.useToolRule on (Q913): on a Test, a tool the student never touched is unanswered, for the student's count, the teacher's 'left blank' and the skills record; no score changes (secureTestBlankAnswer.test.mjs, both)"}
 ]

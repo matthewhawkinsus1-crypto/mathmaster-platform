@@ -33,6 +33,8 @@ has it. `tests/tools/planeSpaceBlank.test.mjs` asks the rule and the bound grade
 
 Every hunk of TEST-BLANK-IS-UNANSWERED is box **b**: behind `TEST_BLANK_ANSWER_SWITCHES.useToolRule` (`functions/lib/testBlankAnswer.js`), off as shipped. Off, `savedWorkIsAnswer` returns true before it reads anything, so the three places that ask it get exactly today's `payloadHasWork`. On, an untouched tool on a Test or Retest is unanswered: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and the item writes no mastery evidence when the Test is released, as any unanswered item does today. **Going forward only:** no stored evidence, label or count is rewritten or removed. No score moves: work worth any credit is an answer whatever the rule says.
 
+**The switch on, as a patch of its own (box a; Q913).** `useToolRule` goes to true. It needs a server release and no website or rule change. A Test already submitted keeps what it has; a Test open on the day is read by the new rule from its next save, and when it is handed in. To turn it back: the constant to false, and a server release.
+
 Tests: `tests/platform/secureTestBlankAnswer.test.mjs` (every tool a Test can carry, off against on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the real callables: score, grade and Corrections the same; label, count and evidence differ).
 
 # Tool feedback says what is true (same lane)

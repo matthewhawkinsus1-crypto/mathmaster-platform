@@ -1,0 +1,7 @@
+[
+{"key":"507a4e44c6a03b04","at":"+282,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+{"key":"5331a271bb40f215","at":"+278,3","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+{"key":"b0abbe64acb7dbde","at":"+181","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+{"key":"be88a2509ee81470","at":"+53,94","box":"a","what":"Q916: a letter or digit in another font is read as the plain one, on screen and on the server (lookAlikeFold.test.mjs)"},
+{"key":"f2858756546bbea0","at":"+288,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"}
+]

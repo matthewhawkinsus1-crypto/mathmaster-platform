@@ -1,7 +1,9 @@
 // THE PLANE AND INEQUALITY REPLAY (WE-E; docs/platform/WORKED_EXAMPLES.md).
 //
-//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
+//   npx vite --config tests/browser/stepAlgebraReplayStill.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/planeReplay.mjs
+//
+// The example with MOVING_EXPLANATIONS off. The moving one: planeReplayMoving.mjs.
 //
 // Two published Algebra I lessons (Graphing Inequalities in Two Variables,
 // Solving Systems by Graphing), in the real QuestionEngine (the

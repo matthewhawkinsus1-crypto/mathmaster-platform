@@ -20,8 +20,8 @@
  * Pure: no React, no Firestore. Teacher-side only.
  */
 
-/** Off as shipped. Turning it on is this one line. */
-export const LESSON_LINK_CHECK = false;
+/** On as shipped. Turning it off is this one line. */
+export const LESSON_LINK_CHECK = true;
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 

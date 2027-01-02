@@ -160,10 +160,16 @@ test.after(standInClaimNotRequired());
 
 test.beforeEach(seed);
 
-test('as shipped (recommendations off), every caller is refused before the database is read', async () => {
-  assert.notEqual(currentDistrictFeatures().recommendations, true);
+test('as shipped (recommendations on), a teacher of the Test\'s classes is answered', async () => {
+  assert.equal(currentDistrictFeatures().recommendations, true);
+  const shipped = await analysis(teacher(RUIZ), {}, { switches: null });
+  assert.equal(shipped.error, null);
+  assert.deepEqual(shipped.result, (await analysis(teacher(RUIZ))).result, 'the answer the tests below read');
+});
+
+test('with recommendations off, every caller is refused before the database is read', async () => {
   for (const auth of [teacher(RUIZ), teacher(VO)]) {
-    const off = await analysis(auth, {}, { switches: null });
+    const off = await analysis(auth, {}, { switches: { ...currentDistrictFeatures(), recommendations: false } });
     assert.equal(off.error?.code, 'failed-precondition');
     assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE);
     assert.deepEqual(off.reads, []);

@@ -1,3 +1,8 @@
 [
+{"key":"09f8ad626a704a66","at":"+8,4","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
+{"key":"0e6034902d65f7d8","at":"+20,9","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
+{"key":"57f3b92e06ace4e2","at":"+45,3","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
+{"key":"896023e1cabaac30","at":"+13","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
+{"key":"a15fdac8451ed1fc","at":"+31","box":"a","what":"after an answer by keyboard the focus stays in the list of web links, and a line says when all are answered (lessonLinksJourneys.mjs)"},
 {"key":"b446b0a7fb50d6e4","at":"+1,43 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
 ]

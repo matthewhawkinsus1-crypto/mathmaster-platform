@@ -1,5 +1,5 @@
 // A TEACHER'S STARTING VALUES FOR A NEW LESSON
-// (docs/plans/teacher-settings-design.md, step 1): off as shipped, every
+// (docs/plans/teacher-settings-design.md, step 1): on as shipped, every
 // default is today's, and the list holds nothing part 2 forbids.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,9 +18,11 @@ import { startingCreatorSections, startingDateInputs } from '../../src/platform/
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const NOW = new Date(2026, 9, 7, 10, 15).getTime();
 
-test('it ships off, for the server and for the build', () => {
-  assert.equal(TEACHING_SETTINGS, false, "turning it on is the owner's decision");
-  assert.equal(teachingSettingsOn(), false);
+test('it ships on, for the server and for the build', () => {
+  assert.equal(TEACHING_SETTINGS, true);
+  assert.equal(teachingSettingsOn(), true);
+  globalThis.__TEACHING_SETTINGS__ = false;
+  try { assert.equal(teachingSettingsOn(), false, 'one word turns it off'); } finally { delete globalThis.__TEACHING_SETTINGS__; }
   const config = read('vite.config.js');
   assert.match(config, /^import \{ TEACHING_SETTINGS \} from '\.\/functions\/shared\/teachingSettingsSwitch\.mjs'$/m);
   assert.match(config, /^\s*'globalThis\.__TEACHING_SETTINGS__': JSON\.stringify\(TEACHING_SETTINGS\),$/m);
@@ -55,7 +57,7 @@ test('every default is the value the code uses today', () => {
   assert.deepEqual([warmup.minutesBeforeStart, warmup.closeMinutesAfterStart], [TODAY.warmupOpensBefore, TODAY.warmupClosesAfter]);
   const exitTicket = resolveDolWindow({ assignment: {}, window });
   assert.deepEqual([exitTicket.durationMinutes, exitTicket.closeMinutesBeforeEnd], [TODAY.exitTicketMinutes, TODAY.exitTicketClosesBefore]);
-  // ... and as a new lesson is saved with the switch off.
+  // ... and as a new lesson is saved with the switch off, which is what an unchanged box saves with it on.
   assert.match(read('src/app/teacher/workspaceAssignmentActions.js'), new RegExp(`closeMinutesAfterStart: ${TODAY.warmupClosesAfter},\\n`));
 });
 

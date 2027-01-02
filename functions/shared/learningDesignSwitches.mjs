@@ -32,24 +32,24 @@ export const CALCULATOR_TECHNIQUES = false;
 
 /*
  * MOVING_EXPLANATIONS: the steps of a worked example the tool itself plays move
- * (docs/plans/2026-12-22-moving-mini-explanations-design.md). OFF as shipped.
+ * (docs/plans/2026-12-22-moving-mini-explanations-design.md). ON, on the owner's yes.
  * Only the browser reads it: vite.config.js defines
  * globalThis.__MOVING_EXPLANATIONS__ from it, so off, no line of it is in the
  * build. Off, an example is drawn as the still lines it has always been.
  * tests/platform/movingExplanations.test.mjs holds both states.
  */
-export const MOVING_EXPLANATIONS = false;
+export const MOVING_EXPLANATIONS = true;
 
 /*
  * CLASSWORK_NOTES: a teacher may open Classwork with fill-in-the-word note
- * cards (docs/plans/2026-12-22-guided-notes-design.md). OFF as shipped. Only
+ * cards (docs/plans/2026-12-22-guided-notes-design.md). ON, on the owner's yes. Only
  * the browser reads it: vite.config.js defines globalThis.__CLASSWORK_NOTES__
  * from it. Off, Pre-Flight does not offer them, nothing about them is saved,
  * and a student sees none, whatever an assignment says. Turning it on turns
  * no notes on: that is each teacher's choice, assignment by assignment.
  * tests/platform/classworkNotes.test.mjs holds both states.
  */
-export const CLASSWORK_NOTES = false;
+export const CLASSWORK_NOTES = true;
 
 /*
  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
@@ -70,8 +70,8 @@ export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES_
 
 /*
  * MASTERED NEEDS A HARDER QUESTION RIGHT (the owner, 2026-12-22;
- * docs/handoffs/lanes/mastered-needs-right.md). Two switches, both OFF as
- * shipped, each one line, read by the server and (vite.config.js) by the build.
+ * docs/handoffs/lanes/mastered-needs-right.md). Two switches, each one line, the
+ * first ON and the second OFF, read by the server and (vite.config.js) by the build.
  *
  *   RECORD_RIGHT_BY_DOK   the scorer also records how many questions were
  *                         answered right at each DOK level. No level, number
@@ -80,7 +80,7 @@ export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES_
  *                         only answered (masteryRule.mjs). It does nothing
  *                         unless RECORD_RIGHT_BY_DOK is on too.
  */
-export const RECORD_RIGHT_BY_DOK = false;
+export const RECORD_RIGHT_BY_DOK = true;
 export const MASTERED_NEEDS_HARDER_RIGHT = false;
 
 /** Is the scorer recording right answers by DOK level? */

@@ -1,6 +1,7 @@
 /*
  * MASTERED NEEDS A HARDER QUESTION RIGHT (the owner, 2026-12-22), behind two
- * switches that ship OFF (functions/shared/learningDesignSwitches.mjs).
+ * switches (functions/shared/learningDesignSwitches.mjs): the recording is on, the
+ * rule is off.
  *
  * Off, and with only the recording on, everything a student, a teacher or the
  * server reads is what main 7410a50b033d gave, over a large table of answer
@@ -51,10 +52,10 @@ const withoutRecording = (entry) => {
   return { ...entry, accumulator, questions };
 };
 
-test('both switches ship OFF, the build reads the same constants, and the rule does nothing without the recording', async () => {
-  assert.equal(RECORD_RIGHT_BY_DOK, false);
+test('the recording ships ON and the rule OFF, the build reads the same constants, and the rule does nothing without the recording', async () => {
+  assert.equal(RECORD_RIGHT_BY_DOK, true);
   assert.equal(MASTERED_NEEDS_HARDER_RIGHT, false);
-  assert.equal(recordRightByDokOn(), false);
+  assert.equal(recordRightByDokOn(), true);
   assert.equal(masteredNeedsHarderRightOn(), false);
   const { default: config } = await import('../../vite.config.js');
   const { define } = await config({ command: 'build', mode: 'production' });
@@ -69,16 +70,18 @@ test('both switches ship OFF, the build reads the same constants, and the rule d
 
 test('OFF: every stored entry and every screen is byte for byte what main gives', () => {
   assert.ok(sequences.flat().length > 25_000);
+  set(OFF);
   assert.equal(digestOf(readers, sequences), DIGEST_ON_MAIN);
 });
 
-test('RECORD ONLY: the entry gains the count of right answers by DOK and nothing else, and no screen changes', () => {
+test('RECORD ONLY, as shipped: the entry gains the count of right answers by DOK and nothing else, and no screen changes', () => {
   let counted = 0;
   sequences.forEach((sequence) => {
     set(OFF);
     const before = scoreSequence(readers, sequence).map((entry) => [entry, screensOf(readers, entry)]);
-    set(RECORD);
+    set({}); // as shipped
     scoreSequence(readers, sequence).forEach((entry, index) => {
+      assert.ok(entry.accumulator.rightByDok, 'the count is kept');
       assert.equal(JSON.stringify(withoutRecording(entry)), JSON.stringify(before[index][0]));
       assert.equal(JSON.stringify(screensOf(readers, entry)), JSON.stringify(before[index][1]));
       assert.equal(entry.accumulator.harderRight, undefined, 'no mark while the rule is off');

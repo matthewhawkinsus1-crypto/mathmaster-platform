@@ -85,7 +85,7 @@ import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './Mov
  * still brings no stylesheet.
  *
  * ITS STEPS MOVE (MovingBoard.jsx), where the build says so
- * (globalThis.__MOVING_EXPLANATIONS__, off as shipped) and the step carries a
+ * (globalThis.__MOVING_EXPLANATIONS__, on as shipped) and the step carries a
  * `stage`: the same move in parts. It is drawn in place of the still lines.
  *
  * Loaded on demand (ExampleDialog.jsx): nothing here is in a page that shows no

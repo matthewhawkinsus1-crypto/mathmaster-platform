@@ -1,6 +1,6 @@
 # Teacher settings, step 1: how a new lesson starts
 
-Box **b**: behind `TEACHING_SETTINGS` (`functions/shared/teachingSettingsSwitch.mjs`), which is off. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` (its branch). Turning it on is its own question.
+Box **b**: behind `TEACHING_SETTINGS` (`functions/shared/teachingSettingsSwitch.mjs`), which came off. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` (its branch). **The switch on is a patch of its own** (box a; Q918): the functions are released first, then the website. To turn it back: the constant to false, and both releases again; what teachers chose stays stored and unread.
 
 **With the switch off, nothing changes:** the built files are the same, byte for byte, and the one new callable refuses before it reads a setting or a class.
 

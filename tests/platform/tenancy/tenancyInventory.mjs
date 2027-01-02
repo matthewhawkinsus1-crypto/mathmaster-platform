@@ -202,7 +202,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   teacherIntegrations: 'district',
   teacherPreferences: 'district',
   // How a teacher's new lessons start, for one class and for all of their classes, each with its record of changes
-  // (the callable teachingSettings, behind TEACHING_SETTINGS, off).
+  // (the callable teachingSettings, behind TEACHING_SETTINGS, on).
   classTeachingSettings: 'district',
   'classTeachingSettings/changes': 'district',
   teacherTeachingSettings: 'district',

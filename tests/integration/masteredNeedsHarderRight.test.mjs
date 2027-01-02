@@ -85,14 +85,16 @@ const student = (name) => {
 const SIX = Array.from({ length: 6 }, () => ({}));
 const WRONG_DOK3 = { dok: 3, right: false };
 
-test('six right at DOK 2 then one WRONG at DOK 3: as shipped Mastered with nothing new stored; recording only, the same; the rule on, Secure', async () => {
-  const shipped = await student('shipped').answers([...SIX, WRONG_DOK3]);
-  assert.deepEqual(shipped.said.slice(-2), ['100 Secure', '86 Mastered']);
-  assert.equal('rightByDok' in shipped.entry.accumulator || 'harderRight' in shipped.entry.accumulator, false);
+test('six right at DOK 2 then one WRONG at DOK 3: with neither, Mastered with nothing new stored; as shipped (recording only), the same and the count; the rule on, Secure', async () => {
+  set(false); // the rule is left as shipped: masteryRule.mjs asks for it as it loads
+  const neither = await student('neither').answers([...SIX, WRONG_DOK3]);
+  assert.deepEqual(neither.said.slice(-2), ['100 Secure', '86 Mastered']);
+  assert.equal('rightByDok' in neither.entry.accumulator || 'harderRight' in neither.entry.accumulator, false);
 
-  set(true, false);
+  set();
   const recording = await student('recording').answers([...SIX, WRONG_DOK3]);
-  assert.deepEqual(recording.said, shipped.said);
+  assert.deepEqual(recording.said, neither.said);
+  assert.equal('harderRight' in recording.entry.accumulator, false);
   assert.deepEqual(recording.entry.accumulator.rightByDok, { 2: 6 });
 
   set(true, true);

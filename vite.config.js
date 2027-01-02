@@ -74,7 +74,7 @@ export default defineConfig(() => {
       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
-      // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+      // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), ON; off, folded out.
       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
@@ -83,11 +83,11 @@ export default defineConfig(() => {
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
-      // Worked examples whose steps move (the same module), OFF as shipped: folded out.
+      // Worked examples whose steps move (the same module), ON; off, folded out.
       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
-      // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
+      // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), ON; off, folded out.
       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
-      // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+      // Classwork's fill-in-the-word notes (the same module), ON; off, folded out.
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
@@ -95,7 +95,7 @@ export default defineConfig(() => {
       'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
       'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(LIVE_CHALLENGE_FAIR_GUESSING),
       'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(LIVE_CHALLENGE_PACE_SHOWN),
-      // Mastered needs a harder question right (the same module), both OFF as shipped.
+      // Mastered needs a harder question right (the same module), its rule OFF as shipped, its count (RECORD_RIGHT_BY_DOK) ON.
       'globalThis.__RECORD_RIGHT_BY_DOK__': JSON.stringify(RECORD_RIGHT_BY_DOK),
       'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),
       // Held Quiz and Test results wait for the release (the same module), OFF as shipped: folded out.

@@ -1,14 +1,14 @@
 /*
  * CF4 (docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit
  * three confirmed it): the same character in another face or width — 𝑥, ｘ,
- * ℎ, 𝟐, ÷, ′, smart quotes, \mathit — is read as the plain one, in
+ * ℎ, 𝟐, ′, smart quotes, \mathit — is read as the plain one, in
  * answerEquivalence.mjs, which the browser and the server both grade with.
- * Behind FOLD_LOOK_ALIKE_CHARACTERS, off as shipped.
+ * Behind FOLD_LOOK_ALIKE_CHARACTERS, on as shipped (Q916).
  *
  * Every verdict here is asked of every field grader (the secure close, the
  * Path grader, the assignment matcher, the device and the server), with the
- * switch as shipped (off: today's verdict) and with it on (a load hook turns
- * on that one line, lookAlikeFoldVerdicts.mjs).
+ * switch as shipped and with it off (a load hook turns that one line off,
+ * lookAlikeFoldVerdicts.mjs).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,14 +26,17 @@ import { SWITCH_LINE, assignmentVerdictsFor, verdictsFor } from './helpers/lookA
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const helper = path.join(root, 'tests/platform/helpers/lookAlikeFoldVerdicts.mjs');
-const withSwitchOn = (rows, mode = []) => JSON.parse(execFileSync(process.execPath, [helper, '--switch-on', ...mode, '-'], {
+const inItsOwnProcess = (rows, mode) => JSON.parse(execFileSync(process.execPath, [helper, ...mode, '-'], {
   input: JSON.stringify(rows), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
 }));
 
 const RIGHT = { secure: true, path: true, assignment: true, device: true, server: true };
 const WRONG = { secure: false, path: false, assignment: false, device: false, server: false };
 
-// [student, key, today, with the fold]: the plan's 21 rows, then audit
+const withSwitchOff = (rows, mode = []) => inItsOwnProcess(rows, ['--switch-off', ...mode]);
+const withSwitchOn = (rows, mode = []) => inItsOwnProcess(rows, mode);
+
+// [student, key, without the fold, with it]: the plan's 21 rows, then audit
 // three's pairs (its confirmation of ec3401023 and its read before it).
 const TABLE = [
   ['𝑥+1', 'x+1', WRONG, RIGHT],
@@ -42,8 +45,10 @@ const TABLE = [
   ['𝟐𝑥', '2x', WRONG, RIGHT],
   ['ℎ+1', 'h+1', WRONG, RIGHT],
   ['𝑥²', 'x^2', WRONG, RIGHT],
-  ['6\\div2', '3', WRONG, RIGHT],
-  ['x\\div2', '\\frac{x}{2}', WRONG, RIGHT],
+  // A division sign is not a look-alike: these three stay as they are.
+  ['6\\div2', '3', WRONG, WRONG],
+  ['540÷12', '45', WRONG, WRONG],
+  ['x\\div2', '\\frac{x}{2}', WRONG, WRONG],
   ['f′(x)', "f'(x)", WRONG, RIGHT],
   ['‘a’', "'a'", WRONG, RIGHT],
   ['x²', 'x^2', RIGHT, RIGHT],
@@ -74,18 +79,18 @@ const TABLE = [
   ['\\mathit{x^{2}', 'x^2', WRONG, WRONG],
 ];
 
-test('shipped off: the switch is false, and the grader reads exactly what it read before', async () => {
-  assert.equal(FOLD_LOOK_ALIKE_CHARACTERS, false);
-  assert.ok(readFileSync(path.join(root, 'functions/shared/answerEquivalence.mjs'), 'utf8').includes(SWITCH_LINE), 'the line the switch-on run turns on');
-  assert.notEqual(normalizeAnswer('𝑥+1'), normalizeAnswer('x+1'));
-  const { switchOn, verdicts } = await verdictsFor(TABLE.map(([student, key]) => [student, key]));
-  assert.equal(switchOn, false);
-  TABLE.forEach(([student, key, today], index) => assert.deepEqual(verdicts[index], today, `today: ${student} for ${key}`));
+test('switched off: the grader reads exactly what it read before', () => {
+  assert.ok(readFileSync(path.join(root, 'functions/shared/typedEntryGuard.mjs'), 'utf8').includes(SWITCH_LINE), 'the line the switch-off run turns off');
+  const { switchOn, verdicts } = withSwitchOff(TABLE.map(([student, key]) => [student, key]));
+  assert.equal(switchOn, false, 'the hook turned the switch off');
+  TABLE.forEach(([student, key, today], index) => assert.deepEqual(verdicts[index], today, `without the fold: ${student} for ${key}`));
 });
 
-test('switched on: the 21 rows, audit three\'s pairs and the nested font groups, the same in every grader', () => {
-  const { switchOn, verdicts } = withSwitchOn(TABLE.map(([student, key]) => [student, key]));
-  assert.equal(switchOn, true, 'the hook turned the switch on');
+test('on as shipped: the 21 rows, audit three\'s pairs and the nested font groups, the same in every grader', async () => {
+  assert.equal(FOLD_LOOK_ALIKE_CHARACTERS, true);
+  assert.equal(normalizeAnswer('𝑥+1'), normalizeAnswer('x+1'));
+  const { switchOn, verdicts } = await verdictsFor(TABLE.map(([student, key]) => [student, key]));
+  assert.equal(switchOn, true);
   TABLE.forEach(([student, key, , folded], index) => assert.deepEqual(verdicts[index], folded, `with the fold: ${student} for ${key}`));
 });
 
@@ -97,8 +102,6 @@ test('the fold, character by character: only the two blocks and the listed singl
     ['ℎ', 'h'],
     ['ｘ＋１＝（２）', 'x+1=(2)'],
     ['＾／＊－', '^/*-'],
-    ['6÷2', '6/2'],
-    ['6\\div2', '6/2'],
     ['f′(x)', "f'(x)"],
     ['‘a’ “b”', '\'a\' "b"'],
     ['\\mathit{x}+\\mathsf{y}+\\mathcal{A}', 'x+y+A'],
@@ -117,8 +120,8 @@ test('the fold, character by character: only the two blocks and the listed singl
     ['\\mathit{\\mathsf{x}', '\\mathit{x'],
     ['\\mathit{a+\\mathit{b}', '\\mathit{a+b'],
   ]) assert.equal(foldLookAlikeCharacters(from), to, from);
-  // Left as they are: superscripts and subscripts, ±, vulgar fractions, other commands.
-  for (const kept of ['2ⁿ', 'eˣ', 'a₁+a₂', 'x\\pm3', '±', '½', '\\divides', '\\mathbf{x}', 'x²', '×', '·', '　']) {
+  // Left as they are: superscripts and subscripts, ÷, ±, vulgar fractions, other commands.
+  for (const kept of ['6÷2', '6\\div2', '2ⁿ', 'eˣ', 'a₁+a₂', 'x\\pm3', '±', '½', '\\divides', '\\mathbf{x}', 'x²', '×', '·', '　']) {
     assert.equal(foldLookAlikeCharacters(kept), kept, kept);
   }
   // Only \mathit, \mathsf and \mathcal are unwrapped. \mathrm and \text are
@@ -171,7 +174,7 @@ test('the 64-group limit: 64 groups unwrap, the 65th on stays as typed; no grade
  * to each character asEditorSpelling reads, and (in the sweep below) every
  * authored key the fold touches, graded with the fold first and second.
  */
-const ORDER_GRID = ['𝑥', 'ｘ', 'ℎ', '𝟐', '÷', '′', '\\mathit{x}', '\\mathsf{x^{2}}'].flatMap((lookAlike) => ['²', '⁻¹', '³', '·', '⋅', '×'].flatMap((spelled) => [
+const ORDER_GRID = ['𝑥', 'ｘ', 'ℎ', '𝟐', '′', '\\mathit{x}', '\\mathsf{x^{2}}'].flatMap((lookAlike) => ['²', '⁻¹', '³', '·', '⋅', '×'].flatMap((spelled) => [
   [`${lookAlike}${spelled}`, `${foldLookAlikeCharacters(lookAlike)}${spelled}`],
   [`${spelled}${lookAlike}`, `${spelled}${foldLookAlikeCharacters(lookAlike)}`],
   [`${lookAlike}${spelled}`, 'x'],
@@ -185,6 +188,118 @@ test('the order: with the fold first or second, every grader gives the same verd
   assert.equal(first.foldFirst, true, 'the hook swapped the order');
   rows.forEach(([student, key], index) => assert.deepEqual(first.verdicts[index], second.verdicts[index], `${student} for ${key}`));
   assert.ok(second.verdicts.some((verdict) => verdict.server) && second.verdicts.some((verdict) => !verdict.server), 'the grid holds right and wrong answers');
+});
+
+/*
+ * A WRONG ANSWER IN DISGUISE (audit seven, Q916). The graders' own refusals
+ * (a product with a bracketed negative, a grouped number with a space in it, a
+ * calculation in a number box, a sign left dangling) read the typed text. A
+ * look-alike hid the answer from them while the comparison after them read it
+ * plain, so 2𝑥(-5) was right for 2x-5 where 2x(-5) is wrong. An answer in any
+ * disguise gets the verdict its plain spelling gets.
+ */
+const PLAIN_ROWS = [
+  // [plain spelling, key, field, plain verdict]
+  ['2x(-5)', '2x-5', {}, WRONG],
+  ['y=-5x(-4)', 'y=-5x-4', {}, WRONG],
+  ['5(4)^(n-1)', '5(4)^{n}-1', {}, WRONG],
+  ['3(x)(-2)', '3x-2', {}, WRONG],
+  ['12+', '12', {}, WRONG],
+  ['x=5-', 'x=5', {}, WRONG],
+  ['3**x', '3x', {}, WRONG],
+  ['1, 250', '1250', { inputProfile: 'number' }, WRONG],
+  ['6*3', '18', { inputProfile: 'number' }, WRONG],
+  ['x+2', 'x+1', {}, WRONG],
+  ['2x(-5)', '-10x', {}, null],
+  ['y+1=-4', 'y+1=-4', {}, RIGHT],
+  ['1,250', '1250', { inputProfile: 'number' }, RIGHT],
+  ['3/4', '3/4', {}, RIGHT],
+  ['y=2x+3.', 'y=2x+3', {}, RIGHT],
+  ['(3, -4)', '(3,-4)', {}, null],
+];
+const FULL_WIDTH = (text) => text.replace(/[!-~]/g, (character) => String.fromCharCode(character.charCodeAt(0) + 0xFEE0));
+const ITALIC = (text) => text.replace(/[a-z]/g, (character) => (character === 'h' ? '\u210E' : String.fromCodePoint(0x1D44E + character.charCodeAt(0) - 97)));
+const BOLD_DIGITS = (text) => text.replace(/[0-9]/g, (character) => String.fromCodePoint(0x1D7CE + Number(character)));
+const DISGUISES = {
+  'all full width': FULL_WIDTH,
+  'full-width brackets': (text) => text.replace(/[()]/g, FULL_WIDTH),
+  'full-width signs, commas and full stops': (text) => text.replace(/[-+*/=,.]/g, FULL_WIDTH),
+  'italic letters': ITALIC,
+  'bold digits': BOLD_DIGITS,
+  'a font group': (text) => text.replace(/[a-z]/g, (character) => `\\mathit{${character}}`),
+};
+
+test('in any disguise an answer gets the verdict its plain spelling gets, right or wrong, in every grader', () => {
+  const plain = withSwitchOn(PLAIN_ROWS.map(([student, key, field]) => [student, key, field]));
+  PLAIN_ROWS.forEach(([student, key, , verdict], index) => {
+    if (verdict) assert.deepEqual(plain.verdicts[index], verdict, `plain: ${student} for ${key}`);
+  });
+  for (const [name, disguise] of Object.entries(DISGUISES)) {
+    const rows = PLAIN_ROWS.map(([student, key, field], index) => ({ student, disguised: disguise(student), key, field, index }))
+      .filter(({ student, disguised }) => disguised !== student);
+    assert.ok(rows.length >= 5, `${name} changes ${rows.length} rows`);
+    const { verdicts } = withSwitchOn(rows.map(({ disguised, key, field }) => [disguised, key, field]));
+    rows.forEach(({ disguised, student, key, index }, at) => assert.deepEqual(verdicts[at], plain.verdicts[index], `${name}: ${disguised} for ${key}, as ${student}`));
+  }
+});
+
+const SINGLE_ROWS = [
+  // [kind, plain spelling, key, plain verdict]
+  ['literal', '2x(-5)', '2x-5', false],
+  ['literal', '12+', '12', false],
+  ['literal', 'y=2x+3', 'y=2x+3', true],
+  ['literal', '1, 250', '1250', false],
+  ['literal', '1,250', '1250', true],
+  ['literal', 'f^-1(x)=(x+9)/4', 'f^-1(x)=(x+9)/4', true],
+  ['fraction', '6/8', '3/4', false],
+  ['fraction', '3/4', '3/4', true],
+  ['fraction', '3/4.', '3/4', true],
+  ['pair', '(3,-4)', '(3,-4)', true],
+  ['pair', '(3,-4+)', '(3,-4)', false],
+  ['system', '(3,-4)', '(3,-4)', true],
+  ['table', '12+', '12', false],
+  ['table', '-4', '-4', true],
+  ['table', '1, 250', '1250', false],
+  ['table', '1,250', '1250', true],
+  ['table', 'f^-1(x)=(x+9)/4', 'f^-1(x)=(x+9)/4', true],
+  ['setCredit', '{1,2+}', '{1,2}', 0],
+  ['setCredit', '{1,2}', '{1,2}', 1],
+];
+
+test('and in the literal, fraction, pair, system and table boxes, and the partial credit of a set', () => {
+  const single = (rows) => withSwitchOn(rows, ['--single']);
+  const plain = single(SINGLE_ROWS.map(([kind, student, key]) => [kind, student, key]));
+  assert.equal(plain.switchOn, true);
+  assert.deepEqual(plain.verdicts, SINGLE_ROWS.map(([, , , verdict]) => verdict));
+  for (const [name, disguise] of Object.entries(DISGUISES)) {
+    const { verdicts } = single(SINGLE_ROWS.map(([kind, student, key]) => [kind, disguise(student), key]));
+    SINGLE_ROWS.forEach(([kind, student, key], index) => assert.equal(verdicts[index], plain.verdicts[index], `${name}: ${kind} ${disguise(student)} for ${key}`));
+  }
+});
+
+test('the box holds back an unfinished answer in any disguise, as it does the plain one, and no try is used', () => {
+  const plain = ['12+', 'x=5-', '3**x', '2x+3'];
+  const single = (rows) => withSwitchOn(rows, ['--single']).verdicts;
+  const said = single(plain.map((student) => ['notice', student, '']));
+  assert.deepEqual(said.map((sentence) => sentence.endsWith('no try is used.')), [true, true, true, false]);
+  assert.equal(said[3], '', 'a finished answer is not held back');
+  for (const [name, disguise] of Object.entries(DISGUISES)) {
+    assert.deepEqual(single(plain.map((student) => ['notice', disguise(student), ''])), said, name);
+  }
+});
+
+test('a comparison asked directly, not through a grader, reads a disguised answer as its plain spelling too', () => {
+  const rows = [['form', '2x(-5)', '2x-5'], ['form', '5(4)^(n-1)', '5(4)^{n}-1'], ['form', '5(4)^(n-1)', '5(4)^{n-1}'], ['grouped', '1, 250', '1250'], ['grouped', '1,250', '1250']];
+  const single = (list) => withSwitchOn(list, ['--single']).verdicts;
+  assert.deepEqual(single(rows), [false, false, true, false, true]);
+  for (const [name, disguise] of Object.entries(DISGUISES)) {
+    assert.deepEqual(single(rows.map(([kind, student, key]) => [kind, disguise(student), key])), [false, false, true, false, true], name);
+  }
+});
+
+test('a key that is itself written with a look-alike still takes itself, and its plain spelling, in a case-sensitive box too', () => {
+  const rows = [['f′(x)', 'f′(x)'], ["f'(x)", 'f′(x)'], ['Newton’s law', 'Newton’s law', { caseSensitive: true }], ["Newton's law", 'Newton’s law', { caseSensitive: true }]];
+  withSwitchOn(rows).verdicts.forEach((verdict, index) => assert.equal(verdict.path && verdict.secure, true, rows[index][0]));
 });
 
 /*
@@ -233,8 +348,9 @@ test('the sweep: no authored key or choice changes verdict with the fold on', as
   assert.ok(files > 400 && keys > 40000, `the sweep reads the banks (${files} files, ${keys} keys)`);
   assert.ok(cases.length > 0, 'there are keys and options the fold changes: each is graded');
   const rows = cases.map(({ response, field }) => ({ response, field }));
-  const off = await assignmentVerdictsFor(rows);
-  const on = withSwitchOn(rows, ['--assignment']);
+  const off = withSwitchOff(rows, ['--assignment']);
+  assert.equal(off.switchOn, false);
+  const on = await assignmentVerdictsFor(rows);
   assert.equal(on.switchOn, true);
   const changed = cases.filter((_, index) => off.verdicts[index] !== on.verdicts[index]).map(({ where }) => where);
   assert.deepEqual(changed, [], 'every key and option the fold touches grades as before');

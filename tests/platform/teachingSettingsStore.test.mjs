@@ -192,7 +192,17 @@ test('a class that changed hands: the new teacher sees the changes, not whose th
   await assert.rejects(save(db, { dueDays: 2 }, { baseRevision: 1 }), refused('permission-denied', /Only this class's teacher/));
 });
 
+test('as shipped, on, the callable goes on to the records', async (t) => {
+  t.after(noDistrictRecords());
+  const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
+  const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true, district: resolveDistrictProfile().id } };
+  // No database is set up here, so asking for one is the refusal that says the switch let it through.
+  await assert.rejects(backend.teachingSettings.run({ auth, data: { action: 'open' } }), (error) => !/not on yet/.test(error.message));
+});
+
 test('switched off, the callable refuses before it touches a record', async (t) => {
+  globalThis.__TEACHING_SETTINGS__ = false;
+  t.after(() => { delete globalThis.__TEACHING_SETTINGS__; });
   // The wrapper asks which districts' records are active (claimRequired on): answered "none", with no database.
   t.after(noDistrictRecords());
   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');

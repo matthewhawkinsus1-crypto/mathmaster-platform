@@ -13,3 +13,10 @@ Every hunk is box **b**: off, a worked example is drawn and played as it was.
 
 - `movingStage.js` (`withPlaneStages`) and the hunks in `planeReplay.js`: with the switch on, each step of a graph example also says what it adds to the picture. Off, the replay is returned as it was.
 - `MovingBoard.jsx` (`MovingPlane`), `movingPlan.js`, and the hunks in `WorkedExamplePlayer.jsx`: what a step adds comes in one part at a time, on the player's own figure. `PlaneFigure`'s `arrive` is undefined off, so its marks have no `style`, as before; the why is drawn where it was.
+
+## MOVING-ON: the switch, as a patch of its own
+
+**For the owner's yes only.** It sets `MOVING_EXPLANATIONS` to true. It needs a website release and no server change. The ledger's other rows here are boxed (b), "behind a switch that is off"; with this in, they are what the owner turned on. To turn it back: the constant to false, and a website release.
+
+Two test files pinned it off. In `movingExplanationsOff.test.mjs` the first test now pins on; its other two stand the switch off by name and check the same things as before, so off still means off.
+- `tests/platform/stepAlgebraReplayOnce.test.mjs`: its byte comparison now stands the switch off by name, and the same comparison is made with it on, without `stage`. The fixture is not changed.

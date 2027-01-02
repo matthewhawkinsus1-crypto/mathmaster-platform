@@ -230,10 +230,9 @@ test('every checked-in district profile is valid, and stores only overrides', ()
 
 /* ----------------------------------------------- the current district today */
 
-// Off for the current district too, until the owner turns it on (the
-// recommendations design, 8.3: and only once stamping is on).
-// Student goals likewise (the goal-setting design; the owner's Q48: built switched off).
-const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals']);
+// Off for the current district too, until the owner turns it on: student goals
+// (the goal-setting design; the owner's Q48: built switched off).
+const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['studentGoals']);
 
 test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
   const profile = resolveDistrictProfile();

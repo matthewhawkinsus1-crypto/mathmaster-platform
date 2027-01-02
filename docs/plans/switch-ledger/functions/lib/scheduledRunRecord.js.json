@@ -1,3 +1,5 @@
 [
-{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
+{"key":"86ca5bc3b1529597","at":"+6","box":"a","what":"recordScheduledRuns on (Q914): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"},
+{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."},
+{"key":"d7fbb1f423dfe4f8","at":"+29","box":"a","what":"recordScheduledRuns on (Q914): each scheduled job leaves one small record a run, with no person in it, deleted after 14 days; no screen changes (scheduledRunRecord.test.mjs)"}
 ]

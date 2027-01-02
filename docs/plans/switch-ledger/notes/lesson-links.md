@@ -1,6 +1,8 @@
 # A web link in a lesson waits for the teacher (lane: built-in AI design)
 
-**Nobody sees a change. One switch, off:** `LESSON_LINK_CHECK` in `src/platform/preflight/lessonLinksPreflight.js`. Turning it on changes what a teacher sees and must do before creating some lessons, so it is the owner's yes.
+**The switch on, as a patch of its own (box a; Q915).** It needs a website release and no server or rule change. To turn it back: the constant to false, and a website release.
+
+**It came with one switch, off, and nobody saw a change:** `LESSON_LINK_CHECK` in `src/platform/preflight/lessonLinksPreflight.js`. Turning it on changes what a teacher sees and must do before creating some lessons, so it is the owner's yes.
 
 **Why.** The built-in AI audit of 22 December 2026 (its risk 4) found that a web link in an AI's answer can be posted to Google Classroom with no word in Pre-Flight.
 

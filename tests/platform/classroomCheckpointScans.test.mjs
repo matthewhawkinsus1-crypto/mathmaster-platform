@@ -31,6 +31,7 @@ import { standInOver } from './helpers/claimNotRequired.mjs';
 import { standInJobWalksNotScoped } from './helpers/jobWalksNotScoped.mjs';
 import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+import { standInRunsNotRecorded } from './helpers/runsNotRecorded.mjs';
 
 // R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
 // their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
@@ -46,6 +47,9 @@ test.after(standInJobWalksNotScoped());
 // With claimRequired on (release R5) a scheduler's wrapper asks which districts' records are active: answered "none"
 // (one district), so its own reads and clock reads are what these cases count.
 test.after(noDistrictRecords());
+// recordScheduledRuns (on as shipped): these cases count what the job itself reads and writes, so the record of its
+// run is stood in as off, by name (tests/platform/helpers/runsNotRecorded.mjs says where it is measured on).
+test.after(standInRunsNotRecorded());
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireFromFunctions = createRequire(path.join(root, 'functions/index.js'));
