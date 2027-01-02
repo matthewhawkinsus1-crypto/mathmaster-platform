@@ -29,6 +29,8 @@ The six trees as the list closed: `4b5f75cb343e`, `240871cfe875`, `5e318f105eea`
 
 ## What was run
 
+On `a709300a41d6`, the end tree, 2 January: platform suite 25,257 passed, 2 skipped; one test was red from a log file left in the folder by an earlier run, and is green without it. Lint without an error.
+
 On `2e1afe3055ee`: the node test that `main-9` and `main-10` change, green.
 
 On `d7572223fe2a`, the end tree as the list closed (without `main-9`):
