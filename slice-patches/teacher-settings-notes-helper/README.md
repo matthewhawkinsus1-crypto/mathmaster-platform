@@ -3,6 +3,12 @@
 Base for every patch here: the head of `claude/monday-6-7-last`, commit `f70b8c2cf`, tree `261cd45ad920`.
 Nothing here is merged, released or switched on. The lane's page is `docs/handoffs/lanes/teacher-settings-notes-helper.md`.
 
+## The Classic row: take all three, or the one that holds them
+
+`01`, `02` and `03` in order, or `CLASSIC-ROW-01-TO-03-AS-ONE.patch` (sha256 `ad4cc08107a04d75d34f97444d1371fdd2f1bfc333249952ca936e6896e83d1e`) alone. Either way the base becomes tree `8e7c7eff2f2129f909ee2dafa9cc6f93af7e73f9`, checked both ways on a clean copy of the base. 01 alone fails one test of the suite and must not be taken alone.
+
+Switched on, the tree of all three adds 113 compressed bytes to the teacher's Home (16,064 to 16,177) and nothing to sign-in or the student's Home. Switched off, every built file is the base's.
+
 ## 01-CLASSIC-ROW.patch
 
 | | |
@@ -30,8 +36,9 @@ Everything else is a new file.
 | Switched off | the base, byte for byte | the base, byte for byte | the base, byte for byte |
 | Switched on, patch 01 alone | nothing added | nothing added | 114 more bytes (the Classic workspace file, 16,064 to 16,178) |
 | Switched on, with patch 02 | nothing added | nothing added | 115 more bytes (16,064 to 16,179) |
+| Switched on, with 02 and 03 | nothing added | nothing added | 113 more bytes (16,064 to 16,177) |
 
-Switched off, none of the 916 built files differs from the base, with patch 01 alone and with 02 on it. Switched on, the row's own code (about 1.2 KB) is fetched only when the Classic settings screen is opened. Turning the switch on needs the owner's yes to the 115 bytes. A second, independent measure of patch 01 by the audit gave 105 to 109 bytes with its own compressor setting; the numbers here are at the strongest setting.
+Switched off, none of the 916 built files differs from the base, with patch 01 alone and with 02 on it. Switched on, the row's own code (about 1.2 KB) is fetched only when the Classic settings screen is opened. Turning the switch on needs the owner's yes to the 113 bytes of the three together. A second, independent measure of patch 01 by the audit gave 105 to 109 bytes with its own compressor setting; the numbers here are at the strongest setting.
 
 **What was run, on the patch's tree.**
 
@@ -42,7 +49,7 @@ Switched off, none of the 916 built files differs from the base, with patch 01 a
 - Two production builds, switch off and switch on, compared file by file with the base's build.
 - A real-browser journey with a made-up teacher (`tests/browser/teacherWorkflow/classicStartingValuesJourneys.mjs`), on a laptop in light colours and a phone in dark colours: the row is there, its words are plain, the button opens the page, a change saves for one class and is undone, no lesson already given changes, nothing scrolls sideways, targets are large enough, the automated accessibility check is clean; and with the switch off the row is absent.
 - A second, independent reading of patch 01: TAKE WITH CHANGES. What it asked for is patch 02.
-- The whole platform suite (`npm run test:platform`): see the lane's page for its result.
+- The whole platform suite (`npm run test:platform`) on 01's tree: 25,261 pass, 2 skipped as on the base, **1 fails**: `newTeacherViewSetup.test.mjs`, "the classic Schedule stands aside only for a view of the new view". 01 changed the block that test reads. Patch 03 puts it right without touching that test.
 
 **What was NOT run.** `tests/tools`, the rules and emulator tests, the browser jobs that run in CI, `build:firebase`, and any release script. Nothing was deployed and the live site was never opened. No screen reader was used by a person.
 
@@ -68,3 +75,19 @@ Shared files it edits: `vite.config.js` (the one define line of 01), `src/app/te
 **Not mended, said plainly.** The journey is in no CI job. Adding it is a workflow change, and that waits for the owner's yes through the integrator. Until then it runs by hand only. The row appears a moment after the screen (its code is fetched then) and moves the settings below it down once, on the first visit.
 
 **What was NOT run.** As for 01. The whole platform suite has not been run on 02's tree.
+
+## 03-CLASSIC-ROW-HEADING-KEPT.patch
+
+| | |
+| --- | --- |
+| sha256 | `6c90b183de48315cbb183504a5fe49da2f5121c4f2baccdb76ab7b8b3ad3f54a` |
+| Applies on | the tree of 01 and 02, `14d6a02d7589` |
+| Tree 01, 02 and 03 give on the base | `8e7c7eff2f2129f909ee2dafa9cc6f93af7e73f9` |
+
+The whole suite on 01's tree found one failing test, of the new view's Setup, which reads the Schedule block of the workspace and expects its heading first and plain. 01 had wrapped the heading. 03 leaves the heading exactly as the base has it and puts the row under it, around the class settings. That test is not changed and passes.
+
+Shared file it edits: `src/app/teacher/TeacherWorkspace.jsx` (the block of 01 only).
+
+**What was run, on the tree of all three.** The lane's unit test 4 of 4 and the failing test now passing; all 915 tests of the files that read the workspace; the same 11 planted faults, each caught; lint clean; the switch ledger clean, its test 14 of 14; builds with the switch off and on against the base's (off: every served file identical; the build's own manifest differs only by the folder it was built in); the journey, 38 checks on a laptop and a phone. The whole platform suite on this tree: see the lane's page for its result.
+
+**What was NOT run.** As for 01.

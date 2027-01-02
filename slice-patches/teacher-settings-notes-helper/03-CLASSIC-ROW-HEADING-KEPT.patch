@@ -1,0 +1,85 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-settings-notes-helper.md b/docs/plans/switch-ledger/notes/teacher-settings-notes-helper.md
+index 1ded6598f3..11a6d62ac0 100644
+--- a/docs/plans/switch-ledger/notes/teacher-settings-notes-helper.md
++++ b/docs/plans/switch-ledger/notes/teacher-settings-notes-helper.md
+@@ -10,7 +10,7 @@ Every hunk is box **b**. Off, the Classic view's Class and Bell Schedule screen
+ 
+ - `functions/shared/teacherSettingsSurfaceSwitch.mjs` (new): the switch.
+ - `src/components/teacher/startingValues/ClassicStartingValuesRow.jsx` and `classicStartingValuesWords.js` (new): the row and its words. Loaded by nothing while the switch is off.
+-- `src/app/teacher/TeacherWorkspace.jsx`: the row, loaded when it is drawn, behind the switch; off, the heading alone as before.
++- `src/app/teacher/TeacherWorkspace.jsx`: the row, loaded when it is drawn, behind the switch, under the heading and above the class settings; off, the heading and the class settings as before.
+ 
+ `vite.config.js` gains the switch's import and its one define line. That file is outside `functions/` and `src/`, so it has no record here.
+ 
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 15b5edbef1..04b4756e44 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -7,7 +7,6 @@
+ {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+-{"key":"0e9f697c3132afe8","at":"+1548,8","box":"b","what":"The Classic view's way into How new lessons start, behind CLASSIC_STARTING_VALUES, which is off; notes/teacher-settings-notes-helper.md"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -82,6 +81,7 @@
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"b694b7496ccda6de","at":"+1549,8","box":"b","what":"The Classic view's way into How new lessons start, behind CLASSIC_STARTING_VALUES, which is off; notes/teacher-settings-notes-helper.md"},
+ {"key":"b93f15b82b369b22","at":"+52","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"b9ceec5c1ba29401","at":"+56,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"bcfa67dcb2312714","at":"+1690","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 69441fd12f..dc0ac138e5 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1545,15 +1545,15 @@ export default function TeacherWorkspace({
+ 
+           {teacherTab === 'classes' && !nv?.view && (
+             <div>
+-              {/* Switched off, this is the heading alone, exactly as it was built before (CLASSIC_STARTING_VALUES).
+-                  The row is the Classic view's only: the new view draws this screen as its Schedule and has the page one tab over. */}
++              <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
++              {/* Switched off, this is the class settings alone, exactly as built before (CLASSIC_STARTING_VALUES). The row is the
++                  Classic view's only: the new view draws this screen as its Schedule and has the page one tab over. */}
+               {globalThis.__CLASSIC_STARTING_VALUES__ ? (
+                 <>
+-                  <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
+                   {nv ? null : <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>}
++                  <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
+                 </>
+-              ) : <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>}
+-              <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
++              ) : <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />}
+               <ClassScheduleSettings
+                 classPeriods={CLASS_PERIODS}
+                 schedule={classSchedule}
+diff --git a/tests/platform/classicStartingValues.test.mjs b/tests/platform/classicStartingValues.test.mjs
+index bcf2016f4a..f11e9b49ec 100644
+--- a/tests/platform/classicStartingValues.test.mjs
++++ b/tests/platform/classicStartingValues.test.mjs
+@@ -39,15 +39,14 @@ test('it ships off, and one word turns it on', () => {
+ test('the Classic view shows it in Class settings, only behind the switch, and loads nothing until then', () => {
+   const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
+   const classesTab = between(workspace, "{teacherTab === 'classes' && !nv?.view && (", "{teacherTab === 'grades'");
+-  // On: the heading, then the row for the class in hand. Off: the heading alone, as it was.
+-  // Only in the Classic view: the new view draws this same screen as its Schedule, and has the page one tab over.
+-  const shown = classesTab.match(/\{globalThis\.__CLASSIC_STARTING_VALUES__ \? \(([\s\S]*?)\) : ([^\n]*)\}\n/);
+-  assert.ok(shown, 'the row is drawn only behind the switch');
++  // The heading is untouched. On: the row for the class in hand, then the class settings. Off: the class settings alone, as they were.
++  const shown = classesTab.match(/<h2 style=\{\{ marginTop: 0 \}\}>Class & Bell Schedule Settings<\/h2>\n(?:\s*\{\/\*[\s\S]*?\*\/\}\n)?\s*\{globalThis\.__CLASSIC_STARTING_VALUES__ \? \(([\s\S]*?)\) : ([^\n]*)\}\n/);
++  assert.ok(shown, 'the row is drawn only behind the switch, straight under the heading');
+   const [, on, off] = shown;
+-  const heading = '<h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>';
+-  assert.equal(off, heading);
+-  assert.ok(on.replace(/^\s*<>\s*/, '').startsWith(heading), 'the heading stays first, so the row is read under it');
+-  assert.match(on, /\{nv \? null : <Suspense fallback=\{null\}><ClassicStartingValuesRow classes=\{classes\} classId=\{activeClass\?\.classId \|\| null\} assignments=\{assignments\} \/><\/Suspense>\}/);
++  const settings = '<ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />';
++  assert.equal(off, settings);
++  // Only in the Classic view: the new view draws this same screen as its Schedule, and has the page one tab over.
++  assert.equal(on.replace(/\s+/g, ' ').trim(), `<> {nv ? null : <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>} ${settings} </>`);
+   // The row stands before the class and bell settings, so it is the first thing read.
+   assert.ok(classesTab.indexOf('<ClassicStartingValuesRow') < classesTab.indexOf('<ClassCourseSettings'));
+   // Nowhere else in the Classic workspace.

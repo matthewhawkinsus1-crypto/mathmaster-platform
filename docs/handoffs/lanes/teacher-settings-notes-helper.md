@@ -67,12 +67,12 @@ a, b, d and e are built on a TRIAL STACK (section 4), by the integrator's word, 
 
 ## 2. Piece C: the Classic view reaches "How new lessons start"
 
-Patches: `slice-patches/teacher-settings-notes-helper/01-CLASSIC-ROW.patch` and `02-CLASSIC-ROW-MEND.patch` (what the second reading asked for), taken together, with their notes beside them. Switch `CLASSIC_STARTING_VALUES`, off. It stands on the bare base and needs nothing from any other lane.
+Patches: `slice-patches/teacher-settings-notes-helper/`, `01` to `03` in order or `CLASSIC-ROW-01-TO-03-AS-ONE.patch` alone, with their notes beside them. 02 is what the second reading asked for; 03 is what the whole suite asked for (01 alone fails one test). Switch `CLASSIC_STARTING_VALUES`, off. It stands on the bare base and needs nothing from any other lane.
 
 - **Teacher, switched on:** in the Classic view only, Class & Bell Schedule opens with a row, "How new lessons start", one line on what it does and one on what students will notice, and a button, "Choose". It opens the page the new view's Class settings already opens.
 - **Nothing else changes:** the page, what it saves, who may save it and the server's checks are untouched. A teacher could already reach the page in Classic through Create and Assign.
 - **Switched off:** the screen is as it was, and the built site is the base's, byte for byte (none of 916 files differs).
-- **First load, switched on:** 115 more compressed bytes on the teacher's Home (the Classic workspace file, 16,064 to 16,179), none on sign-in or the student's Home. Turning it on therefore needs the owner's own yes to that number. Three other ways of wiring the row were built and measured; none came lower without adding bytes to pages students load.
+- **First load, switched on:** 113 more compressed bytes on the teacher's Home (the Classic workspace file, 16,064 to 16,177), none on sign-in or the student's Home. Turning it on therefore needs the owner's own yes to that number. Three other ways of wiring the row were built and measured; none came lower without adding bytes to pages students load.
 - **Not in CI:** the browser journey runs by hand. Putting it in a job is a workflow change and waits for the owner's yes.
 - **Shared files it edits:** `vite.config.js` (2 lines), `src/app/teacher/TeacherWorkspace.jsx` (one import word, one constant, one block) and one new row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. Other lanes edit the first two as well.
 
