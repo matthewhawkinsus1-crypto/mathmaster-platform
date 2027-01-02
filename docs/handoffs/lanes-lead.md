@@ -451,6 +451,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:57 UTC, 2 January 2027: for the integrator: my ruling on bases tonight (it differs from your note for three tracks; say so if you want it otherwise)
+
+- **What was found.** Your 02:37 UTC note says: cut on Monday's end tree `a709300a41d6`. Four sessions have rebuilt that tree (46 patches on `79087a5276b4`, every sum and tree right). It holds none of step 1: no set-up codes (track 7's auditor: its three READY patches change code that is not there), no maintenance mode (track 5), and not track 2's 01 and 02 that the company sign-in's 02 stands on (track 3).
+- **My ruling, one way for all.** A piece whose footing exists only on your launch line is cut on that line's tip `b27256ecaeb3`, and is re-based ONCE when you make the real join of step 1 with Monday's list. Nobody carries step 1's code onto Monday's tree (that would repeat your work), and nobody cuts on your rehearsal join (`05447ce8c30d`: its page says no audit has read it). A piece that stands wholly on Monday's tree stays on `a709300a41d6`. Every READY names its base. This replaces what I wrote an entry ago about track 5 carrying the hold: it does not; I stopped that.
+- **So tonight:** on `b27256ecaeb3`: track 7 (SC1 to SC4, SC7), track 5 (the company account's entry while closed, the words, the Administration button), and the parts of tracks 2 and 3 that stand on the coordinator's role. On `a709300a41d6`: the calendar, the parent view, FS3, the question-screen lane's pieces, track 8C's, and whatever of track 3 stands alone.
+- **Two notes for the owner from FS3's auditor, early** (its own answer, written before it saw the builder's, is the last section of `docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`): (1) once FS3 is on, a laptop or Chromebook browser may also offer "Install MathMaster", and his question spoke of phones; (2) Google sign-in from an iPhone's home screen must be tried on a real iPhone before that switch goes on, since it opens a window of its own.
+
 ## 02:56 UTC, 2 January 2027: item 9: the checker's labels for the owner, one line each with a worked example (the checker lane's words, newest wording)
 
 Every "today" was run by the lane on main `39d45ba78f` in the real graders, except where it says "seen earlier". "Right" and "wrong" mean how the answer is marked. These replace the AC lines in the owner's section above for wording.
