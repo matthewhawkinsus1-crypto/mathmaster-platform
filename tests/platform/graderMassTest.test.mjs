@@ -1,14 +1,14 @@
 /*
  * THE GRADER MASS TEST, HELD (docs/architecture/GRADER_MASS_TEST.md).
  *
- * The full run (node scripts/mass-test-graders.mjs) types some 218,000
+ * The full run (node tests/platform/helpers/graderMassTest/cli.mjs) types some 218,000
  * spellings into every box of every lesson, bank and secure test and takes
  * about eleven minutes of processor time, so it is not run here. This holds:
  *
  *   1. the exact reader and the generator it is judged by (a variant called
  *      "right" has the key's value, one called "wrong" has not);
  *   2. a fixed slice of the run, every 97th box plus a capped pass of the
- *      tool corpora, against scripts/grader-mass-test-known.json: a cause the
+ *      tool corpora, against tests/platform/helpers/graderMassTest/known.json: a cause the
  *      list does not hold fails, so a new way for a right answer to be marked
  *      wrong, or a wrong one right, or two graders to differ, is seen here;
  *   3. that no grader throws, and none a student waits on is slow;
@@ -18,11 +18,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fraction, readNumber, sameFraction } from '../../scripts/lib/graderMassTest/exactNumber.mjs';
-import { readBack, readKey, variantsFor } from '../../scripts/lib/graderMassTest/variants.mjs';
-import { confirmedVariants, createRun, runMassTest } from '../../scripts/lib/graderMassTest/run.mjs';
+import { fraction, readNumber, sameFraction } from './helpers/graderMassTest/exactNumber.mjs';
+import { readBack, readKey, variantsFor } from './helpers/graderMassTest/variants.mjs';
+import { confirmedVariants, createRun, runMassTest } from './helpers/graderMassTest/run.mjs';
 
-const known = JSON.parse(readFileSync(new URL('../../scripts/grader-mass-test-known.json', import.meta.url), 'utf8'));
+const known = JSON.parse(readFileSync(new URL('./helpers/graderMassTest/known.json', import.meta.url), 'utf8'));
 const nameOf = (cause) => `${cause.type} | ${cause.cls.replace(/^(\w+): (value: )?/, '')}`;
 
 test('the exact reader reads a number the ways a student types it, and nothing else', () => {

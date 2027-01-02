@@ -9,7 +9,7 @@ key the ways a student really types it, and near-misses that must be wrong,
 sends each to every grader that reads that box, and holds every verdict to an
 independent reading of the answer.
 
-It is tests and a script only. Nothing in the application loads it.
+It is tests only, under `tests/platform/helpers/graderMassTest/` (its command is `cli.mjs` there). Nothing in the application loads it.
 
 ## What it covers
 
@@ -59,9 +59,9 @@ Every verdict is timed. One slower than `--slow-ms` (500) is listed.
 ## Running it
 
 ```
-node scripts/mass-test-graders.mjs --shard 0/4 --corpus lessons,banks,secure --out s0.json   # and 1/4, 2/4, 3/4 beside it
-node scripts/mass-test-graders.mjs --corpus stepAlgebra,systems,solverRace,lineGraph,scalar --out tools.json
-node scripts/mass-test-graders.mjs --merge s0.json s1.json s2.json s3.json tools.json --out all.json --markdown findings.md
+node tests/platform/helpers/graderMassTest/cli.mjs --shard 0/4 --corpus lessons,banks,secure --out s0.json   # and 1/4, 2/4, 3/4 beside it
+node tests/platform/helpers/graderMassTest/cli.mjs --corpus stepAlgebra,systems,solverRace,lineGraph,scalar --out tools.json
+node tests/platform/helpers/graderMassTest/cli.mjs --merge s0.json s1.json s2.json s3.json tools.json --out all.json --markdown findings.md
 ```
 
 The whole run is about twelve minutes of processor time. It reads only, and
@@ -71,7 +71,7 @@ writes only `--out` and `--markdown`.
 
 `tests/platform/graderMassTest.test.mjs` runs a fixed slice (every 97th box,
 and a capped pass of the tool corpora) and fails on a cause that
-`scripts/grader-mass-test-known.json` does not list, on a throw, and on a slow
+`tests/platform/helpers/graderMassTest/known.json` does not list, on a throw, and on a slow
 student-facing verdict. The list is what the run finds today, by type and
 class. It only shrinks: an entry goes when its cause is mended and the mend's
 switch is on. Adding one is the owner's decision, because it says a way of

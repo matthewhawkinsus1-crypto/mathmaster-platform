@@ -1,7 +1,7 @@
 /*
  * AN EXACT READING OF A TYPED NUMBER, FOR THE GRADER MASS TEST.
  *
- * The mass test (scripts/mass-test-graders.mjs) types thousands of spellings
+ * The mass test (tests/platform/helpers/graderMassTest/cli.mjs) types thousands of spellings
  * of each key and asks every grader for a verdict. Whether a spelling IS the
  * key's value cannot be asked of a grader, so it is read here: with BigInt
  * fractions, nothing of the platform's answer layer and no floating point.

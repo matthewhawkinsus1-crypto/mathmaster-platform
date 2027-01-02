@@ -41,29 +41,29 @@
  */
 import { createRequire } from 'node:module';
 
-import { sameValue } from '../../../functions/shared/answerEquivalence.mjs';
-import { matchesFieldAnswer } from '../../../functions/shared/answerUtils.mjs';
-import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../../functions/shared/ordinaryResponseGrading.mjs';
-import { fieldTexts, questionTexts } from '../../../functions/shared/lineFormPolicy.mjs';
-import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
-import { gradeServerResponse } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
-import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
-import { gradeResponseField } from '../../../src/grading/fieldGrader.js';
-import { formatProblemForResponse } from '../../../src/platform/interaction/answerShapeGuard.js';
-import { loadAnswerForms, withAnswerFormsApplied } from '../../../src/platform/interaction/useAnswerFormRules.js';
-import '../../../functions/shared/formSpecificFieldGrading.mjs';
-import { pathEntryProblem } from '../../../src/platform/path/pathResponseEntry.js';
+import { sameValue } from '../../../../functions/shared/answerEquivalence.mjs';
+import { matchesFieldAnswer } from '../../../../functions/shared/answerUtils.mjs';
+import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../../../functions/shared/ordinaryResponseGrading.mjs';
+import { fieldTexts, questionTexts } from '../../../../functions/shared/lineFormPolicy.mjs';
+import { deliveredQuestionForGrading } from '../../../../functions/shared/serverGrading/deliveredQuestion.mjs';
+import { gradeServerResponse } from '../../../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { typedEntryNotice } from '../../../../functions/shared/typedEntryGuard.mjs';
+import { gradeResponseField } from '../../../../src/grading/fieldGrader.js';
+import { formatProblemForResponse } from '../../../../src/platform/interaction/answerShapeGuard.js';
+import { loadAnswerForms, withAnswerFormsApplied } from '../../../../src/platform/interaction/useAnswerFormRules.js';
+import '../../../../functions/shared/formSpecificFieldGrading.mjs';
+import { pathEntryProblem } from '../../../../src/platform/path/pathResponseEntry.js';
 import { bankQuestions, secureQuestions } from './corpus.mjs';
-import { screenVerdict, serverVerdict, typedBoxesOf, verdictsAgree } from '../gradingParityAudit/audit.mjs';
-import { compareToKey } from '../gradingParityAudit/mathOracle.mjs';
-import { realItems } from '../gradingParityAudit/realItems.mjs';
-import { fieldKind } from '../gradingParityAudit/studentAnswers.mjs';
+import { screenVerdict, serverVerdict, typedBoxesOf, verdictsAgree } from '../../../../scripts/lib/gradingParityAudit/audit.mjs';
+import { compareToKey } from '../../../../scripts/lib/gradingParityAudit/mathOracle.mjs';
+import { realItems } from '../../../../scripts/lib/gradingParityAudit/realItems.mjs';
+import { fieldKind } from '../../../../scripts/lib/gradingParityAudit/studentAnswers.mjs';
 import { approximate, readNumber } from './exactNumber.mjs';
 import { readBack, readKey, variantsFor } from './variants.mjs';
 
 const require = createRequire(import.meta.url);
-const mathPath = require('../../../functions/lib/mathPath.js');
-const secureItems = require('../../../functions/lib/secureItems.js');
+const mathPath = require('../../../../functions/lib/mathPath.js');
+const secureItems = require('../../../../functions/lib/secureItems.js');
 
 await loadAnswerForms();
 

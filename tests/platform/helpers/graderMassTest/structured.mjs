@@ -35,29 +35,29 @@ import {
   gradeSystemResponse,
   normalizeOrdinaryResponse,
   systemSolutionKey,
-} from '../../../functions/shared/ordinaryResponseGrading.mjs';
-import { checkChoiceAnswer, checkEquationAnswer, checkLineAnswer } from '../../../functions/shared/lineGraphGrading.mjs';
-import { generateLineQuestionForSlot, listLineSlots } from '../../../functions/shared/lineGraphGenerator.mjs';
-import { LINE_VERDICT } from '../../../functions/shared/lineGraphRules.mjs';
-import { buildPrivateToolGrading, gradePathResponse, isPathEligible } from '../../../functions/shared/pathToolContracts.mjs';
-import { QUESTION_TYPE_CATALOG } from '../../../functions/shared/questionTypeCatalog.mjs';
-import { withPromptRelationSource } from '../../../functions/shared/runtime/stepAlgebraRelationRouting.mjs';
-import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
-import { gradeServerResponse, gradeToolWork } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
-import { gradeStepAlgebraFinalAnswer } from '../../../functions/shared/serverGrading/stepAlgebraFinalAnswer.mjs';
+} from '../../../../functions/shared/ordinaryResponseGrading.mjs';
+import { checkChoiceAnswer, checkEquationAnswer, checkLineAnswer } from '../../../../functions/shared/lineGraphGrading.mjs';
+import { generateLineQuestionForSlot, listLineSlots } from '../../../../functions/shared/lineGraphGenerator.mjs';
+import { LINE_VERDICT } from '../../../../functions/shared/lineGraphRules.mjs';
+import { buildPrivateToolGrading, gradePathResponse, isPathEligible } from '../../../../functions/shared/pathToolContracts.mjs';
+import { QUESTION_TYPE_CATALOG } from '../../../../functions/shared/questionTypeCatalog.mjs';
+import { withPromptRelationSource } from '../../../../functions/shared/runtime/stepAlgebraRelationRouting.mjs';
+import { deliveredQuestionForGrading } from '../../../../functions/shared/serverGrading/deliveredQuestion.mjs';
+import { gradeServerResponse, gradeToolWork } from '../../../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { gradeStepAlgebraFinalAnswer } from '../../../../functions/shared/serverGrading/stepAlgebraFinalAnswer.mjs';
 import {
   equationWorkspaceWork,
   relationWorkspaceWork,
   resolveStepAlgebraMode,
   stepAlgebraWorkGrader,
-} from '../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
-import { gradeWorkWithGrader } from '../../../functions/shared/serverGrading/toolWorkGrading.mjs';
-import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../functions/shared/solverRace.mjs';
-import { gradeSolverRaceRelation } from '../../../functions/shared/solverRaceEquivalence.mjs';
-import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
-import { generateQuestion } from '../../../src/problemGenerator.js';
-import { familyQuestionCorpus, pathBankQuestions } from '../graderFuzz/corpus.mjs';
-import { realItems } from '../gradingParityAudit/realItems.mjs';
+} from '../../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
+import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
+import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../../functions/shared/solverRace.mjs';
+import { gradeSolverRaceRelation } from '../../../../functions/shared/solverRaceEquivalence.mjs';
+import { inequalitySolutionRepresentationStages } from '../../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
+import { generateQuestion } from '../../../../src/problemGenerator.js';
+import { familyQuestionCorpus, pathBankQuestions } from '../../../../scripts/lib/graderFuzz/corpus.mjs';
+import { realItems } from '../../../../scripts/lib/gradingParityAudit/realItems.mjs';
 import { add, approximate, fraction, isWhole, multiply, negate, readNumber, sameFraction, terminatingDecimal } from './exactNumber.mjs';
 import { REFUSED, confirmedVariants, factsOf, timedCall, yes } from './run.mjs';
 import { readBack, readKey, variantsFor } from './variants.mjs';
@@ -407,7 +407,7 @@ const stepQuestions = (seats) => {
 let demoBank = null;
 const demoQuestions = () => {
   if (!demoBank) {
-    const sets = JSON.parse(readFileSync(new URL('../../../src/demo/demoAssignmentBank.json', import.meta.url), 'utf8'));
+    const sets = JSON.parse(readFileSync(new URL('../../../../src/demo/demoAssignmentBank.json', import.meta.url), 'utf8'));
     demoBank = list(sets).flatMap((set) => list(set.questions));
   }
   return demoBank;

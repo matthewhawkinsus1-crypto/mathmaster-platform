@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * THE GRADER MASS TEST (scripts/lib/graderMassTest; docs/architecture/GRADER_MASS_TEST.md).
+ * THE GRADER MASS TEST (tests/platform/helpers/graderMassTest; docs/architecture/GRADER_MASS_TEST.md).
  *
  * Every typed box of every lesson item, every typed field of every My Math
  * Path and CCMR bank and of every secure test, and the tool boxes (Step
@@ -8,12 +8,12 @@
  * types (variants.mjs), through every grader that reads such a box, with each
  * verdict held to an independent reading of the answer.
  *
- *   node scripts/mass-test-graders.mjs                       everything, one process
- *   node scripts/mass-test-graders.mjs --corpus lessons      one corpus (lessons | banks | secure | stepAlgebra |
+ *   node tests/platform/helpers/graderMassTest/cli.mjs                       everything, one process
+ *   node tests/platform/helpers/graderMassTest/cli.mjs --corpus lessons      one corpus (lessons | banks | secure | stepAlgebra |
  *                                                            systems | solverRace | lineGraph | scalar)
- *   node scripts/mass-test-graders.mjs --shard 0/4 --out s0.json
+ *   node tests/platform/helpers/graderMassTest/cli.mjs --shard 0/4 --out s0.json
  *                                                            one of four shards (run four side by side)
- *   node scripts/mass-test-graders.mjs --merge s0.json s1.json ... --out all.json --markdown findings.md
+ *   node tests/platform/helpers/graderMassTest/cli.mjs --merge s0.json s1.json ... --out all.json --markdown findings.md
  *                                                            fold shards into one report
  *   --limit N      only the first N boxes of each corpus (a quick look)
  *   --slow-ms N    what one verdict may take before it is a finding (500)
@@ -21,14 +21,14 @@
  * It always exits 0 unless a grader threw or a verdict was slower than
  * --slow-ms: what it finds is a table for people to rule on, cause by cause,
  * not a gate. The gate is tests/platform/graderMassTest.test.mjs, which holds
- * a fixed slice to the causes listed in scripts/grader-mass-test-known.json.
+ * a fixed slice to the causes listed in tests/platform/helpers/graderMassTest/known.json.
  *
  * Read only: it writes only --out and --markdown.
  */
-import './lib/operatorLoadGuard.mjs';
+import '../../../../scripts/lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { findingsMarkdown } from './lib/graderMassTest/report.mjs';
-import { mergeResults, runMassTest } from './lib/graderMassTest/run.mjs';
+import { findingsMarkdown } from './report.mjs';
+import { mergeResults, runMassTest } from './run.mjs';
 
 const argOf = (name, fallback = null) => {
   const index = process.argv.indexOf(name);

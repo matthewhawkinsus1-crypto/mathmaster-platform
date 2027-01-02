@@ -16,11 +16,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { effectivePathVariants, generatePathInstanceWithRetries, hasPathGenerator } from '../../../functions/shared/pathQuestionGeneration.mjs';
+import { effectivePathVariants, generatePathInstanceWithRetries, hasPathGenerator } from '../../../../functions/shared/pathQuestionGeneration.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const require = createRequire(import.meta.url);
-const { compilePathRecordForStorage } = require('../../../functions/lib/pathFirestoreShape.js');
+const { compilePathRecordForStorage } = require('../../../../functions/lib/pathFirestoreShape.js');
 
 const documentsOf = (file) => {
   const parsed = JSON.parse(readFileSync(file, 'utf8'));
