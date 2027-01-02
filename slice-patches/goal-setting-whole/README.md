@@ -8,6 +8,8 @@ Base: `claude/monday-6-7-last`, commit `f70b8c2cfa22`, tree `261cd45ad920`. Appl
 | `00-CARRIED-EARLIER-GOAL-SCREENS.patch` | `b9c4ae6c8bdb223bca9d90f530b19d274fe9a6c722710acecd4810e62585be36` | `f403fa2c1772` (without this folder) | none: the earlier lane's E1 to E3, joined |
 | `01-CLASS-GOAL-CYCLE-SERVER.patch` | `52090252cd228682584f1e9401db5ad92433ac3b924d32e3c34946615d4064e3` | `3195116ec380` | a class goal cycle and its settings, server only, behind `GOAL_CYCLES` (off) |
 | `02-STUDENT-CYCLE-GOAL-SERVER.patch` | `35ae70b3a184d33d502e16cae60255d5afe55eae40fcdb46df21f26134186709` | `0be373d37be9` | a student's goal in the class cycle, four kinds, each with its figure and source; server only, behind `GOAL_CYCLES` (off) |
+| `03-CONFERRING-AND-LOOK-BACK-SERVER.patch` | `13c38e1b7dce1f6fc55c46c3787ffbaaa064570c234b1a7155a01947633be9cb` | `dd18175a96fb` | the teacher confers on a goal; the student looks back on it; server only, behind `GOAL_CYCLES` (off) |
+| `04-CLASS-VIEW-AND-RECORD-SERVER.patch` | `56c57b2d62870acbb5b43ac121db36c5bc6e26239c9934d623a3852a49d88043` | `16595e865a43` | the teacher's class view and the record of a cycle; server and one pure rule, behind `GOAL_CYCLES` (off) |
 
 ## 00: what it is
 
@@ -88,4 +90,55 @@ of the base give tree `0be373d37be9`, the branch's own tree without this folder.
 written: the whole suite (one run on the stack through 01 was cut off by a time limit after about 12,000
 tests; its nine failures are the ones fixed here; a full run on this stack is under way), the build, the
 whole emulator suites, any browser job.
+
+## 03: conferring and the look back (server only)
+
+New: `functions/shared/goalConferring.mjs`, `functions/lib/goalConferStore.js`, two callables at the end of
+`functions/mathPathFunctions.js` (`conferOnClassGoal`, `reflectOnMyGoal`). `getMyGoalCycle` now also sends the
+student what was agreed at each conference and their own look back. The records go to `studentGoalCheckIns`,
+which the base already had rules, deletion and an inventory entry for and which nothing wrote.
+
+A conference (the class's teacher of record only): what was agreed, from a fixed list (keep going, change the
+plan, set a new goal); the figure as it stood; a note of at most 200 characters only where the class's
+setting keeps notes. The note is never sent to the student. "Set a new goal" ends the goal with its figure
+kept, and the student may set another. A look back (the student only, on their own goal, once it has ended or
+the cycle is in its last days): three answers from fixed lists; nothing typed.
+
+Tests written first and seen failing, then passing: `tests/platform/goalConferring.test.mjs` (8). In the
+emulator: `tests/integration/goalConferring.test.mjs` (10 of 10). Refused there: a student, another teacher,
+a teacher of another district, the root administrator, a district administrator, an unverified address,
+someone signed out, a student of another class, another student's goal. Four behaviours broken on purpose,
+one at a time, each caught (the note sent to the student; a note kept where notes are off; the look back
+open while the goal runs; a student of another class).
+
+Ran: the near and table tests (254 of 254), the ledger (every hunk boxed), oxlint on the new files (clean),
+the stack applied on a fresh base (tree `dd18175a96fb`). The callable isolation table gained its two lines
+by hand, in the generator's own format (the generator takes about 50 minutes; its coverage test passes).
+Not run: the whole suite on this patch, the build, the whole emulator suites, any browser job.
+
+## 04: the teacher's class view and the record (server and one pure rule)
+
+New: `functions/lib/goalClassStore.js`, `functions/shared/goalCycleRecord.mjs`, one callable at the end of
+`functions/mathPathFunctions.js` (`getClassGoalProgress`).
+
+The class view (teacher of record only): the class's students today, by name, each with their goals in the
+cycle (the running one, the last, or one named), each goal's figure and source, its conferences with the
+teacher's own notes, and the look back. A student who has left the class or whose account is off is not
+shown. A goal whose cycle has stopped is ended once, by whoever looks first.
+
+The record is built in the teacher's browser from that answer and stored nowhere: how long the cycle ran, how
+many students set a goal and of which kinds, the conferences, the look backs, where the goals stand, what
+happened in order, and where each figure comes from. It names no student unless the teacher chooses names or
+initials each time, and shows the teacher's notes only when asked as well. Without students, numbers are
+left out for a class under 10, for one or two students with a goal, or where every student is on one line,
+in the owner's earlier words. It says nothing about cause and does not name the appraisal system.
+
+Tests written first and seen failing, then passing: `tests/platform/goalCycleRecord.test.mjs` (9). In the
+emulator: `tests/integration/goalClassProgress.test.mjs` (7 of 7), and all four goal cycle files together in
+one emulator (37 of 37). Three behaviours broken on purpose, each caught (a turned-off student listed;
+another class's cycle answered; students on a copy made without students).
+
+Ran: the near and table tests, the ledger (every hunk boxed), oxlint on the new files (clean), the stack
+applied on a fresh base (tree `16595e865a43`). Not run: the whole suite on this patch, the build, the whole
+emulator suites, any browser job.
 

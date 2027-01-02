@@ -1,0 +1,903 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 562a34c63..099b4a0a8 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -150,7 +150,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentCredentials` | One student's sign-in secret: the PIN hash and salt and whether a reset is required. Record id: student id (uppercased). | ID | PIN hash and salt | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDevicePersistenceReports` | A snapshot from one of a student's devices saying how many answers are still waiting to be sent, by assignment. Record id: studentId__deviceId. | ID | device id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDirectory` | A link from a student's Google sign-in email to their MathMaster account id. Record id: student Google email. | name, ID | student email address | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `studentGoalCheckIns` | Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week's tries and right answers on the goal's skill, on their own and with help, as the server counted them; the teacher's acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: derived from the goal id + the week. | ID, work, messages | teacher emails of who may see it; the acknowledging teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentGoalCheckIns` | Two kinds of record on one student goal set in a class goal cycle. A conference: the day, what the teacher and the student agreed (keep going, change the plan, set a new goal, each from a fixed list), the goal's figure as it stood that day, and, only where the class's teacher keeps notes, the teacher's own short note (at most 200 characters), which is never sent to the student. A look back: the student's three answers (what helped, what got in the way, including "I want help from my teacher", and what next), each chosen from a fixed list; nothing typed. Written only by the server, only while the studentGoals switch and the goal cycles switch are on (both off as shipped). Record id: the goal id + the conference's number, or the goal id for the look back. | ID, work, messages | teacher emails of who may see it; the conferring teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentGoalWords` | A student's own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time. Record id: the goal id. | ID, messages | teacher emails of who may see it; the hiding teacher | Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14). |
+ | `studentGoals` | One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Where the class runs a goal cycle (off as shipped), the goal may instead be of another kind the teacher left on (work turned in on time, weekly Path weeks, the score on the next Test), it names its cycle, and when the cycle stops its last figure is kept with it. Progress is otherwise not stored: it is read from the records the platform already keeps. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Shown to the student, and to the class's teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator. Record id: random goal id. | ID, work | the class's and the student's teacher emails on the day it was set | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryHistory` | Weekly snapshots of one student's mastery profile, showing growth over time. Record id: student id. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/switch-ledger/functions/lib/goalConferStore.js.json b/docs/plans/switch-ledger/functions/lib/goalConferStore.js.json
+new file mode 100644
+index 000000000..7f2eb1d4d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/goalConferStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"876a9da022da7bbf","at":"+1,129 (added)","box":"b","what":"Goal cycles: the records of conferences and look backs. Loaded only by the goal cycle callables, each refused while studentGoals or the goal cycles switch is off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index bd6ba4824..2bdaec418 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
++{"key":"1f11b7f069d3c344","at":"+3930,145","box":"b","what":"Goal cycles: the goal cycle callables, appended to the module. Each is behind studentGoals (off: refused before any read) and the goal cycles switch (off: refused before any goal or cycle record is read or written); no earlier function changes (notes/goal-setting-whole.md)"},
+ {"key":"3265dab6cdf76f8b","at":"+21","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+@@ -22,7 +23,6 @@
+ {"key":"6f68b1f4d92e1ad7","at":"+2140","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+ {"key":"718716aee84c96f0","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+-{"key":"7d2c593ae4c2f420","at":"+3930,111","box":"b","what":"Goal cycles: the goal cycle callables, appended to the module. Each is behind studentGoals (off: refused before any read) and the goal cycles switch (off: refused before any goal or cycle record is read or written); no earlier function changes (notes/goal-setting-whole.md)"},
+ {"key":"83a9fccee4be8fbf","at":"+2106","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"858c6e81d1a8e49d","at":"+370,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"87960fcc507dcfc4","at":"+988,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+index 7b0634f43..b2fe26629 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"7ecc9c29b6006eec","at":"+85,3","box":"b","what":"The goal functions listed under studentGoals (off): getGoalEvidenceReport (E1) and the goal cycle callables; no other function's entry changes (notes/goal-setting-whole.md)"},
++{"key":"6e742a9d310c72f0","at":"+85,3","box":"b","what":"The goal functions listed under studentGoals (off): getGoalEvidenceReport (E1) and the goal cycle callables; no other function's entry changes (notes/goal-setting-whole.md)"},
+ {"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/goalConferring.mjs.json b/docs/plans/switch-ledger/functions/shared/goalConferring.mjs.json
+new file mode 100644
+index 000000000..1a570244d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/goalConferring.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"47f138a911daeb5d","at":"+1,158 (added)","box":"b","what":"Goal cycles: the rule of a conference on a goal and of the student's look back. Pure; imported only by the goal cycle stores and callables, each refused while studentGoals or the goal cycles switch is off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-whole.md b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+index 17f32aeed..ceed4a605 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-whole.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+@@ -44,3 +44,12 @@ Three edits touch code that existed before, all reached only behind `studentGoal
+ 
+ Held by `tests/integration/goalCycleStudent.test.mjs` (the switch-off refusal writes nothing; the earlier
+ functions ignore cycle goals) and by the earlier goal tests, which run with the switch off and are unchanged.
++
++## Patch 03: conferring and the look back
++
++New: `functions/shared/goalConferring.mjs`, `functions/lib/goalConferStore.js`, two callables appended to
++`functions/mathPathFunctions.js` (`conferOnClassGoal`, `reflectOnMyGoal`); `getMyGoalCycle` (patch 02) also
++sends the student what was agreed at each conference and their own look back. All box b: every one of these
++callables is refused while `studentGoals` is off and again while the goal cycles switch is off. No function that
++existed on the base changes. The records go to `studentGoalCheckIns`, a collection the base already had rules,
++deletion and an inventory entry for, and that no function wrote.
+diff --git a/functions/lib/goalConferStore.js b/functions/lib/goalConferStore.js
+new file mode 100644
+index 000000000..73aed4e9c
+--- /dev/null
++++ b/functions/lib/goalConferStore.js
+@@ -0,0 +1,132 @@
++/*
++ * CONFERENCES AND LOOK BACKS ON A CYCLE GOAL: the records (functions/shared/goalConferring.mjs is the rule).
++ *
++ * studentGoalCheckIns, server only (firestore.rules denies every browser):
++ *
++ *   {goalId}__c{n}   the n-th conference on one goal, written for the class's teacher of record
++ *   {goalId}__r      the student's look back on one goal
++ *
++ * Every read is one equality (goalId, or cycleId for a class), limited. Each record carries the student's id, so it
++ * is deleted with the student's record like the rest of their goals (functions/lib/admin.js), and is stamped with
++ * the district of the sign-in that wrote it. Reached only through the goal cycle callables
++ * (functions/mathPathFunctions.js), each behind the studentGoals switch and the goal cycles switch, both off.
++ */
++const { districtStampFor } = require("./districtStamp");
++const cycleStore = require("./goalCycleStore");
++
++// A teacher confers on a goal a few times in a cycle. Past this many on one goal, another is refused.
++const CONFERENCES_LIMIT = 20;
++const CHECK_INS_OF_GOAL_LIMIT = CONFERENCES_LIMIT + 5;
++const STUDENT_COLLECTION = "grades";
++
++let modules = null;
++const load = async () => {
++  if (!modules) {
++    const [conferring, cycles, kinds, goals] = await Promise.all([
++      import("../shared/goalConferring.mjs"), import("../shared/goalCycles.mjs"), import("../shared/goalKinds.mjs"), import("../shared/studentGoals.mjs"),
++    ]);
++    modules = { conferring, cycles, kinds, goals };
++  }
++  return modules;
++};
++const refuse = (code, message) => Object.assign(new Error(message), { code });
++
++/** One goal's conferences (oldest first) and look back: { conferences: [record], reflection: record|null }. */
++async function checkInsOfGoal(db, goalId, transaction = null) {
++  const { conferring, goals } = await load();
++  const query = db.collection(goals.STUDENT_GOAL_CHECK_INS_COLLECTION).where("goalId", "==", goalId).limit(CHECK_INS_OF_GOAL_LIMIT);
++  const snapshot = transaction ? await transaction.get(query) : await query.get();
++  const records = snapshot.docs.map((doc) => doc.data() || {});
++  return {
++    conferences: records.filter((record) => record.type === conferring.CHECK_IN_TYPE.CONFERENCE).sort((a, b) => Number(a.number) - Number(b.number)),
++    reflection: records.find((record) => record.type === conferring.CHECK_IN_TYPE.REFLECTION) || null,
++  };
++}
++
++/**
++ * The teacher of record confers with one student of the class on the student's running goal. Writes the conference
++ * with the figure as it stands; "change the plan" also changes the goal's plan; "set a new goal" ends the goal with
++ * its figure kept, so the student may set another in this cycle.
++ */
++async function conferOnGoal(db, deps, { auth, classId, studentId, teacherEmail, data, now }) {
++  const { conferring, cycles, kinds, goals } = await load();
++  if (!auth?.token) throw refuse("failed-precondition", "A conference is stamped with its teacher's own district: the sign-in is needed.");
++  const stamp = await districtStampFor(auth);
++  const id = String(studentId || "").trim();
++  if (!id || id.length > 200 || id.includes("/")) throw refuse("invalid-argument", "Choose a student.");
++  const student = await db.collection(STUDENT_COLLECTION).doc(id).get();
++  if (!student.exists || (student.data() || {}).classId !== classId) throw refuse("not-found", "That student is not in this class.");
++  const { open } = await cycleStore.openCycle(db, classId, now);
++  if (!open) throw refuse("failed-precondition", "This class has no goal cycle running.");
++  const settings = cycles.normalizeCycleSettings(open.cycle.settings);
++  const validated = conferring.validateConference(data, { notesOn: settings.conferenceNotes === true });
++  if (!validated.ok) throw refuse("invalid-argument", validated.message);
++  const { conference } = validated;
++  const running = (await cycleStore.goalsOfStudentInCycle(db, id, open.id)).find(({ goal }) => goal.status === goals.GOAL_STATUS.ACTIVE);
++  if (!running) throw refuse("failed-precondition", "This student has no goal running in this cycle.");
++  // The figure as it stands today, read before the transaction and written inside it.
++  const figure = await require("./goalFigureStore").cycleGoalFigure(db, deps, { goal: running.goal, studentId: id, classId, to: now, now });
++
++  const collection = db.collection(goals.STUDENT_GOAL_CHECK_INS_COLLECTION);
++  return db.runTransaction(async (transaction) => {
++    const fresh = (await transaction.get(running.ref)).data() || {};
++    if (fresh.status !== goals.GOAL_STATUS.ACTIVE) throw refuse("failed-precondition", "This student has no goal running in this cycle.");
++    const { conferences } = await checkInsOfGoal(db, running.id, transaction);
++    if (conferences.length >= CONFERENCES_LIMIT) throw refuse("failed-precondition", `A goal holds at most ${CONFERENCES_LIMIT} conferences.`);
++    const number = conferences.length ? Number(conferences[conferences.length - 1].number) + 1 : 1;
++    const record = conferring.buildConferenceRecord({ goalId: running.id, goal: fresh, number, conference, figure, teacherEmail, now });
++    const ref = collection.doc(conferring.conferenceId(running.id, number));
++    transaction.create(ref, stamp(ref, record));
++    if (conference.agreed === "changePlan") transaction.update(running.ref, { plan: conference.plan, updatedAt: now });
++    if (conference.agreed === "newGoal") transaction.update(running.ref, { status: kinds.CYCLE_GOAL_ENDED, endedBy: "teacher", finalFigure: figure, updatedAt: now });
++    return conferring.publicConference(record, { forTeacher: true });
++  });
++}
++
++/**
++ * The student looks back on one of their goals of their class's newest cycle: the one they name, else the newest the
++ * look back is open for. One look back a goal; choosing again replaces it while that cycle is the class's newest.
++ */
++async function reflectOnGoal(db, { auth, studentId, classId, data, now }) {
++  const { conferring, cycles, goals } = await load();
++  if (!auth?.token) throw refuse("failed-precondition", "A look back is stamped with its student's own district: the sign-in is needed.");
++  const stamp = await districtStampFor(auth);
++  const { goalId = null, ...choices } = data && typeof data === "object" && !Array.isArray(data) ? data : {};
++  const validated = conferring.validateReflection(data && typeof data === "object" ? choices : null);
++  if (!validated.ok) throw refuse("invalid-argument", validated.message);
++  const [newest] = await cycleStore.cyclesOfClass(db, classId);
++  if (!newest) throw refuse("failed-precondition", "Your class has no goal cycle yet.");
++  const cycleState = cycles.cycleState(newest.cycle, now);
++  const mine = await cycleStore.goalsOfStudentInCycle(db, studentId, newest.id);
++  const open = mine.filter(({ goal }) => conferring.reflectionOpen({ goal, cycleState }));
++  const entry = goalId === null ? open[open.length - 1] : open.find(({ id }) => id === goalId);
++  if (!entry) {
++    throw refuse("failed-precondition", mine.length ? "You can look back on your goal when it ends." : "You have no goal in this cycle to look back on.");
++  }
++  const record = conferring.buildReflectionRecord({ goalId: entry.id, goal: entry.goal, reflection: validated.reflection, now });
++  const ref = db.collection(goals.STUDENT_GOAL_CHECK_INS_COLLECTION).doc(conferring.reflectionId(entry.id));
++  await ref.set(stamp(ref, record));
++  return { goalId: entry.id, reflection: conferring.publicReflection(record) };
++}
++
++/**
++ * Add to a student's view of their cycle (goalCycleStore.cycleForStudent) what was agreed at each conference on each
++ * goal (never the teacher's note) and the look back: whether it is open, the student's own, and the choices.
++ */
++async function withStudentCheckIns(db, view) {
++  const { conferring, goals } = await load();
++  if (!view.cycle) return view;
++  const add = async (goal) => {
++    if (!goal) return goal;
++    const { conferences, reflection } = await checkInsOfGoal(db, goal.id);
++    const open = conferring.reflectionOpen({ goal: { status: goal.status || goals.GOAL_STATUS.ACTIVE }, cycleState: view.cycle.state });
++    return {
++      ...goal,
++      conferences: conferences.map((record) => conferring.publicConference(record)),
++      lookBack: { open, mine: reflection ? conferring.publicReflection(reflection) : null, choices: open ? conferring.reflectionChoices() : null },
++    };
++  };
++  return { ...view, goal: await add(view.goal), earlier: await Promise.all(view.earlier.map(add)) };
++}
++
++module.exports = { checkInsOfGoal, conferOnGoal, reflectOnGoal, withStudentCheckIns, CONFERENCES_LIMIT };
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index fc8ccc4ae..8a3153262 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -4038,7 +4038,7 @@ exports.getMyGoalCycle = onCall(withCallerDistrict("getMyGoalCycle", async (requ
+   const { db, studentId, classId } = await goalCycleStudent(request);
+   try {
+     const view = await require("./lib/goalCycleStore").cycleForStudent(db, goalFigureReaders(), { studentId, classId, now: Date.now() });
+-    return { success: true, ...view };
++    return { success: true, ...(await require("./lib/goalConferStore").withStudentCheckIns(db, view)) };
+   } catch (error) {
+     throw goalStoreError(error);
+   }
+@@ -4058,3 +4058,37 @@ exports.setMyCycleGoal = onCall(withCallerDistrict("setMyCycleGoal", async (requ
+     throw goalStoreError(error);
+   }
+ }));
++
++/*
++ * CONFERRING AND LOOKING BACK (functions/shared/goalConferring.mjs; the records are functions/lib/goalConferStore.js's).
++ * The same gates as the functions above: the class's teacher of record to confer, the student themself to look back.
++ */
++
++/**
++ * The class's teacher confers with one student on the student's running goal: `{ classId, studentId, agreed, plan?,
++ * note? }`. Writes one conference; "change the plan" changes the goal's plan; "set a new goal" ends the goal.
++ */
++exports.conferOnClassGoal = onCall(withCallerDistrict("conferOnClassGoal", async (request) => {
++  const { db, classId, teacherEmail } = await goalCycleClass(request);
++  const { agreed, plan, note } = request.data || {};
++  try {
++    const conference = await require("./lib/goalConferStore").conferOnGoal(db, goalFigureReaders(), {
++      auth: request.auth, classId, studentId: request.data?.studentId, teacherEmail, data: { agreed, plan, note }, now: Date.now(),
++    });
++    return { success: true, classId, conference };
++  } catch (error) {
++    if (error?.code === "not-found") throw new HttpsError("not-found", error.message);
++    throw goalStoreError(error);
++  }
++}));
++
++/** The student looks back on their goal: `{ helped, gotInTheWay, next, goalId? }`, each picked from the fixed lists. */
++exports.reflectOnMyGoal = onCall(withCallerDistrict("reflectOnMyGoal", async (request) => {
++  const { db, studentId, classId } = await goalCycleStudent(request);
++  try {
++    const result = await require("./lib/goalConferStore").reflectOnGoal(db, { auth: request.auth, studentId, classId, data: request.data || {}, now: Date.now() });
++    return { success: true, ...result };
++  } catch (error) {
++    throw goalStoreError(error);
++  }
++}));
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index b08a0e04b..870c6b603 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -84,7 +84,7 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
+   // And its teacher's evidence report on them (E1), which reads only.
+   // And a class's goal cycle, for its teacher (functions/shared/goalCycles.mjs), also behind the goal cycles switch.
+-  studentGoals: Object.freeze(['getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'saveClassGoalCycle', 'setMyCycleGoal', 'setMyGoal', 'suggestMyGoals']),
++  studentGoals: Object.freeze(['conferOnClassGoal', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'reflectOnMyGoal', 'saveClassGoalCycle', 'setMyCycleGoal', 'setMyGoal', 'suggestMyGoals']),
+ });
+ 
+ /**
+diff --git a/functions/shared/goalConferring.mjs b/functions/shared/goalConferring.mjs
+new file mode 100644
+index 000000000..7bff31cf6
+--- /dev/null
++++ b/functions/shared/goalConferring.mjs
+@@ -0,0 +1,158 @@
++/*
++ * CONFERRING ON A GOAL, AND LOOKING BACK ON IT. Pure: no Firestore, no clock of its own.
++ *
++ * In a class goal cycle (goalCycles.mjs) a teacher confers with each student about the student's goal, and the
++ * student looks back on the goal when it ends. Both are records of the process, kept as it happened:
++ *
++ *   a conference   written by the class's teacher of record: what the two agreed (keep going, change the plan, set
++ *                  a new goal), the figure as it stood that day with its source, and, only where the class's setting
++ *                  keeps notes, the teacher's own short note. The note is the teacher's: it is never sent to the
++ *                  student and never to anyone else.
++ *   a look back    written by the student: what helped, what got in the way and what next, each picked from a fixed
++ *                  list. Nothing is typed.
++ *
++ * Neither says why a figure is what it is. Both live in studentGoalCheckIns (server only), keyed by the goal, and
++ * carry the student's id so they are deleted with the student's record like every other.
++ */
++import { PLAN_WHEN, PLAN_WILL, GOAL_STATUS } from './studentGoals.mjs';
++import { GOAL_CYCLE_STATE } from './goalCycles.mjs';
++
++export const GOAL_CONFERRING_SCHEMA_VERSION = 1;
++export const CHECK_IN_TYPE = Object.freeze({ CONFERENCE: 'conference', REFLECTION: 'reflection' });
++
++export const CONFERENCE_AGREED = Object.freeze(['keepGoing', 'changePlan', 'newGoal']);
++export const CONFERENCE_AGREED_LABEL = Object.freeze({
++  keepGoing: 'Keep going with this goal',
++  changePlan: 'Change the plan',
++  newGoal: 'Set a new goal',
++});
++export const CONFERENCE_NOTE_MAX = 200;
++
++const refuse = (message) => ({ ok: false, message });
++const isPlain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++/** What the teacher sends when conferring: { agreed, plan? (only with changePlan), note? (only where notes are kept) }. */
++export const validateConference = (data, { notesOn = false } = {}) => {
++  if (!isPlain(data) || !CONFERENCE_AGREED.includes(data.agreed)) return refuse('Choose what you and the student agreed.');
++  let plan = null;
++  if (data.agreed === 'changePlan') {
++    if (!isPlain(data.plan) || !PLAN_WHEN.includes(data.plan.when) || !PLAN_WILL.includes(data.plan.will)) return refuse('Choose the new plan: when, and what the student will do.');
++    plan = { when: data.plan.when, will: data.plan.will };
++  } else if (data.plan !== undefined && data.plan !== null) {
++    return refuse('A new plan goes with "Change the plan".');
++  }
++  let note = null;
++  if (data.note !== undefined && data.note !== null) {
++    if (typeof data.note !== 'string') return refuse('The note is a short line of text.');
++    const text = data.note.replace(/\s+/g, ' ').trim();
++    if (text && !notesOn) return refuse('Conference notes are turned off for this class.');
++    if (text.length > CONFERENCE_NOTE_MAX) return refuse(`Keep the note to ${CONFERENCE_NOTE_MAX} characters.`);
++    note = text || null;
++  }
++  return { ok: true, conference: { agreed: data.agreed, plan, note } };
++};
++
++export const conferenceId = (goalId, number) => `${goalId}__c${number}`;
++export const reflectionId = (goalId) => `${goalId}__r`;
++
++const lower = (email) => String(email || '').trim().toLowerCase();
++const whose = (goal) => ({
++  studentId: goal.studentId, classId: goal.classId, cycleId: goal.cycleId,
++});
++
++export const buildConferenceRecord = ({ goalId, goal, number, conference, figure = null, teacherEmail, now }) => ({
++  schemaVersion: GOAL_CONFERRING_SCHEMA_VERSION,
++  type: CHECK_IN_TYPE.CONFERENCE,
++  goalId,
++  ...whose(goal),
++  number,
++  agreed: conference.agreed,
++  plan: conference.plan || null,
++  note: conference.note || null,
++  figure: figure || null,
++  teacherEmail: lower(teacherEmail),
++  authorizedTeacherEmails: [...(goal.authorizedTeacherEmails || [])],
++  at: now,
++});
++
++/** What is sent of a conference. The student is never sent the teacher's note; nobody is sent an address. */
++export const publicConference = (record, { forTeacher = false } = {}) => ({
++  number: record.number,
++  at: record.at,
++  agreed: record.agreed,
++  agreedLabel: CONFERENCE_AGREED_LABEL[record.agreed] || '',
++  plan: record.plan || null,
++  ...(forTeacher ? { note: record.note || null, figure: record.figure || null } : {}),
++});
++
++const REFLECTION = Object.freeze({
++  helped: Object.freeze({
++    question: 'What helped?',
++    options: Object.freeze([
++      ['workedExamples', 'Looking at worked examples'],
++      ['corrections', 'Doing my corrections'],
++      ['askedMyTeacher', 'Asking my teacher'],
++      ['pathSessions', 'Doing my Path sessions'],
++      ['startedEarly', 'Starting my work early'],
++      ['checkedMyProgress', 'Checking my progress'],
++      ['notSure', 'I am not sure yet'],
++    ]),
++  }),
++  gotInTheWay: Object.freeze({
++    question: 'What got in the way?',
++    options: Object.freeze([
++      ['ranOutOfTime', 'I ran out of time'],
++      ['gotStuck', 'I got stuck'],
++      ['forgot', 'I forgot'],
++      ['wasAbsent', 'I was absent'],
++      ['nothing', 'Nothing got in the way'],
++      ['wantTeacherHelp', 'I want help from my teacher'],
++    ]),
++  }),
++  next: Object.freeze({
++    question: 'What next?',
++    options: Object.freeze([
++      ['keepWorkingOnIt', 'Keep working on this'],
++      ['newGoal', 'Set a new goal'],
++      ['talkWithMyTeacher', 'Talk with my teacher first'],
++    ]),
++  }),
++});
++const REFLECTION_KEYS = Object.freeze(Object.keys(REFLECTION));
++const labelOf = (key, value) => (REFLECTION[key].options.find(([option]) => option === value) || [])[1] || '';
++
++/** The three questions with their choices, for the screens and for anything else that offers them. */
++export const reflectionChoices = () => Object.fromEntries(REFLECTION_KEYS.map((key) => [key, {
++  question: REFLECTION[key].question,
++  options: REFLECTION[key].options.map(([value, label]) => ({ value, label })),
++}]));
++
++/** What the student sends: exactly one choice for each question, and nothing else. */
++export const validateReflection = (data) => {
++  if (!isPlain(data)) return refuse('Choose one answer for each question.');
++  if (Object.keys(data).some((key) => !REFLECTION_KEYS.includes(key))) return refuse('A look back is three choices.');
++  for (const key of REFLECTION_KEYS) {
++    if (!REFLECTION[key].options.some(([value]) => value === data[key])) return refuse('Choose one answer for each question.');
++  }
++  return { ok: true, reflection: Object.fromEntries(REFLECTION_KEYS.map((key) => [key, data[key]])) };
++};
++
++/** A student may look back once the goal has ended, or once the cycle is in its looking-back days or over. */
++export const reflectionOpen = ({ goal, cycleState }) => (
++  goal.status !== GOAL_STATUS.ACTIVE || cycleState === GOAL_CYCLE_STATE.LOOKING_BACK || cycleState === GOAL_CYCLE_STATE.ENDED
++);
++
++export const buildReflectionRecord = ({ goalId, goal, reflection, now }) => ({
++  schemaVersion: GOAL_CONFERRING_SCHEMA_VERSION,
++  type: CHECK_IN_TYPE.REFLECTION,
++  goalId,
++  ...whose(goal),
++  ...Object.fromEntries(REFLECTION_KEYS.map((key) => [key, reflection[key]])),
++  authorizedTeacherEmails: [...(goal.authorizedTeacherEmails || [])],
++  at: now,
++});
++
++export const publicReflection = (record) => ({
++  at: record.at,
++  ...Object.fromEntries(REFLECTION_KEYS.map((key) => [key, { value: record[key], label: labelOf(key, record[key]) }])),
++});
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index baf95bdc0..a3dc138ad 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1177,11 +1177,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentGoalCheckIns: {
+-    holds: 'Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
+-    keyedBy: 'derived from the goal id + the week',
++    holds: 'Two kinds of record on one student goal set in a class goal cycle. A conference: the day, what the teacher and the student agreed (keep going, change the plan, set a new goal, each from a fixed list), the goal\'s figure as it stood that day, and, only where the class\'s teacher keeps notes, the teacher\'s own short note (at most 200 characters), which is never sent to the student. A look back: the student\'s three answers (what helped, what got in the way, including "I want help from my teacher", and what next), each chosen from a fixed list; nothing typed. Written only by the server, only while the studentGoals switch and the goal cycles switch are on (both off as shipped).',
++    keyedBy: 'the goal id + the conference\'s number, or the goal id for the look back',
+     studentData: ['ids', 'work', 'messages'],
+-    other: 'teacher emails of who may see it; the acknowledging teacher',
+-    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
++    other: 'teacher emails of who may see it; the conferring teacher',
++    readFrom: 'the goal cycle functions only (the class\'s teacher of record; the student for their own, without the teacher\'s note); nobody reads it from a browser (firestore.rules); never an administrator',
+     confirmed: true,
+   },
+   studentGoalWords: {
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index d7dc7fb33..0ecb295ac 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9290,6 +9290,7 @@
+     "setFamilyMessagingMode": "The platform administrator's switch for the whole feature (off, test, live, with test students' district ids); takes no record's id.",
+     "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
+     "setMyCycleGoal": "Sets the caller's own goal in their own class's cycle; takes no record id (behind studentGoals and the goal cycles switch, off).",
++    "reflectOnMyGoal": "The caller's own look back on their own goal; a goal id that is not the caller's is refused (tests/integration/goalConferring.test.mjs) (behind studentGoals and the goal cycles switch, off).",
+     "setMyGoal": "Sets the caller's own goal, a skill they name; takes no record id (behind studentGoals, off).",
+     "setStudentDataCaptureSwitch": "The platform's student data capture switches (one capture, on or off); root administrator only; takes no record id.",
+     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
+@@ -9311,6 +9312,7 @@
+     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
+     "requestMyTeamsSend": "Takes classId and an item key (the student's own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy's columns, read through a per-instance cache of the class's TEAMS copy (60 s) that would serve the previous call's world; the harness does not build that yet.",
+     "saveClassGoalCycle": "Takes classId. Behind studentGoals, off for every district: every caller is refused (failed-precondition) before anything is read or written, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class. Its own refusals are in tests/integration/goalCycles.test.mjs.",
++    "conferOnClassGoal": "Takes classId and studentId. Behind studentGoals, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read or written, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class and A.student. Its own refusals (another district, another teacher, an administrator, a student, a student of another class) are in tests/integration/goalConferring.test.mjs.",
+     "startLessonImport": "Takes course, kind, contentType, sizeBytes, fileName. Behind aiLessonImport, a switch only the server reads and off for every district as shipped: every teacher, district A's included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as A's teacher and check district B's teacher cannot read or discard the import. Its isolation is held in tests/integration/lessonImport (emulator) and tests/platform/lessonImportFunctions.test.mjs.",
+     "storeLessonNotesPdf": "Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A's own teacher cannot succeed and is no control.",
+     "submitLiveChallengeResponse": "Takes roomId and the round's token (an open Solver Race round of the caller's own invitation). A valid request carries a response in the format of the tool of the question the round drew at random, which the harness does not build yet (as gradeChallengeDryRunResponse)."
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index bb38712d7..cee72fcca 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -412,6 +412,8 @@ export const CALLABLES = Object.freeze({
+   saveClassGoalCycle: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId. Behind studentGoals, off for every district: every caller is refused (failed-precondition) before anything is read or written, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class. Its own refusals are in tests/integration/goalCycles.test.mjs.') },
+   getMyGoalCycle: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own class cycle and own goal in it; takes no record id (behind studentGoals and the goal cycles switch, off).') },
+   setMyCycleGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal in their own class\'s cycle; takes no record id (behind studentGoals and the goal cycles switch, off).') },
++  conferOnClassGoal: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId and studentId. Behind studentGoals, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read or written, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class and A.student. Its own refusals (another district, another teacher, an administrator, a student, a student of another class) are in tests/integration/goalConferring.test.mjs.') },
++  reflectOnMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own look back on their own goal; a goal id that is not the caller\'s is refused (tests/integration/goalConferring.test.mjs) (behind studentGoals and the goal cycles switch, off).') },
+   resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
+   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
+   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+diff --git a/tests/integration/goalConferring.test.mjs b/tests/integration/goalConferring.test.mjs
+new file mode 100644
+index 000000000..b8fa37c5a
+--- /dev/null
++++ b/tests/integration/goalConferring.test.mjs
+@@ -0,0 +1,229 @@
++// CONFERRING ON A GOAL AND LOOKING BACK ON IT against a real Firestore (conferOnClassGoal, reflectOnMyGoal).
++// Run through `npm run test:challenge-finish` (every tests/integration/*.test.mjs, in the Firestore emulator).
++//
++// The deployed callables, a made-up class and made-up students. The rule is unit tested in
++// tests/platform/goalConferring.test.mjs. This holds:
++//   * as shipped (the goal cycles switch off) both are refused and nothing is written;
++//   * only the class's teacher of record confers: a student, another teacher, a teacher of another district, the
++//     root administrator, a district administrator and someone signed out are refused, and nothing is written;
++//   * a conference keeps the figure as it stood; "change the plan" changes the plan; "set a new goal" ends the
++//     goal with its figure, and the student may then set another;
++//   * the teacher's note is kept only where the class keeps notes, and is never sent to the student;
++//   * a student looks back only on their own goal, only once it is open, only with the fixed choices; the look back
++//     of one student is never sent to another.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { SECOND_DISTRICT, withSecondDistrict } from '../platform/helpers/knownDistricts.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const functionsRequire = createRequire(path.join(repo, 'functions/index.js'));
++const backend = functionsRequire('./platformEntry.js');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++const tenancy = await import('../../functions/shared/districtTenancy.mjs');
++const { standInDistrictFeaturesForTest } = await import('../../functions/shared/districtFeatureGate.mjs');
++const { currentDistrictFeatures } = await import('../../functions/shared/districtFeatures.mjs');
++const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++const cycles = await import('../../functions/shared/goalCycles.mjs');
++const kinds = await import('../../functions/shared/goalKinds.mjs');
++const { PLAN_WHEN, PLAN_WILL } = await import('../../functions/shared/studentGoals.mjs');
++
++const DISTRICT = resolveDistrictProfile().id;
++const TEACHER = 'goal.confer.teacher@example.test';
++const OTHER_TEACHER = 'goal.confer.other@example.test';
++const CLASS = 'gf-class';
++const DAY = 86_400_000;
++const NOW = Date.now();
++const PLAN = { when: PLAN_WHEN[1], will: PLAN_WILL[2] };
++const NEW_PLAN = { when: PLAN_WHEN[0], will: PLAN_WILL[1] };
++const LOOK_BACK = { helped: 'corrections', gotInTheWay: 'wantTeacherHelp', next: 'talkWithMyTeacher' };
++
++const switched = async ({ goals = true, goalCycles = true }, run) => {
++  const restoreFeatures = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), studentGoals: goals });
++  const restoreTenancy = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
++  const restoreCycles = cycles.standInGoalCyclesForTest({ on: goalCycles });
++  try { return await run(); } finally { restoreCycles(); restoreTenancy(); restoreFeatures(); }
++};
++const studentAuth = (studentId, district = DISTRICT) => ({ uid: `student:${studentId}`, token: { role: 'student', studentId, [tenancy.DISTRICT_FIELD]: district } });
++const teacherAuth = (email = TEACHER, extra = {}) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT, ...extra } });
++const call = (name, auth, data = {}, switches = {}) => switched(switches, () => backend[name].run({ auth, data }));
++const refusal = async (run) => { try { await run(); return null; } catch (error) { return error; } };
++const put = (at, data) => db.doc(at).set({ [tenancy.DISTRICT_FIELD]: DISTRICT, ...data });
++const seedStudent = (studentId, classId = CLASS) => put(`grades/${studentId}`, { classId, status: 'active', firstName: studentId, lastName: 'Madeup', assignedTeacherEmail: TEACHER });
++const checkIns = async (studentId) => (await db.collection('studentGoalCheckIns').where('studentId', '==', studentId).get()).docs
++  .map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => a.id.localeCompare(b.id));
++const goalsOf = async (studentId) => (await db.collection('studentGoals').where('studentId', '==', studentId).get()).docs
++  .map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => a.startsAt - b.startsAt);
++const seedCycle = async (classId, { daysAgo = 10, weeks = 4, settings = {} } = {}) => {
++  const record = cycles.buildCycleRecord({ classId, teacherEmail: TEACHER, number: 1, settings: { ...cycles.defaultCycleSettings(), kinds: [...cycles.GOAL_KINDS_OFFERED], weeks, ...settings }, now: NOW - daysAgo * DAY });
++  await put(`classGoalCycles/${classId}__1`, record);
++  return { id: `${classId}__1`, record };
++};
++const seedGoal = async (studentId, cycle, { classId = CLASS, daysAgo = 9 } = {}) => {
++  const record = kinds.buildCycleGoalRecord({ studentId, classId, cycleId: cycle.id, choice: { kind: 'onTime', aim: 'all', plan: PLAN }, start: null, now: NOW - daysAgo * DAY, endsAt: cycle.record.endsAt, teacherEmails: [TEACHER] });
++  await put(`studentGoals/${studentId}-goal`, record);
++};
++const confer = (auth, data, switches) => call('conferOnClassGoal', auth, { classId: CLASS, studentId: 'gf-a', agreed: 'keepGoing', ...data }, switches);
++
++test('seed: a made-up class in a running cycle, three students with a goal, one without', async () => {
++  await put(`classes/${CLASS}`, { teacherOfRecord: TEACHER, status: 'active', classId: CLASS });
++  await put('classes/gf-other-class', { teacherOfRecord: OTHER_TEACHER, status: 'active', classId: 'gf-other-class' });
++  await put(`teachers/${TEACHER}`, { email: TEACHER, status: 'active', role: 'teacher' });
++  await put(`teachers/${OTHER_TEACHER}`, { email: OTHER_TEACHER, status: 'active', role: 'teacher' });
++  await Promise.all(['gf-a', 'gf-b', 'gf-c', 'gf-none'].map((id) => seedStudent(id)));
++  await seedStudent('gf-elsewhere', 'gf-other-class');
++  const cycle = await seedCycle(CLASS);
++  await Promise.all(['gf-a', 'gf-b', 'gf-c'].map((id) => seedGoal(id, cycle)));
++});
++
++test('as shipped, the goal cycles switch is off: conferring and looking back are refused and nothing is written', async () => {
++  const teacher = await refusal(() => confer(teacherAuth(), {}, { goalCycles: false }));
++  assert.equal(teacher?.code, 'failed-precondition');
++  const student = await refusal(() => call('reflectOnMyGoal', studentAuth('gf-a'), LOOK_BACK, { goalCycles: false }));
++  assert.equal(student?.code, 'failed-precondition');
++  const goalsOff = await refusal(() => confer(teacherAuth(), {}, { goals: false }));
++  assert.equal(goalsOff?.details?.districtFeatureOff, 'studentGoals');
++  assert.deepEqual(await checkIns('gf-a'), []);
++});
++
++test('only the class\'s own teacher confers: everyone else is refused and nothing is written', async () => {
++  const callers = {
++    'a student of the class': [studentAuth('gf-a'), 'permission-denied'],
++    'another teacher of the district': [teacherAuth(OTHER_TEACHER), 'permission-denied'],
++    'a teacher of another district': [teacherAuth(TEACHER, { [tenancy.DISTRICT_FIELD]: SECOND_DISTRICT }), 'permission-denied'],
++    'the root administrator': [{ uid: 'root', token: { role: 'teacher', admin: true, email: 'goal.root@example.test', email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT } }, 'permission-denied'],
++    'a district administrator': [{ uid: 'da', token: { role: 'teacher', districtAdmin: true, email: 'goal.district.admin@example.test', email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT } }, 'permission-denied'],
++    'the teacher, address not verified': [teacherAuth(TEACHER, { email_verified: false }), 'permission-denied'],
++    'someone signed out': [null, 'unauthenticated'],
++  };
++  for (const [who, [auth, code]] of Object.entries(callers)) {
++    // eslint-disable-next-line no-await-in-loop
++    const error = await refusal(() => withSecondDistrict(() => confer(auth, {})));
++    assert.equal(error?.code, code, `${who}: ${error?.code} ${error?.message}`);
++  }
++  assert.deepEqual(await checkIns('gf-a'), []);
++});
++
++test('the teacher may confer only with a student of this class who has a goal running', async () => {
++  const elsewhere = await refusal(() => confer(teacherAuth(), { studentId: 'gf-elsewhere' }));
++  assert.equal(elsewhere?.code, 'not-found');
++  const unknown = await refusal(() => confer(teacherAuth(), { studentId: 'gf-nobody' }));
++  assert.equal(unknown?.code, 'not-found');
++  const noGoal = await refusal(() => confer(teacherAuth(), { studentId: 'gf-none' }));
++  assert.equal(noGoal?.code, 'failed-precondition');
++  assert.match(noGoal.message, /no goal running/);
++  const nothingAgreed = await refusal(() => confer(teacherAuth(), { agreed: 'other' }));
++  assert.equal(nothingAgreed?.code, 'invalid-argument');
++  assert.deepEqual(await checkIns('gf-a'), []);
++});
++
++test('a conference keeps what was agreed, the figure as it stood and the teacher\'s note; the student is never sent the note', async () => {
++  const done = await confer(teacherAuth(), { note: '  Will come in at lunch on Tuesdays. ' });
++  assert.deepEqual(done.conference, {
++    number: 1, at: done.conference.at, agreed: 'keepGoing', agreedLabel: 'Keep going with this goal', plan: null,
++    note: 'Will come in at lunch on Tuesdays.', figure: { kind: 'onTime', due: 0, onTime: 0, late: 0, notFinished: 0, source: kinds.FIGURE_SOURCE.onTime },
++  });
++  const [stored] = await checkIns('gf-a');
++  assert.equal(stored.id, 'gf-a-goal__c1');
++  assert.equal(stored[tenancy.DISTRICT_FIELD], DISTRICT);
++  assert.equal(stored.teacherEmail, TEACHER);
++  assert.equal(stored.cycleId, `${CLASS}__1`);
++  const mine = await call('getMyGoalCycle', studentAuth('gf-a'));
++  assert.deepEqual(mine.goal.conferences, [{ number: 1, at: done.conference.at, agreed: 'keepGoing', agreedLabel: 'Keep going with this goal', plan: null }]);
++  assert.equal(JSON.stringify(mine).includes('lunch'), false);
++  assert.equal(JSON.stringify(mine).includes('example.test'), false);
++  // Another student of the class is sent none of it.
++  const other = await call('getMyGoalCycle', studentAuth('gf-b'));
++  assert.deepEqual(other.goal.conferences, []);
++});
++
++test('where the class keeps no notes, a note is refused and nothing is written', async () => {
++  await db.doc(`classGoalCycles/${CLASS}__1`).update({ 'settings.conferenceNotes': false });
++  const error = await refusal(() => confer(teacherAuth(), { studentId: 'gf-b', note: 'A note.' }));
++  assert.equal(error?.code, 'invalid-argument');
++  assert.deepEqual(await checkIns('gf-b'), []);
++  const plain = await confer(teacherAuth(), { studentId: 'gf-b' });
++  assert.equal(plain.conference.note, null);
++  await db.doc(`classGoalCycles/${CLASS}__1`).update({ 'settings.conferenceNotes': true });
++});
++
++test('"change the plan" changes the goal\'s plan and the goal keeps running', async () => {
++  const done = await confer(teacherAuth(), { agreed: 'changePlan', plan: NEW_PLAN });
++  assert.equal(done.conference.number, 2);
++  assert.deepEqual(done.conference.plan, NEW_PLAN);
++  const [goal] = await goalsOf('gf-a');
++  assert.deepEqual(goal.plan, NEW_PLAN);
++  assert.equal(goal.status, 'active');
++  assert.deepEqual((await call('getMyGoalCycle', studentAuth('gf-a'))).goal.plan, NEW_PLAN);
++});
++
++test('"set a new goal" ends the goal with its figure kept; the student may look back on it and set another', async () => {
++  const before = await refusal(() => call('reflectOnMyGoal', studentAuth('gf-c'), LOOK_BACK));
++  assert.equal(before?.code, 'failed-precondition', 'the look back is closed while the goal runs');
++  assert.equal((await call('getMyGoalCycle', studentAuth('gf-c'))).goal.lookBack.open, false);
++
++  await confer(teacherAuth(), { studentId: 'gf-c', agreed: 'newGoal' });
++  const [ended] = await goalsOf('gf-c');
++  assert.deepEqual([ended.status, ended.endedBy, ended.finalFigure.kind], ['ended', 'teacher', 'onTime']);
++  const again = await refusal(() => confer(teacherAuth(), { studentId: 'gf-c' }));
++  assert.equal(again?.code, 'failed-precondition', 'no goal is running to confer on');
++
++  const view = await call('getMyGoalCycle', studentAuth('gf-c'));
++  assert.equal(view.goal.status, 'ended');
++  assert.equal(view.goal.lookBack.open, true);
++  assert.deepEqual(Object.keys(view.goal.lookBack.choices), ['helped', 'gotInTheWay', 'next']);
++  assert.ok(view.choices, 'a new goal may be chosen');
++
++  const looked = await call('reflectOnMyGoal', studentAuth('gf-c'), LOOK_BACK);
++  assert.equal(looked.goalId, 'gf-c-goal');
++  assert.equal(looked.reflection.gotInTheWay.label, 'I want help from my teacher');
++  const set = await call('setMyCycleGoal', studentAuth('gf-c'), { kind: 'pathWeeks', aim: 'all', plan: PLAN });
++  assert.equal(set.goal.kind, 'pathWeeks');
++  const after = await call('getMyGoalCycle', studentAuth('gf-c'));
++  assert.equal(after.goal.kind, 'pathWeeks');
++  assert.equal(after.earlier[0].lookBack.mine.next.value, 'talkWithMyTeacher');
++});
++
++test('a look back: fixed choices only, the student\'s own goal only, replaced when chosen again, stamped', async () => {
++  for (const bad of [{ ...LOOK_BACK, helped: 'I typed this' }, { ...LOOK_BACK, words: 'typed' }, { helped: 'corrections' }]) {
++    // eslint-disable-next-line no-await-in-loop
++    const error = await refusal(() => call('reflectOnMyGoal', studentAuth('gf-c'), { ...bad, goalId: 'gf-c-goal' }));
++    assert.equal(error?.code, 'invalid-argument', JSON.stringify(bad));
++  }
++  // Another student names this student's goal: it is not theirs to look back on.
++  const notMine = await refusal(() => call('reflectOnMyGoal', studentAuth('gf-a'), { ...LOOK_BACK, goalId: 'gf-c-goal' }));
++  assert.equal(notMine?.code, 'failed-precondition');
++  const none = await refusal(() => call('reflectOnMyGoal', studentAuth('gf-none'), LOOK_BACK));
++  assert.equal(none?.code, 'failed-precondition');
++  assert.match(none.message, /no goal/);
++  const teacher = await refusal(() => call('reflectOnMyGoal', teacherAuth(), LOOK_BACK));
++  assert.equal(teacher?.code, 'permission-denied');
++
++  await call('reflectOnMyGoal', studentAuth('gf-c'), { ...LOOK_BACK, next: 'newGoal', goalId: 'gf-c-goal' });
++  const stored = (await checkIns('gf-c')).filter((record) => record.type === 'reflection');
++  assert.equal(stored.length, 1);
++  assert.equal(stored[0].id, 'gf-c-goal__r');
++  assert.equal(stored[0].next, 'newGoal');
++  assert.equal(stored[0][tenancy.DISTRICT_FIELD], DISTRICT);
++  assert.deepEqual(Object.keys(stored[0]).filter((key) => /word|text|note/i.test(key)), []);
++  // Nothing of it reaches another student.
++  assert.equal(JSON.stringify(await call('getMyGoalCycle', studentAuth('gf-b'))).includes('newGoal'), false);
++});
++
++test('in the cycle\'s looking-back days a running goal may be looked back on', async () => {
++  // Two-week cycle started 12 days ago with the look back opening 7 days before the end: it is open now.
++  await put('classes/gf-late-class', { teacherOfRecord: TEACHER, status: 'active', classId: 'gf-late-class' });
++  await seedStudent('gf-late', 'gf-late-class');
++  const cycle = await seedCycle('gf-late-class', { daysAgo: 12, weeks: 2, settings: { reflectionOpensDaysBefore: 7 } });
++  await seedGoal('gf-late', cycle, { classId: 'gf-late-class', daysAgo: 11 });
++  const view = await call('getMyGoalCycle', studentAuth('gf-late'));
++  assert.equal(view.cycle.state, 'lookingBack');
++  assert.equal(view.goal.status, 'active');
++  assert.equal(view.goal.lookBack.open, true);
++  const looked = await call('reflectOnMyGoal', studentAuth('gf-late'), LOOK_BACK);
++  assert.equal(looked.goalId, 'gf-late-goal');
++});
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index 7abf5a975..5fcd26e9c 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -108,7 +108,7 @@ const TEACHER = 'teacher@example.org';
+ const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
+ const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
+ // The goal callables (studentGoals) are a student's own too.
+-const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'getMyGoal', 'setMyGoal', 'suggestMyGoals', 'getMyGoalCycle', 'setMyCycleGoal']);
++const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'getMyGoal', 'setMyGoal', 'suggestMyGoals', 'getMyGoalCycle', 'setMyCycleGoal', 'reflectOnMyGoal']);
+ const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
+ const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
+ const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index fb6938246..2cc260614 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -65,8 +65,8 @@ export const WRAPPED = Object.freeze([
+   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
+   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
+   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
+-  // functions/mathPathFunctions.js: thirty-six callables, two scheduled jobs and the evidence trigger.
+-  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
++  // functions/mathPathFunctions.js: thirty-eight callables, two scheduled jobs and the evidence trigger.
++  'conferOnClassGoal', 'reflectOnMyGoal', 'diagnosePathSkill', 'expireAskTeacherQuestions', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
+   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
+   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+@@ -192,7 +192,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 261, wrapped: 261 },
++    callable: { functions: 263, wrapped: 263 },
+     event: { functions: 11, wrapped: 10 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 3be311b96..c77f6fdf6 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -230,6 +230,8 @@ const WIRED = Object.freeze({
+   'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
+   // A class's goal cycle, stamped with its teacher's sign-in; a goal set in it, with its student's.
+   'functions/lib/goalCycleStore.js': ['classGoalCycles', 'studentGoals'],
++  // A conference on a goal, stamped with its teacher's sign-in; a look back, with its student's.
++  'functions/lib/goalConferStore.js': ['studentGoalCheckIns'],
+   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
+   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
+   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
+diff --git a/tests/platform/goalConferring.test.mjs b/tests/platform/goalConferring.test.mjs
+new file mode 100644
+index 000000000..d6dd50fff
+--- /dev/null
++++ b/tests/platform/goalConferring.test.mjs
+@@ -0,0 +1,102 @@
++// CONFERRING ON A GOAL AND LOOKING BACK ON IT: the pure rule (functions/shared/goalConferring.mjs).
++// The records and who may write them are held in tests/integration/goalConferring.test.mjs (the emulator).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as conferring from '../../functions/shared/goalConferring.mjs';
++import { PLAN_WHEN, PLAN_WILL, GOAL_STATUS } from '../../functions/shared/studentGoals.mjs';
++import { GOAL_CYCLE_STATE } from '../../functions/shared/goalCycles.mjs';
++
++const PLAN = { when: PLAN_WHEN[0], will: PLAN_WILL[0] };
++const GOAL = { studentId: 'made-up-student', classId: 'made-up-class', cycleId: 'made-up-class__1', kind: 'onTime', status: GOAL_STATUS.ACTIVE, authorizedTeacherEmails: ['teacher@example.test'] };
++
++test('a conference says what was agreed, from a fixed list; a new plan only with "change the plan"', () => {
++  assert.deepEqual(conferring.CONFERENCE_AGREED, ['keepGoing', 'changePlan', 'newGoal']);
++  assert.deepEqual(conferring.validateConference({ agreed: 'keepGoing' }, { notesOn: true }), { ok: true, conference: { agreed: 'keepGoing', plan: null, note: null } });
++  assert.deepEqual(conferring.validateConference({ agreed: 'changePlan', plan: PLAN }, { notesOn: false }).conference, { agreed: 'changePlan', plan: PLAN, note: null });
++  assert.equal(conferring.validateConference({ agreed: 'changePlan' }, { notesOn: true }).ok, false, 'a changed plan is named');
++  assert.equal(conferring.validateConference({ agreed: 'changePlan', plan: { when: 'x', will: PLAN.will } }, { notesOn: true }).ok, false);
++  assert.equal(conferring.validateConference({ agreed: 'keepGoing', plan: PLAN }, { notesOn: true }).ok, false, 'no plan rides along with another choice');
++  assert.equal(conferring.validateConference({ agreed: 'somethingElse' }, { notesOn: true }).ok, false);
++  assert.equal(conferring.validateConference(null, { notesOn: true }).ok, false);
++});
++
++test('the teacher\'s short note: only where the class\'s setting keeps notes, trimmed, at most 200 characters', () => {
++  const kept = conferring.validateConference({ agreed: 'keepGoing', note: '  Asked for   a quiet seat.  ' }, { notesOn: true });
++  assert.equal(kept.conference.note, 'Asked for a quiet seat.');
++  assert.equal(conferring.validateConference({ agreed: 'keepGoing', note: '   ' }, { notesOn: true }).conference.note, null);
++  assert.equal(conferring.validateConference({ agreed: 'keepGoing', note: 'x'.repeat(200) }, { notesOn: true }).ok, true);
++  const long = conferring.validateConference({ agreed: 'keepGoing', note: 'x'.repeat(201) }, { notesOn: true });
++  assert.equal(long.ok, false);
++  assert.match(long.message, /200/);
++  const off = conferring.validateConference({ agreed: 'keepGoing', note: 'A note.' }, { notesOn: false });
++  assert.equal(off.ok, false);
++  assert.match(off.message, /notes are turned off/i);
++  assert.equal(conferring.validateConference({ agreed: 'keepGoing', note: 7 }, { notesOn: true }).ok, false);
++});
++
++test('a conference record names its goal, student, class and cycle, and keeps the figure as it stood with its source', () => {
++  const figure = { kind: 'onTime', due: 3, onTime: 2, late: 1, notFinished: 0, source: 'From made-up records.' };
++  const record = conferring.buildConferenceRecord({ goalId: 'g1', goal: GOAL, number: 2, conference: { agreed: 'keepGoing', plan: null, note: 'A note.' }, figure, teacherEmail: 'Teacher@Example.test', now: 1000 });
++  assert.equal(conferring.conferenceId('g1', 2), 'g1__c2');
++  assert.deepEqual(record, {
++    schemaVersion: 1, type: 'conference', goalId: 'g1', studentId: 'made-up-student', classId: 'made-up-class', cycleId: 'made-up-class__1',
++    number: 2, agreed: 'keepGoing', plan: null, note: 'A note.', figure, teacherEmail: 'teacher@example.test',
++    authorizedTeacherEmails: ['teacher@example.test'], at: 1000,
++  });
++});
++
++test('what a student is sent of a conference leaves the teacher\'s note and address out; the teacher is sent the note', () => {
++  const record = conferring.buildConferenceRecord({ goalId: 'g1', goal: GOAL, number: 1, conference: { agreed: 'newGoal', plan: null, note: 'Private.' }, figure: null, teacherEmail: 'teacher@example.test', now: 5 });
++  const student = conferring.publicConference(record);
++  assert.deepEqual(student, { number: 1, at: 5, agreed: 'newGoal', agreedLabel: 'Set a new goal', plan: null });
++  assert.equal(JSON.stringify(student).includes('Private'), false);
++  const teacher = conferring.publicConference(record, { forTeacher: true });
++  assert.equal(teacher.note, 'Private.');
++  assert.equal(JSON.stringify(teacher).includes('example.test'), false);
++});
++
++test('a look back is three choices from fixed lists, each with its plain label; nothing typed', () => {
++  const lists = conferring.reflectionChoices();
++  assert.deepEqual(Object.keys(lists), ['helped', 'gotInTheWay', 'next']);
++  for (const list of Object.values(lists)) {
++    assert.ok(list.question.endsWith('?'));
++    assert.ok(list.options.length >= 3);
++    for (const option of list.options) assert.ok(option.value && option.label, JSON.stringify(option));
++  }
++  assert.ok(lists.gotInTheWay.options.some((option) => option.value === 'wantTeacherHelp' && option.label === 'I want help from my teacher'));
++  const pick = { helped: lists.helped.options[0].value, gotInTheWay: 'wantTeacherHelp', next: lists.next.options[0].value };
++  assert.deepEqual(conferring.validateReflection(pick), { ok: true, reflection: pick });
++  assert.equal(conferring.validateReflection({ ...pick, helped: 'typed words' }).ok, false);
++  assert.equal(conferring.validateReflection({ ...pick, next: undefined }).ok, false);
++  assert.equal(conferring.validateReflection({ ...pick, words: 'anything' }).ok, false, 'nothing else is taken');
++  assert.equal(conferring.validateReflection(null).ok, false);
++});
++
++test('no wording of the choices says what caused a result', () => {
++  const text = JSON.stringify([conferring.reflectionChoices(), conferring.CONFERENCE_AGREED_LABEL]);
++  assert.equal(/\b(because of|caused|thanks to|led to|made me|improved by)\b/i.test(text), false);
++  assert.equal(/MathMaster/i.test(text), false);
++});
++
++test('the look back opens when the goal has ended or the cycle is looking back or over', () => {
++  const open = (status, state) => conferring.reflectionOpen({ goal: { ...GOAL, status }, cycleState: state });
++  assert.equal(open(GOAL_STATUS.ACTIVE, GOAL_CYCLE_STATE.RUNNING), false);
++  assert.equal(open(GOAL_STATUS.ACTIVE, GOAL_CYCLE_STATE.LOOKING_BACK), true);
++  assert.equal(open(GOAL_STATUS.ACTIVE, GOAL_CYCLE_STATE.ENDED), true);
++  assert.equal(open('ended', GOAL_CYCLE_STATE.RUNNING), true);
++  assert.equal(open(GOAL_STATUS.REACHED, GOAL_CYCLE_STATE.RUNNING), true);
++});
++
++test('a look back record and what is sent of it', () => {
++  const pick = { helped: 'askedMyTeacher', gotInTheWay: 'nothing', next: 'newGoal' };
++  const record = conferring.buildReflectionRecord({ goalId: 'g1', goal: GOAL, reflection: pick, now: 9 });
++  assert.equal(conferring.reflectionId('g1'), 'g1__r');
++  assert.deepEqual(record, {
++    schemaVersion: 1, type: 'reflection', goalId: 'g1', studentId: 'made-up-student', classId: 'made-up-class', cycleId: 'made-up-class__1',
++    ...pick, authorizedTeacherEmails: ['teacher@example.test'], at: 9,
++  });
++  const sent = conferring.publicReflection(record);
++  assert.deepEqual(Object.keys(sent), ['at', 'helped', 'gotInTheWay', 'next']);
++  assert.deepEqual(sent.helped, { value: 'askedMyTeacher', label: 'Asking my teacher' });
++  assert.equal(JSON.stringify(sent).includes('example.test'), false);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 54eaf1eef..da75e1e26 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -336,7 +336,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
+     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
+     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
+-    getClassGoalCycle saveClassGoalCycle getMyGoalCycle setMyCycleGoal
++    getClassGoalCycle saveClassGoalCycle getMyGoalCycle setMyCycleGoal conferOnClassGoal reflectOnMyGoal
+     getGoalEvidenceReport getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
+     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans

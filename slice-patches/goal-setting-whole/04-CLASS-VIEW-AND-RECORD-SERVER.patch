@@ -1,0 +1,857 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/goalClassStore.js.json b/docs/plans/switch-ledger/functions/lib/goalClassStore.js.json
+new file mode 100644
+index 000000000..7706af970
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/goalClassStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f69100f600a0345b","at":"+1,95 (added)","box":"b","what":"Goal cycles: the class's rows for its teacher. Loaded only by getClassGoalProgress, refused while studentGoals or the goal cycles switch is off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 2bdaec418..7b85c18f0 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -4,7 +4,6 @@
+ {"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
+-{"key":"1f11b7f069d3c344","at":"+3930,145","box":"b","what":"Goal cycles: the goal cycle callables, appended to the module. Each is behind studentGoals (off: refused before any read) and the goal cycles switch (off: refused before any goal or cycle record is read or written); no earlier function changes (notes/goal-setting-whole.md)"},
+ {"key":"3265dab6cdf76f8b","at":"+21","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+@@ -14,6 +13,7 @@
+ {"key":"445854f8572c5edf","at":"+3122,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"48af91e110e758ff","at":"+1867,9","box":"a","what":"weekly Path grades use the course mapping of the class's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
++{"key":"5b4be05322c9699e","at":"+3930,164","box":"b","what":"Goal cycles: the goal cycle callables, appended to the module. Each is behind studentGoals (off: refused before any read) and the goal cycles switch (off: refused before any goal or cycle record is read or written); no earlier function changes (notes/goal-setting-whole.md)"},
+ {"key":"5cb75f027bcd4ebc","at":"+3700,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+ {"key":"5f0979be9d5f0c1e","at":"+52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+index b2fe26629..a3ff6a00b 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"6e742a9d310c72f0","at":"+85,3","box":"b","what":"The goal functions listed under studentGoals (off): getGoalEvidenceReport (E1) and the goal cycle callables; no other function's entry changes (notes/goal-setting-whole.md)"},
++{"key":"9b2128b3adb1a0e1","at":"+85,3","box":"b","what":"The goal functions listed under studentGoals (off): getGoalEvidenceReport (E1) and the goal cycle callables; no other function's entry changes (notes/goal-setting-whole.md)"},
+ {"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/goalCycleRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/goalCycleRecord.mjs.json
+new file mode 100644
+index 000000000..b11550dd1
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/goalCycleRecord.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"dd703cfa9e29dbc7","at":"+1,243 (added)","box":"b","what":"Goal cycles: the teacher's printed or saved record of a cycle. Pure; imported only by the goal cycle screens, which are not in a build made with the switch off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-whole.md b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+index ceed4a605..cfee24bff 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-whole.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+@@ -53,3 +53,10 @@ sends the student what was agreed at each conference and their own look back. Al
+ callables is refused while `studentGoals` is off and again while the goal cycles switch is off. No function that
+ existed on the base changes. The records go to `studentGoalCheckIns`, a collection the base already had rules,
+ deletion and an inventory entry for, and that no function wrote.
++
++## Patch 04: the teacher's class view and the record
++
++New: `functions/lib/goalClassStore.js`, `functions/shared/goalCycleRecord.mjs`, one callable appended to
++`functions/mathPathFunctions.js` (`getClassGoalProgress`). Box b: the callable is refused while `studentGoals`
++is off and again while the goal cycles switch is off; the record rule is pure and is imported only by the
++goal cycle screens. No function that existed on the base changes.
+diff --git a/functions/lib/goalClassStore.js b/functions/lib/goalClassStore.js
+new file mode 100644
+index 000000000..7b3d297dd
+--- /dev/null
++++ b/functions/lib/goalClassStore.js
+@@ -0,0 +1,95 @@
++/*
++ * A CLASS'S GOAL CYCLE AS ITS TEACHER SEES IT: every student of the class with their goals in one cycle, each
++ * goal's figure, the conferences on it (the teacher's own notes included) and the student's look back.
++ *
++ * For the class's teacher of record only (functions/mathPathFunctions.js getClassGoalProgress, behind the
++ * studentGoals switch and the goal cycles switch, both off). Reads only, except that a goal whose cycle has stopped
++ * is ended once, as it is when its student looks (goalCycleStore.goalAsItStands). Each read is one equality,
++ * limited; a class past a limit is refused or said to be incomplete, never cut silently.
++ */
++const cycleStore = require("./goalCycleStore");
++
++const LIMITS = Object.freeze({ students: 100, goals: 500, checkIns: 3000 });
++
++let modules = null;
++const load = async () => {
++  if (!modules) {
++    const [conferring, goals, evidence, identity, membership] = await Promise.all([
++      import("../shared/goalConferring.mjs"), import("../shared/studentGoals.mjs"),
++      import("../shared/goalEvidence.mjs"), import("../shared/studentIdentity.mjs"), import("../shared/rosterMembership.mjs"),
++    ]);
++    modules = { conferring, goals, evidence, identity, membership };
++  }
++  return modules;
++};
++const refuse = (code, message) => Object.assign(new Error(message), { code });
++const readUpTo = async (query, limit) => {
++  const snapshot = await query.limit(limit + 1).get();
++  return { docs: snapshot.docs.slice(0, limit), more: snapshot.size > limit };
++};
++
++/**
++ * The rows of one cycle of a class: the cycle named, else the running one, else the last. Students are the class's
++ * students today (not turned off, not combined into another account), by name; a goal of a student who has left the
++ * class is not shown and is counted in `goalsOfStudentsNotInClass`.
++ */
++async function classProgress(db, deps, { classId, cycleId = null, now }) {
++  const { conferring, goals, evidence, identity, membership } = await load();
++  const { list, open } = await cycleStore.openCycle(db, classId, now);
++  const shown = cycleId ? list.find(({ id }) => id === cycleId) : (open || list[0] || null);
++  if (cycleId && !shown) throw refuse("not-found", "That goal cycle is not one of this class's.");
++
++  const roster = await readUpTo(db.collection("grades").where(...membership.studentsOfClassFilter(classId))
++    .select(...identity.STUDENT_IDENTITY_FIELDS, "profile.displayName", "profile.name", "profile.googleName", "status", "mergedInto"), LIMITS.students);
++  if (roster.more) throw refuse("failed-precondition", `This class has more than ${LIMITS.students} student accounts, turned-off ones included, which is more than this page can show.`);
++  const students = evidence.evidenceStudents(roster.docs.map((doc) => ({ id: doc.id, ...doc.data() })))
++    .map((student) => ({ studentId: student.id, name: identity.studentNameForStorage({ ...student, studentId: student.id }) || null }))
++    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "en") || a.studentId.localeCompare(b.studentId));
++  if (!shown) return { cycle: null, studentsInClass: students.length, students: [], goalsOfStudentsNotInClass: 0, incomplete: false };
++
++  const [goalDocs, checkInDocs] = await Promise.all([
++    readUpTo(db.collection(goals.STUDENT_GOALS_COLLECTION).where("cycleId", "==", shown.id), LIMITS.goals),
++    readUpTo(db.collection(goals.STUDENT_GOAL_CHECK_INS_COLLECTION).where("cycleId", "==", shown.id), LIMITS.checkIns),
++  ]);
++  const byStudent = new Map();
++  for (const doc of goalDocs.docs) {
++    const goal = doc.data() || {};
++    byStudent.set(goal.studentId, [...(byStudent.get(goal.studentId) || []), { id: doc.id, ref: doc.ref, goal }]);
++  }
++  const checkIns = new Map();
++  for (const doc of checkInDocs.docs) {
++    const record = doc.data() || {};
++    checkIns.set(record.goalId, [...(checkIns.get(record.goalId) || []), record]);
++  }
++  const inClass = new Set(students.map((student) => student.studentId));
++  const shared = {};
++  const rows = [];
++  for (const student of students) {
++    const entries = (byStudent.get(student.studentId) || []).sort((a, b) => Number(a.goal.startsAt) - Number(b.goal.startsAt));
++    const standing = [];
++    for (const entry of entries) {
++      // One student after another: the class's work is read once (shared) and each goal ends at most once.
++      // eslint-disable-next-line no-await-in-loop
++      const goal = await cycleStore.goalAsItStands(db, deps, { entry, cycle: shown.cycle, studentId: student.studentId, classId, now, shared });
++      const records = checkIns.get(entry.id) || [];
++      const reflection = records.find((record) => record.type === conferring.CHECK_IN_TYPE.REFLECTION) || null;
++      standing.push({
++        ...goal,
++        endedBy: entry.goal.endedBy || null,
++        conferences: records.filter((record) => record.type === conferring.CHECK_IN_TYPE.CONFERENCE)
++          .sort((a, b) => Number(a.number) - Number(b.number)).map((record) => conferring.publicConference(record, { forTeacher: true })),
++        lookBack: reflection ? conferring.publicReflection(reflection) : null,
++      });
++    }
++    rows.push({ ...student, goals: standing });
++  }
++  return {
++    cycle: await cycleStore.teacherCycle(shown, now),
++    studentsInClass: students.length,
++    students: rows,
++    goalsOfStudentsNotInClass: [...byStudent.keys()].filter((studentId) => !inClass.has(studentId)).length,
++    incomplete: goalDocs.more || checkInDocs.more,
++  };
++}
++
++module.exports = { classProgress, LIMITS };
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 8a3153262..e1d9e1f9d 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -4092,3 +4092,22 @@ exports.reflectOnMyGoal = onCall(withCallerDistrict("reflectOnMyGoal", async (re
+     throw goalStoreError(error);
+   }
+ }));
++
++/**
++ * The class's students with their goals in one cycle (`cycleId`, else the running or the last one): each goal's
++ * figure with its source, the conferences on it and the student's look back. For the class's teacher of record only.
++ * The teacher's printed or saved record is built from this in the teacher's own browser; nothing stores it.
++ */
++exports.getClassGoalProgress = onCall(withCallerDistrict("getClassGoalProgress", async (request) => {
++  const { db, classId } = await goalCycleClass(request);
++  const asked = request.data?.cycleId;
++  const cycleId = typeof asked === "string" && asked && asked.length <= 300 && !asked.includes("/") ? asked : null;
++  if (asked !== undefined && asked !== null && !cycleId) throw new HttpsError("invalid-argument", "Choose a goal cycle.");
++  try {
++    const progress = await require("./lib/goalClassStore").classProgress(db, goalFigureReaders(), { classId, cycleId, now: Date.now() });
++    return { success: true, classId, ...progress };
++  } catch (error) {
++    if (error?.code === "not-found") throw new HttpsError("not-found", error.message);
++    throw goalStoreError(error);
++  }
++}));
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 870c6b603..a1448a1e5 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -84,7 +84,7 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
+   // And its teacher's evidence report on them (E1), which reads only.
+   // And a class's goal cycle, for its teacher (functions/shared/goalCycles.mjs), also behind the goal cycles switch.
+-  studentGoals: Object.freeze(['conferOnClassGoal', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'reflectOnMyGoal', 'saveClassGoalCycle', 'setMyCycleGoal', 'setMyGoal', 'suggestMyGoals']),
++  studentGoals: Object.freeze(['conferOnClassGoal', 'getClassGoalCycle', 'getClassGoalProgress', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'reflectOnMyGoal', 'saveClassGoalCycle', 'setMyCycleGoal', 'setMyGoal', 'suggestMyGoals']),
+ });
+ 
+ /**
+diff --git a/functions/shared/goalCycleRecord.mjs b/functions/shared/goalCycleRecord.mjs
+new file mode 100644
+index 000000000..1105edc5d
+--- /dev/null
++++ b/functions/shared/goalCycleRecord.mjs
+@@ -0,0 +1,243 @@
++/*
++ * THE RECORD OF A CLASS GOAL CYCLE. Pure: no Firestore, no clock, nothing stored.
++ *
++ * What the class's teacher prints or saves at any point in a cycle: the process (how long the cycle ran, how many
++ * students set a goal and of which kinds, the conferences held, the look backs) and where the goals stand, in plain
++ * words. It is the teacher's own page: it is built in the teacher's browser from what getClassGoalProgress sent that
++ * teacher, and no function stores it or sends it to anyone.
++ *
++ * Every number is a count of the rows it was given, and every figure names the records it was counted from. Nothing
++ * says why a figure is what it is: things are shown in the order they happened.
++ *
++ * A copy shows no student unless the teacher chooses so each time. Without students, numbers that would point to a
++ * child are left out (a class under 10, one or two students with a goal, or every student on one line), in the same
++ * words as the earlier goals page.
++ */
++import { CYCLE_GOAL_KIND } from './goalKinds.mjs';
++import { GOAL_KINDS_OFFERED } from './goalCycles.mjs';
++import { reflectionChoices } from './goalConferring.mjs';
++import { WEEK_TIME_ZONE } from './weeklyPathGrade.mjs';
++
++export const NOT_A_RATING = 'These are goals students chose for themselves. This page is not a rating, of a student or of a teacher.';
++export const EVIDENCE_LINE = 'I may use this page as my own evidence for my appraisal. It is not a rating.';
++export const IN_ORDER = 'Shown in the order things happened. It does not say one caused the other.';
++export const TOO_FEW_STUDENTS = 'Too few students to show numbers without names.';
++export const EVERY_STUDENT_ON_ONE_LINE = 'Numbers are left out because they would describe every student.';
++export const OTHER_ANSWERS = 'Other answers, fewer than 3 students each';
++export const NO_NAME = 'No name on file';
++export const RECORD_HEADINGS = Object.freeze({
++  process: 'The process', outcomes: 'Where the goals stand', lookBacks: 'Students looking back', timeline: 'In order',
++  students: 'Students', sources: 'Where the figures come from', notes: 'My notes',
++});
++const COPY_FLOOR = 3;
++const COPY_CLASS_FLOOR = 10;
++
++export const KIND_NAME = Object.freeze({ skill: 'a skill', onTime: 'work turned in on time', pathWeeks: 'weekly Path', testScore: 'the next Test' });
++export const RESULT_LABEL = Object.freeze({ reached: 'Reached', notYet: 'Not yet', nothingToCount: 'Nothing to count yet', active: 'Still running' });
++const ENDED_LABEL = Object.freeze({ teacher: 'Ended at a conference', student: 'Changed by the student' });
++
++const many = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : more}`;
++const newestGoal = (student) => student.goals[student.goals.length - 1] || null;
++
++/** The day an instant falls on, as the record prints it. An end is shown as its last day, not the midnight after. */
++export const recordDay = (instant) => new Date(Number(instant)).toLocaleDateString('en-US', { timeZone: WEEK_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' });
++const lastDay = (instant) => recordDay(Number(instant) - 60 * 1000);
++const cycleStop = (cycle) => Number(cycle.closedAt) || Number(cycle.endsAt);
++
++/** The counts of one class's cycle, from its rows (getClassGoalProgress): { studentsInClass, students: [{ goals }] }. */
++export const progressTotals = ({ studentsInClass = 0, students = [] } = {}) => {
++  const goals = students.flatMap((student) => student.goals);
++  const conferences = goals.flatMap((goal) => goal.conferences || []);
++  const newest = students.map(newestGoal).filter(Boolean);
++  const standing = (status) => newest.filter((goal) => goal.status === status).length;
++  return {
++    studentsInClass,
++    withGoal: newest.length,
++    goalsSet: goals.length,
++    byKind: Object.fromEntries(GOAL_KINDS_OFFERED.map((kind) => [kind, goals.filter((goal) => goal.kind === kind).length])),
++    conferences: conferences.length,
++    studentsConferred: students.filter((student) => student.goals.some((goal) => (goal.conferences || []).length)).length,
++    planChanges: conferences.filter((conference) => conference.agreed === 'changePlan').length,
++    newGoals: conferences.filter((conference) => conference.agreed === 'newGoal').length,
++    lookBacks: students.filter((student) => student.goals.some((goal) => goal.lookBack)).length,
++    outcomes: { reached: standing('reached'), notYet: standing('notYet'), nothingToCount: standing('nothingToCount'), running: standing('active') },
++  };
++};
++
++/** A goal in the student's own words, as they chose it. */
++export const goalSentence = (goal) => {
++  if (goal.kind === CYCLE_GOAL_KIND.ON_TIME) return goal.aim === 'allButOne' ? 'Turn in all my work on time, except one piece' : 'Turn in all my work on time';
++  if (goal.kind === CYCLE_GOAL_KIND.PATH_WEEKS) return goal.aim === 'allButOne' ? 'Finish my weekly Path every week but one' : 'Finish my weekly Path every week';
++  if (goal.kind === CYCLE_GOAL_KIND.TEST_SCORE) return `Score ${goal.aim} or more on my next Test`;
++  return goal.target === 'mastered' ? `Reach Mastered on ${goal.standard}` : `Move up one level on ${goal.standard}`;
++};
++
++/** A figure in one plain sentence. It says what the records hold, never why. */
++export const figureSentence = (figure) => {
++  if (!figure) return '';
++  if (figure.incomplete) return 'There is more work on record than this page counts, so no figure is shown.';
++  if (figure.kind === CYCLE_GOAL_KIND.ON_TIME) {
++    if (!figure.due) return 'No work has come due yet.';
++    return `${figure.onTime} of ${many(figure.due, 'piece')} of work due ${figure.due === 1 ? 'was' : 'were'} turned in on time.`;
++  }
++  if (figure.kind === CYCLE_GOAL_KIND.PATH_WEEKS) {
++    if (!figure.weeks) return 'No weekly Path has come due yet.';
++    return `${figure.hit} of ${many(figure.weeks, 'weekly Path')} ${figure.weeks === 1 ? 'was' : 'were'} finished.`;
++  }
++  if (figure.kind === CYCLE_GOAL_KIND.TEST_SCORE) {
++    return figure.score === null || figure.score === undefined ? 'No Test has been given back yet.' : `Scored ${figure.score} on the next Test.`;
++  }
++  return `Started at ${figure.started || 'no level'}. Now at ${figure.now || 'no level'}.`;
++};
++
++export const resultLabel = (goal) => RESULT_LABEL[goal.status] || ENDED_LABEL[goal.endedBy] || 'Ended';
++
++/** Why a copy without students has no numbers, in the words it says instead; null when it has them. */
++export const recordWithoutNumbers = (totals) => {
++  if (!totals.withGoal) return null;
++  if (totals.studentsInClass < COPY_CLASS_FLOOR || totals.withGoal < COPY_FLOOR) return TOO_FEW_STUDENTS;
++  return Object.values(totals.outcomes).includes(totals.studentsInClass) ? EVERY_STUDENT_ON_ONE_LINE : null;
++};
++
++const lengthLine = (cycle) => {
++  const weeks = many(Number(cycle.settings?.weeks) || 0, 'week');
++  if (cycle.state !== 'ended') return `The cycle is planned for ${weeks} and is still running.`;
++  return cycle.closedAt ? `The cycle was planned for ${weeks} and was closed on ${recordDay(cycle.closedAt)}.` : `The cycle ran ${weeks}.`;
++};
++
++const processLines = (cycle, totals) => {
++  const lines = [lengthLine(cycle)];
++  if (!totals.withGoal) return [...lines, 'No student has set a goal yet.'];
++  lines.push(`${totals.withGoal} of ${many(totals.studentsInClass, 'student')} set a goal.${totals.goalsSet > totals.withGoal ? ` ${totals.goalsSet} goals were set in all.` : ''}`);
++  const kinds = GOAL_KINDS_OFFERED.filter((kind) => totals.byKind[kind] > 0).sort((a, b) => totals.byKind[b] - totals.byKind[a]);
++  lines.push(`Goals by kind: ${kinds.map((kind) => `${KIND_NAME[kind]} ${totals.byKind[kind]}`).join(', ')}.`);
++  lines.push(totals.conferences ? `I held ${many(totals.conferences, 'conference')}, with ${many(totals.studentsConferred, 'student')}.` : 'I have held no conferences yet.');
++  const agreed = [];
++  if (totals.planChanges) agreed.push(`At ${many(totals.planChanges, 'conference')} we changed the plan.`);
++  if (totals.newGoals) agreed.push(`At ${agreed.length ? totals.newGoals : many(totals.newGoals, 'conference')} we agreed to set a new goal.`);
++  if (agreed.length) lines.push(agreed.join(' '));
++  lines.push(totals.lookBacks ? `${many(totals.lookBacks, 'student')} looked back on their goal.` : 'No student has looked back on a goal yet.');
++  return lines;
++};
++
++const outcomeLines = (totals) => [
++  ['reached', totals.outcomes.reached], ['notYet', totals.outcomes.notYet], ['nothingToCount', totals.outcomes.nothingToCount], ['active', totals.outcomes.running],
++].filter(([, count]) => count > 0).map(([status, count]) => `${RESULT_LABEL[status]}: ${many(count, 'student')}`);
++
++/** Each look back question with the answers three or more students gave; the rest are named only as "other". */
++const lookBackTallies = (students) => {
++  const given = students.flatMap((student) => student.goals.filter((goal) => goal.lookBack).map((goal) => ({ studentId: student.studentId, lookBack: goal.lookBack })));
++  if (!given.length) return [];
++  return Object.entries(reflectionChoices()).map(([key, { question, options }]) => {
++    const counts = options.map(({ value, label }) => ({ label, count: new Set(given.filter(({ lookBack }) => lookBack[key]?.value === value).map(({ studentId }) => studentId)).size }));
++    return {
++      question,
++      lines: counts.filter(({ count }) => count >= COPY_FLOOR).sort((a, b) => b.count - a.count).map(({ label, count }) => `${label}: ${many(count, 'student')}`),
++      other: counts.some(({ count }) => count > 0 && count < COPY_FLOOR) ? OTHER_ANSWERS : null,
++    };
++  });
++};
++
++/** What happened, by day, oldest first: counts only. */
++const timelineOf = (cycle, students) => {
++  const days = new Map();
++  const at = (instant, part, { end = false } = {}) => {
++    const key = Number(instant) - (end ? 60 * 1000 : 0);
++    const day = recordDay(key);
++    const entry = days.get(day) || { day, first: key, started: 0, ended: 0, goals: 0, conferences: 0, lookBacks: 0 };
++    entry[part] += 1;
++    entry.first = Math.min(entry.first, key);
++    days.set(day, entry);
++  };
++  at(cycle.startsAt, 'started');
++  if (cycle.state === 'ended') at(cycleStop(cycle), 'ended', { end: !cycle.closedAt });
++  for (const goal of students.flatMap((student) => student.goals)) {
++    at(goal.startsAt, 'goals');
++    for (const conference of goal.conferences || []) at(conference.at, 'conferences');
++    if (goal.lookBack) at(goal.lookBack.at, 'lookBacks');
++  }
++  return [...days.values()].sort((a, b) => a.first - b.first).map((entry) => ({
++    day: entry.day,
++    text: [
++      entry.started ? 'The cycle started.' : null,
++      entry.ended ? 'The cycle ended.' : null,
++      entry.goals ? `${many(entry.goals, 'goal')} set.` : null,
++      entry.conferences ? `${many(entry.conferences, 'conference')}.` : null,
++      entry.lookBacks ? `${many(entry.lookBacks, 'look back')}.` : null,
++    ].filter(Boolean).join(' '),
++  }));
++};
++
++const initialsOf = (name) => String(name || '').split(/\s+/).filter(Boolean).map((word) => `${word[0].toUpperCase()}.`).join(' ');
++const lookBackLine = (lookBack) => `${recordDay(lookBack.at)}. What helped: ${lookBack.helped.label}. What got in the way: ${lookBack.gotInTheWay.label}. What next: ${lookBack.next.label}.`;
++
++const studentEntries = (students, { include, withNotes }) => students.filter((student) => student.goals.length).map((student) => ({
++  name: include === 'initials' ? (initialsOf(student.name) || NO_NAME) : (student.name || NO_NAME),
++  goals: student.goals.map((goal) => ({
++    goal: goalSentence(goal),
++    setOn: recordDay(goal.startsAt),
++    result: resultLabel(goal),
++    figure: figureSentence(goal.figure),
++    conferences: (goal.conferences || []).map((conference) => `${recordDay(conference.at)}: ${conference.agreedLabel}${withNotes && conference.note ? `. Note: ${conference.note}` : ''}`),
++    lookBack: goal.lookBack ? lookBackLine(goal.lookBack) : null,
++  })),
++}));
++
++/**
++ * Everything on the record. `include`: 'no' (always the starting choice), 'initials' or 'names'; `withNotes` puts
++ * the teacher's own conference notes beside each conference, and only on a copy with students; `notes` is what the
++ * teacher types on the page itself (not stored). Null where the class has no cycle.
++ */
++export const cycleRecord = (progress, { classLabel = '', include = 'no', withNotes = false, notes = '' } = {}) => {
++  const { cycle, students = [] } = progress || {};
++  if (!cycle) return null;
++  const totals = progressTotals(progress);
++  const withStudents = include === 'initials' || include === 'names';
++  const withoutNumbers = withStudents ? null : recordWithoutNumbers(totals);
++  const timeline = withoutNumbers ? [] : timelineOf(cycle, students);
++  return {
++    title: `Goal cycle ${cycle.number}: ${classLabel}`,
++    dates: `${recordDay(cycle.startsAt)} to ${cycle.closedAt ? recordDay(cycle.closedAt) : lastDay(cycle.endsAt)}`,
++    notARating: NOT_A_RATING,
++    withoutNumbers,
++    process: withoutNumbers ? [lengthLine(cycle)] : processLines(cycle, totals),
++    outcomes: withoutNumbers ? [] : outcomeLines(totals),
++    lookBacks: withoutNumbers ? [] : lookBackTallies(students),
++    inOrder: timeline.length ? IN_ORDER : null,
++    timeline,
++    students: withStudents ? studentEntries(students, { include, withNotes: withNotes === true }) : [],
++    sources: withoutNumbers ? [] : [...new Set(students.flatMap((student) => student.goals).map((goal) => goal.figure?.source).filter(Boolean))].sort(),
++    notes: String(notes || '').trim(),
++    evidence: EVIDENCE_LINE,
++  };
++};
++
++/** The record as plain text, to save: the same lines in the same order as the printed page. */
++export const recordAsText = (page) => {
++  if (!page) return '';
++  const section = (heading, lines) => (lines.length ? ['', heading, ...lines] : []);
++  return [
++    page.title,
++    page.dates,
++    '',
++    page.notARating,
++    ...(page.withoutNumbers ? ['', page.withoutNumbers] : []),
++    ...section(RECORD_HEADINGS.process, page.process),
++    ...section(RECORD_HEADINGS.outcomes, page.outcomes),
++    ...section(RECORD_HEADINGS.lookBacks, page.lookBacks.flatMap((entry) => [entry.question, ...entry.lines.map((line) => `  ${line}`), ...(entry.other ? [`  ${entry.other}`] : [])])),
++    ...section(RECORD_HEADINGS.timeline, page.timeline.length ? [page.inOrder, ...page.timeline.map((entry) => `${entry.day}: ${entry.text}`)] : []),
++    ...section(RECORD_HEADINGS.students, page.students.flatMap((student) => [
++      student.name,
++      ...student.goals.flatMap((goal) => [
++        `  Goal: ${goal.goal}. Set ${goal.setOn}. ${goal.result}.`,
++        ...(goal.figure ? [`  ${goal.figure}`] : []),
++        ...goal.conferences.map((line) => `  Conference, ${line}`),
++        ...(goal.lookBack ? [`  Looking back, ${goal.lookBack}`] : []),
++      ]),
++    ])),
++    ...section(RECORD_HEADINGS.sources, page.sources),
++    ...section(RECORD_HEADINGS.notes, page.notes ? [page.notes] : []),
++    '',
++    page.evidence,
++  ].join('\n');
++};
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 0ecb295ac..d9a2b9523 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9313,6 +9313,7 @@
+     "requestMyTeamsSend": "Takes classId and an item key (the student's own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy's columns, read through a per-instance cache of the class's TEAMS copy (60 s) that would serve the previous call's world; the harness does not build that yet.",
+     "saveClassGoalCycle": "Takes classId. Behind studentGoals, off for every district: every caller is refused (failed-precondition) before anything is read or written, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class. Its own refusals are in tests/integration/goalCycles.test.mjs.",
+     "conferOnClassGoal": "Takes classId and studentId. Behind studentGoals, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read or written, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class and A.student. Its own refusals (another district, another teacher, an administrator, a student, a student of another class) are in tests/integration/goalConferring.test.mjs.",
++    "getClassGoalProgress": "Takes classId and, optionally, cycleId. Behind studentGoals, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class. Its own refusals (another district, another teacher, an administrator, a student, a cycle of another class) are in tests/integration/goalClassProgress.test.mjs.",
+     "startLessonImport": "Takes course, kind, contentType, sizeBytes, fileName. Behind aiLessonImport, a switch only the server reads and off for every district as shipped: every teacher, district A's included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as A's teacher and check district B's teacher cannot read or discard the import. Its isolation is held in tests/integration/lessonImport (emulator) and tests/platform/lessonImportFunctions.test.mjs.",
+     "storeLessonNotesPdf": "Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A's own teacher cannot succeed and is no control.",
+     "submitLiveChallengeResponse": "Takes roomId and the round's token (an open Solver Race round of the caller's own invitation). A valid request carries a response in the format of the tool of the question the round drew at random, which the harness does not build yet (as gradeChallengeDryRunResponse)."
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index cee72fcca..74dabade7 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -414,6 +414,7 @@ export const CALLABLES = Object.freeze({
+   setMyCycleGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal in their own class\'s cycle; takes no record id (behind studentGoals and the goal cycles switch, off).') },
+   conferOnClassGoal: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId and studentId. Behind studentGoals, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read or written, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class and A.student. Its own refusals (another district, another teacher, an administrator, a student, a student of another class) are in tests/integration/goalConferring.test.mjs.') },
+   reflectOnMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own look back on their own goal; a goal id that is not the caller\'s is refused (tests/integration/goalConferring.test.mjs) (behind studentGoals and the goal cycles switch, off).') },
++  getClassGoalProgress: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId and, optionally, cycleId. Behind studentGoals, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on (with stamping and the goal cycles switch on), drive it with A.class. Its own refusals (another district, another teacher, an administrator, a student, a cycle of another class) are in tests/integration/goalClassProgress.test.mjs.') },
+   resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
+   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
+   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+diff --git a/tests/integration/goalClassProgress.test.mjs b/tests/integration/goalClassProgress.test.mjs
+new file mode 100644
+index 000000000..9e0170176
+--- /dev/null
++++ b/tests/integration/goalClassProgress.test.mjs
+@@ -0,0 +1,169 @@
++// A CLASS'S GOAL CYCLE AS ITS TEACHER SEES IT against a real Firestore (getClassGoalProgress), and the record the
++// teacher prints or saves from it (functions/shared/goalCycleRecord.mjs).
++// Run through `npm run test:challenge-finish` (every tests/integration/*.test.mjs, in the Firestore emulator).
++//
++// The deployed callable, a made-up class and made-up students. This holds:
++//   * as shipped (the goal cycles switch off) it is refused;
++//   * only the class's teacher of record is answered: a student, another teacher, a teacher of another district,
++//     the root administrator, a district administrator and someone signed out are refused;
++//   * the rows are the class's students today, each with their own goals, figures, conferences and look back, and
++//     nothing of a student who has left the class or of another class;
++//   * a goal whose cycle has stopped is ended once by the teacher's read, as by the student's;
++//   * the record made from the answer names no student unless the teacher chooses to.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { SECOND_DISTRICT, withSecondDistrict } from '../platform/helpers/knownDistricts.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const functionsRequire = createRequire(path.join(repo, 'functions/index.js'));
++const backend = functionsRequire('./platformEntry.js');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++const tenancy = await import('../../functions/shared/districtTenancy.mjs');
++const { standInDistrictFeaturesForTest } = await import('../../functions/shared/districtFeatureGate.mjs');
++const { currentDistrictFeatures } = await import('../../functions/shared/districtFeatures.mjs');
++const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++const cycles = await import('../../functions/shared/goalCycles.mjs');
++const kinds = await import('../../functions/shared/goalKinds.mjs');
++const record = await import('../../functions/shared/goalCycleRecord.mjs');
++const { PLAN_WHEN, PLAN_WILL } = await import('../../functions/shared/studentGoals.mjs');
++
++const DISTRICT = resolveDistrictProfile().id;
++const TEACHER = 'goal.class.teacher@example.test';
++const OTHER_TEACHER = 'goal.class.other@example.test';
++const CLASS = 'gp-class';
++const DAY = 86_400_000;
++const NOW = Date.now();
++const PLAN = { when: PLAN_WHEN[1], will: PLAN_WILL[2] };
++
++const switched = async ({ goals = true, goalCycles = true }, run) => {
++  const restoreFeatures = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), studentGoals: goals });
++  const restoreTenancy = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
++  const restoreCycles = cycles.standInGoalCyclesForTest({ on: goalCycles });
++  try { return await run(); } finally { restoreCycles(); restoreTenancy(); restoreFeatures(); }
++};
++const studentAuth = (studentId) => ({ uid: `student:${studentId}`, token: { role: 'student', studentId, [tenancy.DISTRICT_FIELD]: DISTRICT } });
++const teacherAuth = (email = TEACHER, extra = {}) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT, ...extra } });
++const call = (name, auth, data = {}, switches = {}) => switched(switches, () => backend[name].run({ auth, data }));
++const refusal = async (run) => { try { await run(); return null; } catch (error) { return error; } };
++const put = (at, data) => db.doc(at).set({ [tenancy.DISTRICT_FIELD]: DISTRICT, ...data });
++const seedStudent = (studentId, firstName, classId = CLASS, extra = {}) => put(`grades/${studentId}`, { classId, status: 'active', firstName, lastName: 'Madeup', assignedTeacherEmail: TEACHER, ...extra });
++const seedCycle = async (classId, number, { daysAgo, weeks = 4 }) => {
++  const cycle = cycles.buildCycleRecord({ classId, teacherEmail: TEACHER, number, settings: { ...cycles.defaultCycleSettings(), kinds: [...cycles.GOAL_KINDS_OFFERED], weeks }, now: NOW - daysAgo * DAY });
++  await put(`classGoalCycles/${classId}__${number}`, cycle);
++  return { id: `${classId}__${number}`, record: cycle };
++};
++const seedGoal = async (studentId, cycle, choice, { classId = CLASS, daysAgo } = {}) => {
++  const goal = kinds.buildCycleGoalRecord({ studentId, classId, cycleId: cycle.id, choice: { plan: PLAN, ...choice }, start: null, now: NOW - daysAgo * DAY, endsAt: cycle.record.endsAt, teacherEmails: [TEACHER] });
++  await put(`studentGoals/${studentId}-${cycle.id}`, goal);
++};
++const progress = (auth = teacherAuth(), data = {}, switches) => call('getClassGoalProgress', auth, { classId: CLASS, ...data }, switches);
++
++test('seed: a made-up class with a past cycle and a running one', async () => {
++  await put(`classes/${CLASS}`, { teacherOfRecord: TEACHER, status: 'active', classId: CLASS });
++  await put('classes/gp-other-class', { teacherOfRecord: OTHER_TEACHER, status: 'active', classId: 'gp-other-class' });
++  await seedStudent('gp-zed', 'Zed');
++  await seedStudent('gp-amy', 'Amy');
++  await seedStudent('gp-bo', 'Bo');
++  await seedStudent('gp-cy', 'Cy');
++  await seedStudent('gp-off', 'Off', CLASS, { status: 'disabled' });
++  await seedStudent('gp-left', 'Left', 'gp-other-class');
++  const past = await seedCycle(CLASS, 1, { daysAgo: 60, weeks: 2 });
++  const running = await seedCycle(CLASS, 2, { daysAgo: 10 });
++  await seedCycle('gp-other-class', 1, { daysAgo: 10 });
++  await seedGoal('gp-amy', past, { kind: 'onTime', aim: 'all' }, { daysAgo: 59 });
++  await seedGoal('gp-amy', running, { kind: 'onTime', aim: 'all' }, { daysAgo: 9 });
++  await seedGoal('gp-bo', running, { kind: 'testScore', aim: 80 }, { daysAgo: 9 });
++  await seedGoal('gp-zed', running, { kind: 'pathWeeks', aim: 'all' }, { daysAgo: 8 });
++  // A student who set a goal here and has since moved to another class.
++  await seedGoal('gp-left', running, { kind: 'onTime', aim: 'all' }, { daysAgo: 9 });
++});
++
++test('as shipped, the goal cycles switch is off: the class view is refused', async () => {
++  assert.equal((await refusal(() => progress(teacherAuth(), {}, { goalCycles: false })))?.code, 'failed-precondition');
++  assert.equal((await refusal(() => progress(teacherAuth(), {}, { goals: false })))?.details?.districtFeatureOff, 'studentGoals');
++});
++
++test('only the class\'s own teacher is answered', async () => {
++  const callers = {
++    'a student of the class': [studentAuth('gp-amy'), 'permission-denied'],
++    'another teacher of the district': [teacherAuth(OTHER_TEACHER), 'permission-denied'],
++    'a teacher of another district': [teacherAuth(TEACHER, { [tenancy.DISTRICT_FIELD]: SECOND_DISTRICT }), 'permission-denied'],
++    'the root administrator': [{ uid: 'root', token: { role: 'teacher', admin: true, email: 'goal.root@example.test', email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT } }, 'permission-denied'],
++    'a district administrator': [{ uid: 'da', token: { role: 'teacher', districtAdmin: true, email: 'goal.district.admin@example.test', email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT } }, 'permission-denied'],
++    'the teacher, address not verified': [teacherAuth(TEACHER, { email_verified: false }), 'permission-denied'],
++    'someone signed out': [null, 'unauthenticated'],
++  };
++  for (const [who, [auth, code]] of Object.entries(callers)) {
++    // eslint-disable-next-line no-await-in-loop
++    const error = await refusal(() => withSecondDistrict(() => progress(auth)));
++    assert.equal(error?.code, code, `${who}: ${error?.code} ${error?.message}`);
++  }
++});
++
++test('the rows: the class\'s students today by name, each with their own goals, figures, conferences and look back', async () => {
++  await call('conferOnClassGoal', teacherAuth(), { classId: CLASS, studentId: 'gp-amy', agreed: 'keepGoing', note: 'Sits at the front now.' });
++  await call('conferOnClassGoal', teacherAuth(), { classId: CLASS, studentId: 'gp-zed', agreed: 'newGoal' });
++  await call('reflectOnMyGoal', studentAuth('gp-zed'), { helped: 'pathSessions', gotInTheWay: 'ranOutOfTime', next: 'newGoal' });
++
++  const view = await progress();
++  assert.equal(view.cycle.id, `${CLASS}__2`);
++  assert.equal(view.cycle.state, 'running');
++  assert.equal(view.studentsInClass, 4);
++  assert.deepEqual(view.students.map((student) => [student.studentId, student.name, student.goals.length]), [
++    ['gp-amy', 'Amy Madeup', 1], ['gp-bo', 'Bo Madeup', 1], ['gp-cy', 'Cy Madeup', 0], ['gp-zed', 'Zed Madeup', 1],
++  ]);
++  assert.equal(view.goalsOfStudentsNotInClass, 1);
++  assert.equal(view.incomplete, false);
++  const [amy, bo, , zed] = view.students;
++  assert.deepEqual(amy.goals[0].figure, { kind: 'onTime', due: 0, onTime: 0, late: 0, notFinished: 0, source: kinds.FIGURE_SOURCE.onTime });
++  assert.deepEqual(amy.goals[0].conferences.map((conference) => [conference.number, conference.agreed, conference.note]), [[1, 'keepGoing', 'Sits at the front now.']]);
++  assert.equal(amy.goals[0].lookBack, null);
++  assert.deepEqual(bo.goals[0].figure, { kind: 'testScore', score: null, source: kinds.FIGURE_SOURCE.testScore });
++  assert.deepEqual([zed.goals[0].status, zed.goals[0].endedBy], ['ended', 'teacher']);
++  assert.equal(zed.goals[0].lookBack.helped.label, 'Doing my Path sessions');
++  const text = JSON.stringify(view);
++  assert.equal(text.includes('example.test'), false, 'no address is sent');
++  assert.equal(/gp-left|gp-off|Left Madeup|Off Madeup/.test(text), false, 'nothing of a student who left or whose account is off');
++});
++
++test('a past cycle by its id; a cycle of another class is not found', async () => {
++  const past = await progress(teacherAuth(), { cycleId: `${CLASS}__1` });
++  assert.equal(past.cycle.state, 'ended');
++  assert.deepEqual(past.students.filter((student) => student.goals.length).map((student) => student.studentId), ['gp-amy']);
++  // The past cycle's goal is ended once, by this read, and stored.
++  assert.equal(past.students[0].goals[0].status, 'nothingToCount');
++  const stored = (await db.doc(`studentGoals/gp-amy-${CLASS}__1`).get()).data();
++  assert.equal(stored.status, 'nothingToCount');
++  const again = await progress(teacherAuth(), { cycleId: `${CLASS}__1` });
++  assert.deepEqual(again.students, past.students);
++  assert.equal((await db.doc(`studentGoals/gp-amy-${CLASS}__1`).get()).data().updatedAt, stored.updatedAt);
++
++  const other = await refusal(() => progress(teacherAuth(), { cycleId: 'gp-other-class__1' }));
++  assert.equal(other?.code, 'not-found');
++  assert.equal((await refusal(() => progress(teacherAuth(), { cycleId: 'a/b' })))?.code, 'invalid-argument');
++  assert.equal((await refusal(() => progress(teacherAuth(), { cycleId: 7 })))?.code, 'invalid-argument');
++});
++
++test('the record made from the answer: no student and no note unless the teacher chooses; a small class has no numbers', async () => {
++  const view = await progress();
++  const plain = record.cycleRecord(view, { classLabel: 'Made-up class' });
++  assert.equal(plain.withoutNumbers, 'Too few students to show numbers without names.');
++  assert.equal(/Madeup|front/.test(record.recordAsText(plain)), false);
++  const named = record.recordAsText(record.cycleRecord(view, { classLabel: 'Made-up class', include: 'names', withNotes: true }));
++  for (const part of ['Amy Madeup', 'Turn in all my work on time', 'No work has come due yet.', 'Note: Sits at the front now.', 'I held 2 conferences, with 2 students.', 'Ended at a conference', kinds.FIGURE_SOURCE.onTime]) {
++    assert.ok(named.includes(part), part);
++  }
++  assert.equal(named.includes('Cy Madeup'), false, 'a student with no goal is not listed');
++});
++
++test('a class with no cycle yet: nothing to show, and still only its students are counted', async () => {
++  await put('classes/gp-empty', { teacherOfRecord: TEACHER, status: 'active', classId: 'gp-empty' });
++  await seedStudent('gp-solo', 'Solo', 'gp-empty');
++  const view = await call('getClassGoalProgress', teacherAuth(), { classId: 'gp-empty' });
++  assert.deepEqual({ ...view }, { success: true, classId: 'gp-empty', cycle: null, studentsInClass: 1, students: [], goalsOfStudentsNotInClass: 0, incomplete: false });
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 2cc260614..80f771ac0 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -65,8 +65,8 @@ export const WRAPPED = Object.freeze([
+   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
+   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
+   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
+-  // functions/mathPathFunctions.js: thirty-eight callables, two scheduled jobs and the evidence trigger.
+-  'conferOnClassGoal', 'reflectOnMyGoal', 'diagnosePathSkill', 'expireAskTeacherQuestions', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
++  // functions/mathPathFunctions.js: thirty-nine callables, two scheduled jobs and the evidence trigger.
++  'conferOnClassGoal', 'reflectOnMyGoal', 'getClassGoalProgress', 'diagnosePathSkill', 'expireAskTeacherQuestions', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
+   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
+   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+@@ -192,7 +192,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 263, wrapped: 263 },
++    callable: { functions: 264, wrapped: 264 },
+     event: { functions: 11, wrapped: 10 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/goalCycleRecord.test.mjs b/tests/platform/goalCycleRecord.test.mjs
+new file mode 100644
+index 000000000..7eeab2b6f
+--- /dev/null
++++ b/tests/platform/goalCycleRecord.test.mjs
+@@ -0,0 +1,162 @@
++// THE RECORD OF A CLASS GOAL CYCLE: the pure rule (functions/shared/goalCycleRecord.mjs). What the class's teacher
++// prints or saves: the process and the outcomes, in plain words, counted from what the server sent.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as record from '../../functions/shared/goalCycleRecord.mjs';
++import { FIGURE_SOURCE } from '../../functions/shared/goalKinds.mjs';
++
++const DAY = 86_400_000;
++const START = Date.UTC(2026, 8, 14, 15); // a made-up Monday morning, Central
++const goal = (over = {}) => ({
++  id: 'g', kind: 'onTime', aim: 'all', plan: { when: 'feelStuck', will: 'askMyTeacher' }, startsAt: START + DAY, endsAt: START + 28 * DAY,
++  status: 'active', figure: { kind: 'onTime', due: 3, onTime: 2, late: 1, notFinished: 0, source: FIGURE_SOURCE.onTime }, conferences: [], lookBack: null, ...over,
++});
++const conference = (number, at, over = {}) => ({ number, at, agreed: 'keepGoing', agreedLabel: 'Keep going with this goal', plan: null, note: null, figure: null, ...over });
++const lookBack = (at, over = {}) => ({ at, helped: { value: 'corrections', label: 'Doing my corrections' }, gotInTheWay: { value: 'gotStuck', label: 'I got stuck' }, next: { value: 'newGoal', label: 'Set a new goal' }, ...over });
++const student = (n, goals) => ({ studentId: `s${n}`, name: `Made-up Student${n}`, goals });
++const cycle = { id: 'c__1', number: 1, startsAt: START, endsAt: START + 28 * DAY, closedAt: null, state: 'ended', settings: { weeks: 4, kinds: ['skill', 'onTime', 'pathWeeks'] } };
++const classOf = (students, studentsInClass = 12) => ({ cycle, studentsInClass, students });
++
++const TWELVE = classOf([
++  student(1, [goal({ status: 'reached', conferences: [conference(1, START + 3 * DAY), conference(2, START + 10 * DAY, { agreed: 'changePlan', agreedLabel: 'Change the plan', note: 'A private note.' })], lookBack: lookBack(START + 27 * DAY) })]),
++  student(2, [goal({ status: 'reached', conferences: [conference(1, START + 3 * DAY)], lookBack: lookBack(START + 27 * DAY) })]),
++  student(3, [goal({ status: 'notYet', conferences: [conference(1, START + 4 * DAY)], lookBack: lookBack(START + 28 * DAY, { gotInTheWay: { value: 'wantTeacherHelp', label: 'I want help from my teacher' } }) })]),
++  student(4, [
++    goal({ id: 'g-old', status: 'ended', endedBy: 'teacher', conferences: [conference(1, START + 5 * DAY, { agreed: 'newGoal', agreedLabel: 'Set a new goal' })] }),
++    goal({ id: 'g-new', kind: 'pathWeeks', aim: 'allButOne', startsAt: START + 6 * DAY, status: 'reached', figure: { kind: 'pathWeeks', weeks: 3, hit: 2, source: FIGURE_SOURCE.pathWeeks } }),
++  ]),
++  student(5, [goal({ kind: 'skill', aim: undefined, standard: 'A.3C', target: 'oneLevel', start: { status: 'Developing', estimate: 60 }, status: 'notYet', figure: { kind: 'skill', started: 'Developing', now: 'Developing', source: FIGURE_SOURCE.skill } })]),
++  student(6, [goal({ kind: 'testScore', aim: 80, status: 'nothingToCount', figure: { kind: 'testScore', score: null, source: FIGURE_SOURCE.testScore } })]),
++  ...[7, 8, 9, 10, 11, 12].map((n) => student(n, [])),
++]);
++
++test('the totals are counted from the rows: goals by kind, conferences, look backs, and each student\'s newest goal once', () => {
++  assert.deepEqual(record.progressTotals(TWELVE), {
++    studentsInClass: 12, withGoal: 6, goalsSet: 7,
++    byKind: { skill: 1, onTime: 4, pathWeeks: 1, testScore: 1 },
++    conferences: 5, studentsConferred: 4, planChanges: 1, newGoals: 1, lookBacks: 3,
++    outcomes: { reached: 3, notYet: 2, nothingToCount: 1, running: 0 },
++  });
++});
++
++test('a goal and its figure are said in plain words, and the figure names its source', () => {
++  assert.equal(record.goalSentence(goal()), 'Turn in all my work on time');
++  assert.equal(record.goalSentence(goal({ aim: 'allButOne' })), 'Turn in all my work on time, except one piece');
++  assert.equal(record.goalSentence(goal({ kind: 'pathWeeks', aim: 'all' })), 'Finish my weekly Path every week');
++  assert.equal(record.goalSentence(goal({ kind: 'pathWeeks', aim: 'allButOne' })), 'Finish my weekly Path every week but one');
++  assert.equal(record.goalSentence(goal({ kind: 'testScore', aim: 80 })), 'Score 80 or more on my next Test');
++  assert.equal(record.goalSentence(goal({ kind: 'skill', standard: 'A.3C', target: 'oneLevel' })), 'Move up one level on A.3C');
++  assert.equal(record.goalSentence(goal({ kind: 'skill', standard: 'A.3C', target: 'mastered' })), 'Reach Mastered on A.3C');
++  assert.equal(record.figureSentence(goal().figure), '2 of 3 pieces of work due were turned in on time.');
++  assert.equal(record.figureSentence({ kind: 'onTime', due: 1, onTime: 1 }), '1 of 1 piece of work due was turned in on time.');
++  assert.equal(record.figureSentence({ kind: 'onTime', due: 0, onTime: 0 }), 'No work has come due yet.');
++  assert.equal(record.figureSentence({ kind: 'pathWeeks', weeks: 3, hit: 2 }), '2 of 3 weekly Paths were finished.');
++  assert.equal(record.figureSentence({ kind: 'pathWeeks', weeks: 0, hit: 0 }), 'No weekly Path has come due yet.');
++  assert.equal(record.figureSentence({ kind: 'testScore', score: null }), 'No Test has been given back yet.');
++  assert.equal(record.figureSentence({ kind: 'testScore', score: 84 }), 'Scored 84 on the next Test.');
++  assert.equal(record.figureSentence({ kind: 'skill', started: 'Developing', now: 'Secure' }), 'Started at Developing. Now at Secure.');
++  assert.equal(record.figureSentence({ kind: 'onTime', due: 3, onTime: 2, incomplete: true }), 'There is more work on record than this page counts, so no figure is shown.');
++  assert.equal(record.figureSentence(null), '');
++});
++
++test('the record without students: the process and the outcomes, the fixed sentences, no name and no note', () => {
++  const page = record.cycleRecord(TWELVE, { classLabel: 'Algebra 1, period 3' });
++  assert.equal(page.title, 'Goal cycle 1: Algebra 1, period 3');
++  assert.equal(page.dates, 'Sep 14, 2026 to Oct 12, 2026');
++  assert.equal(page.notARating, 'These are goals students chose for themselves. This page is not a rating, of a student or of a teacher.');
++  assert.equal(page.evidence, 'I may use this page as my own evidence for my appraisal. It is not a rating.');
++  assert.deepEqual(page.process, [
++    'The cycle ran 4 weeks.',
++    '6 of 12 students set a goal. 7 goals were set in all.',
++    'Goals by kind: work turned in on time 4, a skill 1, weekly Path 1, the next Test 1.',
++    'I held 5 conferences, with 4 students.',
++    'At 1 conference we changed the plan. At 1 we agreed to set a new goal.',
++    '3 students looked back on their goal.',
++  ]);
++  assert.deepEqual(page.outcomes, ['Reached: 3 students', 'Not yet: 2 students', 'Nothing to count yet: 1 student']);
++  assert.equal(page.inOrder, 'Shown in the order things happened. It does not say one caused the other.');
++  assert.deepEqual(page.timeline.slice(0, 3), [
++    { day: 'Sep 14, 2026', text: 'The cycle started.' },
++    { day: 'Sep 15, 2026', text: '6 goals set.' },
++    { day: 'Sep 17, 2026', text: '2 conferences.' },
++  ]);
++  assert.deepEqual(page.timeline[page.timeline.length - 1], { day: 'Oct 12, 2026', text: 'The cycle ended. 1 look back.' });
++  assert.deepEqual(page.students, []);
++  assert.deepEqual(page.sources, [FIGURE_SOURCE.onTime, FIGURE_SOURCE.pathWeeks, FIGURE_SOURCE.skill, FIGURE_SOURCE.testScore].sort());
++  const text = JSON.stringify(page);
++  assert.equal(/Made-up|Student\d|private note/i.test(text), false);
++});
++
++test('look back answers are tallied only for an answer three or more students gave', () => {
++  const page = record.cycleRecord(TWELVE, { classLabel: 'A class' });
++  assert.deepEqual(page.lookBacks, [
++    { question: 'What helped?', lines: ['Doing my corrections: 3 students'], other: null },
++    { question: 'What got in the way?', lines: [], other: 'Other answers, fewer than 3 students each' },
++    { question: 'What next?', lines: ['Set a new goal: 3 students'], other: null },
++  ]);
++});
++
++test('numbers are left out of a copy without students where they would point to a child', () => {
++  const small = record.cycleRecord(classOf(TWELVE.students.slice(0, 6), 6), { classLabel: 'A class' });
++  assert.equal(small.withoutNumbers, 'Too few students to show numbers without names.');
++  assert.deepEqual([small.process, small.outcomes, small.lookBacks, small.timeline, small.sources], [['The cycle ran 4 weeks.'], [], [], [], []]);
++  const two = record.cycleRecord(classOf([...TWELVE.students.slice(0, 2), ...TWELVE.students.slice(6)], 12), { classLabel: 'A class' });
++  assert.equal(two.withoutNumbers, 'Too few students to show numbers without names.');
++  const all = classOf(Array.from({ length: 10 }, (_, n) => student(n, [goal({ status: 'reached' })])), 10);
++  const every = record.cycleRecord(all, { classLabel: 'A class' });
++  assert.equal(every.withoutNumbers, 'Numbers are left out because they would describe every student.');
++  assert.deepEqual(every.outcomes, []);
++  // With students chosen, the teacher has chosen to name them: the numbers are shown.
++  assert.equal(record.cycleRecord(all, { classLabel: 'A class', include: 'names' }).withoutNumbers, null);
++});
++
++test('students are on the record only when chosen: by name or by initials, with the teacher\'s notes only when asked', () => {
++  const names = record.cycleRecord(TWELVE, { classLabel: 'A class', include: 'names' });
++  assert.equal(names.students.length, 6, 'students with no goal are not listed');
++  assert.deepEqual(names.students[0], {
++    name: 'Made-up Student1',
++    goals: [{
++      goal: 'Turn in all my work on time', setOn: 'Sep 15, 2026', result: 'Reached',
++      figure: '2 of 3 pieces of work due were turned in on time.',
++      conferences: ['Sep 17, 2026: Keep going with this goal', 'Sep 24, 2026: Change the plan'],
++      lookBack: 'Oct 11, 2026. What helped: Doing my corrections. What got in the way: I got stuck. What next: Set a new goal.',
++    }],
++  });
++  assert.equal(JSON.stringify(names).includes('private note'), false);
++  assert.deepEqual(names.students[3].goals.map((entry) => entry.result), ['Ended at a conference', 'Reached']);
++  const initials = record.cycleRecord(TWELVE, { classLabel: 'A class', include: 'initials' });
++  assert.equal(initials.students[0].name, 'M. S.');
++  const notes = record.cycleRecord(TWELVE, { classLabel: 'A class', include: 'names', withNotes: true });
++  assert.equal(notes.students[0].goals[0].conferences[1], 'Sep 24, 2026: Change the plan. Note: A private note.');
++  assert.equal(record.cycleRecord(TWELVE, { classLabel: 'A class', include: 'no', withNotes: true }).students.length, 0);
++  assert.equal(JSON.stringify(record.cycleRecord(TWELVE, { classLabel: 'A class', include: 'no', withNotes: true })).includes('private note'), false);
++});
++
++test('a running cycle says so, and the teacher\'s own closing words are kept as typed', () => {
++  const running = record.cycleRecord({ ...TWELVE, cycle: { ...cycle, state: 'running' } }, { classLabel: 'A class', notes: '  We met on Mondays. ' });
++  assert.equal(running.process[0], 'The cycle is planned for 4 weeks and is still running.');
++  assert.equal(running.timeline.some((entry) => /ended/.test(entry.text)), false);
++  assert.equal(running.notes, 'We met on Mondays.');
++});
++
++test('no cycle, or a class with no goals yet: a record with nothing to count says so', () => {
++  assert.equal(record.cycleRecord({ cycle: null, studentsInClass: 12, students: [] }, { classLabel: 'A class' }), null);
++  const empty = record.cycleRecord(classOf(TWELVE.students.slice(6), 12), { classLabel: 'A class' });
++  assert.equal(empty.withoutNumbers, null);
++  assert.deepEqual(empty.process.slice(1), ['No student has set a goal yet.']);
++  assert.deepEqual(empty.outcomes, []);
++});
++
++test('saved as text: every line of the page in order, ending with the evidence line; and no word of cause', () => {
++  const page = record.cycleRecord(TWELVE, { classLabel: 'Algebra 1, period 3', include: 'names', notes: 'My own words.' });
++  const text = record.recordAsText(page);
++  const lines = text.split('\n').filter(Boolean);
++  assert.equal(lines[0], 'Goal cycle 1: Algebra 1, period 3');
++  assert.equal(lines[lines.length - 1], 'I may use this page as my own evidence for my appraisal. It is not a rating.');
++  for (const part of ['Sep 14, 2026 to Oct 12, 2026', 'I held 5 conferences, with 4 students.', 'Reached: 3 students', 'Made-up Student1', 'My own words.', FIGURE_SOURCE.onTime, page.inOrder, page.notARating]) {
++    assert.ok(text.includes(part), part);
++  }
++  const fixed = record.recordAsText(record.cycleRecord(TWELVE, { classLabel: 'A class' }));
++  assert.equal(/\b(because of|caused by|thanks to|led to|as a result|improved|growth|MathMaster)\b/i.test(fixed), false);
++  assert.equal(/T-?TESS/i.test(fixed), false);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index da75e1e26..8531e9817 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -336,7 +336,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
+     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
+     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
+-    getClassGoalCycle saveClassGoalCycle getMyGoalCycle setMyCycleGoal conferOnClassGoal reflectOnMyGoal
++    getClassGoalCycle saveClassGoalCycle getMyGoalCycle setMyCycleGoal conferOnClassGoal reflectOnMyGoal getClassGoalProgress
+     getGoalEvidenceReport getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
+     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
