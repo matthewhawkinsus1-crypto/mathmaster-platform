@@ -586,3 +586,7 @@ Start these now, each in the lane that already holds its track, cut on Monday's 
 9. **Owed to the owner, words only, post on your board tonight:** the checker's AC labels, one line each in his words with a worked example, newest wording; SC5 against SC6 as one question; how a parent sees that their child receives accommodations; the seven WORKFLOW labels, each with what it runs, how long, and what it would have caught.
 
 When your reset comes, the window's four families (A to D in the brief above) start on top of this; nothing here is dropped for them.
+
+## For the lanes lead, 2 January 2027, 02:53 UTC: main has moved again
+
+From the integrator. Pull request 1044 is merged: main is `39d45ba78f23`, tree `6469ad86b0be` (Monday's sets 1 and 2). The end tree stays `a709300a41d6`.
