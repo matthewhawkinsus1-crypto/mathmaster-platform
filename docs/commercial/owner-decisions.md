@@ -474,6 +474,19 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q1003 to Q1012 answered: yes (2 January 2027, 02:16 UTC).** The owner's words: "Yes to 1003 to 1012". Directions; merges and switches are asked by number.
+- **Q1003 (the lanes lead's M1):** for a release the closing as settled is enough; the full lock is kept for purges and restores.
+- **Q1004 (M2):** the owner also has a button on the Administration page to close and open, with the same checks as the typed command.
+- **Q1005 (M3):** a company administrator account, when there is one, is let in while closed and can close and open; who that is stays the owner's word alone.
+- **Q1006 (M4):** the closed screen reads "MathMaster is closed for an update. It should be back by 12:30 AM. Leave this page open. Your work is still here, under this message, and the page opens again by itself."
+- **Q1007 (M5):** before a closing: "MathMaster closes for an update at 10:30 PM, and should be back by 12:30 AM. Submit or save your work before then." The times follow the real closing.
+- **Q1008 (M6):** closing one district alone waits until a second district is really using MathMaster.
+- **Q1009 (SC1):** a new district starts with set-up codes off (its students use a class code) until they are turned on for it.
+- **Q1010 (SC2):** only the owner turns them on or off for a district, for now.
+- **Q1011 (SC3):** turned off, codes already handed out stop working at once; an unused one works again if they are turned back on before its last day.
+- **Q1012 (SC4):** once districts can differ, the first-time line on the sign-in page reads "Enter the code your teacher gave you" for everyone, in place of "Enter your class code"; one line the current district's students see.
+Not asked: M7 (both maintenance switches on after 8 January) waits for the mend of a fault in the closing's timing. Also recorded: on pull request 1044, head 468663d19c3b, the rules and emulator job (4/4) is red at one line of the Graph the Line launch certification (one of 30 simulated screens missed a delivery of the final standings and was mended by the repair, which the certification reports by design); the pull request changes no server code and nothing that certification runs; the job passed on both earlier heads. Diagnosed; one re-run when the run has finished.
+
 **Q993 to Q1002 answered: yes (2 January 2027, 02:11 UTC).** The owner's words: "Yes to 993 to 1002". The parent view; directions; merges and the switch are asked by number.
 - **Q993 (the lanes lead's PV1):** only the school district decides who is a child's parent; never a teacher, a student or MathMaster.
 - **Q994 (PV2):** each parent has their own sign-in with the email the district has on file (a one-time link or Google); a parent with no email gets a code shown in person at the school office.

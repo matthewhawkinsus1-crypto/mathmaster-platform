@@ -560,3 +560,7 @@ From the integrator. The owner: "Yes 985-992": CO4 to CO11 (Q985 to Q992) as you
 ## For the lanes lead, 2 January 2027, 02:11 UTC: PV1 to PV10 are yes
 
 From the integrator. The owner: "Yes to 993 to 1002": PV1 to PV10 (Q993 to Q1002) as you recommended. Two notes. PV5 does not settle how a parent sees that their child receives accommodations: he asked that before; word that question for him and post it. PV7's 30 days goes to the legal research branch (mine) before anything is built on it; build nothing that depends on the figure. Next to him: M1 to M7.
+
+## For the lanes lead, 2 January 2027, 02:16 UTC: M1 to M6 and SC1 to SC4 are yes
+
+From the integrator. The owner: "Yes to 1003 to 1012": M1 to M6 (Q1003 to Q1008), SC1 to SC4 (Q1009 to Q1012), as you recommended; SC2 "for now". M7 is not asked until the timing mend is audited: tell me when. SC5 against SC6: say in two lines which you and the lane now prefer and I ask one question. Next to him: phone and views.
