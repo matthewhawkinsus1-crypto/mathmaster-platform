@@ -19,7 +19,7 @@
  *   node tests/browser/blankSubmit.mjs [--shots=<dir>] [--only=<view/tool>]
  *
  * It starts its own harness (teacherWorkflow/newStudentView.vite.config.mjs:
- * the new view is opened only where the address asks for it) on port 5290 and
+ * the new view, unless the address asks for today's with classic=1) on port 5290 and
  * stops it at the end; BLANK_SUBMIT_HARNESS_ORIGIN names one already running.
  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
  */
@@ -62,7 +62,8 @@ const browser = await chromium.launch(launchOptions);
 const STUDENT = '910004';
 const BLANK_LABEL = 'Submit — enter an answer first';
 const VIEWS = {
-  today: { as: 'student', studentId: STUDENT },
+  // The new view is every student's: today's is asked for by name.
+  today: { as: 'student', studentId: STUDENT, classic: '1' },
   new: { as: 'student', studentId: STUDENT, studentView: 'new' },
   preview: { as: 'teacher' },
 };
@@ -128,7 +129,9 @@ const run = async (viewName, toolName) => {
   const submit = page.getByRole('button', { name: /^Submit/ }).last();
   await submit.waitFor({ timeout: 60000 });
   await wait(1000);
-  if (viewName === 'new') check(`${label}: the new frame is on screen`, await page.locator('[data-student-frame-places]').count() > 0 || await page.locator('[class*="sv-"]').count() > 0);
+  const framed = await page.locator('[data-student-frame-places]').count() > 0 || await page.locator('[class*="sv-"]').count() > 0;
+  if (viewName === 'new') check(`${label}: the new frame is on screen`, framed);
+  if (viewName === 'today') check(`${label}: today's view is on screen`, !framed && await page.locator('.mathmaster-focus-view-button').filter({ visible: true }).count() === 1);
 
   const recorded = () => page.evaluate((id) => ({
     grade: window.__mmHarnessStore.get(`grades/${id}`)?.gradesByAssignment?.['a-today'] || {},
