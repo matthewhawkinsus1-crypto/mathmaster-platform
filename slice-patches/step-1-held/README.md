@@ -14,10 +14,12 @@
 **Joined tree `b5224f3a75f4`**, on Monday's end tree `261cd45ad920`. Cut on 2 January, before the last two sets were on main. The platform suite, tools, audits and builds are clean on it and the ledger is clean; the browser jobs are running.
 **No audit has read it yet.** It moves once more if another set goes on main before step 1, or if an audit asks for something.
 
-`JOIN-WITH-MONDAYS-END.patch`, sha256 `41dc8dc5e5cfa371d206bb7ceb895f66bf766bbf39d4083efdc9ba845aa48fda`, holds every clash settled and every mend. To build the tree:
+`JOIN-WITH-MONDAYS-END.bundle`, sha256 `69b6204eacf1d14dcc5ae2d833ebdb3e39e704f0f8e77425765c949cf17fb771`, holds the joined commit itself: `4967156747c9cc3656cc44c309cd52493763c8b0`, whose parents are step 1's end `293a25167f` and pull request 1048's head `f70b8c2cfa22`. To have it:
 
-1. `git merge-tree --write-tree 293a25167f <a commit whose tree is 261cd45ad920>` (pull request 1048's head, `f70b8c2cfa22`, is one). It reports clashes and gives the tree `d73e382149af`.
-2. `git read-tree -u --reset d73e382149af`, then `git apply --index` the patch. `git write-tree` must give `b5224f3a75f4`.
+1. `git fetch origin claude/lane-after-release-set pull/1048/head`
+2. `git fetch slice-patches/step-1-held/JOIN-WITH-MONDAYS-END.bundle step-1-join:step-1-join`. `git rev-parse step-1-join^{tree}` must begin with `b5224f3a75f4`.
+
+`JOIN-WITH-MONDAYS-END.patch`, sha256 `41dc8dc5e5cfa371d206bb7ceb895f66bf766bbf39d4083efdc9ba845aa48fda`, is for reading only: every clash settled and every mend, against the tree git's own merge gave here (`d73e382149af`). Another version of git can give another tree there, and then it does not apply.
 
 The join holds step 1 only: nothing of steps 2, 3 or 4. What is in the patch, beside ledger records:
 
