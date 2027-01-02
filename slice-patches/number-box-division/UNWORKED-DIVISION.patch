@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
-index b98de4f4ff..cfeab4d041 100644
+index b98de4f4ff..e810d65088 100644
 --- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 @@ -1,8 +1,10 @@
@@ -9,15 +9,16 @@ index b98de4f4ff..cfeab4d041 100644
  {"key":"18f190c8840b50c5","at":"+397","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"1d05fc13cc26e663","at":"+532,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
-+{"key":"2d5cb299edc39e5e","at":"+367,15","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
++{"key":"2b45107fa0817a39","at":"+395,2","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
  {"key":"32e5cfb75212971d","at":"+52","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."},
  {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
-@@ -13,6 +15,7 @@
+@@ -13,6 +15,8 @@
  {"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"d2c6af12db7365f9","at":"+411,4","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
++{"key":"c8aebff70ad34d5c","at":"+420,4","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
++{"key":"d1054db261205786","at":"+367,22","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
  {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
  ]
@@ -222,6 +223,23 @@ index 0000000000..0c7e3fbcd4
 +{"key":"2ec8715157d39dc7","at":"+3","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
 +{"key":"fa63506e7528bc29","at":"+32,3","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."}
 +]
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+index 9ee3f1ac0c..c1922690de 100644
+--- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
++++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+@@ -1,6 +1,11 @@
+ [
+ {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"1cfc7e23b6bdcd9b","at":"+160","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
+ {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
++{"key":"838f163ba621f2a3","at":"+150,7","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
++{"key":"9bb1fdb563047855","at":"+179,4","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
+ {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+-{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
++{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
++{"key":"e2e9f9640bef3633","at":"+455","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."},
++{"key":"ea7c535fccf7f5ae","at":"+42","box":"a","what":"The owner's Q928: in a number box a division that works out to a whole number, or that holds a decimal, is to be worked out first, and the box says so before a try is spent; a box may ask for a decimal. Notes: docs/plans/switch-ledger/notes/number-box-division.md. Tests: tests/platform/numberBoxDivision.test.mjs."}
+ ]
 diff --git a/drafts/grade6.json b/drafts/grade6.json
 index 98da0746b3..cdc7a75b72 100644
 --- a/drafts/grade6.json
@@ -293,7 +311,7 @@ index e03eb0dc19..cdfb1e040f 100644
    }
  }
 diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
-index 210baf2f3c..383237741d 100644
+index 210baf2f3c..8a95bda162 100644
 --- a/functions/lib/mathPath.js
 +++ b/functions/lib/mathPath.js
 @@ -157,7 +157,7 @@ async function answerFormRules() {
@@ -305,7 +323,7 @@ index 210baf2f3c..383237741d 100644
  const answerFormOf = (field) => (ANSWER_FORM_RULES.includes(field?.answerForm) ? { answerForm: field.answerForm } : {});
  
  // Feedback, hints and the solution review. Loaded the same lazy way, and shared
-@@ -364,6 +364,21 @@ function inIssuedOrder(choices, order) {
+@@ -364,12 +364,36 @@ function inIssuedOrder(choices, order) {
    return fits ? order.map((place) => choices[place]) : choices;
  }
  
@@ -316,9 +334,16 @@ index 210baf2f3c..383237741d 100644
 +// reading as answerEquivalence divisionKeyKind, which this CommonJS module
 +// cannot load here (tests/platform/numberBoxDivision.test.mjs keeps them the same).
 +const KEY_DIVISION = /^(?:[a-z]=)?[+-]?\(?[+-]?(?:\\[dt]?frac\{\(?[+-]?([\d.]+)\)?\}\{\(?[+-]?([\d.]+)\)?\}|\(?[+-]?([\d.]+)\)?\/\(?[+-]?([\d.]+)\)?)\)?(?:\\?%|(?:\\(?:text|mathrm)\{)?(?!pi|or[\d.(\\+-]|and[\d.(\\+-])[a-z].*)?$/i;
-+function divisionKeyOf(field) {
++//
++// A question is stored as the student was sent it, with its private grading
++// beside it, and is sent again from there (issued Path questions, secure items,
++// the recap). That copy's boxes have no key, so `graded`, the box's own private
++// definition, is read for it; where there is neither, what the box already says.
++function divisionKeyOf(field, graded = null) {
 +  if (!['number', 'numeric', 'value', 'scalar'].includes(String(field?.inputProfile || '').trim().toLowerCase())) return {};
-+  const keys = [field?.expected ?? field?.answer, ...(Array.isArray(field?.accepted) ? field.accepted : []), ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : [])];
++  const keys = [field, graded].flatMap((entry) => [entry?.expected ?? entry?.answer, ...(Array.isArray(entry?.accepted) ? entry.accepted : []), ...(Array.isArray(entry?.acceptedAnswers) ? entry.acceptedAnswers : [])])
++    .filter((key) => key !== undefined && key !== null);
++  if (!keys.length) return ['fraction', 'decimal'].includes(field?.divisionKey) ? { divisionKey: field.divisionKey } : {};
 +  const divisions = keys.map((key) => KEY_DIVISION.exec(String(key ?? '').replace(/\\left|\\right|(?<!\d)\s+|\s+(?!\d)/g, '').replace(/[−–—]/g, '-'))).filter(Boolean);
 +  if (!divisions.length) return {};
 +  return { divisionKey: divisions.some((match) => match.slice(1).join('').includes('.')) ? 'decimal' : 'fraction' };
@@ -327,14 +352,22 @@ index 210baf2f3c..383237741d 100644
  function normalizeResponseFields(fields = [], question = {}, { keepIssued = false } = {}) {
    const safeSymbols = (value) => (Array.isArray(value) ? value : [])
      .map((symbol) => String(symbol || '').trim())
-@@ -393,6 +408,10 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
+     .filter(Boolean)
+     .slice(0, 16);
+   return (Array.isArray(fields) ? fields : []).map((field, index) => {
++    const graded = (Array.isArray(question?.privateGrading?.fields) ? question.privateGrading.fields : [])
++      .find((entry) => String(entry?.id) === String(field?.id || `response-${index + 1}`)) || null;
+     const answerFormat = field?.answerFormat || field?.inputContract?.format || null;
+     const requiredSymbols = safeSymbols(field?.requiredSymbols || field?.inputContract?.requiredSymbols);
+     return {
+@@ -393,6 +417,10 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
        // an entry not in it back before a try is spent. Not a key; only a box
        // that has one carries it.
        ...answerFormOf(field),
 +      // What a number box's own sentence needs (GR01, Q928): that its author
 +      // takes a calculation, and how a key that is a division is written.
-+      ...(field?.allowArithmetic === true ? { allowArithmetic: true } : {}),
-+      ...divisionKeyOf(field),
++      ...(field?.allowArithmetic === true || graded?.allowArithmetic === true ? { allowArithmetic: true } : {}),
++      ...divisionKeyOf(field, graded),
        placeholder: field?.placeholder ? String(field.placeholder).slice(0, 60) : null,
        ...(Array.isArray(field?.choices) ? { choices: inIssuedOrder(normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }), field.choiceOrder) } : {}),
        // SP-3: the parts this field's label builds on, so the screen writes the
@@ -795,6 +828,57 @@ index d4877fe5b8..bdf5d6df61 100644
  };
  
  /**
+diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
+index 3e6ee4b2ab..49da482682 100644
+--- a/src/platform/simulation/teacherPathRuntime.js
++++ b/src/platform/simulation/teacherPathRuntime.js
+@@ -39,6 +39,7 @@ import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions
+ import { refusesMixedNumber, withImproperFractionGrading } from '../../../functions/shared/improperFractionPolicy.mjs';
+ import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functions/shared/pathSolutionSupport.mjs';
+ import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
++import { asksForAnswerForm } from '../interaction/useAnswerFormRules.js';
+ import * as answerEquivalence from '../../../functions/shared/answerEquivalence.mjs';
+ import { numericSetCredit } from '../../../functions/shared/numericSetCredit.mjs';
+ import { selectNextFamily, recordFamilyUse } from '../../../functions/shared/pathQuestionSelection.mjs';
+@@ -146,10 +147,17 @@ const publicChoices = (choices) => (Array.isArray(choices) ? choices : []).slice
+     : { id: String(choice), label: String(choice) }
+ )).filter((choice) => choice.label !== '');
+ 
++const previewDivisionKey = (field = {}) => {
++  const divisionKey = answerEquivalence.fieldIsNumberBox(field)
++    ? answerEquivalence.divisionKeyKind([field?.expected ?? field?.answer, ...list(field?.accepted), ...list(field?.acceptedAnswers)])
++    : null;
++  return divisionKey ? { divisionKey } : {};
++};
++
+ // Deliberately the same allowlist production's `buildSanitizedQuestion` uses.
+ // A teacher previewing an item must see exactly the payload a student would —
+ // including which options exist, and excluding which one is right.
+-const publicFieldPayload = (question = {}) => ({
++export const previewFieldPayload = (question = {}) => ({
+   familyId: String(question.familyId || question.questionType || 'path-question'),
+   familyVersion: Number(question.familyVersion) || 1,
+   questionType: String(question.questionType || 'response'),
+@@ -168,6 +176,10 @@ const publicFieldPayload = (question = {}) => ({
+     inputProfile: field?.inputProfile || 'text',
+     unit: field?.unit || null,
+     responseHint: field?.responseHint ? String(field.responseHint) : null,
++    // As production: what the box's own sentences need (GR01, Q928, answerForm).
++    ...(asksForAnswerForm(field) ? { answerForm: field.answerForm } : {}),
++    ...(field?.allowArithmetic === true ? { allowArithmetic: true } : {}),
++    ...previewDivisionKey(field),
+     placeholder: field?.placeholder ? String(field.placeholder) : null,
+     ...(Array.isArray(field?.choices) ? { choices: publicChoices(field.choices) } : {}),
+     // As production: the parts a follow-through label builds on, never its answer.
+@@ -440,7 +452,7 @@ export const createTeacherPathRuntime = ({
+         // same public shape production issues: labels and prompt, never the
+         // expected answers. PathSessionPlayer already has a dedicated fields
+         // renderer for exactly this payload.
+-        ...publicFieldPayload(issuedQuestion),
++        ...previewFieldPayload(issuedQuestion),
+       } : {
+         // Assignment fallback used only by tests/legacy callers. Student
+         // Experience passes `pathBankQuestions`, so production simulation never
 diff --git a/tests/browser/typedEntryRefusal.mjs b/tests/browser/typedEntryRefusal.mjs
 index ec46221838..83fc141c29 100644
 --- a/tests/browser/typedEntryRefusal.mjs
@@ -995,10 +1079,10 @@ index 4fcf36752b..345e3cfe56 100644
      ['8,050', '8050'], ['8{,}050', '8050'], ['-8,050', '-8050'],
 diff --git a/tests/platform/numberBoxDivision.test.mjs b/tests/platform/numberBoxDivision.test.mjs
 new file mode 100644
-index 0000000000..aa1c98f2b0
+index 0000000000..15a4949c29
 --- /dev/null
 +++ b/tests/platform/numberBoxDivision.test.mjs
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,219 @@
 +// AN UNWORKED DIVISION AS AN ANSWER (the owner, Q928).
 +//
 +// In a number box a division that works out to a whole number, or that holds
@@ -1023,10 +1107,12 @@ index 0000000000..aa1c98f2b0
 +import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
 +import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
 +import { loadAnswerForms } from '../../src/platform/interaction/useAnswerFormRules.js';
++import { previewFieldPayload } from '../../src/platform/simulation/teacherPathRuntime.js';
 +import { buildAuthoringContract } from '../../src/platform/contract/authoringContract.js';
 +
 +const require = createRequire(import.meta.url);
 +const mathPath = require('../../functions/lib/mathPath.js');
++const secureItems = require('../../functions/lib/secureItems.js');
 +const NUMBER = { inputProfile: 'number' };
 +const SENTENCE = 'Write the value, not the calculation. Work it out, then enter the number.';
 +await loadAnswerForms();
@@ -1141,6 +1227,46 @@ index 0000000000..aa1c98f2b0
 +  }
 +});
 +
++/** A question as it is stored when it is issued: what the student was sent, and the private grading. */
++const stored = (responseFields) => {
++  const question = { id: 'q', prompt: 'Work it out.', questionType: 'response', responseFields: responseFields.map((field, index) => ({ id: `box-${index}`, ...NUMBER, ...field })) };
++  return JSON.parse(JSON.stringify({
++    ...mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'i', attemptsAllowed: 3 }),
++    privateGrading: mathPath.privateGradingDefinition(question),
++  }));
++};
++const resent = async (item) => ({
++  'My Math Path': mathPath.buildSanitizedQuestion(item, { questionInstanceId: 'i', attemptsAllowed: 3, issued: true }),
++  'a secure test': await secureItems.publicItem(item, { mode: 'secureTest' }),
++  Corrections: await secureItems.publicItem(item, { mode: 'corrections' }),
++});
++const STORED_BOXES = [{ expected: '54/3' }, { expected: '8', accepted: ['8/1'] }, { expected: '1.5/2' }, { expected: '3/4' }, { expected: '18' }, { expected: '18', allowArithmetic: true }];
++const TOLD = ['fraction', 'fraction', 'decimal', 'fraction', null, null];
++
++test('a question read back from where it is stored still takes an answer written like its key, on every screen', async () => {
++  const item = stored(STORED_BOXES);
++  // One stored before its box said how the key is written is told from its private grading.
++  const older = JSON.parse(JSON.stringify(item));
++  older.responseFields.forEach((field) => { delete field.divisionKey; delete field.allowArithmetic; });
++  for (const [when, question] of [['issued now', item], ['issued before', older]]) {
++    for (const [where, sent] of Object.entries(await resent(question))) {
++      const label = `${where}, ${when}`;
++      assert.deepEqual(sent.responseFields.map((field) => field.divisionKey ?? null), TOLD, label);
++      assert.equal(JSON.stringify(sent).includes('54/3'), false, `${label}: the key is not sent`);
++      STORED_BOXES.forEach(({ expected }, index) => assert.equal(pathEntryProblem(sent.responseFields[index], expected), '', `${label}: ${expected}`));
++      assert.equal(pathEntryProblem(sent.responseFields[4], '54/3'), SENTENCE, label);
++      assert.equal(pathEntryProblem(sent.responseFields[5], '54/3'), '', `${label}: opted out`);
++    }
++  }
++});
++
++test('the teacher\'s Path preview tells its boxes what the student\'s are told', () => {
++  const fields = [...STORED_BOXES, { expected: '0.43', answerForm: 'decimal' }, { inputProfile: 'expression', expected: '3/4' }].map((field, index) => ({ id: `box-${index}`, ...NUMBER, ...field }));
++  const told = (question) => question.responseFields.map(({ divisionKey = null, allowArithmetic = null, answerForm = null }) => ({ divisionKey, allowArithmetic, answerForm }));
++  const question = { prompt: 'Work it out.', responseFields: fields };
++  assert.deepEqual(told(previewFieldPayload(question)), told(mathPath.buildSanitizedQuestion(question, {})));
++});
++
 +test('a box that asks for a decimal (answerForm "decimal") takes no fraction, and says so', async () => {
 +  const field = { answerForm: 'decimal' };
 +  const rows = [['43/100', '0.43'], ['\\frac{43}{100}', '0.43'], ['.43', '0.43'], ['0.43', '0.43'], ['0.430', '0.43'], ['0.43.', '0.43']];
@@ -1177,10 +1303,19 @@ index 0000000000..aa1c98f2b0
 +  assert.match(contract, /"answerForm": "decimal"/);
 +});
 diff --git a/tests/platform/typedEntryScreens.test.mjs b/tests/platform/typedEntryScreens.test.mjs
-index ba151b7b7e..e1e0af1e16 100644
+index ba151b7b7e..8baa734679 100644
 --- a/tests/platform/typedEntryScreens.test.mjs
 +++ b/tests/platform/typedEntryScreens.test.mjs
-@@ -150,9 +150,9 @@ test('review: Live Challenge cannot lock in an unfinished or over-long entry, an
+@@ -104,6 +104,8 @@ test('the secure field item: Corrections cannot submit such an entry, and a secu
+   const runtime = read('src/components/question/RichQuestionRuntime.jsx');
+   const item = region(runtime, 'const FieldItem = (', 'const actionLabel', 'FieldItem');
+   assert.match(item, /typedEntryNotice\(responses\[field\.id\], \{ words, tries: !navigationMode \}\)/);
++  // …and so does a calculation, or a division left to work out, in a number box (GR01, Q928).
++  assert.match(item, /\|\| \(words \? '' : answerFormHold\(field, [^\n]+\)\s+\|\| calculationProblemForResponse\(field, withoutTrailingFullStop\(responses\[field\.id\] \?\? ''\)\)\)\)/);
+   // A choice is not typed.
+   assert.match(item, /const typed = !\(field\.choices\?\.length \|\| \(fields\.length === 1 && choices\.length\)\);/);
+   // Every field answered (and its step open where it has one: SP-4b), and no entry problem.
+@@ -150,9 +152,9 @@ test('review: Live Challenge cannot lock in an unfinished or over-long entry, an
    assert.equal(liveChallengeEntryProblem('choice', 'B+'), '');
  
    const source = read('src/components/liveChallenge/LiveChallengeFieldQuestion.jsx');

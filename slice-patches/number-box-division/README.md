@@ -4,7 +4,9 @@ One patch, a pull request of its own, **after Monday's list**. The owner has sai
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `UNWORKED-DIVISION.patch` | `261cd45ad920` (Monday's end tree with `19e`) | `278099bdacd66db41a52e4486946915aa6e422ab` | `eba46c2091ae8f30b1e2be1fc1ff82eb6ce7233fcbb7e919f4b398ee9805e9e8` |
+| `UNWORKED-DIVISION.patch` | `261cd45ad920` (Monday's end tree with `19e`) | `5f4560cc70c6cea1b3ba3c0b730019e628d86387` | `23bc5729f39321b6889ea12a9f8ebdfd987c956dab1a193d62a92f99379f261f` |
+
+This is the second cut, after audit seven's hold on the first (`eba46c2091ae`): a question read back from where it is stored now still says how its key is written, and the teacher's Path preview says it too.
 
 It also applies with `kept-after-sign-out/` before it.
 
@@ -25,8 +27,12 @@ It also applies with `kept-after-sign-out/` before it.
 
 ## Checks, 2 January
 
-- `tests/platform/numberBoxDivision.test.mjs`: 12 of 12, in all five graders and the teacher's simulation. Written first, and failing without the change.
+- `tests/platform/numberBoxDivision.test.mjs`: 14 of 14, in all five graders and the teacher's simulation. Written first, and failing without the change.
 - Switch ledger clean on `261cd45ad920`. Lint clean.
 - First load (sign-in / student Home / teacher Home, compressed): 0 / +1 / +1 bytes.
 - `tests/platform/kSweep_v5AssignmentBanks.test.mjs` and `numberBoxArithmetic.test.mjs` expected the old rule in places, and now expect this one.
-- Running on this cut: every right answer of every question against the tree before it, the real-browser check of the boxes, and the whole platform suite.
+- Every question of every bank, stored and sent again: 53,178 number boxes, and none holds back its own key.
+- On the first cut: no right answer became wrong in the sweep of every question, and the real-browser check of the boxes, on a Chromebook and a phone, was green. The mend changes no grader and no screen.
+- The whole platform suite is running on this cut.
+
+**When it goes out:** best while no test is open. A test answer typed before the release and graded after it follows the new rule.
