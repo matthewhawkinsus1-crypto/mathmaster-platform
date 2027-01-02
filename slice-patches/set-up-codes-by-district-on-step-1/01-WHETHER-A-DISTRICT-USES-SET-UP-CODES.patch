@@ -1,0 +1,310 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index cf1727318..ed7ac6ec3 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -70,7 +70,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `disciplineStatus` | A platform status record for the discipline tracker: whether the district form could be read, and the family messaging mode. Record id: fixed names (form, familyMessaging). | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `districts` | A district's own record: its name, state, status, the outside systems it is connected to and what it has switched on. Written by the platform. No record has been written yet. Record id: the district's permanent id. | none | The names of the district's outside systems; no person's data. | Kept after the district's data is deleted: it is the platform's record that the district existed and that its contract ended. |
+ | `districts/settings` | A district's policy settings: its time zone, passing score, the names it uses for a term and its gradebook. Record id: fixed names (policy). | none | none | The policy settings are kept with the district's record; anything else here is deleted with the district's data. |
+-| `districts/status` | A district's own copy of three platform status documents: whether its discipline form could be read, its family messaging mode, and its Teams notice switch (functions/shared/sharedSettingsDocs.mjs, DISTRICT_SETTINGS_PLACES). Written by the server only; no copy has been written yet. Record id: fixed names (disciplineForm, familyMessaging, teamsNotices). | ID | The family messaging copy, in test mode, lists the district student ids of the test students. | Deleted with the district's data (a purge keeps only the district's record and its policy settings). |
++| `districts/status` | A district's own copy of three platform status documents: whether its discipline form could be read, its family messaging mode, and its Teams notice switch (functions/shared/sharedSettingsDocs.mjs, DISTRICT_SETTINGS_PLACES); and whether the district uses set-up codes (functions/lib/setupCodes.js). Written by the server only; no copy has been written yet. Record id: fixed names (disciplineForm, familyMessaging, teamsNotices, studentSetupCodes). | ID | The family messaging copy, in test mode, lists the district student ids of the test students. | Deleted with the district's data (a purge keeps only the district's record and its policy settings). |
+ | `examIntegrityEvents` | One integrity event during a secure exam (for example leaving the test window) for one student session. Record id: hash of exam session id + event id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `examQuestionBank` (to confirm) | A teacher-authored exam question with its answer key. A legacy collection: no code in functions/ or src/ writes it; only the rules (which let a teacher write it directly) and the reset screen name it. Record id: question id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `examSessions` | One student's secure exam or practice test sitting: status, timing, responses, violation count and score summary. Record id: random id. | ID, work, grades | accommodations-confirmed flag and added time; class period | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index b711bb405..3bc29a09b 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -213,6 +213,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (Q914) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
++| `SETUP_CODES_BY_DISTRICT` | `functions/shared/setupCodesSwitch.mjs` (`docs/plans/switch-ledger/notes/set-up-codes-by-district.md`) | off | make set-up codes each district's own setting: the current district keeps `platformFlags/studentSetupCodes`, any other has `districts/{id}/status/studentSetupCodes`, off with no record | `setupCodesByDistrict.test.mjs` ("as shipped it is off: the platform's one record answers for every district, and nothing else is read") |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/lib/setupCodes.js.json b/docs/plans/switch-ledger/functions/lib/setupCodes.js.json
+new file mode 100644
+index 000000000..412a83fd9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/setupCodes.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"683c54b109369c36","at":"+1,103 (added)","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/platform/setupCodesByDistrict.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/setupCodesSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/setupCodesSwitch.mjs.json
+new file mode 100644
+index 000000000..aff7b01c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/setupCodesSwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1b2153e93fef1b53","at":"+1,5 (added)","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/platform/setupCodesByDistrict.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/set-up-codes-by-district.md b/docs/plans/switch-ledger/notes/set-up-codes-by-district.md
+new file mode 100644
+index 000000000..e904dc9c9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/set-up-codes-by-district.md
+@@ -0,0 +1,16 @@
++# Set-up codes: each district's own setting (lane: track 7)
++
++Whether a district uses set-up codes is one setting of that district. It is behind a switch in the code, `SETUP_CODES_BY_DISTRICT` in `functions/shared/setupCodesSwitch.mjs`, which is off as shipped.
++
++**Off (as shipped):** as before. The platform's one record, `platformFlags/studentSetupCodes`, answers for every district, and nothing else is read.
++
++**On:**
++
++- The current district keeps that same record, turned on the same Administration screen.
++- Every other district has its own record, `districts/{id}/status/studentSetupCodes`. With none, set-up codes are off there and its students use a class code.
++- Turning them on or off changes only the district the administrator is signed in to.
++- While only one district is known, a first sign-in goes exactly the way it went before.
++
++No screen changes: each already draws what the server answers for the teacher's own district.
++
++Held by `tests/platform/setupCodesByDistrict.test.mjs` and `npm run test:student-first-sign-in:emulator`, which runs every first sign-in test a second time with the switch on.
+diff --git a/functions/lib/setupCodes.js b/functions/lib/setupCodes.js
+new file mode 100644
+index 000000000..2673eb244
+--- /dev/null
++++ b/functions/lib/setupCodes.js
+@@ -0,0 +1,103 @@
++"use strict";
++
++/**
++ * WHETHER A DISTRICT USES SET-UP CODES (docs/plans/2026-12-28-student-set-up-code-design.md): its own setting.
++ *
++ *   the current district   platformFlags/studentSetupCodes, the record it always was
++ *   any other              districts/{id}/status/studentSetupCodes, which no browser reads or writes
++ *
++ * `on: true` turns them on; no record is off. Read fresh each time, as the platform's is.
++ *
++ * SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs) is THE switch, OFF as shipped: then the platform's
++ * one record answers for every district, and nothing else is read.
++ */
++const authLib = require("./auth");
++const { onlyKnownDistrict } = require("./oneKnownDistrict");
++
++let byDistrictForTest = null;
++/** The switch; and it counts only while a request is in its caller's own record's district (requestDistrictFromAccount). */
++async function byDistrict() {
++  if (!(byDistrictForTest ?? (await import("../shared/setupCodesSwitch.mjs")).SETUP_CODES_BY_DISTRICT)) return false;
++  return (await import("../shared/districtTenancy.mjs")).districtTenancy().requestDistrictFromAccount === true;
++}
++/** TESTS ONLY: run as if the switch were `on` until the returned function is called. */
++function standInSetupCodesByDistrictForTest(on) {
++  byDistrictForTest = on;
++  return () => { byDistrictForTest = null; };
++}
++
++const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
++/** Where `district` keeps its setting: a reference. None for the switch off, or a district nothing names: the platform's. */
++async function setupCodesRef(db, district = null) {
++  const platforms = db.collection("platformFlags").doc(authLib.SETUP_CODES_FLAG);
++  if (!district || !await byDistrict()) return platforms;
++  const { resolveDistrictProfile } = await import("../shared/districtProfile.mjs");
++  if (district === resolveDistrictProfile().id) return platforms;
++  if (!ID.test(district)) throw new Error("Not a district id.");
++  return db.collection("districts").doc(district).collection("status").doc(authLib.SETUP_CODES_FLAG);
++}
++async function setupCodesOnIn(db, district = null) {
++  const setting = await (await setupCodesRef(db, district)).get();
++  return setting.exists && setting.data()?.on === true;
++}
++
++/** Where the setting of the district a signed-in caller is in is kept. */
++async function callersSetupCodesRef(db, auth) {
++  if (!await byDistrict()) return setupCodesRef(db);
++  const { requestDistrict } = await import("../shared/districtTenancy.mjs");
++  return setupCodesRef(db, requestDistrict(auth));
++}
++async function callersSetupCodesOn(db, auth) {
++  const setting = await (await callersSetupCodesRef(db, auth)).get();
++  return setting.exists && setting.data()?.on === true;
++}
++
++/** Whether two students signing in for the first time may be in districts that chose differently: the switch on, and a second district known. */
++async function setupCodesMayDiffer() {
++  if (!await byDistrict()) return false;
++  return await onlyKnownDistrict(await import("../shared/districtTenancy.mjs")) === null;
++}
++
++/**
++ * WHAT A CODE TYPED AT A FIRST SIGN-IN IS, while districts may differ. Asked before anything is known of who is typing,
++ * so it says one of three things, and an ID the code does not open is told nothing more than one on no roster.
++ *
++ *   { setupCodesOn: false, joinCode, hidden }   a class code of a district that uses class codes. `hidden`: the
++ *                                               student is of another district, and is as one on no roster.
++ *   { setupCodesOn: true }                      this student's own set-up code, in a district that uses them (or
++ *                                               no code needed there: `student.theirGoogle`)
++ *   { setupCodesOn: true, codeStillNeeded }     no code, but the ID has a PIN (`student.pinIsSet`) and the current
++ *                                               district uses set-up codes, where the PIN is asked for next: so it is
++ *                                               of every district. `codeStillNeeded`: theirs then still wants its own.
++ *   { setupCodesOn: platformOn, none: true }    neither. The answer is the one the current district's setting gives.
++ *
++ * `student`: { district, credential, teacher }; district null for an ID on no roster. `unplaced`: on the roster, and no
++ * class gives a district: the caller's own checks answer. `lookupJoinCode`: the caller's.
++ */
++async function firstSignInWay(db, { typed, platformOn, student, lookupJoinCode }) {
++  const uses = async (district) => (district ? setupCodesOnIn(db, district) : platformOn);
++  let joinCode = null;
++  try {
++    joinCode = await lookupJoinCode(db, authLib.normalizeJoinCode(typed));
++  } catch (error) {
++    if (!(error instanceof authLib.AuthInputError)) throw error;
++  }
++  const theirs = await uses(student.district);
++  const opens = await authLib.setupCodeOpens(theirs ? student.credential : null, student.teacher, typed) || (theirs && student.theirGoogle === true);
++  if (joinCode) {
++    const classId = String(joinCode.classId || "").trim();
++    const district = (classId ? (await db.collection("classes").doc(classId).get()).data() : joinCode)?.district || null;
++    if (!await uses(district)) return { setupCodesOn: false, joinCode, hidden: Boolean(district) && student.district !== district && student.unplaced !== true };
++  }
++  if (opens) return { setupCodesOn: true };
++  if (platformOn && student.pinIsSet === true) return { setupCodesOn: true, codeStillNeeded: !theirs };
++  return { setupCodesOn: platformOn, none: true };
++}
++
++module.exports = {
++  callersSetupCodesOn,
++  callersSetupCodesRef,
++  firstSignInWay,
++  setupCodesMayDiffer,
++  standInSetupCodesByDistrictForTest,
++};
+diff --git a/functions/shared/setupCodesSwitch.mjs b/functions/shared/setupCodesSwitch.mjs
+new file mode 100644
+index 000000000..442d7ebfb
+--- /dev/null
++++ b/functions/shared/setupCodesSwitch.mjs
+@@ -0,0 +1,5 @@
++/**
++ * SET-UP CODES, EACH DISTRICT BY ITSELF: the one switch, OFF as shipped. Off, the platform's one record answers for
++ * every district. Read by the server (functions/lib/setupCodes.js) and, folded at build, by the sign-in page.
++ */
++export const SETUP_CODES_BY_DISTRICT = false;
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index e7d129739..8812302f9 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -385,11 +385,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   'districts/status': {
+-    holds: 'A district\'s own copy of three platform status documents: whether its discipline form could be read, its family messaging mode, and its Teams notice switch (functions/shared/sharedSettingsDocs.mjs, DISTRICT_SETTINGS_PLACES). Written by the server only; no copy has been written yet.',
+-    keyedBy: 'fixed names (disciplineForm, familyMessaging, teamsNotices)',
++    holds: 'A district\'s own copy of three platform status documents: whether its discipline form could be read, its family messaging mode, and its Teams notice switch (functions/shared/sharedSettingsDocs.mjs, DISTRICT_SETTINGS_PLACES); and whether the district uses set-up codes (functions/lib/setupCodes.js). Written by the server only; no copy has been written yet.',
++    keyedBy: 'fixed names (disciplineForm, familyMessaging, teamsNotices, studentSetupCodes)',
+     studentData: ['ids'],
+     other: 'The family messaging copy, in test mode, lists the district student ids of the test students.',
+-    readFrom: 'functions/shared/sharedSettingsDocs.mjs',
++    readFrom: 'functions/shared/sharedSettingsDocs.mjs, functions/lib/setupCodes.js',
+     confirmed: true,
+   },
+   disciplineStatus: {
+diff --git a/tests/platform/setupCodesByDistrict.test.mjs b/tests/platform/setupCodesByDistrict.test.mjs
+new file mode 100644
+index 000000000..907bf864c
+--- /dev/null
++++ b/tests/platform/setupCodesByDistrict.test.mjs
+@@ -0,0 +1,100 @@
++// WHETHER A DISTRICT USES SET-UP CODES IS ITS OWN SETTING (functions/lib/setupCodes.js), off as shipped.
++// The real callables with it on: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs.
++import test, { afterEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++
++const require = createRequire(import.meta.url);
++const setupCodes = require('../../functions/lib/setupCodes.js');
++const authLib = require('../../functions/lib/auth.js');
++const { standInActiveRecordIdsForTest } = require('../../functions/lib/oneKnownDistrict.js');
++
++const HERE = resolveDistrictProfile().id;
++const OTHER = 'made-up-other';
++const PLATFORMS = 'platformFlags/studentSetupCodes';
++const OTHERS = `districts/${OTHER}/status/studentSetupCodes`;
++const signedInTo = (district) => ({ uid: 'someone', token: { role: 'teacher', district } });
++
++/** A database of these documents that keeps every path read. */
++const database = (documents) => {
++  const read = [];
++  const at = (path) => ({
++    path,
++    collection: (name) => collection(`${path}/${name}`),
++    get: async () => { read.push(path); return { exists: path in documents, data: () => documents[path] }; },
++  });
++  const collection = (path) => ({ doc: (id) => at(`${path}/${id}`) });
++  return { db: { collection }, read };
++};
++
++let back = [];
++afterEach(() => { back.forEach((undo) => undo()); back = []; });
++const turnedOn = (known = [HERE, OTHER]) => {
++  back.push(setupCodes.standInSetupCodesByDistrictForTest(true), standInDistrictProfilesForTest({ [OTHER]: {} }), standInActiveRecordIdsForTest(async () => known));
++};
++
++test('as shipped it is off: the platform\'s one record answers for every district, and nothing else is read', async () => {
++  back.push(standInActiveRecordIdsForTest(async () => assert.fail('no district record is read')));
++  const { db, read } = database({ [PLATFORMS]: { on: true }, [OTHERS]: { on: false } });
++  for (const district of [HERE, OTHER, undefined]) {
++    assert.equal(await setupCodes.callersSetupCodesOn(db, signedInTo(district)), true); // eslint-disable-line no-await-in-loop
++    assert.equal((await setupCodes.callersSetupCodesRef(db, signedInTo(district))).path, PLATFORMS); // eslint-disable-line no-await-in-loop
++  }
++  assert.deepEqual(new Set(read), new Set([PLATFORMS]));
++  assert.equal(await setupCodes.setupCodesMayDiffer(), false);
++});
++
++test('on, the current district keeps the platform\'s record and every other has its own, off with none', async () => {
++  turnedOn();
++  for (const [documents, here, other] of [
++    [{}, false, false],
++    [{ [PLATFORMS]: { on: true } }, true, false],
++    [{ [OTHERS]: { on: true } }, false, true],
++    [{ [PLATFORMS]: { on: true }, [OTHERS]: { on: 'true' } }, true, false],
++  ]) {
++    const { db, read } = database(documents);
++    /* eslint-disable no-await-in-loop */
++    assert.equal(await setupCodes.callersSetupCodesOn(db, signedInTo(HERE)), here);
++    assert.equal(await setupCodes.callersSetupCodesOn(db, signedInTo(OTHER)), other);
++    /* eslint-enable no-await-in-loop */
++    assert.deepEqual(read, [PLATFORMS, OTHERS], 'each reads its own and no other');
++  }
++  await assert.rejects(setupCodes.callersSetupCodesOn(database({}).db, signedInTo('nobody-knows')), /not assigned to a district/);
++});
++
++test('districts may differ only with a second one known, and only while requests are in their own record\'s district', async () => {
++  turnedOn([HERE]);
++  assert.equal(await setupCodes.setupCodesMayDiffer(), false);
++  back.push(standInActiveRecordIdsForTest(async () => [HERE, OTHER]));
++  assert.equal(await setupCodes.setupCodesMayDiffer(), true);
++  back.push(standInDistrictTenancyForTest({ requestDistrictFromAccount: false }));
++  assert.equal(await setupCodes.setupCodesMayDiffer(), false);
++});
++
++test('what a typed code is: a class code in use, the student\'s own, or neither', async () => {
++  turnedOn();
++  const made = await authLib.makeSetupCode('a.teacher@staff.example.test', { lastsMs: 60_000 });
++  const joinCodes = { AAAAAA: { classId: 'here' }, CCCCCC: { classId: 'other' }, DDDDDD: { classId: null, classPeriod: '3' } };
++  const wayOf = (typed, district, { here = false, other = false, ...more } = {}) => setupCodes.firstSignInWay(
++    database({ 'classes/here': { district: HERE }, 'classes/other': { district: OTHER }, [PLATFORMS]: { on: here }, [OTHERS]: { on: other } }).db,
++    { typed, platformOn: here, lookupJoinCode: async (_, code) => joinCodes[code] ?? null, student: { district, credential: made.stored, teacher: 'a.teacher@staff.example.test', ...more } },
++  );
++  const neither = (platformOn) => ({ setupCodesOn: platformOn, none: true });
++  assert.deepEqual(await wayOf(made.code, OTHER, { other: true }), { setupCodesOn: true });
++  assert.deepEqual(await wayOf(made.code, OTHER, { other: false, here: true }), neither(true), 'their own district has them off');
++  assert.deepEqual(await wayOf(made.code, HERE, { other: true }), neither(false));
++  assert.deepEqual(await wayOf('aaa-aaa', HERE), { setupCodesOn: false, joinCode: joinCodes.AAAAAA, hidden: false });
++  assert.deepEqual(await wayOf('AAAAAA', OTHER, { other: true }), { setupCodesOn: false, joinCode: joinCodes.AAAAAA, hidden: true });
++  assert.deepEqual(await wayOf('AAAAAA', null, { unplaced: true }), { setupCodesOn: false, joinCode: joinCodes.AAAAAA, hidden: false });
++  assert.deepEqual(await wayOf('AAAAAA', HERE, { here: true }), neither(true), 'a class code of a district with set-up codes on');
++  assert.deepEqual(await wayOf('CCCCCC', OTHER, { here: true }), { setupCodesOn: false, joinCode: joinCodes.CCCCCC, hidden: false });
++  assert.deepEqual(await wayOf('DDDDDD', HERE), { setupCodesOn: false, joinCode: joinCodes.DDDDDD, hidden: false }, 'a code naming no district is the current one\'s');
++  assert.deepEqual(await wayOf('', OTHER, { other: true, theirGoogle: true }), { setupCodesOn: true });
++  assert.deepEqual(await wayOf('', OTHER, { theirGoogle: true }), neither(false));
++  assert.deepEqual(await wayOf('', OTHER, { other: true, pinIsSet: true }), neither(false), 'a PIN is asked for only where the current district asks');
++  assert.deepEqual(await wayOf('', OTHER, { here: true, other: true, pinIsSet: true }), { setupCodesOn: true, codeStillNeeded: false });
++  assert.deepEqual(await wayOf('', OTHER, { here: true, pinIsSet: true }), { setupCodesOn: true, codeStillNeeded: true });
++});

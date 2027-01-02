@@ -2,7 +2,29 @@
 
 Branch `claude/lane-t07-setup-codes`. Base `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when it was cut.
 
-**Now: READY.** The auditor says TAKE, nothing owed. Every job CI would run for these files has been run here. All pass but one: the switch ledger job is red on the untouched base too, for the same 4 and 8 hunks, none of them from these patches. 02 and 03 still wait for the integrator's go-ahead on three files.
+**Now (2 January):** the owner said yes to SC1 to SC4 (Q1009 to Q1012), and to SC7 before them (Q881), which is SC6 in newer words; SC5 falls away. All of it is built, off, in `slice-patches/set-up-codes-by-district-on-step-1/`. With the auditor; the long runs are going.
+
+## The new set (2 January)
+
+Base: tree `05447ce8c30d`, step 1 joined with Monday's official list. The order was to cut on Monday's end tree `a709300a41d6`, but set-up codes are not on Monday's list, so there is nothing there to change. `REBUILD-THE-BASE.sh` makes the base.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| 01 the setting | `5fdaf13b4df1` | `211937d23e99` |
+| 02 class code count, no switch (detail with the owner) | `a72dc3f69512` | `6c787be4ed91` |
+| 03 by district, off | `b179c442d533` | `09f161cfbdd6` |
+| 04 one first-time line, and the PIN box after a refusal, off | `02885c24b988` | `4dafd7bf778e` |
+| 05 the owner's command | `318175182561` | `fdd34ceb5698` |
+
+Run so far: the switch off, the built site is the base's byte for byte (809 files); ledger against the base: every hunk boxed, none gone; lint exit 0. In the emulators: three districts 34, class code count 8, today's first sign-in tests with the switch on 40, the PIN box and the line 12, the command 6. In a real browser on the sealed rig, the offered PIN box works; that journey's last part is being run again after a mend of its own set-up.
+
+Running: the whole unit suite, deliberate breaks, the browser jobs and emulator suites CI would choose.
+
+**On a recommendation, not yet the owner's:** the words "Have a PIN already? Type it here. If not, leave this empty." and "Those do not match. Check your student ID, the code and the PIN, or ask your teacher."
+
+# The first set (30 December), on the line before step 1 was joined with Monday
+
+READY then: the auditor said TAKE, nothing owed. The new set replaces it.
 
 ## The pieces
 
@@ -44,11 +66,3 @@ On `56161b74e29a`, unless it says otherwise. The end tree `3475e12cbd14` differs
 - The unit suite and the emulator suites were not repeated on the last tree, whose only difference is that one emulator test file.
 - Real CI. No pull request was opened.
 - Nothing was run with the switch on in a browser: the screens for that wait for questions 4 and 5.
-
-## Questions for the owner (1 to 4 posted by the lanes lead as SC1 to SC4)
-
-1. A new district starts with set-up codes off? Recommend yes. Built so.
-2. Only the platform's administrator may turn them on or off for a district? Recommend yes. How to turn it on for another district waits for this.
-3. Turned off, codes already given out stop at once, and work again if turned back on before their last day? Recommend yes. Built so.
-4. Once districts can differ, may the first-time line read "Enter the code your teacher gave you" for everyone? Recommend yes. Not built.
-5. Once districts can differ, show the PIN box to everyone after a code is refused, so a student who already has a PIN can use it? Recommend yes. Not built.

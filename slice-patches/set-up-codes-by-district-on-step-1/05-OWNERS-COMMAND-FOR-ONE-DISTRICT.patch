@@ -1,0 +1,355 @@
+diff --git a/scripts/lib/districtSetupCodes.mjs b/scripts/lib/districtSetupCodes.mjs
+new file mode 100644
+index 000000000..eb193b8bc
+--- /dev/null
++++ b/scripts/lib/districtSetupCodes.mjs
+@@ -0,0 +1,85 @@
++// SET-UP CODES ON OR OFF FOR ONE NAMED DISTRICT (the owner's Q1010: only the owner turns them, for now).
++// The command is scripts/set-district-setup-codes.mjs. It writes the record the server reads for that district
++// (functions/lib/setupCodes.js), as the administrator's button writes it, and a line in that district's log.
++//
++// Never the current district: its setting is the platform's record, turned on the Administration page.
++// To turn back, run it again with the other value: nothing else is changed by it.
++import { createHash } from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
++
++export const RECEIPT_FILE = 'setup-codes-receipt.json';
++const SETTING = 'studentSetupCodes';
++const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
++export const isDistrictId = (id) => ID.test(String(id ?? ''));
++const settingRef = (db, district) => db.collection(DISTRICT_RECORDS_COLLECTION).doc(district).collection('status').doc(SETTING);
++
++export class SetupCodesRefused extends Error {
++  constructor(problems) {
++    super(`REFUSED. Nothing was written:\n  - ${problems.join('\n  - ')}`);
++    this.name = 'SetupCodesRefused';
++  }
++}
++
++/** The district's record and its setting as they are. Reads only. */
++export const readFacts = async (db, district) => {
++  const recordRef = db.collection(DISTRICT_RECORDS_COLLECTION).doc(district);
++  const [record, settings, setting] = await Promise.all([
++    recordRef.get(), recordRef.collection(DISTRICT_SETTINGS_SUBCOLLECTION).doc(DISTRICT_SETTINGS_DOC).get(), settingRef(db, district).get(),
++  ]);
++  return {
++    record: record.exists ? record.data() : null,
++    settings: settings.exists ? settings.data() : null,
++    setting: setting.exists ? setting.data() : null,
++    settingAt: setting.exists ? setting.updateTime : null,
++  };
++};
++const stamp = (time) => (time ? `${time.seconds}.${time.nanoseconds}` : null);
++
++/** What would be written, every reason not to, and the fingerprint over it and over what is stored now. */
++export const planSetupCodes = ({ project, district, on, facts, currentDistrict, switchedByDistrict, operatorEmail }) => {
++  const problems = [];
++  if (district === currentDistrict) problems.push(`"${district}" is the current district: its set-up codes are turned on or off on the Administration page.`);
++  else if (!facts.record) problems.push(`"${district}" has no district record.`);
++  else {
++    const issues = districtRecordProblems({ record: facts.record, settings: facts.settings ?? { version: facts.record.version, values: {} } });
++    if (issues.length) problems.push(`The record of "${district}" is not valid: ${issues.join(' ')}`);
++    if (facts.record.status === 'ended') problems.push(`"${district}" has ended.`);
++  }
++  if (on && !switchedByDistrict) problems.push('SETUP_CODES_BY_DISTRICT is off in this checkout (functions/shared/setupCodesSwitch.mjs): no district\'s own setting is read, so turning them on would do nothing now and would act by itself later.');
++  const before = facts.setting ? facts.setting.on === true : null;
++  const fingerprint = createHash('sha256').update(JSON.stringify([project, district, on, before, stamp(facts.settingAt), facts.record?.status ?? null, operatorEmail])).digest('hex').slice(0, 16);
++  return { problems, before, after: on, status: facts.record?.status ?? null, where: `${DISTRICT_RECORDS_COLLECTION}/${district}/status/${SETTING}`, fingerprint };
++};
++
++/** The one write: the setting and its line in the log, together, refused if the setting changed since it was read. */
++export const applyPlan = async ({
++  db, project, district, on, currentDistrict, switchedByDistrict, operatorEmail, planGiven, serverTime, operator, outDir, tool, beforeWriting = null,
++}) => {
++  const facts = await readFacts(db, district);
++  const plan = planSetupCodes({ project, district, on, facts, currentDistrict, switchedByDistrict, operatorEmail });
++  if (plan.problems.length) throw new SetupCodesRefused(plan.problems);
++  if (plan.fingerprint !== planGiven) throw new SetupCodesRefused(['This is not the plan the dry run printed, or the setting changed since. Run the dry run again.']);
++  if (fs.existsSync(outDir) && fs.readdirSync(outDir).length) throw new SetupCodesRefused([`--out ${outDir} is not empty: give a new folder, so no receipt is written over.`]);
++  const logRef = db.collection('adminAuditLog').doc();
++  const receipt = { tool, project, district, operator, plan: plan.fingerprint, where: plan.where, before: facts.setting, after: { on }, logLine: logRef.path };
++  const keep = (state) => fs.writeFileSync(path.join(outDir, RECEIPT_FILE), `${JSON.stringify({ state, ...receipt }, null, 2)}\n`, { mode: 0o600 });
++  // First the receipt: a run that cannot keep one writes nothing.
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  keep('not written yet');
++  await beforeWriting?.();
++  await db.runTransaction(async (transaction) => {
++    const now = await transaction.get(settingRef(db, district));
++    if (stamp(now.exists ? now.updateTime : null) !== stamp(facts.settingAt)) throw new SetupCodesRefused(['The setting changed while this ran.']);
++    transaction.set(now.ref, { on, updatedAt: serverTime, [DISTRICT_FIELD]: district }, { merge: true });
++    transaction.set(logRef, {
++      actorUid: null, actorEmail: operatorEmail, action: 'setup_codes_switched', target: SETTING, details: { on, by: 'set-district-setup-codes' }, createdAt: serverTime, [DISTRICT_FIELD]: district,
++    });
++  });
++  keep('written');
++  return receipt;
++};
+diff --git a/scripts/set-district-setup-codes.mjs b/scripts/set-district-setup-codes.mjs
+new file mode 100644
+index 000000000..8752a1e7a
+--- /dev/null
++++ b/scripts/set-district-setup-codes.mjs
+@@ -0,0 +1,97 @@
++#!/usr/bin/env node
++/*
++ * SET-UP CODES ON OR OFF FOR ONE DISTRICT (scripts/lib/districtSetupCodes.mjs; the owner's Q1009 to Q1011).
++ *
++ *   node scripts/set-district-setup-codes.mjs --project <project-id> --district <id> --set on|off --operator-email <your email>
++ *       # DRY RUN, the default: reads the district's record and its setting, prints the change and its plan
++ *       # fingerprint. Writes nothing.
++ *
++ *   ... the same with --execute --confirm-project <project-id> --plan <fingerprint> --operator "<your full name>" \
++ *        --out <new-directory> --i-understand-this-writes
++ *       # WRITES that district's own setting and one line in its log, and leaves a receipt in --out.
++ *
++ * A district nobody has turned on has them off: its students use a class code. Turned off, the codes already given
++ * out stop working at once; one not used yet works again if they are turned on before its last day. To turn back,
++ * run it with the other value.
++ *
++ * It refuses: the current district (the Administration page turns its own); a district with no valid record, or
++ * ended; "on" while SETUP_CODES_BY_DISTRICT is off in this checkout; and, at --execute against a live project, a
++ * checkout that is not what the deployed functions run.
++ *
++ * Run only by the owner.
++ */
++import './lib/operatorLoadGuard.mjs';
++import { fileURLToPath } from 'node:url';
++
++import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
++import { SETUP_CODES_BY_DISTRICT } from '../functions/shared/setupCodesSwitch.mjs';
++import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
++import { decideBackend, firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { SetupCodesRefused, applyPlan, isDistrictId, planSetupCodes, readFacts } from './lib/districtSetupCodes.mjs';
++
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--execute', '--i-understand-this-writes'],
++  values: ['--project', '--confirm-project', '--district', '--set', '--operator-email', '--plan', '--operator', '--out'],
++});
++const value = (name) => args.values[name] ?? '';
++const execute = args.flags.has('--execute');
++const project = value('--project');
++const district = value('--district');
++const problems = [...args.problems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (!isDistrictId(district)) problems.push('--district <id> is needed, typed out: lowercase letters, digits and hyphens.');
++if (!['on', 'off'].includes(value('--set'))) problems.push('--set on or --set off is needed.');
++if (!value('--operator-email')) problems.push('--operator-email is needed: the log names who turned it.');
++if (execute) {
++  if (value('--confirm-project') !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
++  if (!value('--plan')) problems.push('--execute needs --plan <the fingerprint the dry run printed>.');
++  if (!value('--operator')) problems.push('--execute needs --operator "<your full name>".');
++  if (!value('--out')) problems.push('--execute needs --out <new-directory> for the receipt.');
++  else if (outputPlaceProblem(value('--out'))) problems.push(outputPlaceProblem(value('--out')));
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++} else if (['--confirm-project', '--plan', '--operator', '--out'].some(value) || args.flags.has('--i-understand-this-writes')) {
++  problems.push('--confirm-project, --plan, --operator, --out and --i-understand-this-writes mean nothing without --execute.');
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/set-district-setup-codes.mjs for the forms of this command.');
++  process.exit(2);
++}
++
++try {
++  const decision = decideBackend({ project, services: ['firestore'] });
++  if (decision.problems.length) {
++    decision.problems.forEach((problem) => console.error(problem));
++    process.exit(2);
++  }
++  if (execute && decision.backend === 'live') {
++    const vouched = await deploymentVouches({ project, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
++    if (!vouched.vouches) throw new SetupCodesRefused([vouched.problem]);
++  }
++  const { db } = openDatabase(project);
++  const ask = {
++    project, district, on: value('--set') === 'on', currentDistrict: resolveDistrictProfile().id,
++    switchedByDistrict: SETUP_CODES_BY_DISTRICT, operatorEmail: value('--operator-email').trim().toLowerCase(),
++  };
++  if (!execute) {
++    const plan = planSetupCodes({ ...ask, facts: await readFacts(db, district) });
++    if (plan.problems.length) throw new SetupCodesRefused(plan.problems);
++    const said = (on) => (on === null ? 'off (never set)' : on ? 'on' : 'off');
++    console.log(`DRY RUN. Nothing was written. Set-up codes of "${district}" (${plan.status}) in project "${project}", ${plan.where}:`);
++    console.log(`  ${said(plan.before)} -> ${said(plan.after)}`);
++    console.log(plan.after ? 'Its teachers then print a code for each student, and its class codes set up no one.' : 'Codes already given out stop working at once. Its students use their class code.');
++    console.log('Nothing of any other district changes.');
++    console.log(`PLAN FINGERPRINT: ${plan.fingerprint}`);
++    process.exit(0);
++  }
++  await applyPlan({
++    db, ...ask, planGiven: value('--plan'), serverTime: firestoreValues().FieldValue.serverTimestamp(), outDir: value('--out'),
++    operator: `${value('--operator')} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/set-district-setup-codes.mjs'),
++  });
++  console.log(`WRITTEN: set-up codes of "${district}" are ${value('--set')}. Receipt: ${value('--out')}`);
++  process.exit(0);
++} catch (error) {
++  console.error(error instanceof SetupCodesRefused ? error.message : `STOPPED: ${error.message}`);
++  process.exit(1);
++}
+diff --git a/tests/integration/studentFirstSignIn/setDistrictSetupCodes.test.mjs b/tests/integration/studentFirstSignIn/setDistrictSetupCodes.test.mjs
+new file mode 100644
+index 000000000..aa0b2a40a
+--- /dev/null
++++ b/tests/integration/studentFirstSignIn/setDistrictSetupCodes.test.mjs
+@@ -0,0 +1,131 @@
++// THE OWNER'S COMMAND THAT TURNS SET-UP CODES ON OR OFF FOR ONE DISTRICT (scripts/set-district-setup-codes.mjs), IN THE
++// EMULATORS. Run by npm run test:student-first-sign-in:emulator. EMULATOR ONLY: a demo- project.
++import test, { beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { CEDAR, DISTRICTS, HERE, MAPLE, admin, call, db, startAgain, stored, world } from './threeDistricts.mjs';
++import { applyPlan, planSetupCodes, readFacts } from '../../../scripts/lib/districtSetupCodes.mjs';
++
++const { standInSetupCodesByDistrictForTest } = createRequire(import.meta.url)('../../../functions/lib/setupCodes.js');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const project = process.env.GCLOUD_PROJECT;
++const at = (district) => `districts/${district}/status/studentSetupCodes`;
++const serverTime = admin.firestore.FieldValue.serverTimestamp();
++const outDir = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'setup-codes-')), 'receipt');
++const ask = { project, currentDistrict: HERE, switchedByDistrict: true, operatorEmail: 'owner@example.test' };
++const plan = async (district, on, more = {}) => planSetupCodes({ ...ask, district, on, facts: await readFacts(db, district), ...more });
++const apply = async (district, on, more = {}) => {
++  const { fingerprint } = await plan(district, on);
++  return applyPlan({ db, ...ask, district, on, planGiven: fingerprint, serverTime, operator: 'Made-up Owner', outDir: outDir(), tool: 'test', ...more });
++};
++const everything = async () => {
++  const found = {};
++  for (const name of ['adminAuditLog', 'platformFlags', 'districts', 'studentCredentials']) (await db.collection(name).get()).docs.forEach((entry) => { found[entry.ref.path] = JSON.stringify(entry.data()); }); // eslint-disable-line no-await-in-loop
++  (await db.collectionGroup('status').get()).docs.forEach((entry) => { found[entry.ref.path] = JSON.stringify(entry.data()); });
++  return found;
++};
++const changed = (before, after) => Object.keys({ ...before, ...after }).filter((place) => before[place] !== after[place]).sort();
++const command = (...args) => spawnSync(process.execPath, ['scripts/set-district-setup-codes.mjs', '--project', project, ...args], { cwd: repo, encoding: 'utf8' });
++
++beforeEach(startAgain);
++
++test('on, then off: that district\'s own setting and one line in its log, and nothing of another\'s', async () => {
++  const putBack = standInSetupCodesByDistrictForTest(true);
++  try {
++    const seen = async () => Promise.all(DISTRICTS.map(async (district) => (await call('listSignInAccess', {}, world[district].teacher)).setupCodesOn));
++    for (const on of [true, false]) {
++      const before = await everything(); // eslint-disable-line no-await-in-loop
++      const receipt = await apply(MAPLE, on); // eslint-disable-line no-await-in-loop
++      const places = changed(before, await everything()); // eslint-disable-line no-await-in-loop
++      assert.equal(places.length, 2);
++      assert.match(places[0], /^adminAuditLog\//);
++      assert.equal(places[1], at(MAPLE));
++      const { updatedAt, ...setting } = await stored(at(MAPLE)); // eslint-disable-line no-await-in-loop
++      assert.ok(updatedAt);
++      assert.deepEqual(setting, { on, district: MAPLE });
++      const line = await stored(places[0]); // eslint-disable-line no-await-in-loop
++      assert.deepEqual([line.action, line.target, line.details.on, line.actorEmail, line.district], ['setup_codes_switched', 'studentSetupCodes', on, 'owner@example.test', MAPLE]);
++      assert.deepEqual([receipt.before?.on ?? null, receipt.after.on], [on ? null : true, on]);
++      assert.deepEqual(await seen(), [false, on, false]); // eslint-disable-line no-await-in-loop
++    }
++  } finally {
++    putBack();
++  }
++});
++
++test('what it writes is what the administrator\'s own button writes', async () => {
++  const putBack = standInSetupCodesByDistrictForTest(true);
++  try {
++    const shape = (data) => ({ ...data, updatedAt: typeof data.updatedAt });
++    await call('setStudentSetupCodesSwitch', { on: true }, { uid: 'cd-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: (await import('../../support/standInAdministrator.mjs')).ROOT_ADMIN_EMAIL, email_verified: true, district: CEDAR } });
++    await apply(MAPLE, true);
++    assert.deepEqual(shape(await stored(at(MAPLE))), { ...shape(await stored(at(CEDAR))), district: MAPLE });
++  } finally {
++    putBack();
++  }
++});
++
++test('refused, with nothing written: the current district, one with no record, one that has ended, and on while the switch is off', async () => {
++  await db.doc(`districts/${CEDAR}`).update({ status: 'ended', endedAt: '2026-12-30' });
++  const before = await everything();
++  for (const [district, on, more, why] of [
++    [HERE, true, {}, /the current district/],
++    ['made-up-nowhere', true, {}, /no district record/],
++    [CEDAR, true, {}, /has ended/],
++    [MAPLE, true, { switchedByDistrict: false }, /SETUP_CODES_BY_DISTRICT is off/],
++  ]) {
++    const planned = await plan(district, on, more); // eslint-disable-line no-await-in-loop
++    assert.match(planned.problems.join(' '), why, district);
++    await assert.rejects(applyPlan({ db, ...ask, district, on, planGiven: planned.fingerprint, serverTime, operator: 'O', outDir: outDir(), tool: 'test', ...more }), why); // eslint-disable-line no-await-in-loop
++  }
++  assert.deepEqual(changed(before, await everything()), []);
++  assert.deepEqual((await plan(MAPLE, false, { switchedByDistrict: false })).problems, [], 'off is always allowed');
++});
++
++test('refused, with nothing written: another plan, a setting changed since the dry run, and a receipt that cannot be kept', async () => {
++  const before = await everything();
++  const { fingerprint } = await plan(MAPLE, true);
++  const run = (planGiven, more = {}) => applyPlan({ db, ...ask, district: MAPLE, on: true, planGiven, serverTime, operator: 'O', outDir: outDir(), tool: 'test', ...more });
++  await assert.rejects(run((await plan(MAPLE, false)).fingerprint), /not the plan/);
++  const taken = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-codes-'));
++  fs.writeFileSync(path.join(taken, 'something'), 'x');
++  await assert.rejects(run(fingerprint, { outDir: taken }), /not empty/);
++  assert.deepEqual(changed(before, await everything()), []);
++  await db.doc(at(MAPLE)).set({ on: false });
++  const now = await everything();
++  await assert.rejects(run(fingerprint), /not the plan/);
++  assert.deepEqual(changed(now, await everything()), []);
++});
++
++test('a change between its look and its write is not written over', async () => {
++  const { fingerprint } = await plan(MAPLE, true);
++  await assert.rejects(applyPlan({
++    db, ...ask, district: MAPLE, on: true, planGiven: fingerprint, serverTime, operator: 'O', outDir: outDir(), tool: 'test',
++    beforeWriting: () => db.doc(at(MAPLE)).set({ on: false, by: 'someone' }),
++  }), /changed/);
++  assert.deepEqual(await stored(at(MAPLE)), { on: false, by: 'someone' });
++  assert.equal((await db.collection('adminAuditLog').where('action', '==', 'setup_codes_switched').get()).size, 0);
++});
++
++test('the command itself: a dry run unless told, and as shipped it refuses to turn them on', async () => {
++  const before = await everything();
++  const dry = command('--district', MAPLE, '--set', 'off', '--operator-email', 'owner@example.test');
++  assert.equal(dry.status, 0, dry.stderr);
++  assert.match(dry.stdout, /DRY RUN\. Nothing was written/);
++  const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
++  const on = command('--district', MAPLE, '--set', 'on', '--operator-email', 'owner@example.test');
++  assert.equal(on.status, 1);
++  assert.match(on.stderr, /SETUP_CODES_BY_DISTRICT is off/);
++  const execute = ['--district', MAPLE, '--set', 'off', '--operator-email', 'owner@example.test', '--execute', '--plan', fingerprint, '--operator', 'Made-up Owner', '--out', outDir()];
++  for (const missing of [[...execute, '--i-understand-this-writes'], [...execute, '--confirm-project', project]]) assert.equal(command(...missing).status, 2);
++  assert.deepEqual(changed(before, await everything()), []);
++  const wrote = command(...execute, '--confirm-project', project, '--i-understand-this-writes');
++  assert.equal(wrote.status, 0, wrote.stderr);
++  assert.equal((await stored(at(MAPLE))).on, false);
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index e892ff54a..860955ded 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -22,6 +22,7 @@ const WRITES = {
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'set-district-setup-codes.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--set', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
+   'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
+   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 6ead753d5..0f8c09385 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -90,6 +90,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/undo-district-backfill.mjs': 'refuses',
+   'scripts/write-district-record.mjs': 'plan',
+   'scripts/set-district-messaging-switches.mjs': 'refuses',
++  'scripts/set-district-setup-codes.mjs': 'refuses',
+   'scripts/write-demo-people.mjs': 'refuses',
+ });
+ const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));

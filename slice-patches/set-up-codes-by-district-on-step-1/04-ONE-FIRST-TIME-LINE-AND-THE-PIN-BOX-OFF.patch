@@ -1,0 +1,679 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 3bc29a09b..1fccdb3a6 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -213,7 +213,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (Q914) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
+-| `SETUP_CODES_BY_DISTRICT` | `functions/shared/setupCodesSwitch.mjs` (`docs/plans/switch-ledger/notes/set-up-codes-by-district.md`) | off | make set-up codes each district's own setting: the current district keeps `platformFlags/studentSetupCodes`, any other has `districts/{id}/status/studentSetupCodes`, off with no record | `setupCodesByDistrict.test.mjs` ("as shipped it is off: the platform's one record answers for every district, and nothing else is read") |
++| `SETUP_CODES_BY_DISTRICT` | `functions/shared/setupCodesSwitch.mjs` (`docs/plans/switch-ledger/notes/set-up-codes-by-district.md`) | off | make set-up codes each district's own setting: the current district keeps `platformFlags/studentSetupCodes`, any other has `districts/{id}/status/studentSetupCodes`, off with no record; once a second district is known, the first-time line is the same for everyone and a refused code offers the PIN box | `setupCodesByDistrict.test.mjs` ("as shipped it is off: the platform's one record answers for every district, and nothing else is read") |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 5a6fb7d61..467e7066d 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -22,7 +22,6 @@
+ {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"26481f03758abcf4","at":"+2788,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
+-{"key":"299193a51ef3b16a","at":"+592,9","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+ {"key":"29bbe0610dc4af48","at":"+553","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/lib/setupCodes.js), off as shipped (notes/set-up-codes-by-district.md); lines shared with set-up codes themselves (Q670, notes/student-set-up-codes.md) and a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+ {"key":"29c884113d9e55e5","at":"+2295","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"2a3ddcc31323148a","at":"+293,6","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence's return adds assignedTeacherEmail only with an R2 switch on; off, exactly the object as before"},
+@@ -122,6 +121,7 @@
+ {"key":"b98962ad41c2a88d","at":"+1108,6","box":"a","what":"assignStudentToTeacher, which no screen calls, refuses a student who is in a class: the class sets their teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"b9cb85ea355ad9df","at":"+2794,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"bd01e928ea87fe54","at":"+949","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
++{"key":"bebb83f662a8d01a","at":"+574","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"c3203bfacff58190","at":"+2232,3","box":"a","what":"a comment: what turning a teacher's access off does and when"},
+ {"key":"c3c3fcef85402753","at":"+2060","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"c711fa63eac576fb","at":"+843","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+@@ -137,6 +137,7 @@
+ {"key":"dc07c9c9b420d291","at":"+807,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"dc9da2d933b90c05","at":"+1132,9","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"e0137c0f7a71f39b","at":"+615,35","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"e147fe6caba7703b","at":"+579","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e3782470c0c7c28b","at":"+307","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"e37ed0a42f36aa90","at":"+2202","box":"d","what":"An empty district on a student's row is no district (the integrator's ruling of 2026-12-27): such a student's linked account is no longer taken for another district's; every other row as before"},
+@@ -156,6 +157,7 @@
+ {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
+ {"key":"ec1db452faad14c4","at":"+28,7","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
++{"key":"ec8d8971793f360b","at":"+593,9","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"ed8d6fda7edf8432","at":"+3112","box":"d","what":"Reads the standings rule the deletion is handed."},
+ {"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"effc90fbdb207402","at":"+2505","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index a89b51193..38d244165 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -1,8 +1,10 @@
+ [
++{"key":"04d9c998e9d1915f","at":"+388","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"0f28cc8da9656b32","at":"+414,4","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount settles the first sign-in from the class's district; off, the record as read"},
+ {"key":"10779e951564662e","at":"+432","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount's claims from the decided record; off, the record as read"},
+ {"key":"121bf98f1c50d5cd","at":"+463","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"19e0af57d5207c48","at":"+12","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
++{"key":"1f1a733fce54227e","at":"+506","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"2eb059b23b7b9c5a","at":"+411,54","box":"b","what":"A student's first sign-in and who may set it up: set-up codes, behind platformFlags/studentSetupCodes, off as shipped; lines shared with a first sign-in's mend (notes/first-sign-in-set-up.md, notes/student-set-up-codes.md, notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+ {"key":"339e84671df17bb2","at":"+533","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -19,6 +21,7 @@
+ {"key":"76083b0ee6be72ff","at":"+513,9","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"7b4d3ff7e2878664","at":"+380","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+ {"key":"7d585da0e7e029b8","at":"+325,9","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
++{"key":"7dd9c8228e710628","at":"+383","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"7ff0b967e157fe84","at":"+68,2","box":"a","what":"imports for the two changes below"},
+ {"key":"8541c0e6ac973a0f","at":"+402,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"a0c131db1adf0a9c","at":"+494,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -26,6 +29,7 @@
+ {"key":"a822dafffa0986a5","at":"+377,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"a968b3548b256423","at":"+345,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"aba03c292087989c","at":"+821,2","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"b47b562ebaeabd02","at":"+518","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"b4f54ab61d8b9c64","at":"+489","box":"b","what":"A student's first sign-in and who may set it up: set-up codes, behind platformFlags/studentSetupCodes, off as shipped; lines shared with a first sign-in's mend (notes/first-sign-in-set-up.md, notes/student-set-up-codes.md, notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"b6af82ec9375c5f7","at":"+292","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"b92a3755e2eae6e6","at":"+335,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -34,11 +38,13 @@
+ {"key":"c3363f400c7b49f8","at":"+359","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"c6d48e99ab3c4c4d","at":"+91,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"cc498b2a3116b076","at":"+4169","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+-{"key":"cd1c3e6260ca9f7c","at":"+346,20","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+ {"key":"ce0d239a8f3db029","at":"+317,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"cee560d4d20ef1ee","at":"+478,0","box":"b","what":"A student's first sign-in and who may set it up: set-up codes, behind platformFlags/studentSetupCodes, off as shipped; lines shared with a first sign-in's mend (notes/first-sign-in-set-up.md, notes/student-set-up-codes.md, notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"d0baa235ac03b83d","at":"+346,36","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"d10f9fd522028876","at":"+645,0","box":"a","what":"the mapping's document id moved to lib/classroomGradeAudience.js, unchanged"},
+ {"key":"db009a14d533ec52","at":"+465","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"dd56a7bca684eac1","at":"+421","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
++{"key":"dd56a7bca684eac1#2","at":"+432","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"de3f21c90b87044a","at":"+370","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"de3f21c90b87044a#2","at":"+381","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"e3178af6307ce2fb","at":"+433","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/lib/setupCodes.js.json b/docs/plans/switch-ledger/functions/lib/setupCodes.js.json
+index 412a83fd9..9a5b22442 100644
+--- a/docs/plans/switch-ledger/functions/lib/setupCodes.js.json
++++ b/docs/plans/switch-ledger/functions/lib/setupCodes.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"683c54b109369c36","at":"+1,103 (added)","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/platform/setupCodesByDistrict.test.mjs."}
++{"key":"e0f7e31208a054bf","at":"+1,117 (added)","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/set-up-codes-by-district.md b/docs/plans/switch-ledger/notes/set-up-codes-by-district.md
+index e904dc9c9..720a6af54 100644
+--- a/docs/plans/switch-ledger/notes/set-up-codes-by-district.md
++++ b/docs/plans/switch-ledger/notes/set-up-codes-by-district.md
+@@ -11,6 +11,10 @@ Whether a district uses set-up codes is one setting of that district. It is behi
+ - Turning them on or off changes only the district the administrator is signed in to.
+ - While only one district is known, a first sign-in goes exactly the way it went before.
+ 
+-No screen changes: each already draws what the server answers for the teacher's own district.
++Once a second district is known, for everyone (the owner's Q1012 and Q881):
++
++- The first-time line reads "Enter the code your teacher gave you", whatever the student's district uses.
++- After a code is refused, the page where a student connects Google offers its PIN box beside what was said. Where set-up codes are used, the right PIN connects the account with no new code. Where class codes are used, the class code is still needed.
++- The sign-in page reads the switch at build (`__SETUP_CODES_BY_DISTRICT__`). Off, its code is the same, byte for byte.
+ 
+ Held by `tests/platform/setupCodesByDistrict.test.mjs` and `npm run test:student-first-sign-in:emulator`, which runs every first sign-in test a second time with the switch on.
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index deadf1a0b..7e86cd331 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"032771bde79049ae","at":"+39","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
+ {"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
++{"key":"1ab28d2f9f4bd24b","at":"+86,2","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
+ {"key":"3b34fa8fab9b692c","at":"+435","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+@@ -13,14 +14,18 @@
+ {"key":"78358f9a55acec0e","at":"+423","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
+ {"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
++{"key":"7fbf76507c9d2471","at":"+470","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"8062b07799517524","at":"+55","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
+ {"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
++{"key":"9ae5e77bc52c42c8","at":"+180,2","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
++{"key":"a04317ff023584dc","at":"+183","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
+ {"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
+ {"key":"af6c6fc391a8e0ea","at":"+452,20","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"b56ae911b903092e","at":"+417,13","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"b5b2411c80e7d43e","at":"+462,20","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"ba664346260dc3c2","at":"+468","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index d18d15651..23f2374d8 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -577,11 +577,12 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+ 
+   if (needsSetup) {
+     const rawCode = request.data?.classCode;
++    const mayDiffer = await setupCodes.setupCodesMayDiffer();
+     if (!rawCode) {
+       // Not an error the student caused — the UI reveals the setup fields.
+       throw new HttpsError(
+         "failed-precondition",
+-        `First time here, or was your PIN reset? Enter ${setupCodesOn ? "the code your teacher gave you" : "your class code"} and choose a PIN.`,
++        `First time here, or was your PIN reset? Enter ${setupCodesOn || mayDiffer ? "the code your teacher gave you" : "your class code"} and choose a PIN.`,
+         { reason: "needs-setup" },
+       );
+     }
+@@ -597,7 +598,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+ 
+     // Null unless districts may have chosen differently: then what this code is decides the way (functions/lib/setupCodes.js).
+     let way = null;
+-    if (await setupCodes.setupCodesMayDiffer()) {
++    if (mayDiffer) {
+       const student = { district: theirs.district, credential, teacher: await rosterTeacherOf(theirs.row) };
+       way = await setupCodes.firstSignInWay(db, { typed: rawCode, platformOn: setupCodesOn, lookupJoinCode, student });
+       setupCodesOn = way.setupCodesOn;
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index fa62df424..e733e07be 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -346,6 +346,13 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+     if (codeUnreadable) throw translateAuthError(codeUnreadable);
+     throw new HttpsError("resource-exhausted", authLib.describeLockout(throttle.retryAfterMs));
+   }
++  // After a code is refused everyone is offered the PIN box, and a PIN typed there is a try, whoever's ID it is.
++  const offersPin = mayDiffer ? { reason: setupCodes.MAY_HAVE_PIN } : undefined;
++  const besideCode = mayDiffer ? String(request.data?.passcode ?? "").trim() : "";
++  if (besideCode) {
++    const tried = await authLib.checkThrottle(db, authLib.studentThrottleKey(key));
++    if (tried.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(tried.retryAfterMs));
++  }
+   if (mayDiffer) {
+     const rows = await db.collection("grades").select("classId", "googleEmail", "assignedTeacherEmail", "district").get();
+     const row = rows.docs.find((entry) => entry.id.trim().toUpperCase() === key)?.data();
+@@ -354,6 +361,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+     const credential = (await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).get()).data();
+     // Their class gives the district. A row naming another, or a student of another district than the caller's own, is as one on no roster.
+     const callersOwn = currentDistrictRequest()?.district || null;
++    const pinOpens = Boolean(besideCode) && setupCodes.pinOpens(besideCode, credential);
+     const known = Boolean(itsClass?.district) && [row.district, callersOwn].every((named) => !named || named === itsClass.district);
+     const student = !known ? { district: null, unplaced: Boolean(row) && !itsClass?.district } : {
+       district: itsClass.district,
+@@ -361,19 +369,26 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+       teacher: await rosterTeacherOf(row),
+       theirGoogle: authLib.rosterGoogleEmail(row) === email,
+       pinIsSet: authLib.pinIsSet(credential),
++      pinOpens,
+     };
+     way = await setupCodes.firstSignInWay(db, { typed: request.data?.classCode, platformOn: setupCodesOn, lookupJoinCode, student });
+-    if (way.none && codeUnreadable) throw translateAuthError(codeUnreadable);
++    if (besideCode && (way.none || way.hidden)) {
++      await authLib.recordFailedAttempt(db, throttleKey);
++      const tried = await authLib.recordFailedAttempt(db, authLib.studentThrottleKey(key));
++      if (tried.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(tried.retryAfterMs));
++      throw new HttpsError("permission-denied", setupCodes.NOTHING_MATCHES, offersPin);
++    }
++    if (way.none && codeUnreadable) throw translateAuthError(Object.assign(codeUnreadable, { details: offersPin }));
+     setupCodesOn = way.setupCodesOn;
+   }
+-  const refuseAndCount = async (code, message) => {
++  const refuseAndCount = async (code, message, details) => {
+     await authLib.recordFailedAttempt(db, throttleKey);
+-    return new HttpsError(code, message);
++    return new HttpsError(code, message, details);
+   };
+ 
+   const joinCode = setupCodesOn || way?.none ? null : way?.joinCode ?? await lookupJoinCode(db, code);
+   if (!joinCode && !setupCodesOn) {
+-    throw await refuseAndCount("permission-denied", "That class code is not valid. Ask your teacher for the current one.");
++    throw await refuseAndCount("permission-denied", "That class code is not valid. Ask your teacher for the current one.", offersPin);
+   }
+ 
+   // Linking may attach Google identity to an EXISTING roster row, but it may
+@@ -406,7 +421,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   if (!rosterMatch) {
+     if (fromAccount || setupCodesOn) {
+       await db.collection("grades").doc(key).get();
+-      throw await refuseAndCount(notOnRosterCode, notOnRoster);
++      throw await refuseAndCount(notOnRosterCode, notOnRoster, offersPin);
+     }
+     throw new HttpsError("failed-precondition", notOnRoster);
+   }
+@@ -417,7 +432,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+     const ownClassId = setupCodesOn ? String(rosterRow.data()?.classId || "").trim() : "";
+     if (setupCodesOn) codeClass = ownClassId && !ownClassId.includes("/") ? (await db.collection("classes").doc(ownClassId).get()).data() : null;
+     if (await recordOfAnotherDistrict(rosterRow.exists ? rosterRow.data() : null, { awaitingJudgedBy: codeClass })) {
+-      throw await refuseAndCount(notOnRosterCode, notOnRoster);
++      throw await refuseAndCount(notOnRosterCode, notOnRoster, offersPin);
+     }
+   }
+   const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
+@@ -491,7 +506,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   if (setupCodesOn && knownGoogleEmail !== email) {
+     const held = (await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).get()).data();
+     if (!authLib.pinIsSet(held)) {
+-      if (!(await authLib.setupCodeOpens(held, await rosterTeacherOf(rosterSnapshot.data()), typedCode))) throw await refuseAndCount(notOnRosterCode, notOnRoster);
++      if (!(await authLib.setupCodeOpens(held, await rosterTeacherOf(rosterSnapshot.data()), typedCode))) throw await refuseAndCount(notOnRosterCode, notOnRoster, offersPin);
+       codeUsed = held.setupCode.hash;
+     }
+   }
+@@ -503,7 +518,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+     await refuseIfInNoClass();
+   }
+   if (!setupCodesOn && !joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
+-    throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
++    throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.", offersPin);
+   }
+   // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message; "disabled" is
+   // ACCOUNT_STATUS.DISABLED in shared/classModel.mjs), after the class code is proved, before any link or claim.
+diff --git a/functions/lib/setupCodes.js b/functions/lib/setupCodes.js
+index 2673eb244..b38697f15 100644
+--- a/functions/lib/setupCodes.js
++++ b/functions/lib/setupCodes.js
+@@ -65,7 +65,8 @@ async function setupCodesMayDiffer() {
+  *   { setupCodesOn: false, joinCode, hidden }   a class code of a district that uses class codes. `hidden`: the
+  *                                               student is of another district, and is as one on no roster.
+  *   { setupCodesOn: true }                      this student's own set-up code, in a district that uses them (or
+- *                                               no code needed there: `student.theirGoogle`)
++ *                                               no code needed there: `student.theirGoogle`, or the right PIN typed
++ *                                               beside a code that was refused, `student.pinOpens`)
+  *   { setupCodesOn: true, codeStillNeeded }     no code, but the ID has a PIN (`student.pinIsSet`) and the current
+  *                                               district uses set-up codes, where the PIN is asked for next: so it is
+  *                                               of every district. `codeStillNeeded`: theirs then still wants its own.
+@@ -84,6 +85,7 @@ async function firstSignInWay(db, { typed, platformOn, student, lookupJoinCode }
+   }
+   const theirs = await uses(student.district);
+   const opens = await authLib.setupCodeOpens(theirs ? student.credential : null, student.teacher, typed) || (theirs && student.theirGoogle === true);
++  if (theirs && student.pinOpens === true) return { setupCodesOn: true };
+   if (joinCode) {
+     const classId = String(joinCode.classId || "").trim();
+     const district = (classId ? (await db.collection("classes").doc(classId).get()).data() : joinCode)?.district || null;
+@@ -94,7 +96,19 @@ async function firstSignInWay(db, { typed, platformOn, student, lookupJoinCode }
+   return { setupCodesOn: platformOn, none: true };
+ }
+ 
++/** Said for every ID that neither the code nor the PIN typed beside it opens. */
++const NOTHING_MATCHES = "Those do not match. Check your student ID, the code and the PIN, or ask your teacher.";
++/** The reason the sign-in page shows its PIN box on, for everyone, after a code is refused (Q881). */
++const MAY_HAVE_PIN = "may-have-pin";
++// Checked where the ID has no PIN, so that every try costs the same.
++const NO_PIN = { salt: "no PIN", hash: "00".repeat(64) };
++/** Whether `typed` is this credential's PIN. */
++const pinOpens = (typed, credential) => authLib.verifyPasscode(typed, credential?.hash && credential.salt ? credential : NO_PIN) && authLib.pinIsSet(credential);
++
+ module.exports = {
++  MAY_HAVE_PIN,
++  NOTHING_MATCHES,
++  pinOpens,
+   callersSetupCodesOn,
+   callersSetupCodesRef,
+   firstSignInWay,
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 3598d7585..f51c8610f 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -83,7 +83,8 @@ export default function LoginScreen({ launchAssignment }) {
+   }, [setupMode]);
+ 
+   useEffect(() => {
+-    if (linkAsksPin) linkPinRef.current?.focus();
++    // Offered only ('offered'): the code is what was wrong, and focus stays.
++    if (globalThis.__SETUP_CODES_BY_DISTRICT__ ? linkAsksPin === true : linkAsksPin) linkPinRef.current?.focus();
+   }, [linkAsksPin]);
+ 
+   // A teacher's two ways in replace each other, and the button pressed goes with
+@@ -176,8 +177,10 @@ export default function LoginScreen({ launchAssignment }) {
+     try {
+       await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode, passcode: linkAsksPin ? linkPasscode : '' });
+     } catch (error) {
++      // Districts may differ on set-up codes: whoever's ID it is, a refused code offers the PIN box beside what was said.
++      if (globalThis.__SETUP_CODES_BY_DISTRICT__ && error?.details?.reason === 'may-have-pin') setLinkAsksPin((asked) => asked || 'offered');
+       if (!isPinRequired(error)) return;
+-      if (!linkAsksPin) {
++      if (globalThis.__SETUP_CODES_BY_DISTRICT__ ? linkAsksPin !== true : !linkAsksPin) {
+         // Nothing the student did wrong: the box appears, with why.
+         setLinkAsksPin(true);
+         auth.clearError();
+@@ -462,9 +465,9 @@ export default function LoginScreen({ launchAssignment }) {
+               inputMode="numeric"
+               autoComplete="current-password"
+               enterKeyHint="go"
+-              required
++              required={globalThis.__SETUP_CODES_BY_DISTRICT__ ? linkAsksPin === true : true}
+             />
+-            <p className="mm-login__help">The PIN you sign in with. Forgot it? Ask your teacher to reset it.</p>
++            <p className="mm-login__help">{globalThis.__SETUP_CODES_BY_DISTRICT__ && linkAsksPin !== true ? 'Have a PIN already? Type it here. If not, leave this empty.' : 'The PIN you sign in with. Forgot it? Ask your teacher to reset it.'}</p>
+           </label>
+         )}
+ 
+diff --git a/tests/browser/realRules/studentFirstSignIn.mjs b/tests/browser/realRules/studentFirstSignIn.mjs
+index 6f6a39377..cd08f8638 100644
+--- a/tests/browser/realRules/studentFirstSignIn.mjs
++++ b/tests/browser/realRules/studentFirstSignIn.mjs
+@@ -5,12 +5,16 @@
+ // The real app, its own screens, the real callables and rules
+ // (realRulesSchool.mjs): a student with a PIN connects Google; their teacher
+ // resets the PIN and the student's open page says so; a student who uses
+-// Google is given a first PIN by their teacher.
++// Google is given a first PIN by their teacher. Then set-up codes, and two
++// districts that chose differently on them.
+ //
+ // Exit code 1 on any finding. REAL_RULES_SHOTS=<directory> keeps pictures.
++import { createRequire } from 'node:module';
++
+ import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+ import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { districtRecordWrites } from '../../../scripts/lib/districtRecordWriter.mjs';
+ import { PIN, STUDENT_HOME, logOutHere, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
+ 
+ const { chromium } = await import('../guardedBrowser.mjs');
+@@ -60,13 +64,13 @@ try {
+     await page.locator('input[type="password"]').first().fill(PASSWORD);
+     await page.locator('.mm-login__submit').first().click();
+   };
+-  const connect = async (page, id) => {
++  const connect = async (page, id, code = CODE) => {
+     await withAddress(page, mailOf(id));
+     await page.locator('.mm-login__roles button', { hasText: 'student' }).click({ timeout: 60_000 });
+     // The sign-in form has the same box: typed in before this form is up, the ID is lost with it.
+     await page.getByRole('heading', { name: 'Connect your account' }).waitFor({ timeout: 60_000 });
+     await page.getByPlaceholder('e.g. S1042').fill(id);
+-    await page.getByPlaceholder('e.g. K7M4QP').fill(CODE);
++    await page.getByPlaceholder('e.g. K7M4QP').fill(code);
+     await page.locator('.mm-login__submit').click();
+   };
+ 
+@@ -192,7 +196,54 @@ try {
+   check(await slips.count() === 1, 'one student, one slip');
+   await shot(desk.page, 'one-code');
+ 
+-  for (const [name, { page }] of Object.entries({ student, pinPage, desk, other, wantsPin, office, withSlip })) { page.realRules.refusals.forEach((line) => console.log(`note ${name}: ${line}`)); check(page.realRules.pageErrors.length === 0, `no error on the page (${name})`, page.realRules.pageErrors.slice(0, 3).join(' | ')); }
++  console.log('\n== 5. set-up codes, each district by itself (SETUP_CODES_BY_DISTRICT, stood in as on)');
++  const require = createRequire(import.meta.url);
++  const { hashPasscode } = require('../../../functions/lib/auth.js');
++  const MAPLE = 'made-up-maple';
++  const [THEIRS, THEIR_CLASS] = ['920001', 'c-maple'];
++  for (const write of districtRecordWrites({ ...resolveDistrictProfile(), id: MAPLE, name: 'Made-up Maple', shortName: 'Maple' })) await school.db.doc(write.path).set(write.data);
++  require('../../../functions/lib/districtRecords.js').clearDistrictRecordCache();
++  await school.db.doc('platformFlags/studentSetupCodes').set({ on: false });
++  await school.db.doc(`districts/${MAPLE}/status/studentSetupCodes`).set({ on: true });
++  await school.db.doc(`classes/${THEIR_CLASS}`).set({ name: 'Algebra', period: '3', course: 'algebra1', status: 'active', teacherOfRecord: 'maple@staff.example.test', [DISTRICT_FIELD]: MAPLE });
++  await school.db.doc(`grades/${THEIRS}`).set({ firstName: 'Ash', lastName: 'Maple', classId: THEIR_CLASS, classPeriod: '3', status: 'active', assignedTeacherEmail: 'maple@staff.example.test', [DISTRICT_FIELD]: MAPLE });
++  await school.db.doc(`studentCredentials/${THEIRS}`).set({ studentIdKey: THEIRS, ...hashPasscode(PIN), resetRequired: false, [DISTRICT_FIELD]: MAPLE });
++  await school.adminAuth.createUser({ email: mailOf(THEIRS), emailVerified: true, password: PASSWORD });
++  const putBack = require('../../../functions/lib/setupCodes.js').standInSetupCodesByDistrictForTest(true);
++  const maple = await newSchoolPage(browser, { viewport: { width: 390, height: 844 } });
++  await maple.page.addInitScript(() => { globalThis.__SETUP_CODES_BY_DISTRICT__ = true; });
++  const offered = maple.page.locator('input[name="linkPasscode"]');
++  await connect(maple.page, THEIRS);
++  await says(maple.page, /not on the MathMaster roster yet/, 'another district\'s class code is refused, in today\'s words');
++  await offered.waitFor({ timeout: 60_000 });
++  await says(maple.page, 'Have a PIN already? Type it here. If not, leave this empty.', 'and the PIN box is offered');
++  check(!await offered.evaluate((box) => box.required || box === document.activeElement), 'offered only: not required, and the cursor stays');
++  check(await maple.page.locator('#mm-login-error').isVisible(), 'what was wrong is still said');
++  await shot(maple.page, 'pin-offered');
++  await offered.fill('1357');
++  await maple.page.locator('.mm-login__submit').click();
++  await says(maple.page, 'Those do not match. Check your student ID, the code and the PIN, or ask your teacher.', 'a wrong PIN is said');
++  await shot(maple.page, 'pin-offered-wrong');
++  await offered.fill(PIN);
++  await maple.page.locator('.mm-login__submit').click();
++  await offered.waitFor({ state: 'detached', timeout: 120_000 });
++  check((await school.db.doc(`grades/${THEIRS}`).get()).data().linkedEmail === mailOf(THEIRS), 'the right PIN connects their Google account');
++  // Nothing typed in it, and the ID turns out to have a PIN (the student of part 4, with their own class's code): the box is asked for, as today.
++  await school.adminAuth.createUser({ email: mailOf(id), emailVerified: true, password: PASSWORD });
++  const ours = await newSchoolPage(browser);
++  await ours.page.addInitScript(() => { globalThis.__SETUP_CODES_BY_DISTRICT__ = true; });
++  await connect(ours.page, id, 'ZZZZZZ');
++  const ourBox = ours.page.locator('input[name="linkPasscode"]');
++  await ourBox.waitFor({ timeout: 60_000 });
++  await ours.page.getByPlaceholder('e.g. K7M4QP').fill(CODE);
++  await ours.page.locator('.mm-login__submit').click();
++  await says(ours.page, 'This student ID has a PIN. Type your PIN too', 'an offered box left empty is asked for when it is needed');
++  check(await ourBox.evaluate((box) => box.required && box === document.activeElement), 'then it is required, and has the cursor');
++  await says(ours.page, 'The PIN you sign in with.', 'with its usual help');
++  await shot(ours.page, 'pin-then-asked');
++  putBack();
++
++  for (const [name, { page }] of Object.entries({ student, pinPage, desk, other, wantsPin, office, withSlip, maple, ours })) { page.realRules.refusals.forEach((line) => console.log(`note ${name}: ${line}`)); check(page.realRules.pageErrors.length === 0, `no error on the page (${name})`, page.realRules.pageErrors.slice(0, 3).join(' | ')); }
+ } catch (error) {
+   for (const context of browser.contexts()) for (const page of context.pages()) await shot(page, 'stopped').catch(() => {});
+   check(false, 'the journey ran to its end', String(error?.stack || error).slice(0, 700));
+diff --git a/tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs b/tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs
+new file mode 100644
+index 000000000..4f45e35ac
+--- /dev/null
++++ b/tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs
+@@ -0,0 +1,144 @@
++// ONCE DISTRICTS MAY DIFFER ON SET-UP CODES (SETUP_CODES_BY_DISTRICT stood in as on; off as shipped), IN THE EMULATORS:
++// the first-time line is the same for everyone, and after a code is refused everyone is offered the PIN box, so a
++// student who has a PIN connects Google with it. Run by npm run test:student-first-sign-in:emulator.
++import test, { beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import {
++  CEDAR, DISTRICTS, HERE, MAPLE, NOBODY, PIN, answer, call, connect, db, newGoogle, onlyTheCurrentDistrict, startAgain, stored, withPin, world,
++} from './threeDistricts.mjs';
++
++const { standInSetupCodesByDistrictForTest } = createRequire(import.meta.url)('../../../functions/lib/setupCodes.js');
++const MAY_HAVE = 'may-have-pin';
++const LINE = 'First time here, or was your PIN reset? Enter the code your teacher gave you and choose a PIN.';
++const WRONG = '7391';
++
++const choose = (here, maple = true, cedar = false) => Promise.all([
++  db.doc('platformFlags/studentSetupCodes').set({ on: here }),
++  db.doc(`districts/${MAPLE}/status/studentSetupCodes`).set({ on: maple }),
++  db.doc(`districts/${CEDAR}/status/studentSetupCodes`).set({ on: cedar }),
++]);
++const slipOf = async (district, at = 0) => (await call('makeStudentSetupCodes', { classIds: [world[district].classId] }, world[district].teacher))
++  .sheets[0].slips.find((slip) => slip.studentId === world[district].students[at]).code;
++const failures = async (key) => (await stored(`authThrottle/${key}`))?.failures ?? 0;
++/** What is said and counted of one try, and the counts put back. */
++const heard = async (studentId, code, passcode) => {
++  const caller = await newGoogle();
++  const said = await answer(connect(caller, studentId, code, passcode));
++  const keys = [`googleLink_${caller.uid}`, `student_${studentId}`];
++  said.counted = await Promise.all(keys.map(failures));
++  await Promise.all(keys.map((key) => db.doc(`authThrottle/${key}`).delete()));
++  return said;
++};
++
++let putBack = () => {};
++beforeEach(async () => {
++  putBack();
++  await startAgain();
++  putBack = standInSetupCodesByDistrictForTest(true);
++});
++
++test('the first-time line is the same for everyone, whatever each district chose', async () => {
++  for (const here of [false, true]) {
++    await choose(here); // eslint-disable-line no-await-in-loop
++    for (const id of [NOBODY, ...DISTRICTS.map((district) => world[district].students[0])]) {
++      assert.deepEqual(await answer(withPin(id)), { code: 'failed-precondition', message: LINE, reason: 'needs-setup' }, id); // eslint-disable-line no-await-in-loop
++    }
++  }
++});
++
++test('while one district is known, or as shipped, both stay as they were', async () => {
++  await choose(false);
++  const asBefore = async () => {
++    assert.match((await answer(withPin(world[HERE].students[0]))).message, /Enter your class code and choose a PIN/);
++    for (const code of ['', 'ZZZZZZ']) assert.equal((await heard(world[HERE].students[0], code)).reason, undefined, code); // eslint-disable-line no-await-in-loop
++    // A PIN beside a wrong code is not read, and not counted as one.
++    assert.deepEqual((await heard(world[HERE].students[0], 'ZZZZZZ', WRONG)).counted, [1, 0]);
++  };
++  await onlyTheCurrentDistrict();
++  await asBefore();
++  await startAgain();
++  await choose(false);
++  putBack();
++  await asBefore();
++});
++
++for (const here of [false, true]) {
++  const chosen = `the current district ${here ? 'on' : 'off'}`;
++
++  test(`after a code is refused, everyone is offered the PIN box (${chosen})`, async () => {
++    await choose(here);
++    for (const code of ['', 'x', 'ZZZZ-ZZZZ', 'ACDEFG']) {
++      for (const id of [NOBODY, ...DISTRICTS.map((district) => world[district].students[0])]) {
++        const { code: refused, reason } = await heard(id, code); // eslint-disable-line no-await-in-loop
++        assert.ok(refused && refused !== 'internal', `${code} ${id}`);
++        assert.equal(reason, MAY_HAVE, `${code} ${id}`);
++      }
++    }
++    // A class code in use, of another class than theirs.
++    if (!here) assert.equal((await heard(world[CEDAR].students[0], world[HERE].classCode)).reason, MAY_HAVE);
++  });
++
++  test(`a student who has a PIN, where set-up codes are used, connects Google with it after a refusal (${chosen})`, async () => {
++    await choose(here);
++    const [one, two] = world[MAPLE].students;
++    await withPin(one, await slipOf(MAPLE));
++    await withPin(two, await slipOf(MAPLE, 1));
++    assert.equal((await connect(await newGoogle(), one, '', PIN)).studentId, one);
++    // With the code that was refused still in its box, even one that is another district's class code.
++    assert.equal((await connect(await newGoogle(), two, world[CEDAR].classCode, PIN)).studentId, two);
++  });
++
++  test(`a PIN alone is not enough where class codes are used (${chosen})`, async () => {
++    await choose(here);
++    const [studentId] = world[CEDAR].students;
++    await withPin(studentId, world[CEDAR].classCode);
++    for (const code of ['', 'ZZZZ-ZZZZ', world[HERE].classCode]) {
++      assert.ok((await heard(studentId, code, PIN)).code, code); // eslint-disable-line no-await-in-loop
++      assert.equal((await stored(`grades/${studentId}`)).linkedEmail, undefined, code); // eslint-disable-line no-await-in-loop
++    }
++    assert.equal((await connect(await newGoogle(), studentId, world[CEDAR].classCode, PIN)).studentId, studentId);
++  });
++}
++
++test('a wrong PIN is answered the same for every ID, and counted for that ID and that account', async () => {
++  await choose(false);
++  const uses = { [HERE]: false, [MAPLE]: true, [CEDAR]: false };
++  for (const district of DISTRICTS) await withPin(world[district].students[0], uses[district] ? await slipOf(district) : world[district].classCode); // eslint-disable-line no-await-in-loop
++  for (const code of ['', 'x', 'ZZZZ-ZZZZ', 'ACDEFG']) {
++    const nobody = await heard(NOBODY, code, WRONG); // eslint-disable-line no-await-in-loop
++    assert.deepEqual([nobody.code, nobody.reason, nobody.counted], ['permission-denied', MAY_HAVE, [1, 1]], code);
++    for (const district of DISTRICTS) for (const id of world[district].students) assert.deepEqual(await heard(id, code, WRONG), nobody, `${code} ${id}`); // eslint-disable-line no-await-in-loop
++  }
++  // And beside a class code in use, for everyone it does not belong to.
++  const nobody = await heard(NOBODY, world[HERE].classCode, WRONG);
++  assert.deepEqual([nobody.reason, nobody.counted], [MAY_HAVE, [1, 1]]);
++  for (const id of [...world[MAPLE].students, ...world[CEDAR].students]) assert.deepEqual(await heard(id, world[HERE].classCode, WRONG), nobody, id); // eslint-disable-line no-await-in-loop
++});
++
++for (const here of [false, true]) {
++  test(`too many wrong PINs, from as many accounts, lock the ID for every account, the right PIN too (the current district ${here ? 'on' : 'off'})`, async () => {
++    await choose(here);
++    const [studentId] = world[MAPLE].students;
++    await withPin(studentId, await slipOf(MAPLE));
++    const tries = async (id) => {
++      const said = [];
++      for (let at = 0; at < 12 && said.at(-1)?.code !== 'resource-exhausted'; at += 1) said.push(await answer(connect(await newGoogle(), id, world[CEDAR].classCode, WRONG))); // eslint-disable-line no-await-in-loop
++      said.push(await answer(connect(await newGoogle(), id, '', PIN)));
++      return said;
++    };
++    const theirs = await tries(studentId);
++    assert.deepEqual(theirs.slice(-2).map(({ code }) => code), ['resource-exhausted', 'resource-exhausted']);
++    assert.deepEqual(await tries(NOBODY), theirs);
++    assert.equal((await stored(`grades/${studentId}`)).linkedEmail, undefined);
++  });
++}
++
++test('a PIN that was reset opens nothing, even where its record still holds it', async () => {
++  await choose(false);
++  const [studentId] = world[MAPLE].students;
++  await withPin(studentId, await slipOf(MAPLE));
++  await db.doc(`studentCredentials/${studentId}`).update({ resetRequired: true });
++  assert.deepEqual(await heard(studentId, '', PIN), await heard(NOBODY, '', PIN));
++});
+diff --git a/tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs b/tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs
+index 0d932c283..b9a61eea7 100644
+--- a/tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs
++++ b/tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs
+@@ -129,7 +129,8 @@ for (const here of [false, true]) {
+       for (const [code, passcode] of [['', undefined], ['x', undefined], ['ZZZZ-ZZZZ', undefined], ['', '7391'], ['ZZZZ-ZZZZ', '7391'], ...(here ? [] : [['', PIN], ['ZZZZ-ZZZZ', PIN]])]) {
+         const ours = await heard(world[HERE].students[0], code, passcode);
+         assert.ok(ours.code);
+-        for (const district of [MAPLE, CEDAR]) assert.deepEqual(await heard(world[district].students[0], code, passcode), ours, `${district}: ${code} ${passcode}`);
++        // The right PIN opens where set-up codes are used (pinBesideARefusedCode.test.mjs); nowhere else alone.
++        for (const district of passcode === PIN && pin ? [CEDAR] : [MAPLE, CEDAR]) assert.deepEqual(await heard(world[district].students[0], code, passcode), ours, `${district}: ${code} ${passcode}`);
+         if (!here || !pin) assert.deepEqual(ours, await heard(NOBODY, code, passcode), 'and as nobody\'s ID is');
+       }
+       /* eslint-enable no-await-in-loop */
+@@ -142,9 +143,9 @@ for (const here of [false, true]) {
+     await withPin(world[CEDAR].students[0], world[CEDAR].classCode);
+     // The right PIN is not the class code of a district that uses class codes.
+     const without = await newGoogle();
+-    assert.equal((await answer(connect(without, world[CEDAR].students[0], '', PIN))).code, here ? 'permission-denied' : 'invalid-argument');
+-    // A refusal counts against the account. No code at all, where one is always asked for, is not a try.
+-    assert.equal((await stored(`authThrottle/googleLink_${without.uid}`))?.failures ?? 0, here ? 1 : 0);
++    assert.equal((await answer(connect(without, world[CEDAR].students[0], '', PIN))).code, 'permission-denied');
++    // A refusal counts against the account.
++    assert.equal((await stored(`authThrottle/googleLink_${without.uid}`))?.failures, 1);
+     assert.equal((await stored(`grades/${world[CEDAR].students[0]}`)).linkedEmail, undefined);
+     // Each connects by its own way.
+     const caller = await newGoogle();
+@@ -226,7 +227,11 @@ for (const here of [false, true]) {
+     };
+     const on = await heard();
+     putBack();
+-    assert.deepEqual(on, await heard());
++    // All but two things the owner said yes to for while districts may differ: the first-time line, and the PIN box after a refusal.
++    const line = (words) => words?.replace('your class code', 'the code your teacher gave you');
++    const asShipped = (await heard()).map(([code, id, pin, google, ...counts]) => [code, id, { ...pin, message: line(pin.message) }, google, ...counts]);
++    assert.deepEqual(on.map(([code, id, pin, google, ...counts]) => [code, id, pin, { ...google, reason: undefined }, ...counts]), asShipped);
++    assert.deepEqual([...new Set(on.map((said) => said[3].reason))], ['may-have-pin']);
+     assert.equal(on.find(([code]) => code === 'ZZZZ-ZZZZ')[2].message, here ? REFUSED : 'That class code is not valid. Ask your teacher for the current one.');
+   });
+ 
+diff --git a/tests/platform/setupCodesByDistrict.test.mjs b/tests/platform/setupCodesByDistrict.test.mjs
+index 907bf864c..873bfb833 100644
+--- a/tests/platform/setupCodesByDistrict.test.mjs
++++ b/tests/platform/setupCodesByDistrict.test.mjs
+@@ -98,3 +98,18 @@ test('what a typed code is: a class code in use, the student\'s own, or neither'
+   assert.deepEqual(await wayOf('', OTHER, { here: true, other: true, pinIsSet: true }), { setupCodesOn: true, codeStillNeeded: false });
+   assert.deepEqual(await wayOf('', OTHER, { here: true, pinIsSet: true }), { setupCodesOn: true, codeStillNeeded: true });
+ });
++
++test('a PIN typed beside a code is checked at the same cost whether the ID has one or not', (t) => {
++  const crypto = require('node:crypto');
++  const set = { ...authLib.hashPasscode('4826'), resetRequired: false };
++  const checks = t.mock.method(crypto, 'scryptSync');
++  const costs = [[set, '4826', true], [set, '7391', false], [{ ...set, resetRequired: true }, '4826', false], [{}, '4826', false], [null, '4826', false], [undefined, '4826', false]]
++    .map(([credential, typed, opens]) => {
++      checks.mock.resetCalls();
++      assert.equal(setupCodes.pinOpens(typed, credential), opens);
++      const [asked, ...more] = checks.mock.calls;
++      assert.equal(more.length, 0);
++      return asked.arguments[2];
++    });
++  assert.equal(new Set(costs).size, 1, costs.join());
++});
+diff --git a/vite.config.js b/vite.config.js
+index 254c865cd..92090bb6c 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -32,6 +32,7 @@ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/sh
+ import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
+ import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
+ import { DISTRICT_ADMIN_SCREENS } from './src/platform/roles/districtAdminScreens.js'
++import { SETUP_CODES_BY_DISTRICT } from './functions/shared/setupCodesSwitch.mjs'
+ import { districtSetupConstant } from './src/platform/roles/districtSetupScreens.js'
+ 
+ /*
+@@ -139,6 +140,8 @@ export default defineConfig(() => {
+       'globalThis.__GRAB_THE_GRAPH__': JSON.stringify(GRAB_THE_GRAPH),
+       // The district administrators' screens (src/platform/roles/districtAdminScreens.js): off, every screen builds
+       // to exactly today's code.
++      // The PIN box offered to everyone after a code is refused (functions/shared/setupCodesSwitch.mjs), OFF as shipped.
++      'globalThis.__SETUP_CODES_BY_DISTRICT__': JSON.stringify(SETUP_CODES_BY_DISTRICT),
+       'globalThis.__DISTRICT_ADMIN_SCREENS__': JSON.stringify(DISTRICT_ADMIN_SCREENS),
+       // Adding a new district's teachers, classes and students on those tabs (districtSetupScreens.js), OFF as shipped.
+       'globalThis.__DISTRICT_SETUP_SCREENS__': districtSetupConstant({ tabs: DISTRICT_ADMIN_SCREENS }),
