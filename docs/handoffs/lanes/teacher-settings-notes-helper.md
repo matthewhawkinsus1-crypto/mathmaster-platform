@@ -67,12 +67,13 @@ a, b, d and e are built on a TRIAL STACK (section 4), by the integrator's word, 
 
 ## 2. Piece C: the Classic view reaches "How new lessons start"
 
-Patch: `slice-patches/teacher-settings-notes-helper/01-CLASSIC-ROW.patch`, with its notes beside it. Switch `CLASSIC_STARTING_VALUES`, off. It stands on the bare base and needs nothing from any other lane.
+Patches: `slice-patches/teacher-settings-notes-helper/01-CLASSIC-ROW.patch` and `02-CLASSIC-ROW-MEND.patch` (what the second reading asked for), taken together, with their notes beside them. Switch `CLASSIC_STARTING_VALUES`, off. It stands on the bare base and needs nothing from any other lane.
 
-- **Teacher, switched on:** in the Classic view, Class & Bell Schedule opens with a row, "How new lessons start", one line on what it does and one on what students will notice, and a button, "Choose". It opens the page the new view's Class settings already opens.
+- **Teacher, switched on:** in the Classic view only, Class & Bell Schedule opens with a row, "How new lessons start", one line on what it does and one on what students will notice, and a button, "Choose". It opens the page the new view's Class settings already opens.
 - **Nothing else changes:** the page, what it saves, who may save it and the server's checks are untouched. A teacher could already reach the page in Classic through Create and Assign.
-- **Switched off:** the screen is as it was, and the built site is the base's, byte for byte (0 files of 866 differ).
-- **First load, switched on:** 114 more compressed bytes on the teacher's Home (the Classic workspace file, 16,064 to 16,178), none on sign-in or the student's Home. Turning it on therefore needs the owner's own yes to that number. Three other ways of wiring the row were built and measured; none came lower without adding bytes to pages students load.
+- **Switched off:** the screen is as it was, and the built site is the base's, byte for byte (none of 916 files differs).
+- **First load, switched on:** 115 more compressed bytes on the teacher's Home (the Classic workspace file, 16,064 to 16,179), none on sign-in or the student's Home. Turning it on therefore needs the owner's own yes to that number. Three other ways of wiring the row were built and measured; none came lower without adding bytes to pages students load.
+- **Not in CI:** the browser journey runs by hand. Putting it in a job is a workflow change and waits for the owner's yes.
 - **Shared files it edits:** `vite.config.js` (2 lines), `src/app/teacher/TeacherWorkspace.jsx` (one import word, one constant, one block) and one new row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. Other lanes edit the first two as well.
 
 ## 3. Questions for the owner (put to the integrator, each with the lane's recommendation)
@@ -91,4 +92,4 @@ The integrator carries these to the owner as Q1034 to Q1038. Until he answers, t
 
 The per-lesson setting, the rule shown to the teacher and the student, and the helper's reach and refusals all need graded notes and the helper under them, and those stand on other lines. By the integrator's word the lane builds them on a trial stack: the join of step 1 with Monday's end, then the helper's patches, moving notes 01 to 05 and graded notes 08 to 12, each carried with its code and tests byte for byte. It lives only in this lane's folder and branch, every page of it is headed "TRIAL STACK, not a cut for main", nothing from it is offered for a pull request, and the lane's own patches are cut again on the real end when those builds land.
 
-State: not started. It waits for the join lane to push the joined commit.
+State: the join is fetched (tree `b5224f3a75f4`) and the carrying has begun.
