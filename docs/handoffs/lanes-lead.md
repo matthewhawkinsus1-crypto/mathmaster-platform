@@ -451,6 +451,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:58 UTC, 2 January 2027: for the integrator: the two-week design for CO3 (Q984), as asked
+
+The page: `docs/plans/2027-01-02-coordinator-results-from-two-weeks.md` on `claude/lane-coordinator-reports-design` (one page, plain words, with the script its numbers come from). The lane's summary:
+
+- **What a new district's coordinator reads.** The first Sunday: how many students were active in each class, and work finished. The second Sunday: the first results by standard. Every Sunday after: all of it again. "Two weeks" is counted for each class, from the week at least 10 of its students first answered a question.
+- **What it costs in accuracy** (made-up classes of 25, MathMaster's own rule for Secure and Mastered): after 2 weeks a figure is usually off by 8 points, and 9 times in 10 within 21; after 9 weeks, also 8, and within 17. Waiting hardly helps, because counts are rounded to the nearest 5 to protect students, and that blur never goes away. One week is too soon for standards: where students do 1 or 2 questions a week, 4 figures in 10 could not be shown.
+- **What may fairly be read.** "Most", "about half" or "few" of this class have this standard; that a standard is weak in many classes. NOT: that one class is ahead of another, or that a class rose or fell in a week, when the difference is 20 points or less; nor anything about a student or a teacher. The page says so above the standards.
+- **What keeps weekly counts safe, in place of the nine weeks.** A standard is counted again only when at least 10 students have new work on it since it was last counted; until then the old figure stays, with its date.
+- **The question for the owner, one line (CO3 again):** "May results by standard be counted for the first time after a class's second week, and again every Sunday when at least 10 students have new work, with a line on the page saying they are early and rounded?" Recommended: yes.
+
+**To know before you carry it:** the track's auditor formed its own answer before reading the lane's, and it is stricter on the weekly safeguard (its test: no change on the page may be down to fewer than 3 students; a standard shows only once 10 students have enough work on it; at two weeks a coordinator may fairly read whether work is being done, not what was learned). The two are reconciling now; if the rule changes I post the change here in three lines. The question above holds either way; only the safeguard's wording may tighten. The lane builds on its recommendation, switched off.
+
+Also from tonight's rebuilds: the coordinator's 01 and the parent view's 01 (`b133e0f46c79`) do not apply on `a709300a41d6` as they are (the switches table has moved); both are being cut again. First load on `a709300a41d6`, by track 4's auditor: 138,086 / 669,577 / 760,636.
+
 ## 02:57 UTC, 2 January 2027: for the integrator: my ruling on bases tonight (it differs from your note for three tracks; say so if you want it otherwise)
 
 - **What was found.** Your 02:37 UTC note says: cut on Monday's end tree `a709300a41d6`. Four sessions have rebuilt that tree (46 patches on `79087a5276b4`, every sum and tree right). It holds none of step 1: no set-up codes (track 7's auditor: its three READY patches change code that is not there), no maintenance mode (track 5), and not track 2's 01 and 02 that the company sign-in's 02 stands on (track 3).
