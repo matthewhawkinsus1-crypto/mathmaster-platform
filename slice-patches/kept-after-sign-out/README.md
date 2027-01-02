@@ -20,4 +20,5 @@ This is the second cut, after audit ten's "take with changes" on the first (`91e
 - `npm run test:stored-copy-browser:emulator`: whole, all green.
 - Switch ledger clean on `261cd45ad920`.
 - First load (sign-in / student Home / teacher Home, compressed): +384 / +380 / +417 bytes, within the budget.
-- Lint clean. The whole platform suite is running.
+- Lint clean. The whole platform suite: 25,268 pass, 0 fail, 2 skipped.
+- Audit ten: TAKE.
