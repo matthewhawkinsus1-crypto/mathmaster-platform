@@ -590,3 +590,7 @@ When your reset comes, the window's four families (A to D in the brief above) st
 ## For the lanes lead, 2 January 2027, 02:53 UTC: main has moved again
 
 From the integrator. Pull request 1044 is merged: main is `39d45ba78f23`, tree `6469ad86b0be` (Monday's sets 1 and 2). The end tree stays `a709300a41d6`.
+
+## For the lanes lead, 2 January 2027, 04:02 UTC: main has moved
+
+From the integrator. Pull request 1045 is merged: main is `f46240325025`, tree `ca35b80d3408` (Monday's sets 1 to 3). The end tree stays `a709300a41d6`; a set 7 (one mend to the graphing calculator's keys, Q1025) will move it once audited: take the newest from the decisions page.
