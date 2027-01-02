@@ -8,8 +8,8 @@ Base: main `39c9edb0c258`. 62 patches, no clash. **End tree: `a709300a41d6`.** E
 | --- | --- | --- | --- |
 | 1. The keypad set, with `main-9` and `main-10`. **On main** since 2 January (`79087a5276b4`) | 16 | `1916d77183a1` | clean |
 | 2. The new student view, with `main-11`, 19b, 57x, 19c and 19d. **On main** since 2 January (`39d45ba78f23`) | 25 | `6469ad86b0be` | clean |
-| 3. The switch-on set, with the look-alike set. Pull request 1045 | 17 | `ca35b80d3408` | clean |
-| 4. The export mend | 1 | `e4135329d192` | clean |
+| 3. The switch-on set, with the look-alike set. **On main** since 2 January (`f46240325025`) | 17 | `ca35b80d3408` | clean |
+| 4. The export mend. Pull request 1046 | 1 | `e4135329d192` | clean |
 | 5. The demo's patches 1 and 2 | 2 | `c54a79ac1c45` | clean |
 | 6. The classic view is checked (tests only) | 1 | `a709300a41d6` | clean |
 
@@ -37,7 +37,7 @@ On `d7572223fe2a`, the end tree as the list closed (without `main-9`):
 - `firestore-certifications-districts`, with the demo district's rehearsal: green.
 - `real-rules-browser`, with the demo district's walk: green, 7 steps. Database rules: 258 checks and 590 tests, all passed.
 - CI's own `switch-ledger` job is red when this whole tree is measured at once against today's main. That is the order said above, not a fault of a patch: each pull request is clean against the one before it.
-- All browser jobs of CI were started again on 1 January; begun again on `fb5ed51eebb5` (with `main-9`) with CI's Playwright 1.55.0, and carried on upon `2e1afe3055ee` and then `bd3e3067376b` (with `main-11`, without 19c).
+- All browser jobs of CI were started again on 1 January; begun again on `fb5ed51eebb5` (with `main-9`) with CI's Playwright 1.55.0, and carried on upon `2e1afe3055ee` `bd3e3067376b` (with `main-11`) and `a709300a41d6`. Ended 2 January: 97 jobs, 92 green here. The other five, four forced-colours jobs and Graph Feature Rush, are red on this machine only: CI shows all five green on main `39d45ba78f23`.
 
 On `d2be595a9ad9`, which is the tree after pull request 4 without 19b (three test files):
 
