@@ -1,0 +1,406 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index f3038fd5d..9957aa1bd 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -177,6 +177,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
+ | `PARENT_VIEW` | `functions/shared/parentAccess.mjs` (a model of what a parent may read, `docs/plans/2026-12-30-parent-view-design.md`; nothing imports it) | off | the model may say yes for a parent's own child, and only for a part named in `PARENT_VIEW_OPEN_PARTS`, which is empty; there is no parent account, function, rule or screen to ask it | `parentAccess.test.mjs` (as shipped, the right parent reads nothing) |
++| `PARENT_RULES_READY` | `functions/shared/parentSignIn.mjs` (whether the database's own rules are ready for a parent's sign-in; turned on only in the release that carries those rules) | off | let a parent of a district that asked for it sign in, and only with `PARENT_VIEW` on, districts kept fully apart, and the district's list loaded; no Cloud Function asks it yet, so nobody can | `parentSignIn.test.mjs` (as shipped nobody signs in) |
+ | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+ | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
+ | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
+diff --git a/docs/plans/switch-ledger/functions/shared/parentAccess.mjs.json b/docs/plans/switch-ledger/functions/shared/parentAccess.mjs.json
+index e4eca7eab..296ccb764 100644
+--- a/docs/plans/switch-ledger/functions/shared/parentAccess.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/parentAccess.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"40de14518bae4675","at":"+68,4","box":"b","what":"How a parent gets in, pure, behind PARENT_VIEW and PARENT_RULES_READY, both off: no Cloud Function or screen imports it; notes/parent-sign-in.md"},
+ {"key":"6dfa0750f5d99ab3","at":"+1,174 (added)","box":"b","what":"What a parent may read, pure: PARENT_VIEW off, no part open, imported by nothing but its test; notes/parent-view.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/parentSignIn.mjs.json b/docs/plans/switch-ledger/functions/shared/parentSignIn.mjs.json
+new file mode 100644
+index 000000000..d0416e6e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/parentSignIn.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0bfef245a890f047","at":"+1,164 (added)","box":"b","what":"How a parent gets in, pure, behind PARENT_VIEW and PARENT_RULES_READY, both off: no Cloud Function or screen imports it; notes/parent-sign-in.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/parent-sign-in.md b/docs/plans/switch-ledger/notes/parent-sign-in.md
+new file mode 100644
+index 000000000..88d599e7a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-sign-in.md
+@@ -0,0 +1,7 @@
++# How a parent gets in: the decisions, used by nothing
++
++**What changed.** One new file, `functions/shared/parentSignIn.mjs`, and its tests, with a second switch, `PARENT_RULES_READY`. `functions/shared/parentAccess.mjs` gains two small functions: whether the parent view is on, and one for tests only.
++
++**Why box (b).** Both switches are off, and no Cloud Function, script or screen imports either file. Nothing here signs anybody in: it only says whether somebody may be.
++
++**Where the design is.** `docs/plans/2026-12-30-parent-view-design.md`.
+diff --git a/functions/shared/parentAccess.mjs b/functions/shared/parentAccess.mjs
+index 6f6aa6b32..83de53609 100644
+--- a/functions/shared/parentAccess.mjs
++++ b/functions/shared/parentAccess.mjs
+@@ -65,6 +65,10 @@ export const standInParentViewForTest = (settings) => {
+   return () => { settingsForTest = null; };
+ };
+ const settingsInForce = () => settingsForTest || { on: PARENT_VIEW, openParts: PARENT_VIEW_OPEN_PARTS };
++/** Whether the switch is on, for whoever must ask before there is a parent to decide about (parentSignIn.mjs). */
++export const parentViewIsOn = () => settingsInForce().on === true;
++/** TESTS ONLY: what the stand-in above says of a setting another file ships, or undefined. */
++export const parentSettingForTest = (name) => settingsForTest?.[name];
+ 
+ const own = (record, field) => (record !== null && typeof record === 'object' && Object.hasOwn(record, field) ? record[field] : undefined);
+ const isId = (value) => typeof value === 'string' && value !== '' && value === value.trim();
+diff --git a/functions/shared/parentSignIn.mjs b/functions/shared/parentSignIn.mjs
+new file mode 100644
+index 000000000..de902f985
+--- /dev/null
++++ b/functions/shared/parentSignIn.mjs
+@@ -0,0 +1,164 @@
++/*
++ * HOW A PARENT GETS IN: the decisions, and nothing that acts on them
++ * (docs/plans/2026-12-30-parent-view-design.md; the owner's Q994, Q998,
++ * Q1000 and Q1002).
++ *
++ * A parent proves one thing: that they hold the email address the district
++ * has on file, by a link sent to it that works once, or by Google. A parent
++ * with no address is shown a code at the school office. There is no password,
++ * and a parent never uses their child's sign-in.
++ *
++ * NOBODY SIGNS IN UNTIL ALL OF THIS IS TRUE (whyNoParentSignIn): the view is
++ * on; the database's own rules are ready for a parent; districts are kept
++ * apart in full (Q1000); this district asked for it; and its list has been
++ * loaded since the last time a backup was put back.
++ *
++ * AFTER A BACKUP IS PUT BACK, every list is out of date: it may let back in
++ * somebody the district has since kept out. So each loaded list remembers
++ * PARENT_LIST_GENERATION. It is a number in the code, where no backup can
++ * put it back; raising it by one shuts every parent out until their district
++ * loads its list again.
++ *
++ * THE SESSION is a sign-in of the server's own making, never the account the
++ * address belongs to (a teacher's own, perhaps). It says three things and no
++ * more, and the server stops reading it after two hours.
++ *
++ * NOTHING USES IT. Pure: no Firestore, no clock, no random numbers; whoever
++ * calls hands those in.
++ */
++
++import { parentSettingForTest, parentViewIsOn } from './parentAccess.mjs';
++
++/** Whether firestore.rules is ready for a parent's sign-in. Turned on only in the release that carries those rules. */
++export const PARENT_RULES_READY = false;
++
++/** Raise by one whenever a backup is put back. */
++export const PARENT_LIST_GENERATION = 1;
++
++export const PARENT_SIGN_IN_MINUTES = Object.freeze({ link: 15, office: 15, session: 120 });
++const MINUTE_MS = 60_000;
++/** A server's clock may be this far behind the sign-in service's. */
++const CLOCKS_APART_MS = MINUTE_MS;
++
++const isText = (value) => typeof value === 'string' && value.trim() !== '';
++
++/** What keeps districts apart, every one of them (functions/shared/districtTenancy.mjs). */
++const KEEPS_DISTRICTS_APART = Object.freeze(['stampNewWrites', 'issueDistrictClaim', 'requestDistrictFromAccount', 'claimRequired']);
++
++/**
++ * Why no parent of this district can sign in, or stay signed in, or null when they can.
++ *
++ *   tenancy         the tenancy switches in force (districtTenancy())
++ *   rulesEnforced   platformFlags/districtTenancy.enforced, as it is stored
++ *   districtChoice  the district's own: { id, parentView }
++ *   listState       what its last loaded list left: { district, generation }
++ */
++export const whyNoParentSignIn = ({
++  viewOn = parentViewIsOn(), rulesReady = parentSettingForTest('rulesReady') ?? PARENT_RULES_READY, generation = PARENT_LIST_GENERATION,
++  tenancy, rulesEnforced, district, districtChoice, listState,
++}) => {
++  if (viewOn !== true) return 'view-off';
++  if (rulesReady !== true) return 'rules-not-ready';
++  if (rulesEnforced !== true || !KEEPS_DISTRICTS_APART.every((name) => tenancy?.[name] === true)) return 'districts-not-apart';
++  if (!isText(district) || districtChoice?.id !== district || districtChoice.parentView !== true) return 'district-off';
++  return listState?.district === district && listState.generation === generation ? null : 'list-not-loaded';
++};
++
++/* ---------------------------------------------------------------- the link */
++
++/** What anyone who asks for a link is told, always, on the list or not. */
++export const PARENT_START_ANSWER = `If your school has that address for you, a link is on its way to it. The link works once, for ${PARENT_SIGN_IN_MINUTES.link} minutes. If nothing comes, ask the school office.`;
++
++const addressOf = (value) => (isText(value) ? value.trim().toLowerCase() : '');
++
++const opensToday = (tie, today) => tie.access === 'yes' && (!tie.startsOn || tie.startsOn <= today) && (!tie.endsOn || today <= tie.endsOn);
++
++/**
++ * The parents an address's links are for: one for each district that lists it.
++ * Two parents of one district with one address get none, because one of them
++ * may be kept out (parentDistrictList.mjs stores no such address; this holds
++ * it again). Only somebody with a child they may see today gets a link.
++ */
++export const parentsToWrite = ({ address, accounts, ties, today }) => {
++  const wanted = addressOf(address);
++  const holders = wanted ? accounts.filter(({ email }) => addressOf(email) === wanted) : [];
++  return holders.filter(({ parentId, district, turnedOff }) => (
++    !turnedOff
++    && holders.filter((other) => other.district === district).length === 1
++    && ties.some((tie) => tie.parentId === parentId && tie.district === district && opensToday(tie, today))));
++};
++
++/** The address Google says this person holds, or null. Nothing else about their account is read or changed. */
++export const provenGoogleAddress = (auth) => {
++  const { email, email_verified: verified, firebase } = auth?.token || {};
++  return firebase?.sign_in_provider === 'google.com' && verified === true && isText(email) ? addressOf(email) : null;
++};
++
++/* ------------------------------------------------------- a link or a code, used once */
++
++/** What is stored for a link or an office code. Never the secret: only its hash, which the caller makes. */
++export const parentPass = ({ kind, parentId, district, secretHash, now }) => {
++  if (!['link', 'office'].includes(kind)) throw new Error('A parent\'s pass is a link or an office code.');
++  return { kind, parentId, district, secretHash, expiresAtMs: now + PARENT_SIGN_IN_MINUTES[kind] * MINUTE_MS, usedAtMs: null };
++};
++
++/**
++ * Whether this pass opens now: { opens: true, parentId, district }, or only
++ * { opens: false }, whatever the reason. The caller marks it used in the same
++ * transaction that read it. A guess finds no record at all: the shorter of the
++ * two is one of 32 to the power of 10, and lives fifteen minutes.
++ */
++export const decideParentPass = ({ record, secretHash, now }) => {
++  const { parentId, district, expiresAtMs, usedAtMs } = record || {};
++  const opens = isText(secretHash) && record?.secretHash === secretHash
++    && usedAtMs === null && Number.isFinite(expiresAtMs) && now < expiresAtMs
++    && isText(parentId) && isText(district);
++  return opens ? { opens, parentId, district } : { opens: false };
++};
++
++// No 0, 1, I or O: none can be taken for another. 32 of them, so a random byte picks each as often as any other.
++const CODE_LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
++export const OFFICE_CODE_LENGTH = 10;
++const HALF = OFFICE_CODE_LENGTH / 2;
++const inHalves = (letters) => `${letters.slice(0, HALF)}-${letters.slice(HALF)}`;
++
++/** A code for the office to show one parent, from ten random bytes: "AB3DE-FGH2J". */
++export const officeCodeFrom = (bytes) => {
++  if (bytes?.length !== OFFICE_CODE_LENGTH) throw new Error(`An office code is made from ${OFFICE_CODE_LENGTH} random bytes.`);
++  return inHalves([...bytes].map((byte) => CODE_LETTERS[byte % CODE_LETTERS.length]).join(''));
++};
++
++/** A typed code as it was given out, or null when it cannot be one. */
++export const readOfficeCode = (typed) => {
++  const letters = isText(typed) ? typed.toUpperCase().replace(/[\s-]/g, '') : '';
++  return letters.length === OFFICE_CODE_LENGTH && [...letters].every((letter) => CODE_LETTERS.includes(letter)) ? inHalves(letters) : null;
++};
++
++/* ------------------------------------------------------------- the session */
++
++/** The sign-in name of one parent in one district. */
++export const parentUid = ({ district, parentId }) => {
++  if (!isText(district) || !isText(parentId)) throw new Error('A parent\'s sign-in names a district and a parent.');
++  const uid = `parent:${encodeURIComponent(district)}:${encodeURIComponent(parentId)}`;
++  if (uid.length > 128) throw new Error('That sign-in name is too long.');
++  return uid;
++};
++
++/** All a parent's sign-in says (parentAccess.mjs refuses one that says more). */
++export const parentSessionClaims = ({ district, parentId }) => ({ role: 'parent', parentId, district });
++
++/** What the sign-in service itself writes on every sign-in. */
++const SERVICE_LABELS = Object.freeze(['iss', 'aud', 'sub', 'user_id', 'uid', 'iat', 'exp', 'auth_time', 'firebase']);
++
++/**
++ * The parent this request is from, as parentAccess.mjs reads one, or null: not
++ * a sign-in this module made, one that says anything more, or one too old.
++ */
++export const parentFromSignIn = (auth, { now }) => {
++  const { role, parentId, district, auth_time: signedInAt, firebase, ...more } = auth?.token || {};
++  if (role !== 'parent' || !isText(parentId) || !isText(district) || firebase?.sign_in_provider !== 'custom') return null;
++  if (auth.uid !== parentUid({ district, parentId })) return null;
++  if (Object.keys(more).some((label) => !SERVICE_LABELS.includes(label))) return null;
++  const age = Number.isFinite(signedInAt) ? now - signedInAt * 1000 : Number.NaN;
++  return age >= -CLOCKS_APART_MS && age < PARENT_SIGN_IN_MINUTES.session * MINUTE_MS ? { role, parentId, district } : null;
++};
+diff --git a/tests/platform/parentSignIn.test.mjs b/tests/platform/parentSignIn.test.mjs
+new file mode 100644
+index 000000000..4c6100cd3
+--- /dev/null
++++ b/tests/platform/parentSignIn.test.mjs
+@@ -0,0 +1,172 @@
++/*
++ * HOW A PARENT GETS IN (functions/shared/parentSignIn.mjs; the owner's Q994,
++ * Q998, Q1000 and Q1002). Everybody below is made up.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {
++  OFFICE_CODE_LENGTH, PARENT_LIST_GENERATION, PARENT_RULES_READY, PARENT_SIGN_IN_MINUTES, PARENT_START_ANSWER,
++  decideParentPass, officeCodeFrom, parentFromSignIn, parentPass, parentSessionClaims, parentUid, parentsToWrite, provenGoogleAddress, readOfficeCode, whyNoParentSignIn,
++} from '../../functions/shared/parentSignIn.mjs';
++import { decideParentRead, standInParentViewForTest } from '../../functions/shared/parentAccess.mjs';
++
++const NORTH = 'made-up-north';
++const SOUTH = 'made-up-south';
++const TODAY = '2027-02-10';
++const NOW = Date.parse('2027-02-10T15:00:00Z');
++const MINUTE = 60_000;
++
++const ALL_ON = { stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true, claimRequired: true };
++const ready = (more = {}) => ({
++  viewOn: true, rulesReady: true, tenancy: ALL_ON, rulesEnforced: true, district: NORTH,
++  districtChoice: { id: NORTH, parentView: true }, listState: { district: NORTH, generation: PARENT_LIST_GENERATION }, ...more,
++});
++
++test('as shipped nobody signs in: the view is off, and the database rules are not ready for a parent', () => {
++  assert.equal(PARENT_RULES_READY, false);
++  assert.equal(whyNoParentSignIn({ ...ready(), viewOn: undefined, rulesReady: undefined }), 'view-off');
++  const undo = standInParentViewForTest({ on: true, openParts: ['lessons'] });
++  try {
++    assert.equal(whyNoParentSignIn({ ...ready(), viewOn: undefined, rulesReady: undefined }), 'rules-not-ready');
++  } finally { undo(); }
++});
++
++test('with everything in place a parent may sign in', () => assert.equal(whyNoParentSignIn(ready()), null));
++
++test('each thing that must be true first stops every parent while it is not', () => {
++  const cases = {
++    'view-off': [{ viewOn: false }, { viewOn: 'yes' }],
++    'rules-not-ready': [{ rulesReady: false }, { rulesReady: 1 }],
++    'districts-not-apart': [...Object.keys(ALL_ON).flatMap((name) => [{ tenancy: { ...ALL_ON, [name]: false } }, { tenancy: { ...ALL_ON, [name]: undefined } }]), { tenancy: null }, { rulesEnforced: false }, { rulesEnforced: undefined }, { rulesEnforced: 'true' }],
++    'district-off': [{ districtChoice: null }, { districtChoice: { id: NORTH, parentView: false } }, { districtChoice: { id: SOUTH, parentView: true } }, { district: '' }, { district: undefined, districtChoice: { parentView: true } }],
++    'list-not-loaded': [{ listState: null }, { listState: { district: SOUTH, generation: PARENT_LIST_GENERATION } }, { listState: { district: NORTH } }, { listState: { district: NORTH, generation: PARENT_LIST_GENERATION - 1 } }, { listState: { district: NORTH, generation: String(PARENT_LIST_GENERATION) } }],
++  };
++  for (const [why, changes] of Object.entries(cases)) for (const change of changes) assert.equal(whyNoParentSignIn(ready(change)), why, JSON.stringify(change));
++});
++
++test('after a backup is put back, a list loaded before then no longer counts', () => {
++  assert.ok(Number.isInteger(PARENT_LIST_GENERATION) && PARENT_LIST_GENERATION >= 1);
++  const old = { district: NORTH, generation: PARENT_LIST_GENERATION };
++  assert.equal(whyNoParentSignIn(ready({ listState: old, generation: PARENT_LIST_GENERATION + 1 })), 'list-not-loaded');
++});
++
++const account = (parentId, more = {}) => ({ parentId, district: NORTH, email: 'mara@example.test', ...more });
++const tie = (parentId, more = {}) => ({ parentId, studentId: '1001', district: NORTH, access: 'yes', startsOn: null, endsOn: null, ...more });
++const write = (address, more = {}) => parentsToWrite({ address, accounts: [account('p-1')], ties: [tie('p-1')], today: TODAY, ...more }).map(({ parentId }) => parentId);
++
++test('a link goes to a parent on the list, however they typed their address', () => {
++  assert.deepEqual(write('mara@example.test'), ['p-1']);
++  assert.deepEqual(write('  MARA@Example.Test '), ['p-1']);
++});
++
++test('no link goes to an address that is not on the list, or is no address', () => {
++  for (const address of ['other@example.test', '', null, undefined, 'mara', {}, ['mara@example.test']]) assert.deepEqual(write(address), [], String(address));
++  assert.deepEqual(write('', { accounts: [account('p-1', { email: '' })] }), []);
++  assert.deepEqual(write(null, { accounts: [account('p-1', { email: null })] }), []);
++});
++
++test('no link goes to a parent switched off, or with no child they may see today', () => {
++  assert.deepEqual(write('mara@example.test', { accounts: [account('p-1', { turnedOff: true })] }), []);
++  for (const change of [{ access: 'no' }, { endsOn: '2027-02-09' }, { startsOn: '2027-02-11' }, { district: SOUTH }, { parentId: 'p-2' }]) {
++    assert.deepEqual(write('mara@example.test', { ties: [tie('p-1', change)] }), [], JSON.stringify(change));
++  }
++  assert.deepEqual(write('mara@example.test', { ties: [tie('p-1', { access: 'no' }), tie('p-1', { studentId: '1002' })] }), ['p-1'], 'one child is enough');
++});
++
++test('one address in two districts is two links, one for each', () => {
++  const accounts = [account('p-1'), account('p-9', { district: SOUTH })];
++  assert.deepEqual(write('mara@example.test', { accounts, ties: [tie('p-1'), tie('p-9', { district: SOUTH })] }), ['p-1', 'p-9']);
++});
++
++test('two parents in one district with one address get nothing: neither may open the other\'s', () => {
++  assert.deepEqual(write('mara@example.test', { accounts: [account('p-1'), account('p-2')], ties: [tie('p-1'), tie('p-2', { access: 'no' })] }), []);
++});
++
++test('the answer to "send me a link" is one sentence, and says nothing about who is on the list', () => {
++  assert.equal(typeof PARENT_START_ANSWER, 'string');
++  assert.match(PARENT_START_ANSWER, /^If /);
++  assert.ok(PARENT_START_ANSWER.includes(String(PARENT_SIGN_IN_MINUTES.link)));
++});
++
++const pass = (more = {}) => ({ ...parentPass({ kind: 'link', parentId: 'p-1', district: NORTH, secretHash: 'h', now: NOW }), ...more });
++const decide = (record, more = {}) => decideParentPass({ record, secretHash: 'h', now: NOW, ...more });
++
++test('a link or a code opens once, for its own parent, until its time is up', () => {
++  assert.deepEqual(pass(), { kind: 'link', parentId: 'p-1', district: NORTH, secretHash: 'h', expiresAtMs: NOW + 15 * MINUTE, usedAtMs: null });
++  assert.deepEqual(decide(pass()), { opens: true, parentId: 'p-1', district: NORTH });
++  assert.equal(decide(pass(), { now: NOW + 15 * MINUTE - 1 }).opens, true);
++  for (const [record, more] of [
++    [pass(), { now: NOW + 15 * MINUTE }], [pass({ usedAtMs: NOW - 1 })], [pass({ usedAtMs: undefined })], [pass(), { secretHash: 'other' }], [pass(), { secretHash: '' }],
++    [pass({ secretHash: '' }), { secretHash: '' }], [pass({ secretHash: undefined }), { secretHash: undefined }], [pass({ expiresAtMs: undefined })], [pass({ expiresAtMs: '9999999999999' })],
++    [pass({ parentId: '' })], [pass({ district: '' })], [null], [undefined], [{}],
++  ]) assert.deepEqual(decide(record, more), { opens: false }, JSON.stringify([record, more]));
++});
++
++test('a pass is a link or an office code, each with its own time', () => {
++  assert.equal(parentPass({ kind: 'office', parentId: 'p-1', district: NORTH, secretHash: 'h', now: NOW }).expiresAtMs, NOW + PARENT_SIGN_IN_MINUTES.office * MINUTE);
++  assert.throws(() => parentPass({ kind: 'other', parentId: 'p-1', district: NORTH, secretHash: 'h', now: NOW }));
++});
++
++test('an office code is easy to read aloud, and is read however it is typed', () => {
++  const code = officeCodeFrom(Uint8Array.from({ length: OFFICE_CODE_LENGTH }, (_, at) => at * 31));
++  assert.match(code, /^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/);
++  assert.equal(readOfficeCode(` ${code.toLowerCase().replace('-', ' ')} `), code);
++  for (const typed of ['', null, 'ABCDE', 'ABCDE-FGHJ0', 'ABCDE-FGHJKL', {}]) assert.equal(readOfficeCode(typed), null, String(typed));
++  assert.throws(() => officeCodeFrom(new Uint8Array(OFFICE_CODE_LENGTH - 1)));
++  // Every letter and number is as likely as any other: 256 is a whole number of alphabets.
++  const counts = new Map();
++  for (let byte = 0; byte < 256; byte += 1) { const [first] = officeCodeFrom(new Uint8Array(OFFICE_CODE_LENGTH).fill(byte)); counts.set(first, (counts.get(first) || 0) + 1); }
++  assert.deepEqual([...new Set(counts.values())], [8]);
++  assert.equal(counts.size, 32);
++});
++
++const googleSignIn = (more = {}, token = {}) => ({ uid: 'g', token: { email: 'Mara@Example.test', email_verified: true, firebase: { sign_in_provider: 'google.com' }, ...token }, ...more });
++test('Google proves an address only when Google itself says it is theirs', () => {
++  assert.equal(provenGoogleAddress(googleSignIn()), 'mara@example.test');
++  for (const token of [{ email_verified: false }, { email_verified: undefined }, { email: undefined }, { email: '' }, { firebase: { sign_in_provider: 'password' } }, { firebase: undefined }]) assert.equal(provenGoogleAddress(googleSignIn({}, token)), null, JSON.stringify(token));
++  assert.equal(provenGoogleAddress(null), null);
++});
++
++const session = (token = {}, more = {}) => ({ uid: parentUid({ district: NORTH, parentId: 'p-1' }), token: { ...parentSessionClaims({ district: NORTH, parentId: 'p-1' }), auth_time: NOW / 1000, firebase: { sign_in_provider: 'custom' }, ...token }, ...more });
++
++test('a parent\'s session says who they are in three words, and is what the one decision reads', () => {
++  assert.deepEqual(parentSessionClaims({ district: NORTH, parentId: 'p-1' }), { role: 'parent', parentId: 'p-1', district: NORTH });
++  const parent = parentFromSignIn(session(), { now: NOW });
++  assert.deepEqual(parent, { role: 'parent', parentId: 'p-1', district: NORTH });
++  const undo = standInParentViewForTest({ on: true, openParts: ['lessons'] });
++  try {
++    assert.equal(decideParentRead({
++      parent, ties: [tie('p-1')], child: { studentId: '1001', district: NORTH }, record: { studentId: '1001', district: NORTH, studentCanSee: true }, part: 'lessons',
++      districtChoice: { id: NORTH, parentView: true, parts: ['lessons'] }, today: TODAY,
++    }).allowed, true);
++  } finally { undo(); }
++});
++
++test('a session ends after two hours, whatever the browser kept', () => {
++  assert.ok(parentFromSignIn(session(), { now: NOW + 120 * MINUTE - 1000 }));
++  assert.equal(parentFromSignIn(session(), { now: NOW + 120 * MINUTE }), null);
++  for (const auth_time of [undefined, null, 'now', String(NOW / 1000), NOW / 1000 + 3600, Number.NaN]) assert.equal(parentFromSignIn(session({ auth_time }), { now: NOW }), null, String(auth_time));
++  assert.ok(parentFromSignIn(session({ auth_time: NOW / 1000 + 30 }), { now: NOW }), 'a clock half a minute out');
++});
++
++test('nobody else\'s sign-in is a parent\'s, and a parent\'s with anything more on it is nobody\'s', () => {
++  for (const token of [
++    { role: 'student' }, { role: 'teacher' }, { role: undefined }, { parentId: undefined }, { parentId: '' }, { district: undefined }, { district: '' },
++    { studentId: '1001' }, { admin: true }, { rootAdmin: true }, { districtAdmin: true }, { platformAdmin: true }, { email: 'mara@example.test' }, { somethingNew: true },
++    { firebase: { sign_in_provider: 'google.com' } }, { firebase: undefined },
++  ]) assert.equal(parentFromSignIn(session(token), { now: NOW }), null, JSON.stringify(token));
++  for (const auth of [null, undefined, {}, session({}, { uid: 'somebody-else' }), session({}, { uid: undefined }), session({ parentId: 'p-2' }), session({ district: SOUTH })]) assert.equal(parentFromSignIn(auth, { now: NOW }), null);
++});
++
++test('the labels the sign-in service itself adds do not count against a parent', () => {
++  const service = { iss: 'x', aud: 'x', sub: 'x', user_id: 'x', uid: 'x', iat: 1, exp: 2 };
++  assert.ok(parentFromSignIn(session(service), { now: NOW }));
++});
++
++test('two parents never share a sign-in name, in one district or two', () => {
++  const names = [[NORTH, 'p-1'], [NORTH, 'p-2'], [SOUTH, 'p-1'], [`${NORTH}:p`, '1'], [NORTH, 'p:1']].map(([district, parentId]) => parentUid({ district, parentId }));
++  assert.equal(new Set(names).size, names.length);
++  for (const name of names) assert.ok(name.length <= 128 && name.startsWith('parent:'), name);
++  for (const who of [{ district: '', parentId: 'p' }, { district: NORTH, parentId: '' }, { district: NORTH }]) assert.throws(() => parentUid(who));
++  assert.throws(() => parentUid({ district: NORTH, parentId: 'x'.repeat(200) }));
++});

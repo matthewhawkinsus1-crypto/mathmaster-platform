@@ -1,0 +1,522 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 275df04d4..f3038fd5d 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -176,6 +176,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
++| `PARENT_VIEW` | `functions/shared/parentAccess.mjs` (a model of what a parent may read, `docs/plans/2026-12-30-parent-view-design.md`; nothing imports it) | off | the model may say yes for a parent's own child, and only for a part named in `PARENT_VIEW_OPEN_PARTS`, which is empty; there is no parent account, function, rule or screen to ask it | `parentAccess.test.mjs` (as shipped, the right parent reads nothing) |
+ | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+ | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
+ | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
+diff --git a/docs/plans/switch-ledger/functions/shared/parentAccess.mjs.json b/docs/plans/switch-ledger/functions/shared/parentAccess.mjs.json
+new file mode 100644
+index 000000000..e4eca7eab
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/parentAccess.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6dfa0750f5d99ab3","at":"+1,174 (added)","box":"b","what":"What a parent may read, pure: PARENT_VIEW off, no part open, imported by nothing but its test; notes/parent-view.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/parent-view.md b/docs/plans/switch-ledger/notes/parent-view.md
+new file mode 100644
+index 000000000..ac1c551c9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-view.md
+@@ -0,0 +1,7 @@
++# What a parent may read: a model, loaded by nothing
++
++**What changed.** One new file, `functions/shared/parentAccess.mjs`, and its tests, `tests/platform/parentAccess.test.mjs`. It answers one question: may this parent read this part of this record about this child?
++
++**Why box (b).** Its switch, `PARENT_VIEW`, is off; no part is in `PARENT_VIEW_OPEN_PARTS`; and no function, script or screen imports the file. There is no parent account to ask it. Nobody sees or can reach anything new.
++
++**Where the design is.** `docs/plans/2026-12-30-parent-view-design.md`.
+diff --git a/functions/shared/parentAccess.mjs b/functions/shared/parentAccess.mjs
+new file mode 100644
+index 000000000..6f6aa6b32
+--- /dev/null
++++ b/functions/shared/parentAccess.mjs
+@@ -0,0 +1,174 @@
++/*
++ * WHAT A PARENT MAY READ: their own child, and nothing of another's
++ * (docs/plans/2026-12-30-parent-view-design.md).
++ *
++ * A MODEL ONLY. There is no parent account, sign-in, function, stored record,
++ * rule or screen, and nothing imports this file but its tests. It is the one
++ * decision everything built later must ask.
++ *
++ * TWO LOCKS, BOTH SHUT AS SHIPPED. PARENT_VIEW is off, and no part is in
++ * PARENT_VIEW_OPEN_PARTS: which parts a parent reads is the owner's to answer,
++ * so none is assumed here. Each is its own yes.
++ *
++ * EVERY ANSWER IS NO UNLESS ALL OF IT IS YES: the switch, the part, the
++ * district's own choice, the parent's sign-in, the child, the tie the district
++ * gave, and the record, each naming the same child and the same district. A
++ * value that is missing, blank, inherited or of another kind is a no. Ids are
++ * compared as they are stored: nothing is trimmed, lower-cased or turned into
++ * text to let somebody in. To keep somebody out they are compared loosely: a
++ * district's "no" still counts when its number was typed a little differently.
++ *
++ * ONE TIE FOR ONE PARENT AND ONE CHILD. Every tie between them must hold, so
++ * last year's ended tie left beside this year's "yes" closes it. Whatever
++ * stores ties later must keep one, and change it.
++ *
++ * ONE REFUSAL. A parent gets the same answer whatever the reason
++ * (PARENT_REFUSAL), so it says nothing about any child, family or district.
++ * `decideParentRead` gives the reason, for the server and the tests only.
++ *
++ * WHAT THIS CANNOT SEE: a name a teacher typed inside a title.
++ *
++ * Pure: no Firestore, no clock (the district's day is handed in).
++ */
++
++import { ACCOUNT_STATUS } from './classModel.mjs';
++
++/** THE SWITCH. Off as shipped; turning it on is the owner's yes, of its own. */
++export const PARENT_VIEW = false;
++
++/** The parts a parent may read. None as shipped. */
++export const PARENT_VIEW_OPEN_PARTS = Object.freeze([]);
++
++/**
++ * The parts that could be opened, each with the only fields that may leave.
++ * A field added to a record elsewhere never reaches a parent by itself.
++ * Work still to do is not here: whose date it would show is not answered yet.
++ */
++export const PARENT_PARTS = Object.freeze({
++  // The class's dates, never the child's own: a later one would show extra time.
++  lessons: Object.freeze(['title', 'classOpenedOn', 'classDueOn']),
++  // No count of points or questions: a smaller one would show shorter work.
++  grades: Object.freeze(['title', 'score']),
++});
++
++/** Never, whatever is switched on or chosen (the design's section 4). */
++export const PARENT_NEVER = Object.freeze([
++  'anotherStudent', 'ranking', 'teacherEvidence', 'anotherFamily', 'answerKeys', 'heldResults',
++]);
++
++export const PARENT_REFUSAL = Object.freeze({ ok: false });
++
++let settingsForTest = null;
++/** TESTS ONLY: run as if these were shipped, until the returned function is called. */
++export const standInParentViewForTest = (settings) => {
++  settingsForTest = settings;
++  return () => { settingsForTest = null; };
++};
++const settingsInForce = () => settingsForTest || { on: PARENT_VIEW, openParts: PARENT_VIEW_OPEN_PARTS };
++
++const own = (record, field) => (record !== null && typeof record === 'object' && Object.hasOwn(record, field) ? record[field] : undefined);
++const isId = (value) => typeof value === 'string' && value !== '' && value === value.trim();
++/** Both name the same one, and it is one. */
++const same = (left, right) => isId(left) && left === right;
++const lists = (value, item) => Array.isArray(value) && value.includes(item);
++
++const isDay = (value) => {
++  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
++  const at = new Date(`${value}T00:00:00Z`);
++  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
++};
++const notSet = (value) => value === undefined || value === null;
++
++/** All a parent's sign-in says. One that says anything more is somebody else's: another role is another sign-in. */
++const PARENT_SIGN_IN = Object.freeze(['role', 'parentId', 'district']);
++const isParent = (parent) => own(parent, 'role') === 'parent'
++  && Object.keys(parent).every((label) => PARENT_SIGN_IN.includes(label));
++
++/** The child is here to be read: not switched off, and not combined into another account. */
++const isHere = (child) => (notSet(own(child, 'status')) || own(child, 'status') === ACCOUNT_STATUS.ACTIVE)
++  && notSet(own(child, 'mergedInto'));
++
++const asText = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '');
++/** A stored id that may mean this one: the same but for case or spaces, or one that cannot be read (blank, or not text). */
++const mayMean = (stored, id) => asText(stored) === '' || asText(stored) === asText(id);
++
++const tieHolds = (tie, { parent, child, today }) => {
++  const startsOn = own(tie, 'startsOn');
++  const endsOn = own(tie, 'endsOn');
++  return own(tie, 'access') === 'yes'
++    && same(own(tie, 'parentId'), own(parent, 'parentId'))
++    && same(own(tie, 'studentId'), own(child, 'studentId'))
++    && same(own(tie, 'district'), own(parent, 'district'))
++    && (notSet(startsOn) || (isDay(startsOn) && startsOn <= today))
++    && (notSet(endsOn) || (isDay(endsOn) && today <= endsOn));
++};
++
++/**
++ * Found loosely, held exactly: every tie that may be between these two must
++ * hold, so one "no", or one that cannot be read, closes it. Two districts may
++ * use one number for two people, so another district's tie is somebody else's.
++ */
++const isTied = ({ parent, ties, child, today }) => {
++  const between = (Array.isArray(ties) ? ties : []).filter((tie) => (
++    mayMean(own(tie, 'parentId'), own(parent, 'parentId'))
++    && mayMean(own(tie, 'studentId'), own(child, 'studentId'))
++    && mayMean(own(tie, 'district'), own(parent, 'district'))));
++  return isDay(today) && between.length > 0 && between.every((tie) => tieHolds(tie, { parent, child, today }));
++};
++
++const districtAllows = (choice, parent) => same(own(choice, 'id'), own(parent, 'district')) && own(choice, 'parentView') === true;
++
++/** Why this parent has no way to this child at all, or null when they have one. */
++const whyNotTheirs = ({ parent, ties, child, districtChoice, today }) => {
++  if (settingsInForce().on !== true) return 'view-off';
++  if (!isParent(parent)) return 'not-a-parent';
++  if (!districtAllows(districtChoice, parent)) return 'district-off';
++  if (!isHere(child)) return 'child-not-here';
++  if (!same(own(child, 'district'), own(parent, 'district'))) return 'other-district';
++  return isTied({ parent, ties, child, today }) ? null : 'not-tied';
++};
++
++/**
++ * May this parent read this part of this record about this child?
++ *
++ *   parent          the server's own sign-in, these three and no more: { role: 'parent', parentId, district }
++ *   ties            the district's answers: [{ parentId, studentId, district, access, startsOn?, endsOn? }]
++ *                   (this parent's own only: one that cannot be read closes the way for whoever it is handed in with)
++ *   child           the student's roster row
++ *   record          what would be shown, naming whose it is: { studentId, district, studentCanSee, ... }
++ *   part            a name in PARENT_PARTS
++ *   districtChoice  the district's own: { id, parentView, parts }
++ *   today           the district's day, 'YYYY-MM-DD'
++ *
++ * Returns { allowed, reason }. The reason is never sent to a parent.
++ */
++export const decideParentRead = (input) => {
++  const { child, record, part, districtChoice } = input || {};
++  const no = (reason) => ({ allowed: false, reason });
++  const notTheirs = whyNotTheirs(input || {});
++  if (notTheirs) return no(notTheirs);
++  if (typeof part !== 'string' || !Object.hasOwn(PARENT_PARTS, part)) return no('no-such-part');
++  if (!lists(settingsInForce().openParts, part)) return no('part-not-open');
++  if (!lists(own(districtChoice, 'parts'), part)) return no('district-part-off');
++  if (!same(own(record, 'district'), own(child, 'district'))) return no('record-other-district');
++  if (!same(own(record, 'studentId'), own(child, 'studentId'))) return no('record-other-child');
++  if (own(record, 'studentCanSee') !== true) return no('child-cannot-see-it');
++  return { allowed: true, reason: null };
++};
++
++const isPlain = (value) => value === null || ['string', 'number', 'boolean'].includes(typeof value);
++
++/** What leaves for a parent: the part's named fields, plain values only, or the one refusal. */
++export const readAsParent = (input) => {
++  if (!decideParentRead(input).allowed) return PARENT_REFUSAL;
++  const { part, record } = input;
++  const values = Object.fromEntries(PARENT_PARTS[part]
++    .filter((field) => Object.hasOwn(record, field) && isPlain(record[field]))
++    .map((field) => [field, record[field]]));
++  return { ok: true, part, values };
++};
++
++/** The student ids of this parent's own children among these roster rows, in the rows' order. */
++export const childrenOfParent = ({ children, ...who } = {}) => (Array.isArray(children) ? children : [])
++  .filter((child) => whyNotTheirs({ ...who, child }) === null)
++  .map((child) => child.studentId);
+diff --git a/tests/platform/parentAccess.test.mjs b/tests/platform/parentAccess.test.mjs
+new file mode 100644
+index 000000000..1bdd344ba
+--- /dev/null
++++ b/tests/platform/parentAccess.test.mjs
+@@ -0,0 +1,302 @@
++/*
++ * WHAT A PARENT MAY READ: their own child, and nothing of another's
++ * (functions/shared/parentAccess.mjs; docs/plans/2026-12-30-parent-view-design.md).
++ *
++ * The world below is made up. WHOSE is written out by hand, person by person,
++ * and is what the tests believe: it is never worked out from the ties, so a
++ * fault in how ties are read cannot also be in what is expected.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {
++  PARENT_NEVER, PARENT_PARTS, PARENT_REFUSAL, PARENT_VIEW, PARENT_VIEW_OPEN_PARTS,
++  childrenOfParent, decideParentRead, readAsParent, standInParentViewForTest,
++} from '../../functions/shared/parentAccess.mjs';
++
++const TODAY = '2027-02-10';
++const NORTH = 'made-up-north';
++const SOUTH = 'made-up-south';
++// Written by hand, and held equal to the model's below: a field added there is a field a parent would read.
++const FIELDS = { lessons: ['title', 'classOpenedOn', 'classDueOn'], grades: ['title', 'score'] };
++const ALL_PARTS = Object.keys(FIELDS);
++const choice = (id) => ({ id, parentView: true, parts: ALL_PARTS });
++
++// Two households (ana has two parents), a pair of siblings (ben, cy), a child
++// nobody is tied to (dee), and a child of another district with ana's own number.
++const CHILDREN = {
++  ana: { studentId: '1001', district: NORTH },
++  ben: { studentId: '1002', district: NORTH },
++  cy: { studentId: '1003', district: NORTH },
++  dee: { studentId: '10010', district: NORTH },
++  anaSouth: { studentId: '1001', district: SOUTH },
++};
++const PARENTS = {
++  anaHome1: { role: 'parent', parentId: 'p-1', district: NORTH },
++  anaHome2: { role: 'parent', parentId: 'p-2', district: NORTH },
++  benAndCy: { role: 'parent', parentId: 'p-3', district: NORTH },
++  saidNo: { role: 'parent', parentId: 'p-4', district: NORTH },
++  nobodys: { role: 'parent', parentId: 'p-5', district: NORTH },
++  south: { role: 'parent', parentId: 'p-1', district: SOUTH },
++};
++const tie = (parent, child, more = {}) => ({
++  parentId: PARENTS[parent].parentId, studentId: CHILDREN[child].studentId, district: PARENTS[parent].district, access: 'yes', ...more,
++});
++const TIES = [
++  tie('anaHome1', 'ana'), tie('anaHome2', 'ana'), tie('benAndCy', 'ben'), tie('benAndCy', 'cy'),
++  tie('saidNo', 'ana', { access: 'no' }), tie('south', 'anaSouth'),
++];
++const WHOSE = {
++  anaHome1: ['ana'], anaHome2: ['ana'], benAndCy: ['ben', 'cy'], saidNo: [], nobodys: [], south: ['anaSouth'],
++};
++const recordOf = (child, more = {}) => ({
++  studentId: CHILDREN[child].studentId, district: CHILDREN[child].district, studentCanSee: true, title: `Lesson of ${child}`, ...more,
++});
++const ask = (parent, child, record = child, more = {}) => ({
++  parent: PARENTS[parent], ties: TIES, child: CHILDREN[child], record: recordOf(record), part: 'lessons',
++  districtChoice: choice(PARENTS[parent].district), today: TODAY, ...more,
++});
++const withViewOn = (run) => {
++  const undo = standInParentViewForTest({ on: true, openParts: ALL_PARTS });
++  try { return run(); } finally { undo(); }
++};
++const refused = (input, why) => {
++  assert.equal(decideParentRead(input).allowed, false, why);
++  assert.equal(readAsParent(input), PARENT_REFUSAL, why);
++};
++
++test('as shipped the view is off and no part is open, so the right parent reads nothing', () => {
++  assert.equal(PARENT_VIEW, false);
++  assert.deepEqual([...PARENT_VIEW_OPEN_PARTS], []);
++  for (const part of ALL_PARTS) refused(ask('anaHome1', 'ana', 'ana', { part }), part);
++  assert.deepEqual(childrenOfParent({ parent: PARENTS.anaHome1, ties: TIES, children: Object.values(CHILDREN), districtChoice: choice(NORTH), today: TODAY }), []);
++});
++
++test('the view on with a part not opened still refuses that part, and opens only the one named', () => {
++  const undo = standInParentViewForTest({ on: true, openParts: ['lessons'] });
++  try {
++    assert.equal(readAsParent(ask('anaHome1', 'ana')).ok, true);
++    for (const part of ALL_PARTS.filter((name) => name !== 'lessons')) refused(ask('anaHome1', 'ana', 'ana', { part }), part);
++  } finally { undo(); }
++});
++
++test('the parts and the fields that may leave are these and no others', () => {
++  assert.deepEqual(PARENT_PARTS, FIELDS);
++});
++
++test('every parent, every child, every record, every part: only a parent\'s own child, and only that child\'s record', () => withViewOn(() => {
++  let allowed = 0;
++  let asked = 0;
++  for (const parent of Object.keys(PARENTS)) {
++    for (const child of Object.keys(CHILDREN)) {
++      for (const record of Object.keys(CHILDREN)) {
++        for (const part of ALL_PARTS) {
++          const input = ask(parent, child, record, { part });
++          const expected = WHOSE[parent].includes(child) && record === child;
++          asked += 1;
++          assert.equal(decideParentRead(input).allowed, expected, `${parent} asks for ${child}, handed ${record}'s ${part}`);
++          if (expected) { allowed += 1; assert.equal(readAsParent(input).ok, true); } else refused(input);
++        }
++      }
++    }
++  }
++  assert.equal(asked, 6 * 5 * 5 * ALL_PARTS.length);
++  assert.equal(allowed, 5 * ALL_PARTS.length);
++}));
++
++test('a parent\'s list of children is their own, from the whole roster', () => withViewOn(() => {
++  const children = Object.values(CHILDREN);
++  for (const parent of Object.keys(PARENTS)) {
++    const got = childrenOfParent({ parent: PARENTS[parent], ties: TIES, children, districtChoice: choice(PARENTS[parent].district), today: TODAY });
++    assert.deepEqual(got, WHOSE[parent].map((name) => CHILDREN[name].studentId), parent);
++  }
++}));
++
++test('a field missing, blank or of the wrong kind on any side refuses', () => withViewOn(() => {
++  assert.equal(decideParentRead(ask('anaHome1', 'ana')).allowed, true);
++  const bad = [undefined, null, '', ' ', 0, 1001, true, [], ['1001'], {}, '1001 ', ' 1001'];
++  const sides = {
++    parent: ['role', 'parentId', 'district'], child: ['studentId', 'district'], record: ['studentId', 'district', 'studentCanSee'], districtChoice: ['id', 'parentView', 'parts'],
++  };
++  for (const [side, fields] of Object.entries(sides)) {
++    for (const field of fields) {
++      for (const value of bad) {
++        if (value === true && ['studentCanSee', 'parentView'].includes(field)) continue;
++        const input = ask('anaHome1', 'ana');
++        refused({ ...input, [side]: { ...input[side], [field]: value } }, `${side}.${field} = ${JSON.stringify(value)}`);
++      }
++    }
++    for (const value of [undefined, null, '', 'x', [], 7]) refused({ ...ask('anaHome1', 'ana'), [side]: value }, `${side} = ${JSON.stringify(value)}`);
++  }
++  for (const field of ['parentId', 'studentId', 'district', 'access']) {
++    for (const value of bad) refused(ask('anaHome1', 'ana', 'ana', { ties: [tie('anaHome1', 'ana', { [field]: value })] }), `tie.${field} = ${JSON.stringify(value)}`);
++  }
++  for (const ties of [undefined, null, {}, 'x', [], [null], [undefined, 'x']]) refused(ask('anaHome1', 'ana', 'ana', { ties }), `ties = ${JSON.stringify(ties)}`);
++  assert.equal(readAsParent(), PARENT_REFUSAL);
++  assert.equal(readAsParent(null), PARENT_REFUSAL);
++}));
++
++test('an id that is nearly the same is another one', () => withViewOn(() => {
++  const near = (value) => [`${value} `, ` ${value}`, value.toUpperCase(), `${value}0`, value.slice(0, -1), Number(value), [value]].filter((other) => other !== value);
++  const input = ask('anaHome1', 'ana');
++  const places = [['parent', 'parentId'], ['parent', 'district'], ['child', 'studentId'], ['child', 'district'], ['record', 'studentId'], ['record', 'district'], ['districtChoice', 'id']];
++  for (const [side, field] of places) {
++    for (const value of near(input[side][field])) refused({ ...input, [side]: { ...input[side], [field]: value } }, `${side}.${field} = ${JSON.stringify(value)}`);
++  }
++  for (const field of ['parentId', 'studentId', 'district']) {
++    for (const value of near(TIES[0][field])) refused({ ...input, ties: [{ ...TIES[0], [field]: value }] }, `tie.${field} = ${JSON.stringify(value)}`);
++  }
++}));
++
++test('blank on every side is not a match: nothing is let in by having no name in common', () => withViewOn(() => {
++  const input = ask('anaHome1', 'ana');
++  const setAll = (field, value) => ({
++    ...input,
++    parent: { ...input.parent, [field]: value }, child: { ...input.child, [field]: value }, record: { ...input.record, [field]: value },
++    ties: [{ ...TIES[0], [field]: value }], districtChoice: field === 'district' ? { ...input.districtChoice, id: value } : input.districtChoice,
++  });
++  for (const value of [undefined, null, '', ' ', 7, 'x ']) {
++    for (const field of ['parentId', 'district']) refused(setAll(field, value), `${field} = ${JSON.stringify(value)} everywhere`);
++    // The child's number, everywhere but on the parent, who carries none.
++    refused({ ...setAll('studentId', value), parent: input.parent }, `studentId = ${JSON.stringify(value)} everywhere`);
++    assert.deepEqual(childrenOfParent({ ...setAll('studentId', value), parent: input.parent, children: [{ ...input.child, studentId: value }] }), []);
++  }
++}));
++
++test('values that are only inherited do not count: the wall reads what the record itself says', () => withViewOn(() => {
++  for (const side of ['parent', 'child', 'record', 'districtChoice']) {
++    const input = ask('anaHome1', 'ana');
++    refused({ ...input, [side]: Object.create(input[side]) }, side);
++  }
++  refused(ask('anaHome1', 'ana', 'ana', { ties: [Object.create(TIES[0])] }));
++}));
++
++test('a sign-in that also carries another role is not a parent here', () => withViewOn(() => {
++  for (const more of [
++    { studentId: '1001' }, { admin: true }, { rootAdmin: true }, { districtAdmin: true }, { platformAdmin: true },
++    { assignmentRepairer: true }, { assignmentRepairer: false }, { districtEntryUntil: 1 }, { email: 'someone@example.invalid' }, { aLabelNobodyHasAddedYet: true },
++  ]) {
++    refused(ask('anaHome1', 'ana', 'ana', { parent: { ...PARENTS.anaHome1, ...more } }), JSON.stringify(more));
++  }
++  for (const role of ['student', 'teacher', 'Parent', 'parents']) refused(ask('anaHome1', 'ana', 'ana', { parent: { ...PARENTS.anaHome1, role } }), role);
++}));
++
++test('the district\'s no wins over a yes, whatever the order, and for one household only', () => withViewOn(() => {
++  const no = tie('anaHome1', 'ana', { access: 'no' });
++  for (const ties of [[...TIES, no], [no, ...TIES]]) {
++    refused(ask('anaHome1', 'ana', 'ana', { ties }));
++    assert.equal(decideParentRead(ask('anaHome2', 'ana', 'ana', { ties })).allowed, true);
++  }
++  for (const access of ['YES', 'maybe', 'y', 'on']) refused(ask('anaHome1', 'ana', 'ana', { ties: [tie('anaHome1', 'ana', { access })] }), access);
++}));
++
++test('a "no" typed a little differently, or that cannot be read, still closes the way beside a good yes', () => withViewOn(() => {
++  const parent = { role: 'parent', parentId: 'P-ab', district: 'Made-Up-East' };
++  const child = { studentId: 'AB-12', district: 'Made-Up-East' };
++  const yes = { parentId: 'P-ab', studentId: 'AB-12', district: 'Made-Up-East', access: 'yes' };
++  const input = { ...ask('anaHome1', 'ana'), parent, child, record: { ...child, studentCanSee: true }, districtChoice: choice('Made-Up-East'), ties: [yes] };
++  assert.equal(decideParentRead(input).allowed, true);
++  for (const field of ['parentId', 'studentId', 'district']) {
++    const written = [yes[field].toLowerCase(), yes[field].toUpperCase(), `${yes[field]} `, ` ${yes[field]}`, `\t${yes[field].toLowerCase()}\n`, undefined, null, '', ' ', true, {}, [yes[field]]];
++    for (const value of written) {
++      const no = { ...yes, access: 'no', [field]: value };
++      for (const ties of [[yes, no], [no, yes]]) refused({ ...input, ties }, `a no with ${field} = ${JSON.stringify(value)}`);
++    }
++    const others = { ...yes, access: 'no', [field]: `${yes[field]}3` };
++    assert.equal(decideParentRead({ ...input, ties: [yes, others] }).allowed, true, `somebody else's no: ${field}`);
++  }
++  for (const field of ['parentId', 'studentId']) {
++    const digits = { ...ask('anaHome1', 'ana'), parent: { ...PARENTS.anaHome1, parentId: '77' }, ties: [tie('anaHome1', 'ana', { parentId: '77' })] };
++    assert.equal(decideParentRead(digits).allowed, true);
++    refused({ ...digits, ties: [...digits.ties, { ...digits.ties[0], access: 'no', [field]: Number(digits.ties[0][field]) }] }, `a no with ${field} as a number`);
++  }
++}));
++
++test('last year\'s ended tie beside this year\'s yes closes it: one tie is kept for one parent and child', () => withViewOn(() => {
++  refused(ask('anaHome1', 'ana', 'ana', { ties: [...TIES, tie('anaHome1', 'ana', { endsOn: '2026-06-30' })] }));
++}));
++
++test('a tie that names no district closes the way beside a good one; another district\'s is about somebody else', () => withViewOn(() => {
++  for (const district of [undefined, null, '', ' ', 7]) {
++    refused(ask('anaHome1', 'ana', 'ana', { ties: [...TIES, tie('anaHome1', 'ana', { district })] }), `district ${JSON.stringify(district)}`);
++  }
++  const theirNo = tie('south', 'anaSouth', { access: 'no' });
++  assert.equal(decideParentRead(ask('anaHome1', 'ana', 'ana', { ties: [...TIES, theirNo] })).allowed, true);
++  refused(ask('south', 'anaSouth', 'anaSouth', { ties: [...TIES, theirNo] }));
++}));
++
++test('a tie holds from its first day to its last, and a date that is not one refuses', () => withViewOn(() => {
++  const on = (more, today = TODAY) => decideParentRead(ask('anaHome1', 'ana', 'ana', { today, ties: [tie('anaHome1', 'ana', more)] })).allowed;
++  assert.equal(on({ startsOn: TODAY, endsOn: TODAY }), true);
++  assert.equal(on({ startsOn: null, endsOn: null }), true);
++  assert.equal(on({ startsOn: '2027-02-11' }), false);
++  assert.equal(on({ endsOn: '2027-02-09' }), false);
++  for (const value of ['', 'soon', '2027-2-1', '2027-02-30', '2027-02-10T00:00', 20270210, true]) {
++    assert.equal(on({ startsOn: value }), false, `startsOn ${value}`);
++    assert.equal(on({ endsOn: value }), false, `endsOn ${value}`);
++    assert.equal(on({}, value), false, `today ${value}`);
++  }
++}));
++
++test('a child who left, whose sign-in is off, or whose account was combined into another is not read', () => withViewOn(() => {
++  for (const more of [{ status: 'disabled' }, { status: 'anything' }, { mergedInto: '1002' }]) {
++    refused(ask('anaHome1', 'ana', 'ana', { child: { ...CHILDREN.ana, ...more } }), JSON.stringify(more));
++  }
++  assert.equal(decideParentRead(ask('anaHome1', 'ana', 'ana', { child: { ...CHILDREN.ana, status: 'active' } })).allowed, true);
++}));
++
++test('the district turns the whole view or one part off, and another district\'s yes does not count', () => withViewOn(() => {
++  refused(ask('anaHome1', 'ana', 'ana', { districtChoice: { ...choice(NORTH), parentView: false } }));
++  refused(ask('anaHome1', 'ana', 'ana', { districtChoice: { ...choice(NORTH), parts: ALL_PARTS.filter((part) => part !== 'lessons') } }));
++  refused(ask('anaHome1', 'ana', 'ana', { districtChoice: choice(SOUTH) }));
++}));
++
++test('what the child cannot see yet, the parent cannot', () => withViewOn(() => {
++  for (const studentCanSee of [false, 'true', 1, null]) refused(ask('anaHome1', 'ana', 'ana', { record: recordOf('ana', { studentCanSee }) }));
++}));
++
++test('nothing opens the parts no parent ever reads, nor a part nobody named', () => {
++  const closed = [...PARENT_NEVER, 'attendance', 'conduct', 'supports', 'messages', 'staffNotes', '', 'Lessons', 'constructor', '__proto__', null, undefined, ['lessons']];
++  const undo = standInParentViewForTest({ on: true, openParts: [...ALL_PARTS, ...closed] });
++  try {
++    assert.ok(PARENT_NEVER.length >= 6);
++    for (const part of closed) refused(ask('anaHome1', 'ana', 'ana', { part, districtChoice: { ...choice(NORTH), parts: [...ALL_PARTS, ...closed] } }), String(part));
++    for (const part of PARENT_NEVER) assert.equal(Object.hasOwn(PARENT_PARTS, part), false, part);
++  } finally { undo(); }
++});
++
++test('only the named fields leave, only plain values, and a classmate inside the record does not', () => withViewOn(() => {
++  // One record holding every part's fields: each part gives its own and none of the others'.
++  const everyField = Object.fromEntries(Object.values(FIELDS).flat().map((name) => [name, `value of ${name}`]));
++  for (const part of ALL_PARTS) {
++    const names = FIELDS[part];
++    const record = recordOf('ana', {
++      ...everyField, dueOn: '2027-02-12', possible: 12, extraTime: true, studentName: 'Ana',
++      classmate: 'Ben', score2: 1, answerKey: 'x = 4', supports: ['more time'], classMedian: 71, note: 'staff only', parentIds: ['p-2'],
++    });
++    const got = readAsParent(ask('anaHome1', 'ana', 'ana', { part, record }));
++    assert.deepEqual(got, { ok: true, part, values: Object.fromEntries(names.map((name) => [name, `value of ${name}`])) });
++    for (const name of names) {
++      for (const inside of [{ classmate: 'Ben' }, ['Ben'], () => 'Ben']) {
++        const nested = readAsParent(ask('anaHome1', 'ana', 'ana', { part, record: { ...record, [name]: inside } }));
++        assert.equal(Object.hasOwn(nested.values, name), false, `${part}.${name}`);
++      }
++    }
++  }
++}));
++
++test('every refusal is one and the same answer, so it tells a parent nothing about anybody', () => withViewOn(() => {
++  const answers = [
++    ask('anaHome1', 'ben'), ask('saidNo', 'ana'), ask('nobodys', 'dee'), ask('anaHome1', 'anaSouth'),
++    ask('anaHome1', 'ana', 'ana', { child: null }), ask('anaHome1', 'ana', 'ana', { record: recordOf('ana', { studentCanSee: false }) }),
++  ].map(readAsParent);
++  for (const answer of answers) assert.equal(answer, PARENT_REFUSAL);
++  assert.deepEqual(PARENT_REFUSAL, { ok: false });
++  assert.equal(Object.isFrozen(PARENT_REFUSAL), true);
++}));
++
++test('asking changes nothing that was handed in', () => withViewOn(() => {
++  const input = ask('anaHome1', 'ana');
++  const before = structuredClone(input);
++  readAsParent(input);
++  assert.deepEqual(input, before);
++}));

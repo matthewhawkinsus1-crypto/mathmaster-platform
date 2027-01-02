@@ -1,0 +1,650 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/parentLesson.mjs.json b/docs/plans/switch-ledger/functions/shared/parentLesson.mjs.json
+new file mode 100644
+index 000000000..033634cbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/parentLesson.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2e0d3a70056ec007","at":"+1,179 (added)","box":"b","what":"A lesson as a parent sees it, by named fields and server-drawn pictures, pure: no Cloud Function or screen imports it, and the parent view is off; notes/parent-lesson.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/parentPicture.mjs.json b/docs/plans/switch-ledger/functions/shared/parentPicture.mjs.json
+new file mode 100644
+index 000000000..0cd140182
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/parentPicture.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d839ce67779c889e","at":"+1,112 (added)","box":"b","what":"A lesson as a parent sees it, by named fields and server-drawn pictures, pure: no Cloud Function or screen imports it, and the parent view is off; notes/parent-lesson.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/parent-lesson.md b/docs/plans/switch-ledger/notes/parent-lesson.md
+new file mode 100644
+index 000000000..43f82e6e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-lesson.md
+@@ -0,0 +1,7 @@
++# A lesson as a parent sees it: used by nothing
++
++**What changed.** Two new files and their tests. `functions/shared/parentLesson.mjs` turns the student worksheet's own model of a lesson into what a parent may look at, naming each thing that may leave. `functions/shared/parentPicture.mjs` draws the pictures on the server, so a graph's own numbers never leave.
++
++**Why box (b).** The parent view is off (`PARENT_VIEW`, `functions/shared/parentAccess.mjs`), and no Cloud Function, script or screen imports either file. The worksheet's own files are not changed.
++
++**Where the design is.** `docs/plans/2026-12-30-parent-view-design.md`.
+diff --git a/functions/shared/parentLesson.mjs b/functions/shared/parentLesson.mjs
+new file mode 100644
+index 000000000..08b5514ac
+--- /dev/null
++++ b/functions/shared/parentLesson.mjs
+@@ -0,0 +1,179 @@
++/*
++ * A LESSON AS A PARENT SEES IT: to look at, never to answer
++ * (docs/plans/2026-12-30-parent-view-design.md; the owner's Q995 and Q997).
++ *
++ * It is made from the printed worksheet's own model, which holds what the
++ * screen asks and never a key, a hint or a solution. Even so, nothing is
++ * passed on because it was there: this module NAMES each thing that may
++ * leave, piece by piece, and writes it afresh.
++ *
++ * A QUESTION IS SHOWN WHOLE OR NOT AT ALL. Anything here that is not named
++ * below, a picture that cannot be drawn, or a kind of question nobody has
++ * checked, and the parent reads that this question cannot be shown here yet.
++ * So a field added to the worksheet later hides a question; it never leaks.
++ *
++ * ONE VERSION FOR EVERY PARENT. The lesson is made for nobody: no child's
++ * numbers, supports, omitted questions or later dates are in it, so nothing
++ * here can say a thing about any child.
++ *
++ * NEVER HERE: exit tickets, quizzes, and a Test with its review (when they
++ * open is not answered), notes, answers, hints and worked solutions.
++ *
++ * WHAT THIS CANNOT SEE: a student's name that a teacher typed in a question.
++ *
++ * Pure: the drawing is handed in. Nothing uses it: the parent view is off.
++ */
++
++/** The parts of a lesson a parent may open, with the worksheet's own names for them. */
++export const PARENT_LESSON_SECTIONS = Object.freeze({ warmup: 'Warm-Up', classwork: 'Classwork', practice: 'Practice' });
++
++/** The kinds of question checked whole on the worksheet (tests/platform/parentLesson.test.mjs). */
++export const PARENT_QUESTION_KINDS = Object.freeze([
++  'contextInterpretation', 'dataModelingLab', 'expressionMeaning', 'figureMatch', 'functionCharacteristics', 'functionGraph',
++  'graphAnalysis', 'graphChoicePreview', 'graphing2', 'intervalNumberLine', 'inverseCompositionLab', 'linearTableWorkbench',
++  'matrixLab', 'multiAnswer', 'openSortBoard', 'polynomialWorkshop', 'radicalWorkshop', 'relationMapping', 'relationshipModel',
++  'representationBridge', 'responseFormats', 'sequenceExplorer', 'signSolutionAnalyzer', 'stepAlgebra', 'systemsWorkspace',
++  'table', 'transformationsLab',
++]);
++
++const refuse = (why) => { throw new Error(why); };
++
++/** The record, when it holds only these fields. One nobody named hides the question. */
++const only = (record, fields) => {
++  for (const key of Object.keys(record)) if (!fields.includes(key)) refuse(`${key} is not named`);
++  return record;
++};
++const text = (value) => {
++  if (!['string', 'number'].includes(typeof value)) refuse('not words');
++  return String(value);
++};
++const each = (list, read) => (Array.isArray(list) ? list.map(read) : refuse('not a list'));
++/** { [name]: read(value) } when there is a value, else nothing. */
++const when = (value, name, read) => (value === undefined || value === null || value === false || value === '' ? {} : { [name]: read(value) });
++const yes = () => true;
++
++const FORMATS = ['latex', 'ascii-math', 'text'];
++const words = (value) => {
++  const { text: said, format } = only(value, ['text', 'format']);
++  if (format && !FORMATS.includes(format)) refuse('format is not named');
++  return { text: text(said), ...(format ? { format } : {}) };
++};
++const choice = ({ label, ...said }) => ({ label: text(label), ...words(said) });
++const row = (cells) => ({ cells: each(cells, words) });
++const plainRow = (cells) => ({ cells: each(cells, (cell) => ({ text: text(cell ?? '') })) });
++
++const matrix = (item) => {
++  if (item?.kind === 'symbol') return { symbol: text(only(item, ['kind', 'text']).text) };
++  const { matrix: given } = only(item, ['kind', 'name', 'matrix']);
++  const { rows, ...named } = only(given, ['name', 'rows', 'rowLabels', 'colLabels', 'rowTitle', 'colTitle', 'caption']);
++  return {
++    rows: each(rows, plainRow),
++    ...Object.assign({}, ...['rowLabels', 'colLabels'].map((name) => when(named[name], name, (labels) => each(labels, text)))),
++    ...Object.assign({}, ...['name', 'rowTitle', 'colTitle', 'caption'].map((name) => when(named[name], name, text))),
++  };
++};
++
++const sentence = (segment) => {
++  const { kind, text: said, number } = only(segment, ['kind', 'text', 'id', 'number', 'numerator', 'denominator']);
++  // A fraction with a box above and a box below: these two are the boxes' names, not what goes in them.
++  if (kind === 'fraction') return { blankFraction: true };
++  if (kind === 'text') return { text: text(said) };
++  return kind === 'blank' ? { blank: true, ...when(number, 'number', text) } : refuse('a sentence of another kind');
++};
++
++const readers = (draw) => {
++  const drawn = (visual) => draw(visual) ?? refuse('a picture could not be drawn');
++  const graph = (given) => drawn({ kind: 'graph', graph: given });
++  const card = (given) => {
++    const { name, text: said, table, graph: plot, math } = only(given, ['name', 'text', 'table', 'graph', 'math']);
++    return {
++      name: words(name),
++      ...when(said, 'text', words),
++      ...when(table, 'rows', ({ x, y }) => [x, y].map(plainRow)),
++      ...when(plot, 'drawing', graph),
++      ...when(math, 'math', (lines) => each(lines, words)),
++    };
++  };
++  const grid = (given) => {
++    const { header, columns, rows } = only(given, ['header', 'columns', 'rows']);
++    return { header: words(header), columns: each(columns, words), rows: each(rows, words) };
++  };
++  const PART = {
++    mark: text, label: words, told: yes, indent: yes, several: yes, wide: yes,
++    choices: (list) => each(list, choice), tiles: (list) => each(list, words), cards: (list) => each(list, card),
++    sentence: (list) => each(list, sentence), grid, matrices: (list) => each(list, matrix), graph,
++  };
++  const part = (given) => {
++    const { table, sideways, mapping, names, ...rest } = given;
++    only(rest, Object.keys(PART));
++    return {
++      ...Object.assign({}, ...Object.entries(rest).map(([name, value]) => when(value, name === 'graph' ? 'drawing' : name, PART[name]))),
++      ...when(table, 'table', (rows) => ({ headingsBeside: sideways === true, rows: each(rows, row) })),
++      // No arrows and no pairs: only the two lists, as the student is given them.
++      ...when(mapping, 'drawing', (pairs) => drawn({ kind: 'mapping', pairs, saysPairs: false, domainLabel: names?.[0], rangeLabel: names?.[1] })),
++    };
++  };
++
++  const VISUAL = {
++    figure: (visual) => ({ drawing: drawn(visual) }),
++    graph: (visual) => ({ drawing: drawn(visual) }),
++    graphChoices: (visual) => ({ drawing: drawn(visual) }),
++    mapping: (visual) => ({ drawing: drawn(visual) }),
++    matrices: ({ items }) => ({ matrices: each(items, matrix) }),
++    table: ({ table, caption }) => {
++      const { columns, rows } = only(table, ['columns', 'rows']);
++      const cells = (given) => plainRow(columns.map(({ key }, index) => (Array.isArray(given) ? given[index] : given?.[key])));
++      return { table: { headingsBeside: false, rows: [plainRow(columns.map(({ label }) => label)), ...each(rows, cells)] }, ...when(caption, 'caption', text) };
++    },
++    // Empty: the student draws here. The line for "x > 80" would be drawn around 80, so its numbers do not leave.
++    blankGraph: () => ({ drawsHere: 'graph' }),
++    numberLine: ({ intervals, showAnswer }) => (showAnswer || intervals?.length ? refuse('a number line with its answer') : { drawsHere: 'numberLine' }),
++  };
++  const visual = (given) => (Object.hasOwn(VISUAL, given?.kind) ? VISUAL[given.kind](given) : refuse('a visual of another kind'));
++  return { part, visual };
++};
++
++const QUESTION = ['sourceIndex', 'number', 'sectionRole', 'sectionLabel', 'type', 'prompt', 'directions', 'scenario', 'givens', 'choices', 'visuals', 'parts', 'workspace'];
++
++const questionFor = (question, { part, visual }) => {
++  const { number, type, prompt, directions, scenario, givens, choices, visuals, parts = [] } = only(question, QUESTION);
++  if (!PARENT_QUESTION_KINDS.includes(type)) refuse('a kind of question nobody has checked');
++  const shown = {
++    ...when(scenario, 'scenario', text), ...when(directions, 'directions', text), ...when(prompt, 'prompt', text),
++    givens: each(givens, text), choices: each(choices, choice), visuals: each(visuals, visual), parts: each(parts, part),
++  };
++  if (!shown.prompt && !shown.parts.length) refuse('nothing is asked');
++  return { number: text(number), shown: true, ...shown };
++};
++
++/**
++ * One lesson for a parent, from the student worksheet's model of it.
++ *
++ *   sheet   buildAssignmentWorksheetModel's answer, made for nobody, as the student's copy
++ *   draw    visual -> [{ words } | { picture }], or null (parentPicture.mjs drawForParent)
++ *   open    the roles of the sections this parent may open now (parentLessonChoice.mjs)
++ *
++ * Returns { title, sections: [{ name, questions }] }. A question that cannot be
++ * shown whole is { number, shown: false } and says no more.
++ */
++export const lessonForParent = ({ sheet, draw, open }) => {
++  // A teacher's copy or an answer key is never the source, whatever is in it.
++  if (sheet?.outputMode !== 'student' || sheet.includeAnswers !== false || sheet.includeSolutions !== false || sheet.studentName || sheet.classPeriod) {
++    throw new Error('A parent\'s lesson is made from the student worksheet, made for nobody.');
++  }
++  const read = readers(draw);
++  return {
++    title: text(sheet.title),
++    sections: sheet.sections.filter(({ role }) => Object.hasOwn(PARENT_LESSON_SECTIONS, role) && open.includes(role)).map(({ role, questions }) => ({
++      name: PARENT_LESSON_SECTIONS[role],
++      questions: questions.map((question) => {
++        try {
++          return questionFor(question, read);
++        } catch {
++          // Whatever went wrong, this one question is hidden and the rest of the lesson stays.
++          return { number: String(question?.number ?? ''), shown: false };
++        }
++      }),
++    })),
++  };
++};
+diff --git a/functions/shared/parentPicture.mjs b/functions/shared/parentPicture.mjs
+new file mode 100644
+index 000000000..c7dfb559c
+--- /dev/null
++++ b/functions/shared/parentPicture.mjs
+@@ -0,0 +1,112 @@
++/*
++ * A PICTURE FOR A PARENT, DRAWN BY THE SERVER
++ * (docs/plans/2026-12-30-parent-view-design.md).
++ *
++ * The data behind a graph can hold the function's own numbers, and those can
++ * be the answer. So a parent is never sent the data: the worksheet's own
++ * drawing code (assignmentWorksheetVisuals.js) runs here, on the small paper
++ * page below, and only the finished drawing leaves.
++ *
++ * NOTHING BUT A DRAWING LEAVES. The drawing is read back tag by tag. A tag or
++ * a mark that is not listed here is not passed on: the picture is refused,
++ * and the question with it. The words for a screen reader are taken out,
++ * because a description can say what the student was asked to find; the
++ * families page says "Picture" and sends the parent to the school.
++ *
++ * Nothing uses it: the parent view is off (PARENT_VIEW, parentAccess.mjs).
++ */
++
++const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
++const escaped = (text) => String(text).replace(/[&<>"]/g, (mark) => ESCAPES[mark]);
++
++/** As much of a page as the drawing code asks for. */
++class PaperNode {
++  constructor(tag) {
++    this.tag = tag;
++    this.marks = {};
++    this.style = {};
++    this.dataset = {};
++    this.children = [];
++    this.textContent = '';
++    this.innerHTML = '';
++  }
++
++  setAttribute(name, value) { this.marks[name] = String(value); }
++
++  appendChild(child) { this.children.push(child); return child; }
++}
++const PAPER = Object.freeze({ createElement: (tag) => new PaperNode(tag), createElementNS: (_, tag) => new PaperNode(tag) });
++
++const markup = (node) => `<${node.tag}${Object.entries(node.marks).map(([name, value]) => ` ${name}="${escaped(value)}"`).join('')}>${escaped(node.textContent)}${node.children.map(markup).join('')}</${node.tag}>`;
++
++const TAGS = new Set(['svg', 'g', 'rect', 'line', 'circle', 'ellipse', 'polygon', 'polyline', 'path', 'text', 'tspan', 'clipPath']);
++const MARKS = new Set([
++  'xmlns', 'viewBox', 'width', 'height', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'points', 'transform', 'id', 'clip-path',
++  'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linejoin', 'stroke-linecap',
++  'text-anchor', 'font-size', 'font-weight', 'font-style', 'font-family',
++]);
++// Taken out, not refused: what they say is for the page the drawing came from.
++const LEFT_OUT = /^(?:role|style|aria-[a-z]+|data-[a-z-]+)$/;
++const PLAIN_VALUE = /^(?:[^<>&"\\:;@()]*|(?:(?:translate|rotate)\([-0-9. ]+\) ?)+|url\(#[\w-]+\)|http:\/\/www\.w3\.org\/2000\/svg)$/;
++
++const TOKEN = /<(\/?)([A-Za-z]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>|([^<>]+)/y;
++
++/** One drawing with only the listed tags and marks, or null when it holds anything else. */
++export const cleanDrawing = (source) => {
++  const text = String(source ?? '').replace(/<title>[^<]*<\/title>/g, '').replace(/mm-worksheet-plot-\d+/g, 'plot');
++  if (!text.startsWith('<svg')) return null;
++  let out = '';
++  TOKEN.lastIndex = 0;
++  while (TOKEN.lastIndex < text.length) {
++    const token = TOKEN.exec(text);
++    if (!token) return null;
++    const [, closes, tag, marks, endsItself, words] = token;
++    if (words !== undefined) { out += words; continue; }
++    if (!TAGS.has(tag)) return null;
++    let kept = '';
++    for (const [, name, value] of marks.matchAll(/([\w:-]+)="([^"]*)"/g)) {
++      if (LEFT_OUT.test(name)) continue;
++      if (!MARKS.has(name) || !PLAIN_VALUE.test(value)) return null;
++      kept += ` ${name}="${value}"`;
++    }
++    out += `<${closes}${tag}${kept}${endsItself}>`;
++  }
++  return out.includes('xmlns=') ? out : out.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
++};
++
++/** What is on the paper, in reading order: words, and drawings. Null when a piece of it cannot be passed on. */
++const readPaper = (node) => {
++  if (node.tag === 'svg') {
++    const picture = cleanDrawing(markup(node));
++    return picture && [{ picture }];
++  }
++  if (node.innerHTML) {
++    const picture = cleanDrawing(node.innerHTML);
++    return picture && [{ picture }];
++  }
++  const own = node.textContent === '' ? [] : [{ words: String(node.textContent) }];
++  const below = node.children.map(readPaper);
++  return below.includes(null) ? null : [...own, ...below.flat()];
++};
++
++/**
++ * Draws one of the worksheet's visuals with the worksheet's own `render`.
++ * Returns [{ words } | { picture }] in reading order, or null when nothing was
++ * drawn or something in it may not leave.
++ *
++ * `document` is there only while `render` runs, which is without a pause, so
++ * nothing else on the server ever sees it.
++ */
++export const drawForParent = (render, visual) => {
++  const before = Object.getOwnPropertyDescriptor(globalThis, 'document');
++  Object.defineProperty(globalThis, 'document', { value: PAPER, configurable: true, writable: true });
++  let node;
++  try {
++    node = render(visual);
++  } finally {
++    if (before) Object.defineProperty(globalThis, 'document', before);
++    else delete globalThis.document;
++  }
++  const pieces = node ? readPaper(node) : null;
++  return pieces?.some(({ picture }) => picture) ? pieces : null;
++};
+diff --git a/tests/platform/parentLesson.test.mjs b/tests/platform/parentLesson.test.mjs
+new file mode 100644
+index 000000000..9aecbfcdc
+--- /dev/null
++++ b/tests/platform/parentLesson.test.mjs
+@@ -0,0 +1,310 @@
++/*
++ * A LESSON AS A PARENT SEES IT (functions/shared/parentLesson.mjs,
++ * parentPicture.mjs; the owner's Q995 and Q997): over every question of every
++ * built-in lesson and of our own test lessons, brought in by the platform's
++ * own importer and made into the student worksheet by the worksheet's own
++ * builder. Nobody real is in any of it.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++import { buildAssignmentWorksheetModel } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { renderWorksheetVisual } from '../../src/platform/resources/assignmentWorksheetVisuals.js';
++import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
++import { PARENT_LESSON_SECTIONS, PARENT_QUESTION_KINDS, lessonForParent } from '../../functions/shared/parentLesson.mjs';
++import { cleanDrawing, drawForParent } from '../../functions/shared/parentPicture.mjs';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
++
++const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url))));
++// Every role there is, so that what is kept out is kept out by the lesson itself.
++const ALL = ['warmup', 'classwork', 'practice', 'dol', 'quiz', 'test', 'review', 'secure', 'made-up', 'constructor'];
++const draw = (visual) => drawForParent(renderWorksheetVisual, visual);
++const sheetOf = (questions, role = 'practice') => buildAssignmentWorksheetModel({ assignment: { title: 'A lesson' }, entries: questions.map((question, sourceIndex) => ({ question, sourceIndex, sectionRole: role })) });
++const seen = async (...questions) => lessonForParent({ sheet: await sheetOf(questions), draw, open: ALL }).sections[0].questions;
++const choiceQuestion = (more = {}) => ({ type: 'multiAnswer', prompt: 'What is 2 + 2?', answerFields: [{ id: 'a', label: 'Total', options: ['3', '4'], answer: '4' }], ...more });
++const graphQuestion = { type: 'graphAnalysis', prompt: 'Read the graph.', graph: { xMin: -5, xMax: 5, yMin: -5, yMax: 5, functions: [{ type: 'line', m: 1.37, b: 0.73 }] } };
++const everyWord = (value) => (value && typeof value === 'object' ? Object.values(value).flatMap(everyWord) : [String(value)]);
++
++let shown;
++test('every built-in question is shown whole: none reads "cannot be shown here yet"', async () => {
++  assert.ok(everyQuestion.length >= 2 * 1700, `${everyQuestion.length} questions`);
++  shown = await seen(...everyQuestion.map(({ question }) => question));
++  assert.equal(shown.length, everyQuestion.length);
++  assert.deepEqual(shown.flatMap((question, at) => (question.shown ? [] : [everyQuestion[at].where])), []);
++});
++
++test('each question keeps its words, each of its parts, and each of their choices, in the worksheet\'s order', async () => {
++  const sheet = await sheetOf(everyQuestion.map(({ question }) => question));
++  sheet.sections[0].questions.forEach((printed, at) => {
++    const { where } = everyQuestion[at];
++    const given = shown[at];
++    for (const name of ['prompt', 'directions', 'scenario']) assert.equal(given[name] ?? '', printed[name], `${where}: ${name}`);
++    assert.deepEqual(given.givens, printed.givens, where);
++    assert.equal(given.visuals.length, printed.visuals.length, where);
++    assert.deepEqual(given.parts.map((part) => part.label?.text), (printed.parts || []).map((part) => part.label?.text), where);
++    assert.deepEqual(given.parts.map((part) => part.choices?.map(({ text }) => text)), (printed.parts || []).map((part) => part.choices?.map(({ text }) => text)), where);
++    for (const [index, part] of (printed.parts || []).entries()) {
++      const saw = given.parts[index];
++      assert.equal(saw.table?.rows.length, part.table?.length, where);
++      assert.deepEqual(saw.cards?.map(({ name }) => name.text), part.cards?.map(({ name }) => name.text), where);
++      assert.equal(saw.cards?.filter((card) => card.drawing).length, part.cards?.filter((card) => card.graph).length, where);
++      assert.equal(Boolean(saw.drawing), Boolean(part.graph || part.mapping), where);
++      assert.equal(saw.tiles?.length, part.tiles?.length, where);
++      assert.equal(saw.sentence?.length, part.sentence?.length, where);
++      assert.equal(saw.matrices?.length, part.matrices?.length, where);
++      assert.equal(saw.grid?.rows.length, part.grid?.rows.length, where);
++    }
++  });
++});
++
++// The fields that hold an answer, a key, a hint or a solution (worksheetPrintsNoAnswer.test.mjs holds the same for the sheet).
++const KEY_FIELD = /^(answers?|accepted\w*|expected\w*|correct\w*|grading|solution\w*|exactSolution|workedSolution|generatedAnswer|tableAnswers|validSchemes|intervals|scaffold|guidedNotes|example|hints?|attemptFeedback|misconceptions?|optionRationales|directionSteps|numericTolerance|predictionTolerance|teacherNotes)$/;
++const KEY_IN_KIND = { intervalNumberLine: ['inequalityText', 'inequality'], graphing2: ['line', 'orientation', 'value', 'slope'] };
++const withoutKey = (value) => {
++  if (Array.isArray(value)) return value.map(withoutKey);
++  if (!value || typeof value !== 'object') return value;
++  return Object.fromEntries(Object.entries(value).filter(([key]) => !KEY_FIELD.test(key) && !KEY_IN_KIND[value.type]?.includes(key)).map(([key, entry]) => [key, withoutKey(entry)]));
++};
++// The order of a sort's cards is settled first, as on the screen: it may depend on the words of the solution.
++const settled = (question) => {
++  const { workflow, ...rest } = withShuffledSortCards(question);
++  return workflow ? { ...rest, workflow: workflow.map((stage) => ({ ...stage, cardOrder: 'shuffled' })) } : question;
++};
++
++test('a parent sees exactly the same with every answer, key, hint and solution taken out, in the pictures too', async () => {
++  const questions = everyQuestion.map(({ question }) => settled(question));
++  const [whole, blind] = [await seen(...questions), await seen(...questions.map(withoutKey))];
++  assert.deepEqual(whole.flatMap((question, at) => (JSON.stringify(question) === JSON.stringify(blind[at]) ? [] : [everyQuestion[at].where])), []);
++});
++
++test('the numbers behind a graph never leave, only the drawing', async () => {
++  const [question] = await seen(graphQuestion);
++  const said = JSON.stringify(question);
++  assert.match(said, /<svg/);
++  for (const number of ['1.37', '0.73']) assert.ok(!said.includes(number), number);
++  for (const given of shown) for (const word of ['"functions":', '"curves":', '"functionSpec":', '"asymptote":', '"m":', 'aria-', '<title']) assert.ok(!JSON.stringify(given).includes(word), word);
++});
++
++test('a number line and an empty plane say only that the child draws there', async () => {
++  const [line] = await seen({ type: 'intervalNumberLine', prompt: 'Graph it.', min: 70, max: 90, inequalityText: 'x > 80', intervals: [{ min: 80, max: null }] });
++  assert.deepEqual(line.visuals, [{ drawsHere: 'numberLine' }]);
++  const [plane] = await seen({ type: 'graphing2', prompt: 'Graph the line.', graphBounds: { xMin: 61, xMax: 77, yMin: -3, yMax: 9 } });
++  assert.deepEqual(plane.visuals, [{ drawsHere: 'graph' }]);
++  const sheet = await sheetOf([choiceQuestion()]);
++  sheet.sections[0].questions[0].visuals = [{ kind: 'numberLine', intervals: [{ min: 80 }], showAnswer: false }];
++  assert.equal(lessonForParent({ sheet, draw, open: ALL }).sections[0].questions[0].shown, false, 'a line that holds its answer');
++});
++
++test('a mapping diagram gives its two lists, not which goes to which', async () => {
++  const [question] = await seen({ type: 'relationMapping', prompt: 'Draw the mapping.', showGivenRelation: false, ask: ['mapping'], pairs: [[3, 'seven'], [1, 'nine']] });
++  const part = question.parts.find(({ drawing }) => drawing);
++  const words = part.drawing.flatMap((piece) => (piece.words ? [piece.words] : []));
++  assert.deepEqual(words, []);
++  const { picture } = part.drawing.find((piece) => piece.picture);
++  assert.match(picture, /seven/);
++  assert.ok(!/<line/.test(picture), 'no arrow');
++  assert.ok(!JSON.stringify(question).includes('(3, seven)'));
++});
++
++const everyField = (value, path = []) => (value && typeof value === 'object'
++  ? [...(Array.isArray(value) ? [] : [path]), ...Object.entries(value).flatMap(([key, entry]) => everyField(entry, [...path, key]))] : []);
++
++test('anything new in a question\'s model hides that question and no other', async () => {
++  const samples = [choiceQuestion(), ...['openSortBoard', 'responseFormats', 'matrixLab', 'relationshipModel', 'linearTableWorkbench', 'figureMatch'].map((type) => everyQuestion.find(({ question }) => question.type === type).question)];
++  let places = 0;
++  for (const question of samples) {
++    const sheet = await sheetOf([question, choiceQuestion()]);
++    const printed = sheet.sections[0].questions[0];
++    for (const place of everyField(printed)) {
++      // What is inside a graph's own data, a picture's, or a card's table never leaves, so a new field there is not refused: the next test holds that.
++      if (['graph', 'visuals', 'mapping'].some((name) => place.includes(name)) || (place.includes('cards') && place.at(-1) === 'table')) continue;
++      for (const planted of ['made-up secret', null]) {
++        const changed = structuredClone(sheet);
++        place.reduce((at, key) => at[key], changed.sections[0].questions[0]).inventedField = planted;
++        const lesson = lessonForParent({ sheet: changed, draw, open: ALL });
++        assert.deepEqual(lesson.sections[0].questions.map((each) => each.shown), [false, true], `${question.type} ${place.join('.')}`);
++        assert.ok(!JSON.stringify(lesson).includes('secret'));
++      }
++      places += 1;
++    }
++  }
++  assert.ok(places > 40, `${places} places`);
++});
++
++test('a new field in a picture\'s data, a table or a matrix goes nowhere', async () => {
++  const sheet = await sheetOf([{ ...graphQuestion, table: { columns: ['x', 'y'], rows: [[1, 2]] }, matrices: { A: { rows: [[1, 2]] } } }, everyQuestion.find(({ question }) => question.type === 'openSortBoard').question]);
++  const plant = (value) => { if (value && typeof value === 'object') { if (!Array.isArray(value)) value.inventedField = 'made-up secret'; Object.values(value).forEach(plant); } };
++  sheet.sections[0].questions.forEach((question) => { question.visuals.forEach(plant); (question.parts || []).forEach((part) => { plant(part.graph); (part.cards || []).forEach((card) => { plant(card.graph); plant(card.table); }); }); });
++  assert.ok(!JSON.stringify(lessonForParent({ sheet, draw, open: ALL })).includes('secret'));
++});
++
++// One question written by hand with every shape the worksheet has, and what of each leaves.
++const printedByHand = (more = {}) => ({
++  number: 7, type: 'multiAnswer', prompt: 'P', directions: 'D', scenario: 'S', givens: ['G'], choices: [{ label: 'A', text: 'one' }], visuals: [], parts: [], workspace: 'W', ...more,
++});
++const byHand = (more, drawing = (visual) => [{ picture: JSON.stringify(visual) }]) => lessonForParent({
++  sheet: { outputMode: 'student', includeAnswers: false, includeSolutions: false, studentName: '', classPeriod: '', title: 'T', sections: [{ role: 'practice', questions: [printedByHand(more)] }] }, draw: drawing, open: ALL,
++}).sections[0].questions[0];
++const say = (text) => ({ text });
++
++test('every shape a question can take is written afresh, piece by piece', () => {
++  const asDrawn = (visual) => [{ picture: JSON.stringify(visual) }];
++  const big = { kind: 'matrix', name: 'A', matrix: { name: 'A', rows: [['1', '2']], rowLabels: ['r'], colLabels: ['c', 'd'], rowTitle: 'R', colTitle: 'C', caption: 'K' } };
++  const bare = { kind: 'matrix', matrix: { name: 'B', rows: [[3]] } };
++  const cells = [{ text: '1' }, { text: '2' }];
++  const question = byHand({
++    visuals: [
++      { kind: 'table', table: { columns: [{ key: 'x', label: 'X' }, { key: 'y', label: 'Y' }], rows: [[1, 2], { x: 1, y: 2 }, { x: 1 }] }, caption: 'Costs' },
++      { kind: 'matrices', items: [big, { kind: 'symbol', text: '+' }] },
++    ],
++    parts: [
++      { mark: 'a.', label: { text: 'L', format: 'latex' }, told: true, indent: true, choices: [{ label: 'A', text: 'x', format: null }], several: true },
++      { tiles: [say('t')] },
++      { cards: [{ name: say('N'), text: say('said'), table: { x: ['1'], y: ['2'] }, graph: { xMin: 0 }, math: [say('m')] }, { name: say('M') }] },
++      { sentence: [{ kind: 'text', text: 'so ' }, { kind: 'blank', id: 'secret-id' }, { kind: 'blank', id: 'b', number: 2 }, { kind: 'fraction', numerator: 'secret-id', denominator: 'd' }] },
++      { grid: { header: say('H'), columns: [say('c')], rows: [say('r')] } },
++      { table: [[say('x'), say('1')], [say('y'), say('')]], sideways: true },
++      { table: [[say('x')]], wide: true },
++      { graph: { xMin: 1 }, told: true },
++      { mapping: [[1, 2]], names: ['In', 'Out'] },
++      { matrices: [bare] },
++    ],
++  });
++  assert.deepEqual(question, {
++    number: '7', shown: true, scenario: 'S', directions: 'D', prompt: 'P', givens: ['G'], choices: [{ label: 'A', text: 'one' }],
++    visuals: [
++      { table: { headingsBeside: false, rows: [{ cells: [say('X'), say('Y')] }, { cells }, { cells }, { cells: [say('1'), say('')] }] }, caption: 'Costs' },
++      { matrices: [{ rows: [{ cells }], rowLabels: ['r'], colLabels: ['c', 'd'], name: 'A', rowTitle: 'R', colTitle: 'C', caption: 'K' }, { symbol: '+' }] },
++    ],
++    parts: [
++      { mark: 'a.', label: { text: 'L', format: 'latex' }, told: true, indent: true, choices: [{ label: 'A', text: 'x' }], several: true },
++      { tiles: [say('t')] },
++      { cards: [{ name: say('N'), text: say('said'), rows: [{ cells: [say('1')] }, { cells: [say('2')] }], drawing: asDrawn({ kind: 'graph', graph: { xMin: 0 } }), math: [say('m')] }, { name: say('M') }] },
++      { sentence: [say('so '), { blank: true }, { blank: true, number: '2' }, { blankFraction: true }] },
++      { grid: { header: say('H'), columns: [say('c')], rows: [say('r')] } },
++      { table: { headingsBeside: true, rows: [{ cells: [say('x'), say('1')] }, { cells: [say('y'), say('')] }] } },
++      { wide: true, table: { headingsBeside: false, rows: [{ cells: [say('x')] }] } },
++      { drawing: asDrawn({ kind: 'graph', graph: { xMin: 1 } }), told: true },
++      { drawing: asDrawn({ kind: 'mapping', pairs: [[1, 2]], saysPairs: false, domainLabel: 'In', rangeLabel: 'Out' }) },
++      { matrices: [{ rows: [{ cells: [say('3')] }], name: 'B' }] },
++    ],
++  });
++});
++
++test('a shape that is not what it should be hides the question', () => {
++  assert.equal(byHand({}).shown, true);
++  for (const more of [
++    { parts: [{ label: { text: { secret: 1 } } }] }, { parts: [{ label: { text: 'x', format: 'html' } }] }, { parts: [{ label: 'x' }] }, { parts: [null] }, { parts: 'x' },
++    { parts: [{ sentence: [{ kind: 'answer', id: 'x' }] }] }, { parts: [{ tiles: {} }] }, { prompt: ['x'] }, { givens: [{}] },
++    ...['constructor', 'toString', 'picture', undefined].map((kind) => ({ visuals: [{ kind, secret: 1 }] })),
++    { visuals: [{ kind: 'numberLine', showAnswer: true, intervals: [] }] }, { visuals: [{ kind: 'numberLine', intervals: [{}] }] },
++  ]) assert.deepEqual(byHand(more), { number: '7', shown: false }, JSON.stringify(more));
++  assert.deepEqual(byHand({ visuals: [{ kind: 'graph' }] }, () => null), { number: '7', shown: false });
++});
++
++test('a kind of question nobody has checked, and one that asks nothing, are hidden', async () => {
++  const given = await seen({ ...choiceQuestion(), type: 'brandNewTool' }, { ...choiceQuestion(), type: 'toString' }, { type: 'stepAlgebra', prompt: '' }, choiceQuestion());
++  assert.deepEqual(given.map((question) => question.shown), [false, false, false, true]);
++  assert.deepEqual(given[0], { number: '1', shown: false });
++  const used = new Set(everyQuestion.map(({ question }) => question.type || question.toolId));
++  assert.deepEqual(PARENT_QUESTION_KINDS.filter((kind) => !used.has(kind)), [], 'each kind named is checked above');
++});
++
++test('a question with a picture of its own that cannot be shown is hidden', async () => {
++  const [question] = await seen({ ...choiceQuestion(), image: { src: 'https://example.test/a.png', alt: 'A ramp' } });
++  assert.deepEqual(question, { number: '1', shown: false });
++});
++
++test('only a lesson\'s own sections are there: never an exit ticket, a quiz or a test', async () => {
++  for (const role of ['dol', 'quiz', 'test', 'review', 'secure', 'made-up', 'constructor']) {
++    const sheet = await sheetOf([choiceQuestion()], role);
++    assert.deepEqual(lessonForParent({ sheet, draw, open: ALL }), { title: 'A lesson', sections: [] }, role);
++  }
++  for (const [role, name] of Object.entries(PARENT_LESSON_SECTIONS)) {
++    const sheet = await sheetOf([choiceQuestion()], role);
++    assert.deepEqual(lessonForParent({ sheet, draw, open: ALL }).sections.map((section) => section.name), [name]);
++  }
++  assert.deepEqual(Object.keys(PARENT_LESSON_SECTIONS), ['warmup', 'classwork', 'practice']);
++  const locked = await sheetOf([choiceQuestion()]);
++  assert.deepEqual(lessonForParent({ sheet: locked, draw, open: ['classwork'] }).sections, [], 'a section that is not open yet');
++  assert.throws(() => lessonForParent({ sheet: locked, draw }), 'nobody said which are open');
++});
++
++test('a teacher\'s copy, an answer key, or a sheet made for one student is never the source', async () => {
++  const good = await sheetOf([choiceQuestion()]);
++  for (const more of [{ outputMode: 'teacher' }, { outputMode: 'answerKey' }, { includeAnswers: true }, { includeSolutions: true }, { studentName: 'Jordan Avery' }, { classPeriod: '3' }]) {
++    assert.throws(() => lessonForParent({ sheet: { ...good, ...more }, draw, open: ALL }), /made for nobody/, JSON.stringify(more));
++  }
++  const entries = [{ question: choiceQuestion() }];
++  for (const outputMode of ['teacher', 'answerKey']) {
++    const sheet = await buildAssignmentWorksheetModel({ entries, outputMode });
++    assert.throws(() => lessonForParent({ sheet, draw, open: ALL }));
++    // Even passed off as the student's copy, its answers hide the question.
++    const { sections } = lessonForParent({ sheet: { ...sheet, outputMode: 'student', includeAnswers: false, includeSolutions: false }, draw, open: ALL });
++    assert.equal(sections[0].questions[0].shown, false);
++  }
++});
++
++test('a lesson holds its title and its sections, and nothing of the sheet beside them', async () => {
++  const lesson = lessonForParent({ sheet: { ...await sheetOf([choiceQuestion()]), dueAt: '2027-01-08', assignmentId: 'a-1' }, draw, open: ALL });
++  assert.deepEqual(Object.keys(lesson), ['title', 'sections']);
++  assert.deepEqual(lesson.sections, [{ name: 'Practice', questions: [{
++    number: '1', shown: true, prompt: 'What is 2 + 2?', givens: [], choices: [], visuals: [],
++    parts: [{ label: { text: 'Total' }, choices: [{ label: 'A', text: '3', format: 'ascii-math' }, { label: 'B', text: '4', format: 'ascii-math' }] }],
++  }] }]);
++});
++
++test('a drawing that cannot be made hides the question, and the server is left as it was', async () => {
++  const sheet = await sheetOf([graphQuestion, choiceQuestion()]);
++  for (const failing of [() => null, () => { throw new Error('made up'); }]) {
++    assert.deepEqual(lessonForParent({ sheet, draw: failing, open: ALL }).sections[0].questions.map((question) => question.shown), [false, true]);
++  }
++  assert.equal('document' in globalThis, false);
++  assert.throws(() => drawForParent(() => { assert.ok(document); throw new Error('made up'); }, {}));
++  assert.equal('document' in globalThis, false);
++  globalThis.document = 'the page that was there';
++  try {
++    draw({ kind: 'graph', graph: {} });
++    assert.equal(globalThis.document, 'the page that was there');
++  } finally { delete globalThis.document; }
++  const two = (second) => () => { const page = document.createElement('div'); for (const tag of ['path', second]) page.appendChild(document.createElementNS('', 'svg')).appendChild(document.createElementNS('', tag)); return page; };
++  assert.equal(drawForParent(two('path'), {}).length, 2);
++  assert.equal(drawForParent(two('script'), {}), null, 'one drawing that may not leave keeps back both');
++  assert.equal(draw({ kind: 'made-up' }), null);
++  assert.equal(draw({ kind: 'table', table: { columns: [{ key: 'x', label: 'x' }], rows: [[1]] } }), null, 'words alone are no picture');
++});
++
++test('a graph is drawn the same each time, with its axis names and its note beside it', () => {
++  const visual = { kind: 'graph', note: 'A note.', label: 'Graph B', graph: { ...graphQuestion.graph, xAxisLabel: 'Hours', yAxisLabel: 'Cost', yAxisUnit: 'dollars' } };
++  const drawing = draw(visual);
++  assert.deepEqual(draw(visual), drawing);
++  assert.deepEqual(drawing.map(({ words }) => words), ['Graph B', 'A note.', '↑ Cost (dollars)', undefined, 'Hours →']);
++  assert.match(drawing[3].picture, /^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
++  assert.match(drawing[3].picture, /clip-path="url\(#plot\)"/);
++});
++
++test('a figure is drawn without the words that describe it', () => {
++  const figure = everyQuestion.map(({ question }) => question.figure).find(Boolean) || { type: 'rightTriangle', legs: ['3', '4'], hypotenuse: 'x' };
++  const drawing = draw({ kind: 'figure', figure });
++  if (drawing === null) return assert.ok(!everyQuestion.some(({ question }) => question.figure), 'a built-in figure must be drawn');
++  assert.ok(!/title|aria-|data-/.test(drawing[0].picture));
++  return assert.match(drawing[0].picture, /<\/svg>$/);
++});
++
++test('nothing but a drawing gets through', () => {
++  const inside = (piece) => cleanDrawing(`<svg viewBox="0 0 1 1">${piece}</svg>`);
++  assert.match(inside('<text x="1" y="2" aria-label="secret" data-x="secret" style="x" role="img">3 &lt; 4</text>'), /<text x="1" y="2">3 &lt; 4<\/text>/);
++  for (const piece of [
++    '<script>x</script>', '<image href="https://example.test/a.png"/>', '<a href="x">y</a>', '<foreignObject></foreignObject>', '<style>x</style>', '<use href="#a"/>',
++    '<rect onload="x"/>', '<rect fill="url(https://example.test/a)"/>', '<rect fill="javascript:x"/>', '<rect made-up="1"/>', '<rect x=1 />', '<!-- x -->', '<rect x="1"', '<title><b>x</b></title>',
++  ]) assert.equal(inside(piece), null, piece);
++  for (const source of ['', null, 'plain words', '<div><svg></svg></div>']) assert.equal(cleanDrawing(source), null);
++});
++
++test('what a teacher typed is passed on as words, never as part of the page', () => {
++  const drawing = draw({ kind: 'graph', graph: { ...graphQuestion.graph, points: [{ x: 1, y: 1, label: '<script>"A"</script>' }] } });
++  const { picture } = drawing.find((piece) => piece.picture);
++  assert.ok(picture.includes('&lt;script&gt;&quot;A&quot;&lt;/script&gt;'));
++  assert.ok(!picture.includes('<script'));
++  assert.ok(everyWord(drawing).length);
++});

@@ -1,0 +1,277 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/parentLessonChoice.mjs.json b/docs/plans/switch-ledger/functions/shared/parentLessonChoice.mjs.json
+new file mode 100644
+index 000000000..2aa90abb1
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/parentLessonChoice.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3740ce7ffcc910af","at":"+1,104 (added)","box":"b","what":"Which lessons a parent may open, pure: no Cloud Function or screen imports it, and the parent view is off; notes/parent-lesson-choice.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/parent-lesson-choice.md b/docs/plans/switch-ledger/notes/parent-lesson-choice.md
+new file mode 100644
+index 000000000..f5313e0ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-lesson-choice.md
+@@ -0,0 +1,7 @@
++# Which lessons a parent may open: used by nothing
++
++**What changed.** One new file, `functions/shared/parentLessonChoice.mjs`, and its tests. It says which lessons and which of their sections a child's class has been given, by the class's own dates, and never a quiz or a Test.
++
++**Why box (b).** The parent view is off (`PARENT_VIEW`, `functions/shared/parentAccess.mjs`), and no Cloud Function, script or screen imports this file. It reads and writes nothing.
++
++**Where the design is.** `docs/plans/2026-12-30-parent-view-design.md`.
+diff --git a/functions/shared/parentLessonChoice.mjs b/functions/shared/parentLessonChoice.mjs
+new file mode 100644
+index 000000000..ef662d53d
+--- /dev/null
++++ b/functions/shared/parentLessonChoice.mjs
+@@ -0,0 +1,104 @@
++/*
++ * WHICH LESSONS A PARENT MAY OPEN, and which parts of each
++ * (docs/plans/2026-12-30-parent-view-design.md; the owner's Q995, Q996 and
++ * Q997): the lessons and practice their child's class was given, never
++ * sooner than the class has them.
++ *
++ *   - A lesson is there from its release, and stays after it closes. One the
++ *     teacher paused is not. One put away in the archive is there only when
++ *     the child has work in it, because a lesson given by mistake is archived
++ *     too.
++ *   - A quiz or a Test is never there, by the lesson's kind here and by each
++ *     section's own role in parentLesson.mjs.
++ *   - A child who moved keeps the lessons of the class they left that were
++ *     given while they were in it. A lesson that closed before they joined is
++ *     there only when they have work in it.
++ *   - A section its teacher has locked for the class is not there until it is
++ *     unlocked, or the whole lesson closes and the student may read it all.
++ *     A Warm-Up is there from the day after its own.
++ *
++ * THE CLASS'S DATES ONLY. No date, lock, pass or support of one student is
++ * read, so nothing here can show that a child has more time, or less work.
++ *
++ * Pure: the time is handed in. Nothing uses it: the parent view is off.
++ */
++
++import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
++import { assignmentFinalCloseAt, resolveWarmupInstructionDateKey } from './sectionDeadline.mjs';
++import { isTestCycleAssignment } from './testCyclePolicy.mjs';
++
++const text = (value) => String(value ?? '').trim();
++const isAssessment = (assignment) => ['quiz', 'test'].includes(text(assignment.assignmentType).toLowerCase())
++  || text(assignment.assessmentPolicy?.mode) !== '' || isTestCycleAssignment(assignment);
++
++/** The class a child is in and those they left, each with when: [{ classId, from, to }], the newest first. */
++const classesOf = (child) => [
++  { classId: text(child.classId), from: parseInstant(child.classJoinedAt), to: null },
++  ...(Array.isArray(child.pastClasses) ? child.pastClasses : []).toReversed().map(({ classId, from, to }) => ({ classId: text(classId), from: parseInstant(from), to: parseInstant(to) })),
++].filter(({ classId }) => classId);
++
++/** When a class could first open it. A lesson with no release date is open from when it was made. */
++const openedAt = (assignment) => parseInstant(assignment.releaseAt || assignment.releaseDate) ?? parseInstant(assignment.createdAt);
++
++/** The class this lesson came to the child through, or null. */
++const givenThrough = ({ assignment, child, hasWork, now }) => {
++  const opened = openedAt(assignment);
++  if (opened !== null && opened > now) return null;
++  const closed = assignmentFinalCloseAt(assignment);
++  const given = Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds.map(text) : [];
++  return classesOf(child).find(({ classId, from, to }) => (
++    given.includes(classId)
++    // In a class they left, only what is known to have been given while they were there.
++    && (to === null || (opened !== null && opened < to))
++    && (hasWork || closed === null || closed > (from ?? 0))))?.classId ?? null;
++};
++
++const SECTIONS = Object.freeze(['warmup', 'classwork', 'practice']);
++
++const sectionIsOpen = ({ assignment, role, classId, now }) => {
++  if (role === 'warmup') {
++    const day = resolveWarmupInstructionDateKey({ assignment, classId });
++    return Boolean(day) && day < zonedDateKey(now);
++  }
++  const closed = assignmentFinalCloseAt(assignment);
++  if (closed !== null && now > closed) return true;
++  const config = assignment.sectionAccess?.[role];
++  const said = [config?.overridesByClassId?.[classId]?.state, config?.defaultState, assignment.sectionAccessDefaults?.[role]].map((state) => text(state).toLowerCase());
++  return said.find((state) => ['open', 'closed'].includes(state)) !== 'closed';
++};
++
++const day = (instant) => (instant === null ? null : zonedDateKey(instant));
++
++/**
++ * What of one lesson this child's parent may open, or null for none of it.
++ *
++ *   assignment  { id, ...its record }
++ *   child       the roster row, with its studentId and district
++ *   now         the time, in milliseconds
++ *
++ * Returns { lessonId, classId, title, classOpenedOn, classDueOn, sections }: the
++ * class's own dates as days, and the roles of the sections that are open.
++ */
++export const lessonForChild = ({ assignment, child, now }) => {
++  if (!text(child?.studentId) || !text(child.district) || assignment?.district !== child.district) return null;
++  if (isAssessment(assignment) || assignment.unpublished) return null;
++  const hasWork = Object.hasOwn(child.gradesByAssignment ?? {}, assignment.id);
++  if (assignment.archived && !hasWork) return null;
++  const classId = givenThrough({ assignment, child, hasWork, now });
++  if (!classId) return null;
++  const sections = SECTIONS.filter((role) => sectionIsOpen({ assignment, role, classId, now }));
++  return sections.length === 0 ? null : {
++    lessonId: assignment.id,
++    classId,
++    title: text(assignment.title),
++    classOpenedOn: day(openedAt(assignment)),
++    classDueOn: day(parseInstant(assignment.dueAt || assignment.dueDate)),
++    sections,
++  };
++};
++
++/** Every lesson this child's parent may open, the newest first. */
++export const lessonsForChild = ({ assignments, child, now }) => assignments
++  .map((assignment) => lessonForChild({ assignment, child, now }))
++  .filter(Boolean)
++  .sort((left, right) => text(right.classOpenedOn).localeCompare(text(left.classOpenedOn)) || left.title.localeCompare(right.title));
+diff --git a/tests/platform/parentLessonChoice.test.mjs b/tests/platform/parentLessonChoice.test.mjs
+new file mode 100644
+index 000000000..664f425de
+--- /dev/null
++++ b/tests/platform/parentLessonChoice.test.mjs
+@@ -0,0 +1,139 @@
++/*
++ * WHICH LESSONS A PARENT MAY OPEN (functions/shared/parentLessonChoice.mjs;
++ * the owner's Q995, Q996 and Q997). Everybody below is made up.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { lessonForChild, lessonsForChild } from '../../functions/shared/parentLessonChoice.mjs';
++import { getAssignmentLifecycle, getSectionAccessState } from '../../src/assignmentLifecycle.js';
++
++const NORTH = 'made-up-north';
++const at = (day, time = '18:00') => Date.parse(`${day}T${time}:00Z`);
++const NOW = at('2027-02-10');
++const CHILD = { studentId: '1001', district: NORTH, classId: 'class-a' };
++const lesson = (more = {}) => ({
++  id: 'lesson-1', district: NORTH, title: 'Two-step equations', assignedClassIds: ['class-a'], releaseAt: '2027-02-01T14:00:00Z', dueAt: '2027-02-12T23:00:00Z', lateDueAt: '2027-02-20T23:00:00Z', ...more,
++});
++const open = (more = {}, child = {}, now = NOW) => lessonForChild({ assignment: lesson(more), child: { ...CHILD, ...child }, now });
++const shown = (...given) => open(...given) !== null;
++
++test('a lesson of the child\'s class, with the class\'s own days and the sections that are open', () => {
++  assert.deepEqual(open(), { lessonId: 'lesson-1', classId: 'class-a', title: 'Two-step equations', classOpenedOn: '2027-02-01', classDueOn: '2027-02-12', sections: ['warmup', 'classwork', 'practice'] });
++  const dateless = open({ releaseAt: null, dueAt: null, lateDueAt: null });
++  assert.deepEqual([dateless.classOpenedOn, dateless.classDueOn], [null, null]);
++  const dated = open({ releaseAt: null, releaseDate: '2027-02-02', dueAt: null, dueDate: '2027-02-09' });
++  assert.deepEqual([dated.classOpenedOn, dated.classDueOn], ['2027-02-02', '2027-02-09']);
++});
++
++test('not another class\'s, another district\'s, or a lesson or a child that names none', () => {
++  for (const more of [{ assignedClassIds: ['class-b'] }, { assignedClassIds: [] }, { assignedClassIds: 'class-a' }, { assignedClassIds: undefined }, { district: 'made-up-south' }, { district: undefined }]) assert.equal(shown(more), false, JSON.stringify(more));
++  for (const child of [{ classId: '' }, { classId: undefined }, { district: '' }, { studentId: '' }]) assert.equal(shown({}, child), false, JSON.stringify(child));
++  assert.equal(shown({ assignedClassIds: [''] }, { classId: '' }), false);
++  assert.equal(shown({ district: undefined }, { district: undefined }), false);
++  assert.equal(lessonForChild({ assignment: lesson(), child: null, now: NOW }), null);
++});
++
++test('never before its release, and still there after it closes', () => {
++  assert.equal(shown({}, {}, at('2027-02-01', '13:59')), false);
++  assert.equal(shown({}, {}, at('2027-02-01', '14:00')), true);
++  assert.equal(shown({}, {}, at('2027-05-01')), true);
++});
++
++test('not while it is paused, and archived only when the child has work in it', () => {
++  assert.equal(shown({ unpublished: true }), false);
++  assert.equal(shown({ unpublished: true }, { gradesByAssignment: { 'lesson-1': {} } }), false);
++  assert.equal(shown({ archived: true }), false);
++  assert.equal(shown({ archived: true }, { gradesByAssignment: { 'lesson-2': {} } }), false);
++  assert.equal(shown({ archived: true }, { gradesByAssignment: { 'lesson-1': {} } }), true);
++});
++
++test('never a quiz or a Test, whatever else is true', () => {
++  for (const more of [{ assignmentType: 'quiz' }, { assignmentType: ' Test ' }, { assessmentPolicy: { mode: 'testCycle' } }, { assessmentPolicy: { mode: 'something new' } },
++    { gradingPurpose: 'test', deliveryPolicy: { sectionGating: 'rolePolicy' }, sections: [{ role: 'review' }] }]) {
++    assert.equal(shown(more, { gradesByAssignment: { 'lesson-1': {} } }), false, JSON.stringify(more));
++  }
++  assert.equal(shown({ assignmentType: 'lesson', assessmentPolicy: {} }), true);
++});
++
++const moved = (more = {}) => ({ classId: 'class-b', classJoinedAt: at('2027-02-05'), pastClasses: [{ classId: 'class-a', from: at('2027-01-10'), to: at('2027-02-05'), ...more }] });
++
++test('after a move, the old class\'s lessons given while the child was there', () => {
++  assert.equal(open({}, moved()).classId, 'class-a');
++  assert.equal(shown({ releaseAt: '2027-02-06T14:00:00Z' }, moved()), false, 'given after they left');
++  assert.equal(shown({ releaseAt: new Date(at('2027-02-05')) }, moved()), false, 'given as they left');
++  assert.equal(shown({ releaseAt: null, createdAt: at('2027-02-04') }, moved()), true);
++  assert.equal(shown({ releaseAt: null, createdAt: at('2027-02-06') }, moved()), false);
++  assert.equal(shown({ releaseAt: null }, moved()), false, 'nothing says when it was given');
++  assert.equal(shown({}, moved({ from: null })), true, 'from the start');
++  const twice = moved();
++  twice.pastClasses.push({ classId: 'class-c', from: at('2027-01-20'), to: at('2027-02-05') });
++  assert.equal(open({ assignedClassIds: ['class-a', 'class-c'] }, twice).classId, 'class-c', 'the one they left last');
++  assert.equal(open({ assignedClassIds: ['', 'class-a'] }, { ...moved(), classId: '' }).classId, 'class-a', 'a child in no class now');
++});
++
++test('a lesson given to both classes is the newer one\'s', () => {
++  assert.equal(open({ assignedClassIds: ['class-a', 'class-b'] }, moved()).classId, 'class-b');
++});
++
++test('a lesson that closed before the child joined, only when they have work in it', () => {
++  const child = { classJoinedAt: at('2027-02-25') };
++  const later = at('2027-03-01');
++  assert.equal(shown({}, child, later), false);
++  assert.equal(shown({}, { ...child, gradesByAssignment: { 'lesson-1': {} } }, later), true);
++  assert.equal(shown({}, { classJoinedAt: at('2027-02-15') }, later), true, 'it was still open when they joined');
++  assert.equal(shown({ dueAt: null, lateDueAt: null }, child, later), true, 'it never closes');
++});
++
++const sectionsOf = (more, now = NOW) => open(more, {}, now)?.sections;
++test('a locked section is not there, for that class alone, until it is unlocked or the lesson closes', () => {
++  const locked = { sectionAccess: { practice: { defaultState: 'closed' } } };
++  assert.deepEqual(sectionsOf(locked), ['warmup', 'classwork']);
++  assert.deepEqual(sectionsOf({ sectionAccessDefaults: { classwork: 'closed' } }), ['warmup', 'practice']);
++  assert.deepEqual(sectionsOf({ sectionAccess: { practice: { defaultState: 'closed', overridesByClassId: { 'class-a': { state: 'open' } } } } }), ['warmup', 'classwork', 'practice']);
++  assert.deepEqual(sectionsOf({ sectionAccess: { practice: { overridesByClassId: { 'class-a': { state: 'closed' } } } } }), ['warmup', 'classwork']);
++  assert.deepEqual(sectionsOf({ sectionAccess: { practice: { overridesByClassId: { 'class-b': { state: 'closed' } } } } }), ['warmup', 'classwork', 'practice']);
++  assert.deepEqual(sectionsOf({ sectionAccess: { practice: { defaultState: 'made-up' } } }), ['warmup', 'classwork', 'practice']);
++  assert.deepEqual(sectionsOf({ sectionAccess: { practice: { defaultState: 'closed', overridesByClassId: { 'class-a': { state: 'made-up' } } } } }), ['warmup', 'classwork']);
++  assert.deepEqual(sectionsOf(locked, at('2027-02-21')), ['warmup', 'classwork', 'practice']);
++});
++
++test('a Warm-Up is there from the day after its own, by the class\'s own date', () => {
++  const warm = (warmup, now) => sectionsOf({ warmup }, now).includes('warmup');
++  assert.equal(warm({ instructionDate: '2027-02-10' }), false);
++  assert.equal(warm({ instructionDate: '2027-02-10' }, at('2027-02-11')), true);
++  assert.equal(warm({ instructionDate: '2027-02-20' }, at('2027-02-11')), false);
++  assert.equal(warm({ instructionDatesByClassId: { 'class-a': '2027-02-15' }, instructionDate: '2027-02-02' }), false);
++  assert.ok(!sectionsOf({ releaseAt: null, dueAt: null, lateDueAt: null }).includes('warmup'), 'no day at all');
++});
++
++test('a lesson with no section open is not there', () => {
++  assert.equal(shown({ warmup: { instructionDate: '2027-02-10' }, sectionAccess: { classwork: { defaultState: 'closed' }, practice: { defaultState: 'closed' } } }), false);
++});
++
++test('it never opens before the student\'s own screen does', () => {
++  const sections = ['classwork', 'practice'].map((role) => ({ id: role, role, questions: [{ type: 'algebra', prompt: 'P' }] }));
++  let asked = 0;
++  for (const defaultState of ['open', 'closed', undefined]) for (const state of ['open', 'closed', undefined]) for (const day of ['2027-01-31', '2027-02-05', '2027-02-15', '2027-02-25']) {
++    const assignment = lesson({ schemaVersion: 5, sections, sectionAccess: { practice: { defaultState, overridesByClassId: { 'class-a': { state } } } } });
++    const now = at(day);
++    const parent = lessonForChild({ assignment, child: CHILD, now })?.sections ?? [];
++    for (const role of ['classwork', 'practice']) {
++      const student = getSectionAccessState({ assignment, activityRole: role, classId: 'class-a', nowValue: now });
++      assert.equal(parent.includes(role), student.isOpen, `${role} ${day} ${defaultState} ${state}`);
++      asked += 1;
++    }
++  }
++  assert.equal(asked, 72);
++});
++
++test('nothing of one student\'s own is read: the same for a child with more time, a pass or a support', () => {
++  const plain = JSON.stringify(open());
++  const own = { studentOverrides: { 1001: { dueAt: '2027-03-01T00:00:00Z', lateDueAt: '2027-04-01T00:00:00Z', excused: true } } };
++  assert.equal(getAssignmentLifecycle(lesson(own), NOW, { studentId: '1001' }).lateDueAt > new Date(lesson().lateDueAt), true, 'the extension is a real one');
++  assert.equal(JSON.stringify(open(own, { profile: { extendedTimeMultiplier: 2, supports: ['x'] }, practicePasses: 3 })), plain);
++});
++
++test('the newest lesson first, and only those the parent may open', () => {
++  const assignments = [lesson({ id: 'a', title: 'B' }), lesson({ id: 'b', title: 'A' }), lesson({ id: 'c', releaseAt: '2027-02-08T14:00:00Z' }), lesson({ id: 'd', unpublished: true }), lesson({ id: 'e', releaseAt: null })];
++  assert.deepEqual(lessonsForChild({ assignments, child: CHILD, now: NOW }).map(({ lessonId }) => lessonId), ['c', 'b', 'a', 'e']);
++});

@@ -1,0 +1,609 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/parentDistrictList.mjs.json b/docs/plans/switch-ledger/functions/shared/parentDistrictList.mjs.json
+new file mode 100644
+index 000000000..d4095cf11
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/parentDistrictList.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"09ed2f24d61c907a","at":"+1,262 (added)","box":"b","what":"The district's list of parents, read and planned, pure: imported by nothing but its test, and the parent view is off; notes/parent-list.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/parent-list.md b/docs/plans/switch-ledger/notes/parent-list.md
+new file mode 100644
+index 000000000..86dba8ba3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-list.md
+@@ -0,0 +1,7 @@
++# The district's list of parents: read and planned, used by nothing
++
++**What changed.** One new file, `functions/shared/parentDistrictList.mjs`, and its tests. It reads the list a district gives of each child's parents, says what loading it would change, and says which students have no parent who can sign in.
++
++**Why box (b).** The parent view is off (`PARENT_VIEW`, `functions/shared/parentAccess.mjs`), and no function, script or screen imports this file. It writes nothing: it hands back a plan.
++
++**Where the design is.** `docs/plans/2026-12-30-parent-view-design.md`.
+diff --git a/functions/shared/parentDistrictList.mjs b/functions/shared/parentDistrictList.mjs
+new file mode 100644
+index 000000000..d75d4bf50
+--- /dev/null
++++ b/functions/shared/parentDistrictList.mjs
+@@ -0,0 +1,262 @@
++/*
++ * WHO A CHILD'S PARENTS ARE: THE DISTRICT SAYS
++ * (docs/plans/2026-12-30-parent-view-design.md; the owner's Q993: never a
++ * teacher, a student or MathMaster).
++ *
++ * The district hands over one list: this person, this student, access yes or
++ * no, and between which days. This module reads it, says what loading it
++ * would change, and says which students have no parent who can sign in
++ * (Q1001: for the district's administrator, never a teacher).
++ *
++ * NOTHING USES IT. The parent view is off (PARENT_VIEW, parentAccess.mjs);
++ * there is no screen, function or stored record. It writes nothing: it hands
++ * back a plan.
++ *
++ * THE LIST IS THE WHOLE LIST. Somebody left off it is stopped, and so a list
++ * with one row that cannot be read is not loaded at all: the row could be the
++ * "no" that matters. A problem names the line and the column, never what was
++ * typed there, because a shifted column can put anything in any cell.
++ *
++ * A PERSON READS THE PLAN FIRST. Letting back in somebody who was kept out,
++ * or stopping more than one in ten, usually means the wrong file, so both ask
++ * for a second yes.
++ *
++ * WHAT IT NEVER KEEPS: a column not named below (court papers, a telephone,
++ * an address), or any reason for a "no".
++ *
++ * Pure: no Firestore, no clock (the district's day is handed in).
++ */
++
++import { ACCOUNT_STATUS } from './classModel.mjs';
++import { parseCsv } from './csvText.mjs';
++
++const isText = (value) => typeof value === 'string' && value.trim() !== '';
++const isDay = (value) => {
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
++  const at = new Date(`${value}T00:00:00Z`);
++  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
++};
++
++/** A cell read, or undefined when it cannot be. */
++const idCell = (cell) => (/^[A-Za-z0-9._-]{1,64}$/.test(cell) ? cell : undefined);
++const nameCell = (cell) => (cell !== '' && cell.length <= 120 ? cell : undefined);
++const emailCell = (cell) => {
++  if (cell === '') return null;
++  return cell.length <= 320 && /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(cell) ? cell.toLowerCase() : undefined;
++};
++const accessCell = (cell) => (['yes', 'no'].includes(cell.toLowerCase()) ? cell.toLowerCase() : undefined);
++const dayCell = (cell) => {
++  if (cell === '') return null;
++  return isDay(cell) ? cell : undefined;
++};
++
++/** The columns of the list, every one of them needed. */
++export const PARENT_LIST_COLUMNS = Object.freeze([
++  Object.freeze({ title: 'Parent number', field: 'parentNumber', read: idCell }),
++  Object.freeze({ title: 'Parent name', field: 'name', read: nameCell }),
++  Object.freeze({ title: 'Parent email', field: 'email', read: emailCell }),
++  Object.freeze({ title: 'Student number', field: 'studentId', read: idCell }),
++  Object.freeze({ title: 'Access', field: 'access', read: accessCell }),
++  Object.freeze({ title: 'Starts on', field: 'startsOn', read: dayCell }),
++  Object.freeze({ title: 'Ends on', field: 'endsOn', read: dayCell }),
++]);
++
++const problemAt = (line, column, message) => ({ line, column, message });
++
++/**
++ * The district's list as rows.
++ * Returns { rows, problems: [{ line, column, message }], ignoredColumns }.
++ */
++export const readParentList = (text) => {
++  const { rows: records, problems: broken } = parseCsv(text);
++  const problems = broken.map(({ line, message }) => problemAt(line, null, message));
++  const titles = (records[0]?.cells || []).map((cell) => cell.trim());
++  const placeOf = (title) => titles.findIndex((given) => given.toLowerCase() === title.toLowerCase());
++  const known = (given) => PARENT_LIST_COLUMNS.some(({ title }) => title.toLowerCase() === given.toLowerCase());
++  for (const { title } of PARENT_LIST_COLUMNS) {
++    const count = titles.filter((given) => given.toLowerCase() === title.toLowerCase()).length;
++    if (count !== 1) problems.push(problemAt(1, title, count ? 'this column is there more than once' : 'this column is missing'));
++  }
++  const ignoredColumns = titles.filter((given) => !known(given));
++  if (problems.some(({ line }) => line === 1)) return { rows: [], problems, ignoredColumns };
++
++  const rows = [];
++  for (const { line, cells } of records.slice(1)) {
++    if (cells.length !== titles.length) {
++      problems.push(problemAt(line, null, 'this row does not have one cell for each column'));
++      continue;
++    }
++    const row = { line };
++    const wrong = [];
++    for (const { title, field, read } of PARENT_LIST_COLUMNS) {
++      row[field] = read(cells[placeOf(title)].trim());
++      if (row[field] === undefined) wrong.push(problemAt(line, title, 'this cell cannot be read'));
++    }
++    if (!wrong.length && row.startsOn && row.endsOn && row.endsOn < row.startsOn) wrong.push(problemAt(line, 'Ends on', 'it ends before it starts'));
++    if (wrong.length) problems.push(...wrong);
++    else rows.push(row);
++  }
++  return { rows, problems, ignoredColumns };
++};
++
++/** Two numbers that may be one: the same but for case, marks, spaces and leading zeros. */
++const loosely = (id) => String(id).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(^|[a-z])0+(?=\d)/g, '$1');
++const pairOf = (parentNumber, studentId) => JSON.stringify([parentNumber, studentId]);
++const isHere = (student) => (student.status ?? ACCOUNT_STATUS.ACTIVE) === ACCOUNT_STATUS.ACTIVE && !student.mergedInto;
++const sameDates = (left, right) => (left.startsOn ?? null) === right.startsOn && (left.endsOn ?? null) === right.endsOn;
++
++/** What is wrong between the rows of one list, and between them and what is stored. */
++const problemsBetween = ({ rows, accounts, studentIds }) => {
++  const problems = [];
++  const studentsLoosely = new Map(studentIds.map((id) => [loosely(id), id]));
++  const numbers = new Map(accounts.map(({ parentNumber }) => [loosely(parentNumber), parentNumber]));
++  const people = new Map();
++  const yeses = new Map();
++  for (const row of rows) {
++    const { line, parentNumber, studentId, access } = row;
++    const near = studentsLoosely.get(loosely(studentId));
++    if (near !== undefined && !studentIds.includes(studentId)) problems.push(problemAt(line, 'Student number', 'it is nearly the number of a student here'));
++    const before = numbers.get(loosely(parentNumber));
++    if (before !== undefined && before !== parentNumber) problems.push(problemAt(line, 'Parent number', 'it is nearly the number of another parent'));
++    else numbers.set(loosely(parentNumber), parentNumber);
++    const person = people.get(parentNumber);
++    if (person && person.name !== row.name) problems.push(problemAt(line, 'Parent name', 'this parent has another name in an earlier row'));
++    if (person && person.email !== row.email) problems.push(problemAt(line, 'Parent email', 'this parent has another email in an earlier row'));
++    if (!person) people.set(parentNumber, row);
++    if (access === 'yes') {
++      const pair = pairOf(parentNumber, studentId);
++      if (yeses.has(pair) && !sameDates(yeses.get(pair), row)) problems.push(problemAt(line, 'Starts on', 'this parent and student have other dates in an earlier row'));
++      yeses.set(pair, row);
++    }
++  }
++  return problems;
++};
++
++const nothing = (problems) => ({
++  ok: false, problems, parents: [], ties: [], stillTurnedOff: [], needsSecondYes: false,
++  counts: { starts: 0, stops: 0, letBackIn: 0, same: 0, notHere: 0 },
++});
++
++/**
++ * What loading this list would change, in one district. Nothing is written.
++ *
++ *   district   the district whose list it is
++ *   list       readParentList's answer
++ *   students   the district's roster rows
++ *   accounts   its stored parents: { parentId, district, parentNumber, name, email, turnedOff? }
++ *   ties       its stored answers: { parentId, studentId, district, access, startsOn, endsOn }
++ *
++ * Returns { ok, problems, parents, ties, stillTurnedOff, needsSecondYes, counts }.
++ * A new parent and their ties have `parentId: null`: whoever stores the plan
++ * makes the id. `change` says why each is there:
++ *   parents   new | details
++ *   ties      starts | keptOut | stops | letBackIn | dates
++ */
++export const planParentList = ({ district, list, students, accounts, ties }) => {
++  if (!isText(district)) return nothing([problemAt(null, null, 'no district was named')]);
++  if (list.problems.length) return nothing(list.problems);
++  if (!list.rows.length) return nothing([problemAt(null, null, 'the list has no rows')]);
++
++  const ours = ({ district: whose }) => whose === district;
++  const storedAccounts = accounts.filter(ours);
++  const storedTies = ties.filter(ours);
++  const studentIds = students.filter(ours).filter(isHere).map(({ studentId }) => studentId);
++  const between = problemsBetween({ rows: list.rows, accounts: storedAccounts, studentIds });
++  if (between.length) return nothing(between);
++
++  const numberOf = new Map(storedAccounts.map(({ parentId, parentNumber }) => [parentId, parentNumber]));
++  const stored = new Map();
++  for (const tie of storedTies) {
++    const pair = pairOf(numberOf.get(tie.parentId) ?? null, tie.studentId);
++    if (stored.has(pair)) return nothing([problemAt(null, null, 'one parent and one student have two stored answers')]);
++    stored.set(pair, tie);
++  }
++
++  // One "no" wins over any "yes" for the same two.
++  const wanted = new Map();
++  for (const row of list.rows) {
++    const pair = pairOf(row.parentNumber, row.studentId);
++    if (!wanted.has(pair) || row.access === 'no') wanted.set(pair, row);
++  }
++  const here = [...wanted.values()].filter(({ studentId }) => studentIds.includes(studentId));
++
++  // An address two parents share lets neither in by email: one of them may be kept out.
++  const holders = new Map();
++  for (const { email, parentNumber } of list.rows) {
++    if (email) holders.set(email, (holders.get(email) || new Set()).add(parentNumber));
++  }
++  const accountOf = new Map(storedAccounts.map((account) => [account.parentNumber, account]));
++  const parents = [];
++  const stillTurnedOff = [];
++  for (const parentNumber of new Set(here.map((row) => row.parentNumber))) {
++    const row = here.find((entry) => entry.parentNumber === parentNumber);
++    const before = accountOf.get(parentNumber);
++    const sharedEmail = Boolean(row.email) && holders.get(row.email).size > 1;
++    // The address of somebody only ever kept out is not stored: nothing would use it.
++    const needed = Boolean(before?.email) || here.some((entry) => entry.parentNumber === parentNumber && entry.access === 'yes');
++    const now = { name: row.name, email: sharedEmail || !needed ? null : row.email };
++    if (before?.turnedOff) stillTurnedOff.push(before.parentId);
++    if (before && before.name === now.name && (before.email ?? null) === now.email) continue;
++    parents.push({ parentId: before?.parentId ?? null, parentNumber, ...now, sharedEmail, change: before ? 'details' : 'new' });
++  }
++
++  const planned = [];
++  let same = 0;
++  const change = (parentNumber, parentId, studentId, access, dates, why) => planned.push({
++    parentNumber, parentId, studentId, district, access, startsOn: dates?.startsOn ?? null, endsOn: dates?.endsOn ?? null, change: why,
++  });
++  for (const row of here) {
++    const before = stored.get(pairOf(row.parentNumber, row.studentId));
++    const parentId = accountOf.get(row.parentNumber)?.parentId ?? null;
++    const say = (access, dates, why) => change(row.parentNumber, parentId, row.studentId, access, dates, why);
++    if (row.access === 'no') {
++      if (!before) say('no', null, 'keptOut');
++      else if (before.access !== 'no') say('no', null, 'stops');
++      else same += 1;
++    } else if (!before) say('yes', row, 'starts');
++    else if (before.access !== 'yes') say('yes', row, 'letBackIn');
++    else if (!sameDates(before, row)) say('yes', row, 'dates');
++    else same += 1;
++  }
++  const asked = new Set(here.map((row) => pairOf(row.parentNumber, row.studentId)));
++  for (const [pair, tie] of stored) {
++    if (!asked.has(pair) && tie.access !== 'no') change(numberOf.get(tie.parentId) ?? null, tie.parentId, tie.studentId, 'no', null, 'stops');
++  }
++
++  const count = (why) => planned.filter((tie) => tie.change === why).length;
++  const counts = { starts: count('starts'), stops: count('stops'), letBackIn: count('letBackIn'), same, notHere: wanted.size - here.length };
++  const open = storedTies.filter(({ access }) => access === 'yes').length;
++  return { ok: true, problems: [], parents, ties: planned, stillTurnedOff, needsSecondYes: counts.letBackIn > 0 || counts.stops * 10 > open, counts };
++};
++
++/** Why a student has no parent who can sign in, in the administrator's words. It never says why a district said no. */
++export const PARENT_LIST_REASONS = Object.freeze({
++  noEmail: 'The parent has no email address of their own on the list. The office can give them a code.',
++  notStarted: 'The parent\'s access has not started yet.',
++  ended: 'The parent\'s access has ended.',
++  districtSaidNo: 'The district has said no for every parent listed.',
++  noParentListed: 'No parent is on the district\'s list.',
++});
++
++/**
++ * The district's students with no parent who can sign in: [{ studentId, reason }].
++ * When several parents are listed, the reason is the one easiest to put right.
++ */
++export const studentsWithoutParentSignIn = ({ district, students, accounts, ties, today }) => {
++  if (!isText(district)) return [];
++  const ours = ({ district: whose }) => whose === district;
++  const accountOf = new Map(accounts.filter(ours).map((account) => [account.parentId, account]));
++  const whyNot = (tie) => {
++    const account = accountOf.get(tie.parentId);
++    if (!account) return 'noParentListed';
++    if (account.turnedOff || tie.access !== 'yes') return 'districtSaidNo';
++    if (tie.endsOn && tie.endsOn < today) return 'ended';
++    if (tie.startsOn && tie.startsOn > today) return 'notStarted';
++    return account.email || account.hasSignedIn ? null : 'noEmail';
++  };
++  return students.filter(ours).filter(isHere).flatMap(({ studentId }) => {
++    const reasons = ties.filter((tie) => ours(tie) && tie.studentId === studentId).map(whyNot);
++    if (reasons.includes(null)) return [];
++    return [{ studentId, reason: Object.keys(PARENT_LIST_REASONS).find((reason) => reasons.includes(reason)) || 'noParentListed' }];
++  });
++};
+diff --git a/tests/platform/parentDistrictList.test.mjs b/tests/platform/parentDistrictList.test.mjs
+new file mode 100644
+index 000000000..ad247c464
+--- /dev/null
++++ b/tests/platform/parentDistrictList.test.mjs
+@@ -0,0 +1,313 @@
++/*
++ * WHO A CHILD'S PARENTS ARE: the district's own list, and what loading it
++ * would do (functions/shared/parentDistrictList.mjs; the owner's Q993, Q998
++ * and Q1001). Everybody below is made up.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { decideParentRead, standInParentViewForTest } from '../../functions/shared/parentAccess.mjs';
++import {
++  PARENT_LIST_COLUMNS, PARENT_LIST_REASONS, planParentList, readParentList, studentsWithoutParentSignIn,
++} from '../../functions/shared/parentDistrictList.mjs';
++
++const NORTH = 'made-up-north';
++const SOUTH = 'made-up-south';
++const TODAY = '2027-02-10';
++const HEAD = 'Parent number,Parent name,Parent email,Student number,Access,Starts on,Ends on';
++const ANA_MUM = 'P-1,Mara Example,mara@example.test,1001,yes,,';
++const ANA_DAD = 'P-2,Dov Example,dov@example.test,1001,no,,';
++const BEN = 'P-3,Rae Sample,rae@example.test,1002,yes,,';
++const CY = 'P-3,Rae Sample,rae@example.test,1003,yes,,';
++const csv = (...lines) => [HEAD, ...lines].join('\n');
++const STUDENTS = ['1001', '1002', '1003', '1004'].map((studentId) => ({ studentId, district: NORTH }));
++const plan = (lines, more = {}) => planParentList({ district: NORTH, list: readParentList(csv(...lines)), students: STUDENTS, accounts: [], ties: [], ...more });
++const accountOf = (parentNumber, more = {}) => ({ parentId: `id-${parentNumber}`, district: NORTH, parentNumber, name: 'Mara Example', email: 'mara@example.test', ...more });
++const tieOf = (parentNumber, studentId, access = 'yes', more = {}) => ({ parentId: `id-${parentNumber}`, studentId, district: NORTH, access, startsOn: null, endsOn: null, ...more });
++
++test('a good list is read as the district wrote it', () => {
++  const list = readParentList(csv('P-1,Mara Example, MARA@Example.test ,1001, YES ,2027-01-05,2027-05-28'));
++  assert.deepEqual(list, {
++    problems: [], ignoredColumns: [],
++    rows: [{ line: 2, parentNumber: 'P-1', name: 'Mara Example', email: 'mara@example.test', studentId: '1001', access: 'yes', startsOn: '2027-01-05', endsOn: '2027-05-28' }],
++  });
++});
++
++test('a parent may have no email, and a dateless row has no dates', () => {
++  const [row] = readParentList(csv('P-1,Mara Example,,1001,yes,,')).rows;
++  assert.equal(row.email, null);
++  assert.equal(row.startsOn, null);
++  assert.equal(row.endsOn, null);
++});
++
++test('each thing that cannot be read is a problem that names the line and the column, never what was typed', () => {
++  const bad = {
++    'Parent number': ' ,Mara Example,mara@example.test,1001,yes,,',
++    'Parent name': 'P-1,,mara@example.test,1001,yes,,',
++    'Parent email': 'P-1,Mara Example,mara-at-example,1001,yes,,',
++    'Student number': 'P-1,Mara Example,mara@example.test,10 01,yes,,',
++    Access: 'P-1,Mara Example,mara@example.test,1001,maybe,,',
++    'Starts on': 'P-1,Mara Example,mara@example.test,1001,yes,1/5/2027,',
++    'Ends on': 'P-1,Mara Example,mara@example.test,1001,yes,,2027-02-31',
++  };
++  assert.deepEqual(Object.keys(bad), PARENT_LIST_COLUMNS.map(({ title }) => title), 'every column has its case');
++  for (const [column, line] of Object.entries(bad)) {
++    const { rows, problems } = readParentList(csv(BEN, line));
++    assert.deepEqual(problems.map((problem) => [problem.line, problem.column]), [[3, column]], column);
++    assert.equal(rows.length, 1, column);
++    for (const typed of ['mara', 'maybe', '10 01', '1/5', '02-31']) assert.ok(!JSON.stringify(problems).toLowerCase().includes(typed), `${column} repeats what was typed`);
++  }
++});
++
++test('an empty access is a problem, not a yes and not a no', () => {
++  assert.equal(readParentList(csv('P-1,Mara Example,mara@example.test,1001,,,')).problems[0].column, 'Access');
++});
++
++test('a row that ends before it starts, one with a cell too many, and one cut short are problems', () => {
++  for (const line of ['P-1,Mara Example,mara@example.test,1001,yes,2027-05-01,2027-01-01', `${BEN},extra`, 'P-3,Rae Sample,rae@example.test,1002,yes']) {
++    assert.equal(readParentList(csv(line)).problems.length, 1, line);
++  }
++});
++
++test('a list with a column missing or written twice is not read at all', () => {
++  for (const head of [HEAD.replace('Access', 'Allowed'), `${HEAD},Access`, '']) {
++    const list = readParentList([head, `${BEN},yes`].join('\n'));
++    assert.deepEqual(list.rows, [], head);
++    assert.ok(list.problems.length >= 1, head);
++  }
++});
++
++test('a column we do not keep is left out and named, and what it holds goes nowhere', () => {
++  const list = readParentList(`${HEAD},Court notes\n${BEN},made-up secret`);
++  assert.deepEqual(list.ignoredColumns, ['Court notes']);
++  assert.equal(list.rows.length, 1);
++  assert.ok(!JSON.stringify(list).includes('secret'));
++});
++
++test('the first list starts a parent for each yes, keeps each no, and changes nothing else', () => {
++  const made = plan([ANA_MUM, ANA_DAD, BEN, CY]);
++  assert.equal(made.ok, true);
++  assert.deepEqual(made.parents.map(({ parentNumber, parentId, change }) => [parentNumber, parentId, change]), [['P-1', null, 'new'], ['P-2', null, 'new'], ['P-3', null, 'new']]);
++  assert.deepEqual(made.ties.map(({ parentNumber, studentId, access, change }) => [parentNumber, studentId, access, change]), [
++    ['P-1', '1001', 'yes', 'starts'], ['P-2', '1001', 'no', 'keptOut'], ['P-3', '1002', 'yes', 'starts'], ['P-3', '1003', 'yes', 'starts'],
++  ]);
++  assert.deepEqual(made.counts, { starts: 3, stops: 0, letBackIn: 0, same: 0, notHere: 0 });
++});
++
++test('a problem anywhere stops the whole list', () => {
++  const made = plan([BEN, 'P-1,Mara Example,mara@example.test,1001,maybe,,']);
++  assert.equal(made.ok, false);
++  assert.deepEqual([made.parents, made.ties], [[], []]);
++  assert.equal(made.problems[0].line, 3);
++});
++
++test('an empty list is never read as "nobody is a parent any more"', () => {
++  const made = plan([], { accounts: [accountOf('P-1')], ties: [tieOf('P-1', '1001')] });
++  assert.equal(made.ok, false);
++  assert.deepEqual(made.ties, []);
++});
++
++test('a child who does not use MathMaster is counted, and is no problem', () => {
++  const made = plan([BEN, 'P-9,Lou Invented,lou@example.test,7777,yes,,']);
++  assert.equal(made.ok, true);
++  assert.equal(made.counts.notHere, 1);
++  assert.deepEqual(made.parents.map(({ parentNumber }) => parentNumber), ['P-3'], 'a parent with no child here is not kept');
++});
++
++test('a student number nearly like a real one stops the list, in case it was meant for that child', () => {
++  for (const typed of ['01001', '1001.', '1-001']) {
++    const made = plan([BEN, `P-1,Mara Example,mara@example.test,${typed},no,,`]);
++    assert.equal(made.ok, false, typed);
++    assert.deepEqual([made.problems[0].line, made.problems[0].column], [3, 'Student number'], typed);
++  }
++});
++
++test('a child of another district is not here, whatever the number', () => {
++  const made = plan([ANA_MUM], { students: [{ studentId: '1001', district: SOUTH }] });
++  assert.equal(made.counts.notHere, 1);
++  assert.deepEqual(made.ties, []);
++});
++
++test('one no among rows for the same parent and child wins, in either order', () => {
++  const no = ANA_MUM.replace(',yes,', ',no,');
++  for (const lines of [[ANA_MUM, no], [no, ANA_MUM]]) {
++    const made = plan(lines);
++    assert.deepEqual(made.ties.map(({ access, change }) => [access, change]), [['no', 'keptOut']]);
++  }
++});
++
++test('two yeses for one parent and child with different dates stop the list', () => {
++  const made = plan([ANA_MUM, 'P-1,Mara Example,mara@example.test,1001,yes,,2027-05-28']);
++  assert.equal(made.ok, false);
++  assert.equal(plan([ANA_MUM, ANA_MUM]).ok, true, 'the very same row twice is one row');
++});
++
++test('one parent number with two names, two emails, or written two ways stops the list', () => {
++  for (const line of ['P-3,Rae Other,rae@example.test,1003,yes,,', 'P-3,Rae Sample,other@example.test,1003,yes,,', 'p3,Rae Sample,rae@example.test,1003,yes,,', 'P-03,Rae Sample,rae@example.test,1003,yes,,']) {
++    const made = plan([BEN, line]);
++    assert.equal(made.ok, false, line);
++    assert.equal(made.problems[0].line, 3, line);
++  }
++  assert.equal(plan(['p-1,Mara Example,mara@example.test,1001,yes,,'], { accounts: [accountOf('P-1')] }).ok, false, 'written another way than last time');
++});
++
++test('two parents who share one email address both lose it here, so neither opens the other\'s', () => {
++  const made = plan([ANA_MUM, ANA_DAD.replace('dov@', 'mara@'), BEN]);
++  assert.equal(made.ok, true);
++  assert.deepEqual(made.parents.map(({ parentNumber, email, sharedEmail }) => [parentNumber, email, sharedEmail]), [
++    ['P-1', null, true], ['P-2', null, true], ['P-3', 'rae@example.test', false],
++  ]);
++});
++
++test('an address shared with a parent who has no child here is shared all the same', () => {
++  const made = plan([BEN, 'P-9,Lou Invented,rae@example.test,7777,no,,']);
++  assert.equal(made.parents[0].email, null);
++});
++
++test('the address of a parent only ever kept out is not stored; one already stored is left as it is', () => {
++  assert.deepEqual(plan([ANA_DAD, BEN]).parents.map(({ email, sharedEmail }) => [email, sharedEmail]), [[null, false], ['rae@example.test', false]]);
++  assert.equal(plan([ANA_DAD, 'P-2,Dov Example,dov@example.test,1002,yes,,']).parents[0].email, 'dov@example.test', 'one yes needs it');
++  const held = { accounts: [accountOf('P-2', { name: 'Dov Example', email: 'dov@example.test' })], ties: [tieOf('P-2', '1001', 'no')] };
++  assert.deepEqual(plan([ANA_DAD], held).parents, []);
++});
++
++test('the same list again changes nothing', () => {
++  const made = plan([ANA_MUM], { accounts: [accountOf('P-1')], ties: [tieOf('P-1', '1001')] });
++  assert.deepEqual(made.parents, []);
++  assert.deepEqual(made.ties, []);
++  assert.deepEqual(made.counts, { starts: 0, stops: 0, letBackIn: 0, same: 1, notHere: 0 });
++});
++
++test('a changed name, email or date is the one thing that changes', () => {
++  const held = { accounts: [accountOf('P-1')], ties: [tieOf('P-1', '1001')] };
++  const moved = plan([ANA_MUM.replace('mara@', 'new@')], held);
++  assert.deepEqual(moved.parents, [{ parentId: 'id-P-1', parentNumber: 'P-1', name: 'Mara Example', email: 'new@example.test', sharedEmail: false, change: 'details' }]);
++  assert.deepEqual(moved.ties, []);
++  const dated = plan(['P-1,Mara Example,mara@example.test,1001,yes,,2027-05-28'], held);
++  assert.deepEqual(dated.ties.map(({ change, endsOn }) => [change, endsOn]), [['dates', '2027-05-28']]);
++  const later = plan(['P-1,Mara Example,mara@example.test,1001,yes,2027-03-01,'], held);
++  assert.deepEqual(later.ties.map(({ change, startsOn }) => [change, startsOn]), [['dates', '2027-03-01']]);
++  const renamed = plan([ANA_MUM.replace('Mara Example', 'Mara Newname')], held);
++  assert.deepEqual(renamed.parents.map(({ name, change }) => [name, change]), [['Mara Newname', 'details']]);
++});
++
++test('a parent or a child left off the list is stopped', () => {
++  const made = plan([BEN], { accounts: [accountOf('P-1'), accountOf('P-3', { name: 'Rae Sample', email: 'rae@example.test' })], ties: [tieOf('P-1', '1001'), tieOf('P-3', '1002'), tieOf('P-3', '1003')] });
++  assert.deepEqual(made.ties.map(({ parentId, studentId, access, change }) => [parentId, studentId, access, change]), [
++    ['id-P-1', '1001', 'no', 'stops'], ['id-P-3', '1003', 'no', 'stops'],
++  ]);
++});
++
++test('a no for somebody who was a yes stops them, and is asked for only once', () => {
++  const no = ANA_MUM.replace(',yes,', ',no,');
++  const made = plan([no], { accounts: [accountOf('P-1')], ties: [tieOf('P-1', '1001')] });
++  assert.deepEqual(made.ties.map(({ access, change }) => [access, change]), [['no', 'stops']]);
++  const again = plan([no, BEN], { accounts: [accountOf('P-1'), accountOf('P-4')], ties: [tieOf('P-1', '1001', 'no'), tieOf('P-4', '1004', 'no')] });
++  assert.deepEqual(again.ties.map(({ parentNumber, change }) => [parentNumber, change]), [['P-3', 'starts']], 'neither the listed no nor the one left off is stopped again');
++});
++
++test('a yes to somebody who was a no is set apart, for a person to read', () => {
++  const made = plan([ANA_MUM], { accounts: [accountOf('P-1')], ties: [tieOf('P-1', '1001', 'no')] });
++  assert.deepEqual(made.ties.map(({ change }) => change), ['letBackIn']);
++  assert.equal(made.counts.letBackIn, 1);
++  assert.equal(made.needsSecondYes, true);
++});
++
++test('a parent switched off by the district stays off, whatever the list says', () => {
++  const made = plan([ANA_MUM.replace('mara@', 'new@')], { accounts: [accountOf('P-1', { turnedOff: true })], ties: [] });
++  assert.equal(made.parents[0].turnedOff, undefined, 'the plan never speaks of it');
++  assert.deepEqual(made.stillTurnedOff, ['id-P-1']);
++});
++
++test('many stops at once ask for a second yes; a few do not', () => {
++  const many = Array.from({ length: 40 }, (_, at) => String(2001 + at));
++  const students = many.map((studentId) => ({ studentId, district: NORTH }));
++  const accounts = many.map((number) => accountOf(`P-${number}`, { email: `p${number}@example.test` }));
++  const ties = many.map((number) => tieOf(`P-${number}`, number));
++  const line = (number) => `P-${number},Mara Example,p${number}@example.test,${number},yes,,`;
++  const leaving = (count) => planParentList({ district: NORTH, list: readParentList(csv(...many.slice(count).map(line))), students, accounts, ties });
++  assert.equal(leaving(4).counts.stops, 4);
++  assert.equal(leaving(4).needsSecondYes, false);
++  assert.equal(leaving(5).needsSecondYes, true);
++  const few = planParentList({ district: NORTH, list: readParentList(csv(line('2002'))), students, accounts: accounts.slice(0, 2), ties: ties.slice(0, 2) });
++  assert.equal(few.needsSecondYes, true, 'half of a small list is many');
++});
++
++test('another district\'s parents and ties are never touched, or even counted', () => {
++  const made = plan([BEN], { accounts: [accountOf('P-3', { district: SOUTH, name: 'Other', email: 'other@example.test' })], ties: [tieOf('P-3', '1002', 'yes', { district: SOUTH })] });
++  assert.deepEqual(made.parents.map(({ parentId, change }) => [parentId, change]), [[null, 'new']]);
++  assert.deepEqual(made.ties.map(({ change }) => change), ['starts']);
++  assert.equal(made.counts.stops, 0);
++});
++
++test('a plan for no district, or from records that name none, is refused', () => {
++  for (const district of [undefined, null, '', ' ']) assert.equal(planParentList({ district, list: readParentList(csv(BEN)), students: [{ studentId: '1002' }], accounts: [], ties: [] }).ok, false);
++});
++
++test('what the plan stores is what the one decision reads: yes opens, no and a stop do not', () => {
++  const undo = standInParentViewForTest({ on: true, openParts: ['lessons'] });
++  try {
++    const made = plan([ANA_MUM, ANA_DAD], { accounts: [accountOf('P-1'), accountOf('P-2', { name: 'Dov Example', email: 'dov@example.test' })], ties: [] });
++    const opens = (parentNumber) => decideParentRead({
++      parent: { role: 'parent', parentId: `id-${parentNumber}`, district: NORTH },
++      ties: made.ties.map(({ parentId, studentId, district, access, startsOn, endsOn }) => ({ parentId, studentId, district, access, startsOn, endsOn })).filter(({ parentId }) => parentId === `id-${parentNumber}`),
++      child: STUDENTS[0], record: { studentId: '1001', district: NORTH, studentCanSee: true }, part: 'lessons',
++      districtChoice: { id: NORTH, parentView: true, parts: ['lessons'] }, today: TODAY,
++    }).allowed;
++    assert.deepEqual([opens('P-1'), opens('P-2')], [true, false]);
++  } finally { undo(); }
++});
++
++test('two stored answers for one parent and one student stop the list, whichever is right', () => {
++  const made = plan([ANA_MUM], { accounts: [accountOf('P-1')], ties: [tieOf('P-1', '1001'), tieOf('P-1', '1001', 'no')] });
++  assert.equal(made.ok, false);
++  assert.deepEqual(made.ties, []);
++});
++
++const missing = (more = {}) => studentsWithoutParentSignIn({ district: NORTH, students: STUDENTS, accounts: [], ties: [], today: TODAY, ...more });
++
++test('a student with no parent who can sign in is listed, with one plain reason', () => {
++  const accounts = [accountOf('P-1'), accountOf('P-2', { email: null }), accountOf('P-3', { turnedOff: true }), accountOf('P-4')];
++  const ties = [tieOf('P-1', '1001'), tieOf('P-2', '1002'), tieOf('P-3', '1003')];
++  assert.deepEqual(missing({ accounts, ties }), [
++    { studentId: '1002', reason: 'noEmail' }, { studentId: '1003', reason: 'districtSaidNo' }, { studentId: '1004', reason: 'noParentListed' },
++  ]);
++  for (const { reason } of missing({ accounts, ties })) assert.ok(PARENT_LIST_REASONS[reason]);
++});
++
++test('one parent who can sign in is enough, whoever else cannot', () => {
++  const accounts = [accountOf('P-1'), accountOf('P-2', { email: null })];
++  for (const ties of [[tieOf('P-2', '1001', 'no'), tieOf('P-1', '1001')], [tieOf('P-1', '1001'), tieOf('P-2', '1001', 'no')]]) {
++    assert.ok(!missing({ accounts, ties }).some(({ studentId }) => studentId === '1001'));
++  }
++});
++
++test('a parent with no email who has signed in with an office code is not missing', () => {
++  const accounts = [accountOf('P-2', { email: null, hasSignedIn: true })];
++  assert.ok(!missing({ accounts, ties: [tieOf('P-2', '1001')] }).some(({ studentId }) => studentId === '1001'));
++});
++
++test('a no, a date that has passed and one to come each leave the student listed', () => {
++  const reasonFor = (tie) => missing({ accounts: [accountOf('P-1')], ties: [tie] }).find(({ studentId }) => studentId === '1001')?.reason;
++  assert.equal(reasonFor(tieOf('P-1', '1001', 'no')), 'districtSaidNo');
++  assert.equal(reasonFor(tieOf('P-1', '1001', 'yes', { endsOn: '2027-02-09' })), 'ended');
++  assert.equal(reasonFor(tieOf('P-1', '1001', 'yes', { endsOn: TODAY })), undefined);
++  assert.equal(reasonFor(tieOf('P-1', '1001', 'yes', { startsOn: '2027-02-11' })), 'notStarted');
++  assert.equal(reasonFor(tieOf('P-1', '1001', 'yes', { startsOn: TODAY })), undefined);
++});
++
++test('the list of students without a parent names no other district, no parent, and no student who has left', () => {
++  const students = [...STUDENTS, { studentId: '9001', district: SOUTH }, { studentId: '9002', district: NORTH, status: 'disabled' }, { studentId: '9003', district: NORTH, mergedInto: '1001' }];
++  const found = missing({ students, accounts: [accountOf('P-1')], ties: [tieOf('P-1', '1001', 'yes', { district: SOUTH })] });
++  assert.deepEqual(found.map(({ studentId }) => studentId), ['1001', '1002', '1003', '1004']);
++  for (const row of found) assert.deepEqual(Object.keys(row), ['studentId', 'reason']);
++  for (const district of ['', undefined]) assert.deepEqual(missing({ district, students: [{ studentId: '1001', district }] }), []);
++  const southern = accountOf('P-1', { district: SOUTH });
++  assert.equal(missing({ accounts: [accountOf('P-1', { email: null }), southern], ties: [tieOf('P-1', '1001')] })[0].reason, 'noEmail', 'another district\'s parent of the same id is not read');
++  assert.deepEqual(missing({ accounts: [southern], ties: [tieOf('P-1', '1001')] })[0], { studentId: '1001', reason: 'noParentListed' }, 'an answer with no parent behind it opens nothing');
++});
++
++test('with several parents, the reason is the one easiest to put right, in any order', () => {
++  const accounts = [accountOf('P-1'), accountOf('P-2', { email: null })];
++  const ties = [tieOf('P-1', '1001', 'no'), tieOf('P-2', '1001')];
++  for (const order of [ties, ties.toReversed()]) assert.equal(missing({ accounts, ties: order })[0].reason, 'noEmail');
++});

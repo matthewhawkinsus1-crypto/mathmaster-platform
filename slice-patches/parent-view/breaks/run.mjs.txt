@@ -1,0 +1,17 @@
+// node mut.mjs <file> <mutations.mjs> <test...>: break the file one way at a time; every break must turn the tests red.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+const [file, list, ...tests] = process.argv.slice(2);
+const src = readFileSync(file, 'utf8');
+const { default: M } = await import(list);
+const run = () => spawnSync('node', ['--test', ...tests], { encoding: 'utf8' }).status;
+if (run() !== 0) { console.log('not green before'); process.exit(2); }
+let red = 0; const green = [];
+try {
+  for (const [a, b] of M) {
+    if (src.split(a).length < 2) { green.push(`NOT FOUND: ${a}`); continue; }
+    writeFileSync(file, src.replace(a, () => b));
+    if (run() === 0) green.push(a); else red += 1;
+  }
+} finally { writeFileSync(file, src); }
+console.log(`${red} of ${M.length} red`); for (const g of green) console.log('GREEN:', g);

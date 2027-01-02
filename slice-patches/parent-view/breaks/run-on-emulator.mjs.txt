@@ -1,0 +1,7 @@
+// inside one emulator: break the file one way at a time
+import { readFileSync, writeFileSync } from 'node:fs'; import { spawnSync } from 'node:child_process';
+const [file, list, ...tests] = process.argv.slice(2); const src = readFileSync(file, 'utf8'); const { default: M } = await import(list);
+const run = () => spawnSync('node', ['--test', ...tests], { encoding: 'utf8', env: process.env }).status;
+if (run() !== 0) { console.log('NOT GREEN BEFORE'); process.exit(2); }
+let red = 0; try { for (const [a, b] of M) { if (src.split(a).length < 2) { console.log('NOT FOUND', a); continue; } writeFileSync(file, src.replace(a, () => b)); if (run() === 0) console.log('GREEN:', a, '=>', b); else red += 1; } } finally { writeFileSync(file, src); }
+console.log(`${red} of ${M.length} red`);

@@ -1,49 +1,53 @@
 # Track 4, a parent's view: status
 
-**Branch:** `claude/lane-t04-parent-view`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when this started, 30 December 2026.
+**Branch:** `claude/lane-t04-parent-view`. **Base:** Monday's end tree `a709300a41d6`, rebuilt here from `FINAL-LIST.tsv`, each sha256 and each tree as listed. **Started:** 02:54 UTC, 2 January 2027.
 
 ## Now
 
 | Piece | State |
 | --- | --- |
-| Ten owner questions | Posted for the owner by the lanes lead as PV1 to PV10, 30 December. **None answered yet.** |
-| The design, `docs/plans/2026-12-30-parent-view-design.md` | Written. It points to the audited design of 22 December, which stays the build plan. |
-| Patch 01, a model of what a parent may read | **READY.** The audit says TAKE, nothing owed, on this third cut (`docs/handoffs/lanes/audit-t04.md` on `claude/lane-audit-t04`), and the whole suite has ended green on it. Two earlier cuts are replaced: the first on the audit's five changes, the second because its new switch had no row in the switch table. |
+| The owner's answers | **Yes to all ten** (Q993 to Q1002, 2 January 2027). PV11, accommodations, is posted. |
+| 01, the one decision | Audited (TAKE, 30 December) on its first base. Cut again on Monday's tree: the same change. |
+| 02 to 06 | **Cut, and with the auditor.** Not READY: the whole suite is running. |
+| The database rules step | Detail with the owner |
+| Not built yet | The Cloud Functions that call 06, the families page, and question 4's grades and due dates |
 
-## The patch
+## The patches
 
-| File | sha256 | Tree before | Tree after |
+| # | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
-| `slice-patches/parent-view/01-WHAT-A-PARENT-MAY-READ.patch` | `b133e0f46c7991f84b2573147181ced897e6fca80f2795e8301e035393faf3f1` | `e0e6a530627c` | `3e9fcff0f765` |
+| 01 (on Monday) | `175f22923725` | `a709300a41d6` | `f6e0587ea3ed` |
+| 02 | `75a94bfd6fb8` | `f6e0587ea3ed` | `b4cc665ff0d2` |
+| 03 | `a873e8b319ad` | `b4cc665ff0d2` | `4b8adc3c2736` |
+| 04 | `448084bb7a56` | `4b8adc3c2736` | `505aa34b7e9b` |
+| 05 | `c133a6a405cc` | `505aa34b7e9b` | `91254f663a6a` |
+| 06 | `347e474482be` | `91254f663a6a` | `ec21acac4fdc` |
 
-The first cut was `afb8df3297e6`, tree `ba583c6a0c26`; the second `d01bf1b9af3b`, tree `6e4baab3cf93`; both are replaced.
+The full sums are in `slice-patches/parent-view/SHA256SUMS`. All six were applied in order from the base and gave these trees.
 
-Four new files, and one row added to `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: `functions/shared/parentAccess.mjs`, `tests/platform/parentAccess.test.mjs`, one switch-ledger record and one note. The switch, `PARENT_VIEW`, is off, and nothing imports the file.
-
-## What was run, on the tree after
+## What was run
 
 | Check | Result |
 | --- | --- |
-| Its own tests | 22 pass, 0 fail |
-| Breaks: 54 single changes to the model | 54 of 54 turn the tests red (`slice-patches/parent-view/breaks.mjs.txt`) |
-| Lint | exit 0 |
-| Switch ledger, one step from the base | exit 0 |
-| Built site against the base's | the same, byte for byte |
-| First load, sign-in / student Home / teacher Home | 138,273 / 663,035 / 789,202 before and after |
-| Whole unit suite | 25,587 tests, 25,585 pass, 0 fail, 2 skipped |
-| `tests/tools` | 2,165 of 2,165 |
+| Their own tests, and the switch table's | 135 pass, 0 fail |
+| 06 on the Firestore emulator | 21 pass, 0 fail |
+| Breaks: 02 | 80 of 80 red |
+| Breaks: 03 | 40 of 40, and 17 of 17 for the pictures |
+| Breaks: 04 | 37 of 38. The one left guards a day that is empty, which nothing produces today. |
+| Breaks: 05 | 55 of 55 |
+| Breaks: 06 | 40 of 42. The two left are second locks behind a first: a query by district whose rows are checked again, and an account's district behind its ties. |
+| Switch ledger, each patch from the one before | 0 without a box |
+| Whole unit suite, `tests/tools`, lint | **running** |
 
-**Not run:** any browser job or emulator suite. CI's planner would choose `answer-acceptance-audit`, `live-challenge-option-b`, `student-pass3-emulator-journeys`, `student-runtime-browser-gates` and `student-teacher-journeys`, because the new file is under `functions/shared/`. No page or function loads it.
+**Not run:** the built site and first-load bytes on this base; any browser job; the other emulator suites. No file under `src/` is changed.
 
-## Questions for the owner
+## On a recommendation, not yet the owner's
 
-The ten are in the design page, in the order they are posted; PV4 was reworded by the lanes lead on 30 December. I recommend yes to each. **Held for a second round:** PA1, PA5, PA6, PA9, PA12, PA14 to PA16, PA18's teacher preview and PA20 to PA24 of the 22 December design, and whether parent sign-ins are included in the price.
+A parent's sign-in lasts two hours; stopping more than one parent in ten asks for a second yes; each parent needs the district's own number for them; parents who share one email address each need an office code.
 
 ## Files I will need, not touched
 
-A rules step comes before any parent can sign in: detail with the owner. The exact lines go to the lanes lead first.
-
-`firestore.rules`, `functions/lib/districtRequest.js`, `functions/accountsFunctions.js` and `functions/shared/districtServerFeatures.mjs`. All wait for question 10 and the lanes lead's word.
+To connect 06: `functions/index.js`, `functions/shared/districtServerFeatures.mjs`, `functions/shared/districtTenancy.mjs`, `functions/lib/districtRequest.js`, `functions/accountsFunctions.js`, `firebase.json`, and `firestore.rules`. The exact lines go to the lanes lead first.
 
 ## Polish notes
 

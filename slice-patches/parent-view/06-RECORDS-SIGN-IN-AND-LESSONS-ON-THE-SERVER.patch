@@ -1,0 +1,781 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/parentLessonSheet.js.json b/docs/plans/switch-ledger/functions/lib/parentLessonSheet.js.json
+new file mode 100644
+index 000000000..f730f9d52
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/parentLessonSheet.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c840a95a80f2963e","at":"+1,51 (added)","box":"b","what":"A parent's records, sign-in and lessons on the server: required by no Cloud Function, and shut while PARENT_VIEW and PARENT_RULES_READY are off; notes/parent-store.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/parentStore.js.json b/docs/plans/switch-ledger/functions/lib/parentStore.js.json
+new file mode 100644
+index 000000000..faba49ff5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/parentStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ec9b2c987e5e56c","at":"+1,347 (added)","box":"b","what":"A parent's records, sign-in and lessons on the server: required by no Cloud Function, and shut while PARENT_VIEW and PARENT_RULES_READY are off; notes/parent-store.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/parent-store.md b/docs/plans/switch-ledger/notes/parent-store.md
+new file mode 100644
+index 000000000..99b81c4ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-store.md
+@@ -0,0 +1,7 @@
++# A parent's records, sign-in and lessons on the server: called by nothing
++
++**What changed.** Two new files, `functions/lib/parentStore.js` and `functions/lib/parentLessonSheet.js`, and a test that runs them on the emulator (`tests/integration/parentStore.test.mjs`, in the run that already takes that folder).
++
++**Why box (b).** No Cloud Function requires either file, so nothing can call them, and with `PARENT_VIEW` and `PARENT_RULES_READY` off every door in them is shut as well. The four collections they name do not exist until something calls them.
++
++**Where the design is.** `docs/plans/2026-12-30-parent-view-design.md`.
+diff --git a/functions/lib/parentLessonSheet.js b/functions/lib/parentLessonSheet.js
+new file mode 100644
+index 000000000..83c81d1e5
+--- /dev/null
++++ b/functions/lib/parentLessonSheet.js
+@@ -0,0 +1,51 @@
++"use strict";
++
++/**
++ * THE STUDENT WORKSHEET OF A LESSON, MADE ON THE SERVER FOR NOBODY, and turned
++ * into what a parent may look at (functions/shared/parentLesson.mjs).
++ *
++ * The worksheet's own builder and drawing code live in src/. They are loaded
++ * from the repository when it is there, else from the copy a deploy carries in
++ * functions/vendor/parentLesson. With neither there is no lesson.
++ *
++ * NO CHILD IS HANDED IN, so no child's numbers, supports, pass or dates can be
++ * in the answer: a question that differs from student to student is made for
++ * one made-up reader, the same for every parent.
++ */
++const fs = require("node:fs");
++const path = require("node:path");
++const { pathToFileURL } = require("node:url");
++
++const PARENT_LESSON_ENTRIES = Object.freeze({
++  entries: "src/platform/resources/teacherAssignmentWorksheetExport.js",
++  model: "src/platform/resources/assignmentWorksheetPdfModel.js",
++  visuals: "src/platform/resources/assignmentWorksheetVisuals.js",
++});
++const REPO_ROOT = path.join(__dirname, "..", "..");
++const VENDOR_ROOT = path.join(__dirname, "..", "vendor", "parentLesson");
++const MADE_UP_READER = Object.freeze({ id: "families" });
++
++let worksheet = null;
++async function loadWorksheet(roots = [REPO_ROOT, VENDOR_ROOT]) {
++  const root = roots.find((each) => Object.values(PARENT_LESSON_ENTRIES).every((entry) => fs.existsSync(path.join(each, entry))));
++  if (!root) throw new Error("The worksheet's own code is not in this deploy, so no lesson can be made for a parent.");
++  const names = Object.keys(PARENT_LESSON_ENTRIES);
++  const modules = await Promise.all(names.map((name) => import(pathToFileURL(path.join(root, PARENT_LESSON_ENTRIES[name])).href)));
++  return Object.fromEntries(names.map((name, index) => [name, modules[index]]));
++}
++
++/** The lesson as every parent sees it. `open`: the roles of the sections that are open now (parentLessonChoice.mjs). */
++async function parentLessonOf({ assignment, open }) {
++  if (!worksheet) worksheet = loadWorksheet();
++  const [{ entries, model, visuals }, { lessonForParent }, { drawForParent }] = await Promise.all([
++    worksheet, import("../shared/parentLesson.mjs"), import("../shared/parentPicture.mjs"),
++  ]);
++  const { runtimeAssignment, printableEntries } = entries.teacherWorksheetEntries({ assignment, student: MADE_UP_READER });
++  const sheet = await model.buildAssignmentWorksheetModel({
++    assignment: runtimeAssignment,
++    entries: printableEntries.filter(({ sectionRole }) => open.includes(sectionRole)),
++  });
++  return lessonForParent({ sheet, open, draw: (visual) => drawForParent(visuals.renderWorksheetVisual, visual) });
++}
++
++module.exports = { PARENT_LESSON_ENTRIES, VENDOR_ROOT, loadWorksheet, parentLessonOf };
+diff --git a/functions/lib/parentStore.js b/functions/lib/parentStore.js
+new file mode 100644
+index 000000000..8ee2e6936
+--- /dev/null
++++ b/functions/lib/parentStore.js
+@@ -0,0 +1,347 @@
++"use strict";
++
++/**
++ * A PARENT'S RECORDS, SIGN-IN AND LESSONS, ON THE SERVER
++ * (docs/plans/2026-12-30-parent-view-design.md). No Cloud Function calls this
++ * file, so nobody can reach it; with the parent view off every door in it is
++ * shut as well (functions/shared/parentSignIn.mjs whyNoParentSignIn).
++ *
++ *   parentAccounts/{parentId}                one parent in one district: { district, parentNumber, name, email, turnedOff, hasSignedIn }
++ *   parentStudentLinks/{parentId}.{student}  the district's answer for one parent and one child: { parentId, studentId, district, access, startsOn, endsOn }
++ *   parentSignInLinks/{hash}                 a link or an office code, by the hash of its secret; opens once
++ *   parentListStates/{district}              when its list was last loaded, and the generation it counts for
++ *
++ * Only the server reads or writes any of them. Every read names its district.
++ *
++ * A PARENT IS TOLD ONE THING WHEN ANYTHING IS WRONG (ParentRefusal), whatever
++ * it was. What is missing is not recorded here: these records do not say when
++ * a parent's details must be deleted, because that is not settled yet.
++ *
++ * `deps`, handed in so that a test runs the whole of it on the emulator:
++ *   db, stamp         the database and the district stamp (functions/lib/districtStamp.js)
++ *   nowMs, today      the time, and the school's day
++ *   randomBytes       (count) => bytes
++ *   districtChoice    (district) => { id, parentView, parts }
++ *   sendLink          ({ email, district, secret }) => Promise, or nothing: no way of sending is chosen yet
++ *   makeLesson        ({ assignment, open }) => a lesson (functions/lib/parentLessonSheet.js)
++ */
++const { createHash } = require("node:crypto");
++
++const ACCOUNTS = "parentAccounts";
++const TIES = "parentStudentLinks";
++const PASSES = "parentSignInLinks";
++const LIST_STATES = "parentListStates";
++const BATCH_LIMIT = 400;
++const LINK_EVERY_MS = 60_000;
++
++/** What a parent is told when the answer is no. One sentence, whatever the reason. */
++class ParentRefusal extends Error {
++  constructor() {
++    super("That did not work. Ask the school office for help.");
++    this.name = "ParentRefusal";
++    this.code = "permission-denied";
++  }
++}
++/** What the district's administrator is told: it may say why. */
++class ParentListError extends Error {
++  constructor(message) {
++    super(message);
++    this.name = "ParentListError";
++    this.code = "failed-precondition";
++  }
++}
++
++const shared = {};
++async function load(name) {
++  if (!shared[name]) shared[name] = await import(`../shared/${name}.mjs`);
++  return shared[name];
++}
++const hashOf = (...parts) => createHash("sha256").update(JSON.stringify(parts)).digest("hex");
++const rowsOf = (snapshot) => snapshot.docs.map((doc) => doc.data());
++const ofDistrict = (db, collection, district) => db.collection(collection).where("district", "==", district);
++/** One parent of one district has one id, however often the list is loaded. */
++const parentIdOf = (district, parentNumber) => hashOf("parent", district, parentNumber).slice(0, 32);
++const tieRef = (db, { parentId, studentId }) => db.collection(TIES).doc(`${parentId}.${studentId}`);
++
++/* ------------------------------------------------- the district's list */
++
++const studentsOf = async (db, district) => (await ofDistrict(db, "grades", district).select("district", "status", "mergedInto").get())
++  .docs.map((doc) => ({ ...doc.data(), studentId: doc.id }));
++
++async function districtRecords(db, district) {
++  const [students, accounts, ties] = await Promise.all([
++    studentsOf(db, district), ofDistrict(db, ACCOUNTS, district).get().then(rowsOf), ofDistrict(db, TIES, district).get().then(rowsOf),
++  ]);
++  return { students, accounts, ties };
++}
++
++async function writeInBatches(db, writes) {
++  for (let at = 0; at < writes.length; at += BATCH_LIMIT) {
++    const batch = db.batch();
++    for (const { ref, record } of writes.slice(at, at + BATCH_LIMIT)) batch.set(ref, record, { merge: true });
++    // eslint-disable-next-line no-await-in-loop
++    await batch.commit();
++  }
++}
++
++/**
++ * Reads a district's list and says what loading it would do, or does it.
++ *
++ * Without `confirm`, nothing is written: the answer is the plan and its `key`.
++ * With `confirm: { key, secondYes }` the same plan is made again from what is
++ * stored now, and carried out only if it is still the plan a person read.
++ *
++ * EVERY "NO" IS WRITTEN FIRST, and the district's list counts as loaded only
++ * after all of it is written. Stopped half way, somebody may be kept out who
++ * should not be, and nobody is let in.
++ */
++async function loadParentList(deps, { district, text, confirm = null }) {
++  const { db, stamp, nowMs } = deps;
++  const [{ planParentList, readParentList }, { PARENT_LIST_GENERATION }] = [await load("parentDistrictList"), await load("parentSignIn")];
++  const list = readParentList(text);
++  const plan = planParentList({ district, list, ...await districtRecords(db, district) });
++  const key = hashOf(plan, list);
++  const answer = { ...plan, ignoredColumns: list.ignoredColumns, key };
++  if (!confirm) return { ...answer, loaded: false };
++  if (!plan.ok) throw new ParentListError("The list has a problem, so none of it was loaded.");
++  if (confirm.key !== key) throw new ParentListError("The list, or what is stored, has changed since this plan was read. Read the new plan first.");
++  if (plan.needsSecondYes && confirm.secondYes !== true) throw new ParentListError("This list lets somebody back in, or stops many parents at once. Say yes a second time if that is right.");
++
++  const idOf = (entry) => entry.parentId ?? parentIdOf(district, entry.parentNumber);
++  const tieWrite = (tie) => {
++    const record = { parentId: idOf(tie), studentId: tie.studentId, district, access: tie.access, startsOn: tie.startsOn, endsOn: tie.endsOn };
++    const ref = tieRef(db, record);
++    return { ref, record: stamp(ref, record) };
++  };
++  const accountWrite = (parent) => {
++    const ref = db.collection(ACCOUNTS).doc(idOf(parent));
++    const { parentNumber, name, email } = parent;
++    return { ref, record: stamp(ref, { parentId: ref.id, district, parentNumber, name, email, ...(parent.change === "new" ? { turnedOff: false, hasSignedIn: false } : {}) }) };
++  };
++  await writeInBatches(db, plan.ties.filter(({ access }) => access !== "yes").map(tieWrite));
++  await writeInBatches(db, plan.parents.map(accountWrite));
++  await writeInBatches(db, plan.ties.filter(({ access }) => access === "yes").map(tieWrite));
++  const state = db.collection(LIST_STATES).doc(district);
++  await state.set(stamp(state, { district, generation: PARENT_LIST_GENERATION, loadedAtMs: nowMs }));
++  return { ...answer, loaded: true };
++}
++
++/** A parent of this district, or a refusal the administrator can read. */
++async function accountIn(transaction, db, { district, parentId }) {
++  const ref = db.collection(ACCOUNTS).doc(String(parentId || "-"));
++  const account = (await transaction.get(ref)).data();
++  if (!account || account.district !== district) throw new ParentListError("That parent is not on this district's list.");
++  return { ref, account };
++}
++
++/** Shuts one parent out from the next page on, or lets them back. Loading a list never undoes it. */
++async function setParentTurnedOff({ db }, { district, parentId, off }) {
++  if (typeof off !== "boolean") throw new ParentListError("Say whether this parent is switched off.");
++  await db.runTransaction(async (transaction) => {
++    const { ref } = await accountIn(transaction, db, { district, parentId });
++    transaction.update(ref, { turnedOff: off });
++  });
++  return { parentId, turnedOff: off };
++}
++
++/** The district's students with no parent who can sign in, worked out now and not stored. */
++async function studentsWithNoParent({ db, today }, { district }) {
++  const { studentsWithoutParentSignIn } = await load("parentDistrictList");
++  return studentsWithoutParentSignIn({ district, today, ...await districtRecords(db, district) });
++}
++
++/* -------------------------------------------------------------- the door */
++
++/** Why no parent of this district gets in now, or null (parentSignIn.mjs). `read` reads a document, in a transaction or not. */
++async function whyShut({ db, districtChoice }, district, read = (ref) => ref.get()) {
++  const [{ whyNoParentSignIn }, { districtTenancy }] = [await load("parentSignIn"), await load("districtTenancy")];
++  const [flag, state, choice] = await Promise.all([
++    read(db.collection("platformFlags").doc("districtTenancy")), read(db.collection(LIST_STATES).doc(district)), districtChoice(district),
++  ]);
++  return whyNoParentSignIn({ tenancy: districtTenancy(), rulesEnforced: flag.data()?.enforced, district, districtChoice: choice, listState: state.data() });
++}
++
++/** The parents one address may open now, each in a district whose door is open. */
++async function parentsOfAddress(deps, address) {
++  const { db, today } = deps;
++  const { parentsToWrite } = await load("parentSignIn");
++  const email = typeof address === "string" ? address.trim().toLowerCase() : "";
++  if (!email) return [];
++  const accounts = rowsOf(await db.collection(ACCOUNTS).where("email", "==", email).get());
++  const ties = (await Promise.all(accounts.map(({ parentId, district }) => ofDistrict(db, TIES, district).where("parentId", "==", parentId).get()))).flatMap(rowsOf);
++  const found = parentsToWrite({ address: email, accounts, ties, today });
++  const shut = await Promise.all(found.map(({ district }) => whyShut(deps, district)));
++  return found.filter((_, at) => shut[at] === null);
++}
++
++async function savePass({ db, stamp, nowMs }, { kind, parentId, district, secret }, transaction) {
++  const { parentPass } = await load("parentSignIn");
++  const secretHash = hashOf(kind, secret);
++  const ref = db.collection(PASSES).doc(secretHash);
++  transaction.create(ref, stamp(ref, parentPass({ kind, parentId, district, secretHash, now: nowMs })));
++}
++
++/**
++ * Sends each parent with this address their link: one for each district. The
++ * person who asked is told PARENT_START_ANSWER before any of this runs, and
++ * nothing that happens here reaches them. At most one link a minute each.
++ */
++async function sendParentLinks(deps, { address }) {
++  const { db, nowMs, randomBytes, sendLink } = deps;
++  if (typeof sendLink !== "function") return { sent: 0 };
++  let sent = 0;
++  for (const { parentId, district, email } of await parentsOfAddress(deps, address)) {
++    const secret = Buffer.from(randomBytes(32)).toString("base64url");
++    // eslint-disable-next-line no-await-in-loop
++    const mayGo = await db.runTransaction(async (transaction) => {
++      const { ref, account } = await accountIn(transaction, db, { district, parentId });
++      if (nowMs - (account.lastLinkAtMs ?? 0) < LINK_EVERY_MS) return false;
++      await savePass(deps, { kind: "link", parentId, district, secret }, transaction);
++      transaction.update(ref, { lastLinkAtMs: nowMs });
++      return true;
++    });
++    if (mayGo) {
++      // eslint-disable-next-line no-await-in-loop
++      await sendLink({ email, district, secret });
++      sent += 1;
++    }
++  }
++  return { sent };
++}
++
++/** A code for the office to show one parent in person. It is given once and never stored. */
++async function parentOfficeCode(deps, { district, parentId }) {
++  const { db, randomBytes } = deps;
++  const { OFFICE_CODE_LENGTH, officeCodeFrom } = await load("parentSignIn");
++  if (await whyShut(deps, district)) throw new ParentListError("Parents of this district cannot sign in now.");
++  const code = officeCodeFrom(randomBytes(OFFICE_CODE_LENGTH));
++  await db.runTransaction(async (transaction) => {
++    const { account } = await accountIn(transaction, db, { district, parentId });
++    if (account.turnedOff) throw new ParentListError("This parent is switched off.");
++    await savePass(deps, { kind: "office", parentId, district, secret: code }, transaction);
++  });
++  return { code };
++}
++
++/** Marks a parent as in, and gives the sign-in the server will make for them. */
++async function sessionFor(transaction, db, { district, parentId }) {
++  const { parentSessionClaims, parentUid } = await load("parentSignIn");
++  const ref = db.collection(ACCOUNTS).doc(parentId);
++  const account = (await transaction.get(ref)).data();
++  if (!account || account.district !== district || account.turnedOff) throw new ParentRefusal();
++  return { uid: parentUid({ district, parentId }), claims: parentSessionClaims({ district, parentId }), write: () => transaction.update(ref, { hasSignedIn: true }) };
++}
++
++/** Opens a link or an office code, once. Returns { uid, claims } for the server to sign in, or refuses. */
++async function finishWithPass(deps, { link = null, code = null }) {
++  const { db, nowMs } = deps;
++  const { decideParentPass, readOfficeCode } = await load("parentSignIn");
++  const secret = code === null ? link : readOfficeCode(code);
++  if (typeof secret !== "string" || !secret) throw new ParentRefusal();
++  const secretHash = hashOf(code === null ? "link" : "office", secret);
++  return db.runTransaction(async (transaction) => {
++    const ref = db.collection(PASSES).doc(secretHash);
++    const pass = decideParentPass({ record: (await transaction.get(ref)).data(), secretHash, now: nowMs });
++    if (!pass.opens || await whyShut(deps, pass.district, (each) => transaction.get(each))) throw new ParentRefusal();
++    const { uid, claims, write } = await sessionFor(transaction, db, pass);
++    transaction.update(ref, { usedAtMs: nowMs });
++    write();
++    return { uid, claims };
++  });
++}
++
++/**
++ * Signs in a parent Google has just vouched for. A parent in two districts is
++ * asked which one, and only now that the address is proven theirs.
++ */
++async function finishWithGoogle(deps, { auth, district = null }) {
++  const { db } = deps;
++  const { provenGoogleAddress } = await load("parentSignIn");
++  const found = await parentsOfAddress(deps, provenGoogleAddress(auth));
++  if (found.length > 1 && !district) return { choose: found.map((each) => each.district).sort() };
++  const parent = district ? found.find((each) => each.district === district) : found[0];
++  if (!parent) throw new ParentRefusal();
++  return db.runTransaction(async (transaction) => {
++    const { uid, claims, write } = await sessionFor(transaction, db, parent);
++    write();
++    return { uid, claims };
++  });
++}
++
++/* ---------------------------------------------------- what a parent opens */
++
++/** A child as the parent's page names them: never by number. */
++const childKeyOf = (parent, studentId) => hashOf("child", parent.district, parent.parentId, studentId).slice(0, 16);
++
++/** The parent this request is from, and their own children, or a refusal. Asked again for every page. */
++async function parentAndChildren(deps, auth) {
++  const { db, nowMs, today, districtChoice } = deps;
++  const [{ parentFromSignIn }, { childrenOfParent }] = [await load("parentSignIn"), await load("parentAccess")];
++  const parent = parentFromSignIn(auth, { now: nowMs });
++  if (!parent || await whyShut(deps, parent.district)) throw new ParentRefusal();
++  const account = (await db.collection(ACCOUNTS).doc(parent.parentId).get()).data();
++  if (!account || account.district !== parent.district || account.turnedOff) throw new ParentRefusal();
++  const [ties, choice] = [rowsOf(await ofDistrict(db, TIES, parent.district).where("parentId", "==", parent.parentId).get()), await districtChoice(parent.district)];
++  const rows = ties.length ? await db.getAll(...ties.map(({ studentId }) => db.collection("grades").doc(studentId)), {
++    fieldMask: ["district", "status", "mergedInto", "classId", "classJoinedAt", "pastClasses", "gradesByAssignment"],
++  }) : [];
++  const children = rows.filter((row) => row.exists).map((row) => ({ ...row.data(), studentId: row.id }));
++  const theirs = childrenOfParent({ parent, ties, children, districtChoice: choice, today });
++  if (!theirs.length) throw new ParentRefusal();
++  return { parent, ties, choice, children: children.filter(({ studentId }) => theirs.includes(studentId)) };
++}
++
++async function lessonsGivenTo({ db, nowMs }, child) {
++  const { lessonsForChild } = await load("parentLessonChoice");
++  const classIds = [...new Set([child.classId, ...(child.pastClasses || []).map(({ classId }) => classId)])].filter(Boolean);
++  if (!classIds.length) return [];
++  // 21 classes at most (PAST_CLASSES_KEPT), and a query may name 30.
++  const found = await ofDistrict(db, "assignments", child.district).where("assignedClassIds", "array-contains-any", classIds).get();
++  return lessonsForChild({ assignments: found.docs.map((doc) => ({ ...doc.data(), id: doc.id })), child, now: nowMs });
++}
++
++/** Each of this parent's children, by course and period, with the lessons their class was given. */
++async function parentHome(deps, { auth }) {
++  const { db, today } = deps;
++  const [{ readAsParent }, { courseLabel }] = [await load("parentAccess"), await load("classModel")];
++  const { parent, ties, choice, children } = await parentAndChildren(deps, auth);
++  return { children: await Promise.all(children.map(async (child) => {
++    const [lessons, room] = await Promise.all([lessonsGivenTo(deps, child), child.classId ? db.collection("classes").doc(child.classId).get() : null]);
++    const { course, period } = room?.data() ?? {};
++    return {
++      childKey: childKeyOf(parent, child.studentId),
++      course: course ? courseLabel(course) : null,
++      period: period ?? null,
++      lessons: lessons.flatMap(({ lessonId, title, classOpenedOn, classDueOn }) => {
++        const read = readAsParent({
++          parent, ties, child, part: "lessons", districtChoice: choice, today,
++          record: { studentId: child.studentId, district: child.district, studentCanSee: true, title, classOpenedOn, classDueOn },
++        });
++        return read.ok ? [{ lessonId, ...read.values }] : [];
++      }),
++    };
++  })) };
++}
++
++/** One lesson of one of this parent's children, to look at. */
++async function parentLesson(deps, { auth, childKey, lessonId }) {
++  const { db, nowMs, today, makeLesson } = deps;
++  const [{ decideParentRead }, { lessonForChild }] = [await load("parentAccess"), await load("parentLessonChoice")];
++  const { parent, ties, choice, children } = await parentAndChildren(deps, auth);
++  const child = children.find(({ studentId }) => childKeyOf(parent, studentId) === childKey);
++  if (!child || typeof lessonId !== "string" || !/^[^/]{1,200}$/.test(lessonId)) throw new ParentRefusal();
++  const found = await db.collection("assignments").doc(lessonId).get();
++  const assignment = found.exists ? { ...found.data(), id: found.id } : null;
++  const given = assignment && lessonForChild({ assignment, child, now: nowMs });
++  const allowed = given && decideParentRead({
++    parent, ties, child, part: "lessons", districtChoice: choice, today,
++    record: { studentId: child.studentId, district: child.district, studentCanSee: true },
++  }).allowed;
++  if (!allowed) throw new ParentRefusal();
++  return makeLesson({ assignment, open: given.sections });
++}
++
++module.exports = {
++  ParentListError, ParentRefusal,
++  finishWithGoogle, finishWithPass, loadParentList, parentHome, parentLesson, parentOfficeCode, sendParentLinks, setParentTurnedOff, studentsWithNoParent,
++};
+diff --git a/tests/integration/parentStore.test.mjs b/tests/integration/parentStore.test.mjs
+new file mode 100644
+index 000000000..765c9daee
+--- /dev/null
++++ b/tests/integration/parentStore.test.mjs
+@@ -0,0 +1,334 @@
++/*
++ * A PARENT'S RECORDS, SIGN-IN AND LESSONS, AGAINST REAL FIRESTORE
++ * (functions/lib/parentStore.js, parentLessonSheet.js; the owner's Q993 to
++ * Q998, Q1000 and Q1001). Two made-up districts, made-up people. Its own
++ * project on the emulator, because it sets the district switch.
++ * Run through npm run test:challenge-finish.
++ */
++import test, { after, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { randomBytes } from 'node:crypto';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { standInParentViewForTest } from '../../functions/shared/parentAccess.mjs';
++import { PARENT_LIST_GENERATION } from '../../functions/shared/parentSignIn.mjs';
++
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'this suite writes, and only ever to the emulator');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(path.join(repo, 'functions/index.js'));
++const { deleteApp, initializeApp } = require('firebase-admin/app');
++const { getFirestore } = require('firebase-admin/firestore');
++const store = require('./lib/parentStore.js');
++const { parentLessonOf } = require('./lib/parentLessonSheet.js');
++const app = initializeApp({ projectId: 'mathmaster-parent-store' }, 'parent-store');
++const db = getFirestore(app);
++after(() => deleteApp(app));
++
++const NORTH = 'made-up-north';
++const SOUTH = 'made-up-south';
++const NOW = Date.parse('2027-02-10T18:00:00Z');
++const MINUTE = 60_000;
++const HEAD = 'Parent number,Parent name,Parent email,Student number,Access,Starts on,Ends on';
++const MARA = 'P-1,Mara Example,mara@example.test,1001,yes,,';
++const DOV_NO = 'P-2,Dov Example,dov@example.test,1001,no,,';
++const RAE = 'P-3,Rae Sample,rae@example.test,1002,yes,,';
++const SOUTH_MARA = 'Q-1,Mara Example,mara@example.test,1001S,yes,,';
++
++let sent;
++let stamped;
++const deps = (more = {}) => ({
++  db, nowMs: NOW, today: '2027-02-10', randomBytes, makeLesson: parentLessonOf,
++  stamp: (ref, record) => { stamped.push([ref.parent.id, record.district]); return record; },
++  districtChoice: async (id) => ({ id, parentView: true, parts: ['lessons'] }),
++  sendLink: async (link) => { sent.push(link); },
++  ...more,
++});
++const question = (id, more = {}) => ({ questionId: id, id, type: 'multiAnswer', prompt: `Prompt ${id}`, answerFields: [{ id: 'a', label: 'Total', answer: 'made-up-answer-42' }], ...more });
++const LESSON = {
++  title: 'Two-step equations', district: NORTH, assignedClassIds: ['class-a'], schemaVersion: 5, releaseAt: '2027-02-01T14:00:00Z', dueAt: '2027-02-12T23:00:00Z',
++  sections: [{ id: 's1', role: 'classwork', questions: [question('cw-1')] }, { id: 's2', role: 'practice', questions: [question('pr-1')] }, { id: 's3', role: 'dol', questions: [question('dol-1')] }],
++  sectionAccess: { practice: { defaultState: 'closed' } }, studentOverrides: { 1001: { dueAt: '2027-03-01' } },
++};
++const world = {
++  'grades/1001': { district: NORTH, classId: 'class-a', displayName: 'Ana Madeup', profile: { supports: ['made-up-support'] }, gradesByAssignment: { 'lesson-1': { score: 61 } } },
++  'grades/1002': { district: NORTH, classId: 'class-b', displayName: 'Ben Madeup' },
++  'grades/1003': { district: NORTH, classId: 'class-a', displayName: 'Cy Madeup' },
++  'grades/1001S': { district: SOUTH, classId: 'class-s', displayName: 'Other Madeup' },
++  'classes/class-a': { district: NORTH, name: 'Period 3 inclusion', course: 'algebra1', period: '3rd Period', teacherOfRecord: 'teacher@example.test' },
++  'classes/class-b': { district: NORTH, course: 'algebra2', period: '5th Period' },
++  'assignments/lesson-1': LESSON,
++  'assignments/lesson-b': { ...LESSON, title: 'For the other class', assignedClassIds: ['class-b'] },
++  'assignments/lesson-s': { ...LESSON, title: 'For the other district', district: SOUTH, assignedClassIds: ['class-a', 'class-s'] },
++  'assignments/quiz-1': { ...LESSON, title: 'A quiz', assignmentType: 'quiz' },
++  'assignments/later': { ...LESSON, title: 'Not open yet', releaseAt: '2027-02-11T14:00:00Z' },
++  'platformFlags/districtTenancy': { enforced: true },
++};
++const clear = async () => { for (const collection of await db.listCollections()) await db.recursiveDelete(collection); };
++beforeEach(async () => {
++  sent = [];
++  stamped = [];
++  await clear();
++  for (const [place, record] of Object.entries(world)) await db.doc(place).set(record);
++});
++
++const list = (...lines) => [HEAD, ...lines].join('\n');
++const load = async (text, { district = NORTH, secondYes, ...more } = {}) => {
++  const { key } = await store.loadParentList(deps(more), { district, text });
++  return store.loadParentList(deps(more), { district, text, confirm: { key, secondYes } });
++};
++const all = async (collection) => (await db.collection(collection).get()).docs.map((doc) => doc.data());
++const parentId = async (parentNumber, district = NORTH) => (await all('parentAccounts')).find((each) => each.parentNumber === parentNumber && each.district === district).parentId;
++const withView = async (run) => { const undo = standInParentViewForTest({ on: true, openParts: ['lessons'], rulesReady: true }); try { return await run(); } finally { undo(); } };
++const refused = (promise, why) => assert.rejects(promise, (error) => { assert.ok(error instanceof store.ParentRefusal, `${why}: ${error.stack}`); assert.equal(error.message, new store.ParentRefusal().message); return true; }, why);
++const session = ({ uid, claims }, at = NOW) => ({ uid, token: { ...claims, auth_time: at / 1000, firebase: { sign_in_provider: 'custom' } } });
++const signIn = async (address = 'mara@example.test', district = NORTH) => {
++  sent = [];
++  await store.sendParentLinks(deps(), { address });
++  return store.finishWithPass(deps(), { link: sent.find((each) => each.district === district).secret });
++};
++
++test('reading a list writes nothing; the plan a person read is the plan that is loaded', async () => {
++  const text = list(MARA, DOV_NO, RAE);
++  const plan = await store.loadParentList(deps(), { district: NORTH, text });
++  assert.equal(plan.loaded, false);
++  assert.deepEqual(plan.counts, { starts: 2, stops: 0, letBackIn: 0, same: 0, notHere: 0 });
++  for (const collection of ['parentAccounts', 'parentStudentLinks', 'parentListStates']) assert.deepEqual(await all(collection), [], collection);
++
++  await assert.rejects(store.loadParentList(deps(), { district: NORTH, text, confirm: { key: 'another' } }), store.ParentListError);
++  await assert.rejects(store.loadParentList(deps(), { district: NORTH, text: list(MARA), confirm: { key: plan.key } }), store.ParentListError);
++  assert.deepEqual(await all('parentAccounts'), []);
++  await db.doc('grades/1002').update({ status: 'disabled' });
++  await assert.rejects(store.loadParentList(deps(), { district: NORTH, text, confirm: { key: plan.key } }), store.ParentListError, 'a student left since the plan was read');
++  await db.doc('grades/1002').update({ status: 'active' });
++
++  assert.equal((await store.loadParentList(deps(), { district: NORTH, text, confirm: { key: plan.key } })).loaded, true);
++  assert.deepEqual((await all('parentAccounts')).map(({ parentId: _, ...account }) => account).sort((a, b) => a.parentNumber.localeCompare(b.parentNumber)), [
++    { district: NORTH, parentNumber: 'P-1', name: 'Mara Example', email: 'mara@example.test', turnedOff: false, hasSignedIn: false },
++    { district: NORTH, parentNumber: 'P-2', name: 'Dov Example', email: null, turnedOff: false, hasSignedIn: false },
++    { district: NORTH, parentNumber: 'P-3', name: 'Rae Sample', email: 'rae@example.test', turnedOff: false, hasSignedIn: false },
++  ]);
++  assert.deepEqual((await all('parentStudentLinks')).map(({ studentId, access }) => [studentId, access]).sort(), [['1001', 'no'], ['1001', 'yes'], ['1002', 'yes']]);
++  assert.deepEqual(await all('parentListStates'), [{ district: NORTH, generation: PARENT_LIST_GENERATION, loadedAtMs: NOW }]);
++  assert.ok(stamped.length >= 7 && stamped.every(([, district]) => district === NORTH), 'every record is stamped with its district');
++});
++
++test('a list with a problem, and one that lets somebody back in, are not loaded on one yes', async () => {
++  await assert.rejects(load(list(MARA, RAE.replace(',yes,', ',maybe,'))), store.ParentListError);
++  await load(list(MARA, DOV_NO));
++  await assert.rejects(load(list(MARA, DOV_NO.replace(',no,', ',yes,'))), store.ParentListError);
++  assert.equal((await load(list(MARA, DOV_NO.replace(',no,', ',yes,')), { secondYes: true })).counts.letBackIn, 1);
++});
++
++test('loading the same list twice keeps one record for each parent, and one for each parent and child', async () => {
++  await load(list(MARA, RAE));
++  const before = [await all('parentAccounts'), await all('parentStudentLinks')];
++  assert.deepEqual((await load(list(MARA, RAE))).counts, { starts: 0, stops: 0, letBackIn: 0, same: 2, notHere: 0 });
++  assert.deepEqual([await all('parentAccounts'), await all('parentStudentLinks')], before);
++});
++
++test('one district\'s list touches nothing of another\'s', async () => {
++  await load(list(SOUTH_MARA), { district: SOUTH });
++  await load(list(MARA));
++  await load(list(RAE), { secondYes: true });
++  assert.deepEqual((await all('parentStudentLinks')).filter(({ district }) => district === SOUTH).map(({ access }) => access), ['yes']);
++});
++
++test('if it stops half way the no\'s are in and nobody is let in', async () => {
++  await load(list(MARA, DOV_NO));
++  const text = list(MARA.replace(',yes,', ',no,'), RAE);
++  const { key } = await store.loadParentList(deps(), { district: NORTH, text });
++  let batches = 0;
++  const failing = new Proxy(db, { get: (target, name) => {
++    if (name === 'batch') return () => { batches += 1; if (batches > 1) throw new Error('made up'); return target.batch(); };
++    const value = target[name];
++    return typeof value === 'function' ? value.bind(target) : value;
++  } });
++  await assert.rejects(store.loadParentList(deps({ db: failing }), { district: NORTH, text, confirm: { key, secondYes: true } }), /made up/);
++  assert.deepEqual((await all('parentStudentLinks')).map(({ access }) => access), ['no', 'no']);
++});
++
++test('as shipped every door is shut: no link, no code, no sign-in, no page', async () => {
++  await load(list(MARA));
++  await store.sendParentLinks(deps(), { address: 'mara@example.test' });
++  assert.deepEqual(sent, []);
++  await assert.rejects(store.parentOfficeCode(deps(), { district: NORTH, parentId: await parentId('P-1') }), store.ParentListError);
++  const undo = standInParentViewForTest({ on: true, openParts: ['lessons'] });
++  try {
++    await store.sendParentLinks(deps(), { address: 'mara@example.test' });
++    assert.deepEqual(sent, [], 'the view on, but the database rules not ready');
++  } finally { undo(); }
++  const real = await withView(() => signIn());
++  await refused(store.parentHome(deps(), { auth: session(real) }), 'a session from before it was switched off');
++});
++
++test('a parent signs in by their link, once, and sees their own child\'s lessons and no more', () => withView(async () => {
++  await load(list(MARA, DOV_NO, RAE));
++  await store.sendParentLinks(deps(), { address: ' MARA@example.test ' });
++  assert.deepEqual(sent.map(({ email, district }) => [email, district]), [['mara@example.test', NORTH]]);
++  const [{ secret }] = sent;
++  assert.ok(!JSON.stringify(await all('parentSignInLinks')).includes(secret), 'the secret is not stored');
++  const mine = await store.finishWithPass(deps(), { link: secret });
++  await refused(store.finishWithPass(deps(), { link: secret }), 'a second time');
++  assert.deepEqual(mine.claims, { role: 'parent', parentId: await parentId('P-1'), district: NORTH });
++  assert.equal((await all('parentAccounts')).find(({ parentNumber }) => parentNumber === 'P-1').hasSignedIn, true);
++
++  const home = await store.parentHome(deps(), { auth: session(mine) });
++  assert.equal(home.children.length, 1);
++  const [{ childKey, ...child }] = home.children;
++  assert.deepEqual(child, { course: 'Algebra I', period: '3rd Period', lessons: [{ lessonId: 'lesson-1', title: 'Two-step equations', classOpenedOn: '2027-02-01', classDueOn: '2027-02-12' }] });
++  const lesson = await store.parentLesson(deps(), { auth: session(mine), childKey, lessonId: 'lesson-1' });
++  assert.deepEqual(lesson.sections.map(({ name, questions }) => [name, questions.map(({ prompt }) => prompt)]), [['Classwork', ['Prompt cw-1']]], 'the locked practice and the exit ticket are not there');
++  for (const secretWord of ['Ana', 'Madeup', '1001', 'inclusion', 'teacher@', '61', 'made-up-support', 'made-up-answer', 'made-up-north', '2027-03-01']) {
++    assert.ok(!JSON.stringify([home, lesson]).includes(secretWord), secretWord);
++  }
++}));
++
++test('no lesson of another class, another district, a quiz, or one not open yet, by any id', () => withView(async () => {
++  await load(list(MARA, RAE));
++  const auth = session(await signIn());
++  const [{ childKey }] = (await store.parentHome(deps(), { auth })).children;
++  const rae = session(await signIn('rae@example.test'));
++  const [{ childKey: benKey }] = (await store.parentHome(deps(), { auth: rae })).children;
++  for (const lessonId of ['lesson-b', 'lesson-s', 'quiz-1', 'later', 'not-there', '', 'a/b', '../grades/1001', null, undefined, {}]) await refused(store.parentLesson(deps(), { auth, childKey, lessonId }), String(lessonId));
++  for (const key of [benKey, '1001', '', null, undefined]) await refused(store.parentLesson(deps(), { auth, childKey: key, lessonId: 'lesson-1' }), String(key));
++  await refused(store.parentLesson(deps(), { auth: rae, childKey, lessonId: 'lesson-1' }), 'another parent with this child\'s key');
++}));
++
++test('an address that is not on the list, is kept out, or is shared gets no link, and the asker cannot tell', () => withView(async () => {
++  await load(list(MARA, DOV_NO, RAE, 'P-4,One Shared,both@example.test,1003,yes,,', 'P-5,Two Shared,both@example.test,1003,no,,'));
++  for (const address of ['nobody@example.test', 'dov@example.test', 'both@example.test', '', null, {}]) await store.sendParentLinks(deps(), { address });
++  assert.deepEqual(sent, []);
++}));
++
++test('one link a minute, and a link is no good after fifteen', () => withView(async () => {
++  await load(list(MARA));
++  const ask = (nowMs) => store.sendParentLinks(deps({ nowMs }), { address: 'mara@example.test' });
++  await ask(NOW); await ask(NOW + MINUTE - 1);
++  assert.equal(sent.length, 1);
++  await ask(NOW + MINUTE);
++  assert.equal(sent.length, 2);
++  await refused(store.finishWithPass(deps({ nowMs: NOW + 16 * MINUTE }), { link: sent[1].secret }), 'too late');
++}));
++
++test('two presses of one link at the same time let in one', () => withView(async () => {
++  await load(list(MARA));
++  await store.sendParentLinks(deps(), { address: 'mara@example.test' });
++  const tries = await Promise.allSettled([1, 2, 3].map(() => store.finishWithPass(deps(), { link: sent[0].secret })));
++  assert.equal(tries.filter(({ status }) => status === 'fulfilled').length, 1);
++}));
++
++test('when the district says no, or switches a parent off, the next page refuses and so does the next link', () => withView(async () => {
++  await load(list(MARA, RAE));
++  const auth = session(await signIn());
++  assert.ok(await store.parentHome(deps(), { auth }));
++  const id = await parentId('P-1');
++  await store.setParentTurnedOff(deps(), { district: NORTH, parentId: id, off: true });
++  await refused(store.parentHome(deps(), { auth }), 'switched off');
++  sent = [];
++  await store.sendParentLinks(deps({ nowMs: NOW + 5 * MINUTE }), { address: 'mara@example.test' });
++  assert.deepEqual(sent, []);
++  await load(list(MARA, RAE));
++  await refused(store.parentHome(deps(), { auth }), 'the list loaded again does not switch them back on');
++  await load(list(MARA.replace('mara@', 'new@'), RAE));
++  await refused(store.parentHome(deps(), { auth }), 'nor does a new address');
++  await load(list(MARA, RAE));
++  await assert.rejects(store.parentOfficeCode(deps(), { district: NORTH, parentId: id }), store.ParentListError);
++  await store.setParentTurnedOff(deps(), { district: NORTH, parentId: id, off: false });
++  assert.ok(await store.parentHome(deps(), { auth }));
++  await load(list(MARA.replace(',yes,', ',no,'), RAE), { secondYes: true });
++  await refused(store.parentHome(deps(), { auth }), 'the list says no');
++  await refused(store.finishWithPass(deps(), { link: 'made-up' }), 'a guess');
++}));
++
++test('a parent sees only the children the district said yes to', () => withView(async () => {
++  await load(list(MARA, MARA.replace('1001', '1002').replace(',yes,', ',no,'), MARA.replace('1001', '1003')));
++  const { children } = await store.parentHome(deps(), { auth: session(await signIn()) });
++  assert.deepEqual(children.map(({ course }) => course), ['Algebra I', 'Algebra I']);
++}));
++
++test('a link already sent opens nothing once the district has switched the view off', () => withView(async () => {
++  await load(list(MARA));
++  await store.sendParentLinks(deps(), { address: 'mara@example.test' });
++  const [{ secret }] = sent;
++  await refused(store.finishWithPass(deps({ districtChoice: async (id) => ({ id, parentView: false }) }), { link: secret }), 'off since');
++  assert.ok(await store.finishWithPass(deps(), { link: secret }), 'a refusal does not use the link up');
++}));
++
++test('a link already sent does not let in a parent switched off since', () => withView(async () => {
++  await load(list(MARA));
++  await store.sendParentLinks(deps(), { address: 'mara@example.test' });
++  await store.setParentTurnedOff(deps(), { district: NORTH, parentId: await parentId('P-1'), off: true });
++  await refused(store.finishWithPass(deps(), { link: sent[0].secret }), 'switched off after it was sent');
++}));
++
++test('the district\'s choice, its separation and its list each shut every page while they are not right', () => withView(async () => {
++  await load(list(MARA));
++  const auth = session(await signIn());
++  await refused(store.parentHome(deps({ districtChoice: async (id) => ({ id, parentView: false, parts: ['lessons'] }) }), { auth }), 'the district switched it off');
++  const noPart = deps({ districtChoice: async (id) => ({ id, parentView: true, parts: [] }) });
++  const [{ childKey, lessons }] = (await store.parentHome(noPart, { auth })).children;
++  assert.deepEqual(lessons, []);
++  await refused(store.parentLesson(noPart, { auth, childKey, lessonId: 'lesson-1' }), 'the district has not chosen lessons');
++  assert.ok(await store.parentLesson(deps(), { auth, childKey, lessonId: 'lesson-1' }));
++  await db.doc('platformFlags/districtTenancy').set({ enforced: false });
++  await refused(store.parentHome(deps(), { auth }), 'districts are not kept apart');
++  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
++  await db.doc(`parentListStates/${NORTH}`).set({ district: NORTH, generation: PARENT_LIST_GENERATION - 1 });
++  await refused(store.parentHome(deps(), { auth }), 'the list is from before a backup was put back');
++  await load(list(MARA));
++  assert.ok(await store.parentHome(deps(), { auth }));
++  await refused(store.parentHome(deps({ nowMs: NOW + 120 * MINUTE }), { auth }), 'after two hours');
++}));
++
++test('a student\'s, a teacher\'s, and another district\'s sign-in reach nothing', () => withView(async () => {
++  await load(list(MARA));
++  const mine = await signIn();
++  for (const [why, auth] of Object.entries({
++    nobody: null, student: { uid: 's', token: { role: 'student', studentId: '1001', district: NORTH } }, teacher: { uid: 't', token: { role: 'teacher', district: NORTH } },
++    otherDistrict: session({ uid: mine.uid.replace(NORTH, SOUTH), claims: { ...mine.claims, district: SOUTH } }),
++  })) await refused(store.parentHome(deps(), { auth }), why);
++}));
++
++test('a code from the office lets in the one parent it is for, once', () => withView(async () => {
++  await load(list('P-1,Mara Example,,1001,yes,,', RAE));
++  const id = await parentId('P-1');
++  const { code } = await store.parentOfficeCode(deps(), { district: NORTH, parentId: id });
++  assert.ok(!JSON.stringify(await all('parentSignInLinks')).includes(code));
++  await assert.rejects(store.parentOfficeCode(deps(), { district: SOUTH, parentId: id }), store.ParentListError);
++  await refused(store.finishWithPass(deps(), { link: code }), 'a code is not a link');
++  assert.equal((await store.finishWithPass(deps(), { code: code.toLowerCase().replace('-', ' ') })).claims.parentId, id);
++  await refused(store.finishWithPass(deps(), { code }), 'twice');
++  for (const typed of ['', 'AAAAA-AAAAA', null]) await refused(store.finishWithPass(deps(), { code: typed }), String(typed));
++}));
++
++test('with Google, a parent in one district is in, and one in two is asked which', () => withView(async () => {
++  await load(list(MARA));
++  const google = (email) => ({ uid: 'google', token: { email, email_verified: true, role: 'teacher', firebase: { sign_in_provider: 'google.com' } } });
++  assert.equal((await store.finishWithGoogle(deps(), { auth: google('mara@example.test') })).claims.district, NORTH);
++  await load(list(SOUTH_MARA), { district: SOUTH });
++  assert.deepEqual(await store.finishWithGoogle(deps(), { auth: google('mara@example.test') }), { choose: [NORTH, SOUTH] });
++  assert.equal((await store.finishWithGoogle(deps(), { auth: google('mara@example.test'), district: SOUTH })).claims.district, SOUTH);
++  await refused(store.finishWithGoogle(deps(), { auth: google('mara@example.test'), district: 'made-up-east' }), 'a district that does not list them');
++  await refused(store.finishWithGoogle(deps(), { auth: google('nobody@example.test') }), 'not on a list');
++  await refused(store.finishWithGoogle(deps(), { auth: { token: { ...google('mara@example.test').token, email_verified: false } } }), 'not proven');
++}));
++
++test('one address in two districts: each link opens its own', () => withView(async () => {
++  await load(list(MARA));
++  await load(list(SOUTH_MARA), { district: SOUTH });
++  for (const district of [NORTH, SOUTH]) {
++    await db.collection('parentAccounts').doc(await parentId(district === NORTH ? 'P-1' : 'Q-1', district)).update({ lastLinkAtMs: 0 });
++  }
++  await store.sendParentLinks(deps(), { address: 'mara@example.test' });
++  assert.deepEqual(sent.map(({ district }) => district).sort(), [NORTH, SOUTH]);
++  for (const { district, secret } of sent) assert.equal((await store.finishWithPass(deps(), { link: secret })).claims.district, district);
++}));
++
++test('the district\'s administrator sees which students have no parent who can sign in, in that district only', async () => {
++  await load(list(MARA, 'P-3,Rae Sample,,1002,yes,,'));
++  assert.deepEqual(await store.studentsWithNoParent(deps(), { district: NORTH }), [{ studentId: '1002', reason: 'noEmail' }, { studentId: '1003', reason: 'noParentListed' }]);
++  assert.deepEqual(await store.studentsWithNoParent(deps(), { district: SOUTH }), [{ studentId: '1001S', reason: 'noParentListed' }]);
++  await assert.rejects(store.setParentTurnedOff(deps(), { district: SOUTH, parentId: await parentId('P-1'), off: true }), store.ParentListError);
++  await assert.rejects(store.setParentTurnedOff(deps(), { district: NORTH, parentId: await parentId('P-1') }), store.ParentListError);
++});

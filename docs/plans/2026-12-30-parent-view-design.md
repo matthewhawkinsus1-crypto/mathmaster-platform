@@ -1,6 +1,6 @@
 # A parent's view: their own child, and nothing of another's
 
-**Date:** 30 December 2026. **For:** the owner. **Status:** design, waiting for ten answers. No parent can sign in, and no screen exists.
+**Date:** 30 December 2026. **For:** the owner. **Status:** you answered yes to all ten questions on 2 January 2027 (Q993 to Q1002). The pieces behind the screen are built and switched off. No parent can sign in, and no screen exists.
 **Read from:** `ad2e1ba374aa` on `claude/lane-after-release-set`. "Today" means what that code does. The live system was not checked.
 **The legal points are research, not legal advice.**
 
@@ -10,7 +10,7 @@ A full design was written on 22 December and audited: `docs/plans/2026-12-22-par
 
 1. puts its open questions to you as ten short ones;
 2. says what has changed in the code since;
-3. describes the one piece built now: a model that decides what a parent may read, switched off and used by nothing.
+3. describes the pieces built so far, switched off and reached by nothing.
 
 ## What the platform holds about families today
 
@@ -26,7 +26,7 @@ A full design was written on 22 December and audited: `docs/plans/2026-12-22-par
 
 ## The ten questions
 
-Each can be answered yes or no. I recommend **yes** to every one. They are posted for you as PV1 to PV10, in this order.
+**All ten answered yes,** 2 January 2027. They were posted as PV1 to PV10, in this order, and are Q993 to Q1002. Two limits came with the answers: **how a parent sees that their child receives accommodations is its own question** (posted as PV11), and **nothing is built on the 30 days** in question 7 until the legal research has checked it.
 
 | # | Question | Why |
 | --- | --- | --- |
@@ -62,19 +62,38 @@ No switch, district or teacher can open these: another student; any ranking or c
 
 ## What is built now
 
-`functions/shared/parentAccess.mjs`, as a patch (`slice-patches/parent-view/`), not applied. It answers one question: **may this parent read this part of this record about this child?**
+Six patches (`slice-patches/parent-view/`), none applied. No Cloud Function, screen or stored record uses them, and two switches are off.
 
-- **It is off, and every part is closed.** It assumes none of your ten answers. Each part a parent may read is opened by its own yes.
-- **The answer is no unless everything is yes:** the switch, the part, the district's choice, the parent's sign-in, the child, the district's word that they belong together, and the record itself.
-- **A sign-in with no role is a stranger,** to this model, and is refused.
-- **One "no" from the district wins** over any "yes", even if it was typed a little differently, and for that one parent only. The child's other household is not affected.
-- **Only named fields leave.** Something added to a record later cannot slip through. Dates are the class's, never the child's own, because a later date would show extra time.
-- **Every refusal is the same answer,** so it says nothing about anyone.
-- **Nothing uses it.** No sign-in, server function, database rule, stored record or screen.
+| # | Piece | What it does | Your answers |
+| --- | --- | --- | --- |
+| 01 | The one decision | Says whether this parent may read this part of this record about this child. No unless everything is yes. | all |
+| 02 | The district's list | Reads the list, says what loading it would change, and lists the students with no parent who can sign in. | Q993, Q998, Q1001 |
+| 03 | A lesson to look at | Shows each question whole, or says it cannot be shown here yet. Never an answer, hint or solution. | Q995, Q997 |
+| 04 | Which lessons | Only what the child's class was given, never sooner, by the class's own dates. Never a quiz or a Test. | Q995, Q996, Q997 |
+| 05 | How a parent gets in | A link that works once, Google, or a code shown at the office. Shut until the districts are fully kept apart. | Q994, Q998, Q1000, Q1002 |
+| 06 | The server's part | Keeps the list, signs a parent in, and hands over their own child's lessons. Tested on the emulator only. | the same |
+
+**Good news on the lesson.** On 23 December, the printed worksheet showed 44% of our questions whole, and the work was to stop below 95%. The worksheet has been mended since. **All 1,729 questions in our built-in and test lessons now pass the new check,** and each word, choice, card and table on the worksheet reaches the parent. That is measured against the worksheet. Nobody has looked at a finished page yet.
+
+**How it behaves**
+
+- **The list is the whole list.** A parent left off it is stopped. One row that cannot be read stops the whole list, because it could be the "no" that matters.
+- **A person reads the plan first.** Letting somebody back in, or stopping more than one parent in ten, asks for a second yes.
+- **The district says no, and the next page refuses.** The same when it switches one parent off. Loading the list again does not switch them back on.
+- **Every refusal is one sentence,** whatever the reason.
+- **After a backup is put back, every parent is shut out** until the district loads its list again.
+- **A sign-in lasts two hours.**
+- **A child is named by course and period,** never by name or number. The class's own name is not sent, because a teacher types it.
+
+**On a recommendation, not yet yours:** two hours; one in ten; each parent needs the district's own number for them; and two parents who share one email address each need an office code, because one of them may be kept out.
+
+**What it cannot do**
+
+- Notice a student's name that a teacher typed into a question or a title. The teacher guidance says not to.
+- Describe a picture to a blind parent. The words for a screen reader can give the answer away, so they are left out. The school can describe it. This needs its own work before the screen opens.
+- Send the link. How it is emailed is not chosen, and needs a trial with made-up accounts.
 
 How families and districts are kept apart in the rest of the platform: **detail with the owner.**
-
-**What it cannot do:** notice a student's name that a teacher typed into a lesson's title. The teacher guidance says not to.
 
 ## What comes next
 
@@ -82,14 +101,13 @@ How families and districts are kept apart in the rest of the platform: **detail 
 
 | Step | Waits for |
 | --- | --- |
-| **The rules step above** | Question 10, and a go-ahead for the exact lines. **Every step that lets a parent sign in waits for it.** |
-| Parent records and the district's list | Questions 1, 6, 7 and 10 |
-| Sign-in | The rules step, questions 2, 8 and 10, and a trial of the emailed link with made-up accounts |
-| The look-only lesson | Questions 3 and 10. **Quizzes and exit tickets stay hidden** until you have answered when they open. |
-| The families page | Questions 3, 5 and 10 |
-| The district's list of students with no sign-in | Questions 9 and 10 |
-| Grades | Question 4, after the first sign-in works |
-| Due dates and missing work | Question 4. Until it is answered, the model has no part for them. |
+| The rules step above | The integrator and you, by number. **Every step that lets a parent sign in waits for it.** |
+| Connect the server's part: its Cloud Functions, the closed records, the district's export and deletion, and a child's deletion | The audit of 01 to 06 |
+| The families page, in English first | The step above. Spanish is held for a second round. |
+| Grades, due dates and missing work (question 4) | After the first sign-in works |
+| Emailing the link | A trial with made-up accounts |
+| When a parent's details are deleted | The legal research on the 30 days. Nothing built so far has a date in it. |
+| Accommodations | Your answer to PV11 |
 
 **Rules for those steps, from the audit of the model:**
 

@@ -1,0 +1,8 @@
+export default [
+ ['const key = hashOf(plan, list)', 'const key = hashOf(list)'],
+ ['parent.change === "new" ?', 'true ?'],
+ ['if (account.turnedOff) throw new ParentListError', 'if (false) throw new ParentListError'],
+ ['|| await whyShut(deps, pass.district, (each) => transaction.get(each))', ''],
+ ['children: children.filter(({ studentId }) => theirs.includes(studentId)) };', 'children };'],
+ ['}).allowed;', '}) !== null;'],
+];
