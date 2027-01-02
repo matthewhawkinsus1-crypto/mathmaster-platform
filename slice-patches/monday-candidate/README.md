@@ -2,27 +2,28 @@
 
 **Not a deliverable.** The list closed on Friday 1 January 2027, 18:00 UTC. Each set goes to main as its own pull request, in this order; each is made on main after the one before it is there. This page says which patches, which tree each gives, and what was run on it.
 
-Base: main `39c9edb0c258`. 61 patches, no clash. **End tree: `804f32b3c087`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
+Base: main `39c9edb0c258`. 62 patches, no clash. **End tree: `a709300a41d6`.** Every patch, its branch, its sha256 and the tree after it: `FINAL-LIST.tsv`. Apply each with `git apply -3 --index`.
 
 | Pull request | Patches | Tree after it | Switch ledger, against the tree before it |
 | --- | --- | --- | --- |
 | 1. The keypad set, with `main-9` and `main-10`. **On main** since 2 January (`79087a5276b4`) | 16 | `1916d77183a1` | clean |
-| 2. The new student view, with `main-11`, 19b, 57x and 19c | 24 | `73fcd920c234` | clean |
-| 3. The switch-on set, with the look-alike set | 17 | `b49f7bf2aa15` | clean |
-| 4. The export mend | 1 | `3198cd74be39` | clean |
-| 5. The demo's patches 1 and 2 | 2 | `63ade0af969a` | clean |
-| 6. The classic view is checked (tests only) | 1 | `804f32b3c087` | clean |
+| 2. The new student view, with `main-11`, 19b, 57x, 19c and 19d | 25 | `6469ad86b0be` | clean |
+| 3. The switch-on set, with the look-alike set | 17 | `ca35b80d3408` | clean |
+| 4. The export mend | 1 | `e4135329d192` | clean |
+| 5. The demo's patches 1 and 2 | 2 | `c54a79ac1c45` | clean |
+| 6. The classic view is checked (tests only) | 1 | `a709300a41d6` | clean |
 
 **The ledger is clean only in this order.** Measured against today's main, the demo's tree is red: its hunks belong to screens the sets before it bring. So its pull request is opened when they are on main.
 
-**After the close** four patches came in, tests only, each taken by an audit. They change every tree after them; no other patch changed. The first two are last in the keypad set, for what its pull request showed in CI; the third is first in the new view's set, the fourth last in it.
+**After the close** five patches came in, tests only, each taken by an audit. They change every tree after them; no other patch changed. The first two are last in the keypad set, for what its pull request showed in CI; the third is first in the new view's set, the fourth and fifth last in it.
 
 - `main-9-GUARD-ON-CI-PLAYWRIGHT` (two files): without it every guarded browser script stops on CI's Playwright 1.55.0.
 - `main-10-SDK-PROBE-FAILS-NOTHING` (five files): the database library's own question whether the network is up is still blocked and said, but no longer fails a run. Any other address still does.
 - `main-11-A-HELD-FILE-WAITS-IN-THE-PAGE` (one browser script): on CI's Playwright the question script could stop half-way with "The object has been collected".
 - `19c-SUPPORTS-CHECK-WAITS-FOR-TRANSLATE` (one browser script): the check looked for Translate a moment before it was offered. It now waits, and asks for Read aloud and Translate both, not for one of them.
+- `19d-WEB-ADDRESS-JOB-IN-TWO` (the workflow and its test): the web-address job in CI took 23 to 25 of its 25 minutes. It is two jobs now; every step is kept and no limit is raised.
 
-The six trees as the list closed: `4b5f75cb343e`, `240871cfe875`, `5e318f105eea`, `0a644ab1ec7a`, `c51c170b4713`, `d7572223fe2a`. With `main-9` alone: `3ff47d4cb7aa`, `bd552a154e4e`, `fbeff4fac107`, `9630ca6bb23e`, `200a9a42db04`, `fb5ed51eebb5`. With `main-10` too: `1916d77183a1`, `f4d91c88cb92`, `d47de585d0eb`, `6ecee9686ed9`, `6e79e55da89c`, `2e1afe3055ee`. With `main-11` too: `1916d77183a1`, `eb3def0c5324`, `71fb04752486`, `479508cc1cf6`, `84612a4ee9f8`, `bd3e3067376b`.
+The six trees as the list closed: `4b5f75cb343e`, `240871cfe875`, `5e318f105eea`, `0a644ab1ec7a`, `c51c170b4713`, `d7572223fe2a`. With `main-9` alone: `3ff47d4cb7aa`, `bd552a154e4e`, `fbeff4fac107`, `9630ca6bb23e`, `200a9a42db04`, `fb5ed51eebb5`. With `main-10` too: `1916d77183a1`, `f4d91c88cb92`, `d47de585d0eb`, `6ecee9686ed9`, `6e79e55da89c`, `2e1afe3055ee`. With `main-11` too: `1916d77183a1`, `eb3def0c5324`, `71fb04752486`, `479508cc1cf6`, `84612a4ee9f8`, `bd3e3067376b`. With 19c too: `1916d77183a1`, `73fcd920c234`, `b49f7bf2aa15`, `3198cd74be39`, `63ade0af969a`, `804f32b3c087`.
 
 **First load** against main, sign-in / student Home / teacher Home, compressed: **+340 / +2,195 / -27,422 bytes**.
 
