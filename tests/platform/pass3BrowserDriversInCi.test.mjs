@@ -233,7 +233,7 @@ const DRIVERS = [
   // What prints from the dark theme is what prints from the light one: the worksheet PDF, pixel for pixel, and five screens' text and background colors.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/printFromDarkTheme']],
   // My Math Path's week: a skill with no published practice yet says so and offers no Start, and "Do this next" is one that can be started.
-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyPathReadySkills']],
+  ['student-teacher-journeys.yml', 'app-urls-2', 'teacher', ['teacherWorkflow/weeklyPathReadySkills']],
   // At 100%, 150% and 200% text the projector's lobby shows its count and Start Challenge can be pressed.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/projectorLobbyStartJourneys']],
   // Review shows each question with its numbers in, and counts them one way.
@@ -257,7 +257,7 @@ const DRIVERS = [
   // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
   ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+  ['student-teacher-journeys.yml', 'app-urls-2', 'teacher', ['scratchpadKept']],
   // The calculator's number keys, read where they are on the screen, in every mode.
   ['student-teacher-journeys.yml', 'pass3-student-journeys-2', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
