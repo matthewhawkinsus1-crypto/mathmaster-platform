@@ -1,15 +1,15 @@
 # 19e: nothing lies on the graphing calculator's keys
 
-The polish walk's row N130, mended. One patch, in the new student view only. **The owner's yes is not recorded yet.**
+The polish walk's row N130, mended. One patch, in the new student view only. The owner's yes: **Q1025**.
 
-`19e-NOTHING-ON-THE-GRAPHING-KEYS.patch`, sha256 `d9029875567c8045a076ee5e12c7585b77705c36eca53b9ac146d3c6b4b0b696`
+`19e-NOTHING-ON-THE-GRAPHING-KEYS.patch`, sha256 `2de92cd4d7f0dfdec9490f64eb4bf4660bee8f55c6a25875a0e11c6efd2858df`
 
 | On | Gives |
 | --- | --- |
-| the list's end tree `a709300a41d6` | `110a87e1db3c903f8e532355ef56a79907e0b4c9` |
-| main `39d45ba78f23` (tree `6469ad86b0be`), alone | `144eff39e8d20d15d11facd61398203d93b6e752` |
+| the list's end tree `a709300a41d6` | `261cd45ad920a154e0321ec15759303b69171236` |
+| main `39d45ba78f23` (tree `6469ad86b0be`), alone | `8da728fbec127d65ab7575d6d8591a84ded52714` |
 
-20 to 22 go on after it unchanged, ending `acb1ba3694ed`.
+20 to 22 go on after it unchanged, ending `9223a5d7aeac`.
 
 **The fault, reproduced on main and on the end tree.** Beside a question at 1366 (and 1280) wide the calculator is 360 wide and a key 46; the resize button covers 28 of Enter's 46. A press in the middle of Enter lands on it and adds no line, at 768, 720, 650, 633, 600 and 560 tall.
 
@@ -25,4 +25,4 @@ The polish walk's row N130, mended. One patch, in the new student view only. **T
 
 **Not changed, seen on the way.** In today's view, on the ABC keys, the resize button begins at Enter's very middle; on the other two key pages the middle is clear. A calculator a student makes as narrow as it goes should have the same fault there, by its sizes; not tried.
 
-**The switch ledger on the end tree, with or without 19e:** one change without a box and two records gone, all in `lessonLinksPreflight.js`. Not from here. 19e's own box is in the patch.
+**Order:** it opens as set 7, after sets 3 to 6 are on main, so that the switch ledger measures it against the tree before it, where it is clean. (All the sets at once against a main without set 3 show one change without a box in `lessonLinksPreflight.js`; that is the measuring, not a fault.)

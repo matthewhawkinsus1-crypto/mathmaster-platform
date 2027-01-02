@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/graphing-calculator-enter-key.md b/docs/plans/switch-ledger/notes/graphing-calculator-enter-key.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..bcc6ee9e5f775c8df1e9e790c4db7d1e982d9adc
+index 0000000000000000000000000000000000000000..90d8a6e1a101635680057f88495c3d0a6bc645b8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/graphing-calculator-enter-key.md
 @@ -0,0 +1,9 @@
 +# The graphing calculator's Enter key in the new student view
 +
-+Box **a**: a student sees it, in the new student view only. Asked for by the integrator after the polish walk found it (row N130). **The owner's yes is not recorded yet.**
++Box **a**: a student sees it, in the new student view only. The polish walk found it (row N130). The owner's own yes: **Q1025**.
 +
 +Beside a question on a school Chromebook (1366 wide) the calculator is narrow, and its round resize button lay over the middle of Enter: a press there added no line. The keys now leave the button 12 more pixels at their right edge, and it stands there, over nothing. Each key is still at least 44px wide. The part of the button that takes a press is 32px wide, was 44; it is as tall as before, and looks the same.
 +
@@ -14,13 +14,13 @@ index 0000000000000000000000000000000000000000..bcc6ee9e5f775c8df1e9e790c4db7d1e
 +
 +Today's view is not changed. Held by `tests/browser/newStudentViewQuestion.mjs` ("the graphing calculator's keys"), which presses the middle of Enter.
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-index cb47ace19826351c700f73dffd4502e80c2dcb87..89894313e6accdc44353498284685ee1902fd883 100644
+index cb47ace19826351c700f73dffd4502e80c2dcb87..d7f96520ffa33bf9f70510ae1301af5fe8502937 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -1,5 +1,6 @@
  [
  {"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"764573816528d115","at":"+143,5","box":"a","what":"In the new student view: nothing lies on any key of the graphing calculator, and its last row of keys stays in sight when a student moves it. The owner's yes for this one is not recorded yet (notes/graphing-calculator-enter-key.md)"},
++{"key":"764573816528d115","at":"+143,5","box":"a","what":"The owner's own yes, Q1025. In the new student view: nothing lies on any key of the graphing calculator, and its last row of keys stays in sight when a student moves it (notes/graphing-calculator-enter-key.md)"},
  {"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
