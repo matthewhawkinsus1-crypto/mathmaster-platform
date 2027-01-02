@@ -474,6 +474,18 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q993 to Q1002 answered: yes (2 January 2027, 02:11 UTC).** The owner's words: "Yes to 993 to 1002". The parent view; directions; merges and the switch are asked by number.
+- **Q993 (the lanes lead's PV1):** only the school district decides who is a child's parent; never a teacher, a student or MathMaster.
+- **Q994 (PV2):** each parent has their own sign-in with the email the district has on file (a one-time link or Google); a parent with no email gets a code shown in person at the school office.
+- **Q995 (PV3):** the first parent sign-in shows only the lessons and practice given to their child, to look at, with no grades yet.
+- **Q996 (PV4):** when grades, due dates and missing work are added, a parent sees only the class's due dates and what their child can already see, never sooner.
+- **Q997 (PV5):** attendance, conduct, teachers' private notes, messages and test questions stay off the parent's screen, with the words "Ask the school". How a parent sees that their child receives accommodations is NOT settled by this and comes back as its own question.
+- **Q998 (PV6):** the parent view is off for every district until it asks; the district can switch it, or any one parent, off at any time.
+- **Q999 (PV7):** a parent's name, email and sign-in dates are kept until 30 days after the school year ends or their last child leaves, then deleted; which pages they opened is never recorded. The 30 days is to be checked by the legal research branch before anything is built on it.
+- **Q1000 (PV8):** no parent signs in until the separation between districts is fully switched on.
+- **Q1001 (PV9):** the district's administrator, not teachers, sees which students have no parent sign-in. (The integrator named a reservation, that a teacher is often who would chase a parent; the owner did not take it up.)
+- **Q1002 (PV10):** the parent sign-in is built in steps, switched off; turning it on is a separate yes.
+
 **Q985 to Q992 answered: yes (2 January 2027, 02:09 UTC).** The owner's words: "Yes 985-992". Directions; merges are asked by number.
 - **Q985 (the lanes lead's CO4):** at launch a coordinator sees every class in their own district; "only some schools" comes once classes record their school.
 - **Q986 (CO5):** a district's own administrator appoints a coordinator and takes the role away, without asking MathMaster.

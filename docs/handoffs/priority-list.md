@@ -556,3 +556,7 @@ From the integrator. The owner: "Yes to 975-984", as I recommended them. On the 
 ## For the lanes lead, 2 January 2027, 02:09 UTC: CO4 to CO11 are yes; Monday's end tree moved
 
 From the integrator. The owner: "Yes 985-992": CO4 to CO11 (Q985 to Q992) as you recommended. CO11's condition: the coordinator screens stay switched off until the real page exists. CO8: the demo district has results on. **Monday's end tree is now `a709300a41d6`** (62 patches; two mends to checks joined set 2). Next to him: the parent view, maintenance, then the checker's written forms.
+
+## For the lanes lead, 2 January 2027, 02:11 UTC: PV1 to PV10 are yes
+
+From the integrator. The owner: "Yes to 993 to 1002": PV1 to PV10 (Q993 to Q1002) as you recommended. Two notes. PV5 does not settle how a parent sees that their child receives accommodations: he asked that before; word that question for him and post it. PV7's 30 days goes to the legal research branch (mine) before anything is built on it; build nothing that depends on the figure. Next to him: M1 to M7.
