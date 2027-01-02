@@ -1168,6 +1168,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/mathPathFunctions.js, firestore.rules',
     confirmed: true,
   },
+  classGoalCycles: {
+    holds: 'One goal cycle of one class: its number, its start and end dates, whether its teacher closed it early, and the settings its teacher chose (how many weeks, which kinds of goal students may pick, whether a student may change a goal alone, when the look back opens, whether the teacher keeps a short note when conferring). Nothing about any one student. Written only by the server, only for the class\'s teacher of record, only while the studentGoals switch and the goal cycles switch are on (both off as shipped).',
+    keyedBy: 'the class id + the cycle\'s number',
+    studentData: [],
+    other: 'the email of the teacher who started it',
+    readFrom: 'functions/mathPathFunctions.js (the goal cycle functions: the class\'s teacher of record, and a student of the class for the dates and choices only); nobody reads it from a browser (firestore.rules); never an administrator',
+    confirmed: true,
+  },
   studentGoalCheckIns: {
     holds: 'Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
     keyedBy: 'derived from the goal id + the week',
@@ -1185,7 +1193,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   studentGoals: {
-    holds: 'One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Shown to the student, and to the class\'s teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator.',
+    holds: 'One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Where the class runs a goal cycle (off as shipped), the goal may instead be of another kind the teacher left on (work turned in on time, weekly Path weeks, the score on the next Test), it names its cycle, and when the cycle stops its last figure is kept with it. Progress is otherwise not stored: it is read from the records the platform already keeps. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Shown to the student, and to the class\'s teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator.',
     keyedBy: 'random goal id',
     studentData: ['ids', 'work'],
     other: 'the class\'s and the student\'s teacher emails on the day it was set',

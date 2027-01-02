@@ -228,6 +228,8 @@ const WIRED = Object.freeze({
   'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],
   // A goal and its words, stamped with the caller's own sign-in (the goal-setting build, S1; the audit's defect A).
   'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
+  // A class's goal cycle, stamped with its teacher's sign-in; a goal set in it, with its student's.
+  'functions/lib/goalCycleStore.js': ['classGoalCycles', 'studentGoals'],
   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],

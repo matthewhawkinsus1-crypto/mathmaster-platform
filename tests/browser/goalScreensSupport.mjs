@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 
 export const serveScreens = async (port) => {
   const server = await createServer({ configFile: path.join(root, 'tests/browser/goalScreens.vite.config.mjs'), root, logLevel: 'error', server: { host: '127.0.0.1', port, strictPort: true, hmr: false } });

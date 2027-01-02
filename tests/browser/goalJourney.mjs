@@ -12,7 +12,9 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { checks, chromium, openScreens, printed, root, serveScreens } from './goalScreensSupport.mjs';
+import { checks, openScreens, printed, root, serveScreens } from './goalScreensSupport.mjs';
+
+const { chromium } = await import('./guardedBrowser.mjs');
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run it in the Firestore emulator (see the top of this file).');
 const functionsRequire = createRequire(path.join(root, 'functions/index.js'));

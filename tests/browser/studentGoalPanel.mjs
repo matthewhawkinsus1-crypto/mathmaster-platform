@@ -16,7 +16,7 @@
 // NO PRODUCTION CONTACT: the service is a stand-in and every request that is not local is aborted.
 import path from 'node:path';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium } = await import('./guardedBrowser.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
 const pictures = process.argv[2] || null;
 // Word for word the owner's (Q232), typed here so a change to the screen's copy is caught.

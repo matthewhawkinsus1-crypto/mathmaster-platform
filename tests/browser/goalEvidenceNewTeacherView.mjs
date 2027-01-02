@@ -12,7 +12,9 @@
 import path from 'node:path';
 import { createServer } from 'vite';
 import { initialsOf } from '../../src/platform/teacher/goalEvidenceModel.js';
-import { checks, chromium, printed, root } from './goalScreensSupport.mjs';
+import { checks, printed, root } from './goalScreensSupport.mjs';
+
+const { chromium } = await import('./guardedBrowser.mjs');
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 
 const pictures = process.argv[2] || null;

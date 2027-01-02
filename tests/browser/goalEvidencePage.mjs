@@ -15,7 +15,9 @@ import path from 'node:path';
 import { assignmentEvidence, buildGoalEvidence } from '../../functions/shared/goalEvidence.mjs';
 import { goalEndsAt, goalLastWeek } from '../../functions/shared/studentGoals.mjs';
 import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
-import { checks, chromium, fit, openScreens, printed, serveScreens } from './goalScreensSupport.mjs';
+import { checks, fit, openScreens, printed, serveScreens } from './goalScreensSupport.mjs';
+
+const { chromium } = await import('./guardedBrowser.mjs');
 
 const pictures = process.argv[2] || null;
 const DAY = 86400000;
