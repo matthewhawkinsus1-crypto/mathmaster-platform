@@ -1,0 +1,336 @@
+From d79208450e682549637c1a4fd8ca5687e0e05ac9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 00:12:55 +0000
+Subject: [PATCH] Teacher pages on a phone, pieces 6, 7, 9 and 10, after their
+ audit, second file: the keyboard under a notice, and a phone on its side
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |  4 +--
+ .../teacher/phone/assignPhone.css.json        |  2 +-
+ .../teacher/phone/assignmentsPhone.css.json   |  2 +-
+ .../phone/questionEditorPhone.css.json        |  2 +-
+ .../teacher/phone/reviewPhone.css.json        |  2 +-
+ src/components/teacher/phone/assignPhone.css  |  3 +-
+ .../teacher/phone/assignmentsPhone.css        |  4 +--
+ .../teacher/phone/questionEditorPhone.css     |  4 ++-
+ src/components/teacher/phone/reviewPhone.css  |  4 ++-
+ .../teacherPhoneAssignJourneys.mjs            | 27 +++++++++++++++--
+ .../teacherPhoneAssignmentsJourneys.mjs       | 16 ++++++++++
+ .../teacherPhoneQuestionEditorJourneys.mjs    | 29 +++++++++++++++++--
+ .../teacherPhoneReviewJourneys.mjs            | 29 +++++++++++++++++--
+ 13 files changed, 108 insertions(+), 20 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index 2ee95e014..f1a4217d8 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -8,13 +8,13 @@ page's code is changed. Off, the whole build is the base's, byte for byte.
+ 
+ The form that gives a lesson its classes and dates fills the phone instead of opening far down the list. The same boxes in the same order, the same save; its heading is the form's own name. What is behind it is hidden until it closes. "Save Dates" and "Cancel" stay at the foot, and a notice sits above them. Held by `tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs`.
+ 
+-After its audit: a notice taller than a short phone at large text scrolls inside itself, so it can always be closed; the same in the lesson review and the question editor.
++After its audit: a notice taller than a short phone at large text scrolls inside itself, so it can always be closed, and what the keyboard comes to stops above it; the same in the lesson review and the question editor.
+ 
+ ## Piece 2: the Assignments list
+ 
+ A lesson's box, name and menu are on one line with its facts under them; "Folder" and "Show" sit side by side; what is done to the ticked lessons is a bar above the navigation, in reach from anywhere in the list. The same cards in the same order, no word added. Held by `tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs`.
+ 
+-After its audit: what the keyboard comes to stops above the bar for ticked lessons, and the filters' rules reach this page only (TEAMS has filters of the same kind).
++After its audit: what the keyboard comes to stops above the bar for ticked lessons (and, on a very short screen, below the tabs at the top), and the filters' rules reach this page only (TEAMS has filters of the same kind).
+ 
+ ## Piece 3: the Library
+ 
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json
+index 34b5fb73c..8d97ca788 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"3d9faef976abe791","at":"+1,37 (added)","box":"b","what":"TEACHER-PHONE: The dates and classes form's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++{"key":"0f9dc8535850e3b0","at":"+1,38 (added)","box":"b","what":"TEACHER-PHONE: The dates and classes form's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json
+index 3b27dbfed..4a9e71d63 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6e2144a1593e24ce","at":"+1,38 (added)","box":"b","what":"TEACHER-PHONE: The Assignments list's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++{"key":"76861712b63ed0d7","at":"+1,38 (added)","box":"b","what":"TEACHER-PHONE: The Assignments list's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
+index 4e0fab79f..380f835ee 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"bdd4ffdc86bce2ab","at":"+1,30 (added)","box":"b","what":"TEACHER-PHONE: The question editor's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++{"key":"d3f39aaf8967e63c","at":"+1,32 (added)","box":"b","what":"TEACHER-PHONE: The question editor's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
+index 4ebab6d8c..d7d807a7a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/reviewPhone.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"bae008de481eb940","at":"+1,22 (added)","box":"b","what":"TEACHER-PHONE: The lesson review's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++{"key":"30cb272e1a515dfa","at":"+1,24 (added)","box":"b","what":"TEACHER-PHONE: The lesson review's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
+ ]
+diff --git a/src/components/teacher/phone/assignPhone.css b/src/components/teacher/phone/assignPhone.css
+index ba6f50c06..3de66e2bb 100644
+--- a/src/components/teacher/phone/assignPhone.css
++++ b/src/components/teacher/phone/assignPhone.css
+@@ -32,6 +32,7 @@
+   html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > button:nth-last-of-type(2) { grid-area: save; }
+   html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > button:nth-last-of-type(1) { grid-area: cancel; }
+   /* A notice sits above the two buttons, scrolls inside itself when it is taller than the room, and leaves room to bring the last class out from under it. */
+-  html[data-teacher-view='new'] body:has(.mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']) .mm-toast-viewport { top: auto; bottom: calc(30px + env(safe-area-inset-bottom) + 48 * var(--mm-px)); max-height: calc(100dvh - 46px - env(safe-area-inset-bottom) - 48 * var(--mm-px)); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
++  html[data-teacher-view='new'] body:has(.mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']) .mm-toast-viewport { top: auto; bottom: calc(30px + env(safe-area-inset-bottom) + 48 * var(--mm-px)); max-height: calc(100dvh - 46px - env(safe-area-inset-bottom) - 48 * var(--mm-px)); overflow-y: auto; overscroll-behavior: contain; }
+   html[data-teacher-view='new'] body:has(.mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']):has(.mm-toast) .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > div { padding-bottom: calc(230 * var(--mm-px)); }
++  html[data-teacher-view='new'] body:has(.mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']):has(.mm-toast) .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] { scroll-padding-bottom: min(calc(28px + 282 * var(--mm-px)), 55dvh); }
+ }
+diff --git a/src/components/teacher/phone/assignmentsPhone.css b/src/components/teacher/phone/assignmentsPhone.css
+index 88bb7ebfd..93ce51b31 100644
+--- a/src/components/teacher/phone/assignmentsPhone.css
++++ b/src/components/teacher/phone/assignmentsPhone.css
+@@ -32,7 +32,7 @@
+   /* What is done to the ticked lessons, above the navigation. */
+   html[data-teacher-view='new'] .mm-dashboard-content .mm-bulkbar { position: fixed; inset: auto 0 calc(48px + env(safe-area-inset-bottom) + 22.5 * var(--mm-px)); z-index: 25; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 0; }
+   html[data-teacher-view='new'] .mm-dashboard-content .mm-bulkbar :is(button, select) { min-height: 44px !important; max-width: 100%; }
+-  /* What the keyboard comes to stops above the bar, not under it. */
+-  html[data-teacher-view='new'] .mm-dashboard-content:has(.mm-bulkbar) :is([data-assignment-group], label) :is(button, input, select, summary) { scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom) + 70 * var(--mm-px)); }
++  /* What the keyboard comes to stops above the bar, not under it, and on a very short screen not under the tabs at the top. */
++  html[data-teacher-view='new'] .mm-dashboard-content:has(.mm-bulkbar) :is([data-assignment-group], label) :is(button, input, select, summary) { scroll-margin-bottom: min(calc(150px + env(safe-area-inset-bottom) + 70 * var(--mm-px)), 45dvh); }
+   html[data-teacher-view='new'] .mm-dashboard-content:has(.mm-bulkbar) { padding-bottom: calc(110px + 150 * var(--mm-px)) !important; }
+ }
+diff --git a/src/components/teacher/phone/questionEditorPhone.css b/src/components/teacher/phone/questionEditorPhone.css
+index 04adadae7..89f90f9af 100644
+--- a/src/components/teacher/phone/questionEditorPhone.css
++++ b/src/components/teacher/phone/questionEditorPhone.css
+@@ -6,7 +6,7 @@
+  */
+ @media (max-width: 600px) {
+   /* A notice sits above the buttons at the foot, not over the title and the way out, and scrolls inside itself when it is taller than the room. */
+-  html[data-teacher-view='new'] body:has([aria-label='Edit assignment questions']) .mm-toast-viewport { top: auto; bottom: calc(var(--mm-action-bar-height, 0px) + 8px); max-height: calc(100dvh - 16px - var(--mm-action-bar-height, 0px)); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
++  html[data-teacher-view='new'] body:has([aria-label='Edit assignment questions']) .mm-toast-viewport { top: auto; bottom: calc(var(--mm-action-bar-height, 0px) + 8px); max-height: calc(100dvh - 16px - var(--mm-action-bar-height, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+   html[data-teacher-view='new'] [role='presentation']:has(> [aria-label='Edit assignment questions']) { padding: 0 !important; }
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] { width: 100% !important; height: 100dvh; max-height: none !important; border-radius: 0 !important; text-align: left; }
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header { padding: 8px 12px !important; gap: 10px !important; }
+@@ -27,4 +27,6 @@
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div:last-child > button { border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); font: inherit; font-size: calc(13 * var(--mm-px)); font-weight: 700; padding: 4px 8px !important; }
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > footer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important; }
+   html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > footer > button { flex: 1 1 auto; min-height: 48px; }
++  /* While a notice is up, what the keyboard comes to stops above it. Room by padding would push the foot off a small screen. */
++  html[data-teacher-view='new'] body:has(.mm-toast) [aria-label='Edit assignment questions'] > header + div { scroll-padding-bottom: min(calc(230 * var(--mm-px)), 45dvh); }
+ }
+diff --git a/src/components/teacher/phone/reviewPhone.css b/src/components/teacher/phone/reviewPhone.css
+index ff1dc127d..9bea12f5f 100644
+--- a/src/components/teacher/phone/reviewPhone.css
++++ b/src/components/teacher/phone/reviewPhone.css
+@@ -6,7 +6,7 @@
+  */
+ @media (max-width: 600px) {
+   /* A notice sits above the buttons at the foot, not over the title and the way out, and scrolls inside itself when it is taller than the room. */
+-  html[data-teacher-view='new'] body:has([aria-label='Lesson pre-flight review']) .mm-toast-viewport { top: auto; bottom: calc(var(--mm-action-bar-height, 0px) + 8px); max-height: calc(100dvh - 16px - var(--mm-action-bar-height, 0px)); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
++  html[data-teacher-view='new'] body:has([aria-label='Lesson pre-flight review']) .mm-toast-viewport { top: auto; bottom: calc(var(--mm-action-bar-height, 0px) + 8px); max-height: calc(100dvh - 16px - var(--mm-action-bar-height, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] > nav { flex-wrap: wrap; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] > nav > button { flex: 1 1 auto !important; min-width: auto !important; justify-content: center; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] { padding: 12px !important; }
+@@ -19,4 +19,6 @@
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] summary { display: list-item; box-sizing: border-box; padding-block: 10px; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] [data-preflight-scroll] #preflight-step-classes label:has(> input[type='checkbox']) { flex: 1 1 100%; box-sizing: border-box; min-height: 48px !important; border-radius: 8px !important; }
+   html[data-teacher-view='new'] [aria-label='Lesson pre-flight review'] > footer > div { margin-top: 0 !important; }
++  /* While a notice is up, what the keyboard comes to stops above it. Room by padding would push the foot off a small screen. */
++  html[data-teacher-view='new'] body:has(.mm-toast) [aria-label='Lesson pre-flight review'] [data-preflight-scroll] { scroll-padding-bottom: min(calc(230 * var(--mm-px)), 45dvh); }
+ }
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
+index d41034f0b..5e7bacdf7 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
+@@ -99,16 +99,36 @@ const reviewed = async (page) => {
+   return { dates, classes };
+ };
+ const stored = (page) => page.evaluate((title) => { const store = window.__mmHarnessStore; const key = store.paths('assignments/').find((entry) => store.exportDoc(entry)?.title === title); const { dueAt, lateDueAt, assignedClassIds } = store.exportDoc(key); return JSON.stringify({ dueAt, lateDueAt, assignedClassIds }); }, LESSON);
++/** With the notice up, the keyboard goes through the boxes: what it is on is never under the notice. */
++const seenUnderNotice = async (page, area, what) => {
++  const under = [];
++  await area.locator('input, select, button').first().focus();
++  for (let press = 0; press < 22; press += 1) {
++    under.push(await page.evaluate(() => { const on = document.activeElement.getBoundingClientRect(); const notice = document.querySelector('.mm-toast')?.getBoundingClientRect(); return notice && on.top >= notice.top - 1 && on.bottom <= notice.bottom + 1 ? document.activeElement.closest('label')?.innerText.trim().slice(0, 24) || document.activeElement.textContent.trim().slice(0, 24) : ''; }));
++    await page.keyboard.press('Tab');
++    await page.waitForTimeout(50);
++  }
++  check(await page.locator('.mm-toast').count() === 1 && !under.some(Boolean), `360 by 640: Tab never lands under ${what}'s notice`, under.filter(Boolean).join());
++};
+ /** A short phone at 200% text: the notice up is taller than the room it has. Its way out must still be there to press. */
+ const noticeCloses = async (page, what) => {
+-  await page.setViewportSize({ width: 360, height: 640 });
++  await page.setViewportSize({ width: 320, height: 568 });
+   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+   await page.waitForTimeout(300);
+   const close = page.locator('.mm-toast').first().getByRole('button');
+   const box = await close.boundingBox();
+   const free = box && await close.evaluate((node) => { const at = node.getBoundingClientRect(); const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return at.top >= 0 && at.bottom <= innerHeight && (top === node || node.contains(top)); });
+-  check(Boolean(free), `360 by 640 at 200% text: ${what}'s notice can be closed`, JSON.stringify(box));
+-  if (free) { await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300); check(await page.locator('.mm-toast').count() === 0, `360 by 640 at 200% text: a tap closes ${what}'s notice`); }
++  check(Boolean(free), `320 by 568 at 200% text: ${what}'s notice can be closed`, JSON.stringify(box));
++  // By hand to its last words, and the buttons at the foot stay free all the while.
++  const foot = await page.locator('[role="group"][aria-label^="Dates and classes: "] > button').evaluateAll((buttons) => buttons.filter((node) => { const at = node.getBoundingClientRect(); const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return !(top === node || node.contains(top)); }).map((node) => node.textContent.trim()));
++  await page.mouse.move(150, box ? Math.max(60, box.y + 60) : 60);
++  await page.mouse.wheel(0, 9000);
++  await page.waitForTimeout(400);
++  const last = await page.locator('.mm-toast').last().evaluate((node) => { const end = node.getBoundingClientRect().bottom; const room = node.closest('.mm-toast-viewport').getBoundingClientRect(); return Math.round(end - room.bottom); });
++  check(!foot.length && last <= 1, `320 by 568 at 200% text: ${what}'s notice can be read to its end and leaves the foot free`, `${foot.join()} ${last}`);
++  await page.mouse.wheel(0, -9000);
++  await page.waitForTimeout(400);
++  if (free) { await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300); check(await page.locator('.mm-toast').count() === 0, `320 by 568 at 200% text: a tap closes ${what}'s notice`); }
+ };
+ const CONTROLS = ['datetime-local', 'date', 'Save Dates', 'Cancel'];
+ const FOOT = ['Save Dates', 'Cancel'];
+@@ -215,6 +235,7 @@ await Promise.all([phone([390, 844, 'light']), phone([360, 740, 'dark'])]);
+ await assigned([390, 844]);
+ const short = await start(360, 640);
+ await assign(short);
++await seenUnderNotice(short.page, short.form, 'the form');
+ await noticeCloses(short.page, 'the form');
+ await short.context.close();
+ const beside = async (width, height, view) => {
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
+index d7e2db0d6..9e53378d9 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
+@@ -162,6 +162,22 @@ const phone = async ([width, height, colorScheme]) => {
+   await context.close();
+ };
+ await Promise.all([phone([390, 844, 'light']), phone([360, 740, 'dark'])]);
++// A phone on its side: what has the keyboard is not pushed under the tabs at the top either.
++const side = await openList(568, 320);
++await side.cards.nth(1).locator('input[type=checkbox]').tap();
++for (const percent of [100, 150]) {
++  await size(side.page, percent);
++  await side.page.evaluate(() => window.scrollTo(0, 0));
++  await side.cards.first().locator('input[type=checkbox]').focus();
++  const under = [];
++  for (let press = 0; press < 14; press += 1) {
++    await side.page.keyboard.press('Tab');
++    await side.page.waitForTimeout(60);
++    under.push(await side.page.evaluate(() => { const on = document.activeElement; const box = on.getBoundingClientRect(); return on.closest('[data-assignment-card]') && (box.bottom <= document.querySelector('.tn-top').getBoundingClientRect().bottom + 1 || box.top >= document.querySelector('.mm-bulkbar').getBoundingClientRect().top - 1) ? on.getAttribute('aria-label') || on.textContent.slice(0, 30) : ''; }));
++  }
++  check(!under.some(Boolean), `568 by 320: at ${percent}% text Tab lands under neither the tabs nor the bar`, under.filter(Boolean).join());
++}
++await side.context.close();
+ const opened = await openList(390, 844, { stop: true });
+ const straight = await routes(opened.page);
+ await opened.context.close();
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
+index 7148876cf..06645e10d 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
+@@ -71,16 +71,38 @@ const faults = (area) => area.evaluate((root) => {
+ const covered = (dialog, where) => dialog.locator(where).evaluateAll((all) => all.filter((node) => node.checkVisibility()).filter((node) => { const box = node.getBoundingClientRect(); const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); return box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight || !(node === top || node.contains(top)); }).map((node) => node.getAttribute('aria-label') || node.textContent.trim()));
+ const small = (area) => area.locator('button, select, summary, input:not([type=checkbox]):not([type=radio]):not([type=file]), label:has(> input[type=checkbox])').evaluateAll((all) => [...new Set(all.filter((node) => node.checkVisibility()).filter((node) => { const box = node.getBoundingClientRect(); return box.height < 43.5 || (node.tagName !== 'INPUT' && box.width < 43.5); }).map((node) => (node.getAttribute('aria-label') || node.textContent.trim()).slice(0, 26)))]);
+ const size = async (page, percent) => { await page.evaluate((to) => { document.documentElement.style.fontSize = to === 100 ? '' : `${to}%`; }, percent); await page.waitForTimeout(250); };
++/** With the notice up, the keyboard goes through the boxes: what it is on is never under the notice. */
++const seenUnderNotice = async (page, area, what) => {
++  const under = [];
++  await area.locator('input, select, button').first().focus();
++  for (let press = 0; press < 22; press += 1) {
++    under.push(await page.evaluate(() => { const on = document.activeElement.getBoundingClientRect(); const notice = document.querySelector('.mm-toast')?.getBoundingClientRect(); return notice && on.top >= notice.top - 1 && on.bottom <= notice.bottom + 1 ? document.activeElement.closest('label')?.innerText.trim().slice(0, 24) || document.activeElement.textContent.trim().slice(0, 24) : ''; }));
++    await page.keyboard.press('Tab');
++    await page.waitForTimeout(50);
++  }
++  // And the last of the page: there is room to bring it out from under the notice.
++  under.push(await area.evaluate((node) => { const last = [...node.querySelectorAll('input:not([type=file]), select, button, summary')].filter((one) => one.checkVisibility() && !one.disabled).at(-1); last.focus(); node.scrollTop = node.scrollHeight; const notice = document.querySelector('.mm-toast')?.getBoundingClientRect(); return notice && last.getBoundingClientRect().bottom > notice.top ? `the last: ${last.textContent.trim().slice(0, 24)}` : ''; }));
++  check(await page.locator('.mm-toast').count() === 1 && !under.some(Boolean), `360 by 640: Tab never lands under ${what}'s notice`, under.filter(Boolean).join());
++};
+ /** A short phone at 200% text: the notice up is taller than the room it has. Its way out must still be there to press. */
+ const noticeCloses = async (page, what) => {
+-  await page.setViewportSize({ width: 360, height: 640 });
++  await page.setViewportSize({ width: 320, height: 568 });
+   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+   await page.waitForTimeout(300);
+   const close = page.locator('.mm-toast').first().getByRole('button');
+   const box = await close.boundingBox();
+   const free = box && await close.evaluate((node) => { const at = node.getBoundingClientRect(); const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return at.top >= 0 && at.bottom <= innerHeight && (top === node || node.contains(top)); });
+-  check(Boolean(free), `360 by 640 at 200% text: ${what}'s notice can be closed`, JSON.stringify(box));
+-  if (free) { await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300); check(await page.locator('.mm-toast').count() === 0, `360 by 640 at 200% text: a tap closes ${what}'s notice`); }
++  check(Boolean(free), `320 by 568 at 200% text: ${what}'s notice can be closed`, JSON.stringify(box));
++  // By hand to its last words, and the buttons at the foot stay free all the while.
++  const foot = await page.locator('[aria-label="Edit assignment questions"] > footer button').evaluateAll((buttons) => buttons.filter((node) => { const at = node.getBoundingClientRect(); const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return !(top === node || node.contains(top)); }).map((node) => node.textContent.trim()));
++  await page.mouse.move(150, box ? Math.max(60, box.y + 60) : 60);
++  await page.mouse.wheel(0, 9000);
++  await page.waitForTimeout(400);
++  const last = await page.locator('.mm-toast').last().evaluate((node) => { const end = node.getBoundingClientRect().bottom; const room = node.closest('.mm-toast-viewport').getBoundingClientRect(); return Math.round(end - room.bottom); });
++  check(!foot.length && last <= 1, `320 by 568 at 200% text: ${what}'s notice can be read to its end and leaves the foot free`, `${foot.join()} ${last}`);
++  await page.mouse.wheel(0, -9000);
++  await page.waitForTimeout(400);
++  if (free) { await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300); check(await page.locator('.mm-toast').count() === 0, `320 by 568 at 200% text: a tap closes ${what}'s notice`); }
+ };
+ 
+ const laptop = await start(1366, 768);
+@@ -127,6 +149,7 @@ await phone([360, 740, 'dark']);
+ const short = await start(360, 640);
+ await short.context.grantPermissions(['clipboard-read', 'clipboard-write']);
+ await short.editor.getByRole('button', { name: 'Copy AI Weight Review' }).tap();
++await seenUnderNotice(short.page, short.area, 'the editor');
+ // A longer notice than this one stands in for a refusal, which can run to several sentences.
+ await short.page.locator('.mm-toast__message').first().evaluate((node) => { node.textContent = `${node.textContent} `.repeat(4); });
+ await noticeCloses(short.page, 'the editor');
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs
+index b0f20f5bd..4bcd2072d 100644
+--- a/tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs
+@@ -76,16 +76,38 @@ const covered = (dialog, where) => dialog.locator(where).evaluateAll((all) => al
+ const small = (area) => area.locator('button, select, summary, input:not([type=checkbox]):not([type=radio]):not([type=file]), label:has(> input[type=checkbox])').evaluateAll((all) => [...new Set(all.filter((node) => node.checkVisibility()).filter((node) => { const box = node.getBoundingClientRect(); return box.height < 43.5 || (node.tagName !== 'INPUT' && box.width < 43.5); }).map((node) => (node.getAttribute('aria-label') || node.textContent.trim()).slice(0, 26)))]);
+ const size = async (page, percent) => { await page.evaluate((to) => { document.documentElement.style.fontSize = to === 100 ? '' : `${to}%`; }, percent); await page.waitForTimeout(250); };
+ 
++/** With the notice up, the keyboard goes through the boxes: what it is on is never under the notice. */
++const seenUnderNotice = async (page, area, what) => {
++  const under = [];
++  await area.locator('input, select, button').first().focus();
++  for (let press = 0; press < 22; press += 1) {
++    under.push(await page.evaluate(() => { const on = document.activeElement.getBoundingClientRect(); const notice = document.querySelector('.mm-toast')?.getBoundingClientRect(); return notice && on.top >= notice.top - 1 && on.bottom <= notice.bottom + 1 ? document.activeElement.closest('label')?.innerText.trim().slice(0, 24) || document.activeElement.textContent.trim().slice(0, 24) : ''; }));
++    await page.keyboard.press('Tab');
++    await page.waitForTimeout(50);
++  }
++  // And the last of the page: there is room to bring it out from under the notice.
++  under.push(await area.evaluate((node) => { const last = [...node.querySelectorAll('input:not([type=file]), select, button, summary')].filter((one) => one.checkVisibility() && !one.disabled).at(-1); last.focus(); node.scrollTop = node.scrollHeight; const notice = document.querySelector('.mm-toast')?.getBoundingClientRect(); return notice && last.getBoundingClientRect().bottom > notice.top ? `the last: ${last.textContent.trim().slice(0, 24)}` : ''; }));
++  check(await page.locator('.mm-toast').count() === 1 && !under.some(Boolean), `360 by 640: Tab never lands under ${what}'s notice`, under.filter(Boolean).join());
++};
+ /** A short phone at 200% text: the notice up is taller than the room it has. Its way out must still be there to press. */
+ const noticeCloses = async (page, what) => {
+-  await page.setViewportSize({ width: 360, height: 640 });
++  await page.setViewportSize({ width: 320, height: 568 });
+   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+   await page.waitForTimeout(300);
+   const close = page.locator('.mm-toast').first().getByRole('button');
+   const box = await close.boundingBox();
+   const free = box && await close.evaluate((node) => { const at = node.getBoundingClientRect(); const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return at.top >= 0 && at.bottom <= innerHeight && (top === node || node.contains(top)); });
+-  check(Boolean(free), `360 by 640 at 200% text: ${what}'s notice can be closed`, JSON.stringify(box));
+-  if (free) { await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300); check(await page.locator('.mm-toast').count() === 0, `360 by 640 at 200% text: a tap closes ${what}'s notice`); }
++  check(Boolean(free), `320 by 568 at 200% text: ${what}'s notice can be closed`, JSON.stringify(box));
++  // By hand to its last words, and the buttons at the foot stay free all the while.
++  const foot = await page.locator('[aria-label="Lesson pre-flight review"] > footer button').evaluateAll((buttons) => buttons.filter((node) => { const at = node.getBoundingClientRect(); const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return !(top === node || node.contains(top)); }).map((node) => node.textContent.trim()));
++  await page.mouse.move(150, box ? Math.max(60, box.y + 60) : 60);
++  await page.mouse.wheel(0, 9000);
++  await page.waitForTimeout(400);
++  const last = await page.locator('.mm-toast').last().evaluate((node) => { const end = node.getBoundingClientRect().bottom; const room = node.closest('.mm-toast-viewport').getBoundingClientRect(); return Math.round(end - room.bottom); });
++  check(!foot.length && last <= 1, `320 by 568 at 200% text: ${what}'s notice can be read to its end and leaves the foot free`, `${foot.join()} ${last}`);
++  await page.mouse.wheel(0, -9000);
++  await page.waitForTimeout(400);
++  if (free) { await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300); check(await page.locator('.mm-toast').count() === 0, `320 by 568 at 200% text: a tap closes ${what}'s notice`); }
+ };
+ 
+ const usual = await start(390, 844, { view: 'usual' });
+@@ -134,6 +156,7 @@ const phone = async ([width, height, colorScheme]) => {
+ await phone([390, 844, 'light']);
+ await phone([360, 740, 'dark']);
+ const short = await start(360, 640);
++await seenUnderNotice(short.page, short.area, 'the review');
+ // A longer notice than this one stands in for a refusal, which can run to several sentences.
+ await short.page.locator('.mm-toast__message').first().evaluate((node) => { node.textContent = `${node.textContent} `.repeat(4); });
+ await noticeCloses(short.page, 'the review');
+-- 
+2.43.0
+

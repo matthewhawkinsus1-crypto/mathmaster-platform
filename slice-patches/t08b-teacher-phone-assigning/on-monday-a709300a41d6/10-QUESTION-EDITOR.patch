@@ -1,0 +1,267 @@
+From e1561de77ac25a1ab5221ed88bc7552439842911 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:58:14 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 10: the question editor
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |   4 +
+ .../src/AssignmentQuestionEditor.jsx.json     |   1 +
+ .../phone/questionEditorPhone.css.json        |   3 +
+ src/AssignmentQuestionEditor.jsx              |   3 +
+ .../teacher/phone/questionEditorPhone.css     |  30 +++++
+ .../teacherPhoneQuestionEditorJourneys.mjs    | 120 ++++++++++++++++++
+ .../teacherPhoneOverlaySheets.test.mjs        |  32 +++++
+ 7 files changed, 193 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
+ create mode 100644 src/components/teacher/phone/questionEditorPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
+ create mode 100644 tests/platform/teacherPhoneOverlaySheets.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index a39949b89..5d826dcb3 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -19,3 +19,7 @@ A lesson is a short line with "Assign to class" beside its name; the folders tak
+ ## Piece 4: the lesson review
+ 
+ Its notice sits above the buttons at the foot, where it lay over the title, the way out and the four steps. A class is a whole line to press, every button and box is 44px, and with large text the steps wrap and no date box runs off the screen. No word is changed. Its sheet comes with the Assignments tab, where "Assign to class" always lands. Held by `tests/browser/teacherWorkflow/teacherPhoneReviewJourneys.mjs`.
++
++## Piece 5: the question editor
++
++It fills the phone; a question's buttons, 21px high before, are two to a line and 44px; Close and Save stay in reach. It opens over any tab, so it fetches its own sheet, on one line of `AssignmentQuestionEditor.jsx` that is in no build while the switch is off. Held by `tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+index 197b9eef4..a2e860d59 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"b5c9d492504fe678","at":"+28,3","box":"b","what":"TEACHER-PHONE: The line that fetches its phone layout, only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone-assigning.md"},
+ {"key":"df64a0c1b2549179","at":"+436","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
+new file mode 100644
+index 000000000..a59ee9908
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/questionEditorPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e856adce27fc9c50","at":"+1,30 (added)","box":"b","what":"TEACHER-PHONE: The question editor's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++]
+diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
+index 6d0fa7755..d43fa452e 100644
+--- a/src/AssignmentQuestionEditor.jsx
++++ b/src/AssignmentQuestionEditor.jsx
+@@ -25,6 +25,9 @@ import { teacherFlagNeedsReview } from './platform/preflight/assignmentAuthoring
+ import { buildAssignmentRepairCenterModel } from './platform/preflight/assignmentRepairCenterModel.js';
+ import FullAssignmentAudit from './components/teacher/FullAssignmentAudit.jsx';
+ 
++// A phone's own layout for the editor (TEACHER_PHONE_LAYOUT, off as shipped: this line is in no build). It opens over any tab.
++if (globalThis.__TEACHER_PHONE_LAYOUT__) import('./components/teacher/phone/questionEditorPhone.css').catch(() => {});
++
+ const buttonStyle = {
+   minHeight: 40,
+   padding: '8px 12px',
+diff --git a/src/components/teacher/phone/questionEditorPhone.css b/src/components/teacher/phone/questionEditorPhone.css
+new file mode 100644
+index 000000000..ba8ec33d0
+--- /dev/null
++++ b/src/components/teacher/phone/questionEditorPhone.css
+@@ -0,0 +1,30 @@
++/*
++ * THE QUESTION EDITOR ON A PHONE: the whole screen, a question's buttons in an
++ * even block a thumb can press, and "Save" always at the foot. Fetched with
++ * the editor, only behind TEACHER_PHONE_LAYOUT. The same questions, words and
++ * buttons, moved by this sheet alone.
++ */
++@media (max-width: 600px) {
++  /* A notice sits above the buttons at the foot, not over the title and the way out. */
++  html[data-teacher-view='new'] body:has([aria-label='Edit assignment questions']) .mm-toast-viewport { top: auto; bottom: calc(var(--mm-action-bar-height, 0px) + 8px); }
++  html[data-teacher-view='new'] [role='presentation']:has(> [aria-label='Edit assignment questions']) { padding: 0 !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] { width: 100% !important; height: 100dvh; max-height: none !important; border-radius: 0 !important; text-align: left; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header { padding: 8px 12px !important; gap: 10px !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header h2 { font-size: calc(18 * var(--mm-px)); }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header p { font-size: calc(13 * var(--mm-px)); line-height: 1.4; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header button { flex: none; min-height: 44px; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header + div { flex: 1 1 auto; padding: 12px !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header + div :is(button, select, summary),
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header + div input:not([type='checkbox']):not([type='radio']):not([type='file']) { min-height: 44px !important; box-sizing: border-box; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header + div > div { justify-content: flex-start !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > header + div > div > div { justify-content: flex-start !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] { padding: 10px !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div { flex: 1 1 100% !important; min-width: 0; }
++  /* The question's own buttons: two to a line, one to a line with large text. */
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div:last-child { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(135 * var(--mm-px))), 1fr)); }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div:last-child > label { grid-column: 1 / -1; justify-content: space-between; min-height: 44px; font-size: calc(13 * var(--mm-px)) !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div:last-child > label > input { width: calc(80 * var(--mm-px)) !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] [data-question-card] > div:first-child > div:last-child > button { border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); font: inherit; font-size: calc(13 * var(--mm-px)); font-weight: 700; padding: 4px 8px !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > footer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important; }
++  html[data-teacher-view='new'] [aria-label='Edit assignment questions'] > footer > button { flex: 1 1 auto; min-height: 48px; }
++}
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
+new file mode 100644
+index 000000000..81224b056
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
+@@ -0,0 +1,120 @@
++// THE QUESTION EDITOR ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08b-teacher-phone-assigning.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs
++//
++// At 390 and 360 wide: the editor is the whole screen; a question's buttons are an even block, every button and box 44px;
++// the same words and buttons as on a laptop; Close and Save are always in reach; no word is cut at 100 to 200% text; a
++// weight, an exclusion and a move still count, and Save still saves them. At 601 wide, on a laptop and in the usual
++// view: as it was. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&questions=real&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const start = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  // The made-up Library lesson, with the course and answers these screens ask for.
++  await page.evaluate(() => {
++    const lesson = window.__mmHarnessStore.exportDoc('assignments/a-library');
++    window.__mmHarnessStore.importDoc('assignments/a-library', {
++      ...lesson, courseId: 'algebra2', standards: ['A2.6E'],
++      sections: lesson.sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' ? { ...question, answer: question.acceptedAnswers[0] } : question)) })),
++    });
++  });
++  const show = async (tab) => {
++    if (view !== 'new') { await page.locator(`nav[aria-label="Teacher dashboard navigation"] button[title="${tab}"]`).click(); return; }
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="plan"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name: tab, exact: true }).click();
++  };
++  await show('Assignments');
++  await page.getByLabel('Search assignments').first().fill('Quadratics — Lesson 1');
++  await page.getByRole('button', { name: 'More actions for Quadratics — Lesson 1' }).click();
++  await page.getByRole('menuitem', { name: 'Edit Questions' }).click();
++  const editor = page.getByRole('dialog', { name: 'Edit assignment questions' });
++  await editor.waitFor({ timeout: 60_000 });
++  await editor.getByText('Pre-Flight for the whole assignment').first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(700);
++  return { context, page, editor, area: editor.locator('header + div'), card: (n) => editor.locator(`[data-question-card="${n}"]`) };
++};
++const said = (editor) => editor.evaluate((node) => [node.textContent.replace(/\s+/g, ' ').trim(), ...[...node.querySelectorAll('button, input, select')].map((control) => control.getAttribute('aria-label') || control.textContent.trim())]);
++const asItWas = (editor) => editor.evaluate((node) => getComputedStyle(node).borderTopLeftRadius === '16px' && getComputedStyle(node.querySelector('[data-question-card] > div > div:last-child')).display === 'flex');
++const faults = (area) => area.evaluate((root) => {
++  const wide = document.documentElement.clientWidth;
++  const seen = (node) => node.checkVisibility() && node.getClientRects().length > 0;
++  const broken = []; const off = [];
++  const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (text.nextNode()) {
++    const { data, parentElement } = text.currentNode;
++    if (!seen(parentElement) || parentElement.closest('option, .mm-visually-hidden, .katex, svg, math-field, .mm-sr-only, .tw-sr-only')) continue;
++    for (const word of data.matchAll(/[^\s-]+-?/g)) {
++      const range = document.createRange(); range.setStart(text.currentNode, word.index); range.setEnd(text.currentNode, word.index + word[0].length);
++      const lines = [...range.getClientRects()].filter((box) => box.width);
++      if (new Set(lines.map((box) => Math.round(box.top))).size > 1 && !/\w\.\w/.test(word[0])) broken.push(word[0]);
++      if (lines.some((box) => box.left < 0 || box.right > wide) && !parentElement.closest('[tabindex="0"], [style*="ellipsis"]')) off.push(word[0]);
++    }
++  }
++  for (const control of root.querySelectorAll('button, input:not([type=file]), select, summary')) if (seen(control)) { const box = control.getBoundingClientRect(); if (box.left < 0 || box.right > wide) off.push(control.textContent.trim() || control.type); }
++  return { broken: [...new Set(broken)], off: [...new Set(off)], page: document.documentElement.scrollWidth - wide };
++});
++/** The buttons named, that are not wholly on the screen or that something lies over. */
++const covered = (dialog, where) => dialog.locator(where).evaluateAll((all) => all.filter((node) => node.checkVisibility()).filter((node) => { const box = node.getBoundingClientRect(); const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); return box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight || !(node === top || node.contains(top)); }).map((node) => node.getAttribute('aria-label') || node.textContent.trim()));
++const small = (area) => area.locator('button, select, summary, input:not([type=checkbox]):not([type=radio]):not([type=file]), label:has(> input[type=checkbox])').evaluateAll((all) => [...new Set(all.filter((node) => node.checkVisibility()).filter((node) => { const box = node.getBoundingClientRect(); return box.height < 43.5 || (node.tagName !== 'INPUT' && box.width < 43.5); }).map((node) => (node.getAttribute('aria-label') || node.textContent.trim()).slice(0, 26)))]);
++const size = async (page, percent) => { await page.evaluate((to) => { document.documentElement.style.fontSize = to === 100 ? '' : `${to}%`; }, percent); await page.waitForTimeout(250); };
++
++const laptop = await start(1366, 768);
++const known = await said(laptop.editor);
++check(await asItWas(laptop.editor), 'laptop: as it was');
++await laptop.context.close();
++
++const phone = async ([width, height, colorScheme]) => {
++  const { context, page, editor, area, card } = await start(width, height, { colorScheme });
++  const shot = (name) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/editor-${width}-${name}.png` }) : null);
++  await shot('top');
++  check(JSON.stringify(await said(editor)) === JSON.stringify(known), `${width}: the same questions, words and buttons, in the same order, as on a laptop`, (await said(editor)).map((text, i) => { let at = 0; while (at < text.length && text[at] === known[i]?.[at]) at += 1; return text === known[i] ? '' : `${text.slice(Math.max(0, at - 30), at + 60)} | ${known[i]?.slice(Math.max(0, at - 30), at + 60)}`; }).filter(Boolean).slice(0, 2).join(' // '));
++  const full = await editor.evaluate((node) => { const box = node.getBoundingClientRect(); return box.left === 0 && box.top === 0 && Math.round(box.width) === innerWidth && Math.round(box.height) === innerHeight; });
++  check(full, `${width}: the editor is the whole screen`);
++  check(!(await small(editor)).length, `${width}: every button and box is 44px or more`, (await small(editor)).slice(0, 8).join());
++  const even = await card(1).locator(':scope > div').first().evaluate((row) => { const boxes = [...row.lastElementChild.querySelectorAll(':scope > button')].map((button) => button.getBoundingClientRect()); return boxes.length > 6 && boxes.every((box) => Math.abs(box.width - boxes[0].width) < 2) && boxes[1].top === boxes[0].top; });
++  check(even, `${width}: a question's buttons are two to a line, all one size`);
++  for (const percent of [100, 150, 200]) {
++    await size(page, percent);
++    await card(2).evaluate((node) => node.scrollIntoView());
++    await shot(percent);
++    const read = await faults(editor);
++    const lost = await covered(editor, 'header button, footer button');
++    check(!read.broken.length && !read.off.length && read.page <= 0 && !lost.length, `${width}: at ${percent}% text no word is cut, and Close and Save are in reach`, JSON.stringify({ ...read, lost }).slice(0, 300));
++  }
++  await size(page, 100);
++  await card(2).getByRole('button', { name: 'Standards & Difficulty' }).tap();
++  await page.waitForTimeout(600);
++  await shot('standards');
++  const inner = await faults(editor);
++  check(!inner.broken.length && !inner.off.length && !(await small(editor)).length, `${width}: "Standards & Difficulty" fits, every box 44px`, JSON.stringify({ ...inner, small: await small(editor) }).slice(0, 300));
++  await card(2).getByRole('button', { name: 'Standards & Difficulty' }).tap();
++  await card(1).getByRole('spinbutton', { name: 'Grade weight for Question 1' }).fill('3');
++  await card(2).getByRole('button', { name: 'Exclude' }).tap();
++  await card(4).getByRole('button', { name: '↑' }).tap().catch(() => {});
++  await editor.locator('footer').getByRole('button', { name: 'Save Assignment Questions' }).tap();
++  await editor.waitFor({ state: 'detached', timeout: 30_000 }).catch(() => {});
++  const saved = await page.evaluate(() => window.__mmHarnessStore.exportDoc('assignments/a-library').sections.flatMap((section) => section.questions).map((question) => [question.questionWeight, question.teacherExcluded === true]));
++  check(await editor.count() === 0 && JSON.stringify(saved[0]).includes('3') && saved.filter(([, out]) => out).length === 1 && saved[1][1], `${width}: a weight and an exclusion are saved`, JSON.stringify(saved));
++  await context.close();
++};
++await phone([390, 844, 'light']);
++await phone([360, 740, 'dark']);
++const beside = async (width, height, view) => { const at = await start(width, height, { view }); check(await asItWas(at.editor), `${width}, the ${view} view: as it was`); await at.context.close(); };
++await Promise.all([beside(601, 844, 'new'), beside(390, 844, 'usual')]);
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe question editor fits a phone.');
+diff --git a/tests/platform/teacherPhoneOverlaySheets.test.mjs b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+new file mode 100644
+index 000000000..bc19089e2
+--- /dev/null
++++ b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+@@ -0,0 +1,32 @@
++// A SCREEN THAT OPENS OVER ANY TAB FETCHES ITS OWN PHONE LAYOUT, AND ONLY BEHIND THE SWITCH.
++//
++// phoneLayouts.js goes by the tab. The question editor opens over whichever tab is there, so it asks for its sheet
++// itself. Without the switch's guard, or as an import at the top, that sheet would be in the build a
++// teacher has today. How it looks is in a browser:
++// tests/browser/teacherWorkflow/teacherPhoneQuestionEditorJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
++const SHEETS = readdirSync(path.join(SRC, 'components/teacher/phone')).filter((name) => name.endsWith('.css'));
++const files = readdirSync(SRC, { recursive: true }).filter((name) => /\.(jsx?|mjs|css)$/.test(name)).map((name) => ({ name: name.split(path.sep).join('/'), text: readFileSync(path.join(SRC, name), 'utf8') }));
++/** The lines, outside phoneLayouts.js, that ask for a phone's sheet. */
++const askers = files.filter(({ name }) => name !== 'platform/teacher/phone/phoneLayouts.js')
++  .flatMap(({ name, text }) => text.split('\n').filter((line) => /import\b/.test(line) && SHEETS.some((sheet) => line.includes(`phone/${sheet}`))).map((line) => ({ name, line: line.trim() })));
++
++test('the editor asks for its own sheet', () => {
++  const ask = (name) => askers.filter((entry) => entry.name === name).map(({ line }) => /phone\/(\w+\.css)/.exec(line)[1]);
++  assert.deepEqual(ask('AssignmentQuestionEditor.jsx'), ['questionEditorPhone.css']);
++});
++
++test('every such line is behind the switch, fetched when the screen opens, and a failed fetch is not an error', () => {
++  for (const { name, line } of askers) assert.match(line, /^if \(globalThis\.__TEACHER_PHONE_LAYOUT__\) import\('[^']+'\)\.catch\(\(\) => \{\}\);$/, `${name}: ${line}`);
++});
++
++test('every sheet is asked for by somebody', () => {
++  const layouts = readFileSync(path.join(SRC, 'platform/teacher/phone/phoneLayouts.js'), 'utf8');
++  for (const sheet of SHEETS) assert.ok(layouts.includes(`phone/${sheet}`) || askers.some(({ line }) => line.includes(`phone/${sheet}`)), `${sheet} is fetched by nothing`);
++});
+-- 
+2.43.0
+

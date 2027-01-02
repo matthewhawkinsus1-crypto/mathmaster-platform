@@ -6,6 +6,12 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **READY, 06 to 15, 31 December 2026. 09 never without 15.** 14 and 15 have their own sections. Of 06 to 13: the audit's TAKE on every one, the whole suite green on both ends. The counts are under "The audit". Where a section below says NOT READY, it was so when written.
 
+## On Monday's end tree `a709300a41d6` (2 January 2027): NOT READY (the audit and the whole suite owed)
+
+`slice-patches/t08b-teacher-phone-assigning/on-monday-a709300a41d6/`. The twelve files and 16 apply unchanged after lane A's Monday five: `a95d77f4fdf6` to `1f312dca232b`, with 16 `0f38db5105ea`. Its README has every tree and what was run. The sets above and below stand for the line.
+
+**The owner has answered PH1 yes** (and PH2, PH4 to PH6), by the lanes lead's word of 2 January. So every question of this lane is answered. The switch stays off; turning it on is its own step.
+
 ## Pieces 1 to 3: cut, the whole suite green, NOT READY (audit owed)
 
 | Piece | File | sha256 | Tree before | Tree after |
@@ -173,7 +179,7 @@ Pictures, before the cure and after: `pictures/maths-before-after.jpg`. **Broken
 
 ## Owner questions
 
-**Answered: the owner's yes to PH3 and PH7 to PH12** (his Q855 to Q861), read in `docs/handoffs/priority-list.md` on `claude/district-platform-phase2` at `6f7699136`. In the integrator's words, "a yes to the direction, for a phone's width only; each piece still needs its audit's TAKE and its runs." It does not turn the switch on. PH1, whether the phone layout is for the new teacher view only, is still open and is lane A's. A change to what a teacher sees after this is asked again.
+**Answered: the owner's yes to PH3 and PH7 to PH12** (his Q855 to Q861), read in `docs/handoffs/priority-list.md` on `claude/district-platform-phase2` at `6f7699136`. In the integrator's words, "a yes to the direction, for a phone's width only; each piece still needs its audit's TAKE and its runs." It does not turn the switch on. PH1, whether the phone layout is for the new teacher view only, was open then; he has since said yes. A change to what a teacher sees after this is asked again.
 
 The questions as they were put:
 

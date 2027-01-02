@@ -1,0 +1,48 @@
+From 161e73bd5e736f090a93350cac118276be3b87ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 02:12:25 +0000
+Subject: [PATCH] Teacher phone layout: the unit test on sheets knows the Live
+ room's way of asking (tests only)
+
+The Live room (lane C's C8) waits for its sheet, so it asks inside a loader. The test knew only the line of its own that
+the lesson review and the question editor have. It asks no less of those, and of the Live room: one loader, a failed
+fetch caught, used once and only behind the switch. Green with C8 and without it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../teacherPhoneOverlaySheets.test.mjs         | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/tests/platform/teacherPhoneOverlaySheets.test.mjs b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+index 5ed0ee562dad938ca9873900445bf9f3d6b337df..5faf8bed3261f2ae93c812bdce7cec4da4200017 100644
+--- a/tests/platform/teacherPhoneOverlaySheets.test.mjs
++++ b/tests/platform/teacherPhoneOverlaySheets.test.mjs
+@@ -23,8 +23,24 @@ test('the review and the editor each ask for their own sheet', () => {
+   assert.deepEqual(ask('AssignmentQuestionEditor.jsx'), ['questionEditorPhone.css']);
+ });
+ 
++// The Live room is drawn once its sheet is here, so it asks inside a loader of its own, not on a line of its own.
++const LIVE_ROOM = 'components/teacher/next/NewTeacherHome.jsx';
+ test('every such line is behind the switch, fetched when the screen opens, and a failed fetch is not an error', () => {
+-  for (const { name, line } of askers) assert.match(line, /^if \(globalThis\.__TEACHER_PHONE_LAYOUT__\) import\('[^']+'\)\.catch\(\(\) => \{\}\);$/, `${name}: ${line}`);
++  for (const { name, line } of askers.filter((entry) => entry.name !== LIVE_ROOM)) assert.match(line, /^if \(globalThis\.__TEACHER_PHONE_LAYOUT__\) import\('[^']+'\)\.catch\(\(\) => \{\}\);$/, `${name}: ${line}`);
++});
++
++test('where the Live room asks for its sheet: in one loader, a failed fetch is not an error, and the loader is used once, behind the switch', () => {
++  const asks = askers.filter(({ name }) => name === LIVE_ROOM);
++  if (!asks.length) return; // It has no sheet yet; one that nobody asks for fails the next test.
++  const { text } = files.find(({ name }) => name === LIVE_ROOM);
++  const [, loader] = /^const roomInItsLayout = \(\) => (.*\n(?: .*\n)*\].*;)$/m.exec(text) || [];
++  assert.ok(loader, 'the loader is there');
++  for (const { line } of asks) {
++    assert.ok(loader.includes(line), `asked for outside the loader: ${line}`);
++    assert.match(line, /^Promise\.all\(\[import\(.*\)\.catch\(\(\) => \{\}\),$/, line);
++  }
++  assert.equal(text.split('roomInItsLayout').length - 1, 2, 'named where it is made and where it is used, nowhere else');
++  assert.match(text, /^const TeacherHome = drawnPanel\(globalThis\.__TEACHER_PHONE_LAYOUT__ \? roomInItsLayout : classicHome, /m, 'used only behind the switch');
+ });
+ 
+ test('every sheet is asked for by somebody', () => {
+-- 
+2.43.0
+
