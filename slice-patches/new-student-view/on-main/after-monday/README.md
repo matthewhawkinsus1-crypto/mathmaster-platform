@@ -1,16 +1,18 @@
 # After Monday: the checks that saw only today's student view
 
-Tests only. No line of the app, a rule, a function or a stored record. Not for the release of Monday 4 January. They go on 01 to 19, in this order.
+Tests only. No line of the app, a rule, a function or a stored record. Not for the release of Monday 4 January. They go on 01 to 19d, in this order.
 
-| Patch | sha256 | Tree on `5345eedd37a9` | Tree on `952a2808bc54` (with `main-7`) |
-| --- | --- | --- | --- |
-| `20-RISKIEST-CHECKS-ON-BOTH-VIEWS.patch` | `d4ff306e225bc3146f8891ed8935cae0b69a0c4ba130e3bf7c16025e7564d357` | `e8069805bba2` | `14aa2aaff1d5` |
-| `21-GRADES-PATH-AND-SCREENS-ON-BOTH-VIEWS.patch` | `e321a166affa45d0f7c0cce293f4675b168d3c60ce10b66d0a671abc7b07a40f` | `1b40ba32f2e8` | `cb784be88270` |
-| `22-ADDRESSES-AND-LATE-WORK-ON-BOTH-VIEWS.patch` | `a88fa36ad930dc7434aadef983f968cabe0d010fb9075d4d8a597c8e28aa57e5` | `093bda51b5f6` | `36470f0e6430` |
+| Patch | sha256 | Tree after 19d (`6469ad86b0be`) |
+| --- | --- | --- |
+| `20-RISKIEST-CHECKS-ON-BOTH-VIEWS.patch` | `d4ff306e225bc3146f8891ed8935cae0b69a0c4ba130e3bf7c16025e7564d357` | `07a9cb296672` |
+| `21-GRADES-PATH-AND-SCREENS-ON-BOTH-VIEWS.patch` | `e321a166affa45d0f7c0cce293f4675b168d3c60ce10b66d0a671abc7b07a40f` | `df7696aa3b9d` |
+| `22-ADDRESSES-AND-LATE-WORK-ON-BOTH-VIEWS.patch` | `b9a6df3cd948d48225739d9bc0f0c28e90f7a9533435f6de1a018f2fd7bbe921` | `404bb155389e` |
+
+**22 was cut again on 2 January.** Its division of the web-address job went ahead of it, alone, as 19d. What is left is its four checks, the same lines as audited.
 
 - **20, the riskiest first.** Unfinished answers on another Chromebook, Warm-Up reopened, a family's numbers, the question list after a reload, Recovery answers saved and held, radical grading by the server, half-typed algebra, supports and own due dates, private accommodations on a shared Chromebook, a prerequisite met early.
 - **21.** Teacher signals, the student's TEAMS grade (five checks), "My year", district IDs and lists, case review, My Math Path in words, the week as the teacher set it, and five checks of the question's screen. The nightly endurance run too.
-- **22 divides a job. The owner's yes: Q950.** Addresses, sign-in and sign-out, late and reopened work, the scratchpad, the weekly Path.
+- **22.** Addresses, sign-in and sign-out, late and reopened work, the scratchpad, the weekly Path.
 
 **Result: every one passes in the new view, and passes in today's view after the edits. No fault in the app was found.** Each failure on the way was the check looking for a button or words only today's view has.
 
@@ -47,7 +49,7 @@ The throttled Warm-Up (four shards, two of them up to 39 of 45 minutes) and the 
 | `app-urls` | 22 | 13 | 25 |
 | `app-urls-2` (new) | none | 21 | 25 |
 
-Without the division `app-urls` would take about 32 minutes. Four of its steps move to `app-urls-2` unchanged, no check goes and no limit is raised. The first column is the last full run on GitHub, with the time 15 and 16 add; the second adds each check's own time once more.
+The division of `app-urls` is 19d's (the owner's yes: Q950); without it that job would take about 32 minutes. The first column is the last full run on GitHub, with the time 15 and 16 add; the second adds each check's own time once more.
 
 **Whole test set on the last tree:** 25,211 tests, 25,209 pass, none fail, 2 skipped. Lint 0, switch ledger 0. (Before the second cut of 20, which changed two browser checks only; the 218 tests that read those files pass after it.)
 
