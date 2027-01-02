@@ -6,14 +6,18 @@ Branch `claude/lane-audit-t07`. The lane: `claude/lane-t07-setup-codes`.
 
 No verdict of this page's own has been given. The audit of 30 December (TAKE on `f2bc65c773f3`, `21b3160bec77`, `29134d5e23d6`) is track 4's auditor's; it was not repeated here.
 
-### The base: a ruling is asked of the lanes lead
+### The base: RULED by the lanes lead, 2 January, 02:57 UTC: `b27256ecaeb3`, the launch line's tip
+
+Each verdict here is on that commit (tree `a643a2611d11`) and says so. Track 7 is re-based once, when step 1 and Monday's list are really joined.
 
 | Tree | Rebuilt or checked out here | Set-up codes in it | The lane's three patches |
 |---|---|---|---|
 | Monday's end tree `a709300a41d6` | rebuilt from `79087a5276b4`, 46 patches, every sha256 and tree equal | **none** | none of the three applies; 02 and 03 change code that is not there |
 | Launch line's tip `b27256eca` | checked out | yes | 01 and 02 apply; 03 does not, in `functions/classroomFunctions.js` and its ledger record |
 
-Recommended: cut on `b27256eca`, and re-base once when step 1 and Monday's list are joined on main. Only the applying was tried; no test was run on either tree.
+Only the applying was tried with the lane's patches.
+
+**The bare base, run here before any piece:** first sign-in emulator suite 40 of 40, 0 skipped; `switchLedger.test.mjs` 14 of 14; build exit 0; first load 133,811 / 628,899 / 758,412. **The switch ledger in one step from `9c9f13f819e7` ends in exit 1 on the bare base:** 3 hunks without a box, 5 gone. None is track 7's; a piece must add nothing to that list. Not run on it: the whole unit suite, lint, browser jobs, other emulator suites.
 
 ### This auditor's own answer, written before reading any new piece
 
