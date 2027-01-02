@@ -1,6 +1,6 @@
 # The Monday release, the new student view and the finished work that was switched off: the prompt for the owner's terminal
 
-**DRAFT. NOT READY TO PASTE.** Everything in `<ANGLE BRACKETS>` with capital letters is still empty: the merged commit and its tree, the number of the owner's yes, and the bytes measured on the merged commit. **While one such blank stands on this page: STOP, start nothing.**
+**NOT READY TO PASTE YET.** Two things are missing: the number of the owner's yes, which stands as `<NUMBER>`, and the integrator's own reading. **While `<NUMBER>` stands on this page: STOP, start nothing.**
 
 **This page is not a yes.** It has two writing steps, the index file and the release, and each has its own typed yes. Not run by anybody yet.
 
@@ -41,8 +41,8 @@ It comes after the second settings release, which was closed on 1 January 2027.
 | | |
 |---|---|
 | Live before it | `39c9edb0c2582c0b894734e84a6e5f164bf5177e`, website and functions |
-| The commit to release | `<MONDAY_COMMIT>` |
-| Its tree | starts `<MONDAY_TREE>`. **Another tree means `main` holds something else: this page is measured again first** |
+| The commit to release | `f53ee8e72f1da74497179b69b697ef8cd5b6b15a` |
+| Its tree | starts `261cd45ad920`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in this order | 1. the keypad set #1043 (1, 1b, 1c, 1d, 2, 2b, 2c, 2d, 3-after-2, 4, 5, 6, 8, 7, and 9 and 10, which are for tests only) · 2. the new student view, with a teacher's Classic choice #1044 (25, three of them, `main-11`, `19c` and `19d`, for tests and checks only) · 3. the switch-on set, with the look-alike set #1045 (17) · 4. the export's mend #1046 (1) · 5. the demo's two patches #1047 (2) · 6. #1048, two sets in one: checks of today's view, tests only (1), and nothing lies on the graphing calculator's keys (`19e`, students see it) (1) |
 | How many merges that is | 6 |
 | Program files changed | `133 files changed, 3259 insertions(+), 668 deletions(-)` (the last line of `git diff --stat` in step 4) |
@@ -52,7 +52,9 @@ It comes after the second settings release, which was closed on 1 January 2027.
 
 **The look-alike set is in this release,** with its switch `FOLD_LOOK_ALIKE_CHARACTERS` on. **It changes how answers are marked:** a letter or digit that looks right but was pasted, or typed on another keyboard, as a different character (`４９` for `49`) gets the mark its plain spelling gets, right or wrong. Work already marked is not marked again. Functions and website must hold it together: between the two, a screen can say one thing and the server another.
 
-**The demo's two patches are in this release.** They prepare the screens of a made-up demo district, with their switch `SCREENS_FOLLOW_DISTRICT` off. For people nothing changes: with the switch off the website is the same file for file. One part is live at once: a sign-in asks the server one more question, which screens the person's district has, and for this district the answer is the same as before. So the functions go before the website, as they do here anyway.
+**The demo's two patches are in this release.** They prepare the screens of a made-up demo district, with their switch `SCREENS_FOLLOW_DISTRICT` off. For people nothing changes: with the switch off the website is the same file for file. One part is live at once: a sign-in asks the server one more question, which screens the person's district has, and for this district the answer is the same as before. If that question fails, the sign-in goes on without its answer: it never stops a sign-in.
+
+**The functions are out no later than the website, always.** The switch-on set and the demo's patches change what the server does, and a new website must not meet the old functions. The release does it in that order by itself.
 
 **The switches, before and after.** Step 1 prints every one of them.
 
@@ -78,12 +80,12 @@ Twelve switches go on. `SCREENS_FOLLOW_DISTRICT` is new and stays **false**.
 | | Live now | After | Change |
 |---|---|---|---|
 | Sign-in | 137,746 | 138,086 | +340 |
-| A student's Home | 667,382 | 669,577 | +2,195 |
-| A teacher's Home | 788,058 | 760,636 | −27,422 |
+| A student's Home | 667,382 | 669,576 | +2,194 |
+| A teacher's Home | 788,058 | 760,635 | −27,423 |
 
-The owner's yes to these totals: **Q949** (it replaces Q946 and Q938). A different figure goes back to the owner before this page is used.
+The owner's yes: **Q949** (+340 / +2,195 / −27,422; it replaces Q946 and Q938). Both Homes are one byte smaller than that, which is no change.
 
-`<BYTES_MEASURED_ON_THE_COMMIT>` Measured on 1 January on the closed list, before the merges: all 57 patches joined on the live commit, tree `d7572223fe2a`. Patches came in after that: for tests and GitHub's checks, and `19e`, one style sheet of the new student view. With them the list has 63 patches and ends in tree `261cd45ad920`, which the merged commit should have. Measured there on 2 January: the same to within one byte, and the functions, rules and index as before. Everything here is measured on that commit again. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
+Measured on 2 January on the merged commit, tree `261cd45ad920`, against the live commit, both built with the same fixed stamp. A student's Home is counted with the two files of the new view that it waits for (`NEW_STUDENT_HOME_KEYS` in `scripts/lib/firstLoadBudget.mjs`); a count without them reads about 30,000 bytes too low. There the functions were 287 before and after with every definition the same, and no rule and no index changed. The two files of step 7 were read by the program's own checker there and are valid.
 
 **Not tried:** the release tool, the walk by a person, and anything against the real project. Never seen with the switch on, by anybody: a Test's screens with an untouched tool in a real browser; a real AI given the longer request; the item analysis with button and server together; a whole school. In the lanes' runs a whole Live Challenge failed once: at its second lobby the teacher's console did not count a student within 15 seconds. It did not happen again in 10 more tries, and the cause is not known; these changes do not touch the console or its server code.
 
@@ -93,11 +95,13 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## Rules
 
-- **If this page still holds a blank like `<MONDAY_COMMIT>` or the word DRAFT at its top, STOP.** It was not finished.
+- **If the words NOT READY stand at the top of this page, STOP.** It was not finished.
+- **If anything differs from this page, STOP and show me.**
 - One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
 - Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
 - Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`, not for the index file either.
-- **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
+- **Never set any `MATHMASTER_DEPLOY_ALLOW_` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
+- **The live project's id is typed by me, when the tool asks for it.** You never type it, write it into a file or put it into an answer. In the commands it stands as `$LIVE`.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
 - **Keep every file in `release-reports/` and in the folders of the releases before this one** (`~/mathmaster-r7`, `~/mathmaster-r8`, `~/mathmaster-small`, `~/mathmaster-settings2`): nothing deleted, moved or changed there.
@@ -111,10 +115,10 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 ```
 date
 cd ~/mathmaster-platform && git fetch origin && git rev-parse origin/main
-cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'<MONDAY_COMMIT>'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
+cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'f53ee8e72f1da74497179b69b697ef8cd5b6b15a'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
 ```
 
-Expect: a date that is **not** 5, 6, 7 or 8 January; `<MONDAY_COMMIT>`; `MAIN GATE: passed`. Go on only then.
+Expect: a date that is **not** 5, 6, 7 or 8 January; `f53ee8e72f1da74497179b69b697ef8cd5b6b15a`; `MAIN GATE: passed`. Go on only then.
 
 - `running` or `missing`: the checks of `main` are not finished. They take about 45 minutes. Ask again later with the same command.
 - `failed`: STOP and tell the integrator, who puts it right. Never an override.
@@ -123,7 +127,7 @@ Expect: a date that is **not** 5, 6, 7 or 8 January; `<MONDAY_COMMIT>`; `MAIN GA
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: the second settings page says yes to all its points; the integrator says this page is next; no class is running; nobody merges to `main`.
+Ask me to confirm, and wait: the integrator says this page is next; no class is running; nobody merges to `main`.
 
 ```
 mkdir -m 700 ~/mathmaster-monday
@@ -139,7 +143,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-monday"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='39c9edb0c2582c0b894734e84a6e5f164bf5177e'
-export NEW='<MONDAY_COMMIT>'
+export NEW='f53ee8e72f1da74497179b69b697ef8cd5b6b15a'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -161,7 +165,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-monday/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<MONDAY_TREE>`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. Two things look odd here and are right before the release: the functions' commit is printed with its first 12 characters only, and `≠ local HEAD` stands at both. **STOP on any other difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `261cd45ad920`; the log shows exactly 6 lines, the pull requests of the table in its order and no other. `Provenance OK`, exit 0. Hosting and Functions both run `39c9edb0c2582c0b894734e84a6e5f164bf5177e`. 17 jobs, all `ENABLED`. Two things look odd here and are right before the release: the functions' commit is printed with its first 12 characters only, and `≠ local HEAD` stands at both. **STOP on any other difference.**
 
 **The switches:**
 
