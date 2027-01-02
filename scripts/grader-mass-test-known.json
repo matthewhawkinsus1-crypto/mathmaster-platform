@@ -1,0 +1,418 @@
+{
+  "note": "What the grader mass test finds on the base, by type and class of typed answer. tests/platform/graderMassTest.test.mjs holds a fixed slice of the run to this list: a cause not listed here fails it. Entries are removed as causes are mended; none is added without the owner.",
+  "measuredOn": "f70b8c2cf",
+  "causes": {
+    "graders-differ | full stop after the answer": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "held-and-would-be-right | currency sign nothing asked for": {
+      "verdicts": 40,
+      "questions": 20
+    },
+    "held-and-would-be-right | digits split by a space": {
+      "verdicts": 8,
+      "questions": 6
+    },
+    "held-and-would-be-right | em dash": {
+      "verdicts": 33,
+      "questions": 32
+    },
+    "held-and-would-be-right | percent for the number": {
+      "verdicts": 4,
+      "questions": 4
+    },
+    "held-and-would-be-right | the answer written with a letter": {
+      "verdicts": 2931,
+      "questions": 2881
+    },
+    "right-held | brackets round a negative number": {
+      "verdicts": 11,
+      "questions": 10
+    },
+    "right-held | brackets round the number": {
+      "verdicts": 29,
+      "questions": 19
+    },
+    "right-held | editor fraction, minus sign in front": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-held | editor fraction, minus sign in the numerator": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-held | en dash": {
+      "verdicts": 48,
+      "questions": 47
+    },
+    "right-held | figure dash U+2012": {
+      "verdicts": 100,
+      "questions": 83
+    },
+    "right-held | first coordinate: hyphen U+2010": {
+      "verdicts": 1,
+      "questions": 1
+    },
+    "right-held | full stop after the answer": {
+      "verdicts": 8,
+      "questions": 8
+    },
+    "right-held | full-width characters": {
+      "verdicts": 244,
+      "questions": 164
+    },
+    "right-held | full-width minus": {
+      "verdicts": 89,
+      "questions": 72
+    },
+    "right-held | full-width slash": {
+      "verdicts": 18,
+      "questions": 18
+    },
+    "right-held | hyphen U+2010": {
+      "verdicts": 100,
+      "questions": 83
+    },
+    "right-held | left-to-right mark after the answer": {
+      "verdicts": 283,
+      "questions": 203
+    },
+    "right-held | mathematical bold digits": {
+      "verdicts": 244,
+      "questions": 164
+    },
+    "right-held | minus sign in a bracketed numerator": {
+      "verdicts": 3,
+      "questions": 3
+    },
+    "right-held | minus sign outside brackets": {
+      "verdicts": 52,
+      "questions": 35
+    },
+    "right-held | minus sign U+2212": {
+      "verdicts": 37,
+      "questions": 37
+    },
+    "right-held | mixed number": {
+      "verdicts": 11,
+      "questions": 11
+    },
+    "right-held | mixed number with a thin space": {
+      "verdicts": 11,
+      "questions": 11
+    },
+    "right-held | no-break hyphen U+2011": {
+      "verdicts": 100,
+      "questions": 83
+    },
+    "right-held | second coordinate: hyphen U+2010": {
+      "verdicts": 1,
+      "questions": 1
+    },
+    "right-held | small hyphen-minus U+FE63": {
+      "verdicts": 100,
+      "questions": 83
+    },
+    "right-held | soft hyphen after the answer": {
+      "verdicts": 283,
+      "questions": 203
+    },
+    "right-held | space after the minus sign": {
+      "verdicts": 11,
+      "questions": 10
+    },
+    "right-held | trailing decimal point": {
+      "verdicts": 90,
+      "questions": 38
+    },
+    "right-held | word joiner after the answer": {
+      "verdicts": 283,
+      "questions": 203
+    },
+    "right-held | zero-width joiner after the answer": {
+      "verdicts": 283,
+      "questions": 203
+    },
+    "right-held | zero-width non-joiner after the answer": {
+      "verdicts": 283,
+      "questions": 203
+    },
+    "right-held | zero-width space after the answer": {
+      "verdicts": 283,
+      "questions": 203
+    },
+    "right-held | zero-width space inside the answer": {
+      "verdicts": 154,
+      "questions": 132
+    },
+    "right-marked-wrong | ≤ sign": {
+      "verdicts": 10,
+      "questions": 10
+    },
+    "right-marked-wrong | ≤ sign, no spaces": {
+      "verdicts": 10,
+      "questions": 10
+    },
+    "right-marked-wrong | ≤ signs": {
+      "verdicts": 6,
+      "questions": 6
+    },
+    "right-marked-wrong | ≥ sign": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-marked-wrong | ≥ sign, no spaces": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-marked-wrong | brackets round the number": {
+      "verdicts": 1,
+      "questions": 1
+    },
+    "right-marked-wrong | chain written as two inequalities joined by AND": {
+      "verdicts": 12,
+      "questions": 12
+    },
+    "right-marked-wrong | chain written as two inequalities joined by AND, other order": {
+      "verdicts": 12,
+      "questions": 12
+    },
+    "right-marked-wrong | editor \\ge": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-marked-wrong | editor \\ge, no spaces": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-marked-wrong | editor \\geq": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-marked-wrong | editor \\geq, no spaces": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-marked-wrong | editor \\le": {
+      "verdicts": 10,
+      "questions": 10
+    },
+    "right-marked-wrong | editor \\le, no spaces": {
+      "verdicts": 10,
+      "questions": 10
+    },
+    "right-marked-wrong | editor \\leq": {
+      "verdicts": 10,
+      "questions": 10
+    },
+    "right-marked-wrong | editor \\leq, no spaces": {
+      "verdicts": 10,
+      "questions": 10
+    },
+    "right-marked-wrong | figure dash U+2012": {
+      "verdicts": 2476,
+      "questions": 2453
+    },
+    "right-marked-wrong | first coordinate: hyphen U+2010": {
+      "verdicts": 63,
+      "questions": 63
+    },
+    "right-marked-wrong | first coordinate: space after the minus sign": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "right-marked-wrong | full stop after the answer": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "right-marked-wrong | full-width characters": {
+      "verdicts": 188,
+      "questions": 135
+    },
+    "right-marked-wrong | full-width minus": {
+      "verdicts": 43,
+      "questions": 33
+    },
+    "right-marked-wrong | full-width slash": {
+      "verdicts": 8,
+      "questions": 3
+    },
+    "right-marked-wrong | hyphen U+2010": {
+      "verdicts": 2513,
+      "questions": 2490
+    },
+    "right-marked-wrong | left-to-right mark after the answer": {
+      "verdicts": 333,
+      "questions": 280
+    },
+    "right-marked-wrong | mathematical bold digits": {
+      "verdicts": 87,
+      "questions": 34
+    },
+    "right-marked-wrong | mathematical italic letters": {
+      "verdicts": 30,
+      "questions": 30
+    },
+    "right-marked-wrong | mixed number": {
+      "verdicts": 8,
+      "questions": 3
+    },
+    "right-marked-wrong | mixed number with a thin space": {
+      "verdicts": 8,
+      "questions": 3
+    },
+    "right-marked-wrong | narrow no-break spaces round the signs": {
+      "verdicts": 39,
+      "questions": 39
+    },
+    "right-marked-wrong | no-break hyphen U+2011": {
+      "verdicts": 2476,
+      "questions": 2453
+    },
+    "right-marked-wrong | no-break spaces round the signs": {
+      "verdicts": 39,
+      "questions": 39
+    },
+    "right-marked-wrong | read from the other side (≤ sign)": {
+      "verdicts": 7,
+      "questions": 7
+    },
+    "right-marked-wrong | read from the other side (≥ sign)": {
+      "verdicts": 10,
+      "questions": 10
+    },
+    "right-marked-wrong | second coordinate: hyphen U+2010": {
+      "verdicts": 59,
+      "questions": 59
+    },
+    "right-marked-wrong | second coordinate: leading plus": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "right-marked-wrong | small hyphen-minus U+FE63": {
+      "verdicts": 2476,
+      "questions": 2453
+    },
+    "right-marked-wrong | soft hyphen after the answer": {
+      "verdicts": 6623,
+      "questions": 6483
+    },
+    "right-marked-wrong | thin spaces round the signs": {
+      "verdicts": 39,
+      "questions": 39
+    },
+    "right-marked-wrong | thousands commas": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "right-marked-wrong | thousands commas and cents": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "right-marked-wrong | trailing decimal point": {
+      "verdicts": 24,
+      "questions": 24
+    },
+    "right-marked-wrong | word joiner after the answer": {
+      "verdicts": 283,
+      "questions": 230
+    },
+    "right-marked-wrong | zero-width joiner after the answer": {
+      "verdicts": 283,
+      "questions": 230
+    },
+    "right-marked-wrong | zero-width non-joiner after the answer": {
+      "verdicts": 283,
+      "questions": 230
+    },
+    "right-marked-wrong | zero-width space after the answer": {
+      "verdicts": 283,
+      "questions": 230
+    },
+    "right-marked-wrong | zero-width space inside the answer": {
+      "verdicts": 296,
+      "questions": 274
+    },
+    "routes-differ | capital letters": {
+      "verdicts": 6,
+      "questions": 6
+    },
+    "routes-differ | coefficient of one written": {
+      "verdicts": 487,
+      "questions": 487
+    },
+    "routes-differ | decimal for a fraction": {
+      "verdicts": 3,
+      "questions": 3
+    },
+    "routes-differ | decimal with no leading zero": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "routes-differ | first coordinate: space after the minus sign": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "routes-differ | left-to-right mark after the answer": {
+      "verdicts": 25,
+      "questions": 25
+    },
+    "routes-differ | mixed number written as a sum": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "routes-differ | narrow no-break spaces round the signs": {
+      "verdicts": 39,
+      "questions": 39
+    },
+    "routes-differ | no-break spaces round the signs": {
+      "verdicts": 39,
+      "questions": 39
+    },
+    "routes-differ | second coordinate: leading plus": {
+      "verdicts": 2,
+      "questions": 2
+    },
+    "routes-differ | square written as a product": {
+      "verdicts": 248,
+      "questions": 248
+    },
+    "routes-differ | the answer written with a letter": {
+      "verdicts": 4,
+      "questions": 4
+    },
+    "routes-differ | thin spaces round the signs": {
+      "verdicts": 39,
+      "questions": 39
+    },
+    "routes-differ | trailing zero": {
+      "verdicts": 3,
+      "questions": 3
+    },
+    "routes-differ | trailing zeros": {
+      "verdicts": 3,
+      "questions": 3
+    },
+    "routes-differ | word joiner after the answer": {
+      "verdicts": 25,
+      "questions": 25
+    },
+    "routes-differ | zero-width joiner after the answer": {
+      "verdicts": 25,
+      "questions": 25
+    },
+    "routes-differ | zero-width non-joiner after the answer": {
+      "verdicts": 25,
+      "questions": 25
+    },
+    "routes-differ | zero-width space after the answer": {
+      "verdicts": 25,
+      "questions": 25
+    },
+    "routes-differ | zero-width space inside the answer": {
+      "verdicts": 25,
+      "questions": 25
+    }
+  }
+}
