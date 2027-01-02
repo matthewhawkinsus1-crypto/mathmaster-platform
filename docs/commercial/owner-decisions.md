@@ -474,6 +474,19 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q1013 to Q1023 answered: yes (2 January 2027, 02:31 UTC).** The owner's words: "Yes to 1013-1023". A teacher on a phone. A yes is to the design; turning a switch on is a separate yes, and before it three things are owed: CI's browser jobs on the phone pieces, a look on a real phone, and Safari.
+- **Q1013 (the lanes lead's PH1):** only the new teacher view gets the phone layouts; the usual view stays.
+- **Q1014 (PH2):** on a phone the Gradebook shows each student as a block with all scores in sight (30 students: 6.1 screens, was 5.1).
+- **Q1015 (PH4 and PH4a):** on a phone the Class grid shows one lesson at a time with arrows; "Lesson 2 of 37", "Open this lesson"; the arrows are read aloud as "Newer lesson" and "Older lesson".
+- **Q1016 (PH5):** on a phone the Students page shows each student as a block.
+- **Q1017 (PH6):** on a phone Item Analysis and the list of live tests show as blocks.
+- **Q1018 (FS1):** a teacher's account menu on a phone has "Full screen", only when pressed, remembered on that phone. First load +0 with the switch on; after it 378 bytes more for a teacher in the new view, and one file of 2,307 bytes on a phone only.
+- **Q1019 (FS2):** on an iPhone that row reads "For full screen on an iPhone, add MathMaster to your Home Screen".
+- **Q1020 (FS3):** MathMaster may open without the browser's bars, with its own name and icon, from a phone's home screen; a later piece.
+- **Q1021 (DV1 to DV4):** a teacher's account menu on a phone has "Desktop view", only when pressed; it copies a small laptop; a "Phone view" button stays at the bottom while it is on; the phone remembers it until the teacher leaves it.
+- **Q1022 (DV5):** students do not get Desktop view, for now.
+- **Q1023 (FD1):** both choices are missing during a secure Test.
+
 **Q1003 to Q1012 answered: yes (2 January 2027, 02:16 UTC).** The owner's words: "Yes to 1003 to 1012". Directions; merges and switches are asked by number.
 - **Q1003 (the lanes lead's M1):** for a release the closing as settled is enough; the full lock is kept for purges and restores.
 - **Q1004 (M2):** the owner also has a button on the Administration page to close and open, with the same checks as the typed command.

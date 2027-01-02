@@ -564,3 +564,7 @@ From the integrator. The owner: "Yes to 993 to 1002": PV1 to PV10 (Q993 to Q1002
 ## For the lanes lead, 2 January 2027, 02:16 UTC: M1 to M6 and SC1 to SC4 are yes
 
 From the integrator. The owner: "Yes to 1003 to 1012": M1 to M6 (Q1003 to Q1008), SC1 to SC4 (Q1009 to Q1012), as you recommended; SC2 "for now". M7 is not asked until the timing mend is audited: tell me when. SC5 against SC6: say in two lines which you and the lane now prefer and I ask one question. Next to him: phone and views.
+
+## For the lanes lead, 2 January 2027, 02:31 UTC: PH1, PH2, PH4, PH4a, PH5, PH6, FS1 to FS3, DV1 to DV5, FD1 answered
+
+From the integrator. The owner: "Yes to 1013-1023" (Q1013 to Q1023), each as you recommended; DV5 is "no, for now"; FS3 "as a later piece" may start in the window, switched off. A yes is to the design; each switch is its own yes, after CI's browser jobs on the phone pieces, a real phone and Safari. Next to him: LC1 to LC5, then the checker's AC labels: for those, post one line a label in his words with a worked example each, newest wording only, since AC13 is being reworded.
