@@ -1,0 +1,3579 @@
+[
+ {
+  "id": "function:default:absorbSharedStudentControls",
+  "kind": "event",
+  "name": "absorbSharedStudentControls",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:adjustTestCycleGrade",
+  "kind": "callable",
+  "name": "adjustTestCycleGrade",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:advanceLiveChallenge",
+  "kind": "callable",
+  "name": "advanceLiveChallenge",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:advanceSectionRecovery",
+  "kind": "callable",
+  "name": "advanceSectionRecovery",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:allowLatePassAfterSolutions",
+  "kind": "callable",
+  "name": "allowLatePassAfterSolutions",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:applyStudentAttendanceExtension",
+  "kind": "callable",
+  "name": "applyStudentAttendanceExtension",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:applyWorkspaceDraftRecovery",
+  "kind": "callable",
+  "name": "applyWorkspaceDraftRecovery",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:archiveStudentPresenceSession",
+  "kind": "event",
+  "name": "archiveStudentPresenceSession",
+  "where": "functions/platformFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:assignmentAiSelfTest",
+  "kind": "callable",
+  "name": "assignmentAiSelfTest",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:assignStudentToTeacher",
+  "kind": "callable",
+  "name": "assignStudentToTeacher",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:assignTestCycleSessions",
+  "kind": "callable",
+  "name": "assignTestCycleSessions",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:attachTestCycleContract",
+  "kind": "callable",
+  "name": "attachTestCycleContract",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:authorAssignmentWithAI",
+  "kind": "callable",
+  "name": "authorAssignmentWithAI",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:authorHonorsAssignmentWithGemini",
+  "kind": "callable",
+  "name": "authorHonorsAssignmentWithGemini",
+  "where": "functions/entry.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:awardClassPoints",
+  "kind": "callable",
+  "name": "awardClassPoints",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:awardRewardGrant",
+  "kind": "callable",
+  "name": "awardRewardGrant",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:backfillRecordAuthorization",
+  "kind": "callable",
+  "name": "backfillRecordAuthorization",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:calibrateLiveChallengeClock",
+  "kind": "callable",
+  "name": "calibrateLiveChallengeClock",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:cancelLiveChallenge",
+  "kind": "callable",
+  "name": "cancelLiveChallenge",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:checkLatePassUse",
+  "kind": "callable",
+  "name": "checkLatePassUse",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:checkPracticePassUse",
+  "kind": "callable",
+  "name": "checkPracticePassUse",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:closeLiveChallengeRound",
+  "kind": "callable",
+  "name": "closeLiveChallengeRound",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:closeOverdueLiveChallengeRounds",
+  "kind": "schedule",
+  "name": "closeOverdueLiveChallengeRounds",
+  "where": "functions/liveChallengeFunctions.js",
+  "schedule": "every 1 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:combineStudentAccounts",
+  "kind": "callable",
+  "name": "combineStudentAccounts",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:commitAssignmentContentUpgrade",
+  "kind": "callable",
+  "name": "commitAssignmentContentUpgrade",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:commitFullAssignmentRepair",
+  "kind": "callable",
+  "name": "commitFullAssignmentRepair",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:commitRecoveryContentUpgrade",
+  "kind": "callable",
+  "name": "commitRecoveryContentUpgrade",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:commitTeacherQuestionRepair",
+  "kind": "callable",
+  "name": "commitTeacherQuestionRepair",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:configureLiveChallengeExperience",
+  "kind": "callable",
+  "name": "configureLiveChallengeExperience",
+  "where": "functions/entry.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:confirmGradeTransferUploaded",
+  "kind": "callable",
+  "name": "confirmGradeTransferUploaded",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:countReleasedResults",
+  "kind": "event",
+  "name": "countReleasedResults",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:createAssignmentContentVersion",
+  "kind": "callable",
+  "name": "createAssignmentContentVersion",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:createChallengeDryRun",
+  "kind": "callable",
+  "name": "createChallengeDryRun",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:createLiveChallenge",
+  "kind": "callable",
+  "name": "createLiveChallenge",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:createSecureExamSession",
+  "kind": "callable",
+  "name": "createSecureExamSession",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:createStudentAccount",
+  "kind": "callable",
+  "name": "createStudentAccount",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:deleteExpiredStudentSpotlightFrames",
+  "kind": "schedule",
+  "name": "deleteExpiredStudentSpotlightFrames",
+  "where": "functions/platformFunctions.js",
+  "schedule": "every 5 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:diagnosePathSkill",
+  "kind": "callable",
+  "name": "diagnosePathSkill",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:discardChallengeDryRun",
+  "kind": "callable",
+  "name": "discardChallengeDryRun",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:discardLessonImport",
+  "kind": "callable",
+  "name": "discardLessonImport",
+  "where": "functions/lessonImportFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:draftAssignmentFromLesson",
+  "kind": "callable",
+  "name": "draftAssignmentFromLesson",
+  "where": "functions/lessonImportFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:drainClassroomPushQueue",
+  "kind": "schedule",
+  "name": "drainClassroomPushQueue",
+  "where": "functions/ (entry chain)",
+  "schedule": "every 1 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:ensureClassroomTopics",
+  "kind": "callable",
+  "name": "ensureClassroomTopics",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:ensureLiveChallengeFinalStandings",
+  "kind": "callable",
+  "name": "ensureLiveChallengeFinalStandings",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:expediteCheckpointsOnSectionClose",
+  "kind": "event",
+  "name": "expediteCheckpointsOnSectionClose",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:expireAskTeacherQuestions",
+  "kind": "schedule",
+  "name": "expireAskTeacherQuestions",
+  "where": "functions/mathPathFunctions.js",
+  "schedule": "17 3 * * *",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:expireStaleStudentPresence",
+  "kind": "schedule",
+  "name": "expireStaleStudentPresence",
+  "where": "functions/platformFunctions.js",
+  "schedule": "every 5 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:familyMessageOutbox",
+  "kind": "callable",
+  "name": "familyMessageOutbox",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:familyOutreach",
+  "kind": "callable",
+  "name": "familyOutreach",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:finalizeAbandonedSecureExams",
+  "kind": "schedule",
+  "name": "finalizeAbandonedSecureExams",
+  "where": "functions/testCycleFunctions.js",
+  "schedule": "every 5 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:finalizeSecureExam",
+  "kind": "callable",
+  "name": "finalizeSecureExam",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:finalizeStudentResponseCheckpoints",
+  "kind": "schedule",
+  "name": "finalizeStudentResponseCheckpoints",
+  "where": "functions/gradingFunctions.js",
+  "schedule": "every 1 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:finishAccessMoves",
+  "kind": "schedule",
+  "name": "finishAccessMoves",
+  "where": "functions/accountsFunctions.js",
+  "schedule": "every 5 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:finishLatePass",
+  "kind": "callable",
+  "name": "finishLatePass",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:finishLiveChallenge",
+  "kind": "callable",
+  "name": "finishLiveChallenge",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:forceRepublishAssignmentToClassrooms",
+  "kind": "callable",
+  "name": "forceRepublishAssignmentToClassrooms",
+  "where": "functions/platformEntry.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getAssignmentByLaunchId",
+  "kind": "callable",
+  "name": "getAssignmentByLaunchId",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getAssignmentEvidenceSummary",
+  "kind": "callable",
+  "name": "getAssignmentEvidenceSummary",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getClassroomConnectionStatus",
+  "kind": "callable",
+  "name": "getClassroomConnectionStatus",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getClassTeamsOutlook",
+  "kind": "callable",
+  "name": "getClassTeamsOutlook",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getDisciplineSettings",
+  "kind": "callable",
+  "name": "getDisciplineSettings",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getGoogleAuthUrl",
+  "kind": "callable",
+  "name": "getGoogleAuthUrl",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getGoogleClassroomDiagnostics",
+  "kind": "callable",
+  "name": "getGoogleClassroomDiagnostics",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getGraphFeatureRushRound",
+  "kind": "callable",
+  "name": "getGraphFeatureRushRound",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getLatePassClassSummary",
+  "kind": "callable",
+  "name": "getLatePassClassSummary",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getLineGraphRound",
+  "kind": "callable",
+  "name": "getLineGraphRound",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getLiveChallengeExperience",
+  "kind": "callable",
+  "name": "getLiveChallengeExperience",
+  "where": "functions/entry.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getLiveChallengeHostRoster",
+  "kind": "callable",
+  "name": "getLiveChallengeHostRoster",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getLiveChallengeMatchRecap",
+  "kind": "callable",
+  "name": "getLiveChallengeMatchRecap",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getMyGoal",
+  "kind": "callable",
+  "name": "getMyGoal",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getMyMathPathSkillProgress",
+  "kind": "callable",
+  "name": "getMyMathPathSkillProgress",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getMyPathSessionRecap",
+  "kind": "callable",
+  "name": "getMyPathSessionRecap",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getMyTeamsGrades",
+  "kind": "callable",
+  "name": "getMyTeamsGrades",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getMyWeeklyPathCompletions",
+  "kind": "callable",
+  "name": "getMyWeeklyPathCompletions",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getMyWeeklyPathHistory",
+  "kind": "callable",
+  "name": "getMyWeeklyPathHistory",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getPathRuntimeStatus",
+  "kind": "callable",
+  "name": "getPathRuntimeStatus",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getStudentPersistenceRecoveryReport",
+  "kind": "callable",
+  "name": "getStudentPersistenceRecoveryReport",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getStudentRewards",
+  "kind": "callable",
+  "name": "getStudentRewards",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getStudentSecureExamReview",
+  "kind": "callable",
+  "name": "getStudentSecureExamReview",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getStudentTeamsGrades",
+  "kind": "callable",
+  "name": "getStudentTeamsGrades",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getStudentTestCycle",
+  "kind": "callable",
+  "name": "getStudentTestCycle",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getStudentWeeklyPathGoalSnapshot",
+  "kind": "callable",
+  "name": "getStudentWeeklyPathGoalSnapshot",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getTeacherTestCyclePlans",
+  "kind": "callable",
+  "name": "getTeacherTestCyclePlans",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getTeacherWeeklyPathCompletions",
+  "kind": "callable",
+  "name": "getTeacherWeeklyPathCompletions",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getTeamsSyncMirror",
+  "kind": "callable",
+  "name": "getTeamsSyncMirror",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getTeamsSyncState",
+  "kind": "callable",
+  "name": "getTeamsSyncState",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getTestCycleOperation",
+  "kind": "callable",
+  "name": "getTestCycleOperation",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getTestItemAnalysis",
+  "kind": "callable",
+  "name": "getTestItemAnalysis",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:getWeeklyPathClassroomSync",
+  "kind": "callable",
+  "name": "getWeeklyPathClassroomSync",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:gradeChallengeDryRunResponse",
+  "kind": "callable",
+  "name": "gradeChallengeDryRunResponse",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:gradeTestCyclePreviewItem",
+  "kind": "callable",
+  "name": "gradeTestCyclePreviewItem",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:hydrateAssignmentCcmr",
+  "kind": "callable",
+  "name": "hydrateAssignmentCcmr",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:ingestStudentSubmissions",
+  "kind": "callable",
+  "name": "ingestStudentSubmissions",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:initializeStarterPathQuestionBank",
+  "kind": "callable",
+  "name": "initializeStarterPathQuestionBank",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:inspectClassroomPublication",
+  "kind": "callable",
+  "name": "inspectClassroomPublication",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:inspectStudentResponse",
+  "kind": "callable",
+  "name": "inspectStudentResponse",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:issueClassJoinCode",
+  "kind": "callable",
+  "name": "issueClassJoinCode",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:issueNextQuestion",
+  "kind": "callable",
+  "name": "issueNextQuestion",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:issueSecureExamQuestion",
+  "kind": "callable",
+  "name": "issueSecureExamQuestion",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:issueTestCycleCorrectionQuestion",
+  "kind": "callable",
+  "name": "issueTestCycleCorrectionQuestion",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:joinLiveChallenge",
+  "kind": "callable",
+  "name": "joinLiveChallenge",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:linkClassroomRosterBatch",
+  "kind": "callable",
+  "name": "linkClassroomRosterBatch",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:linkGoogleAccount",
+  "kind": "callable",
+  "name": "linkGoogleAccount",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:linkStudentToClassroom",
+  "kind": "callable",
+  "name": "linkStudentToClassroom",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listAdminAuditLog",
+  "kind": "callable",
+  "name": "listAdminAuditLog",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listClasses",
+  "kind": "callable",
+  "name": "listClasses",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listClassJoinCodes",
+  "kind": "callable",
+  "name": "listClassJoinCodes",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listClassroomCourseMappings",
+  "kind": "callable",
+  "name": "listClassroomCourseMappings",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listClassroomGradeSyncs",
+  "kind": "callable",
+  "name": "listClassroomGradeSyncs",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listClassroomRosterLinks",
+  "kind": "callable",
+  "name": "listClassroomRosterLinks",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listClassroomStudents",
+  "kind": "callable",
+  "name": "listClassroomStudents",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listClassTechniqueStages",
+  "kind": "callable",
+  "name": "listClassTechniqueStages",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listDisciplineIncidents",
+  "kind": "callable",
+  "name": "listDisciplineIncidents",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listGoogleCourses",
+  "kind": "callable",
+  "name": "listGoogleCourses",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listGradeTransferState",
+  "kind": "callable",
+  "name": "listGradeTransferState",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listProctorExamSessions",
+  "kind": "callable",
+  "name": "listProctorExamSessions",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listPublishedAssignments",
+  "kind": "callable",
+  "name": "listPublishedAssignments",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listSignInAccess",
+  "kind": "callable",
+  "name": "listSignInAccess",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listStudentSecureExamSessions",
+  "kind": "callable",
+  "name": "listStudentSecureExamSessions",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listTeacherTestCycleRecords",
+  "kind": "callable",
+  "name": "listTeacherTestCycleRecords",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:listTeamsNotices",
+  "kind": "callable",
+  "name": "listTeamsNotices",
+  "where": "functions/parentNoticeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:loadMyExtensionReasons",
+  "kind": "callable",
+  "name": "loadMyExtensionReasons",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:loadMyReviewWork",
+  "kind": "callable",
+  "name": "loadMyReviewWork",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:loadStudentCaseEvidence",
+  "kind": "callable",
+  "name": "loadStudentCaseEvidence",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:loadStudentConductEvidence",
+  "kind": "callable",
+  "name": "loadStudentConductEvidence",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:lockPreproductionResetForProduction",
+  "kind": "callable",
+  "name": "lockPreproductionResetForProduction",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:manageAssignmentLifecycle",
+  "kind": "callable",
+  "name": "manageAssignmentLifecycle",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:managePlatformHealthReporting",
+  "kind": "callable",
+  "name": "managePlatformHealthReporting",
+  "where": "functions/platformFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:migrateAssignmentPrivacy",
+  "kind": "callable",
+  "name": "migrateAssignmentPrivacy",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:migrateClassesFromPeriods",
+  "kind": "callable",
+  "name": "migrateClassesFromPeriods",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:migrateStudentAssignmentOverrides",
+  "kind": "callable",
+  "name": "migrateStudentAssignmentOverrides",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:oauthCallback",
+  "kind": "https",
+  "name": "oauthCallback",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:overrideStudentAssignmentGrade",
+  "kind": "callable",
+  "name": "overrideStudentAssignmentGrade",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:overrideStudentResponseGrade",
+  "kind": "callable",
+  "name": "overrideStudentResponseGrade",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:permanentlyDeleteStudent",
+  "kind": "callable",
+  "name": "permanentlyDeleteStudent",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:persistGradeTransferSnapshot",
+  "kind": "callable",
+  "name": "persistGradeTransferSnapshot",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:platformBuildInfo",
+  "kind": "callable",
+  "name": "platformBuildInfo",
+  "where": "functions/platformFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:postTeamsReportCards",
+  "kind": "callable",
+  "name": "postTeamsReportCards",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:preflightTestCycleAssignment",
+  "kind": "callable",
+  "name": "preflightTestCycleAssignment",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:preflightTestCycleCandidate",
+  "kind": "callable",
+  "name": "preflightTestCycleCandidate",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:prepareTeamsNotices",
+  "kind": "callable",
+  "name": "prepareTeamsNotices",
+  "where": "functions/parentNoticeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewAssignmentContentUpgrade",
+  "kind": "callable",
+  "name": "previewAssignmentContentUpgrade",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewGraphFeatureRush",
+  "kind": "callable",
+  "name": "previewGraphFeatureRush",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewInequalityRush",
+  "kind": "callable",
+  "name": "previewInequalityRush",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewLineGraph",
+  "kind": "callable",
+  "name": "previewLineGraph",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewRecoveryContentUpgrade",
+  "kind": "callable",
+  "name": "previewRecoveryContentUpgrade",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewSystemsRush",
+  "kind": "callable",
+  "name": "previewSystemsRush",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewTeacherQuestionRepair",
+  "kind": "callable",
+  "name": "previewTeacherQuestionRepair",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:previewTestCycleSecureItems",
+  "kind": "callable",
+  "name": "previewTestCycleSecureItems",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:proctorExamAction",
+  "kind": "callable",
+  "name": "proctorExamAction",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:promoteQuestionToPathBank",
+  "kind": "callable",
+  "name": "promoteQuestionToPathBank",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:prunePlatformHealth",
+  "kind": "schedule",
+  "name": "prunePlatformHealth",
+  "where": "functions/platformFunctions.js",
+  "schedule": "41 3 * * *",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:publishAssignmentToClassroom",
+  "kind": "callable",
+  "name": "publishAssignmentToClassroom",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:publishAssignmentToClassrooms",
+  "kind": "callable",
+  "name": "publishAssignmentToClassrooms",
+  "where": "functions/platformEntry.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:publishClassroomMaterial",
+  "kind": "callable",
+  "name": "publishClassroomMaterial",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:publishLiveChallengeStandings",
+  "kind": "callable",
+  "name": "publishLiveChallengeStandings",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:publishTeamsSyncTargets",
+  "kind": "callable",
+  "name": "publishTeamsSyncTargets",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:publishTeamsSyncTargetsOnSchedule",
+  "kind": "schedule",
+  "name": "publishTeamsSyncTargetsOnSchedule",
+  "where": "functions/gradingFunctions.js",
+  "schedule": "every 30 minutes from 06:00 to 22:00",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:publishWeeklyPathGrades",
+  "kind": "schedule",
+  "name": "publishWeeklyPathGrades",
+  "where": "functions/mathPathFunctions.js",
+  "schedule": "0 7 * * 1",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:purgeExpiredLessonImports",
+  "kind": "schedule",
+  "name": "purgeExpiredLessonImports",
+  "where": "functions/lessonImportFunctions.js",
+  "schedule": "17 3 * * *",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:queueClassroomGradeCheckpoints",
+  "kind": "schedule",
+  "name": "queueClassroomGradeCheckpoints",
+  "where": "functions/classroomFunctions.js",
+  "schedule": "every 5 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:queueClassroomSectionGradeCheckpoints",
+  "kind": "schedule",
+  "name": "queueClassroomSectionGradeCheckpoints",
+  "where": "functions/ (entry chain)",
+  "schedule": "every 5 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:queueFamilyMessages",
+  "kind": "callable",
+  "name": "queueFamilyMessages",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:queueReleasedAssessmentGrades",
+  "kind": "event",
+  "name": "queueReleasedAssessmentGrades",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:queueTeamsNotices",
+  "kind": "callable",
+  "name": "queueTeamsNotices",
+  "where": "functions/parentNoticeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:rebuildPathCoverage",
+  "kind": "callable",
+  "name": "rebuildPathCoverage",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reconcileAssignmentActivityProjection",
+  "kind": "callable",
+  "name": "reconcileAssignmentActivityProjection",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reconcileClassroomSectionGrades",
+  "kind": "callable",
+  "name": "reconcileClassroomSectionGrades",
+  "where": "functions/ (entry chain)",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:recordClosedPractice",
+  "kind": "callable",
+  "name": "recordClosedPractice",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:recordDisciplineIncident",
+  "kind": "callable",
+  "name": "recordDisciplineIncident",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:recordPrincipalReportSent",
+  "kind": "callable",
+  "name": "recordPrincipalReportSent",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:recordSecureExamIntegrityEvent",
+  "kind": "callable",
+  "name": "recordSecureExamIntegrityEvent",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:redeemClassReward",
+  "kind": "callable",
+  "name": "redeemClassReward",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:redeemPracticePass",
+  "kind": "callable",
+  "name": "redeemPracticePass",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reduceStudentAnswerHistory",
+  "kind": "schedule",
+  "name": "reduceStudentAnswerHistory",
+  "where": "functions/platformFunctions.js",
+  "schedule": "23 4 * * *",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:refreshBuiltInCoursePathBank",
+  "kind": "callable",
+  "name": "refreshBuiltInCoursePathBank",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:refreshReleasedAsvabPathBank",
+  "kind": "callable",
+  "name": "refreshReleasedAsvabPathBank",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:refreshReleasedCcmrPathBanks",
+  "kind": "callable",
+  "name": "refreshReleasedCcmrPathBanks",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:releaseTestCycleAnswers",
+  "kind": "callable",
+  "name": "releaseTestCycleAnswers",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:releaseTestCycleResults",
+  "kind": "callable",
+  "name": "releaseTestCycleResults",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:removeAssignmentClassroomPackage",
+  "kind": "callable",
+  "name": "removeAssignmentClassroomPackage",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:removeTestQuestionsFromPathBank",
+  "kind": "callable",
+  "name": "removeTestQuestionsFromPathBank",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:repairAssignmentQuestionWithAI",
+  "kind": "callable",
+  "name": "repairAssignmentQuestionWithAI",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:repairClassroomAssignmentPublications",
+  "kind": "callable",
+  "name": "repairClassroomAssignmentPublications",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:repairCollapsedQuestions",
+  "kind": "callable",
+  "name": "repairCollapsedQuestions",
+  "where": "functions/authoringFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reportClientCrashes",
+  "kind": "callable",
+  "name": "reportClientCrashes",
+  "where": "functions/platformFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reportLiveChallengeProgress",
+  "kind": "callable",
+  "name": "reportLiveChallengeProgress",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reportStudentDeviceQueue",
+  "kind": "callable",
+  "name": "reportStudentDeviceQueue",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:requestMyTeamsSend",
+  "kind": "callable",
+  "name": "requestMyTeamsSend",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resetPreproductionTestData",
+  "kind": "callable",
+  "name": "resetPreproductionTestData",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resetStudentPasscode",
+  "kind": "callable",
+  "name": "resetStudentPasscode",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveClassRewardRequest",
+  "kind": "callable",
+  "name": "resolveClassRewardRequest",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveClassroomSectionLaunchToken",
+  "kind": "https",
+  "name": "resolveClassroomSectionLaunchToken",
+  "where": "functions/ (entry chain)",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveDisciplineFormState",
+  "kind": "callable",
+  "name": "resolveDisciplineFormState",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveFamilyMessage",
+  "kind": "callable",
+  "name": "resolveFamilyMessage",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveHeldSectionRecovery",
+  "kind": "callable",
+  "name": "resolveHeldSectionRecovery",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveLaunchToken",
+  "kind": "https",
+  "name": "resolveLaunchToken",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveSignedInRole",
+  "kind": "callable",
+  "name": "resolveSignedInRole",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveStudentPersistenceHold",
+  "kind": "callable",
+  "name": "resolveStudentPersistenceHold",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveTeamsNotice",
+  "kind": "callable",
+  "name": "resolveTeamsNotice",
+  "where": "functions/parentNoticeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:resolveWeeklyPathGoalSnapshot",
+  "kind": "callable",
+  "name": "resolveWeeklyPathGoalSnapshot",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:retryAllClassroomGradeSyncs",
+  "kind": "callable",
+  "name": "retryAllClassroomGradeSyncs",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:retryClassroomGradeSync",
+  "kind": "callable",
+  "name": "retryClassroomGradeSync",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:retryLiveChallengeAchievementJobs",
+  "kind": "schedule",
+  "name": "retryLiveChallengeAchievementJobs",
+  "where": "functions/liveChallengeFunctions.js",
+  "schedule": "every 15 minutes",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reverseClassPointAward",
+  "kind": "callable",
+  "name": "reverseClassPointAward",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reviewLateAnswers",
+  "kind": "callable",
+  "name": "reviewLateAnswers",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:reviewRetroactiveAccommodation",
+  "kind": "callable",
+  "name": "reviewRetroactiveAccommodation",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:revokeRewardGrant",
+  "kind": "callable",
+  "name": "revokeRewardGrant",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:runTestCycleBulkAction",
+  "kind": "callable",
+  "name": "runTestCycleBulkAction",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:runWeeklyPathClassroomSyncNow",
+  "kind": "callable",
+  "name": "runWeeklyPathClassroomSyncNow",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:saveClass",
+  "kind": "callable",
+  "name": "saveClass",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:saveClassRewardCatalog",
+  "kind": "callable",
+  "name": "saveClassRewardCatalog",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:saveClassroomCourseMapping",
+  "kind": "callable",
+  "name": "saveClassroomCourseMapping",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:saveDisciplineSettings",
+  "kind": "callable",
+  "name": "saveDisciplineSettings",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:saveSecureExamDraft",
+  "kind": "callable",
+  "name": "saveSecureExamDraft",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:saveTeamsNoticeDefault",
+  "kind": "callable",
+  "name": "saveTeamsNoticeDefault",
+  "where": "functions/parentNoticeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:seedPathQuestionBank",
+  "kind": "callable",
+  "name": "seedPathQuestionBank",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setAssignmentOverrideStorage",
+  "kind": "callable",
+  "name": "setAssignmentOverrideStorage",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setAssignmentReadScope",
+  "kind": "callable",
+  "name": "setAssignmentReadScope",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setAssignmentRepairerAccess",
+  "kind": "callable",
+  "name": "setAssignmentRepairerAccess",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setClassStatus",
+  "kind": "callable",
+  "name": "setClassStatus",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setDisciplineIncidentDetail",
+  "kind": "callable",
+  "name": "setDisciplineIncidentDetail",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setFamilyMessagingMode",
+  "kind": "callable",
+  "name": "setFamilyMessagingMode",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setLatePassClassPolicy",
+  "kind": "callable",
+  "name": "setLatePassClassPolicy",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setMyCcmrPlan",
+  "kind": "callable",
+  "name": "setMyCcmrPlan",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setMyGoal",
+  "kind": "callable",
+  "name": "setMyGoal",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setStudentAccountStatus",
+  "kind": "callable",
+  "name": "setStudentAccountStatus",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setStudentAssignmentControls",
+  "kind": "callable",
+  "name": "setStudentAssignmentControls",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setStudentClass",
+  "kind": "callable",
+  "name": "setStudentClass",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setStudentDataCaptureSwitch",
+  "kind": "callable",
+  "name": "setStudentDataCaptureSwitch",
+  "where": "functions/platformFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setStudentName",
+  "kind": "callable",
+  "name": "setStudentName",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setStudentPathIntervention",
+  "kind": "callable",
+  "name": "setStudentPathIntervention",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setStudentSisId",
+  "kind": "callable",
+  "name": "setStudentSisId",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeacherAccess",
+  "kind": "callable",
+  "name": "setTeacherAccess",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsLongGameNotices",
+  "kind": "callable",
+  "name": "setTeamsLongGameNotices",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsNoticeSwitch",
+  "kind": "callable",
+  "name": "setTeamsNoticeSwitch",
+  "where": "functions/parentNoticeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncCategory",
+  "kind": "callable",
+  "name": "setTeamsSyncCategory",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncMakeup",
+  "kind": "callable",
+  "name": "setTeamsSyncMakeup",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncMakeupRule",
+  "kind": "callable",
+  "name": "setTeamsSyncMakeupRule",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncMatches",
+  "kind": "callable",
+  "name": "setTeamsSyncMatches",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncPracticePass",
+  "kind": "callable",
+  "name": "setTeamsSyncPracticePass",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncRemoval",
+  "kind": "callable",
+  "name": "setTeamsSyncRemoval",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncRoute",
+  "kind": "callable",
+  "name": "setTeamsSyncRoute",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncSections",
+  "kind": "callable",
+  "name": "setTeamsSyncSections",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTeamsSyncSelection",
+  "kind": "callable",
+  "name": "setTeamsSyncSelection",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setTestCycleReducedItems",
+  "kind": "callable",
+  "name": "setTestCycleReducedItems",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:setWeeklyPathClassroomSync",
+  "kind": "callable",
+  "name": "setWeeklyPathClassroomSync",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:shadowAssignmentKeys",
+  "kind": "event",
+  "name": "shadowAssignmentKeys",
+  "where": "functions/entry.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:stampCreatedAskTeacherQuestion",
+  "kind": "event",
+  "name": "stampCreatedAskTeacherQuestion",
+  "where": "functions/platformFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:startLessonImport",
+  "kind": "callable",
+  "name": "startLessonImport",
+  "where": "functions/lessonImportFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:startLiveChallenge",
+  "kind": "callable",
+  "name": "startLiveChallenge",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:startMyMathPathSession",
+  "kind": "callable",
+  "name": "startMyMathPathSession",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:startSecureExamSession",
+  "kind": "callable",
+  "name": "startSecureExamSession",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:storeLessonNotesPdf",
+  "kind": "callable",
+  "name": "storeLessonNotesPdf",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:studentSignIn",
+  "kind": "callable",
+  "name": "studentSignIn",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitDisciplineFormsNow",
+  "kind": "callable",
+  "name": "submitDisciplineFormsNow",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitDisciplineFormsOnSchedule",
+  "kind": "schedule",
+  "name": "submitDisciplineFormsOnSchedule",
+  "where": "functions/disciplineFunctions.js",
+  "schedule": "every 10 minutes from 07:00 to 18:00",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitGraphFeatureRushAttempts",
+  "kind": "callable",
+  "name": "submitGraphFeatureRushAttempts",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitLineGraphAttempts",
+  "kind": "callable",
+  "name": "submitLineGraphAttempts",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitLiveChallengeResponse",
+  "kind": "callable",
+  "name": "submitLiveChallengeResponse",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitModelingLab",
+  "kind": "callable",
+  "name": "submitModelingLab",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitPathResponse",
+  "kind": "callable",
+  "name": "submitPathResponse",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitSecureExamResponse",
+  "kind": "callable",
+  "name": "submitSecureExamResponse",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:submitTestCycleCorrectionResponse",
+  "kind": "callable",
+  "name": "submitTestCycleCorrectionResponse",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:suggestMyGoals",
+  "kind": "callable",
+  "name": "suggestMyGoals",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:swapChallengeDryRunRound",
+  "kind": "callable",
+  "name": "swapChallengeDryRunRound",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:sweepStudentResponseCheckpoints",
+  "kind": "callable",
+  "name": "sweepStudentResponseCheckpoints",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:syncGradeToClassroom",
+  "kind": "event",
+  "name": "syncGradeToClassroom",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:syncSectionGradeToClassroom",
+  "kind": "event",
+  "name": "syncSectionGradeToClassroom",
+  "where": "functions/ (entry chain)",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:syncStudentGrowthRewards",
+  "kind": "callable",
+  "name": "syncStudentGrowthRewards",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:teacherTestCycleAction",
+  "kind": "callable",
+  "name": "teacherTestCycleAction",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:teachingSettings",
+  "kind": "callable",
+  "name": "teachingSettings",
+  "where": "functions/teachingSettingsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:teamsNoticeOutbox",
+  "kind": "callable",
+  "name": "teamsNoticeOutbox",
+  "where": "functions/parentNoticeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:teamsSyncStep",
+  "kind": "callable",
+  "name": "teamsSyncStep",
+  "where": "functions/gradingFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:undoLatePassUse",
+  "kind": "callable",
+  "name": "undoLatePassUse",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:undoPracticePassRedemption",
+  "kind": "callable",
+  "name": "undoPracticePassRedemption",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:unlinkStudentAccount",
+  "kind": "callable",
+  "name": "unlinkStudentAccount",
+  "where": "functions/accountsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:updateAssignmentClassroomPublications",
+  "kind": "callable",
+  "name": "updateAssignmentClassroomPublications",
+  "where": "functions/classroomFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:updateLiveChallengePacing",
+  "kind": "callable",
+  "name": "updateLiveChallengePacing",
+  "where": "functions/liveChallengeFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:updateMyMathPathMasteryFromEvidence",
+  "kind": "event",
+  "name": "updateMyMathPathMasteryFromEvidence",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:updateTestCycleAudience",
+  "kind": "callable",
+  "name": "updateTestCycleAudience",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:updateTestCycleAvailability",
+  "kind": "callable",
+  "name": "updateTestCycleAvailability",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:updateTestCyclePolicy",
+  "kind": "callable",
+  "name": "updateTestCyclePolicy",
+  "where": "functions/testCycleFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:useLatePass",
+  "kind": "callable",
+  "name": "useLatePass",
+  "where": "functions/rewardsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:voidDisciplineIncident",
+  "kind": "callable",
+  "name": "voidDisciplineIncident",
+  "where": "functions/disciplineFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:withdrawQuestionFromPathBank",
+  "kind": "callable",
+  "name": "withdrawQuestionFromPathBank",
+  "where": "functions/mathPathFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:default:writeLessonRules",
+  "kind": "event",
+  "name": "writeLessonRules",
+  "where": "functions/teachingSettingsFunctions.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:path-admin:getCoursePathReleaseStatusV2",
+  "kind": "callable",
+  "name": "getCoursePathReleaseStatusV2",
+  "where": "functions-path-admin/index.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:path-admin:publishCoursePathReleaseV2",
+  "kind": "callable",
+  "name": "publishCoursePathReleaseV2",
+  "where": "functions-path-admin/index.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:path-admin:resumeCoursePathReleaseV2",
+  "kind": "callable",
+  "name": "resumeCoursePathReleaseV2",
+  "where": "functions-path-admin/index.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "function:path-admin:getCoursePathReleaseJobV2",
+  "kind": "callable",
+  "name": "getCoursePathReleaseJobV2",
+  "where": "functions-path-admin/index.js",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeAchievementJobs/{jobId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeAchievementJobs/{jobId}",
+  "where": "firestore.rules:5",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}",
+  "where": "firestore.rules:1178",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/responseDetail/{assignmentId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/responseDetail/{assignmentId}",
+  "where": "firestore.rules:1223",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/supportProfileRevisions/{revisionId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/supportProfileRevisions/{revisionId}",
+  "where": "firestore.rules:1237",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/accommodationAdjustments/{eventId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/accommodationAdjustments/{eventId}",
+  "where": "firestore.rules:1244",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/supportEvidence/{eventId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/supportEvidence/{eventId}",
+  "where": "firestore.rules:1252",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/supportServiceLog/{entryId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/supportServiceLog/{entryId}",
+  "where": "firestore.rules:1262",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/sisGradebookSnapshots/{snapshotId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/sisGradebookSnapshots/{snapshotId}",
+  "where": "firestore.rules:1271",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/attendanceExtensionGrants/{grantId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/attendanceExtensionGrants/{grantId}",
+  "where": "firestore.rules:1284",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/assignmentOverrideEvents/{eventId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/assignmentOverrideEvents/{eventId}",
+  "where": "firestore.rules:1294",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/engagementMinutes/{ledgerId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/engagementMinutes/{ledgerId}",
+  "where": "firestore.rules:1301",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/attemptSignals/{signalId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/attemptSignals/{signalId}",
+  "where": "firestore.rules:1320",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/gradeOverrideAudits/{auditId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/gradeOverrideAudits/{auditId}",
+  "where": "firestore.rules:1332",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/responseInspectionEvidence/{evidenceId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/responseInspectionEvidence/{evidenceId}",
+  "where": "firestore.rules:1339",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/scratchpads/{scratchpadId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/scratchpads/{scratchpadId}",
+  "where": "firestore.rules:1343",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/evidenceEvents/{eventId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/evidenceEvents/{eventId}",
+  "where": "firestore.rules:1358",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/heldEvidenceEvents/{eventId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/heldEvidenceEvents/{eventId}",
+  "where": "firestore.rules:1367",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/grades/{studentId}/misconceptionEvidence/{recordId}",
+  "kind": "firestore rule",
+  "name": "/grades/{studentId}/misconceptionEvidence/{recordId}",
+  "where": "firestore.rules:1379",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentSupportEvents/{eventId}",
+  "kind": "firestore rule",
+  "name": "/studentSupportEvents/{eventId}",
+  "where": "firestore.rules:1393",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/parentContactLogs/{contactId}",
+  "kind": "firestore rule",
+  "name": "/parentContactLogs/{contactId}",
+  "where": "firestore.rules:1425",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentPathInterventions/{studentId}",
+  "kind": "firestore rule",
+  "name": "/studentPathInterventions/{studentId}",
+  "where": "firestore.rules:1456",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentCcmrPlans/{studentId}",
+  "kind": "firestore rule",
+  "name": "/studentCcmrPlans/{studentId}",
+  "where": "firestore.rules:1470",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentGoals/{goalId}",
+  "kind": "firestore rule",
+  "name": "/studentGoals/{goalId}",
+  "where": "firestore.rules:1485",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentGoalCheckIns/{checkInId}",
+  "kind": "firestore rule",
+  "name": "/studentGoalCheckIns/{checkInId}",
+  "where": "firestore.rules:1486",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentGoalWords/{goalId}",
+  "kind": "firestore rule",
+  "name": "/studentGoalWords/{goalId}",
+  "where": "firestore.rules:1489",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentSessionSummaries/{summaryId}",
+  "kind": "firestore rule",
+  "name": "/studentSessionSummaries/{summaryId}",
+  "where": "firestore.rules:1494",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classPointAccounts/{accountId}",
+  "kind": "firestore rule",
+  "name": "/classPointAccounts/{accountId}",
+  "where": "firestore.rules:1517",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classPointTransactions/{transactionId}",
+  "kind": "firestore rule",
+  "name": "/classPointTransactions/{transactionId}",
+  "where": "firestore.rules:1531",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classPointIdempotencyKeys/{idempotencyKey}",
+  "kind": "firestore rule",
+  "name": "/classPointIdempotencyKeys/{idempotencyKey}",
+  "where": "firestore.rules:1541",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classPointRewardRedemptions/{redemptionId}",
+  "kind": "firestore rule",
+  "name": "/classPointRewardRedemptions/{redemptionId}",
+  "where": "firestore.rules:1553",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/rewardGrants/{grantId}",
+  "kind": "firestore rule",
+  "name": "/rewardGrants/{grantId}",
+  "where": "firestore.rules:1567",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classRewardCatalogs/{classId}",
+  "kind": "firestore rule",
+  "name": "/classRewardCatalogs/{classId}",
+  "where": "firestore.rules:1600",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/latePassUses/{useId}",
+  "kind": "firestore rule",
+  "name": "/latePassUses/{useId}",
+  "where": "firestore.rules:1613",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/latePassClassPolicies/{classId}",
+  "kind": "firestore rule",
+  "name": "/latePassClassPolicies/{classId}",
+  "where": "firestore.rules:1622",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classRewardRequests/{requestDocId}",
+  "kind": "firestore rule",
+  "name": "/classRewardRequests/{requestDocId}",
+  "where": "firestore.rules:1632",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/presence/{studentId}",
+  "kind": "firestore rule",
+  "name": "/presence/{studentId}",
+  "where": "firestore.rules:1645",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/helpAcknowledgements/{studentId}",
+  "kind": "firestore rule",
+  "name": "/helpAcknowledgements/{studentId}",
+  "where": "firestore.rules:1666",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/askTeacherQuestions/{questionId}",
+  "kind": "firestore rule",
+  "name": "/askTeacherQuestions/{questionId}",
+  "where": "firestore.rules:1788",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/walkthroughSessions/{sessionId}",
+  "kind": "firestore rule",
+  "name": "/walkthroughSessions/{sessionId}",
+  "where": "firestore.rules:1834",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveSpotlightRequests/{requestId}",
+  "kind": "firestore rule",
+  "name": "/liveSpotlightRequests/{requestId}",
+  "where": "firestore.rules:1894",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveSpotlightFrames/{requestId}",
+  "kind": "firestore rule",
+  "name": "/liveSpotlightFrames/{requestId}",
+  "where": "firestore.rules:1938",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeInvites/{studentId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeInvites/{studentId}",
+  "where": "firestore.rules:1982",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}",
+  "where": "firestore.rules:1987",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}/players/{playerKey}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}/players/{playerKey}",
+  "where": "firestore.rules:2009",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}/standings/{snapshotId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}/standings/{snapshotId}",
+  "where": "firestore.rules:2022",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}/rounds/{roundIndex}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}/rounds/{roundIndex}",
+  "where": "firestore.rules:2035",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}",
+  "where": "firestore.rules:2047",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}/playerSummaries/{studentId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}/playerSummaries/{studentId}",
+  "where": "firestore.rules:2057",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}/solutions/{roundIndex}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}/solutions/{roundIndex}",
+  "where": "firestore.rules:2070",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeRooms/{roomId}/diagnostics/{playerKey}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeRooms/{roomId}/diagnostics/{playerKey}",
+  "where": "firestore.rules:2081",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeTeacherActive/{teacherEmail}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeTeacherActive/{teacherEmail}",
+  "where": "firestore.rules:2090",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeReports/{roomId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeReports/{roomId}",
+  "where": "firestore.rules:2103",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeClassMemory/{memoryId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeClassMemory/{memoryId}",
+  "where": "firestore.rules:2115",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeDryRuns/{dryRunId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeDryRuns/{dryRunId}",
+  "where": "firestore.rules:2126",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengeMatchResults/{roomId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengeMatchResults/{roomId}",
+  "where": "firestore.rules:2134",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengePrivate/{roomId}",
+  "kind": "firestore rule",
+  "name": "/liveChallengePrivate/{roomId}",
+  "where": "firestore.rules:2140",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/liveChallengePrivate/{roomId}/{document=**}",
+  "kind": "firestore rule",
+  "name": "/liveChallengePrivate/{roomId}/{document=**}",
+  "where": "firestore.rules:2143",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathHistory/{studentId}",
+  "kind": "firestore rule",
+  "name": "/pathHistory/{studentId}",
+  "where": "firestore.rules:2153",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignments/{assignmentId}",
+  "kind": "firestore rule",
+  "name": "/assignments/{assignmentId}",
+  "where": "firestore.rules:2387",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentAssignmentOverrides/{overrideId}",
+  "kind": "firestore rule",
+  "name": "/studentAssignmentOverrides/{overrideId}",
+  "where": "firestore.rules:2440",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentOverrideArchives/{archiveId}",
+  "kind": "firestore rule",
+  "name": "/assignmentOverrideArchives/{archiveId}",
+  "where": "firestore.rules:2449",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/platformMigrations/{migrationId}",
+  "kind": "firestore rule",
+  "name": "/platformMigrations/{migrationId}",
+  "where": "firestore.rules:2454",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentKeys/{assignmentId}",
+  "kind": "firestore rule",
+  "name": "/assignmentKeys/{assignmentId}",
+  "where": "firestore.rules:2477",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentResponseCheckpoints/{checkpointId}",
+  "kind": "firestore rule",
+  "name": "/studentResponseCheckpoints/{checkpointId}",
+  "where": "firestore.rules:2517",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentAnswerHistory/{recordId}",
+  "kind": "firestore rule",
+  "name": "/studentAnswerHistory/{recordId}",
+  "where": "firestore.rules:2593",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentWorkspaceDrafts/{draftId}",
+  "kind": "firestore rule",
+  "name": "/studentWorkspaceDrafts/{draftId}",
+  "where": "firestore.rules:2597",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentSubmissionReceipts/{receiptId}",
+  "kind": "firestore rule",
+  "name": "/studentSubmissionReceipts/{receiptId}",
+  "where": "firestore.rules:2640",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentDevicePersistenceReports/{reportId}",
+  "kind": "firestore rule",
+  "name": "/studentDevicePersistenceReports/{reportId}",
+  "where": "firestore.rules:2660",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentPersistenceResolutions/{resolutionId}",
+  "kind": "firestore rule",
+  "name": "/studentPersistenceResolutions/{resolutionId}",
+  "where": "firestore.rules:2687",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentAuthoringDrafts/{draftId}",
+  "kind": "firestore rule",
+  "name": "/assignmentAuthoringDrafts/{draftId}",
+  "where": "firestore.rules:2696",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentQuestionReviews/{reviewId}",
+  "kind": "firestore rule",
+  "name": "/assignmentQuestionReviews/{reviewId}",
+  "where": "firestore.rules:2717",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentReviewScreenshots/{screenshotId}",
+  "kind": "firestore rule",
+  "name": "/assignmentReviewScreenshots/{screenshotId}",
+  "where": "firestore.rules:2744",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/settings/{docId}",
+  "kind": "firestore rule",
+  "name": "/settings/{docId}",
+  "where": "firestore.rules:2791",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teacherPreferences/{teacherUid}",
+  "kind": "firestore rule",
+  "name": "/teacherPreferences/{teacherUid}",
+  "where": "firestore.rules:2805",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/platformFlags/{flagId}",
+  "kind": "firestore rule",
+  "name": "/platformFlags/{flagId}",
+  "where": "firestore.rules:2819",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/platformHealthDaily/{day}",
+  "kind": "firestore rule",
+  "name": "/platformHealthDaily/{day}",
+  "where": "firestore.rules:2838",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/platformHealthReporters/{reporterId}",
+  "kind": "firestore rule",
+  "name": "/platformHealthReporters/{reporterId}",
+  "where": "firestore.rules:2842",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classes/{classId}",
+  "kind": "firestore rule",
+  "name": "/classes/{classId}",
+  "where": "firestore.rules:2848",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classes/{classId}/classPointAnnouncements/{announcementId}",
+  "kind": "firestore rule",
+  "name": "/classes/{classId}/classPointAnnouncements/{announcementId}",
+  "where": "firestore.rules:2861",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathQuestionBank/{questionId}",
+  "kind": "firestore rule",
+  "name": "/pathQuestionBank/{questionId}",
+  "where": "firestore.rules:2878",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/secureTestQuestions/{questionId}",
+  "kind": "firestore rule",
+  "name": "/secureTestQuestions/{questionId}",
+  "where": "firestore.rules:2887",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathCoverage/{courseId}",
+  "kind": "firestore rule",
+  "name": "/pathCoverage/{courseId}",
+  "where": "firestore.rules:2896",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathReleaseState/{releaseDocId}",
+  "kind": "firestore rule",
+  "name": "/pathReleaseState/{releaseDocId}",
+  "where": "firestore.rules:2909",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathReleaseState/{releaseDocId}/documentIndex/{shardId}",
+  "kind": "firestore rule",
+  "name": "/pathReleaseState/{releaseDocId}/documentIndex/{shardId}",
+  "where": "firestore.rules:2917",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathReleaseJobs/{jobId}",
+  "kind": "firestore rule",
+  "name": "/pathReleaseJobs/{jobId}",
+  "where": "firestore.rules:2925",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathReleaseJobs/{jobId}/chunks/{chunkId}",
+  "kind": "firestore rule",
+  "name": "/pathReleaseJobs/{jobId}/chunks/{chunkId}",
+  "where": "firestore.rules:2930",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/modelingLabDefinitions/{labId}",
+  "kind": "firestore rule",
+  "name": "/modelingLabDefinitions/{labId}",
+  "where": "firestore.rules:2942",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/examQuestionBank/{questionId}",
+  "kind": "firestore rule",
+  "name": "/examQuestionBank/{questionId}",
+  "where": "firestore.rules:2953",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentMasteryProfiles/{studentId}",
+  "kind": "firestore rule",
+  "name": "/studentMasteryProfiles/{studentId}",
+  "where": "firestore.rules:2969",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentMasteryHistory/{studentId}",
+  "kind": "firestore rule",
+  "name": "/studentMasteryHistory/{studentId}",
+  "where": "firestore.rules:2978",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentRetentionSchedules/{studentId}",
+  "kind": "firestore rule",
+  "name": "/studentRetentionSchedules/{studentId}",
+  "where": "firestore.rules:2988",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teamsSyncClasses/{classId}",
+  "kind": "firestore rule",
+  "name": "/teamsSyncClasses/{classId}",
+  "where": "firestore.rules:3000",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teamsSyncTargets/{targetId}",
+  "kind": "firestore rule",
+  "name": "/teamsSyncTargets/{targetId}",
+  "where": "firestore.rules:3001",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teamsSyncLedger/{entryId}",
+  "kind": "firestore rule",
+  "name": "/teamsSyncLedger/{entryId}",
+  "where": "firestore.rules:3002",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/disciplineIncidents/{incidentId}",
+  "kind": "firestore rule",
+  "name": "/disciplineIncidents/{incidentId}",
+  "where": "firestore.rules:3010",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/disciplineSettings/{teacherEmail}",
+  "kind": "firestore rule",
+  "name": "/disciplineSettings/{teacherEmail}",
+  "where": "firestore.rules:3011",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/disciplineStatus/{statusId}",
+  "kind": "firestore rule",
+  "name": "/disciplineStatus/{statusId}",
+  "where": "firestore.rules:3012",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/familyMessages/{messageId}",
+  "kind": "firestore rule",
+  "name": "/familyMessages/{messageId}",
+  "where": "firestore.rules:3015",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/aiLessonImports/{importId}",
+  "kind": "firestore rule",
+  "name": "/aiLessonImports/{importId}",
+  "where": "firestore.rules:3017",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/aiUsageBudgets/{districtId}",
+  "kind": "firestore rule",
+  "name": "/aiUsageBudgets/{districtId}",
+  "where": "firestore.rules:3018",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/aiUsageMonths/{monthId}",
+  "kind": "firestore rule",
+  "name": "/aiUsageMonths/{monthId}",
+  "where": "firestore.rules:3019",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/aiUsageLedger/{lineId}",
+  "kind": "firestore rule",
+  "name": "/aiUsageLedger/{lineId}",
+  "where": "firestore.rules:3020",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/familyOutreachSettings/{teacherEmail}",
+  "kind": "firestore rule",
+  "name": "/familyOutreachSettings/{teacherEmail}",
+  "where": "firestore.rules:3023",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classTeachingSettings/{classId}",
+  "kind": "firestore rule",
+  "name": "/classTeachingSettings/{classId}",
+  "where": "firestore.rules:3027",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classTeachingSettings/{classId}/changes/{changeId}",
+  "kind": "firestore rule",
+  "name": "/classTeachingSettings/{classId}/changes/{changeId}",
+  "where": "firestore.rules:3028",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teacherTeachingSettings/{teacherEmail}",
+  "kind": "firestore rule",
+  "name": "/teacherTeachingSettings/{teacherEmail}",
+  "where": "firestore.rules:3029",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teacherTeachingSettings/{teacherEmail}/changes/{changeId}",
+  "kind": "firestore rule",
+  "name": "/teacherTeachingSettings/{teacherEmail}/changes/{changeId}",
+  "where": "firestore.rules:3030",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teamsNoticeJobs/{jobId}",
+  "kind": "firestore rule",
+  "name": "/teamsNoticeJobs/{jobId}",
+  "where": "firestore.rules:3034",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teamsNoticeSettings/{teacherEmail}",
+  "kind": "firestore rule",
+  "name": "/teamsNoticeSettings/{teacherEmail}",
+  "where": "firestore.rules:3035",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/gradeTransferSnapshots/{transferId}",
+  "kind": "firestore rule",
+  "name": "/gradeTransferSnapshots/{transferId}",
+  "where": "firestore.rules:3042",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teacherIntegrations/{docId}",
+  "kind": "firestore rule",
+  "name": "/teacherIntegrations/{docId}",
+  "where": "firestore.rules:3071",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/oauthStates/{stateId}",
+  "kind": "firestore rule",
+  "name": "/oauthStates/{stateId}",
+  "where": "firestore.rules:3072",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classroomLinks/{publicationId}",
+  "kind": "firestore rule",
+  "name": "/classroomLinks/{publicationId}",
+  "where": "firestore.rules:3073",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classroomRosterLinks/{rosterLinkId}",
+  "kind": "firestore rule",
+  "name": "/classroomRosterLinks/{rosterLinkId}",
+  "where": "firestore.rules:3074",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classroomGradeSyncs/{syncId}",
+  "kind": "firestore rule",
+  "name": "/classroomGradeSyncs/{syncId}",
+  "where": "firestore.rules:3075",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classroomReconcileRuns/{runDocId}",
+  "kind": "firestore rule",
+  "name": "/classroomReconcileRuns/{runDocId}",
+  "where": "firestore.rules:3079",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentCredentials/{docId}",
+  "kind": "firestore rule",
+  "name": "/studentCredentials/{docId}",
+  "where": "firestore.rules:3080",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentAliases/{docId}",
+  "kind": "firestore rule",
+  "name": "/studentAliases/{docId}",
+  "where": "firestore.rules:3081",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentDirectory/{docId}",
+  "kind": "firestore rule",
+  "name": "/studentDirectory/{docId}",
+  "where": "firestore.rules:3082",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/teacherDirectory/{docId}",
+  "kind": "firestore rule",
+  "name": "/teacherDirectory/{docId}",
+  "where": "firestore.rules:3083",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/adminAuditLog/{docId}",
+  "kind": "firestore rule",
+  "name": "/adminAuditLog/{docId}",
+  "where": "firestore.rules:3084",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentAccountMerges/{mergeId}",
+  "kind": "firestore rule",
+  "name": "/studentAccountMerges/{mergeId}",
+  "where": "firestore.rules:3089",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/studentAccountMerges/{mergeId}/{document=**}",
+  "kind": "firestore rule",
+  "name": "/studentAccountMerges/{mergeId}/{document=**}",
+  "where": "firestore.rules:3090",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/districts/{districtId}",
+  "kind": "firestore rule",
+  "name": "/districts/{districtId}",
+  "where": "firestore.rules:3105",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/districts/{districtId}/settings/{settingId}",
+  "kind": "firestore rule",
+  "name": "/districts/{districtId}/settings/{settingId}",
+  "where": "firestore.rules:3107",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/districts/{districtId}/status/{statusId}",
+  "kind": "firestore rule",
+  "name": "/districts/{districtId}/status/{statusId}",
+  "where": "firestore.rules:3111",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/outsideIds/{key}",
+  "kind": "firestore rule",
+  "name": "/outsideIds/{key}",
+  "where": "firestore.rules:3121",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/schools/{schoolId}",
+  "kind": "firestore rule",
+  "name": "/schools/{schoolId}",
+  "where": "firestore.rules:3129",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentRepairAudits/{docId}",
+  "kind": "firestore rule",
+  "name": "/assignmentRepairAudits/{docId}",
+  "where": "firestore.rules:3133",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentRepairHistory/{docId}",
+  "kind": "firestore rule",
+  "name": "/assignmentRepairHistory/{docId}",
+  "where": "firestore.rules:3134",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentPlatformIssues/{docId}",
+  "kind": "firestore rule",
+  "name": "/assignmentPlatformIssues/{docId}",
+  "where": "firestore.rules:3135",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentVersionEvents/{docId}",
+  "kind": "firestore rule",
+  "name": "/assignmentVersionEvents/{docId}",
+  "where": "firestore.rules:3136",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/classJoinCodes/{docId}",
+  "kind": "firestore rule",
+  "name": "/classJoinCodes/{docId}",
+  "where": "firestore.rules:3137",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/authThrottle/{docId}",
+  "kind": "firestore rule",
+  "name": "/authThrottle/{docId}",
+  "where": "firestore.rules:3138",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/activePathLocks/{docId}",
+  "kind": "firestore rule",
+  "name": "/activePathLocks/{docId}",
+  "where": "firestore.rules:3139",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/weeklyPathGoalSnapshots/{docId}",
+  "kind": "firestore rule",
+  "name": "/weeklyPathGoalSnapshots/{docId}",
+  "where": "firestore.rules:3140",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathSessions/{docId}",
+  "kind": "firestore rule",
+  "name": "/pathSessions/{docId}",
+  "where": "firestore.rules:3141",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/pathSubmissions/{docId}",
+  "kind": "firestore rule",
+  "name": "/pathSubmissions/{docId}",
+  "where": "firestore.rules:3142",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/masteryEvidenceApplications/{docId}",
+  "kind": "firestore rule",
+  "name": "/masteryEvidenceApplications/{docId}",
+  "where": "firestore.rules:3143",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/modelingLabSubmissions/{docId}",
+  "kind": "firestore rule",
+  "name": "/modelingLabSubmissions/{docId}",
+  "where": "firestore.rules:3144",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/examSessions/{docId}",
+  "kind": "firestore rule",
+  "name": "/examSessions/{docId}",
+  "where": "firestore.rules:3145",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/examSessions/{docId}/items/{itemId}",
+  "kind": "firestore rule",
+  "name": "/examSessions/{docId}/items/{itemId}",
+  "where": "firestore.rules:3148",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/testCycleRecords/{docId}",
+  "kind": "firestore rule",
+  "name": "/testCycleRecords/{docId}",
+  "where": "firestore.rules:3155",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/testCycleCorrectionPlans/{docId}",
+  "kind": "firestore rule",
+  "name": "/testCycleCorrectionPlans/{docId}",
+  "where": "firestore.rules:3156",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/testCycleClassSittings/{docId}",
+  "kind": "firestore rule",
+  "name": "/testCycleClassSittings/{docId}",
+  "where": "firestore.rules:3161",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/secureTestManifests/{docId}",
+  "kind": "firestore rule",
+  "name": "/secureTestManifests/{docId}",
+  "where": "firestore.rules:3164",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/testCycleRetestPlans/{docId}",
+  "kind": "firestore rule",
+  "name": "/testCycleRetestPlans/{docId}",
+  "where": "firestore.rules:3165",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/testCycleOperations/{docId}",
+  "kind": "firestore rule",
+  "name": "/testCycleOperations/{docId}",
+  "where": "firestore.rules:3170",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/examSubmissions/{docId}",
+  "kind": "firestore rule",
+  "name": "/examSubmissions/{docId}",
+  "where": "firestore.rules:3171",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/assignmentDeletionLog/{docId}",
+  "kind": "firestore rule",
+  "name": "/assignmentDeletionLog/{docId}",
+  "where": "firestore.rules:3175",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/examIntegrityEvents/{docId}",
+  "kind": "firestore rule",
+  "name": "/examIntegrityEvents/{docId}",
+  "where": "firestore.rules:3176",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "firestore-rule:/{document=**}",
+  "kind": "firestore rule",
+  "name": "/{document=**}",
+  "where": "firestore.rules:3178",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "storage-rule:/{allPaths=**}",
+  "kind": "storage rule",
+  "name": "/{allPaths=**}",
+  "where": "storage.rules:17",
+  "state": "not yet judged",
+  "heldBy": ""
+ },
+ {
+  "id": "database-rule:/",
+  "kind": "realtime database rule",
+  "name": "/",
+  "where": "database.rules.json",
+  "state": "not yet judged",
+  "heldBy": ""
+ }
+]
