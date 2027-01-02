@@ -213,9 +213,10 @@ export default function PointsAndPasses({
           <Fold key={`late:${classRecord.classId}`} title="Late Pass settings">
             <LatePassClassSettings classId={classRecord.classId} className={className} onSaved={(policy) => setSavedPolicy({ classId: classRecord.classId, policy })} />
           </Fold>
-          <Fold key={`practice:${classRecord.classId}`} title="Practice Pass limit">
+          {/* Kept with the gradebook sync's settings: a district without the sync has none (SCREENS_FOLLOW_DISTRICT). */}
+          {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <Fold key={`practice:${classRecord.classId}`} title="Practice Pass limit">
             <PracticePassLimitSetting classId={classRecord.classId} className={className} />
-          </Fold>
+          </Fold>}
         </div>
         <div className="tn-two__col">
           <ClassRewardCatalogEditor classId={classRecord.classId} ownerUid={user.uid} className={className} />

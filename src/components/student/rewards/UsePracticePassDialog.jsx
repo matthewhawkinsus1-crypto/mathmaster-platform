@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import RewardDialog from '../../rewards/RewardDialog.jsx';
+import { inDistrictWords } from '../../../platform/rewards/practicePassWords.js';
 import {
   PRACTICE_PASS,
   describeExpiry,
@@ -135,7 +136,7 @@ export default function UsePracticePassDialog({
       {step === 'choose' && (
         <>
           <h2 id="use-pass-title" ref={headingRef} tabIndex={-1}>{PRACTICE_PASS.icon} Use a Practice Pass</h2>
-          <p id="use-pass-description" className="rw-text">{PRACTICE_PASS.studentDescription}</p>
+          <p id="use-pass-description" className="rw-text">{(globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(PRACTICE_PASS) : PRACTICE_PASS).studentDescription}</p>
           {eligibleAssignments.length === 0 ? (
             <p className="rw-feedback rw-feedback--info" role="status">
               None of your assignments can use a Practice Pass right now.

@@ -16,7 +16,7 @@
  * on this machine. Anything else and this module refuses to load.
  */
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth, onIdTokenChanged } from 'firebase/auth';
+import { connectAuthEmulator, getAuth, onIdTokenChanged, signInWithCustomToken } from 'firebase/auth';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 import {
   collection, connectFirestoreEmulator, doc, getDoc, getDocs, initializeFirestore, persistentLocalCache,
@@ -61,6 +61,8 @@ if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTR
 const answer = (promise, read) => promise.then(read, (error) => ({ refused: String(error?.code || error) }));
 window.__realRulesProbe = Object.freeze({
   signedInAs: () => auth.currentUser?.uid || null,
+  // A teacher signs in with Google, which the emulators do not serve: a journey hands the app a token the Auth emulator made.
+  signInWithToken: (token) => answer(signInWithCustomToken(auth, token), (signedIn) => ({ uid: signedIn.user.uid })),
   readOne: (path) => answer(getDoc(doc(db, path)), (snapshot) => ({ exists: snapshot.exists() })),
   listAll: (name) => answer(getDocs(collection(db, name)), (snapshot) => ({ ids: snapshot.docs.map((entry) => entry.id).sort() })),
   listLessonsOfClass: (classId) => answer(

@@ -20,6 +20,7 @@ import {
 import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
 import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
+import { studentScreens } from '../platform/district/studentScreens.js';
 import { markStartupStage } from '../platform/runtime/startupStages.js';
 // From the shared resolver itself, which src/platform/studentName.js
 // re-exports to every screen: the same function, without the name formatting,
@@ -163,6 +164,22 @@ export function AuthProvider({ children }) {
       })) {
         await promoteTemporaryClassroomStudentSession();
         if (hasLeft()) return;
+      }
+
+      // Another district's teacher or student sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
+      if (globalThis.__SCREENS_FOLLOW_DISTRICT__) {
+        // A student signs in without asking for a role, so one of another district asks here, for a few seconds at most (studentScreens.js).
+        const { role, district } = toSession(firebaseUser, claims, resolution);
+        const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
+        const screens = ofAnother ? await studentScreens(resolveSignedInRole) : resolution?.screens || null;
+        // Somebody else signed in, or this one signed out, during that wait: the page is no longer theirs.
+        if (resolvingRef.current !== firebaseUser.uid) return;
+        const before = globalThis.mathmasterDistrict;
+        if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
+          window.location.reload();
+          return;
+        }
+        globalThis.mathmasterDistrict = screens;
       }
 
       writeLoginHints({ role: claims.role });

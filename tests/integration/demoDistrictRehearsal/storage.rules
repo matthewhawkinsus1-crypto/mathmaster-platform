@@ -1,0 +1,11 @@
+rules_version = '2';
+// For the export-and-purge emulator suite only (its firebase.json). No browser
+// reaches these files; the accounts purge uses the Admin SDK, which these rules
+// do not govern. The live bucket's rules are not in this repository.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

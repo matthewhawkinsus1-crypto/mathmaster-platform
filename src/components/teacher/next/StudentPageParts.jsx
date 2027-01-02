@@ -166,7 +166,8 @@ export function StudentPageSections({ student, supportEvents = [], classes = [],
   return (
     <div className="tn-student">
       <div className="tw-row tn-student__head">
-        <GradebookLine key={`${student.id}:${student.classId || ''}`} student={student} plan={teamsGradesPlan({ student, classes, teacherEmail, isRootAdmin })} nowValue={nowValue} onOpenOutlook={onOpenOutlook} />
+        {/* The average in the district's gradebook: only where the district's gradebook is read (SCREENS_FOLLOW_DISTRICT). */}
+        {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <GradebookLine key={`${student.id}:${student.classId || ''}`} student={student} plan={teamsGradesPlan({ student, classes, teacherEmail, isRootAdmin })} nowValue={nowValue} onOpenOutlook={onOpenOutlook} />}
         <OpenAbout key={student.id} student={student} supportEvents={supportEvents} classes={classes} teacherEmail={teacherEmail} />
       </div>
       <FamilyAndConduct key={student.id} student={student} nowValue={nowValue} />

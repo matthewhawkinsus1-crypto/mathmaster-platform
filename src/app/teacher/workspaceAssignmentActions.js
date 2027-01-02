@@ -50,6 +50,7 @@ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods
 import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
 import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 
 // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
@@ -1237,12 +1238,12 @@ export function createAssignmentActions(scope) {
       if (weightChanges.length > 0 && Array.isArray(liveRepairs) && liveRepairs.length > 0) {
         toastSuccess(
           'Live repairs and grade weights saved',
-          'Student responses and attempt history were preserved. MathMaster recalculated the assignment and section grades with the new weights and queued Google Classroom to reconcile them.',
+          globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Student responses and attempt history were preserved. MathMaster recalculated the assignment and section grades with the new weights.' : 'Student responses and attempt history were preserved. MathMaster recalculated the assignment and section grades with the new weights and queued Google Classroom to reconcile them.',
         );
       } else if (weightChanges.length > 0) {
         toastSuccess(
           'Grade weights saved',
-          'Existing responses and attempts were not changed. MathMaster recalculated the assignment and section grades using the new question weights and queued Google Classroom to reconcile them.',
+          globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Existing responses and attempts were not changed. MathMaster recalculated the assignment and section grades using the new question weights.' : 'Existing responses and attempts were not changed. MathMaster recalculated the assignment and section grades using the new question weights and queued Google Classroom to reconcile them.',
         );
       } else if (presentationOnlyLiveRepair) {
         toastSuccess(

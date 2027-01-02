@@ -937,6 +937,28 @@ test('23. the teacher sees what failed, why, whether the Recovery is held, and w
   });
 });
 
+test('23b. a teacher of a district without Google Classroom is told what to do next without it', () => {
+  const { assignment, student } = heldFixture();
+  const next = (nowValue) => teacherAuditModule.buildTeacherRecoveryAudit({ student, assignment, nowValue })[0].recommendedAction;
+  const times = [NOW, Date.parse('2026-10-12T15:00:00Z')];
+  const before = times.map(next);
+  before.forEach((sentence) => assert.match(sentence, /and Classroom and Grade Transfer wait\.$/));
+  try {
+    globalThis.__SCREENS_FOLLOW_DISTRICT__ = true;
+    assert.deepEqual(times.map(next), before, 'the current district, word for word');
+    globalThis.mathmasterDistrict = { features: { gradebookSync: false, lmsSync: false }, gradebook: { name: '' }, settings: {} };
+    assert.deepEqual(times.map(next), before.map((sentence) => sentence.replace('Classroom and Grade Transfer wait.', 'Grade Export waits.')));
+  } finally {
+    delete globalThis.__SCREENS_FOLLOW_DISTRICT__;
+    delete globalThis.mathmasterDistrict;
+  }
+  // The sentences while a replacement question is open come from the same function: each ends in the words the swap looks for.
+  const source = readFileSync(new URL('../../src/platform/recovery/teacherRecoveryAudit.js', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('const recommendedActionFor ='), source.indexOf('export const LEGACY_CORRECTION_LABEL'));
+  assert.equal(body.match(/Classroom/g).length, 3);
+  assert.equal(body.match(/, and Classroom and Grade Transfer wait\.`/g).length, 3);
+});
+
 test('TT13: past the student\'s final submission date a held Recovery offers no replacement, until their date is extended', () => {
   const { assignment, student } = heldFixture();
   const AFTER = Date.parse('2026-10-12T15:00:00Z'); // the fixture's final cutoff is 2026-10-10 23:00Z

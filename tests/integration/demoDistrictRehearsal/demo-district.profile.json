@@ -1,0 +1,18 @@
+{
+  "id": "mathmaster-demo",
+  "name": "MathMaster Demo District",
+  "shortName": "Demo District",
+  "state": "Texas",
+  "identity": { "allowedEmailDomains": ["demo.example.org"] },
+  "features": {
+    "gradebookSync": false,
+    "studentGradebookView": false,
+    "attendanceMirror": false,
+    "failureNotices": false,
+    "familyMessaging": false,
+    "disciplineTracker": false,
+    "lmsSync": false,
+    "aiAssist": false
+  },
+  "demo": true
+}

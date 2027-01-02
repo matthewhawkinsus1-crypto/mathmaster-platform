@@ -43,6 +43,7 @@ import {
   EVIDENCE_REASON_TEXT, distinctUses, evidenceRecordingStartMs, isStaffEvent,
 } from './evidenceAggregation.js';
 import { acceptStudentName, formatStudentName } from '../studentName.js';
+import { lacksGradebook } from '../rewards/practicePassWords.js';
 
 export const SUPPORT_REPORT_SCHEMA_VERSION = 1;
 export const TIMELINE_LIMIT = 400;
@@ -237,7 +238,7 @@ const gradeImpactFor = ({ row, assignment, student, classId, snapshots, practice
   return {
     items,
     type: clean(assignment?.assignmentType) || (row.sections.length ? 'lesson' : 'assignment'),
-    weightNote: 'Each item is a separate gradebook entry in TEAMS; its category and weight are set in TEAMS, not in MathMaster. Item scores use MathMaster question weights.',
+    weightNote: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'Each item is a separate grade. Item scores use MathMaster question weights.' : 'Each item is a separate gradebook entry in TEAMS; its category and weight are set in TEAMS, not in MathMaster. Item scores use MathMaster question weights.',
   };
 };
 

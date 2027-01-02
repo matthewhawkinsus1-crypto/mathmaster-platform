@@ -8,6 +8,7 @@
 import { TEACHER_PLACES, hasScreen } from '../nextView/teacherPlaces.js';
 import { GUIDE_CHECKS } from './guideChecks.js';
 import { GUIDES } from './guides.js';
+import { lacksClassroom } from '../../rewards/practicePassWords.js';
 
 const splitKey = (key) => { const [tabId, view = null] = key.split(':'); return { tabId, view }; };
 
@@ -16,7 +17,8 @@ export const shownGuides = (mode, { places = TEACHER_PLACES, checks = GUIDE_CHEC
   // "Sync" and, in a district without it, "Files (CSV)" share one address: the place says which it is.
   if (!hasScreen(tabId, view, places) || (tabId === 'gradeTransfer' && !hasScreen('gradeTransfer', 'differences', places))) return false;
   return mode === 'preview' || (mode === true && Boolean(checks[entry.id]));
-});
+}).map((entry) => (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()
+  ? { ...entry, wrong: entry.wrong.filter((line) => !line.see.includes('Google Classroom')) } : entry));
 
 /** Where "Take me there" goes. */
 export const guideScreen = (entry) => splitKey(entry.for[0]);

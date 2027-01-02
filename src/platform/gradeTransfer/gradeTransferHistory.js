@@ -32,6 +32,7 @@
  * Pure: reads units and snapshots, writes nothing.
  */
 import { TRANSFER_STATE } from './gradeTransferModel.js';
+import { lacksGradebook } from '../rewards/practicePassWords.js';
 
 const text = (value) => String(value ?? '').trim();
 const millis = (value) => {
@@ -237,7 +238,7 @@ export const exportStatusLabel = (summary) => {
       const gradeChanges = Math.max(0, (Number(summary.changedCount) || 0) - (Number(summary.idOnlyChangedCount) || 0));
       const sentences = [
         gradeChanges ? `${gradeChanges} grade${gradeChanges === 1 ? '' : 's'} changed or newly finalized since ${since}.` : '',
-        corrected ? `District ID corrected for ${corrected} student${corrected === 1 ? '' : 's'} since ${gradeChanges ? 'then' : since} — export again so TEAMS gets their grades under the corrected ID.` : '',
+        corrected ? (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? `District ID corrected for ${corrected} student${corrected === 1 ? '' : 's'} since ${gradeChanges ? 'then' : since} — export again to have the corrected ID in the file.` : `District ID corrected for ${corrected} student${corrected === 1 ? '' : 's'} since ${gradeChanges ? 'then' : since} — export again so TEAMS gets their grades under the corrected ID.`) : '',
       ].filter(Boolean);
       return {
         label: `Changed since export · ${summary.changedCount}`,

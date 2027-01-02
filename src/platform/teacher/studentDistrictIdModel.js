@@ -19,6 +19,7 @@ import {
   studentAccountIdOf,
   validateDistrictStudentIdInput,
 } from '../../../functions/shared/studentDistrictId.mjs';
+import { lacksGradebook } from '../rewards/practicePassWords.js';
 
 export const DISTRICT_ID_COPY = Object.freeze({
   accountIdLabel: 'MathMaster account ID',
@@ -112,5 +113,5 @@ export const districtIdSavedMessage = ({ studentName = '', previousDistrictId = 
   const who = String(studentName || '').trim();
   const saved = `District ID updated${who ? ` for ${who}` : ''}. The student’s MathMaster account, work, and grades were not changed. Future grade exports will use ${next}.`;
   if (!previous || previous === next) return saved;
-  return `${saved} Grades already sent to TEAMS under old district ID ${previous} are not moved by MathMaster — export them again from Grade Export, and remove any grade that landed under district ID ${previous} in TEAMS.`;
+  return globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? `${saved} A file already exported still has ${previous}: export it again from Grade Export.` : `${saved} Grades already sent to TEAMS under old district ID ${previous} are not moved by MathMaster — export them again from Grade Export, and remove any grade that landed under district ID ${previous} in TEAMS.`;
 };

@@ -186,6 +186,8 @@ export const buildDisciplineActionItems = ({
 
 /** Read the tracker's records for the window and build its rows. */
 export const loadDisciplineActionItems = async ({ nowMs = Date.now(), store = null } = {}) => {
+  // A district without the tracker has no rows, and is not asked (SCREENS_FOLLOW_DISTRICT, off: folded away).
+  if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.disciplineTracker === false) return [];
   const api = store || await import('./disciplineStore.js');
   const todayDateKey = disciplineDateKey(nowMs);
   const [listed, settings] = await Promise.all([
