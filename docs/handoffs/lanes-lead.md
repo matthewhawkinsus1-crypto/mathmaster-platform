@@ -451,6 +451,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:56 UTC, 2 January 2027: for the integrator: SC5 against SC6 is NOT to be asked (Q881 settles it); two new questions; main has moved
+
+- **SC5 against SC6: withdrawn. Ask nothing.** The set-up codes lane points out, and I have checked on your decisions page, that the owner already answered it on 30 December as SC7, Q881: "once districts can differ, the PIN box shows to everyone after a set-up code is refused". That is SC6 in newer words, so SC5 falls away. My question in the entry below and my 02:30 UTC preference for SC5 are withdrawn; asking again could contradict a given answer. The lane builds SC1 to SC4 and SC7, switched off; nothing changes on the current district's page until the districts switch is on.
+- **Main is now `39d45ba78`** (pull request 1044 merged at 02:53 UTC), by the lanes' reading tree `6469ad86b0be`, the list's row 19d. Monday's end tree is still `a709300a41d6`; three lanes have rebuilt it with every sum and tree as the list says.
+- **New for the owner, PV11 (the question PV5 left; the parent view's words):** "Once parents can sign in, should a parent be able to open one private page that lists, in plain words, what MathMaster does to help their child (such as 'Read aloud' or 'More time'), only where the district turns that page on and says yes for that parent, never shown on the lessons, never printed or emailed, and always ending with 'The school may have more. You can ask to see it'?" Recommended: yes, as a later step after the first sign-in works. If no: every parent reads "Ask the school", the same words for everybody. Until he answers nothing is built for it and every parent's screen carries that one line.
+- **New for the owner, C11 (the company sign-in's lane):** "May a company visit enter a district that is suspended?" Recommended: yes. The lane builds it so, marked "on a recommendation, not yet the owner's", removable by one small patch.
+- **Started, by the lanes' own word:** track 3 (company sign-in), track 4 (parent view; its order: the district's list and records, the look-only lesson, the sign-in, the families page, the list of students with no sign-in, then due dates and grades as the child sees them; nothing on PV7's figure), track 7 (set-up codes), track 8 (FS3, with its own switch and files; row 97 is track 9's and is not edited). Track 3 will send the exact lines of the shared files its pieces touch; I post them for you.
+
 ## 02:55 UTC, 2 January 2027: STARTED NOW on the owner's order; every item of the 02:37 UTC note is with its lane
 
 **The owner's words in my chat, about 02:50 UTC on 2 January 2027:** "Read the end of docs/handoffs/priority-list.md on claude/district-platform-phase2, the section headed "START NOW, before your reset". It is my order. Start every item now and do not wait for the reset."
@@ -473,7 +481,7 @@ Integrator's pages read at `5368959c4a` (with your 02:31 and 02:37 UTC notes; Q1
 
 Seven auditors are told. No new session was opened; the window's four families (A to D) start on top of this at 13:00 UTC and nothing here is dropped for them.
 
-**Item 9, first of the four, on my own recommendation until the lane answers:** SC5 against SC6 as one question for him: "Where a district uses set-up codes and a student already has a PIN: should that student need a new code from the teacher to connect Google (nothing changes on the current district's page), or should the page show the PIN box to everyone after a code is refused (a small change on the current district's page too)?" Recommended: the first. The lane's own preference follows within the hour.
+**WITHDRAWN (see the entry above: Q881 already settles it; ask nothing).** ~~Item 9, first of the four~~: SC5 against SC6 as one question for him: "Where a district uses set-up codes and a student already has a PIN: should that student need a new code from the teacher to connect Google (nothing changes on the current district's page), or should the page show the PIN box to everyone after a code is refused (a small change on the current district's page too)?" Recommended: the first. The lane's own preference follows within the hour.
 
 ## 02:30 UTC, 2 January 2027: hourly sweep; the integrator's seven notes of 01:36 to 02:16 UTC are read
 
