@@ -1,0 +1,1818 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/goalClassStore.js.json b/docs/plans/switch-ledger/functions/lib/goalClassStore.js.json
+index 7706af970..90262bea3 100644
+--- a/docs/plans/switch-ledger/functions/lib/goalClassStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/goalClassStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f69100f600a0345b","at":"+1,95 (added)","box":"b","what":"Goal cycles: the class's rows for its teacher. Loaded only by getClassGoalProgress, refused while studentGoals or the goal cycles switch is off (notes/goal-setting-whole.md)"}
++{"key":"358ef677364f2272","at":"+1,103 (added)","box":"b","what":"Goal cycles: the class's rows for its teacher. Loaded only by getClassGoalProgress, refused while studentGoals or the goal cycles switch is off (notes/goal-setting-whole.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/goalCycleStore.js.json b/docs/plans/switch-ledger/functions/lib/goalCycleStore.js.json
+index dfd9f9c3b..a3fde5202 100644
+--- a/docs/plans/switch-ledger/functions/lib/goalCycleStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/goalCycleStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"0b25c43056904bc9","at":"+1,290 (added)","box":"b","what":"Goal cycles: the records of a class's goal cycle. Loaded only by the goal cycle callables, each refused while studentGoals or the goal cycles switch (GOAL_CYCLES.on, functions/shared/goalCycles.mjs) is off; both are off (notes/goal-setting-whole.md)"}
++{"key":"a04570df06d17559","at":"+1,293 (added)","box":"b","what":"Goal cycles: the records of a class's goal cycle. Loaded only by the goal cycle callables, each refused while studentGoals or the goal cycles switch (GOAL_CYCLES.on, functions/shared/goalCycles.mjs) is off; both are off (notes/goal-setting-whole.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/goalCycleRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/goalCycleRecord.mjs.json
+index b11550dd1..c43623f5c 100644
+--- a/docs/plans/switch-ledger/functions/shared/goalCycleRecord.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/goalCycleRecord.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"dd703cfa9e29dbc7","at":"+1,243 (added)","box":"b","what":"Goal cycles: the teacher's printed or saved record of a cycle. Pure; imported only by the goal cycle screens, which are not in a build made with the switch off (notes/goal-setting-whole.md)"}
++{"key":"81f5d6d897c4b754","at":"+1,269 (added)","box":"b","what":"Goal cycles: the teacher's printed or saved record of a cycle. Pure; imported only by the goal cycle screens, which are not in a build made with the switch off (notes/goal-setting-whole.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-whole.md b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+index cfee24bff..bccb0e396 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-whole.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-whole.md
+@@ -60,3 +60,23 @@ New: `functions/lib/goalClassStore.js`, `functions/shared/goalCycleRecord.mjs`,
+ `functions/mathPathFunctions.js` (`getClassGoalProgress`). Box b: the callable is refused while `studentGoals`
+ is off and again while the goal cycles switch is off; the record rule is pure and is imported only by the
+ goal cycle screens. No function that existed on the base changes.
++
++## Patch 05: the student's panel and the teacher's screen
++
++New, all box b: `src/components/student/goals/MyCycleGoalPanel.jsx`, `cycleGoalModel.js`, `cycleGoalService.js`;
++`src/components/teacher/goals/ClassGoalCycle.jsx`, `goalCycleModel.js`, `goalCycleService.js`.
++
++The switch for screens is one build constant, `globalThis.__GOAL_CYCLES__` (`vite.config.js`): student goals AND
++the server's own `GOAL_CYCLES.on`, read, never typed. Both are off. Two earlier goal files read it, each choosing
++between the cycle screen and the earlier one: `goalPanelSlot.js` (student) and the last line of
++`GoalEvidencePage.jsx` (teacher). With it off the cycle screens are in no built file, and the whole built site is
++file for file what the base builds.
++
++Held by `tests/platform/goalCycleScreensFold.test.mjs` (the constant; My Progress and the Standards dashboard
++built with cycles off equal the same screens with the cycle code taken out of the source; who imports what) and
++`tests/platform/goalCycleScreensFirstLoad.test.mjs` (with everything on, the three first loads are the same
++files with the same contents).
++
++Server, box b: `getClassGoalProgress` also sends what a conference may say (`conferring`), and `getMyGoalCycle`
++offers the choices again to a student whose class lets them change their goal once. Both are refused while either
++switch is off. `functions/shared/goalCycleRecord.mjs` now imports nothing and carries the plan's words.
+diff --git a/docs/plans/switch-ledger/src/components/student/goals/MyCycleGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/goals/MyCycleGoalPanel.jsx.json
+new file mode 100644
+index 000000000..5f2b4fc34
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/goals/MyCycleGoalPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"89e7642ce18d141e","at":"+1,312 (added)","box":"b","what":"Goal cycles: the student's cycle goal panel. Reached only from the goal panel's slot by the build constant __GOAL_CYCLES__ (off); in no built file with it off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/goals/cycleGoalModel.js.json b/docs/plans/switch-ledger/src/components/student/goals/cycleGoalModel.js.json
+new file mode 100644
+index 000000000..d6525e2d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/goals/cycleGoalModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6425044be7bec2bb","at":"+1,117 (added)","box":"b","what":"Goal cycles: the student panel's words. Pure; imported only by MyCycleGoalPanel.jsx; in no built file while the build constant __GOAL_CYCLES__ is off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/goals/cycleGoalService.js.json b/docs/plans/switch-ledger/src/components/student/goals/cycleGoalService.js.json
+new file mode 100644
+index 000000000..1be6371c3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/goals/cycleGoalService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9529be4a96941c45","at":"+1,29 (added)","box":"b","what":"Goal cycles: the student panel's three calls. Imported only by MyCycleGoalPanel.jsx; in no built file while the build constant __GOAL_CYCLES__ is off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json b/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json
+index ab3006d80..f1b43710b 100644
+--- a/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json
++++ b/docs/plans/switch-ledger/src/components/student/goals/goalPanelSlot.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"ada8b5b117a3ee70","at":"+1,44 (added)","box":"b","what":"E2: the panel's place and its error boundary; drawn only inside the fold; in no built file with the switch off"}
++{"key":"e7cc3899e4d4f973","at":"+1,47 (added)","box":"b","what":"E2: the panel's place and its error boundary; drawn only inside the fold; in no built file with the switch off. Goal cycles: it draws the cycle goal panel in place of the earlier one when the build constant __GOAL_CYCLES__ is on; off, the built slot is byte for byte what it was (notes/goal-setting-whole.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/goals/ClassGoalCycle.jsx.json b/docs/plans/switch-ledger/src/components/teacher/goals/ClassGoalCycle.jsx.json
+new file mode 100644
+index 000000000..289ea56af
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/goals/ClassGoalCycle.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"59562f89240404e5","at":"+1,403 (added)","box":"b","what":"Goal cycles: the teacher's class cycle screen and its printed or saved record. Reached only from the Goals page by the build constant __GOAL_CYCLES__ (student goals and the goal cycles switch, both off); in no built file with it off; stores nothing on the device (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+index 5b73ef891..4fde20f1d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"8d02b6966bb7504c","at":"+1,225 (added)","box":"b","what":"E3's page and its printed copy, with the owner's words (Q206): reached only from the fold in the Standards dashboard; in no built file with the switch off; reads one report, stores nothing"}
++{"key":"c8da86949178ad3c","at":"+1,230 (added)","box":"b","what":"E3's page and its printed copy, with the owner's words (Q206): reached only from the fold in the Standards dashboard; in no built file with the switch off; reads one report, stores nothing. Goal cycles: its last line draws the class cycle screen in its place when the build constant __GOAL_CYCLES__ is on; off, the built page is byte for byte what it was (notes/goal-setting-whole.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/goals/goalCycleModel.js.json b/docs/plans/switch-ledger/src/components/teacher/goals/goalCycleModel.js.json
+new file mode 100644
+index 000000000..fb544a8de
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/goals/goalCycleModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4f892b80b6720564","at":"+1,94 (added)","box":"b","what":"Goal cycles: the teacher screen's words. Pure; imported only by ClassGoalCycle.jsx; in no built file while the build constant __GOAL_CYCLES__ is off (notes/goal-setting-whole.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/goals/goalCycleService.js.json b/docs/plans/switch-ledger/src/components/teacher/goals/goalCycleService.js.json
+new file mode 100644
+index 000000000..9a65e1f78
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/goals/goalCycleService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"63057e4f2b04340a","at":"+1,18 (added)","box":"b","what":"Goal cycles: the teacher screen's four calls. Imported only by ClassGoalCycle.jsx; in no built file while the build constant __GOAL_CYCLES__ is off (notes/goal-setting-whole.md)"}
++]
+diff --git a/functions/lib/goalClassStore.js b/functions/lib/goalClassStore.js
+index 7b3d297dd..c46049ea7 100644
+--- a/functions/lib/goalClassStore.js
++++ b/functions/lib/goalClassStore.js
+@@ -45,7 +45,14 @@ async function classProgress(db, deps, { classId, cycleId = null, now }) {
+   const students = evidence.evidenceStudents(roster.docs.map((doc) => ({ id: doc.id, ...doc.data() })))
+     .map((student) => ({ studentId: student.id, name: identity.studentNameForStorage({ ...student, studentId: student.id }) || null }))
+     .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "en") || a.studentId.localeCompare(b.studentId));
+-  if (!shown) return { cycle: null, studentsInClass: students.length, students: [], goalsOfStudentsNotInClass: 0, incomplete: false };
++  // What a conference may say, for the screen (or the helper) that records one: the server's own lists.
++  const conferringChoices = {
++    agreed: conferring.CONFERENCE_AGREED.map((value) => ({ value, label: conferring.CONFERENCE_AGREED_LABEL[value] })),
++    planWhen: [...goals.PLAN_WHEN],
++    planWill: [...goals.PLAN_WILL],
++    noteMax: conferring.CONFERENCE_NOTE_MAX,
++  };
++  if (!shown) return { cycle: null, studentsInClass: students.length, students: [], goalsOfStudentsNotInClass: 0, incomplete: false, conferring: conferringChoices };
+ 
+   const [goalDocs, checkInDocs] = await Promise.all([
+     readUpTo(db.collection(goals.STUDENT_GOALS_COLLECTION).where("cycleId", "==", shown.id), LIMITS.goals),
+@@ -89,6 +96,7 @@ async function classProgress(db, deps, { classId, cycleId = null, now }) {
+     students: rows,
+     goalsOfStudentsNotInClass: [...byStudent.keys()].filter((studentId) => !inClass.has(studentId)).length,
+     incomplete: goalDocs.more || checkInDocs.more,
++    conferring: conferringChoices,
+   };
+ }
+ 
+diff --git a/functions/lib/goalCycleStore.js b/functions/lib/goalCycleStore.js
+index 21a541026..22b65cd5d 100644
+--- a/functions/lib/goalCycleStore.js
++++ b/functions/lib/goalCycleStore.js
+@@ -221,8 +221,11 @@ async function cycleForStudent(db, deps, { studentId, classId, now }) {
+   const running = standing.filter((goal) => goal.status === goals.GOAL_STATUS.ACTIVE).pop() || null;
+   const latest = running || standing[standing.length - 1] || null;
+   const settings = cycles.normalizeCycleSettings(shown.cycle.settings);
++  // What may be chosen now: a first goal, a new one after a goal ended, or, where the teacher lets a student change
++  // a goal alone, one replacement of the running goal in a cycle.
++  const mayChangeAlone = settings.studentMayChangeAlone === true && !mine.some(({ goal }) => goal.endedBy === "student");
+   let choices = null;
+-  if (open && !running) {
++  if (open && (!running || mayChangeAlone)) {
+     choices = { kinds: [...settings.kinds], aims: Object.fromEntries(settings.kinds.filter((kind) => kinds.GOAL_AIMS[kind]).map((kind) => [kind, [...kinds.GOAL_AIMS[kind]]])) };
+     if (settings.kinds.includes(kinds.CYCLE_GOAL_KIND.SKILL)) {
+       const { suggestions } = await skillChoices(db, { studentId, now });
+diff --git a/functions/shared/goalCycleRecord.mjs b/functions/shared/goalCycleRecord.mjs
+index 1105edc5d..3ba482dcf 100644
+--- a/functions/shared/goalCycleRecord.mjs
++++ b/functions/shared/goalCycleRecord.mjs
+@@ -13,10 +13,27 @@
+  * child are left out (a class under 10, one or two students with a goal, or every student on one line), in the same
+  * words as the earlier goals page.
+  */
+-import { CYCLE_GOAL_KIND } from './goalKinds.mjs';
+-import { GOAL_KINDS_OFFERED } from './goalCycles.mjs';
+-import { reflectionChoices } from './goalConferring.mjs';
+-import { WEEK_TIME_ZONE } from './weeklyPathGrade.mjs';
++// NO IMPORTS, on purpose: this file is fetched with the goal cycle screens, and a file the first load already has
++// must not have to share a name with it. Its copies of the kinds, the look back questions and the zone are held
++// equal to the originals by tests/platform/goalCycleRecord.test.mjs.
++const CYCLE_GOAL_KIND = Object.freeze({ SKILL: 'skill', ON_TIME: 'onTime', PATH_WEEKS: 'pathWeeks', TEST_SCORE: 'testScore' });
++const GOAL_KINDS_OFFERED = Object.freeze(['skill', 'onTime', 'pathWeeks', 'testScore']);
++export const RECORD_TIME_ZONE = 'America/Chicago';
++export const LOOK_BACK_QUESTIONS = Object.freeze({ helped: 'What helped?', gotInTheWay: 'What got in the way?', next: 'What next?' });
++
++/** The plan's words, as the student's own panel says them (src/platform/student/studentGoalModel.js; held equal by a test). */
++export const PLAN_WHEN_WORDS = Object.freeze({
++  getOneWrong: 'get one wrong',
++  feelStuck: 'feel stuck',
++  startPathSession: 'start a My Math Path session',
++});
++export const PLAN_WILL_WORDS = Object.freeze({
++  workedExampleBeforeNext: 'look at a worked example before my next question (on assignments)',
++  doCorrections: 'do my Corrections',
++  askMyTeacher: 'use Ask my teacher',
++  extraPathSession: 'do one extra Path session on this skill',
++});
++export const planWords = (plan = {}) => `When I ${PLAN_WHEN_WORDS[plan.when] || 'work on it'}, I will ${PLAN_WILL_WORDS[plan.will] || 'keep trying'}.`;
+ 
+ export const NOT_A_RATING = 'These are goals students chose for themselves. This page is not a rating, of a student or of a teacher.';
+ export const EVIDENCE_LINE = 'I may use this page as my own evidence for my appraisal. It is not a rating.';
+@@ -40,7 +57,7 @@ const many = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : m
+ const newestGoal = (student) => student.goals[student.goals.length - 1] || null;
+ 
+ /** The day an instant falls on, as the record prints it. An end is shown as its last day, not the midnight after. */
+-export const recordDay = (instant) => new Date(Number(instant)).toLocaleDateString('en-US', { timeZone: WEEK_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' });
++export const recordDay = (instant) => new Date(Number(instant)).toLocaleDateString('en-US', { timeZone: RECORD_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' });
+ const lastDay = (instant) => recordDay(Number(instant) - 60 * 1000);
+ const cycleStop = (cycle) => Number(cycle.closedAt) || Number(cycle.endsAt);
+ 
+@@ -128,12 +145,21 @@ const outcomeLines = (totals) => [
+ const lookBackTallies = (students) => {
+   const given = students.flatMap((student) => student.goals.filter((goal) => goal.lookBack).map((goal) => ({ studentId: student.studentId, lookBack: goal.lookBack })));
+   if (!given.length) return [];
+-  return Object.entries(reflectionChoices()).map(([key, { question, options }]) => {
+-    const counts = options.map(({ value, label }) => ({ label, count: new Set(given.filter(({ lookBack }) => lookBack[key]?.value === value).map(({ studentId }) => studentId)).size }));
++  return Object.entries(LOOK_BACK_QUESTIONS).map(([key, question]) => {
++    // The answers as the students gave them, each with the label the server sent.
++    const answers = new Map();
++    for (const { studentId, lookBack } of given) {
++      const answer = lookBack[key];
++      if (!answer?.value) continue;
++      const entry = answers.get(answer.value) || { label: answer.label, students: new Set() };
++      entry.students.add(studentId);
++      answers.set(answer.value, entry);
++    }
++    const counts = [...answers.values()].map(({ label, students: who }) => ({ label, count: who.size }));
+     return {
+       question,
+-      lines: counts.filter(({ count }) => count >= COPY_FLOOR).sort((a, b) => b.count - a.count).map(({ label, count }) => `${label}: ${many(count, 'student')}`),
+-      other: counts.some(({ count }) => count > 0 && count < COPY_FLOOR) ? OTHER_ANSWERS : null,
++      lines: counts.filter(({ count }) => count >= COPY_FLOOR).sort((a, b) => (b.count - a.count) || a.label.localeCompare(b.label)).map(({ label, count }) => `${label}: ${many(count, 'student')}`),
++      other: counts.some(({ count }) => count < COPY_FLOOR) ? OTHER_ANSWERS : null,
+     };
+   });
+ };
+diff --git a/src/components/student/goals/MyCycleGoalPanel.jsx b/src/components/student/goals/MyCycleGoalPanel.jsx
+new file mode 100644
+index 000000000..076e6e11f
+--- /dev/null
++++ b/src/components/student/goals/MyCycleGoalPanel.jsx
+@@ -0,0 +1,312 @@
++import React, { useEffect, useRef, useState } from 'react';
++import { TEACHER_SEES_GOALS, WHEN_CHOICES, WHEN_WORDS, WILL_CHOICES, WILL_WORDS, planSentence, targetChoices } from '../../../platform/student/studentGoalModel.js';
++import { describeStudentErrorWords } from '../../../platform/student/studentErrorWords.js';
++import {
++  LOOK_BACK_INTRO, NO_CYCLE_YET, ONE_CHANGE, ONE_GOAL, aimChoices, cycleGoalRequest, cycleLine, describeCycleGoal, kindChoices, lookBackComplete, lookBackLine,
++  lookBackStart, skillsOffered,
++} from './cycleGoalModel.js';
++import * as liveCycle from './cycleGoalService.js';
++
++// MY GOAL, IN MY CLASS'S GOAL CYCLE: see the cycle; set one goal of a kind my teacher left on; see how it is going,
++// counted from my own records, and what my teacher and I agreed; look back on it at the end.
++//
++// Drawn in place of the earlier "My goal" panel only in a build with goal cycles on (globalThis.__GOAL_CYCLES__,
++// vite.config.js; goalPanelSlot.js chooses). For the signed-in student only, like that panel.
++//
++// EVERY CALL IS ASKED FOR ONCE. Opening the tab reads the cycle; "Set my goal" and "Save my look back" each send one
++// call and then read the cycle again. A call that fails says so and waits for the student: nothing retries by itself.
++
++const CARD = { boxSizing: 'border-box', minWidth: 0, padding: 18, border: '1px solid var(--mm-border-soft)', borderRadius: 16, background: 'var(--mm-surface)', textAlign: 'left' };
++const TEXT = { margin: '0 0 10px', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6, overflowWrap: 'anywhere' };
++const MUTED = { ...TEXT, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' };
++const H2 = { margin: '0 0 12px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const H3 = { margin: '0 0 8px', fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const NOTE = { ...TEXT, padding: '10px 12px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface-tint)' };
++const BUTTON = { minHeight: 44, minWidth: 44, padding: '10px 16px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' };
++/** A button that cannot be pressed yet looks it: in words' colour and a dashed edge, not by opacity (it stays readable). */
++const button = (disabled) => (disabled ? { ...BUTTON, color: 'var(--mm-text-muted)', border: '1px dashed var(--mm-tint-border)', cursor: 'default' } : BUTTON);
++const ROW = { display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 };
++const FIELDSET = { margin: '0 0 14px', padding: 0, border: 0, minWidth: 0 };
++const LEGEND = { padding: 0, marginBottom: 8, fontWeight: 850, color: 'var(--mm-text-strong)' };
++const CHOICE = { display: 'flex', alignItems: 'flex-start', gap: 10, minHeight: 44, boxSizing: 'border-box', padding: '10px 12px', marginBottom: 8, border: '1px solid var(--mm-border-soft)', borderRadius: 10, cursor: 'pointer', color: 'var(--mm-text)', overflowWrap: 'anywhere' };
++const CHOSEN = { border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)' };
++const PROBLEM = { ...TEXT, padding: '10px 12px', borderRadius: 10, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' };
++const LIST = { listStyle: 'none', margin: '0 0 10px', padding: 0, display: 'grid', gap: 8 };
++const ITEM = { ...TEXT, margin: 0, padding: '10px 12px', border: '1px solid var(--mm-border-soft)', borderRadius: 10 };
++
++const NO_CHOICE = Object.freeze({ kind: null, aim: null, skill: null, target: null, when: null, will: null });
++const STEP_TITLE = { 1: 'Step 1 of 3: what kind of goal?', 2: 'Step 2 of 3: my goal', 3: 'Step 3 of 3: my plan' };
++
++function Choice({ name, checked, onChoose, children }) {
++  return (
++    <label style={checked ? { ...CHOICE, ...CHOSEN } : CHOICE}>
++      <input type="radio" name={name} checked={checked} onChange={onChoose} style={{ width: 20, height: 20, margin: '1px 0 0', flex: '0 0 auto' }} />
++      <span style={{ minWidth: 0 }}>{children}</span>
++    </label>
++  );
++}
++
++function GoalCard({ goal, onPractice }) {
++  const card = describeCycleGoal(goal);
++  return (
++    <div data-cycle-goal={card.running ? 'running' : 'ended'}>
++      <h3 style={H3}>{card.sentence}</h3>
++      {card.result && <p style={TEXT}>How it ended: <strong>{card.result}</strong>.</p>}
++      {card.figure && <p style={TEXT} data-cycle-goal-figure>{card.running ? 'So far: ' : ''}{card.figure}</p>}
++      {card.source && <p style={MUTED}>{card.source}</p>}
++      <p style={TEXT}>My plan: {card.plan}</p>
++      {card.conferences.length > 0 && (
++        <>
++          <h4 style={{ ...H3, fontSize: 'calc(14 * var(--mm-px))' }}>Talks with my teacher</h4>
++          <ul style={LIST} data-cycle-goal-conferences>
++            {card.conferences.map((conference) => <li key={conference.number} style={ITEM}>{conference.line}</li>)}
++          </ul>
++        </>
++      )}
++      <p style={MUTED}>Set on {card.setOn}.</p>
++      {card.running && card.standard && onPractice && <button type="button" onClick={() => onPractice(card.standard)} style={BUTTON}>Practice this skill</button>}
++    </div>
++  );
++}
++
++function LookBack({ goal, saving, onSave }) {
++  const { mine, choices } = goal.lookBack;
++  const [open, setOpen] = useState(false);
++  const [answers, setAnswers] = useState(() => lookBackStart(mine));
++  const heading = useRef(null);
++  const moved = useRef(false);
++  useEffect(() => {
++    if (!moved.current) return;
++    moved.current = false;
++    heading.current?.focus?.();
++  });
++  const show = (next) => { moved.current = true; setAnswers(lookBackStart(mine)); setOpen(next); };
++  const save = async () => { if (await onSave(goal.id, answers)) show(false); };
++  return (
++    <div data-cycle-look-back style={{ marginTop: 14 }}>
++      <h3 ref={heading} tabIndex={-1} style={H3}>Looking back</h3>
++      {!open && mine && <p style={TEXT}>{lookBackLine(mine)}</p>}
++      {!open && <button type="button" onClick={() => show(true)} style={BUTTON}>{mine ? 'Change my answers' : 'Look back on my goal'}</button>}
++      {open && (
++        <>
++          <p style={TEXT}>{LOOK_BACK_INTRO}</p>
++          {Object.entries(choices).map(([key, { question, options }]) => (
++            <fieldset key={key} style={FIELDSET} disabled={saving}>
++              <legend style={LEGEND}>{question}</legend>
++              {options.map(({ value, label }) => (
++                <Choice key={value} name={`look-back-${goal.id}-${key}`} checked={answers[key] === value} onChoose={() => setAnswers((current) => ({ ...current, [key]: value }))}>{label}</Choice>
++              ))}
++            </fieldset>
++          ))}
++          <div style={ROW}>
++            <button type="button" onClick={save} disabled={saving || !lookBackComplete(answers)} style={button(saving || !lookBackComplete(answers))}>{saving ? 'Saving…' : 'Save my look back'}</button>
++            <button type="button" onClick={() => show(false)} disabled={saving} style={button(saving)}>Cancel</button>
++          </div>
++        </>
++      )}
++    </div>
++  );
++}
++
++export default function MyCycleGoalPanel({ studentId, onPractice = null, goals = liveCycle }) {
++  const [attempt, setAttempt] = useState(0);
++  const [mine, setMine] = useState({ status: 'loading' });
++  const [step, setStep] = useState(null);
++  const [choice, setChoice] = useState(NO_CHOICE);
++  const [problem, setProblem] = useState(null);
++  const [said, setSaid] = useState(null);
++  const [working, setWorking] = useState(false);
++  // Read by the handlers: a second press arrives before the disabled button is drawn.
++  const busy = useRef(false);
++  const gone = useRef(false);
++  // What was pressed goes away with the change it makes, so the keyboard and the screen reader are taken to what
++  // replaced it: the step's heading, or the panel's.
++  const heading = useRef(null);
++  const title = useRef(null);
++  const moved = useRef(false);
++
++  useEffect(() => {
++    gone.current = false;
++    return () => { gone.current = true; };
++  }, []);
++
++  useEffect(() => {
++    let left = false;
++    setMine({ status: 'loading' });
++    goals.fetchMyCycle(studentId).then(
++      (answer) => { if (!left) setMine(answer ? { status: 'ready', ...answer } : { status: 'none' }); },
++      (error) => {
++        console.warn('My goal could not load:', error);
++        if (!left) setMine({ status: 'failed', ...describeStudentErrorWords(error, { fallback: 'Your goal could not be loaded.' }) });
++      },
++    );
++    return () => { left = true; };
++  }, [goals, studentId, attempt]);
++
++  useEffect(() => {
++    if (!moved.current) return;
++    moved.current = false;
++    (heading.current || title.current)?.focus?.();
++  });
++
++  const goTo = (next) => { moved.current = true; setStep(next); };
++  const choose = (part) => setChoice((current) => ({ ...current, ...part }));
++  const stop = () => { goTo(null); setProblem(null); setChoice(NO_CHOICE); };
++
++  /** One call, then the cycle read again so the card, its figure and the look back are the server's. */
++  const send = async (call, { fallback, done }) => {
++    if (busy.current) return false;
++    busy.current = true;
++    setWorking(true);
++    setProblem(null);
++    setSaid(null);
++    let sent = false;
++    try {
++      await call();
++      sent = true;
++    } catch (error) {
++      console.warn(fallback, error);
++      if (!gone.current) setProblem(describeStudentErrorWords(error, { fallback }).text);
++    }
++    // After a failure too: the answer may have been lost after the change was made.
++    const now = await goals.fetchMyCycle(studentId).catch(() => null);
++    busy.current = false;
++    if (gone.current) return sent;
++    if (now) setMine({ status: 'ready', ...now });
++    if (sent) { setSaid(done); setChoice(NO_CHOICE); moved.current = true; setStep(null); }
++    setWorking(false);
++    return sent;
++  };
++  const set = () => send(() => goals.setMyCycleGoal(cycleGoalRequest(choice)), { fallback: 'Your goal could not be set.', done: 'Your goal is set.' });
++  const lookBack = (goalId, answers) => send(() => goals.reflectOnMyGoal({ goalId, ...answers }), { fallback: 'Your look back could not be saved.', done: 'Your look back is saved.' });
++
++  // A district without goals: the screen is as if the panel did not exist.
++  if (mine.status === 'none') return null;
++
++  const ready = mine.status === 'ready';
++  const current = mine.goal || null;
++  const running = current?.status === 'active';
++  const offered = ready ? kindChoices(mine.choices) : [];
++  const choosing = typeof step === 'number';
++  const skills = skillsOffered(mine.choices);
++  const aims = choice.kind && choice.kind !== 'skill' ? aimChoices(choice.kind, mine.choices) : [];
++  const stepTwoDone = choice.kind === 'skill' ? Boolean(choice.skill && choice.target) : choice.aim !== null;
++
++  return (
++    <section aria-labelledby="mm-my-goal" data-goal-panel data-cycle-goal-panel style={CARD}>
++      <h2 id="mm-my-goal" ref={title} tabIndex={-1} style={H2}>My goal</h2>
++      {mine.status === 'loading' && <p style={MUTED}>Loading your goal…</p>}
++      {mine.status === 'failed' && (
++        <div role="alert" style={PROBLEM}>
++          <span>{mine.text}</span>
++          {mine.retry && <div style={ROW}><button type="button" onClick={() => setAttempt((value) => value + 1)} style={BUTTON}>Try again</button></div>}
++        </div>
++      )}
++      {problem && <div role="alert" style={PROBLEM}>{problem}</div>}
++      <div role="status" aria-live="polite">{said && <p style={NOTE}>{said}</p>}</div>
++      {ready && !mine.cycle && <p style={TEXT} data-cycle-none>{NO_CYCLE_YET}</p>}
++      {ready && mine.cycle && <p style={MUTED} data-cycle-line>{cycleLine(mine.cycle)}</p>}
++
++      {ready && current && !choosing && <GoalCard goal={current} onPractice={onPractice} />}
++      {ready && current?.lookBack?.open && !choosing && <LookBack key={`${current.id}:${current.lookBack.mine?.at || 0}`} goal={current} saving={working} onSave={lookBack} />}
++
++      {ready && mine.cycle && !choosing && offered.length > 0 && (
++        <div data-cycle-goal-offer style={{ marginTop: 14 }}>
++          {!current && <p style={TEXT}>Pick one goal for this cycle, and a plan.</p>}
++          <p style={NOTE}>{TEACHER_SEES_GOALS}</p>
++          <p style={MUTED}>{running ? ONE_CHANGE : ONE_GOAL}</p>
++          <div style={ROW}>
++            <button type="button" onClick={() => { setProblem(null); setSaid(null); setChoice(NO_CHOICE); goTo(1); }} style={BUTTON}>{running ? 'Change my goal' : current ? 'Set a new goal' : 'Set a goal'}</button>
++          </div>
++        </div>
++      )}
++
++      {choosing && (
++        <div data-cycle-goal-step={step}>
++          <h3 ref={heading} tabIndex={-1} style={H3}>{STEP_TITLE[step]}</h3>
++          {step === 1 && (
++            <>
++              <fieldset style={FIELDSET}>
++                <legend style={LEGEND}>I want to</legend>
++                {offered.map(({ kind, label, note }) => (
++                  <Choice key={kind} name="cycle-goal-kind" checked={choice.kind === kind} onChoose={() => choose({ kind, aim: null, skill: null, target: null })}>
++                    <strong>{label}</strong><br />{note}
++                  </Choice>
++                ))}
++              </fieldset>
++              <div style={ROW}>
++                <button type="button" onClick={() => goTo(2)} disabled={!choice.kind} style={button(!choice.kind)}>Next</button>
++                <button type="button" onClick={stop} style={BUTTON}>Cancel</button>
++              </div>
++            </>
++          )}
++          {step === 2 && (
++            <>
++              {choice.kind === 'skill' ? (
++                <>
++                  <fieldset style={FIELDSET}>
++                    <legend style={LEGEND}>I want to work on</legend>
++                    {skills.map((skill) => (
++                      <Choice key={skill.standard} name="cycle-goal-skill" checked={choice.skill?.standard === skill.standard} onChoose={() => choose({ skill, target: null })}>
++                        <strong>{skill.name}</strong>{skill.tag && ` (${skill.tag})`}<br />{skill.fact}
++                      </Choice>
++                    ))}
++                  </fieldset>
++                  {choice.skill && (
++                    <fieldset style={FIELDSET}>
++                      <legend style={LEGEND}>How far?</legend>
++                      {targetChoices(choice.skill).map(({ target, label, note }) => (
++                        <Choice key={target} name="cycle-goal-target" checked={choice.target === target} onChoose={() => choose({ target })}>
++                          <strong>{label}</strong>{note && <><br />{note}</>}
++                        </Choice>
++                      ))}
++                    </fieldset>
++                  )}
++                </>
++              ) : (
++                <fieldset style={FIELDSET}>
++                  <legend style={LEGEND}>My goal is to</legend>
++                  {aims.map(({ aim, label }) => (
++                    <Choice key={aim} name="cycle-goal-aim" checked={choice.aim === aim} onChoose={() => choose({ aim })}>{label}</Choice>
++                  ))}
++                </fieldset>
++              )}
++              <div style={ROW}>
++                <button type="button" onClick={() => goTo(3)} disabled={!stepTwoDone} style={button(!stepTwoDone)}>Next</button>
++                <button type="button" onClick={() => goTo(1)} style={BUTTON}>Back</button>
++              </div>
++            </>
++          )}
++          {step === 3 && (
++            <>
++              <fieldset style={FIELDSET} disabled={working}>
++                <legend style={LEGEND}>When I…</legend>
++                {WHEN_CHOICES.map((when) => <Choice key={when} name="cycle-goal-when" checked={choice.when === when} onChoose={() => choose({ when })}>{WHEN_WORDS[when]}</Choice>)}
++              </fieldset>
++              <fieldset style={FIELDSET} disabled={working}>
++                <legend style={LEGEND}>I will…</legend>
++                {WILL_CHOICES.map((will) => <Choice key={will} name="cycle-goal-will" checked={choice.will === will} onChoose={() => choose({ will })}>{WILL_WORDS[will]}</Choice>)}
++              </fieldset>
++              {choice.when && choice.will && <p style={TEXT}>My plan: {planSentence(choice)}</p>}
++              <div style={ROW}>
++                <button type="button" onClick={set} disabled={working || !choice.when || !choice.will} style={button(working || !choice.when || !choice.will)}>{working ? 'Setting your goal…' : 'Set my goal'}</button>
++                <button type="button" onClick={() => goTo(2)} disabled={working} style={button(working)}>Back</button>
++              </div>
++            </>
++          )}
++        </div>
++      )}
++
++      {ready && (mine.earlier || []).length > 0 && !choosing && (
++        <div data-cycle-goal-earlier style={{ marginTop: 18 }}>
++          <h3 style={H3}>Earlier in this cycle</h3>
++          <ul style={LIST}>
++            {mine.earlier.map(describeCycleGoal).map((goal) => (
++              <li key={goal.id} style={ITEM}><strong>{goal.sentence}</strong>: {goal.result || 'Running'}. <span style={{ color: 'var(--mm-text-muted)' }}>{goal.figure}</span></li>
++            ))}
++          </ul>
++        </div>
++      )}
++    </section>
++  );
++}
+diff --git a/src/components/student/goals/cycleGoalModel.js b/src/components/student/goals/cycleGoalModel.js
+new file mode 100644
+index 000000000..34f1f4fc0
+--- /dev/null
++++ b/src/components/student/goals/cycleGoalModel.js
+@@ -0,0 +1,117 @@
++/*
++ * "MY GOAL" IN A CLASS GOAL CYCLE: THE WORDS AND THE CHOICES. Pure: no React and no network.
++ *
++ * What the cycle goal panel says and offers. What a student may choose (the kinds their teacher left on, the aims,
++ * the skills, the look back's answers) comes from the server with each answer; this file only puts it into words.
++ * The sentence of a goal and of its figure are this panel's own copies of the teacher's record's
++ * (functions/shared/goalCycleRecord.mjs), so the student and the teacher read the same words: held equal by
++ * tests/platform/cycleGoalModel.test.mjs. Copies, because a file both the student's and the teacher's screens import
++ * becomes a file of its own, and a first-load file then has to name it.
++ *
++ * NOTHING HERE MAY REACH A FIRST LOAD (see studentGoalModel.js): it imports only what the earlier goal panel
++ * already brings with it.
++ */
++import { goalDay, planSentence, skillChoices } from '../../../platform/student/studentGoalModel.js';
++import { studentLabelForTeks } from '../../../platform/path/skillLabels.js';
++
++const counted = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : more}`;
++
++/** A goal as the student chose it (goalCycleRecord.mjs goalSentence). */
++export const goalSentence = (goal) => {
++  if (goal.kind === 'onTime') return goal.aim === 'allButOne' ? 'Turn in all my work on time, except one piece' : 'Turn in all my work on time';
++  if (goal.kind === 'pathWeeks') return goal.aim === 'allButOne' ? 'Finish my weekly Path every week but one' : 'Finish my weekly Path every week';
++  if (goal.kind === 'testScore') return `Score ${goal.aim} or more on my next Test`;
++  return goal.target === 'mastered' ? `Reach Mastered on ${goal.standard}` : `Move up one level on ${goal.standard}`;
++};
++
++/** A figure in one plain sentence: what the records hold, never why (goalCycleRecord.mjs figureSentence). */
++export const figureSentence = (figure) => {
++  if (!figure) return '';
++  if (figure.incomplete) return 'There is more work on record than this page counts, so no figure is shown.';
++  if (figure.kind === 'onTime') {
++    if (!figure.due) return 'No work has come due yet.';
++    return `${figure.onTime} of ${counted(figure.due, 'piece')} of work due ${figure.due === 1 ? 'was' : 'were'} turned in on time.`;
++  }
++  if (figure.kind === 'pathWeeks') {
++    if (!figure.weeks) return 'No weekly Path has come due yet.';
++    return `${figure.hit} of ${counted(figure.weeks, 'weekly Path')} ${figure.weeks === 1 ? 'was' : 'were'} finished.`;
++  }
++  if (figure.kind === 'testScore') {
++    return figure.score === null || figure.score === undefined ? 'No Test has been given back yet.' : `Scored ${figure.score} on the next Test.`;
++  }
++  return `Started at ${figure.started || 'no level'}. Now at ${figure.now || 'no level'}.`;
++};
++
++export const NO_CYCLE_YET = 'Your class has not started a goal cycle yet. Your teacher starts it.';
++export const ONE_GOAL = 'You set one goal for this cycle. To change it, talk with your teacher.';
++export const ONE_CHANGE = 'You can change your goal once in this cycle. After that, talk with your teacher.';
++export const LOOK_BACK_INTRO = 'Look back on your goal. Pick one answer for each question.';
++
++export const KIND_WORDS = Object.freeze({
++  skill: { label: 'Get better at one skill', note: 'Move up a level on a skill you have been working on.' },
++  onTime: { label: 'Turn in my work on time', note: 'Counted from the due dates of your assignments.' },
++  pathWeeks: { label: 'Finish my weekly Path', note: 'Counted from your weekly Path sessions.' },
++  testScore: { label: 'Score well on my next Test', note: 'Counted from the score your teacher gives back.' },
++});
++
++/** The kinds a student may pick now: the ones the teacher left on; a skill only where one can be suggested. */
++export const kindChoices = (choices) => (choices?.kinds || [])
++  .filter((kind) => KIND_WORDS[kind] && (kind !== 'skill' || skillsOffered(choices).length > 0))
++  .map((kind) => ({ kind, ...KIND_WORDS[kind] }));
++
++/** The skills offered for a skill goal, in the earlier panel's own words. */
++export const skillsOffered = (choices) => skillChoices({ skills: choices?.skills || [], keepMissing: choices?.keepMissing || null });
++
++/** What to aim for, for a kind that is not a skill. */
++export const aimChoices = (kind, choices) => (choices?.aims?.[kind] || []).map((aim) => ({ aim, label: goalSentence({ kind, aim }) }));
++
++/** What is sent to setMyCycleGoal. */
++export const cycleGoalRequest = ({ kind, aim, skill, target, when, will }) => (
++  kind === 'skill' ? { kind, standard: skill.standard, target, plan: { when, will } } : { kind, aim, plan: { when, will } }
++);
++
++/** A goal in the student's words; a skill is named as the student knows it. */
++export const cycleGoalSentence = (goal) => goalSentence(goal.kind === 'skill' ? { ...goal, standard: studentLabelForTeks(goal.standard) } : goal);
++
++const day = (instant) => goalDay(instant, { weekday: false });
++
++/** The cycle's line under the heading. */
++export const cycleLine = (cycle) => {
++  const lastDay = goalDay(Number(cycle.endsAt) - 1);
++  if (cycle.state === 'ended') return `Goal cycle ${cycle.number} has ended.`;
++  if (cycle.state === 'lookingBack') return `Goal cycle ${cycle.number} is almost over. Last day: ${lastDay}.`;
++  return `Goal cycle ${cycle.number}. Last day: ${lastDay}.`;
++};
++
++export const RESULT_WORDS = Object.freeze({
++  reached: 'Reached',
++  notYet: 'Not yet',
++  nothingToCount: 'Nothing to count yet',
++  ended: 'Ended before the cycle did',
++  switched: 'Ended when two accounts were combined',
++});
++
++/** A goal as the card says it: running (no result) or ended (with one). */
++export const describeCycleGoal = (goal) => ({
++  id: goal.id,
++  standard: goal.kind === 'skill' ? goal.standard : null,
++  sentence: cycleGoalSentence(goal),
++  running: goal.status === 'active',
++  result: goal.status === 'active' ? null : RESULT_WORDS[goal.status] || 'Ended',
++  figure: figureSentence(goal.figure),
++  source: goal.figure?.source || null,
++  plan: planSentence(goal.plan),
++  setOn: day(goal.startsAt),
++  conferences: (goal.conferences || []).map((conference) => ({
++    number: conference.number,
++    line: `${day(conference.at)}: you and your teacher agreed: ${conference.agreedLabel}.${conference.plan ? ` New plan: ${planSentence(conference.plan)}` : ''}`,
++  })),
++  lookBack: goal.lookBack || { open: false, mine: null, choices: null },
++});
++
++/** The student's look back in one line. */
++export const lookBackLine = (mine) => `What helped: ${mine.helped.label}. What got in the way: ${mine.gotInTheWay.label}. What next: ${mine.next.label}.`;
++
++/** The answers already given, as the form's starting choice. */
++export const lookBackStart = (mine) => ({ helped: mine?.helped?.value || null, gotInTheWay: mine?.gotInTheWay?.value || null, next: mine?.next?.value || null });
++export const lookBackComplete = (answers) => Boolean(answers.helped && answers.gotInTheWay && answers.next);
+diff --git a/src/components/student/goals/cycleGoalService.js b/src/components/student/goals/cycleGoalService.js
+new file mode 100644
+index 000000000..c2b23a7d9
+--- /dev/null
++++ b/src/components/student/goals/cycleGoalService.js
+@@ -0,0 +1,29 @@
++// THE STUDENT'S GOAL IN THEIR CLASS'S GOAL CYCLE: the three callables of functions/mathPathFunctions.js (getMyGoalCycle,
++// setMyCycleGoal, reflectOnMyGoal). Fetched only with the cycle goal panel, and called only for the signed-in student:
++// the server takes the student and their class from the sign-in, so there is nothing here to name another one.
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../../firebase.js';
++
++// A district without goals answers once a session, not once a visit. By student: devices are shared.
++const withoutGoals = new Set();
++// The server's "your district does not have this" (see studentGoalService.js for why it is read here).
++const districtHasNone = (error) => Boolean(error?.details?.districtFeatureOff);
++const ask = async (name, data) => (await httpsCallable(functions, name)(data)).data;
++
++/** { cycle, goal, earlier, choices }, or null where the student's district does not have goals. */
++export const fetchMyCycle = async (studentId) => {
++  if (withoutGoals.has(studentId)) return null;
++  try {
++    return await ask('getMyGoalCycle', {});
++  } catch (error) {
++    if (!districtHasNone(error)) throw error;
++    withoutGoals.add(studentId);
++    return null;
++  }
++};
++
++/** The goal the server set. */
++export const setMyCycleGoal = async (request) => (await ask('setMyCycleGoal', request)).goal;
++
++/** { goalId, reflection }: the look back the server kept. */
++export const reflectOnMyGoal = (request) => ask('reflectOnMyGoal', request);
+diff --git a/src/components/student/goals/goalPanelSlot.js b/src/components/student/goals/goalPanelSlot.js
+index a077f6401..b92cd6500 100644
+--- a/src/components/student/goals/goalPanelSlot.js
++++ b/src/components/student/goals/goalPanelSlot.js
+@@ -17,6 +17,7 @@
+  */
+ import { Component, createElement } from 'react';
+ import MyGoalPanel from './MyGoalPanel.jsx';
++import MyCycleGoalPanel from './MyCycleGoalPanel.jsx';
+ 
+ class GoalPanelBoundary extends Component {
+   constructor(props) {
+@@ -39,6 +40,8 @@ class GoalPanelBoundary extends Component {
+ 
+ /** One student's panel: by key, so nothing of one student's is ever kept for the next. */
+ export function GoalPanelSlot({ studentId, onPractice }) {
++  // In a build with goal cycles on (globalThis.__GOAL_CYCLES__, vite.config.js) a class sets goals in its cycle,
++  // and that panel stands here; off (as shipped), it is in no built file and the earlier panel is as it was.
+   return createElement(GoalPanelBoundary, { key: studentId },
+-    createElement(MyGoalPanel, { studentId, onPractice }));
++    createElement(globalThis.__GOAL_CYCLES__ ? MyCycleGoalPanel : MyGoalPanel, { studentId, onPractice }));
+ }
+diff --git a/src/components/teacher/goals/ClassGoalCycle.jsx b/src/components/teacher/goals/ClassGoalCycle.jsx
+new file mode 100644
+index 000000000..b8511d9cc
+--- /dev/null
++++ b/src/components/teacher/goals/ClassGoalCycle.jsx
+@@ -0,0 +1,403 @@
++import React, { useEffect, useMemo, useRef, useState } from 'react';
++import { createPortal } from 'react-dom';
++import { PLAN_WHEN_WORDS, PLAN_WILL_WORDS, RECORD_HEADINGS, cycleRecord, figureSentence, goalSentence, recordAsText, recordDay } from '../../../../functions/shared/goalCycleRecord.mjs';
++import {
++  CLOSE_HELP, INCLUDE_CHOICES, NOTE_IS_YOURS, NO_CYCLE_RUNNING, RECORD_NOT_SAVED, START_HELP, conferenceRequest, cycleHeading, recordFileName, settingChanges,
++  settingValueWords, settingsSummary, studentRow, toggledSet, totalsLines,
++} from './goalCycleModel.js';
++import * as liveCycles from './goalCycleService.js';
++
++// ONE CLASS'S GOAL CYCLE, FOR ITS OWN TEACHER: start a cycle in one press, change its settings, see every student's
++// goal and how it stands, record a conference with a student, and print or save a record of the process.
++//
++// Drawn inside the Goals page (GoalEvidencePage.jsx) in place of the earlier report, only in a build with goal cycles
++// on (globalThis.__GOAL_CYCLES__, vite.config.js). The server answers the class's teacher of record and nobody else.
++//
++// THE RECORD is built here from what the server sent this teacher and is stored nowhere: not the notes typed on it,
++// not the choice of students, not that a copy was made. The students choice starts at No and goes back to No after
++// each print or save. The printed copy is its own element beside the app, as on the earlier Goals page.
++
++const CARD = { boxSizing: 'border-box', minWidth: 0, padding: 16, marginTop: 14, border: '1px solid var(--mm-border-soft)', borderRadius: 12, background: 'var(--mm-surface)' };
++const TEXT = { margin: '0 0 8px', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55, overflowWrap: 'anywhere' };
++const MUTED = { ...TEXT, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' };
++const H3 = { margin: '0 0 10px', color: 'var(--mm-text-strong)', fontSize: 'calc(17 * var(--mm-px))' };
++const LABEL = { ...MUTED, margin: 0, fontWeight: 850 };
++const BUTTON = { minHeight: 44, minWidth: 44, padding: '10px 16px', border: '1px solid var(--mm-tint-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' };
++const button = (disabled) => (disabled ? { ...BUTTON, color: 'var(--mm-text-muted)', border: '1px dashed var(--mm-tint-border)', cursor: 'default' } : BUTTON);
++const FIELD = { boxSizing: 'border-box', minHeight: 44, maxWidth: '100%', padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit' };
++const ROW = { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 };
++const CELL = { padding: '9px 10px', textAlign: 'left', verticalAlign: 'top', borderTop: '1px solid var(--mm-border-soft)', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
++const FIELDSET = { margin: '0 0 14px', padding: 0, border: 0, minWidth: 0 };
++const LEGEND = { padding: 0, marginBottom: 4, fontWeight: 850, color: 'var(--mm-text-strong)', fontSize: 'calc(14 * var(--mm-px))' };
++const OPTION = { ...TEXT, display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, margin: 0, padding: '0 14px 0 0', cursor: 'pointer' };
++const BOX = { width: 20, height: 20, margin: 0, flex: '0 0 auto' };
++const PROBLEM = { ...CARD, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' };
++
++// Paper is dark on white whatever the theme: the dark theme's colours are for the screen only (tokens.css).
++const COPY_STYLE = `
++.goal-cycle-copy { display: none; }
++@media print {
++  body:has(> .goal-cycle-copy) > :not(.goal-cycle-copy) { display: none !important; }
++  body > .goal-cycle-copy { display: block !important; font-size: 11pt; line-height: 1.45; }
++  .goal-cycle-copy, .goal-cycle-copy * { color: var(--mm-text-strong) !important; background: var(--mm-surface) !important; visibility: visible !important; }
++  .goal-cycle-copy h1 { font-size: 17pt; margin: 0 0 4pt; letter-spacing: normal; }
++  .goal-cycle-copy h2 { font-size: 12.5pt; margin: 12pt 0 3pt; break-after: avoid; }
++  .goal-cycle-copy h3 { font-size: 11pt; margin: 8pt 0 2pt; break-after: avoid; }
++  .goal-cycle-copy p, .goal-cycle-copy li { margin: 0 0 3pt; overflow-wrap: anywhere; }
++  .goal-cycle-copy section { break-inside: avoid; }
++  .goal-cycle-copy .goal-cycle-notes { white-space: pre-wrap; }
++}`;
++
++const refusedWords = (error, fallback) => (/failed-precondition|permission-denied|invalid-argument|not-found/.test(error?.code || '') && error?.message ? error.message : fallback);
++
++function Lines({ heading, lines }) {
++  if (!lines.length) return null;
++  return <section><h2>{heading}</h2><ul>{lines.map((line, index) => <li key={`${index} ${line}`}>{line}</li>)}</ul></section>;
++}
++
++function Copy({ page }) {
++  return (
++    <div className="goal-cycle-copy" aria-hidden="true">
++      <style>{COPY_STYLE}</style>
++      <h1>{page.title}</h1>
++      <p>{page.dates}</p>
++      <p>{page.notARating}</p>
++      {page.withoutNumbers && <p>{page.withoutNumbers}</p>}
++      <Lines heading={RECORD_HEADINGS.process} lines={page.process} />
++      <Lines heading={RECORD_HEADINGS.outcomes} lines={page.outcomes} />
++      {page.lookBacks.length > 0 && (
++        <section>
++          <h2>{RECORD_HEADINGS.lookBacks}</h2>
++          {page.lookBacks.map((entry) => (
++            <div key={entry.question}><h3>{entry.question}</h3><ul>{[...entry.lines, ...(entry.other ? [entry.other] : [])].map((line) => <li key={line}>{line}</li>)}</ul></div>
++          ))}
++        </section>
++      )}
++      {page.timeline.length > 0 && (
++        <section>
++          <h2>{RECORD_HEADINGS.timeline}</h2>
++          <p>{page.inOrder}</p>
++          <ul>{page.timeline.map((entry) => <li key={entry.day}>{entry.day}: {entry.text}</li>)}</ul>
++        </section>
++      )}
++      {page.students.length > 0 && (
++        <section>
++          <h2>{RECORD_HEADINGS.students}</h2>
++          {page.students.map((student, index) => (
++            <div key={index}>
++              <h3>{student.name}</h3>
++              {student.goals.map((goal, place) => (
++                <ul key={place}>
++                  <li>Goal: {goal.goal}. Set {goal.setOn}. {goal.result}.</li>
++                  {goal.figure && <li>{goal.figure}</li>}
++                  {goal.conferences.map((line) => <li key={line}>Conference, {line}</li>)}
++                  {goal.lookBack && <li>Looking back, {goal.lookBack}</li>}
++                </ul>
++              ))}
++            </div>
++          ))}
++        </section>
++      )}
++      <Lines heading={RECORD_HEADINGS.sources} lines={page.sources} />
++      {page.notes && <section><h2>{RECORD_HEADINGS.notes}</h2><p className="goal-cycle-notes">{page.notes}</p></section>}
++      <p>{page.evidence}</p>
++    </div>
++  );
++}
++
++function SettingsForm({ settingsList, draft, onChange, disabled }) {
++  return settingsList.map((setting) => (
++    <fieldset key={setting.key} style={FIELDSET} disabled={disabled} data-cycle-setting={setting.key}>
++      <legend style={LEGEND}>{setting.label}</legend>
++      <p style={MUTED}>{setting.help}</p>
++      <div style={{ display: 'flex', flexWrap: 'wrap' }}>
++        {(setting.type === 'yesNo' ? [true, false] : setting.values).map((value) => (
++          <label key={String(value)} style={OPTION}>
++            {setting.type === 'set'
++              ? <input type="checkbox" checked={(draft[setting.key] || []).includes(value)} onChange={() => onChange(setting.key, toggledSet(setting, draft[setting.key], value))} style={BOX} />
++              : <input type="radio" name={`cycle-setting-${setting.key}`} checked={draft[setting.key] === value} onChange={() => onChange(setting.key, value)} style={BOX} />}
++            {settingValueWords(setting, value)}
++          </label>
++        ))}
++      </div>
++    </fieldset>
++  ));
++}
++
++function ConferenceForm({ student, choices, notesOn, saving, onSave, onCancel }) {
++  const [form, setForm] = useState({ agreed: null, when: null, will: null, note: '' });
++  const heading = useRef(null);
++  useEffect(() => { heading.current?.focus?.(); }, []);
++  const goal = student.goals[student.goals.length - 1];
++  const request = conferenceRequest(form, { notesOn });
++  const set = (part) => setForm((current) => ({ ...current, ...part }));
++  return (
++    <div style={CARD} data-cycle-conference={student.studentId}>
++      <h3 ref={heading} tabIndex={-1} style={H3}>Conference with {student.name || 'this student'}</h3>
++      <p style={TEXT}><strong>{goalSentence(goal)}</strong>. {figureSentence(goal.figure)}</p>
++      {goal.figure?.source && <p style={MUTED}>{goal.figure.source}</p>}
++      <fieldset style={FIELDSET} disabled={saving}>
++        <legend style={LEGEND}>What did you and the student agree?</legend>
++        {choices.agreed.map(({ value, label }) => (
++          <label key={value} style={OPTION}><input type="radio" name="cycle-conference-agreed" checked={form.agreed === value} onChange={() => set({ agreed: value })} style={BOX} />{label}</label>
++        ))}
++      </fieldset>
++      {form.agreed === 'changePlan' && (
++        <>
++          <fieldset style={FIELDSET} disabled={saving}>
++            <legend style={LEGEND}>The new plan: when I…</legend>
++            {choices.planWhen.map((when) => <label key={when} style={OPTION}><input type="radio" name="cycle-conference-when" checked={form.when === when} onChange={() => set({ when })} style={BOX} />{PLAN_WHEN_WORDS[when] || when}</label>)}
++          </fieldset>
++          <fieldset style={FIELDSET} disabled={saving}>
++            <legend style={LEGEND}>I will…</legend>
++            {choices.planWill.map((will) => <label key={will} style={OPTION}><input type="radio" name="cycle-conference-will" checked={form.will === will} onChange={() => set({ will })} style={BOX} />{PLAN_WILL_WORDS[will] || will}</label>)}
++          </fieldset>
++        </>
++      )}
++      {notesOn && (
++        <>
++          <label style={{ ...LABEL, display: 'block' }}>
++            My note (you can leave this empty)
++            <textarea aria-describedby="cycle-conference-note-help" value={form.note} maxLength={choices.noteMax} disabled={saving} onChange={(event) => set({ note: event.target.value })} rows={2} style={{ ...FIELD, display: 'block', width: '100%', marginTop: 6 }} />
++          </label>
++          <p id="cycle-conference-note-help" style={{ ...MUTED, marginTop: 6 }}>{NOTE_IS_YOURS} At most {choices.noteMax} characters.</p>
++        </>
++      )}
++      <div style={ROW}>
++        <button type="button" onClick={() => onSave(student.studentId, request)} disabled={saving || !request} style={button(saving || !request)}>{saving ? 'Saving…' : 'Save the conference'}</button>
++        <button type="button" onClick={onCancel} disabled={saving} style={button(saving)}>Cancel</button>
++      </div>
++    </div>
++  );
++}
++
++export default function ClassGoalCycle({ classId, classLabel, cycles = liveCycles }) {
++  const [asked, setAsked] = useState({ cycleId: null, attempt: 0 });
++  const [state, setState] = useState({ status: 'loading' });
++  const [draft, setDraft] = useState(null);
++  const [closing, setClosing] = useState(false);
++  const [conferWith, setConferWith] = useState(null);
++  const [working, setWorking] = useState(false);
++  const [problem, setProblem] = useState(null);
++  const [said, setSaid] = useState(null);
++  const [include, setInclude] = useState('no');
++  const [withNotes, setWithNotes] = useState(false);
++  const [notes, setNotes] = useState('');
++  const busy = useRef(false);
++  const gone = useRef(false);
++  const top = useRef(null);
++  const moved = useRef(false);
++
++  useEffect(() => {
++    gone.current = false;
++    return () => { gone.current = true; };
++  }, []);
++
++  useEffect(() => {
++    let left = false;
++    setState((current) => (current.status === 'ready' ? { ...current, refreshing: true } : { status: 'loading' }));
++    Promise.all([cycles.fetchClassCycle(classId), cycles.fetchClassProgress({ classId, cycleId: asked.cycleId })]).then(
++      ([view, progress]) => { if (!left) setState({ status: 'ready', view, progress }); },
++      (error) => {
++        console.warn('The goal cycle could not load:', error);
++        if (!left) setState({ status: 'failed', message: refusedWords(error, 'The goal cycle of this class could not be loaded. Check your connection and try again.') });
++      },
++    );
++    return () => { left = true; };
++  }, [cycles, classId, asked]);
++
++  useEffect(() => {
++    if (!moved.current) return;
++    moved.current = false;
++    top.current?.focus?.();
++  });
++
++  const ready = state.status === 'ready';
++  const view = ready ? state.view : null;
++  const progress = ready ? state.progress : null;
++  const running = view?.cycle || null;
++  const shown = progress?.cycle || null;
++  const showingRunning = Boolean(running && shown && running.id === shown.id);
++  const page = useMemo(() => (progress ? cycleRecord(progress, { classLabel, include, withNotes, notes }) : null), [progress, classLabel, include, withNotes, notes]);
++  const title = page?.title || null;
++
++  // The browser takes the page's title for the paper's heading and the PDF's file name.
++  useEffect(() => {
++    if (!title) return undefined;
++    let before = null;
++    const start = () => { if (before === null) before = document.title; document.title = title; };
++    const end = () => { if (before !== null) document.title = before; before = null; setInclude('no'); setWithNotes(false); };
++    window.addEventListener('beforeprint', start);
++    window.addEventListener('afterprint', end);
++    return () => {
++      window.removeEventListener('beforeprint', start);
++      window.removeEventListener('afterprint', end);
++      if (before !== null) document.title = before;
++    };
++  }, [title]);
++
++  /** One call, then both reads again, so the screen is the server's. */
++  const send = async (call, { fallback, done }) => {
++    if (busy.current) return;
++    busy.current = true;
++    setWorking(true);
++    setProblem(null);
++    setSaid(null);
++    try {
++      await call();
++      if (gone.current) return;
++      setSaid(done);
++      setDraft(null);
++      setClosing(false);
++      setConferWith(null);
++      moved.current = true;
++      setAsked((current) => ({ cycleId: null, attempt: current.attempt + 1 }));
++    } catch (error) {
++      console.warn(fallback, error);
++      if (!gone.current) setProblem(refusedWords(error, fallback));
++    } finally {
++      busy.current = false;
++      if (!gone.current) setWorking(false);
++    }
++  };
++  const start = (changes = null) => send(() => cycles.saveClassCycle({ classId, action: 'start', changes }), { fallback: 'The cycle could not be started.', done: 'The goal cycle has started. Students can set a goal now.' });
++  const saveSettings = () => {
++    const changes = settingChanges(view.settingsList, running ? running.settings : view.nextSettings, draft);
++    if (!running) return start(changes.length ? changes : null);
++    if (!changes.length) { setDraft(null); return undefined; }
++    return send(() => cycles.saveClassCycle({ classId, action: 'change', changes }), { fallback: 'The settings could not be saved.', done: 'The settings are saved.' });
++  };
++  const close = () => send(() => cycles.saveClassCycle({ classId, action: 'close' }), { fallback: 'The cycle could not be closed.', done: 'The goal cycle is closed.' });
++  const confer = (studentId, request) => send(() => cycles.conferOnGoal({ classId, studentId, ...request }), { fallback: 'The conference could not be saved.', done: 'The conference is saved.' });
++
++  const saveText = () => {
++    const link = document.createElement('a');
++    const url = URL.createObjectURL(new Blob([recordAsText(page)], { type: 'text/plain;charset=utf-8' }));
++    link.href = url;
++    link.download = recordFileName(page.title);
++    document.body.appendChild(link);
++    link.click();
++    link.remove();
++    URL.revokeObjectURL(url);
++    setInclude('no');
++    setWithNotes(false);
++  };
++
++  if (state.status === 'loading') return <p role="status" style={{ ...MUTED, marginTop: 14 }}>Loading the goal cycle of {classLabel}…</p>;
++  if (state.status === 'failed') {
++    return (
++      <div role="alert" style={PROBLEM}>
++        <p style={{ ...TEXT, color: 'inherit' }}>{state.message}</p>
++        <button type="button" onClick={() => setAsked({ cycleId: null, attempt: asked.attempt + 1 })} style={BUTTON}>Try again</button>
++      </div>
++    );
++  }
++
++  const settings = running ? running.settings : view.nextSettings;
++  const notesOn = shown?.settings?.conferenceNotes === true;
++  const rows = progress.students.map(studentRow);
++  const conferring = conferWith ? progress.students.find((student) => student.studentId === conferWith) : null;
++  const withoutNumbers = include === 'no' ? page?.withoutNumbers : null;
++
++  return (
++    <div data-goal-cycle={classId}>
++      <div ref={top} tabIndex={-1} role="status" aria-live="polite" style={{ outline: 'none' }}>{said && <p style={{ ...CARD, ...TEXT, background: 'var(--mm-surface-tint)' }}>{said}</p>}</div>
++      {problem && <div role="alert" style={PROBLEM}><p style={{ ...TEXT, margin: 0, color: 'inherit' }}>{problem}</p></div>}
++
++      <div style={CARD} data-cycle-card>
++        <h3 style={H3}>The goal cycle</h3>
++        {running ? <p style={TEXT}>{cycleHeading(running)}</p> : <><p style={TEXT}>{NO_CYCLE_RUNNING}</p><p style={MUTED}>{START_HELP}</p></>}
++        {!draft && (
++          <dl style={{ ...TEXT, margin: '0 0 6px' }} data-cycle-settings-summary>
++            {settingsSummary(view.settingsList, settings).map((entry) => (
++              <div key={entry.key} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}><dt style={{ color: 'var(--mm-text-muted)' }}>{entry.label}:</dt><dd style={{ margin: 0, fontWeight: 850 }}>{entry.value}</dd></div>
++            ))}
++          </dl>
++        )}
++        {draft && <SettingsForm settingsList={view.settingsList} draft={draft} disabled={working} onChange={(key, value) => setDraft((current) => ({ ...current, [key]: value }))} />}
++        {closing && <p style={TEXT}>{CLOSE_HELP}</p>}
++        <div style={ROW}>
++          {!running && !draft && <button type="button" onClick={() => start()} disabled={working} style={button(working)}>{working ? 'Starting…' : 'Start a goal cycle'}</button>}
++          {!draft && !closing && <button type="button" onClick={() => setDraft({ ...settings })} disabled={working} style={button(working)}>{running ? 'Change settings' : 'Change settings first'}</button>}
++          {draft && <button type="button" onClick={saveSettings} disabled={working} style={button(working)}>{working ? 'Saving…' : running ? 'Save settings' : 'Start with these settings'}</button>}
++          {draft && <button type="button" onClick={() => setDraft(null)} disabled={working} style={button(working)}>Cancel</button>}
++          {running && !draft && !closing && <button type="button" onClick={() => setClosing(true)} disabled={working} style={button(working)}>Close the cycle</button>}
++          {closing && <button type="button" onClick={close} disabled={working} style={button(working)}>{working ? 'Closing…' : 'Close the cycle now'}</button>}
++          {closing && <button type="button" onClick={() => setClosing(false)} disabled={working} style={button(working)}>Keep it running</button>}
++        </div>
++      </div>
++
++      {view.past.length > 0 && (
++        <label style={{ ...LABEL, display: 'block', marginTop: 14 }}>Show<br />
++          <select value={asked.cycleId || ''} onChange={(event) => { setConferWith(null); setInclude('no'); setWithNotes(false); setAsked({ cycleId: event.target.value || null, attempt: asked.attempt + 1 }); }} style={FIELD}>
++            <option value="">{running ? `Goal cycle ${running.number} (running)` : 'The last goal cycle'}</option>
++            {view.past.filter((cycle) => running || cycle.id !== view.past[0].id).map((cycle) => <option key={cycle.id} value={cycle.id}>Goal cycle {cycle.number}: {recordDay(cycle.startsAt)}</option>)}
++          </select>
++        </label>
++      )}
++
++      {shown && (
++        <div style={CARD} data-cycle-students>
++          <h3 style={H3}>Students</h3>
++          {!showingRunning && <p style={TEXT}>{cycleHeading(shown)}</p>}
++          {totalsLines(progress).map((line) => <p key={line} style={{ ...TEXT, margin: 0 }}>{line}</p>)}
++          {progress.incomplete && <p role="note" style={{ ...TEXT, color: 'var(--mm-warning-text)' }}>This cycle has more goals or conferences than this page reads, so some are missing here.</p>}
++          {progress.goalsOfStudentsNotInClass > 0 && <p style={MUTED}>Not shown: goals of students who are no longer in this class.</p>}
++          <div role="region" aria-label="Students' goals in this cycle" tabIndex={0} style={{ overflowX: 'auto', marginTop: 10 }}>
++            <table aria-label="Students' goals in this cycle" style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse' }}>
++              <thead><tr>{['Student', 'Goal', 'So far', 'Result', 'Last conference', 'Looked back', 'Confer'].map((name) => <th key={name} scope="col" style={CELL}>{name}</th>)}</tr></thead>
++              <tbody>
++                {rows.map((row) => (
++                  <tr key={row.studentId} data-cycle-row={row.studentId}>
++                    <th scope="row" style={{ ...CELL, fontWeight: 850 }}>{row.name}</th>
++                    <td style={CELL}>{row.goal}{row.earlier && <><br /><span style={{ color: 'var(--mm-text-muted)' }}>{row.earlier}</span></>}</td>
++                    <td style={CELL}>{row.figure}</td>
++                    <td style={CELL}>{row.result}</td>
++                    <td style={CELL}>{row.conferred}</td>
++                    <td style={CELL}>{row.lookedBack}</td>
++                    <td style={CELL}>
++                      {showingRunning && row.mayConfer
++                        ? <button type="button" aria-label={`Confer with ${row.name}`} onClick={() => { setProblem(null); setSaid(null); setConferWith(row.studentId); }} disabled={working} style={button(working)}>Confer</button>
++                        : <span style={{ color: 'var(--mm-text-muted)' }}>{row.goal === 'No goal yet' ? 'No goal yet' : 'Goal ended'}</span>}
++                    </td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        </div>
++      )}
++      {conferring && <ConferenceForm key={conferring.studentId} student={conferring} choices={progress.conferring} notesOn={notesOn} saving={working} onSave={confer} onCancel={() => setConferWith(null)} />}
++
++      {page && (
++        <div style={CARD} data-cycle-record>
++          <h3 style={H3}>A record to print or save</h3>
++          <p style={MUTED}>The process and where the goals stand, in plain words. It is yours: nobody else is sent it.</p>
++          <label style={{ ...LABEL, display: 'block' }}>
++            My notes for this copy
++            <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} maxLength={2000} style={{ ...FIELD, display: 'block', width: '100%', marginTop: 6 }} />
++          </label>
++          <p style={{ ...MUTED, marginTop: 6 }}>{RECORD_NOT_SAVED}</p>
++          <fieldset style={{ ...FIELDSET, marginBottom: 6 }}>
++            <legend style={{ ...LABEL, padding: 0 }}>Include students</legend>
++            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
++              {INCLUDE_CHOICES.map(([value, words]) => (
++                <label key={value} style={OPTION}><input type="radio" name="cycle-record-students" checked={include === value} onChange={() => { setInclude(value); if (value === 'no') setWithNotes(false); }} style={BOX} />{words}</label>
++              ))}
++              {/* Said before the print, not found out after it. */}
++              <span role="status" data-cycle-record-without-numbers style={{ ...TEXT, margin: 0 }}>{withoutNumbers}</span>
++            </div>
++          </fieldset>
++          {include !== 'no' && notesOn && (
++            <label style={OPTION}><input type="checkbox" checked={withNotes} onChange={(event) => setWithNotes(event.target.checked)} style={BOX} />Include my conference notes</label>
++          )}
++          <div style={ROW}>
++            <button type="button" onClick={() => window.print()} style={BUTTON}>Print or save as PDF</button>
++            <button type="button" onClick={saveText} style={BUTTON}>Save as text</button>
++          </div>
++        </div>
++      )}
++      {page && createPortal(<Copy page={page} />, document.body)}
++    </div>
++  );
++}
+diff --git a/src/components/teacher/goals/GoalEvidencePage.jsx b/src/components/teacher/goals/GoalEvidencePage.jsx
+index ef255a0b9..230365473 100644
+--- a/src/components/teacher/goals/GoalEvidencePage.jsx
++++ b/src/components/teacher/goals/GoalEvidencePage.jsx
+@@ -4,6 +4,7 @@ import {
+   INCLUDE_CHOICES, IN_ORDER, NOT_A_RATING, PAGE_NOTES, classWords, copyWithoutNumbers, countsLine, datesLine, limitLines, printedCopy, skillEntry, studentRow, totalLines,
+ } from '../../../platform/teacher/goalEvidenceModel.js';
+ import { fetchGoalEvidence } from '../../../services/goalEvidenceService.js';
++import ClassGoalCycle from './ClassGoalCycle.jsx';
+ 
+ // GOALS: one class's goals, for its own teacher (docs/plans/2026-12-22-teacher-goal-evidence-page.md on
+ // claude/lane-goal-setting-build; the owner's Q140). Reached from the Standards dashboard, only in a build with student
+@@ -219,7 +220,11 @@ export default function GoalEvidencePage({ classes, startAt = null, onClose, loa
+         </label>
+       )}
+       {!chosen && <p style={TEXT}>None of the classes on this screen is yours.</p>}
+-      {chosen && <ClassGoals key={chosen.classId} classId={chosen.classId} classLabel={classWords(chosen)} load={load} />}
++      {/* In a build with goal cycles on (globalThis.__GOAL_CYCLES__, vite.config.js) the class's cycle stands here; off
++          (as shipped) it is in no built file and the report below is as it was. */}
++      {chosen && (globalThis.__GOAL_CYCLES__
++        ? <ClassGoalCycle key={chosen.classId} classId={chosen.classId} classLabel={classWords(chosen)} />
++        : <ClassGoals key={chosen.classId} classId={chosen.classId} classLabel={classWords(chosen)} load={load} />)}
+     </div>
+   );
+ }
+diff --git a/src/components/teacher/goals/goalCycleModel.js b/src/components/teacher/goals/goalCycleModel.js
+new file mode 100644
+index 000000000..70513ab0e
+--- /dev/null
++++ b/src/components/teacher/goals/goalCycleModel.js
+@@ -0,0 +1,94 @@
++/*
++ * A CLASS'S GOAL CYCLE, FOR ITS TEACHER: THE WORDS. Pure: no React and no network.
++ *
++ * What may be chosen (the settings with their labels, what a conference may say) comes from the server with each
++ * answer; this file puts the rows and the choices into words. It imports only the record's rule
++ * (functions/shared/goalCycleRecord.mjs, which imports nothing), so nothing here can reach a first load.
++ */
++import { KIND_NAME, figureSentence, goalSentence, progressTotals, recordDay, resultLabel } from '../../../../functions/shared/goalCycleRecord.mjs';
++
++export const INCLUDE_CHOICES = Object.freeze([['no', 'No'], ['initials', 'Initials'], ['names', 'Names']]);
++export const NO_CYCLE_RUNNING = 'No goal cycle is running for this class.';
++export const START_HELP = 'Starting a cycle lets each student set one goal. You can change the settings at any time.';
++export const CLOSE_HELP = 'Closing ends the cycle today. Each goal keeps its figure as it stands, and students can look back.';
++export const RECORD_NOT_SAVED = 'Not saved in MathMaster. Leave out students\' names if you will share this copy.';
++export const NOTE_IS_YOURS = 'Your note is yours: the student is not shown it.';
++
++const many = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : more}`;
++const sentenceCase = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
++
++/** One value of a setting, in words. */
++export const settingValueWords = (setting, value) => {
++  if (setting.type === 'yesNo') return value ? 'Yes' : 'No';
++  if (setting.key === 'kinds') return sentenceCase(KIND_NAME[value] || String(value));
++  if (setting.key === 'weeks') return many(value, 'week');
++  if (setting.key === 'reflectionOpensDaysBefore') return value === 0 ? 'On the last day only' : `${many(value, 'day')} before`;
++  return String(value);
++};
++
++/** Each setting with its value in words, for the summary a teacher reads before starting. */
++export const settingsSummary = (settingsList = [], settings = {}) => settingsList.map((setting) => ({
++  key: setting.key,
++  label: setting.label,
++  value: setting.type === 'set'
++    ? (settings[setting.key] || []).map((value) => settingValueWords(setting, value)).join(', ')
++    : settingValueWords(setting, settings[setting.key]),
++}));
++
++const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
++/** What to send: only the settings that differ, as [{ key, value }]. */
++export const settingChanges = (settingsList = [], before = {}, after = {}) => settingsList
++  .filter((setting) => !same(before[setting.key], after[setting.key]))
++  .map((setting) => ({ key: setting.key, value: after[setting.key] }));
++
++/** A 'set' setting with one value switched; it never goes empty (the server refuses an empty set). */
++export const toggledSet = (setting, current = [], value) => {
++  const next = current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value];
++  return next.length ? setting.values.filter((entry) => next.includes(entry)) : current;
++};
++
++/** The cycle in one line. */
++export const cycleHeading = (cycle) => {
++  const last = recordDay(Number(cycle.closedAt) || Number(cycle.endsAt) - 60 * 1000);
++  if (cycle.state === 'ended') return `Goal cycle ${cycle.number}: ${recordDay(cycle.startsAt)} to ${last}. It has ended.`;
++  if (cycle.state === 'lookingBack') return `Goal cycle ${cycle.number}: started ${recordDay(cycle.startsAt)}. Last day ${last}. Students may look back now.`;
++  return `Goal cycle ${cycle.number}: started ${recordDay(cycle.startsAt)}. Last day ${last}.`;
++};
++
++/** What stands above the rows. */
++export const totalsLines = (progress) => {
++  const totals = progressTotals(progress);
++  return [
++    `${totals.withGoal} of ${many(totals.studentsInClass, 'student')} ${totals.withGoal === 1 ? 'has' : 'have'} set a goal.`,
++    totals.conferences ? `${many(totals.conferences, 'conference')} with ${many(totals.studentsConferred, 'student')}.` : 'No conferences yet.',
++    totals.lookBacks ? `${many(totals.lookBacks, 'student')} ${totals.lookBacks === 1 ? 'has' : 'have'} looked back.` : 'No look backs yet.',
++  ];
++};
++
++/** One student's row: their newest goal, with what has happened on it. */
++export const studentRow = (student) => {
++  const goal = student.goals[student.goals.length - 1] || null;
++  const conferences = student.goals.flatMap((entry) => entry.conferences || []);
++  const last = conferences[conferences.length - 1] || null;
++  return {
++    studentId: student.studentId,
++    name: student.name || 'No name on file',
++    goal: goal ? goalSentence(goal) : 'No goal yet',
++    figure: goal ? figureSentence(goal.figure) : '',
++    result: goal ? resultLabel(goal) : '',
++    conferred: last ? `${recordDay(last.at)}${conferences.length > 1 ? ` (${conferences.length} in all)` : ''}` : 'Not yet',
++    lookedBack: student.goals.some((entry) => entry.lookBack) ? 'Yes' : 'No',
++    mayConfer: goal?.status === 'active',
++    earlier: student.goals.length > 1 ? `${many(student.goals.length - 1, 'earlier goal')} in this cycle` : null,
++  };
++};
++
++/** What the conference form sends, or null while it is not whole. */
++export const conferenceRequest = ({ agreed, when, will, note }, { notesOn }) => {
++  if (!agreed) return null;
++  if (agreed === 'changePlan' && !(when && will)) return null;
++  return { agreed, ...(agreed === 'changePlan' ? { plan: { when, will } } : {}), ...(notesOn && String(note || '').trim() ? { note: String(note).trim() } : {}) };
++};
++
++/** A file name for the saved text: letters, digits and dashes only. */
++export const recordFileName = (title) => `${String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'goal-cycle'}.txt`;
+diff --git a/src/components/teacher/goals/goalCycleService.js b/src/components/teacher/goals/goalCycleService.js
+new file mode 100644
+index 000000000..08df29136
+--- /dev/null
++++ b/src/components/teacher/goals/goalCycleService.js
+@@ -0,0 +1,18 @@
++// A CLASS'S GOAL CYCLE, FOR ITS TEACHER: the four callables of functions/mathPathFunctions.js (getClassGoalCycle,
++// saveClassGoalCycle, getClassGoalProgress, conferOnClassGoal). Fetched only with the goal cycle screen. The server
++// answers the class's teacher of record and nobody else; this file names a class and a student of it, nothing more.
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../../firebase.js';
++
++const ask = async (name, data) => (await httpsCallable(functions, name)(data)).data;
++
++/** { cycle, nextSettings, settingsList, past } */
++export const fetchClassCycle = (classId) => ask('getClassGoalCycle', { classId });
++/** `action`: 'start' (with optional changes), 'change' (with changes: [{ key, value }]) or 'close'. The view again. */
++export const saveClassCycle = ({ classId, action, changes = null }) => ask('saveClassGoalCycle', { classId, action, ...(changes ? { changes } : {}) });
++/** { cycle, studentsInClass, students, goalsOfStudentsNotInClass, incomplete, conferring } */
++export const fetchClassProgress = ({ classId, cycleId = null }) => ask('getClassGoalProgress', { classId, ...(cycleId ? { cycleId } : {}) });
++/** The conference the server kept. */
++export const conferOnGoal = ({ classId, studentId, agreed, plan = null, note = '' }) => ask('conferOnClassGoal', {
++  classId, studentId, agreed, ...(plan ? { plan } : {}), ...(String(note).trim() ? { note } : {}),
++});
+diff --git a/tests/integration/goalClassProgress.test.mjs b/tests/integration/goalClassProgress.test.mjs
+index 9e0170176..0208e49f8 100644
+--- a/tests/integration/goalClassProgress.test.mjs
++++ b/tests/integration/goalClassProgress.test.mjs
+@@ -165,5 +165,14 @@ test('a class with no cycle yet: nothing to show, and still only its students ar
+   await put('classes/gp-empty', { teacherOfRecord: TEACHER, status: 'active', classId: 'gp-empty' });
+   await seedStudent('gp-solo', 'Solo', 'gp-empty');
+   const view = await call('getClassGoalProgress', teacherAuth(), { classId: 'gp-empty' });
+-  assert.deepEqual({ ...view }, { success: true, classId: 'gp-empty', cycle: null, studentsInClass: 1, students: [], goalsOfStudentsNotInClass: 0, incomplete: false });
++  assert.deepEqual(Object.keys(view.conferring), ['agreed', 'planWhen', 'planWill', 'noteMax']);
++  assert.deepEqual(view.conferring.agreed.map((choice) => choice.value), ['keepGoing', 'changePlan', 'newGoal']);
++  assert.equal(view.conferring.noteMax, 200);
++  const { conferring, ...rest } = view;
++  assert.deepEqual(rest, { success: true, classId: 'gp-empty', cycle: null, studentsInClass: 1, students: [], goalsOfStudentsNotInClass: 0, incomplete: false });
++  // What the screen is offered is what the server accepts.
++  for (const { value } of conferring.agreed) {
++    const sent = { agreed: value, ...(value === 'changePlan' ? { plan: { when: conferring.planWhen[0], will: conferring.planWill[0] } } : {}) };
++    assert.equal((await import('../../functions/shared/goalConferring.mjs')).validateConference(sent, { notesOn: true }).ok, true, value);
++  }
+ });
+diff --git a/tests/integration/goalCycleStudent.test.mjs b/tests/integration/goalCycleStudent.test.mjs
+index 5bb318c2a..1f1b152e7 100644
+--- a/tests/integration/goalCycleStudent.test.mjs
++++ b/tests/integration/goalCycleStudent.test.mjs
+@@ -156,10 +156,14 @@ test('setting a goal: the kinds offered, one at a time, stored with its district
+   assert.equal(second?.code, 'failed-precondition');
+   assert.match(second.message, /Talk with your teacher/);
+   assert.equal((await goalsOf('gs-setter')).length, 1);
++  assert.equal((await call('getMyGoalCycle', studentAuth('gs-setter'))).choices, null, 'with a goal running, nothing more is offered');
+ });
+ 
+ test('a change alone: only where the teacher allows it, and once; the first goal is ended with its figure kept', async () => {
+   await db.doc(`classGoalCycles/${CLASS}__1`).update({ 'settings.studentMayChangeAlone': true });
++  const offered = await call('getMyGoalCycle', studentAuth('gs-setter'));
++  assert.equal(offered.goal.status, 'active');
++  assert.deepEqual(offered.choices.kinds, ['skill', 'onTime', 'pathWeeks'], 'the one change is offered while the goal runs');
+   const changed = await call('setMyCycleGoal', studentAuth('gs-setter'), { kind: 'pathWeeks', aim: 'all', plan: PLAN });
+   assert.equal(changed.goal.kind, 'pathWeeks');
+   const [first, second] = await goalsOf('gs-setter');
+diff --git a/tests/platform/cycleGoalModel.test.mjs b/tests/platform/cycleGoalModel.test.mjs
+new file mode 100644
+index 000000000..8ea5f3b31
+--- /dev/null
++++ b/tests/platform/cycleGoalModel.test.mjs
+@@ -0,0 +1,103 @@
++// THE STUDENT'S CYCLE GOAL PANEL: its words and choices (src/components/student/goals/cycleGoalModel.js).
++// The panel itself is driven in a real browser (tests/browser/goalCycleStudent.mjs); that it is in no build with
++// the switch off is tests/platform/goalCycleScreensFold.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import * as model from '../../src/components/student/goals/cycleGoalModel.js';
++import { GOAL_AIMS, validateCycleGoalChoice } from '../../functions/shared/goalKinds.mjs';
++import { GOAL_KINDS_OFFERED } from '../../functions/shared/goalCycles.mjs';
++import { reflectionChoices, validateReflection } from '../../functions/shared/goalConferring.mjs';
++import { PLAN_WHEN, PLAN_WILL } from '../../functions/shared/studentGoals.mjs';
++import { studentLabelForTeks } from '../../src/platform/path/skillLabels.js';
++import * as record from '../../functions/shared/goalCycleRecord.mjs';
++
++const SKILL = { standard: 'A.3C', status: 'Developing', tries: 4, right: 3, masteredReachable: false };
++const CHOICES = { kinds: [...GOAL_KINDS_OFFERED], aims: Object.fromEntries(Object.entries(GOAL_AIMS).map(([kind, aims]) => [kind, [...aims]])), skills: [SKILL], keepMissing: null };
++const PLAN = { when: PLAN_WHEN[0], will: PLAN_WILL[0] };
++
++test('every kind the server offers has words; a skill is offered only where one can be suggested', () => {
++  assert.deepEqual(Object.keys(model.KIND_WORDS).sort(), [...GOAL_KINDS_OFFERED].sort());
++  assert.deepEqual(model.kindChoices(CHOICES).map((choice) => choice.kind), GOAL_KINDS_OFFERED);
++  assert.deepEqual(model.kindChoices({ ...CHOICES, skills: [] }).map((choice) => choice.kind), ['onTime', 'pathWeeks', 'testScore']);
++  assert.deepEqual(model.kindChoices({ ...CHOICES, kinds: ['onTime'] }).map((choice) => choice.label), ['Turn in my work on time']);
++  assert.deepEqual(model.kindChoices(null), []);
++});
++
++test('what the panel sends is what the server accepts, for every kind and every aim', () => {
++  for (const kind of ['onTime', 'pathWeeks', 'testScore']) {
++    const offered = model.aimChoices(kind, CHOICES);
++    assert.equal(offered.length, GOAL_AIMS[kind].length, kind);
++    for (const { aim, label } of offered) {
++      assert.ok(label.length > 8, label);
++      const request = model.cycleGoalRequest({ kind, aim, ...PLAN });
++      assert.equal(validateCycleGoalChoice(request, { kinds: GOAL_KINDS_OFFERED }).ok, true, JSON.stringify(request));
++    }
++  }
++  const [skill] = model.skillsOffered(CHOICES);
++  const request = model.cycleGoalRequest({ kind: 'skill', skill, target: 'oneLevel', ...PLAN });
++  assert.deepEqual(request, { kind: 'skill', standard: 'A.3C', target: 'oneLevel', plan: PLAN });
++  assert.equal(validateCycleGoalChoice(request, { kinds: GOAL_KINDS_OFFERED }).ok, true);
++});
++
++test('a goal card: the goal and its figure in words, the source, what was agreed with the teacher', () => {
++  const card = model.describeCycleGoal({
++    id: 'g', kind: 'onTime', aim: 'all', plan: PLAN, startsAt: Date.UTC(2026, 8, 15, 15), endsAt: Date.UTC(2026, 9, 12, 5), status: 'active',
++    figure: { kind: 'onTime', due: 3, onTime: 2, late: 1, notFinished: 0, source: 'From made-up records.' },
++    conferences: [{ number: 1, at: Date.UTC(2026, 8, 17, 15), agreed: 'changePlan', agreedLabel: 'Change the plan', plan: { when: PLAN_WHEN[1], will: PLAN_WILL[2] } }],
++    lookBack: { open: false, mine: null, choices: null },
++  });
++  assert.equal(card.sentence, 'Turn in all my work on time');
++  assert.equal(card.running, true);
++  assert.equal(card.result, null);
++  assert.equal(card.figure, '2 of 3 pieces of work due were turned in on time.');
++  assert.equal(card.source, 'From made-up records.');
++  assert.equal(card.setOn, 'September 15');
++  assert.match(card.conferences[0].line, /^September 17: you and your teacher agreed: Change the plan\. New plan: When I /);
++  const skill = model.describeCycleGoal({ id: 's', kind: 'skill', standard: 'A.3C', target: 'oneLevel', plan: PLAN, startsAt: 1, endsAt: 2, status: 'reached', figure: { kind: 'skill', started: 'Developing', now: 'Secure' } });
++  assert.equal(skill.sentence, `Move up one level on ${studentLabelForTeks('A.3C')}`);
++  assert.equal(skill.result, 'Reached');
++  assert.equal(skill.figure, 'Started at Developing. Now at Secure.');
++  for (const status of ['reached', 'notYet', 'nothingToCount', 'ended', 'switched']) assert.ok(model.RESULT_WORDS[status], status);
++});
++
++test('the cycle line says the last day, and says when the cycle is almost over or has ended', () => {
++  const cycle = { number: 2, endsAt: Date.UTC(2026, 9, 12, 5), state: 'running' };
++  assert.equal(model.cycleLine(cycle), 'Goal cycle 2. Last day: Sunday, October 11.');
++  assert.equal(model.cycleLine({ ...cycle, state: 'lookingBack' }), 'Goal cycle 2 is almost over. Last day: Sunday, October 11.');
++  assert.equal(model.cycleLine({ ...cycle, state: 'ended' }), 'Goal cycle 2 has ended.');
++});
++
++test('the look back: the form starts from the answers given, is whole only with all three, and sends what the server accepts', () => {
++  const lists = reflectionChoices();
++  const mine = Object.fromEntries(Object.entries(lists).map(([key, { options }]) => [key, options[1]]));
++  const answers = model.lookBackStart(mine);
++  assert.equal(model.lookBackComplete(answers), true);
++  assert.equal(validateReflection(answers).ok, true);
++  assert.equal(model.lookBackComplete(model.lookBackStart(null)), false);
++  assert.equal(model.lookBackComplete({ ...answers, next: null }), false);
++  assert.equal(model.lookBackLine(mine), `What helped: ${mine.helped.label}. What got in the way: ${mine.gotInTheWay.label}. What next: ${mine.next.label}.`);
++});
++
++test('no word of cause, rank or detection in what a student reads', () => {
++  const text = ['cycleGoalModel.js', 'MyCycleGoalPanel.jsx'].map((file) => readFileSync(new URL(`../../src/components/student/goals/${file}`, import.meta.url), 'utf8')).join('\n')
++    .replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
++  assert.equal(/\b(because of|caused|thanks to|led to|rank|percentile|cheat|detect|AI)\b/.test(text), false);
++});
++
++test('the student reads the same sentences as the teacher\'s record: the panel\'s copies equal the record\'s, for every kind, aim and figure', () => {
++  const goals = [
++    ...Object.entries(GOAL_AIMS).flatMap(([kind, aims]) => aims.map((aim) => ({ kind, aim }))),
++    { kind: 'skill', standard: 'A.3C', target: 'oneLevel' }, { kind: 'skill', standard: 'A.3C', target: 'mastered' },
++  ];
++  assert.equal(goals.length, 11);
++  for (const goal of goals) assert.equal(model.goalSentence(goal), record.goalSentence(goal), JSON.stringify(goal));
++  const figures = [
++    null, { kind: 'onTime', due: 0, onTime: 0 }, { kind: 'onTime', due: 1, onTime: 1 }, { kind: 'onTime', due: 5, onTime: 3 }, { kind: 'onTime', due: 5, onTime: 3, incomplete: true },
++    { kind: 'pathWeeks', weeks: 0, hit: 0 }, { kind: 'pathWeeks', weeks: 1, hit: 1 }, { kind: 'pathWeeks', weeks: 4, hit: 2 },
++    { kind: 'testScore', score: null }, { kind: 'testScore', score: 0 }, { kind: 'testScore', score: 91 },
++    { kind: 'skill', started: 'Developing', now: 'Secure' }, { kind: 'skill', started: null, now: null },
++  ];
++  for (const figure of figures) assert.equal(model.figureSentence(figure), record.figureSentence(figure), JSON.stringify(figure));
++  assert.doesNotMatch(readFileSync(new URL('../../src/components/student/goals/cycleGoalModel.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), /goalCycleRecord\.mjs'/, 'a copy, not an import');
++});
+diff --git a/tests/platform/goalCycleModel.test.mjs b/tests/platform/goalCycleModel.test.mjs
+new file mode 100644
+index 000000000..caec024f5
+--- /dev/null
++++ b/tests/platform/goalCycleModel.test.mjs
+@@ -0,0 +1,96 @@
++// THE TEACHER'S GOAL CYCLE SCREEN: ITS WORDS (src/components/teacher/goals/goalCycleModel.js). Pure.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import * as model from '../../src/components/teacher/goals/goalCycleModel.js';
++import { cycleSettingsList, defaultCycleSettings, applyCycleSettingChanges } from '../../functions/shared/goalCycles.mjs';
++import { validateConference } from '../../functions/shared/goalConferring.mjs';
++
++const list = cycleSettingsList();
++const defaults = defaultCycleSettings();
++
++test('every setting the server lists has a value in words, for every value it may take', () => {
++  for (const setting of list) {
++    const values = setting.type === 'yesNo' ? [true, false] : setting.values;
++    const words = values.map((value) => model.settingValueWords(setting, value));
++    assert.equal(new Set(words).size, values.length, `${setting.key}: each value reads differently`);
++    for (const word of words) assert.match(word, /^[A-Z0-9]/, `${setting.key}: ${word}`);
++  }
++  const summary = model.settingsSummary(list, defaults);
++  assert.deepEqual(summary.map((entry) => entry.key), list.map((setting) => setting.key));
++  for (const entry of summary) assert.ok(entry.label && entry.value, entry.key);
++});
++
++test('what is sent is only what changed, and the server accepts it', () => {
++  assert.deepEqual(model.settingChanges(list, defaults, defaults), []);
++  const weeks = list.find((setting) => setting.key === 'weeks');
++  const other = weeks.values.find((value) => value !== defaults.weeks);
++  const after = { ...defaults, weeks: other, conferenceNotes: !defaults.conferenceNotes };
++  const changes = model.settingChanges(list, defaults, after);
++  assert.deepEqual(changes, [{ key: 'weeks', value: other }, { key: 'conferenceNotes', value: !defaults.conferenceNotes }]);
++  assert.equal(applyCycleSettingChanges(defaults, changes).ok, true);
++});
++
++test('a set of kinds never goes empty, and keeps the server\'s order', () => {
++  const kinds = list.find((setting) => setting.key === 'kinds');
++  const [first, second] = kinds.values;
++  assert.deepEqual(model.toggledSet(kinds, [first], first), [first], 'the last one stays');
++  assert.deepEqual(model.toggledSet(kinds, [second], first), [first, second]);
++  assert.deepEqual(model.toggledSet(kinds, [first, second], first), [second]);
++});
++
++const progress = {
++  cycle: { id: 'c1', number: 2, state: 'running', startsAt: Date.UTC(2026, 0, 12, 6), endsAt: Date.UTC(2026, 1, 9, 6), settings: defaults },
++  studentsInClass: 3,
++  students: [
++    { studentId: 's1', name: 'Ava Made-Up', goals: [
++      { kind: 'onTime', aim: 'all', status: 'ended', endedBy: 'teacher', setAt: 1, figure: { kind: 'onTime', due: 2, onTime: 1 }, conferences: [{ at: Date.UTC(2026, 0, 14, 18), agreed: 'newGoal' }], lookBack: null },
++      { kind: 'testScore', aim: 80, status: 'active', setAt: 2, figure: { kind: 'testScore', score: null }, conferences: [{ at: Date.UTC(2026, 0, 20, 18), agreed: 'keepGoing' }], lookBack: null },
++    ] },
++    { studentId: 's2', name: '', goals: [{ kind: 'pathWeeks', aim: 'all', status: 'ended', setAt: 3, figure: { kind: 'pathWeeks', weeks: 4, hit: 4 }, conferences: [], lookBack: { helped: 'a', gotInTheWay: 'b', next: 'c' } }] },
++    { studentId: 's3', name: 'Ben Made-Up', goals: [] },
++  ],
++  goalsOfStudentsNotInClass: 0, incomplete: false,
++};
++
++test('a row is the student\'s newest goal, with what has happened on it; only a running goal can be conferred on', () => {
++  const [ava, unnamed, ben] = progress.students.map(model.studentRow);
++  assert.equal(ava.goal, 'Score 80 or more on my next Test');
++  assert.equal(ava.figure, 'No Test has been given back yet.');
++  assert.match(ava.conferred, /\(2 in all\)$/);
++  assert.equal(ava.earlier, '1 earlier goal in this cycle');
++  assert.equal(ava.mayConfer, true);
++  assert.equal(unnamed.name, 'No name on file');
++  assert.equal(unnamed.lookedBack, 'Yes');
++  assert.equal(unnamed.mayConfer, false);
++  assert.deepEqual([ben.goal, ben.figure, ben.conferred, ben.lookedBack, ben.mayConfer], ['No goal yet', '', 'Not yet', 'No', false]);
++});
++
++test('the lines above the rows count what is there, in plain words, and say nothing of why', () => {
++  const lines = model.totalsLines(progress);
++  assert.deepEqual(lines, ['2 of 3 students have set a goal.', '2 conferences with 1 student.', '1 student has looked back.']);
++  assert.deepEqual(model.totalsLines({ ...progress, studentsInClass: 1, students: [progress.students[2]] }), ['0 of 1 student have set a goal.', 'No conferences yet.', 'No look backs yet.']);
++  assert.match(model.cycleHeading(progress.cycle), /^Goal cycle 2: started .+\. Last day .+\.$/);
++  assert.match(model.cycleHeading({ ...progress.cycle, state: 'ended' }), /It has ended\.$/);
++  const everything = [...lines, model.START_HELP, model.CLOSE_HELP, model.NO_CYCLE_RUNNING, model.RECORD_NOT_SAVED, model.NOTE_IS_YOURS].join(' ');
++  assert.doesNotMatch(everything, /because|caused|thanks to|led to|improved|growth|rating|rank/i);
++});
++
++test('the conference form sends only what is whole, and the server accepts what it sends', () => {
++  assert.equal(model.conferenceRequest({ agreed: null }, { notesOn: true }), null);
++  assert.equal(model.conferenceRequest({ agreed: 'changePlan', when: 'feelStuck' }, { notesOn: true }), null);
++  const kept = model.conferenceRequest({ agreed: 'keepGoing', when: 'feelStuck', will: 'askMyTeacher', note: '  Talked about the next Test.  ' }, { notesOn: true });
++  assert.deepEqual(kept, { agreed: 'keepGoing', note: 'Talked about the next Test.' });
++  const plan = model.conferenceRequest({ agreed: 'changePlan', when: 'feelStuck', will: 'askMyTeacher', note: 'x' }, { notesOn: false });
++  assert.deepEqual(plan, { agreed: 'changePlan', plan: { when: 'feelStuck', will: 'askMyTeacher' } }, 'no note where notes are off');
++  assert.equal(validateConference(kept, { notesOn: true }).ok, true);
++  assert.equal(validateConference(plan, { notesOn: false }).ok, true);
++});
++
++test('the saved text has a plain file name, and the screen keeps nothing on the device', () => {
++  assert.equal(model.recordFileName('Goal cycle 2: Period 3 / Algebra I'), 'goal-cycle-2-period-3-algebra-i.txt');
++  assert.equal(model.recordFileName('***'), 'goal-cycle.txt');
++  const screen = readFileSync(new URL('../../src/components/teacher/goals/ClassGoalCycle.jsx', import.meta.url), 'utf8');
++  assert.doesNotMatch(screen, /localStorage|sessionStorage|indexedDB|document\.cookie/);
++  assert.match(screen, /const \[include, setInclude\] = useState\('no'\);/, 'students are left out until the teacher chooses');
++});
+diff --git a/tests/platform/goalCycleRecord.test.mjs b/tests/platform/goalCycleRecord.test.mjs
+index 7eeab2b6f..0a4448038 100644
+--- a/tests/platform/goalCycleRecord.test.mjs
++++ b/tests/platform/goalCycleRecord.test.mjs
+@@ -3,7 +3,12 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import * as record from '../../functions/shared/goalCycleRecord.mjs';
+-import { FIGURE_SOURCE } from '../../functions/shared/goalKinds.mjs';
++import { readFileSync } from 'node:fs';
++import { CYCLE_GOAL_KIND, FIGURE_SOURCE } from '../../functions/shared/goalKinds.mjs';
++import { GOAL_KINDS_OFFERED } from '../../functions/shared/goalCycles.mjs';
++import { reflectionChoices } from '../../functions/shared/goalConferring.mjs';
++import { WEEK_TIME_ZONE } from '../../functions/shared/weeklyPathGrade.mjs';
++import { WHEN_WORDS, WILL_WORDS, planSentence } from '../../src/platform/student/studentGoalModel.js';
+ 
+ const DAY = 86_400_000;
+ const START = Date.UTC(2026, 8, 14, 15); // a made-up Monday morning, Central
+@@ -160,3 +165,17 @@ test('saved as text: every line of the page in order, ending with the evidence l
+   assert.equal(/\b(because of|caused by|thanks to|led to|as a result|improved|growth|MathMaster)\b/i.test(fixed), false);
+   assert.equal(/T-?TESS/i.test(fixed), false);
+ });
++
++test('the record imports nothing, and its own copies of the kinds, the questions and the zone equal the originals', () => {
++  const source = readFileSync(new URL('../../functions/shared/goalCycleRecord.mjs', import.meta.url), 'utf8');
++  assert.equal(/^\s*import\s/m.test(source), false, 'no import: the first load must not come to share a file with it');
++  assert.equal(record.RECORD_TIME_ZONE, WEEK_TIME_ZONE);
++  assert.deepEqual(record.PLAN_WHEN_WORDS, WHEN_WORDS);
++  assert.deepEqual(record.PLAN_WILL_WORDS, WILL_WORDS);
++  assert.equal(record.planWords({ when: 'feelStuck', will: 'askMyTeacher' }), planSentence({ when: 'feelStuck', will: 'askMyTeacher' }));
++  assert.equal(record.planWords({}), planSentence({}));
++  assert.deepEqual(record.LOOK_BACK_QUESTIONS, Object.fromEntries(Object.entries(reflectionChoices()).map(([key, { question }]) => [key, question])));
++  assert.deepEqual(Object.keys(record.KIND_NAME).sort(), [...GOAL_KINDS_OFFERED].sort());
++  assert.deepEqual(Object.values(CYCLE_GOAL_KIND).sort(), [...GOAL_KINDS_OFFERED].sort());
++  for (const kind of GOAL_KINDS_OFFERED) assert.ok(record.goalSentence({ kind, aim: 'all', standard: 'A.1A', target: 'oneLevel' }), kind);
++});
+diff --git a/tests/platform/goalCycleScreensFirstLoad.test.mjs b/tests/platform/goalCycleScreensFirstLoad.test.mjs
+new file mode 100644
+index 000000000..e6dc8ee54
+--- /dev/null
++++ b/tests/platform/goalCycleScreensFirstLoad.test.mjs
+@@ -0,0 +1,60 @@
++// THE GOAL CYCLE SCREENS ADD NOTHING TO ANY FIRST LOAD, ON OR OFF.
++//
++// The whole app is built twice with its own settings: once as shipped (student goals off, goal cycles off) and once
++// with both on. For sign-in, a student's Home and a teacher's Home, the files the first load fetches are the same
++// files with the same contents, every content hash held the same. The cycle screens are fetched only with My Math
++// Path (the student's panel) and the Standards dashboard (the teacher's screen). The same check for the earlier goal
++// screens alone is tests/platform/studentGoalPanelFirstLoad.test.mjs, which this file follows line for line.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { gzipSync } from 'node:zlib';
++import { build } from 'vite';
++import { criticalPaths } from '../../scripts/lib/firstLoadBudget.mjs';
++
++const root = fileURLToPath(new URL('../../', import.meta.url));
++const withoutHashes = (text) => text.replace(/([\w.]+?)-[\w-]{8}\.(js|css)/g, '$1-00000000.$2');
++
++/** { page: { file: contents } } of a build of the app, every content hash held the same. */
++const firstLoads = async ({ goals, cycles, outDir }) => {
++  const { default: config } = await import('../../vite.config.js');
++  const app = await config({ command: 'build', mode: 'production' });
++  await build({
++    ...app, configFile: false, root, logLevel: 'silent',
++    define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals), 'globalThis.__GOAL_CYCLES__': JSON.stringify(cycles) },
++    build: { ...app.build, outDir, emptyOutDir: true },
++  });
++  const manifest = JSON.parse(readFileSync(path.join(outDir, '.vite/manifest.json'), 'utf8'));
++  return Object.fromEntries(Object.entries(criticalPaths(manifest)).map(([page, files]) => {
++    const contents = {};
++    for (const file of files) (contents[withoutHashes(file)] ||= []).push(withoutHashes(readFileSync(path.join(outDir, file), 'utf8')));
++    Object.values(contents).forEach((texts) => texts.sort());
++    return [page, contents];
++  }));
++};
++const bytes = (contents) => Object.values(contents).flat().reduce((sum, text) => sum + gzipSync(text, { level: 9 }).length, 0);
++
++test('goal cycles on (with student goals on) and everything off give the same first loads, file by file, for sign-in, a student\'s Home and a teacher\'s Home', async (t) => {
++  const stamp = { VITE_MATHMASTER_GIT_SHA: process.env.VITE_MATHMASTER_GIT_SHA, VITE_MATHMASTER_BUILT_AT: process.env.VITE_MATHMASTER_BUILT_AT };
++  Object.assign(process.env, { VITE_MATHMASTER_GIT_SHA: '000000000000', VITE_MATHMASTER_BUILT_AT: '2026-01-01T00:00:00.000Z' });
++  const folder = mkdtempSync(path.join(os.tmpdir(), 'goal-cycle-first-load-'));
++  try {
++    const off = await firstLoads({ goals: false, cycles: false, outDir: path.join(folder, 'off') });
++    const on = await firstLoads({ goals: true, cycles: true, outDir: path.join(folder, 'on') });
++    assert.deepEqual(Object.keys(off), ['signIn', 'studentHome', 'teacherHome']);
++    for (const [page, files] of Object.entries(off)) {
++      assert.ok(Object.keys(files).length >= 10, `${page}: the first load's files are found`);
++      assert.deepEqual(Object.keys(on[page]).sort(), Object.keys(files).sort(), `${page}: the same files`);
++      const changed = Object.keys(files).filter((file) => files[file].join('\n') !== on[page][file].join('\n'));
++      assert.deepEqual(changed, [], `${page}: files that differ with goal cycles on`);
++      assert.equal(bytes(on[page]), bytes(files));
++      t.diagnostic(`${page}: ${bytes(files)} gzip bytes, on and off, with every hash held the same`);
++    }
++  } finally {
++    rmSync(folder, { recursive: true, force: true });
++    for (const [name, value] of Object.entries(stamp)) if (value === undefined) delete process.env[name]; else process.env[name] = value;
++  }
++});
+diff --git a/tests/platform/goalCycleScreensFold.test.mjs b/tests/platform/goalCycleScreensFold.test.mjs
+new file mode 100644
+index 000000000..a63c8306b
+--- /dev/null
++++ b/tests/platform/goalCycleScreensFold.test.mjs
+@@ -0,0 +1,115 @@
++// THE GOAL CYCLE SCREENS ARE IN NO BUILD WITH THE SWITCH OFF (the student's cycle goal panel and the teacher's class
++// cycle screen), AND NOTHING OUTSIDE THE GOALS FOLD REACHES THEM.
++//
++// 1. ONE TRUE/FALSE. The build's constant (globalThis.__GOAL_CYCLES__) is student goals AND the server's own switch
++//    (functions/shared/goalCycles.mjs GOAL_CYCLES), read, never typed; off as shipped.
++// 2. THE FOLD. With student goals on and cycles off, My Progress and the Standards dashboard build to exactly what
++//    they are with the cycle screens taken out of the source; with cycles on, the screens and their calls are there.
++// 3. WHO REACHES THEM. Only the earlier goals' own slot and page, each inside a test of the constant.
++// First loads with the switch on: tests/platform/goalCycleScreensFirstLoad.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { build } from 'vite';
++import { fileURLToPath } from 'node:url';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { GOAL_CYCLES } from '../../functions/shared/goalCycles.mjs';
++
++const root = new URL('../../', import.meta.url);
++const read = (file) => readFileSync(new URL(file, root), 'utf8');
++const SLOT = 'src/components/student/goals/goalPanelSlot.js';
++const PAGE = 'src/components/teacher/goals/GoalEvidencePage.jsx';
++const PROGRESS = 'src/components/student/MyMathPathProgress.jsx';
++const DASHBOARD = 'src/TexasStandardsDashboard.jsx';
++const STUDENT_CALLS = /getMyGoalCycle|setMyCycleGoal|reflectOnMyGoal/;
++const TEACHER_CALLS = /getClassGoalCycle|saveClassGoalCycle|getClassGoalProgress|conferOnClassGoal/;
++
++test('one true/false: the build constant is student goals and the server\'s own switch, and off as shipped', async () => {
++  const { default: config } = await import('../../vite.config.js');
++  const { define } = await config({ command: 'build', mode: 'production' });
++  const on = resolveDistrictProfile().features.studentGoals === true && GOAL_CYCLES.on === true;
++  assert.equal(define['globalThis.__GOAL_CYCLES__'], JSON.stringify(on));
++  assert.match(read('vite.config.js'), /'globalThis\.__GOAL_CYCLES__': JSON\.stringify\(currentDistrictFeatures\(\)\.studentGoals === true && GOAL_CYCLES\.on === true\),/, 'read from the switches, never typed');
++  assert.equal(GOAL_CYCLES.on, false, 'turning goal cycles on is the owner\'s decision');
++  assert.equal(on, false);
++});
++
++/** One screen built with the app's own settings, student goals on, cycles on or off: its code. */
++const built = async ({ entry, cycles, plugins = [] }) => {
++  const { default: config } = await import('../../vite.config.js');
++  const app = await config({ command: 'build', mode: 'production' });
++  const { output } = await build({
++    configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
++    define: { ...app.define, 'globalThis.__STUDENT_GOALS__': 'true', 'globalThis.__GOAL_CYCLES__': JSON.stringify(cycles) },
++    build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(entry, root)), formats: ['es'], fileName: 'screen' },
++      rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
++  }).then((result) => (Array.isArray(result) ? result[0] : result));
++  return output.map((file) => file.code || '').join('\n');
++};
++/** The source of one file with the cycle screen taken out: its import, and the choice put back to the earlier screen. */
++const without = (file, edit) => ({ name: 'no-goal-cycles', enforce: 'pre', transform: (code, id) => {
++  if (!id.endsWith(file)) return null;
++  const plain = edit(code);
++  assert.doesNotMatch(plain.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''), /GOAL_CYCLES|CycleGoal|GoalCycle/, `${file}: the cycle screen is out of the source`);
++  return plain;
++} });
++
++test('with cycles off, My Progress is exactly what it is without the cycle panel; with cycles on, the panel and its calls are in it', async () => {
++  const plain = without(SLOT, (code) => code
++    .replace(/^import MyCycleGoalPanel from '\.\/MyCycleGoalPanel\.jsx';\n/m, '')
++    .replace('createElement(globalThis.__GOAL_CYCLES__ ? MyCycleGoalPanel : MyGoalPanel,', 'createElement(MyGoalPanel,'));
++  const off = await built({ entry: PROGRESS, cycles: false });
++  assert.equal(off, await built({ entry: PROGRESS, cycles: false, plugins: [plain] }));
++  assert.doesNotMatch(off, STUDENT_CALLS);
++  assert.doesNotMatch(off, /Look back on my goal|Goal cycle|what kind of goal/);
++  assert.ok(off.includes('getMyGoal') && off.includes('Set my goal'), 'the earlier panel is there, as it was');
++  const on = await built({ entry: PROGRESS, cycles: true });
++  for (const call of ['getMyGoalCycle', 'setMyCycleGoal', 'reflectOnMyGoal', 'Look back on my goal']) assert.ok(on.includes(call), call);
++  assert.doesNotMatch(on, /"setMyGoal"|suggestMyGoals/, 'with cycles on the earlier panel is not built: a class has one way to set goals');
++});
++
++test('with cycles off, the Standards dashboard is exactly what it is without the cycle screen; with cycles on, the screen and its calls are in it', async () => {
++  const plain = without(PAGE, (code) => code
++    .replace(/^import ClassGoalCycle from '\.\/ClassGoalCycle\.jsx';\n/m, '')
++    .replace(/\{\/\* In a build with goal cycles on[\s\S]*?\*\/\}\n/, '')
++    .replace(/\{chosen && \(globalThis\.__GOAL_CYCLES__\n\s*\? <ClassGoalCycle [^\n]*\n\s*: (<ClassGoals [^\n]*\/>)\)\}/, '{chosen && $1}'));
++  const off = await built({ entry: DASHBOARD, cycles: false });
++  assert.equal(off, await built({ entry: DASHBOARD, cycles: false, plugins: [plain] }));
++  assert.doesNotMatch(off, TEACHER_CALLS);
++  assert.doesNotMatch(off, /Start a goal cycle|Save the conference|goal-cycle-copy/);
++  assert.ok(off.includes('getGoalEvidenceReport'), 'the earlier report is there, as it was');
++  const on = await built({ entry: DASHBOARD, cycles: true });
++  for (const call of ['getClassGoalCycle', 'saveClassGoalCycle', 'getClassGoalProgress', 'conferOnClassGoal', 'Start a goal cycle', 'Print or save as PDF', 'Save as text']) assert.ok(on.includes(call), call);
++});
++
++test('only the earlier goals\' slot and page reach the cycle screens, each by the constant; the screens import no first-load file of their own', () => {
++  const files = (dir) => readdirSync(new URL(`${dir}/`, root), { withFileTypes: true }).flatMap((entry) => (
++    entry.isDirectory() ? files(`${dir}/${entry.name}`) : /\.(js|jsx)$/.test(entry.name) ? [`${dir}/${entry.name}`] : []));
++  const sources = files('src');
++  const importers = (name) => sources.filter((file) => new RegExp(`(?:from|import\\()\\s*'[^']*${name}'`).test(read(file))).sort();
++  const STUDENT = 'src/components/student/goals';
++  const TEACHER = 'src/components/teacher/goals';
++  assert.deepEqual(importers('MyCycleGoalPanel\\.jsx'), [SLOT]);
++  assert.deepEqual(importers('cycleGoalModel\\.js'), [`${STUDENT}/MyCycleGoalPanel.jsx`]);
++  assert.deepEqual(importers('cycleGoalService\\.js'), [`${STUDENT}/MyCycleGoalPanel.jsx`]);
++  assert.deepEqual(importers('ClassGoalCycle\\.jsx'), [PAGE]);
++  assert.deepEqual(importers('goalCycleModel\\.js'), [`${TEACHER}/ClassGoalCycle.jsx`]);
++  assert.deepEqual(importers('goalCycleService\\.js'), [`${TEACHER}/ClassGoalCycle.jsx`]);
++  // The record's rule is the teacher's screen's only: a file the student's panel also imported would become a file of
++  // its own, named by a first load (the panel keeps its own copy of two sentences; cycleGoalModel.test.mjs holds them equal).
++  assert.deepEqual(importers('goalCycleRecord\\.mjs'), [`${TEACHER}/ClassGoalCycle.jsx`, `${TEACHER}/goalCycleModel.js`]);
++  // The constant is read in two places, each choosing between the cycle screen and the earlier one.
++  const readers = sources.filter((file) => /globalThis\.__GOAL_CYCLES__/.test(read(file).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))).sort();
++  assert.deepEqual(readers, [SLOT, PAGE].sort());
++  assert.match(read(SLOT), /createElement\(globalThis\.__GOAL_CYCLES__ \? MyCycleGoalPanel : MyGoalPanel,/);
++  assert.match(read(PAGE), /\{chosen && \(globalThis\.__GOAL_CYCLES__\n\s*\? <ClassGoalCycle /);
++  // What the cycle screens import from outside the goals folders: the earlier goal panel's own words and error words,
++  // the skill labels, the record's rule, React and Firebase. Nothing else, so no first-load file gains a name.
++  const outside = [`${STUDENT}/MyCycleGoalPanel.jsx`, `${STUDENT}/cycleGoalModel.js`, `${STUDENT}/cycleGoalService.js`, `${TEACHER}/ClassGoalCycle.jsx`, `${TEACHER}/goalCycleModel.js`, `${TEACHER}/goalCycleService.js`]
++    .flatMap((file) => [...read(file).matchAll(/from '([^']+)'/g)].map((found) => found[1]))
++    .filter((name) => !name.startsWith('./'));
++  assert.deepEqual([...new Set(outside)].sort(), [
++    '../../../../functions/shared/goalCycleRecord.mjs', '../../../firebase.js', '../../../platform/path/skillLabels.js', '../../../platform/student/studentErrorWords.js',
++    '../../../platform/student/studentGoalModel.js', 'firebase/functions', 'react', 'react-dom',
++  ]);
++});
+diff --git a/tests/platform/studentGoalPanelFold.test.mjs b/tests/platform/studentGoalPanelFold.test.mjs
+index 8adc6b28f..64029384d 100644
+--- a/tests/platform/studentGoalPanelFold.test.mjs
++++ b/tests/platform/studentGoalPanelFold.test.mjs
+@@ -130,7 +130,9 @@ test('everything that reaches the panel is inside the fold', () => {
+   assert.deepEqual(importers('goalPanelSlot\\.js'), [PROGRESS]);
+   assert.deepEqual(importers('MyGoalPanel\\.jsx'), [SLOT]);
+   assert.deepEqual(importers('studentGoalService\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
+-  assert.deepEqual(importers('studentGoalModel\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
++  // And the class goal cycle's panel and its words, beside it in the fold (tests/platform/goalCycleScreensFold.test.mjs
++  // holds that nothing outside the fold reaches them).
++  assert.deepEqual(importers('studentGoalModel\\.js'), ['src/components/student/goals/MyCycleGoalPanel.jsx', 'src/components/student/goals/MyGoalPanel.jsx', 'src/components/student/goals/cycleGoalModel.js']);
+   // The three small things the panel keeps its own copy of (studentGoalModel.js says why): imported, each is bytes in
+   // every first load. That each copy is right: studentGoalPanel.test.mjs, and the service test below.
+   for (const file of ['src/platform/student/studentGoalModel.js', 'src/services/studentGoalService.js', 'src/components/student/goals/MyGoalPanel.jsx', SLOT]) {
+diff --git a/vite.config.js b/vite.config.js
+index a182335e1..10ea97568 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -22,6 +22,7 @@ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLE
+ import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
++import { GOAL_CYCLES } from './functions/shared/goalCycles.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
+@@ -112,6 +113,9 @@ export default defineConfig(() => {
+       // off, the student's My goal panel is in no built file
+       // (tests/platform/studentGoalPanelFold.test.mjs).
+       'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
++      // Class goal cycles (functions/shared/goalCycles.mjs GOAL_CYCLES, OFF as shipped), only where student
++      // goals are on: off, the cycle screens are in no built file (tests/platform/goalCycleScreensFold.test.mjs).
++      'globalThis.__GOAL_CYCLES__': JSON.stringify(currentDistrictFeatures().studentGoals === true && GOAL_CYCLES.on === true),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+@@ -124,7 +128,7 @@ export default defineConfig(() => {
+       // top-level constants stay in the Path screen's file and every file name
+       // that follows from it moves. Read by the build only; with the switch on it
+       // changes nothing, as all of them are used.
+-      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
++      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals|functions\/shared\/goalCycleRecord)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
+     },
+     resolve: {
+       // The shared graders under functions/shared import mathjs, and so does

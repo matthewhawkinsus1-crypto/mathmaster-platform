@@ -10,6 +10,7 @@ Base: `claude/monday-6-7-last`, commit `f70b8c2cfa22`, tree `261cd45ad920`. Appl
 | `02-STUDENT-CYCLE-GOAL-SERVER.patch` | `35ae70b3a184d33d502e16cae60255d5afe55eae40fcdb46df21f26134186709` | `0be373d37be9` | a student's goal in the class cycle, four kinds, each with its figure and source; server only, behind `GOAL_CYCLES` (off) |
 | `03-CONFERRING-AND-LOOK-BACK-SERVER.patch` | `13c38e1b7dce1f6fc55c46c3787ffbaaa064570c234b1a7155a01947633be9cb` | `dd18175a96fb` | the teacher confers on a goal; the student looks back on it; server only, behind `GOAL_CYCLES` (off) |
 | `04-CLASS-VIEW-AND-RECORD-SERVER.patch` | `56c57b2d62870acbb5b43ac121db36c5bc6e26239c9934d623a3852a49d88043` | `16595e865a43` | the teacher's class view and the record of a cycle; server and one pure rule, behind `GOAL_CYCLES` (off) |
+| `05-CYCLE-SCREENS.patch` | `2fa264ae19000726fe2b4888976d6326ff737c614de1655892be3fda2cf69a0b` | `81cc8e6a163b` | the student's cycle goal panel and the teacher's class cycle screen with its printed or saved record; in no built file while the switch is off |
 
 ## 00: what it is
 
@@ -142,3 +143,46 @@ Ran: the near and table tests, the ledger (every hunk boxed), oxlint on the new 
 applied on a fresh base (tree `16595e865a43`). Not run: the whole suite on this patch, the build, the whole
 emulator suites, any browser job.
 
+## 05: the student's panel and the teacher's screen
+
+**Student** (`src/components/student/goals/MyCycleGoalPanel.jsx`, in My Progress where the earlier goal panel
+stands): the class's cycle in one line; set a goal in three steps (kind, aim, plan) from what the server offers;
+the goal with its figure and the figure's source; what was agreed at each conference; the look back (three
+questions, one answer each) when the cycle opens it. The teacher's note is never sent to the student.
+
+**Teacher** (`src/components/teacher/goals/ClassGoalCycle.jsx`, on the Goals page of the Standards dashboard in
+place of the earlier report): start a cycle in one press, or change settings first; the settings form is drawn
+from the server's own list, so a setting added there appears here; close a cycle; every student's goal, figure,
+last conference and look back; a conference form per student; past cycles; and the record: the teacher's notes
+for this copy (not saved), students No / Initials / Names (starts at No, back to No after each copy), conference
+notes only if asked for, "Print or save as PDF" and "Save as text". Nothing is kept on the device.
+
+**The switch for screens** is one build constant, `globalThis.__GOAL_CYCLES__`: student goals AND the server's
+`GOAL_CYCLES.on`. Off as shipped.
+
+**Shared files changed, said plainly:**
+- `vite.config.js`: one import (`GOAL_CYCLES`), one define (`globalThis.__GOAL_CYCLES__`), and
+  `functions/shared/goalCycleRecord` added to the list of modules without side effects.
+- `tests/platform/studentGoalPanelFold.test.mjs` (the earlier goal screens' test): its pinned list of who imports
+  `studentGoalModel.js` gains the cycle panel's two files. Nothing else in it changes; the same pins for the new
+  files are in `goalCycleScreensFold.test.mjs`.
+- `goalPanelSlot.js` and the last line of `GoalEvidencePage.jsx` (both from patch 00) choose the cycle screen
+  when the constant is on.
+
+**Server, small:** `getClassGoalProgress` also sends what a conference may say; `getMyGoalCycle` offers the
+choices again to a student whose class lets them change their goal once.
+
+**Ran, all passing:** `goalCycleScreensFold` 4, `goalCycleScreensFirstLoad` 1, `goalCycleModel` 7,
+`cycleGoalModel` 7, `goalCycleRecord` 10; every goal test and the shared tables together, 268; the four goal
+emulator files, 37; oxlint clean on the new files; switch ledger clean.
+`npm run build` with the switch off, same stamp, base against this branch: 916 files, every one the same but
+the manifest, which is the same once the base's linked `node_modules` path is written plainly.
+First load (`scripts/check-first-load-budget.mjs --dist`), base and branch alike: sign-in 134.9 KB,
+student Home 653.9 KB, teacher Home 742.8 KB gzip. With every switch on, the three first loads are the same
+files with the same contents (the test above).
+
+**Seen failing first:** the first-load test (the record rule had become a file of its own, named by a student's
+first load; the student's panel now keeps its own copy of two sentences, held equal by a test) and the earlier
+fold test's pin. `cycleGoalModel` and `goalCycleModel` tests were written after their files.
+
+**Not run:** any browser (patch 07), the whole suite on this patch, the whole emulator suites.
