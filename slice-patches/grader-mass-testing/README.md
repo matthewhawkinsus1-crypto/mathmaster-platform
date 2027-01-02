@@ -49,12 +49,12 @@ Each changes verdicts students get, so each is the owner's decision. The browser
 - `npm run test:platform` on the tip: see the lane's report to the integrator for the result.
 - `npm run lint`: exit 0.
 - `node scripts/switch-ledger.mjs --base origin/claude/monday-6-7-last`: every hunk has a box, all (b), none unexplained.
-- The full mass run on the base (`docs/audits/2027-01-02-grader-mass-test.md`), and a quarter of it with the three character switches on: every GM-1, GM-2 and GM-3 finding gone in every grader.
+- The full mass run on the base (`docs/audits/2027-01-02-grader-mass-test.md`).
+- The full mass run again in a scratch copy with all four switches on (217,876 typed answers): right answers marked wrong fall from 19,120 verdict rows to 1,508, every one of those left in a tool box (GM-6) or GM-4b; no new cause appears; no wrong answer is marked right; the screen and the server still never differ.
 - The existing real-items parity audit on the base: 0 disagreements.
 
 ## What was NOT run
 
 - The browser suites (`tests/browser`), the emulator suites, a build, a deploy. The built size of the first load was not measured.
-- The full mass run with `INTERVAL_SIGN_MAY_STAND_APART` on (its own test grades the cases in every grader).
 - `tests/tools`.
 - Nothing stored was read, regraded or repaired; the live site was never opened.
