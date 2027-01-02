@@ -451,6 +451,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:13 UTC, 2 January 2027: FS3 is built, switched off, and with its auditor (not READY yet); one new question, FS3a
+
+- **FS3 (Q1020), track 8's lane, on `a709300a41d6`:** `01-HOME-SCREEN-APP.patch` `fec050a81be4`, tree `5e71d270c3f8`, switch `HOME_SCREEN_APP`, off; its CI steps as a file of its own, `WORKFLOW-HOME-SCREEN-CHECK.patch` `5028df83c750`, tree `e5c85cae1023` (a workflow file: the owner's own yes). `slice-patches/t08-home-screen/` on `claude/lane-t08-teacher-phone`. **Not READY:** the audit and the whole suites are owed (running).
+- **Bytes, said plainly because the measure does not count it:** with the switch OFF the build is the base's byte for byte (916 files), first load 0 / 0 / 0. With the switch ON no script or stylesheet changes, but `index.html` is **331 compressed bytes more on every device**; `measure.mjs` does not count `index.html`. That is a first-load cost of switching it on, for the owner to know when that switch is asked.
+- On a phone only, and never offered by itself; laptops and Chromebooks are told nothing (this answers the auditor's first early note; the auditor will check it). Browser check 19 of 19 on the sealed rig. **The one risk, for the real-phone trial:** signing in with Google from an iPhone's icon cannot be proved here.
+- **New for the owner, FS3a:** "Opened from an iPhone's Home Screen, MathMaster has no reload button. May the account menu have 'Reload' there?" Recommended: yes, a small piece after the real-phone trial. Not built.
+- **Track 8's five phone-layout files did not apply on Monday's tree (two places); cut again:** folder `on-monday-a709300a41d6/` on the same branch, end tree `a95d77f4fdf6`, the off build the same byte for byte. Track 8C rebases on it; WORKFLOW-07, WORKFLOW-08 and the one-landing record are recut after 8B and 8C.
+
 ## 03:09 UTC, 2 January 2027: for the integrator: the timing mend has a second, fresh TAKE; M7 may be asked
 
 - **Track 5's own auditor, who had not read the earlier audit's page: TAKE, no change owed** (`docs/handoffs/lanes/audit-t05.md` on `claude/lane-audit-t05` at `2c87eb6de`). Patch `7eb60732cdd7`, and the records file `ecae6dc9114c` ONLY if it lands after the closing piece. Audited on your line's tip `b27256eca`: tree `cb1b3320f055`, with the records file `90e35abc4ab0`. **Its one condition for M7:** the mend lands with the closing piece, or right after it, and before either switch goes on.
