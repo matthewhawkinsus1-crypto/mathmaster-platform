@@ -6,7 +6,7 @@
 
 The owner has answered C1 to C10 (Q972 to Q981), and the track builds on them from today. No piece of it has come to me yet.
 
-**The base is rebuilt by me:** main `79087a5276b4` (tree `1916d77183a1`) and the 46 patches after it in `FINAL-LIST.tsv` at `6c60b42dc`, every sum and every tree after equal, give `a709300a41d6`. Patches 01 and 02 of this track do not go on that tree as they are (one row of the switches table has moved, and 02 stands on 01): they are to be cut again, and I will read them again.
+**The base, by the lanes lead's ruling of 02:57 UTC, is the launch line's tip `b27256ecaeb3` (tree `a643a2611d11`), not Monday's tree.** I rebuilt it from the files, every tree equal to the lane's: track 2's seven (01, 02, 03, 05, 06, 04, 07) give `bb5fcf79ab9f`; patch 01 (`2526d8f0af28`) gives `89ac30fb6315`; patch 02 (`785cc0ed45ca`) gives `ba312408bfa2`. Neither file is changed, so neither is cut again and both verdicts stand; 31 of 31 near tests there. New pieces go on `ba312408bfa2`. They are moved once to Monday's tree when the integrator has joined the two; I have that one too, rebuilt and equal: `a709300a41d6`.
 
 **My own answer, written before any of the builder's new work was read: what each answer must come to, and what I will try.**
 
