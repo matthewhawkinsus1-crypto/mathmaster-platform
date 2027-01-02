@@ -13,10 +13,27 @@
  * child are left out (a class under 10, one or two students with a goal, or every student on one line), in the same
  * words as the earlier goals page.
  */
-import { CYCLE_GOAL_KIND } from './goalKinds.mjs';
-import { GOAL_KINDS_OFFERED } from './goalCycles.mjs';
-import { reflectionChoices } from './goalConferring.mjs';
-import { WEEK_TIME_ZONE } from './weeklyPathGrade.mjs';
+// NO IMPORTS, on purpose: this file is fetched with the goal cycle screens, and a file the first load already has
+// must not have to share a name with it. Its copies of the kinds, the look back questions and the zone are held
+// equal to the originals by tests/platform/goalCycleRecord.test.mjs.
+const CYCLE_GOAL_KIND = Object.freeze({ SKILL: 'skill', ON_TIME: 'onTime', PATH_WEEKS: 'pathWeeks', TEST_SCORE: 'testScore' });
+const GOAL_KINDS_OFFERED = Object.freeze(['skill', 'onTime', 'pathWeeks', 'testScore']);
+export const RECORD_TIME_ZONE = 'America/Chicago';
+export const LOOK_BACK_QUESTIONS = Object.freeze({ helped: 'What helped?', gotInTheWay: 'What got in the way?', next: 'What next?' });
+
+/** The plan's words, as the student's own panel says them (src/platform/student/studentGoalModel.js; held equal by a test). */
+export const PLAN_WHEN_WORDS = Object.freeze({
+  getOneWrong: 'get one wrong',
+  feelStuck: 'feel stuck',
+  startPathSession: 'start a My Math Path session',
+});
+export const PLAN_WILL_WORDS = Object.freeze({
+  workedExampleBeforeNext: 'look at a worked example before my next question (on assignments)',
+  doCorrections: 'do my Corrections',
+  askMyTeacher: 'use Ask my teacher',
+  extraPathSession: 'do one extra Path session on this skill',
+});
+export const planWords = (plan = {}) => `When I ${PLAN_WHEN_WORDS[plan.when] || 'work on it'}, I will ${PLAN_WILL_WORDS[plan.will] || 'keep trying'}.`;
 
 export const NOT_A_RATING = 'These are goals students chose for themselves. This page is not a rating, of a student or of a teacher.';
 export const EVIDENCE_LINE = 'I may use this page as my own evidence for my appraisal. It is not a rating.';
@@ -40,7 +57,7 @@ const many = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : m
 const newestGoal = (student) => student.goals[student.goals.length - 1] || null;
 
 /** The day an instant falls on, as the record prints it. An end is shown as its last day, not the midnight after. */
-export const recordDay = (instant) => new Date(Number(instant)).toLocaleDateString('en-US', { timeZone: WEEK_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' });
+export const recordDay = (instant) => new Date(Number(instant)).toLocaleDateString('en-US', { timeZone: RECORD_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' });
 const lastDay = (instant) => recordDay(Number(instant) - 60 * 1000);
 const cycleStop = (cycle) => Number(cycle.closedAt) || Number(cycle.endsAt);
 
@@ -128,12 +145,21 @@ const outcomeLines = (totals) => [
 const lookBackTallies = (students) => {
   const given = students.flatMap((student) => student.goals.filter((goal) => goal.lookBack).map((goal) => ({ studentId: student.studentId, lookBack: goal.lookBack })));
   if (!given.length) return [];
-  return Object.entries(reflectionChoices()).map(([key, { question, options }]) => {
-    const counts = options.map(({ value, label }) => ({ label, count: new Set(given.filter(({ lookBack }) => lookBack[key]?.value === value).map(({ studentId }) => studentId)).size }));
+  return Object.entries(LOOK_BACK_QUESTIONS).map(([key, question]) => {
+    // The answers as the students gave them, each with the label the server sent.
+    const answers = new Map();
+    for (const { studentId, lookBack } of given) {
+      const answer = lookBack[key];
+      if (!answer?.value) continue;
+      const entry = answers.get(answer.value) || { label: answer.label, students: new Set() };
+      entry.students.add(studentId);
+      answers.set(answer.value, entry);
+    }
+    const counts = [...answers.values()].map(({ label, students: who }) => ({ label, count: who.size }));
     return {
       question,
-      lines: counts.filter(({ count }) => count >= COPY_FLOOR).sort((a, b) => b.count - a.count).map(({ label, count }) => `${label}: ${many(count, 'student')}`),
-      other: counts.some(({ count }) => count > 0 && count < COPY_FLOOR) ? OTHER_ANSWERS : null,
+      lines: counts.filter(({ count }) => count >= COPY_FLOOR).sort((a, b) => (b.count - a.count) || a.label.localeCompare(b.label)).map(({ label, count }) => `${label}: ${many(count, 'student')}`),
+      other: counts.some(({ count }) => count < COPY_FLOOR) ? OTHER_ANSWERS : null,
     };
   });
 };

@@ -4,6 +4,7 @@ import {
   INCLUDE_CHOICES, IN_ORDER, NOT_A_RATING, PAGE_NOTES, classWords, copyWithoutNumbers, countsLine, datesLine, limitLines, printedCopy, skillEntry, studentRow, totalLines,
 } from '../../../platform/teacher/goalEvidenceModel.js';
 import { fetchGoalEvidence } from '../../../services/goalEvidenceService.js';
+import ClassGoalCycle from './ClassGoalCycle.jsx';
 
 // GOALS: one class's goals, for its own teacher (docs/plans/2026-12-22-teacher-goal-evidence-page.md on
 // claude/lane-goal-setting-build; the owner's Q140). Reached from the Standards dashboard, only in a build with student
@@ -219,7 +220,11 @@ export default function GoalEvidencePage({ classes, startAt = null, onClose, loa
         </label>
       )}
       {!chosen && <p style={TEXT}>None of the classes on this screen is yours.</p>}
-      {chosen && <ClassGoals key={chosen.classId} classId={chosen.classId} classLabel={classWords(chosen)} load={load} />}
+      {/* In a build with goal cycles on (globalThis.__GOAL_CYCLES__, vite.config.js) the class's cycle stands here; off
+          (as shipped) it is in no built file and the report below is as it was. */}
+      {chosen && (globalThis.__GOAL_CYCLES__
+        ? <ClassGoalCycle key={chosen.classId} classId={chosen.classId} classLabel={classWords(chosen)} />
+        : <ClassGoals key={chosen.classId} classId={chosen.classId} classLabel={classWords(chosen)} load={load} />)}
     </div>
   );
 }

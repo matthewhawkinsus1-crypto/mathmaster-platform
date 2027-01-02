@@ -22,6 +22,7 @@ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLE
 import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+import { GOAL_CYCLES } from './functions/shared/goalCycles.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
 import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
@@ -112,6 +113,9 @@ export default defineConfig(() => {
       // off, the student's My goal panel is in no built file
       // (tests/platform/studentGoalPanelFold.test.mjs).
       'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
+      // Class goal cycles (functions/shared/goalCycles.mjs GOAL_CYCLES, OFF as shipped), only where student
+      // goals are on: off, the cycle screens are in no built file (tests/platform/goalCycleScreensFold.test.mjs).
+      'globalThis.__GOAL_CYCLES__': JSON.stringify(currentDistrictFeatures().studentGoals === true && GOAL_CYCLES.on === true),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student
@@ -124,7 +128,7 @@ export default defineConfig(() => {
       // top-level constants stay in the Path screen's file and every file name
       // that follows from it moves. Read by the build only; with the switch on it
       // changes nothing, as all of them are used.
-      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
+      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals|functions\/shared\/goalCycleRecord)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
     },
     resolve: {
       // The shared graders under functions/shared import mathjs, and so does

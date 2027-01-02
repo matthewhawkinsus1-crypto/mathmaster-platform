@@ -156,10 +156,14 @@ test('setting a goal: the kinds offered, one at a time, stored with its district
   assert.equal(second?.code, 'failed-precondition');
   assert.match(second.message, /Talk with your teacher/);
   assert.equal((await goalsOf('gs-setter')).length, 1);
+  assert.equal((await call('getMyGoalCycle', studentAuth('gs-setter'))).choices, null, 'with a goal running, nothing more is offered');
 });
 
 test('a change alone: only where the teacher allows it, and once; the first goal is ended with its figure kept', async () => {
   await db.doc(`classGoalCycles/${CLASS}__1`).update({ 'settings.studentMayChangeAlone': true });
+  const offered = await call('getMyGoalCycle', studentAuth('gs-setter'));
+  assert.equal(offered.goal.status, 'active');
+  assert.deepEqual(offered.choices.kinds, ['skill', 'onTime', 'pathWeeks'], 'the one change is offered while the goal runs');
   const changed = await call('setMyCycleGoal', studentAuth('gs-setter'), { kind: 'pathWeeks', aim: 'all', plan: PLAN });
   assert.equal(changed.goal.kind, 'pathWeeks');
   const [first, second] = await goalsOf('gs-setter');

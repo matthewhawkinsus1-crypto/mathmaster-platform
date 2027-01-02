@@ -165,5 +165,14 @@ test('a class with no cycle yet: nothing to show, and still only its students ar
   await put('classes/gp-empty', { teacherOfRecord: TEACHER, status: 'active', classId: 'gp-empty' });
   await seedStudent('gp-solo', 'Solo', 'gp-empty');
   const view = await call('getClassGoalProgress', teacherAuth(), { classId: 'gp-empty' });
-  assert.deepEqual({ ...view }, { success: true, classId: 'gp-empty', cycle: null, studentsInClass: 1, students: [], goalsOfStudentsNotInClass: 0, incomplete: false });
+  assert.deepEqual(Object.keys(view.conferring), ['agreed', 'planWhen', 'planWill', 'noteMax']);
+  assert.deepEqual(view.conferring.agreed.map((choice) => choice.value), ['keepGoing', 'changePlan', 'newGoal']);
+  assert.equal(view.conferring.noteMax, 200);
+  const { conferring, ...rest } = view;
+  assert.deepEqual(rest, { success: true, classId: 'gp-empty', cycle: null, studentsInClass: 1, students: [], goalsOfStudentsNotInClass: 0, incomplete: false });
+  // What the screen is offered is what the server accepts.
+  for (const { value } of conferring.agreed) {
+    const sent = { agreed: value, ...(value === 'changePlan' ? { plan: { when: conferring.planWhen[0], will: conferring.planWill[0] } } : {}) };
+    assert.equal((await import('../../functions/shared/goalConferring.mjs')).validateConference(sent, { notesOn: true }).ok, true, value);
+  }
 });

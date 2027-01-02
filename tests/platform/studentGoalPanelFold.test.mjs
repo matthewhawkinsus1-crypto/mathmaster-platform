@@ -130,7 +130,9 @@ test('everything that reaches the panel is inside the fold', () => {
   assert.deepEqual(importers('goalPanelSlot\\.js'), [PROGRESS]);
   assert.deepEqual(importers('MyGoalPanel\\.jsx'), [SLOT]);
   assert.deepEqual(importers('studentGoalService\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
-  assert.deepEqual(importers('studentGoalModel\\.js'), ['src/components/student/goals/MyGoalPanel.jsx']);
+  // And the class goal cycle's panel and its words, beside it in the fold (tests/platform/goalCycleScreensFold.test.mjs
+  // holds that nothing outside the fold reaches them).
+  assert.deepEqual(importers('studentGoalModel\\.js'), ['src/components/student/goals/MyCycleGoalPanel.jsx', 'src/components/student/goals/MyGoalPanel.jsx', 'src/components/student/goals/cycleGoalModel.js']);
   // The three small things the panel keeps its own copy of (studentGoalModel.js says why): imported, each is bytes in
   // every first load. That each copy is right: studentGoalPanel.test.mjs, and the service test below.
   for (const file of ['src/platform/student/studentGoalModel.js', 'src/services/studentGoalService.js', 'src/components/student/goals/MyGoalPanel.jsx', SLOT]) {

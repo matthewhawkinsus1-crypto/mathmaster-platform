@@ -221,8 +221,11 @@ async function cycleForStudent(db, deps, { studentId, classId, now }) {
   const running = standing.filter((goal) => goal.status === goals.GOAL_STATUS.ACTIVE).pop() || null;
   const latest = running || standing[standing.length - 1] || null;
   const settings = cycles.normalizeCycleSettings(shown.cycle.settings);
+  // What may be chosen now: a first goal, a new one after a goal ended, or, where the teacher lets a student change
+  // a goal alone, one replacement of the running goal in a cycle.
+  const mayChangeAlone = settings.studentMayChangeAlone === true && !mine.some(({ goal }) => goal.endedBy === "student");
   let choices = null;
-  if (open && !running) {
+  if (open && (!running || mayChangeAlone)) {
     choices = { kinds: [...settings.kinds], aims: Object.fromEntries(settings.kinds.filter((kind) => kinds.GOAL_AIMS[kind]).map((kind) => [kind, [...kinds.GOAL_AIMS[kind]]])) };
     if (settings.kinds.includes(kinds.CYCLE_GOAL_KIND.SKILL)) {
       const { suggestions } = await skillChoices(db, { studentId, now });

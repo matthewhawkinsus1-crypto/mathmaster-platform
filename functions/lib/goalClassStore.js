@@ -45,7 +45,14 @@ async function classProgress(db, deps, { classId, cycleId = null, now }) {
   const students = evidence.evidenceStudents(roster.docs.map((doc) => ({ id: doc.id, ...doc.data() })))
     .map((student) => ({ studentId: student.id, name: identity.studentNameForStorage({ ...student, studentId: student.id }) || null }))
     .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "en") || a.studentId.localeCompare(b.studentId));
-  if (!shown) return { cycle: null, studentsInClass: students.length, students: [], goalsOfStudentsNotInClass: 0, incomplete: false };
+  // What a conference may say, for the screen (or the helper) that records one: the server's own lists.
+  const conferringChoices = {
+    agreed: conferring.CONFERENCE_AGREED.map((value) => ({ value, label: conferring.CONFERENCE_AGREED_LABEL[value] })),
+    planWhen: [...goals.PLAN_WHEN],
+    planWill: [...goals.PLAN_WILL],
+    noteMax: conferring.CONFERENCE_NOTE_MAX,
+  };
+  if (!shown) return { cycle: null, studentsInClass: students.length, students: [], goalsOfStudentsNotInClass: 0, incomplete: false, conferring: conferringChoices };
 
   const [goalDocs, checkInDocs] = await Promise.all([
     readUpTo(db.collection(goals.STUDENT_GOALS_COLLECTION).where("cycleId", "==", shown.id), LIMITS.goals),
@@ -89,6 +96,7 @@ async function classProgress(db, deps, { classId, cycleId = null, now }) {
     students: rows,
     goalsOfStudentsNotInClass: [...byStudent.keys()].filter((studentId) => !inClass.has(studentId)).length,
     incomplete: goalDocs.more || checkInDocs.more,
+    conferring: conferringChoices,
   };
 }
 

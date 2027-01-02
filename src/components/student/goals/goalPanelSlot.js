@@ -17,6 +17,7 @@
  */
 import { Component, createElement } from 'react';
 import MyGoalPanel from './MyGoalPanel.jsx';
+import MyCycleGoalPanel from './MyCycleGoalPanel.jsx';
 
 class GoalPanelBoundary extends Component {
   constructor(props) {
@@ -39,6 +40,8 @@ class GoalPanelBoundary extends Component {
 
 /** One student's panel: by key, so nothing of one student's is ever kept for the next. */
 export function GoalPanelSlot({ studentId, onPractice }) {
+  // In a build with goal cycles on (globalThis.__GOAL_CYCLES__, vite.config.js) a class sets goals in its cycle,
+  // and that panel stands here; off (as shipped), it is in no built file and the earlier panel is as it was.
   return createElement(GoalPanelBoundary, { key: studentId },
-    createElement(MyGoalPanel, { studentId, onPractice }));
+    createElement(globalThis.__GOAL_CYCLES__ ? MyCycleGoalPanel : MyGoalPanel, { studentId, onPractice }));
 }

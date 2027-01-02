@@ -3,7 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as record from '../../functions/shared/goalCycleRecord.mjs';
-import { FIGURE_SOURCE } from '../../functions/shared/goalKinds.mjs';
+import { readFileSync } from 'node:fs';
+import { CYCLE_GOAL_KIND, FIGURE_SOURCE } from '../../functions/shared/goalKinds.mjs';
+import { GOAL_KINDS_OFFERED } from '../../functions/shared/goalCycles.mjs';
+import { reflectionChoices } from '../../functions/shared/goalConferring.mjs';
+import { WEEK_TIME_ZONE } from '../../functions/shared/weeklyPathGrade.mjs';
+import { WHEN_WORDS, WILL_WORDS, planSentence } from '../../src/platform/student/studentGoalModel.js';
 
 const DAY = 86_400_000;
 const START = Date.UTC(2026, 8, 14, 15); // a made-up Monday morning, Central
@@ -159,4 +164,18 @@ test('saved as text: every line of the page in order, ending with the evidence l
   const fixed = record.recordAsText(record.cycleRecord(TWELVE, { classLabel: 'A class' }));
   assert.equal(/\b(because of|caused by|thanks to|led to|as a result|improved|growth|MathMaster)\b/i.test(fixed), false);
   assert.equal(/T-?TESS/i.test(fixed), false);
+});
+
+test('the record imports nothing, and its own copies of the kinds, the questions and the zone equal the originals', () => {
+  const source = readFileSync(new URL('../../functions/shared/goalCycleRecord.mjs', import.meta.url), 'utf8');
+  assert.equal(/^\s*import\s/m.test(source), false, 'no import: the first load must not come to share a file with it');
+  assert.equal(record.RECORD_TIME_ZONE, WEEK_TIME_ZONE);
+  assert.deepEqual(record.PLAN_WHEN_WORDS, WHEN_WORDS);
+  assert.deepEqual(record.PLAN_WILL_WORDS, WILL_WORDS);
+  assert.equal(record.planWords({ when: 'feelStuck', will: 'askMyTeacher' }), planSentence({ when: 'feelStuck', will: 'askMyTeacher' }));
+  assert.equal(record.planWords({}), planSentence({}));
+  assert.deepEqual(record.LOOK_BACK_QUESTIONS, Object.fromEntries(Object.entries(reflectionChoices()).map(([key, { question }]) => [key, question])));
+  assert.deepEqual(Object.keys(record.KIND_NAME).sort(), [...GOAL_KINDS_OFFERED].sort());
+  assert.deepEqual(Object.values(CYCLE_GOAL_KIND).sort(), [...GOAL_KINDS_OFFERED].sort());
+  for (const kind of GOAL_KINDS_OFFERED) assert.ok(record.goalSentence({ kind, aim: 'all', standard: 'A.1A', target: 'oneLevel' }), kind);
 });
