@@ -21,6 +21,17 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## 19c, the supports check waits for Translate (polish fixes lane, 2 January)
+
+`19c-SUPPORTS-CHECK-WAITS-FOR-TRANSLATE.patch`, `14e08cc67542`, at `8c1dc54693`. Sum as stated; pull request 1044 gives `73fcd920c234`, main gives `5bd1bf82dc73`. Ledger clean. **TAKE.** Tests only, one file.
+
+- The red on 1044 is this one line, on the Chromebook size: 699 of 700, and green at the phone size in the same run.
+- Translate comes a moment after the other tools. Held back 0.9 seconds, the old line is red at both sizes and the new one green at both.
+- It is stricter. With Translate taken away it goes red. With Read aloud taken away it goes red too, and the old line stayed green.
+- The button's exact name is safe in the browser CI uses: another check waits for the same button there, with no stand-in for the speech engine, and passed on 1044.
+- The whole script here: all 700 checks, but for 34 that count page errors and are red only on web fonts blocked on this machine. 377 platform tests in the files that name the script pass.
+- Not run: the script in CI's own older browser, which I cannot fetch here, and the whole suite.
+
 ## 19b, two checks that read too early (polish fixes lane, 1 January)
 
 `19b-TWO-CHECKS-WAIT-FOR-FULL-SCREEN-TO-END.patch`, `ad8fb5812b76`, at `93ef3da184`. Sum and all four trees as stated; on Monday's whole list it gives `c51c170b4713`. Ledger clean. **TAKE, and it may ride Monday.** Tests only.
