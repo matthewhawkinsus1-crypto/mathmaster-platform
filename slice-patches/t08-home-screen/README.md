@@ -27,6 +27,13 @@ Base: Monday's end tree `a709300a41d6`. `git apply --index` in order.
 2. **iPhone:** the name and the icon are right (a script adds those lines; Safari is not proved to read them so), a teacher's printed report, and links that open another page.
 3. **Android:** the same sign-in; and that a lesson opened from Google Classroom may then open in MathMaster's own window instead of the browser's. It is the same sign-in and the same work.
 
+**What changes for a person there, read from the code after the auditor's own answer** (three of its points were not on this page):
+
+- **"Reload the page".** About a dozen messages, nearly all on teachers' pages, ask for it with no button beside them. On an iPhone opened from the icon there is no reload button; closing MathMaster and opening it again does the same. (On Android one pulls the page down.) The screens that matter most have a button of their own: a failed start, a crash, a newer version. Question FS3a.
+- **Saving a file, printing, a link to another page:** thirteen files save one, two screens print. On an iPhone each needs a try from the icon.
+- **Work kept only in Safari** (an answer typed without a network) is not in the icon's own storage. It is still in Safari.
+- **A secure Test:** it asks the browser whether it is in full screen, never how the page was opened. Opening without bars neither passes for its full screen nor counts as leaving.
+
 **Beside track 9 (`PHONE_VIEW_CHOICES`):** its "add MathMaster to your Home Screen" line is already left out when opened from there. Nothing of it is changed. Better on together, or FS3 first: that line sends people here.
 
 **Turned off again:** an icon already on a phone stays and still opens MathMaster.
