@@ -8,6 +8,8 @@
 
 **One more browser script after that (`19c`, 2 January):** 1 and 2 now go on `3198cd74be39` and give `260d1ba97f53` and `63ade0af969a`, same patches, ledger clean. The walk does not open that script and was not run again. Pull request 1 is on main, with the tree the list names.
 
+**Then `19d` (2 January), a workflow file and its test:** 1 and 2 go on `e4135329d192`, and 2 gives `c54a79ac1c45`, same patches, ledger clean. Not walked again; the tests that read the workflows were run there.
+
 **Which tree, before that.** The candidate's provisional last list (`slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`) ends at `7f01064137d2`, which is `d2be595a9ad9` with 1 and 2 on it (1 January: a keypad patch and a look-alike set joined, Q947 and Q948; all five here apply unchanged). Its last word comes on Friday 1 January after 18:00 UTC, and the runs are made there again. On that list the new student view's patch 19 mends the same test page as 2 did, another way, so **2 is cut again on top of it** (31 December, evening). 3, 4 and 5 apply unchanged. **1 is cut again too (1 January):** a teacher signs in though the question of their screens fails; audit four: TAKE, read on `9ad985cba5cf`, if the runs there are clean. 3 and 4 still apply unchanged. **5 is cut again** (1 January, below) audit four: TAKE, on the owner's yes, if its own runs are clean; it is not for Monday. The table below is for that tree. If 19 is left out, use the 2 in `if-the-views-19-is-left-out/`, the one that was audited (`8956f9d5b009`).
 
 **The trees before it**, with that older 2, all with no clash and a clean ledger:
