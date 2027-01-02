@@ -633,10 +633,24 @@ const sameThousandsGroupedNumber = (student, key, tolerance) => {
  */
 const INFINITY_BRACKET_MODES = new Set(['reject', 'round']);
 
+/*
+ * A SIGN MAY STAND APART FROM ITS NUMBER IN INTERVAL NOTATION (grader mass
+ * test, cause GM-4): "[ - 3, ∞)" is "[-3, ∞)". A lesson's box already reads
+ * it so; this reader (My Math Path, secure tests, the interval tools) wanted
+ * the sign against its number and marked it wrong. Only a single sign that
+ * opens an endpoint, straight after the bracket or the comma, is closed up.
+ * OFF AS SHIPPED: on, answers marked wrong today are marked right, which is
+ * the owner's yes, and the browser and the server turn it on together.
+ */
+export const INTERVAL_SIGN_MAY_STAND_APART = false;
+const withEndpointSignsClosedUp = (text) => (INTERVAL_SIGN_MAY_STAND_APART
+  ? text.replace(/([[(,]\s*[-+])\s+(?=\d|∞|\\frac)/g, '$1')
+  : text);
+
 /** Parse interval notation only when a caller has declared interval semantics. */
 export const parseCanonicalIntervalNotation = (value, { infinityBrackets = 'reject' } = {}) => {
   const squareOnInfinity = INFINITY_BRACKET_MODES.has(infinityBrackets) ? infinityBrackets : 'reject';
-  const raw = normalizeStructuralMathLive(value)
+  const raw = withEndpointSignsClosedUp(normalizeStructuralMathLive(value)
     .replace(/\\infty|∞/g, '∞')
     .replace(/\\cup|∪/g, '∪')
     .replace(/\{\s*,\s*\}/g, ',')
@@ -648,7 +662,7 @@ export const parseCanonicalIntervalNotation = (value, { infinityBrackets = 'reje
     // notation, so treating standalone u/U between interval pieces as union is
     // unambiguous and keeps authored keys, MathLive \cup, and Unicode ∪ equal.
     .replace(/\b[uU]\b/g, '∪')
-    .trim();
+    .trim());
   if (!raw) return null;
   const pieces = raw.split('∪').map((piece) => piece.trim()).filter(Boolean);
   if (!pieces.length) return null;
