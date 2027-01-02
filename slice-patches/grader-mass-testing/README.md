@@ -4,19 +4,19 @@ Four patches, stacked in this order on `f70b8c2cfa228c498e328668a3c350de8c8c9d25
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `patch-1-grader-mass-test-harness.patch` | `ddc12fc4ad5d0da4283bc0be67df686cb1e338c15e0519c45c4921e89b13b431` | `05c582eccc73b3b7448ce67fb3c0c7932f1a61b7` |
-| `patch-2-three-kinds-of-character-read.patch` | `1b3af8e873d752ba4265eeda90a866a052830aaf87187620b9c15294a2e649f2` | `333e6ec2dea5073fc75a069f46b32480972bba73` |
-| `patch-3-interval-sign-may-stand-apart.patch` | `d506dea35ba512f39b33abf0dd8f1755efab58e869f8c9d1a58123271c5dc824` | `e6c81a784a922cc5e84e130db07852ecebd084b9` |
-| `patch-4-path-system-reads-past-a-full-stop.patch` | `cd78c573ee66035e8e2ec5e94586e99e5a43a843ac16bb72eca72ca024f72e28` | `7972ea950248e5a3ea444865b278141fb774247e` |
+| `patch-1-grader-mass-test-harness.patch` | `77fe280019f9a38694449c32ec58836cfcd4ea72c6c05482f0061b9a23651806` | `c299fbf7cedbd470b431ac44dd8374e4b875a50a`|
+| `patch-2-three-kinds-of-character-read.patch` | `ae3b2e2354df77f1e612616de18f92d164d14dc5c8fecbce3ceaf1be1bd65a1a` | `c887b9200ad6f5fad1840678b985673f62e48a57`|
+| `patch-3-interval-sign-may-stand-apart.patch` | `d506dea35ba512f39b33abf0dd8f1755efab58e869f8c9d1a58123271c5dc824` | `783a5c0afccc41eaddfb8f7b811bace30a1fb3d9`|
+| `patch-4-path-system-reads-past-a-full-stop.patch` | `72bcf3a042252907747ee5d4e761c4a7e4d00027157f00c6875e23e7447db4c6` | `38a171c84cb145665738c73e0f9f0a9fbaea83ad`|
 
-Patch 3 does not need patch 2's code, only its test helper (`tests/platform/helpers/graderMendSwitches.mjs`) and the lane's ledger note.
+Patches 3 and 4 do not need patch 2's code, only its test helper (`tests/platform/helpers/graderMendSwitches.mjs`). Patch 2 carries the lane's ledger note for all three mends. The branch's own commits took a longer road to the same final tree (the harness was first under `scripts/` and was moved); the patches are cut from the final tree by file group.
 
-## Patch 1: the generator and the harness (tests and a script only)
+## Patch 1: the generator and the harness (tests only)
 
-Nothing under `functions/` or `src/` is touched; nothing the application loads is added.
+Nothing under `functions/`, `src/` or `scripts/` is touched; nothing the application loads is added. The harness is under the tests because it reads the lessons through the parity audit's reader, which the operator tools guard pins by number for files under `scripts/`; that list is untouched.
 
-- `scripts/lib/graderMassTest/` and `scripts/mass-test-graders.mjs`: the generator of typed answers, the independent exact reader, the corpora (lessons, banks, secure tests, Step Algebra, systems, Solver Race, Graph the Line, single boxes) and the run.
-- `tests/platform/graderMassTest.test.mjs` and `scripts/grader-mass-test-known.json`: a fixed slice of the run held to the causes found today.
+- `tests/platform/helpers/graderMassTest/` (its command is `cli.mjs` there): the generator of typed answers, the independent exact reader, the corpora (lessons, banks, secure tests, Step Algebra, systems, Solver Race, Graph the Line, single boxes) and the run.
+- `tests/platform/graderMassTest.test.mjs` and `tests/platform/helpers/graderMassTest/known.json`: a fixed slice of the run held to the causes found today.
 - `docs/architecture/GRADER_MASS_TEST.md`: how it works. `docs/audits/2027-01-02-grader-mass-test.md`: the counts and the findings table.
 
 ## Patch 2: GM-1, GM-2, GM-3
@@ -35,13 +35,13 @@ Tests (`tests/platform/graderMendIntervalSign.test.mjs`), written first and fail
 
 ## Patch 4: GM-7
 
-`functions/shared/pathToolContracts.mjs`: one switch, **off**: `PATH_SYSTEM_READS_PAST_A_FULL_STOP`. On, `(4, 7).` is the key `(4, 7)` in a My Math Path system question, as it already is in a lesson. It imports the full-stop rule from `typedEntryGuard.mjs`, which is already loaded wherever this file is. It also edits patch 2's test helper and patch 1's findings page, so it needs both.
+`functions/shared/pathToolContracts.mjs`: one switch, **off**: `PATH_SYSTEM_READS_PAST_A_FULL_STOP`. On, `(4, 7).` is the key `(4, 7)` in a My Math Path system question, as it already is in a lesson. It imports the full-stop rule from `typedEntryGuard.mjs`, which is already loaded wherever this file is.
 
 Tests (`tests/platform/graderMendPathSystemFullStop.test.mjs`), written first and failing on the code before.
 
 ## Turning a switch on
 
-Each changes verdicts students get, so each is the owner's decision. The browser and the server must turn one on in the same release. When one is on, its causes leave `scripts/grader-mass-test-known.json`.
+Each changes verdicts students get, so each is the owner's decision. The browser and the server must turn one on in the same release. When one is on, its causes leave `tests/platform/helpers/graderMassTest/known.json`.
 
 ## What was run
 

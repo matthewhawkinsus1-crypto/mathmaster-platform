@@ -1,6 +1,6 @@
 diff --git a/docs/architecture/GRADER_MASS_TEST.md b/docs/architecture/GRADER_MASS_TEST.md
 new file mode 100644
-index 000000000..ed2b2f027
+index 000000000..056e12fd9
 --- /dev/null
 +++ b/docs/architecture/GRADER_MASS_TEST.md
 @@ -0,0 +1,81 @@
@@ -15,7 +15,7 @@ index 000000000..ed2b2f027
 +sends each to every grader that reads that box, and holds every verdict to an
 +independent reading of the answer.
 +
-+It is tests and a script only. Nothing in the application loads it.
++It is tests only, under `tests/platform/helpers/graderMassTest/` (its command is `cli.mjs` there). Nothing in the application loads it.
 +
 +## What it covers
 +
@@ -65,9 +65,9 @@ index 000000000..ed2b2f027
 +## Running it
 +
 +```
-+node scripts/mass-test-graders.mjs --shard 0/4 --corpus lessons,banks,secure --out s0.json   # and 1/4, 2/4, 3/4 beside it
-+node scripts/mass-test-graders.mjs --corpus stepAlgebra,systems,solverRace,lineGraph,scalar --out tools.json
-+node scripts/mass-test-graders.mjs --merge s0.json s1.json s2.json s3.json tools.json --out all.json --markdown findings.md
++node tests/platform/helpers/graderMassTest/cli.mjs --shard 0/4 --corpus lessons,banks,secure --out s0.json   # and 1/4, 2/4, 3/4 beside it
++node tests/platform/helpers/graderMassTest/cli.mjs --corpus stepAlgebra,systems,solverRace,lineGraph,scalar --out tools.json
++node tests/platform/helpers/graderMassTest/cli.mjs --merge s0.json s1.json s2.json s3.json tools.json --out all.json --markdown findings.md
 +```
 +
 +The whole run is about twelve minutes of processor time. It reads only, and
@@ -77,7 +77,7 @@ index 000000000..ed2b2f027
 +
 +`tests/platform/graderMassTest.test.mjs` runs a fixed slice (every 97th box,
 +and a capped pass of the tool corpora) and fails on a cause that
-+`scripts/grader-mass-test-known.json` does not list, on a throw, and on a slow
++`tests/platform/helpers/graderMassTest/known.json` does not list, on a throw, and on a slow
 +student-facing verdict. The list is what the run finds today, by type and
 +class. It only shrinks: an entry goes when its cause is mended and the mend's
 +switch is on. Adding one is the owner's decision, because it says a way of
@@ -87,10 +87,10 @@ index 000000000..ed2b2f027
 +[docs/audits/2027-01-02-grader-mass-test.md](../audits/2027-01-02-grader-mass-test.md).
 diff --git a/docs/audits/2027-01-02-grader-mass-test.md b/docs/audits/2027-01-02-grader-mass-test.md
 new file mode 100644
-index 000000000..af262a802
+index 000000000..f70ad61a0
 --- /dev/null
 +++ b/docs/audits/2027-01-02-grader-mass-test.md
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,99 @@
 +# Grader mass test: first full run, 2 January 2027
 +
 +Measured on `f70b8c2cf` (the head of `claude/monday-6-7-last`). How the run
@@ -134,7 +134,7 @@ index 000000000..af262a802
 +| GM-4b | Interval endpoint with a leading plus | `(-3, +8)` → `(-3,8)` | lesson route right; Path wrong, secure wrong | 2 bank fields | right | not cut: two fields. Say if wanted. |
 +| GM-5 | Digits split by a space are read as one number | `2 5` → `25`; `20 100` | right everywhere | every number box tried (495 lesson, 314 bank, 386 secure) | a rule for the owner: see the questions | not cut |
 +| GM-6 | Tool boxes read with their own readers, not the shared one | systems check box: `236,000` → `236000`, `-1 1/5` → `-1.2`, full-width or bold digits, wrong on device and server. Solver Race relation: `x ≤ 3`, `x \le 3`, `x < -6.`, full-width, wrong in the round and in Path | wrong (both graders of each tool agree) | systems check boxes 87; Solver Race 147 questions; the Path Step Algebra row; the literal box (`(1250)` → `1,250`) | right, where a student can type it: the Solver Race and Step Algebra relation is written by the workspace, so only the systems check boxes and the literal box are reached by typing | not cut: a larger change, one per tool |
-+| GM-7 | `system` question family: a full stop after the pair | `(4, 7).` → `(4, 7)` | device right, server right, **Path wrong** | 2 | right | not cut |
++| GM-7 | `system` question family: a full stop after the pair | `(4, 7).` → `(4, 7)` | device right, server right, **Path wrong** | 2 | right | patch 4, switch `PATH_SYSTEM_READS_PAST_A_FULL_STOP` |
 +| GM-8 | Pair boxes differ by where the question sits | `0, 3` and `[0, 3]` → `(0, 3)` | lesson boxes: right (78). Bank and secure pair fields: wrong (80) | a rule for the owner | not cut |
 +
 +GM-1, GM-2 and GM-3 do not reach the tool boxes of GM-6 even with their switches on: those boxes do not read through the shared reader.
@@ -180,6 +180,7 @@ index 000000000..af262a802
 +| --- | --- | --- |
 +| 2 | `READ_HYPHENS_AS_MINUS`, `DROP_UNSEEN_CHARACTERS`, `READ_SLASH_LOOK_ALIKES` in `functions/shared/typedEntryGuard.mjs` | GM-1, GM-2, GM-3: right in the secure close, Path, the assignment matcher, the device and the server, and in the literal, fraction, pair, system and table boxes. Wrong answers stay wrong. No authored key or choice changes verdict (every key in the repository swept). |
 +| 3 | `INTERVAL_SIGN_MAY_STAND_APART` in `functions/shared/answerEquivalence.mjs` | GM-4: right in Path and in a secure test, as it is in a lesson today. |
++| 4 | `PATH_SYSTEM_READS_PAST_A_FULL_STOP` in `functions/shared/pathToolContracts.mjs` | GM-7: right in My Math Path, as it is in a lesson today. |
 +
 +Each switch must be turned on for the browser and the server in the same release.
 +
@@ -189,11 +190,409 @@ index 000000000..af262a802
 +- Drawn answers (graphs, number lines, tables of drawn points) beyond Graph the Line's graph and choices.
 +- 38 Step Algebra items that are not linear in one letter, and 117 systems items with no single typed solution.
 +- Stored student work. Nothing stored was read, regraded or repaired.
-diff --git a/scripts/grader-mass-test-known.json b/scripts/grader-mass-test-known.json
+diff --git a/tests/platform/graderMassTest.test.mjs b/tests/platform/graderMassTest.test.mjs
+new file mode 100644
+index 000000000..bd6e912bd
+--- /dev/null
++++ b/tests/platform/graderMassTest.test.mjs
+@@ -0,0 +1,107 @@
++/*
++ * THE GRADER MASS TEST, HELD (docs/architecture/GRADER_MASS_TEST.md).
++ *
++ * The full run (node tests/platform/helpers/graderMassTest/cli.mjs) types some 218,000
++ * spellings into every box of every lesson, bank and secure test and takes
++ * about eleven minutes of processor time, so it is not run here. This holds:
++ *
++ *   1. the exact reader and the generator it is judged by (a variant called
++ *      "right" has the key's value, one called "wrong" has not);
++ *   2. a fixed slice of the run, every 97th box plus a capped pass of the
++ *      tool corpora, against tests/platform/helpers/graderMassTest/known.json: a cause the
++ *      list does not hold fails, so a new way for a right answer to be marked
++ *      wrong, or a wrong one right, or two graders to differ, is seen here;
++ *   3. that no grader throws, and none a student waits on is slow;
++ *   4. that the comparison can fail: a grader made to mark a right answer
++ *      wrong is reported as a cause the list does not hold.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { fraction, readNumber, sameFraction } from './helpers/graderMassTest/exactNumber.mjs';
++import { readBack, readKey, variantsFor } from './helpers/graderMassTest/variants.mjs';
++import { confirmedVariants, createRun, runMassTest } from './helpers/graderMassTest/run.mjs';
++
++const known = JSON.parse(readFileSync(new URL('./helpers/graderMassTest/known.json', import.meta.url), 'utf8'));
++const nameOf = (cause) => `${cause.type} | ${cause.cls.replace(/^(\w+): (value: )?/, '')}`;
++
++test('the exact reader reads a number the ways a student types it, and nothing else', () => {
++  const same = (text, n, d = 1n) => assert.ok(sameFraction(readNumber(text), fraction(n, d)), `${JSON.stringify(text)} is ${n}/${d}`);
++  same('12', 12n); same('-3/4', -3n, 4n); same('0.750', 3n, 4n); same('1 1/2', 3n, 2n); same('-1 1/2', -3n, 2n);
++  same('1,250', 1250n); same('\\frac{6}{8}', 3n, 4n); same('\u22125', -5n); same('+7', 7n); same('.5', 1n, 2n);
++  same('1.2×10^3', 1200n); same('\uFF11\uFF12', 12n);
++  for (const text of ['', 'x', '1/0', '1 2 3/', '3/4/5x', '--', 'twelve']) assert.equal(readNumber(text), null, `${JSON.stringify(text)} is not a number`);
++  assert.equal(sameFraction(readNumber('0.75'), readNumber('0.751')), false);
++});
++
++test('the generator: a "right" variant has the key\'s value and a "wrong" one has not', () => {
++  const keys = ['12', '-5', '3/4', '-3/4', '0.75', '1250', '2.5', '-0.125', '7/2', '100', '1/3'];
++  let right = 0;
++  let wrong = 0;
++  for (const key of keys) {
++    const exact = readNumber(key);
++    assert.equal(readKey(key).kind, 'number');
++    for (const variant of confirmedVariants({ key, field: { inputProfile: 'number' } }).variants) {
++      const read = readNumber(variant.text);
++      if (variant.expect === 'right') { right += 1; assert.ok(read && sameFraction(read, exact), `${JSON.stringify(variant.text)} (${variant.cls}) is ${key}`); }
++      if (variant.expect === 'wrong') { wrong += 1; assert.ok(!read || !sameFraction(read, exact), `${JSON.stringify(variant.text)} (${variant.cls}) is not ${key}`); }
++    }
++  }
++  assert.ok(right > 200 && wrong > 40, `the generator writes many of both (${right} right, ${wrong} wrong)`);
++  // Each kind of key is read as its kind, and a variant of it reads back.
++  assert.equal(readKey('(2, -3)').kind, 'pair');
++  assert.equal(readKey('x = 5').kind, 'solution');
++  assert.equal(readKey('x > -4').kind, 'bound');
++  assert.equal(readKey('2x + 3').kind, 'math');
++  assert.ok(variantsFor({ key: 'x > -4' }).variants.some((variant) => variant.expect === 'wrong'), 'an inequality gets its wrong direction');
++  assert.equal(typeof readBack, 'function');
++});
++
++let slice;
++const theSlice = async () => {
++  if (!slice) {
++    const boxes = await runMassTest({ corpora: ['lessons', 'banks', 'secure'], shard: { index: 5, of: 97 } });
++    const tools = await runMassTest({ corpora: ['stepAlgebra', 'systems', 'solverRace', 'lineGraph', 'scalar'], limit: 12 });
++    slice = { boxes, tools };
++  }
++  return slice;
++};
++
++test('a fixed slice of the run finds no cause the known list does not hold', async () => {
++  const { boxes, tools } = await theSlice();
++  assert.ok(boxes.counts.boxes >= 70 && boxes.counts.variants >= 1500, `the slice is a real one (${boxes.counts.boxes} boxes, ${boxes.counts.variants} variants)`);
++  assert.ok(tools.counts.variants >= 500, `the tool corpora are in it (${tools.counts.variants} variants)`);
++  const unlisted = [...boxes.causes, ...tools.causes].filter((cause) => !(nameOf(cause) in known.causes));
++  assert.deepEqual(unlisted.map((cause) => `${nameOf(cause)} — e.g. ${JSON.stringify(cause.examples[0])}`), []);
++  // The slice is not empty of findings: what the list holds is still found (until a mend's switch is on).
++  assert.ok(boxes.causes.some((cause) => cause.type === 'right-marked-wrong'), 'the known causes are found by the slice');
++});
++
++test('no grader throws, and none a student waits on takes half a second', async () => {
++  const { boxes, tools } = await theSlice();
++  for (const result of [boxes, tools]) {
++    assert.deepEqual(result.causes.filter((cause) => cause.type === 'threw'), []);
++    // Pre-Flight is a teacher's tool, not a student's grade: the full run times it, and it is not held here.
++    assert.deepEqual(result.slow.filter((slot) => slot.grader !== 'preflight'), []);
++  }
++});
++
++test('the list holds no wrong answer marked right, and only causes the run can name', () => {
++  const names = Object.keys(known.causes);
++  assert.ok(names.length > 0);
++  assert.deepEqual(names.filter((name) => name.startsWith('wrong-marked-right') || name.startsWith('threw')), []);
++  for (const name of names) assert.match(name, /^(right-marked-wrong|right-held|graders-differ|open-graders-differ|held-and-would-be-right|routes-differ) \| \S/);
++});
++
++test('it can fail: a grader that marks a right answer wrong is a cause the list does not hold', () => {
++  const run = createRun({});
++  run.box('test', 'number', true);
++  run.record({
++    corpus: 'test', id: 'made-up', box: 'answer', key: '12', kind: 'number',
++    variant: { text: '12.0', cls: 'a class made up for this test', expect: 'right' },
++    verdicts: { device: 'wrong', server: 'right' }, names: ['device', 'server'], student: ['device', 'server'], pairs: [['device', 'server']],
++  });
++  const result = run.finish();
++  assert.ok(result.causes.length > 0, 'the disagreement is a cause');
++  assert.ok(result.causes.every((cause) => !(nameOf(cause) in known.causes)), 'and not one the list lets through');
++});
+diff --git a/tests/platform/helpers/graderMassTest/cli.mjs b/tests/platform/helpers/graderMassTest/cli.mjs
+new file mode 100644
+index 000000000..88ac0f1ac
+--- /dev/null
++++ b/tests/platform/helpers/graderMassTest/cli.mjs
+@@ -0,0 +1,65 @@
++#!/usr/bin/env node
++/**
++ * THE GRADER MASS TEST (tests/platform/helpers/graderMassTest; docs/architecture/GRADER_MASS_TEST.md).
++ *
++ * Every typed box of every lesson item, every typed field of every My Math
++ * Path and CCMR bank and of every secure test, and the tool boxes (Step
++ * Algebra, systems, Solver Race, Graph the Line, the single-box kinds), answered in every spelling class a student really
++ * types (variants.mjs), through every grader that reads such a box, with each
++ * verdict held to an independent reading of the answer.
++ *
++ *   node tests/platform/helpers/graderMassTest/cli.mjs                       everything, one process
++ *   node tests/platform/helpers/graderMassTest/cli.mjs --corpus lessons      one corpus (lessons | banks | secure | stepAlgebra |
++ *                                                            systems | solverRace | lineGraph | scalar)
++ *   node tests/platform/helpers/graderMassTest/cli.mjs --shard 0/4 --out s0.json
++ *                                                            one of four shards (run four side by side)
++ *   node tests/platform/helpers/graderMassTest/cli.mjs --merge s0.json s1.json ... --out all.json --markdown findings.md
++ *                                                            fold shards into one report
++ *   --limit N      only the first N boxes of each corpus (a quick look)
++ *   --slow-ms N    what one verdict may take before it is a finding (500)
++ *
++ * It always exits 0 unless a grader threw or a verdict was slower than
++ * --slow-ms: what it finds is a table for people to rule on, cause by cause,
++ * not a gate. The gate is tests/platform/graderMassTest.test.mjs, which holds
++ * a fixed slice to the causes listed in tests/platform/helpers/graderMassTest/known.json.
++ *
++ * Read only: it writes only --out and --markdown.
++ */
++import '../../../../scripts/lib/operatorLoadGuard.mjs';
++import { readFileSync, writeFileSync } from 'node:fs';
++import { findingsMarkdown } from './report.mjs';
++import { mergeResults, runMassTest } from './run.mjs';
++
++const argOf = (name, fallback = null) => {
++  const index = process.argv.indexOf(name);
++  return index >= 0 ? process.argv[index + 1] : fallback;
++};
++const out = argOf('--out');
++const markdown = argOf('--markdown');
++
++let result;
++if (process.argv.includes('--merge')) {
++  const files = [];
++  for (let at = process.argv.indexOf('--merge') + 1; at < process.argv.length && !process.argv[at].startsWith('--'); at += 1) files.push(process.argv[at]);
++  result = mergeResults(files.map((file) => JSON.parse(readFileSync(file, 'utf8'))));
++} else {
++  const [index, of] = (argOf('--shard', '0/1')).split('/').map(Number);
++  const one = await runMassTest({
++    corpora: argOf('--corpus') ? argOf('--corpus').split(',') : undefined,
++    shard: { index, of },
++    limit: argOf('--limit') ? Number(argOf('--limit')) : Infinity,
++    slowMs: Number(argOf('--slow-ms', '500')) || 500,
++  });
++  result = of === 1 ? mergeResults([one]) : one;
++}
++
++const { counts } = result;
++console.log(`grader mass test: ${counts.boxes} boxes (${counts.boxesWithVariants} with variants), ${counts.variants} variants, ${counts.graderCalls} verdicts, ${Math.round(result.ms / 1000)} s`);
++console.log(`  right ${counts.byExpect.right}, wrong ${counts.byExpect.wrong}, open ${counts.byExpect.open}; dropped as unconfirmed ${counts.dropped}; wrong-box pairs ${counts.wrongBoxPairs}`);
++const byType = {};
++for (const cause of result.causes) byType[cause.type] = (byType[cause.type] || 0) + cause.count;
++console.log(`  findings by type: ${JSON.stringify(byType)} in ${result.causes.length} causes`);
++for (const [name, slot] of Object.entries(result.timing)) console.log(`  ${name}: ${slot.calls} calls, mean ${slot.meanMs} ms, slowest ${slot.slowestMs} ms`);
++if (out) { writeFileSync(out, `${JSON.stringify(result, null, 1)}\n`); console.log(`wrote ${out}`); }
++if (markdown) { writeFileSync(markdown, findingsMarkdown(result)); console.log(`wrote ${markdown}`); }
++process.exit(result.slow.length || result.causes.some((cause) => cause.type === 'threw') ? 1 : 0);
+diff --git a/tests/platform/helpers/graderMassTest/corpus.mjs b/tests/platform/helpers/graderMassTest/corpus.mjs
+new file mode 100644
+index 000000000..18cf45d6a
+--- /dev/null
++++ b/tests/platform/helpers/graderMassTest/corpus.mjs
+@@ -0,0 +1,71 @@
++/*
++ * THE BANK QUESTIONS THE GRADER MASS TEST ANSWERS: EVERY ROW, AS ISSUED.
++ *
++ *   bankQuestions({ draws })  every active document of every My Math Path and
++ *                             CCMR bank (functions/seeds/pathQuestionBank),
++ *                             every variant row of it, drawn by the
++ *                             production generator on `draws` fixed seeds
++ *   secureQuestions()         every variant row of every secure assessment
++ *                             (functions/seeds/secureAssessments)
++ *
++ * The fuzz harness's corpus draws one variant of each family; this walks
++ * every row. Deterministic: files sorted, fixed seeds. Read only.
++ */
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { effectivePathVariants, generatePathInstanceWithRetries, hasPathGenerator } from '../../../../functions/shared/pathQuestionGeneration.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
++const require = createRequire(import.meta.url);
++const { compilePathRecordForStorage } = require('../../../../functions/lib/pathFirestoreShape.js');
++
++const documentsOf = (file) => {
++  const parsed = JSON.parse(readFileSync(file, 'utf8'));
++  return Array.isArray(parsed) ? parsed : (parsed.documents || parsed.items || parsed.questions || []);
++};
++
++const rowsOf = (item) => {
++  let document = item;
++  try { document = compilePathRecordForStorage({ ...item, active: true }).document || item; } catch { /* graded as authored */ }
++  let rows;
++  try { rows = effectivePathVariants(document); } catch { rows = null; }
++  return rows?.length ? rows.map((row, index) => ({ template: row.template || row, index: row.variantIndex ?? index })) : [{ template: document, index: 0 }];
++};
++
++const issued = (template, seed) => {
++  if (!hasPathGenerator(template)) return template;
++  try { return generatePathInstanceWithRetries(template, seed, 4)?.question || null; } catch { return null; }
++};
++
++export function* bankQuestions({ draws = 1 } = {}) {
++  const directory = path.join(ROOT, 'functions/seeds/pathQuestionBank');
++  for (const file of readdirSync(directory).filter((name) => name.endsWith('_pathQuestionBank_seed.json')).sort()) {
++    const bank = file.replace('_pathQuestionBank_seed.json', '');
++    for (const item of documentsOf(path.join(directory, file))) {
++      if (item.active === false) continue;
++      for (const { template, index } of rowsOf(item)) {
++        for (let draw = 0; draw < draws; draw += 1) {
++          const question = issued(template, `grader-mass-test-${draw}`);
++          if (question) yield { source: `${bank}:${item.id}#${index}${draws > 1 ? `~${draw}` : ''}`, question };
++        }
++      }
++    }
++  }
++}
++
++export function* secureQuestions() {
++  const directory = path.join(ROOT, 'functions/seeds/secureAssessments');
++  for (const file of readdirSync(directory).filter((name) => name.endsWith('.json')).sort()) {
++    const name = file.replace('.json', '');
++    for (const item of documentsOf(path.join(directory, file))) {
++      if (item.active === false) continue;
++      for (const { template, index } of rowsOf(item)) {
++        const question = issued(template, 'grader-mass-test-0');
++        if (question) yield { source: `secure:${name}:${item.id}#${index}`, question };
++      }
++    }
++  }
++}
+diff --git a/tests/platform/helpers/graderMassTest/exactNumber.mjs b/tests/platform/helpers/graderMassTest/exactNumber.mjs
+new file mode 100644
+index 000000000..87bf9bb1b
+--- /dev/null
++++ b/tests/platform/helpers/graderMassTest/exactNumber.mjs
+@@ -0,0 +1,131 @@
++/*
++ * AN EXACT READING OF A TYPED NUMBER, FOR THE GRADER MASS TEST.
++ *
++ * The mass test (tests/platform/helpers/graderMassTest/cli.mjs) types thousands of spellings
++ * of each key and asks every grader for a verdict. Whether a spelling IS the
++ * key's value cannot be asked of a grader, so it is read here: with BigInt
++ * fractions, nothing of the platform's answer layer and no floating point.
++ *
++ *   readNumber(text) -> { n, d, percent, unit } | null
++ *
++ * n/d is in lowest terms with d > 0. It reads what the variant generator
++ * writes and nothing cleverer: an optional sign in any face, digits with
++ * thousands commas, a decimal, a fraction (a/b, \frac{a}{b}), a mixed number
++ * (a b/c, a\frac{b}{c}), a power of ten (1.2e3, 1.2*10^3), a percent sign,
++ * a leading currency sign or a trailing unit word. Anything else is null,
++ * and the generator then drops the variant instead of guessing.
++ *
++ * Pure.
++ */
++
++const gcd = (a, b) => { let x = a < 0n ? -a : a; let y = b < 0n ? -b : b; while (y) [x, y] = [y, x % y]; return x; };
++
++export const fraction = (n, d = 1n) => {
++  if (d === 0n) return null;
++  const sign = d < 0n ? -1n : 1n;
++  const g = gcd(n, d) || 1n;
++  return { n: (sign * n) / g, d: (sign * d) / g };
++};
++export const sameFraction = (a, b) => Boolean(a && b) && a.n === b.n && a.d === b.d;
++export const add = (a, b) => fraction(a.n * b.d + b.n * a.d, a.d * b.d);
++export const multiply = (a, b) => fraction(a.n * b.n, a.d * b.d);
++export const negate = (a) => ({ n: -a.n, d: a.d });
++export const isWhole = (a) => a.d === 1n;
++/** A fraction as a number, for tolerances only. */
++export const approximate = (a) => Number(a.n) / Number(a.d);
++/** Whether n/d ends as a decimal, and that decimal's text (no sign handling surprises). */
++export const terminatingDecimal = (a) => {
++  let d = a.d;
++  let places = 0;
++  for (const prime of [2n, 5n]) while (d % prime === 0n) d /= prime;
++  if (d !== 1n) return null;
++  let scaled = a.n < 0n ? -a.n : a.n;
++  let denominator = a.d;
++  while (denominator !== 1n) {
++    scaled *= 10n;
++    const g = gcd(scaled, denominator);
++    scaled /= g; denominator /= g;
++    places += 1;
++    if (places > 40) return null;
++  }
++  const digits = scaled.toString().padStart(places + 1, '0');
++  const text = places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits;
++  return `${a.n < 0n ? '-' : ''}${text}`;
++};
++
++const MINUS = /[\u2212\u2013\u2014\u2010\u2011\u2012\uFE63\uFF0D]/g;
++const INVISIBLE = /[\u200B\u200C\u200D\u200E\u2060\u00AD\uFEFF]/g;
++const SPACE = /[\u00A0\u2000-\u200B\u202F\u205F\u3000\uFEFF\t]/g;
++const FULL_WIDTH = /[\uFF01-\uFF5E]/g;
++
++const plainFaces = (text) => String(text)
++  .replace(FULL_WIDTH, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
++  .replace(/[\u{1D7CE}-\u{1D7FF}]/gu, (character) => String((character.codePointAt(0) - 0x1D7CE) % 10))
++  .replace(INVISIBLE, '')
++  .replace(MINUS, '-')
++  .replace(SPACE, ' ')
++  .replace(/[\u2044\u2215]/g, '/');
++
++const decimalOf = (digits) => {
++  const match = /^(\d*)(?:\.(\d*))?$/.exec(digits);
++  if (!match || (!match[1] && !match[2])) return null;
++  const places = (match[2] || '').length;
++  return fraction(BigInt(`${match[1] || '0'}${match[2] || ''}`), 10n ** BigInt(places));
++};
++
++const unsigned = (source) => {
++  let text = source.trim();
++  // 1,200 and 1,200.50: commas only between groups of three.
++  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(text)) text = text.replace(/,/g, '');
++  const simple = decimalOf(text);
++  if (simple) return simple;
++  let match = /^(\d+(?:\.\d+)?)\s*(?:e|E)\s*([+-]?\d+)$/.exec(text) || /^(\d+(?:\.\d+)?)\s*(?:\*|×|·|\\times|\\cdot|x)\s*10\s*\^\s*\{?\(?\s*([+-]?\d+)\s*\)?\}?$/.exec(text);
++  if (match) {
++    const base = decimalOf(match[1]);
++    const power = BigInt(match[2]);
++    if (power > 60n || power < -60n) return null;
++    return power >= 0n ? multiply(base, fraction(10n ** power)) : multiply(base, fraction(1n, 10n ** -power));
++  }
++  match = /^(\d+)\s*\/\s*(\d+)$/.exec(text) || /^\\d?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}$/.exec(text);
++  if (match) return fraction(BigInt(match[1]), BigInt(match[2]));
++  match = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(text) || /^(\d+)\s*\\d?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}$/.exec(text);
++  if (match) {
++    const part = fraction(BigInt(match[2]), BigInt(match[3]));
++    return part && add(fraction(BigInt(match[1])), part);
++  }
++  return null;
++};
++
++/** The value of a typed number, or null when this reader does not read it. */
++export const readNumber = (input) => {
++  let text = plainFaces(input).trim().replace(/\.$/, (dot, at, whole) => (/\d\.$/.test(whole) && !/\.\d*\.$/.test(whole) ? '' : dot));
++  let unit = null;
++  let percent = false;
++  const currency = /^([+-]?)\s*\$\s*/.exec(text);
++  if (currency) { unit = '$'; text = `${currency[1]}${text.slice(currency[0].length)}`; }
++  if (/%$/.test(text)) { percent = true; text = text.slice(0, -1).trim(); }
++  const degrees = /\s*(°|deg|degrees)$/.exec(text);
++  if (degrees) { unit = '°'; text = text.slice(0, degrees.index); }
++  const word = /^([^A-Za-z]*\d[^A-Za-z]*?)\s*([A-Za-z]{1,12}(?:\^?[23]|[²³])?)$/.exec(text);
++  if (word && !/[eE]$/.test(word[2]) && !/^x$/.test(word[2])) { unit = word[2]; text = word[1].trim(); }
++  let sign = 1n;
++  const wrapped = /^\(\s*(.*)\s*\)$/.exec(text);
++  if (wrapped && !/[()]/.test(wrapped[1])) text = wrapped[1];
++  const signed = /^([+-])\s*(.*)$/.exec(text);
++  if (signed) { if (signed[1] === '-') sign = -1n; text = signed[2]; }
++  const inner = /^\(\s*(.*)\s*\)$/.exec(text);
++  if (inner && !/[()]/.test(inner[1])) text = inner[1];
++  // A sign inside a fraction: 3/-4, (-3)/4, \frac{-3}{4}.
++  let value = unsigned(text);
++  if (!value) {
++    const parts = /^\(?\s*([+-]?)\s*(\d+)\s*\)?\s*\/\s*\(?\s*([+-]?)\s*(\d+)\s*\)?$/.exec(text) || /^\\d?frac\s*\{\s*([+-]?)\s*(\d+)\s*\}\s*\{\s*([+-]?)\s*(\d+)\s*\}$/.exec(text);
++    if (parts) {
++      value = fraction(BigInt(parts[2]), BigInt(parts[4]));
++      if (value && (parts[1] === '-') !== (parts[3] === '-')) value = negate(value);
++    }
++  }
++  if (!value) return null;
++  if (sign < 0n) value = negate(value);
++  if (percent) value = multiply(value, fraction(1n, 100n));
++  return { ...value, percent, unit };
++};
+diff --git a/tests/platform/helpers/graderMassTest/known.json b/tests/platform/helpers/graderMassTest/known.json
 new file mode 100644
 index 000000000..eea7ea0aa
 --- /dev/null
-+++ b/scripts/grader-mass-test-known.json
++++ b/tests/platform/helpers/graderMassTest/known.json
 @@ -0,0 +1,418 @@
 +{
 +  "note": "What the grader mass test finds on the base, by type and class of typed answer. tests/platform/graderMassTest.test.mjs holds a fixed slice of the run to this list: a cause not listed here fails it. Entries are removed as causes are mended; none is added without the owner.",
@@ -613,225 +1012,11 @@ index 000000000..eea7ea0aa
 +    }
 +  }
 +}
-diff --git a/scripts/lib/graderMassTest/corpus.mjs b/scripts/lib/graderMassTest/corpus.mjs
-new file mode 100644
-index 000000000..d51fe76bf
---- /dev/null
-+++ b/scripts/lib/graderMassTest/corpus.mjs
-@@ -0,0 +1,71 @@
-+/*
-+ * THE BANK QUESTIONS THE GRADER MASS TEST ANSWERS: EVERY ROW, AS ISSUED.
-+ *
-+ *   bankQuestions({ draws })  every active document of every My Math Path and
-+ *                             CCMR bank (functions/seeds/pathQuestionBank),
-+ *                             every variant row of it, drawn by the
-+ *                             production generator on `draws` fixed seeds
-+ *   secureQuestions()         every variant row of every secure assessment
-+ *                             (functions/seeds/secureAssessments)
-+ *
-+ * The fuzz harness's corpus draws one variant of each family; this walks
-+ * every row. Deterministic: files sorted, fixed seeds. Read only.
-+ */
-+import { readFileSync, readdirSync } from 'node:fs';
-+import path from 'node:path';
-+import { createRequire } from 'node:module';
-+import { fileURLToPath } from 'node:url';
-+
-+import { effectivePathVariants, generatePathInstanceWithRetries, hasPathGenerator } from '../../../functions/shared/pathQuestionGeneration.mjs';
-+
-+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-+const require = createRequire(import.meta.url);
-+const { compilePathRecordForStorage } = require('../../../functions/lib/pathFirestoreShape.js');
-+
-+const documentsOf = (file) => {
-+  const parsed = JSON.parse(readFileSync(file, 'utf8'));
-+  return Array.isArray(parsed) ? parsed : (parsed.documents || parsed.items || parsed.questions || []);
-+};
-+
-+const rowsOf = (item) => {
-+  let document = item;
-+  try { document = compilePathRecordForStorage({ ...item, active: true }).document || item; } catch { /* graded as authored */ }
-+  let rows;
-+  try { rows = effectivePathVariants(document); } catch { rows = null; }
-+  return rows?.length ? rows.map((row, index) => ({ template: row.template || row, index: row.variantIndex ?? index })) : [{ template: document, index: 0 }];
-+};
-+
-+const issued = (template, seed) => {
-+  if (!hasPathGenerator(template)) return template;
-+  try { return generatePathInstanceWithRetries(template, seed, 4)?.question || null; } catch { return null; }
-+};
-+
-+export function* bankQuestions({ draws = 1 } = {}) {
-+  const directory = path.join(ROOT, 'functions/seeds/pathQuestionBank');
-+  for (const file of readdirSync(directory).filter((name) => name.endsWith('_pathQuestionBank_seed.json')).sort()) {
-+    const bank = file.replace('_pathQuestionBank_seed.json', '');
-+    for (const item of documentsOf(path.join(directory, file))) {
-+      if (item.active === false) continue;
-+      for (const { template, index } of rowsOf(item)) {
-+        for (let draw = 0; draw < draws; draw += 1) {
-+          const question = issued(template, `grader-mass-test-${draw}`);
-+          if (question) yield { source: `${bank}:${item.id}#${index}${draws > 1 ? `~${draw}` : ''}`, question };
-+        }
-+      }
-+    }
-+  }
-+}
-+
-+export function* secureQuestions() {
-+  const directory = path.join(ROOT, 'functions/seeds/secureAssessments');
-+  for (const file of readdirSync(directory).filter((name) => name.endsWith('.json')).sort()) {
-+    const name = file.replace('.json', '');
-+    for (const item of documentsOf(path.join(directory, file))) {
-+      if (item.active === false) continue;
-+      for (const { template, index } of rowsOf(item)) {
-+        const question = issued(template, 'grader-mass-test-0');
-+        if (question) yield { source: `secure:${name}:${item.id}#${index}`, question };
-+      }
-+    }
-+  }
-+}
-diff --git a/scripts/lib/graderMassTest/exactNumber.mjs b/scripts/lib/graderMassTest/exactNumber.mjs
-new file mode 100644
-index 000000000..8bce64a4a
---- /dev/null
-+++ b/scripts/lib/graderMassTest/exactNumber.mjs
-@@ -0,0 +1,131 @@
-+/*
-+ * AN EXACT READING OF A TYPED NUMBER, FOR THE GRADER MASS TEST.
-+ *
-+ * The mass test (scripts/mass-test-graders.mjs) types thousands of spellings
-+ * of each key and asks every grader for a verdict. Whether a spelling IS the
-+ * key's value cannot be asked of a grader, so it is read here: with BigInt
-+ * fractions, nothing of the platform's answer layer and no floating point.
-+ *
-+ *   readNumber(text) -> { n, d, percent, unit } | null
-+ *
-+ * n/d is in lowest terms with d > 0. It reads what the variant generator
-+ * writes and nothing cleverer: an optional sign in any face, digits with
-+ * thousands commas, a decimal, a fraction (a/b, \frac{a}{b}), a mixed number
-+ * (a b/c, a\frac{b}{c}), a power of ten (1.2e3, 1.2*10^3), a percent sign,
-+ * a leading currency sign or a trailing unit word. Anything else is null,
-+ * and the generator then drops the variant instead of guessing.
-+ *
-+ * Pure.
-+ */
-+
-+const gcd = (a, b) => { let x = a < 0n ? -a : a; let y = b < 0n ? -b : b; while (y) [x, y] = [y, x % y]; return x; };
-+
-+export const fraction = (n, d = 1n) => {
-+  if (d === 0n) return null;
-+  const sign = d < 0n ? -1n : 1n;
-+  const g = gcd(n, d) || 1n;
-+  return { n: (sign * n) / g, d: (sign * d) / g };
-+};
-+export const sameFraction = (a, b) => Boolean(a && b) && a.n === b.n && a.d === b.d;
-+export const add = (a, b) => fraction(a.n * b.d + b.n * a.d, a.d * b.d);
-+export const multiply = (a, b) => fraction(a.n * b.n, a.d * b.d);
-+export const negate = (a) => ({ n: -a.n, d: a.d });
-+export const isWhole = (a) => a.d === 1n;
-+/** A fraction as a number, for tolerances only. */
-+export const approximate = (a) => Number(a.n) / Number(a.d);
-+/** Whether n/d ends as a decimal, and that decimal's text (no sign handling surprises). */
-+export const terminatingDecimal = (a) => {
-+  let d = a.d;
-+  let places = 0;
-+  for (const prime of [2n, 5n]) while (d % prime === 0n) d /= prime;
-+  if (d !== 1n) return null;
-+  let scaled = a.n < 0n ? -a.n : a.n;
-+  let denominator = a.d;
-+  while (denominator !== 1n) {
-+    scaled *= 10n;
-+    const g = gcd(scaled, denominator);
-+    scaled /= g; denominator /= g;
-+    places += 1;
-+    if (places > 40) return null;
-+  }
-+  const digits = scaled.toString().padStart(places + 1, '0');
-+  const text = places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits;
-+  return `${a.n < 0n ? '-' : ''}${text}`;
-+};
-+
-+const MINUS = /[\u2212\u2013\u2014\u2010\u2011\u2012\uFE63\uFF0D]/g;
-+const INVISIBLE = /[\u200B\u200C\u200D\u200E\u2060\u00AD\uFEFF]/g;
-+const SPACE = /[\u00A0\u2000-\u200B\u202F\u205F\u3000\uFEFF\t]/g;
-+const FULL_WIDTH = /[\uFF01-\uFF5E]/g;
-+
-+const plainFaces = (text) => String(text)
-+  .replace(FULL_WIDTH, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
-+  .replace(/[\u{1D7CE}-\u{1D7FF}]/gu, (character) => String((character.codePointAt(0) - 0x1D7CE) % 10))
-+  .replace(INVISIBLE, '')
-+  .replace(MINUS, '-')
-+  .replace(SPACE, ' ')
-+  .replace(/[\u2044\u2215]/g, '/');
-+
-+const decimalOf = (digits) => {
-+  const match = /^(\d*)(?:\.(\d*))?$/.exec(digits);
-+  if (!match || (!match[1] && !match[2])) return null;
-+  const places = (match[2] || '').length;
-+  return fraction(BigInt(`${match[1] || '0'}${match[2] || ''}`), 10n ** BigInt(places));
-+};
-+
-+const unsigned = (source) => {
-+  let text = source.trim();
-+  // 1,200 and 1,200.50: commas only between groups of three.
-+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(text)) text = text.replace(/,/g, '');
-+  const simple = decimalOf(text);
-+  if (simple) return simple;
-+  let match = /^(\d+(?:\.\d+)?)\s*(?:e|E)\s*([+-]?\d+)$/.exec(text) || /^(\d+(?:\.\d+)?)\s*(?:\*|×|·|\\times|\\cdot|x)\s*10\s*\^\s*\{?\(?\s*([+-]?\d+)\s*\)?\}?$/.exec(text);
-+  if (match) {
-+    const base = decimalOf(match[1]);
-+    const power = BigInt(match[2]);
-+    if (power > 60n || power < -60n) return null;
-+    return power >= 0n ? multiply(base, fraction(10n ** power)) : multiply(base, fraction(1n, 10n ** -power));
-+  }
-+  match = /^(\d+)\s*\/\s*(\d+)$/.exec(text) || /^\\d?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}$/.exec(text);
-+  if (match) return fraction(BigInt(match[1]), BigInt(match[2]));
-+  match = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(text) || /^(\d+)\s*\\d?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}$/.exec(text);
-+  if (match) {
-+    const part = fraction(BigInt(match[2]), BigInt(match[3]));
-+    return part && add(fraction(BigInt(match[1])), part);
-+  }
-+  return null;
-+};
-+
-+/** The value of a typed number, or null when this reader does not read it. */
-+export const readNumber = (input) => {
-+  let text = plainFaces(input).trim().replace(/\.$/, (dot, at, whole) => (/\d\.$/.test(whole) && !/\.\d*\.$/.test(whole) ? '' : dot));
-+  let unit = null;
-+  let percent = false;
-+  const currency = /^([+-]?)\s*\$\s*/.exec(text);
-+  if (currency) { unit = '$'; text = `${currency[1]}${text.slice(currency[0].length)}`; }
-+  if (/%$/.test(text)) { percent = true; text = text.slice(0, -1).trim(); }
-+  const degrees = /\s*(°|deg|degrees)$/.exec(text);
-+  if (degrees) { unit = '°'; text = text.slice(0, degrees.index); }
-+  const word = /^([^A-Za-z]*\d[^A-Za-z]*?)\s*([A-Za-z]{1,12}(?:\^?[23]|[²³])?)$/.exec(text);
-+  if (word && !/[eE]$/.test(word[2]) && !/^x$/.test(word[2])) { unit = word[2]; text = word[1].trim(); }
-+  let sign = 1n;
-+  const wrapped = /^\(\s*(.*)\s*\)$/.exec(text);
-+  if (wrapped && !/[()]/.test(wrapped[1])) text = wrapped[1];
-+  const signed = /^([+-])\s*(.*)$/.exec(text);
-+  if (signed) { if (signed[1] === '-') sign = -1n; text = signed[2]; }
-+  const inner = /^\(\s*(.*)\s*\)$/.exec(text);
-+  if (inner && !/[()]/.test(inner[1])) text = inner[1];
-+  // A sign inside a fraction: 3/-4, (-3)/4, \frac{-3}{4}.
-+  let value = unsigned(text);
-+  if (!value) {
-+    const parts = /^\(?\s*([+-]?)\s*(\d+)\s*\)?\s*\/\s*\(?\s*([+-]?)\s*(\d+)\s*\)?$/.exec(text) || /^\\d?frac\s*\{\s*([+-]?)\s*(\d+)\s*\}\s*\{\s*([+-]?)\s*(\d+)\s*\}$/.exec(text);
-+    if (parts) {
-+      value = fraction(BigInt(parts[2]), BigInt(parts[4]));
-+      if (value && (parts[1] === '-') !== (parts[3] === '-')) value = negate(value);
-+    }
-+  }
-+  if (!value) return null;
-+  if (sign < 0n) value = negate(value);
-+  if (percent) value = multiply(value, fraction(1n, 100n));
-+  return { ...value, percent, unit };
-+};
-diff --git a/scripts/lib/graderMassTest/report.mjs b/scripts/lib/graderMassTest/report.mjs
+diff --git a/tests/platform/helpers/graderMassTest/report.mjs b/tests/platform/helpers/graderMassTest/report.mjs
 new file mode 100644
 index 000000000..9f09b247a
 --- /dev/null
-+++ b/scripts/lib/graderMassTest/report.mjs
++++ b/tests/platform/helpers/graderMassTest/report.mjs
 @@ -0,0 +1,48 @@
 +/*
 + * THE GRADER MASS TEST'S FINDINGS, AS A TABLE PEOPLE CAN RULE ON.
@@ -881,11 +1066,11 @@ index 000000000..9f09b247a
 +  lines.push('');
 +  return lines.join('\n');
 +};
-diff --git a/scripts/lib/graderMassTest/run.mjs b/scripts/lib/graderMassTest/run.mjs
+diff --git a/tests/platform/helpers/graderMassTest/run.mjs b/tests/platform/helpers/graderMassTest/run.mjs
 new file mode 100644
-index 000000000..cf646ade0
+index 000000000..cc899ae11
 --- /dev/null
-+++ b/scripts/lib/graderMassTest/run.mjs
++++ b/tests/platform/helpers/graderMassTest/run.mjs
 @@ -0,0 +1,507 @@
 +/*
 + * THE GRADER MASS TEST: EVERY TYPED BOX, EVERY SPELLING CLASS, EVERY GRADER.
@@ -930,29 +1115,29 @@ index 000000000..cf646ade0
 + */
 +import { createRequire } from 'node:module';
 +
-+import { sameValue } from '../../../functions/shared/answerEquivalence.mjs';
-+import { matchesFieldAnswer } from '../../../functions/shared/answerUtils.mjs';
-+import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../../functions/shared/ordinaryResponseGrading.mjs';
-+import { fieldTexts, questionTexts } from '../../../functions/shared/lineFormPolicy.mjs';
-+import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
-+import { gradeServerResponse } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
-+import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
-+import { gradeResponseField } from '../../../src/grading/fieldGrader.js';
-+import { formatProblemForResponse } from '../../../src/platform/interaction/answerShapeGuard.js';
-+import { loadAnswerForms, withAnswerFormsApplied } from '../../../src/platform/interaction/useAnswerFormRules.js';
-+import '../../../functions/shared/formSpecificFieldGrading.mjs';
-+import { pathEntryProblem } from '../../../src/platform/path/pathResponseEntry.js';
++import { sameValue } from '../../../../functions/shared/answerEquivalence.mjs';
++import { matchesFieldAnswer } from '../../../../functions/shared/answerUtils.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../../../functions/shared/ordinaryResponseGrading.mjs';
++import { fieldTexts, questionTexts } from '../../../../functions/shared/lineFormPolicy.mjs';
++import { deliveredQuestionForGrading } from '../../../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from '../../../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { typedEntryNotice } from '../../../../functions/shared/typedEntryGuard.mjs';
++import { gradeResponseField } from '../../../../src/grading/fieldGrader.js';
++import { formatProblemForResponse } from '../../../../src/platform/interaction/answerShapeGuard.js';
++import { loadAnswerForms, withAnswerFormsApplied } from '../../../../src/platform/interaction/useAnswerFormRules.js';
++import '../../../../functions/shared/formSpecificFieldGrading.mjs';
++import { pathEntryProblem } from '../../../../src/platform/path/pathResponseEntry.js';
 +import { bankQuestions, secureQuestions } from './corpus.mjs';
-+import { screenVerdict, serverVerdict, typedBoxesOf, verdictsAgree } from '../gradingParityAudit/audit.mjs';
-+import { compareToKey } from '../gradingParityAudit/mathOracle.mjs';
-+import { realItems } from '../gradingParityAudit/realItems.mjs';
-+import { fieldKind } from '../gradingParityAudit/studentAnswers.mjs';
++import { screenVerdict, serverVerdict, typedBoxesOf, verdictsAgree } from '../../../../scripts/lib/gradingParityAudit/audit.mjs';
++import { compareToKey } from '../../../../scripts/lib/gradingParityAudit/mathOracle.mjs';
++import { realItems } from '../../../../scripts/lib/gradingParityAudit/realItems.mjs';
++import { fieldKind } from '../../../../scripts/lib/gradingParityAudit/studentAnswers.mjs';
 +import { approximate, readNumber } from './exactNumber.mjs';
 +import { readBack, readKey, variantsFor } from './variants.mjs';
 +
 +const require = createRequire(import.meta.url);
-+const mathPath = require('../../../functions/lib/mathPath.js');
-+const secureItems = require('../../../functions/lib/secureItems.js');
++const mathPath = require('../../../../functions/lib/mathPath.js');
++const secureItems = require('../../../../functions/lib/secureItems.js');
 +
 +await loadAnswerForms();
 +
@@ -1394,11 +1579,11 @@ index 000000000..cf646ade0
 +  merged.open = [...open.values()].sort((a, b) => b.total - a.total);
 +  return merged;
 +};
-diff --git a/scripts/lib/graderMassTest/structured.mjs b/scripts/lib/graderMassTest/structured.mjs
+diff --git a/tests/platform/helpers/graderMassTest/structured.mjs b/tests/platform/helpers/graderMassTest/structured.mjs
 new file mode 100644
-index 000000000..dd4e5300d
+index 000000000..2b4b6fd02
 --- /dev/null
-+++ b/scripts/lib/graderMassTest/structured.mjs
++++ b/tests/platform/helpers/graderMassTest/structured.mjs
 @@ -0,0 +1,1184 @@
 +/*
 + * THE GRADER MASS TEST: THE FIVE CORPORA WHOSE ANSWER IS NOT ONE TYPED BOX.
@@ -1437,29 +1622,29 @@ index 000000000..dd4e5300d
 +  gradeSystemResponse,
 +  normalizeOrdinaryResponse,
 +  systemSolutionKey,
-+} from '../../../functions/shared/ordinaryResponseGrading.mjs';
-+import { checkChoiceAnswer, checkEquationAnswer, checkLineAnswer } from '../../../functions/shared/lineGraphGrading.mjs';
-+import { generateLineQuestionForSlot, listLineSlots } from '../../../functions/shared/lineGraphGenerator.mjs';
-+import { LINE_VERDICT } from '../../../functions/shared/lineGraphRules.mjs';
-+import { buildPrivateToolGrading, gradePathResponse, isPathEligible } from '../../../functions/shared/pathToolContracts.mjs';
-+import { QUESTION_TYPE_CATALOG } from '../../../functions/shared/questionTypeCatalog.mjs';
-+import { withPromptRelationSource } from '../../../functions/shared/runtime/stepAlgebraRelationRouting.mjs';
-+import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
-+import { gradeServerResponse, gradeToolWork } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
-+import { gradeStepAlgebraFinalAnswer } from '../../../functions/shared/serverGrading/stepAlgebraFinalAnswer.mjs';
++} from '../../../../functions/shared/ordinaryResponseGrading.mjs';
++import { checkChoiceAnswer, checkEquationAnswer, checkLineAnswer } from '../../../../functions/shared/lineGraphGrading.mjs';
++import { generateLineQuestionForSlot, listLineSlots } from '../../../../functions/shared/lineGraphGenerator.mjs';
++import { LINE_VERDICT } from '../../../../functions/shared/lineGraphRules.mjs';
++import { buildPrivateToolGrading, gradePathResponse, isPathEligible } from '../../../../functions/shared/pathToolContracts.mjs';
++import { QUESTION_TYPE_CATALOG } from '../../../../functions/shared/questionTypeCatalog.mjs';
++import { withPromptRelationSource } from '../../../../functions/shared/runtime/stepAlgebraRelationRouting.mjs';
++import { deliveredQuestionForGrading } from '../../../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse, gradeToolWork } from '../../../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeStepAlgebraFinalAnswer } from '../../../../functions/shared/serverGrading/stepAlgebraFinalAnswer.mjs';
 +import {
 +  equationWorkspaceWork,
 +  relationWorkspaceWork,
 +  resolveStepAlgebraMode,
 +  stepAlgebraWorkGrader,
-+} from '../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
-+import { gradeWorkWithGrader } from '../../../functions/shared/serverGrading/toolWorkGrading.mjs';
-+import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../functions/shared/solverRace.mjs';
-+import { gradeSolverRaceRelation } from '../../../functions/shared/solverRaceEquivalence.mjs';
-+import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
-+import { generateQuestion } from '../../../src/problemGenerator.js';
-+import { familyQuestionCorpus, pathBankQuestions } from '../graderFuzz/corpus.mjs';
-+import { realItems } from '../gradingParityAudit/realItems.mjs';
++} from '../../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../../functions/shared/solverRace.mjs';
++import { gradeSolverRaceRelation } from '../../../../functions/shared/solverRaceEquivalence.mjs';
++import { inequalitySolutionRepresentationStages } from '../../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
++import { generateQuestion } from '../../../../src/problemGenerator.js';
++import { familyQuestionCorpus, pathBankQuestions } from '../../../../scripts/lib/graderFuzz/corpus.mjs';
++import { realItems } from '../../../../scripts/lib/gradingParityAudit/realItems.mjs';
 +import { add, approximate, fraction, isWhole, multiply, negate, readNumber, sameFraction, terminatingDecimal } from './exactNumber.mjs';
 +import { REFUSED, confirmedVariants, factsOf, timedCall, yes } from './run.mjs';
 +import { readBack, readKey, variantsFor } from './variants.mjs';
@@ -1809,7 +1994,7 @@ index 000000000..dd4e5300d
 +let demoBank = null;
 +const demoQuestions = () => {
 +  if (!demoBank) {
-+    const sets = JSON.parse(readFileSync(new URL('../../../src/demo/demoAssignmentBank.json', import.meta.url), 'utf8'));
++    const sets = JSON.parse(readFileSync(new URL('../../../../src/demo/demoAssignmentBank.json', import.meta.url), 'utf8'));
 +    demoBank = list(sets).flatMap((set) => list(set.questions));
 +  }
 +  return demoBank;
@@ -2584,11 +2769,11 @@ index 000000000..dd4e5300d
 +    if (runner) runner(run, { limit, seats, draws });
 +  }
 +};
-diff --git a/scripts/lib/graderMassTest/variants.mjs b/scripts/lib/graderMassTest/variants.mjs
+diff --git a/tests/platform/helpers/graderMassTest/variants.mjs b/tests/platform/helpers/graderMassTest/variants.mjs
 new file mode 100644
 index 000000000..aeb752c07
 --- /dev/null
-+++ b/scripts/lib/graderMassTest/variants.mjs
++++ b/tests/platform/helpers/graderMassTest/variants.mjs
 @@ -0,0 +1,460 @@
 +/*
 + * WHAT A REAL STUDENT TYPES FOR ONE KEY, BY CLASS, FOR THE GRADER MASS TEST.
@@ -3050,187 +3235,3 @@ index 000000000..aeb752c07
 +  }
 +  return 'unread';
 +};
-diff --git a/scripts/mass-test-graders.mjs b/scripts/mass-test-graders.mjs
-new file mode 100644
-index 000000000..1f45ed73d
---- /dev/null
-+++ b/scripts/mass-test-graders.mjs
-@@ -0,0 +1,65 @@
-+#!/usr/bin/env node
-+/**
-+ * THE GRADER MASS TEST (scripts/lib/graderMassTest; docs/architecture/GRADER_MASS_TEST.md).
-+ *
-+ * Every typed box of every lesson item, every typed field of every My Math
-+ * Path and CCMR bank and of every secure test, and the tool boxes (Step
-+ * Algebra, systems, Solver Race, Graph the Line, the single-box kinds), answered in every spelling class a student really
-+ * types (variants.mjs), through every grader that reads such a box, with each
-+ * verdict held to an independent reading of the answer.
-+ *
-+ *   node scripts/mass-test-graders.mjs                       everything, one process
-+ *   node scripts/mass-test-graders.mjs --corpus lessons      one corpus (lessons | banks | secure | stepAlgebra |
-+ *                                                            systems | solverRace | lineGraph | scalar)
-+ *   node scripts/mass-test-graders.mjs --shard 0/4 --out s0.json
-+ *                                                            one of four shards (run four side by side)
-+ *   node scripts/mass-test-graders.mjs --merge s0.json s1.json ... --out all.json --markdown findings.md
-+ *                                                            fold shards into one report
-+ *   --limit N      only the first N boxes of each corpus (a quick look)
-+ *   --slow-ms N    what one verdict may take before it is a finding (500)
-+ *
-+ * It always exits 0 unless a grader threw or a verdict was slower than
-+ * --slow-ms: what it finds is a table for people to rule on, cause by cause,
-+ * not a gate. The gate is tests/platform/graderMassTest.test.mjs, which holds
-+ * a fixed slice to the causes listed in scripts/grader-mass-test-known.json.
-+ *
-+ * Read only: it writes only --out and --markdown.
-+ */
-+import './lib/operatorLoadGuard.mjs';
-+import { readFileSync, writeFileSync } from 'node:fs';
-+import { findingsMarkdown } from './lib/graderMassTest/report.mjs';
-+import { mergeResults, runMassTest } from './lib/graderMassTest/run.mjs';
-+
-+const argOf = (name, fallback = null) => {
-+  const index = process.argv.indexOf(name);
-+  return index >= 0 ? process.argv[index + 1] : fallback;
-+};
-+const out = argOf('--out');
-+const markdown = argOf('--markdown');
-+
-+let result;
-+if (process.argv.includes('--merge')) {
-+  const files = [];
-+  for (let at = process.argv.indexOf('--merge') + 1; at < process.argv.length && !process.argv[at].startsWith('--'); at += 1) files.push(process.argv[at]);
-+  result = mergeResults(files.map((file) => JSON.parse(readFileSync(file, 'utf8'))));
-+} else {
-+  const [index, of] = (argOf('--shard', '0/1')).split('/').map(Number);
-+  const one = await runMassTest({
-+    corpora: argOf('--corpus') ? argOf('--corpus').split(',') : undefined,
-+    shard: { index, of },
-+    limit: argOf('--limit') ? Number(argOf('--limit')) : Infinity,
-+    slowMs: Number(argOf('--slow-ms', '500')) || 500,
-+  });
-+  result = of === 1 ? mergeResults([one]) : one;
-+}
-+
-+const { counts } = result;
-+console.log(`grader mass test: ${counts.boxes} boxes (${counts.boxesWithVariants} with variants), ${counts.variants} variants, ${counts.graderCalls} verdicts, ${Math.round(result.ms / 1000)} s`);
-+console.log(`  right ${counts.byExpect.right}, wrong ${counts.byExpect.wrong}, open ${counts.byExpect.open}; dropped as unconfirmed ${counts.dropped}; wrong-box pairs ${counts.wrongBoxPairs}`);
-+const byType = {};
-+for (const cause of result.causes) byType[cause.type] = (byType[cause.type] || 0) + cause.count;
-+console.log(`  findings by type: ${JSON.stringify(byType)} in ${result.causes.length} causes`);
-+for (const [name, slot] of Object.entries(result.timing)) console.log(`  ${name}: ${slot.calls} calls, mean ${slot.meanMs} ms, slowest ${slot.slowestMs} ms`);
-+if (out) { writeFileSync(out, `${JSON.stringify(result, null, 1)}\n`); console.log(`wrote ${out}`); }
-+if (markdown) { writeFileSync(markdown, findingsMarkdown(result)); console.log(`wrote ${markdown}`); }
-+process.exit(result.slow.length || result.causes.some((cause) => cause.type === 'threw') ? 1 : 0);
-diff --git a/tests/platform/graderMassTest.test.mjs b/tests/platform/graderMassTest.test.mjs
-new file mode 100644
-index 000000000..0dd244237
---- /dev/null
-+++ b/tests/platform/graderMassTest.test.mjs
-@@ -0,0 +1,107 @@
-+/*
-+ * THE GRADER MASS TEST, HELD (docs/architecture/GRADER_MASS_TEST.md).
-+ *
-+ * The full run (node scripts/mass-test-graders.mjs) types some 218,000
-+ * spellings into every box of every lesson, bank and secure test and takes
-+ * about eleven minutes of processor time, so it is not run here. This holds:
-+ *
-+ *   1. the exact reader and the generator it is judged by (a variant called
-+ *      "right" has the key's value, one called "wrong" has not);
-+ *   2. a fixed slice of the run, every 97th box plus a capped pass of the
-+ *      tool corpora, against scripts/grader-mass-test-known.json: a cause the
-+ *      list does not hold fails, so a new way for a right answer to be marked
-+ *      wrong, or a wrong one right, or two graders to differ, is seen here;
-+ *   3. that no grader throws, and none a student waits on is slow;
-+ *   4. that the comparison can fail: a grader made to mark a right answer
-+ *      wrong is reported as a cause the list does not hold.
-+ */
-+import test from 'node:test';
-+import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
-+import { fraction, readNumber, sameFraction } from '../../scripts/lib/graderMassTest/exactNumber.mjs';
-+import { readBack, readKey, variantsFor } from '../../scripts/lib/graderMassTest/variants.mjs';
-+import { confirmedVariants, createRun, runMassTest } from '../../scripts/lib/graderMassTest/run.mjs';
-+
-+const known = JSON.parse(readFileSync(new URL('../../scripts/grader-mass-test-known.json', import.meta.url), 'utf8'));
-+const nameOf = (cause) => `${cause.type} | ${cause.cls.replace(/^(\w+): (value: )?/, '')}`;
-+
-+test('the exact reader reads a number the ways a student types it, and nothing else', () => {
-+  const same = (text, n, d = 1n) => assert.ok(sameFraction(readNumber(text), fraction(n, d)), `${JSON.stringify(text)} is ${n}/${d}`);
-+  same('12', 12n); same('-3/4', -3n, 4n); same('0.750', 3n, 4n); same('1 1/2', 3n, 2n); same('-1 1/2', -3n, 2n);
-+  same('1,250', 1250n); same('\\frac{6}{8}', 3n, 4n); same('\u22125', -5n); same('+7', 7n); same('.5', 1n, 2n);
-+  same('1.2×10^3', 1200n); same('\uFF11\uFF12', 12n);
-+  for (const text of ['', 'x', '1/0', '1 2 3/', '3/4/5x', '--', 'twelve']) assert.equal(readNumber(text), null, `${JSON.stringify(text)} is not a number`);
-+  assert.equal(sameFraction(readNumber('0.75'), readNumber('0.751')), false);
-+});
-+
-+test('the generator: a "right" variant has the key\'s value and a "wrong" one has not', () => {
-+  const keys = ['12', '-5', '3/4', '-3/4', '0.75', '1250', '2.5', '-0.125', '7/2', '100', '1/3'];
-+  let right = 0;
-+  let wrong = 0;
-+  for (const key of keys) {
-+    const exact = readNumber(key);
-+    assert.equal(readKey(key).kind, 'number');
-+    for (const variant of confirmedVariants({ key, field: { inputProfile: 'number' } }).variants) {
-+      const read = readNumber(variant.text);
-+      if (variant.expect === 'right') { right += 1; assert.ok(read && sameFraction(read, exact), `${JSON.stringify(variant.text)} (${variant.cls}) is ${key}`); }
-+      if (variant.expect === 'wrong') { wrong += 1; assert.ok(!read || !sameFraction(read, exact), `${JSON.stringify(variant.text)} (${variant.cls}) is not ${key}`); }
-+    }
-+  }
-+  assert.ok(right > 200 && wrong > 40, `the generator writes many of both (${right} right, ${wrong} wrong)`);
-+  // Each kind of key is read as its kind, and a variant of it reads back.
-+  assert.equal(readKey('(2, -3)').kind, 'pair');
-+  assert.equal(readKey('x = 5').kind, 'solution');
-+  assert.equal(readKey('x > -4').kind, 'bound');
-+  assert.equal(readKey('2x + 3').kind, 'math');
-+  assert.ok(variantsFor({ key: 'x > -4' }).variants.some((variant) => variant.expect === 'wrong'), 'an inequality gets its wrong direction');
-+  assert.equal(typeof readBack, 'function');
-+});
-+
-+let slice;
-+const theSlice = async () => {
-+  if (!slice) {
-+    const boxes = await runMassTest({ corpora: ['lessons', 'banks', 'secure'], shard: { index: 5, of: 97 } });
-+    const tools = await runMassTest({ corpora: ['stepAlgebra', 'systems', 'solverRace', 'lineGraph', 'scalar'], limit: 12 });
-+    slice = { boxes, tools };
-+  }
-+  return slice;
-+};
-+
-+test('a fixed slice of the run finds no cause the known list does not hold', async () => {
-+  const { boxes, tools } = await theSlice();
-+  assert.ok(boxes.counts.boxes >= 70 && boxes.counts.variants >= 1500, `the slice is a real one (${boxes.counts.boxes} boxes, ${boxes.counts.variants} variants)`);
-+  assert.ok(tools.counts.variants >= 500, `the tool corpora are in it (${tools.counts.variants} variants)`);
-+  const unlisted = [...boxes.causes, ...tools.causes].filter((cause) => !(nameOf(cause) in known.causes));
-+  assert.deepEqual(unlisted.map((cause) => `${nameOf(cause)} — e.g. ${JSON.stringify(cause.examples[0])}`), []);
-+  // The slice is not empty of findings: what the list holds is still found (until a mend's switch is on).
-+  assert.ok(boxes.causes.some((cause) => cause.type === 'right-marked-wrong'), 'the known causes are found by the slice');
-+});
-+
-+test('no grader throws, and none a student waits on takes half a second', async () => {
-+  const { boxes, tools } = await theSlice();
-+  for (const result of [boxes, tools]) {
-+    assert.deepEqual(result.causes.filter((cause) => cause.type === 'threw'), []);
-+    // Pre-Flight is a teacher's tool, not a student's grade: the full run times it, and it is not held here.
-+    assert.deepEqual(result.slow.filter((slot) => slot.grader !== 'preflight'), []);
-+  }
-+});
-+
-+test('the list holds no wrong answer marked right, and only causes the run can name', () => {
-+  const names = Object.keys(known.causes);
-+  assert.ok(names.length > 0);
-+  assert.deepEqual(names.filter((name) => name.startsWith('wrong-marked-right') || name.startsWith('threw')), []);
-+  for (const name of names) assert.match(name, /^(right-marked-wrong|right-held|graders-differ|open-graders-differ|held-and-would-be-right|routes-differ) \| \S/);
-+});
-+
-+test('it can fail: a grader that marks a right answer wrong is a cause the list does not hold', () => {
-+  const run = createRun({});
-+  run.box('test', 'number', true);
-+  run.record({
-+    corpus: 'test', id: 'made-up', box: 'answer', key: '12', kind: 'number',
-+    variant: { text: '12.0', cls: 'a class made up for this test', expect: 'right' },
-+    verdicts: { device: 'wrong', server: 'right' }, names: ['device', 'server'], student: ['device', 'server'], pairs: [['device', 'server']],
-+  });
-+  const result = run.finish();
-+  assert.ok(result.causes.length > 0, 'the disagreement is a cause');
-+  assert.ok(result.causes.every((cause) => !(nameOf(cause) in known.causes)), 'and not one the list lets through');
-+});
