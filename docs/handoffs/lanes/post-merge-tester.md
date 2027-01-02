@@ -2,6 +2,16 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 59: main `f46240325` (#1044 new student view for every student, #1045 set 3)
+
+Contains #1044 (the new student view is where every student starts; `?classic=1` is the way back) and #1045 (twelve finished pieces switched on, and look-alike characters read as their own before grading). Previous round: `79087a527`. The walk's overlay now keeps main's copy of `newStudentView.vite.config.mjs`.
+
+Walk: screens 60 of 60 PASS (both student views). Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Main's CI on this commit is green.
+
+Also tried at 1366 and 390 wide: a student with no setting gets the new view; `?classic=1` gives the old one, and the next visit without it stays old. No page errors.
+
+**Not checked:** the switches of #1045 (count by DOK, blank tool on a Test, job records, lesson web links, AI writing notes, teacher's new-lesson settings, what a class missed, the school page, moving examples and notes) and the look-alike characters. The walk's steps do not go there.
+
 ## Round 58: main `79087a527` (#1043: the keypad and guard set)
 
 Contains #1043: a phone's number keypad and focus (the question's heading after "Your turn", the task giving room to the keys, the inequality graph, fraction boxes keeping the keypad after a tablet is turned back), the support sheet, and CI's browser guard. Previous round: `39c9edb0c`. The walk's overlay now keeps main's copy of `submitWhatIsShown.mjs`, which the guard set changed.
