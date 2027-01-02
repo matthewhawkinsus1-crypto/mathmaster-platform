@@ -54,3 +54,7 @@ The division of `app-urls` is 19d's (the owner's yes: Q950); without it that job
 **Whole test set on the last tree:** 25,211 tests, 25,209 pass, none fail, 2 skipped. Lint 0, switch ledger 0. (Before the second cut of 20, which changed two browser checks only; the 218 tests that read those files pass after it.)
 
 **Audit six, 1 January:** all three TAKE. 20 was cut again for two things they found: the question list's check raced the laptop's list (it waits for the list now), and "OPEN NOW" can never be on the new Home, so the check of a prerequisite not met looks for the new Home's own words, "○ Due …".
+
+**Audit six, 2 January:** 22 as cut again, TAKE.
+
+**To watch on 22's first run on GitHub:** `app-urls-2` takes about 10 minutes now and may take 21 or 22 of its 25 on both views. If it is over 20, "Real URLs" (nearly 8 minutes on one view) goes to a job of its own.
