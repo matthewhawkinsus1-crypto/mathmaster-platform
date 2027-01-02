@@ -10,7 +10,7 @@ Every hunk is box **b**. Off, the Classic view's Class and Bell Schedule screen 
 
 - `functions/shared/teacherSettingsSurfaceSwitch.mjs` (new): the switch.
 - `src/components/teacher/startingValues/ClassicStartingValuesRow.jsx` and `classicStartingValuesWords.js` (new): the row and its words. Loaded by nothing while the switch is off.
-- `src/app/teacher/TeacherWorkspace.jsx`: the row, loaded when it is drawn, behind the switch; off, the heading alone as before.
+- `src/app/teacher/TeacherWorkspace.jsx`: the row, loaded when it is drawn, behind the switch, under the heading and above the class settings; off, the heading and the class settings as before.
 
 `vite.config.js` gains the switch's import and its one define line. That file is outside `functions/` and `src/`, so it has no record here.
 
