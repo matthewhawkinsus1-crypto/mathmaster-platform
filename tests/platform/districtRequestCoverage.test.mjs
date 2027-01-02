@@ -65,12 +65,12 @@ export const WRAPPED = Object.freeze([
   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
-  // functions/mathPathFunctions.js: thirty-two callables, two scheduled jobs and the evidence trigger.
-  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getGoalEvidenceReport', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+  // functions/mathPathFunctions.js: thirty-four callables, two scheduled jobs and the evidence trigger.
+  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
-  'removeTestQuestionsFromPathBank', 'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setMyGoal', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
+  'removeTestQuestionsFromPathBank', 'runWeeklyPathClassroomSyncNow', 'saveClassGoalCycle', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setMyGoal', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
   'startMyMathPathSession', 'submitModelingLab', 'suggestMyGoals', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
   // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
   'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
@@ -192,7 +192,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 257, wrapped: 257 },
+    callable: { functions: 259, wrapped: 259 },
     event: { functions: 11, wrapped: 10 },
     schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },

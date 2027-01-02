@@ -434,6 +434,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   studentAliases: generic(SERVER_ONLY),
   studentAnswerHistory: generic(SERVER_ONLY),
   // A student's goal, its weekly look-backs and their own words: the studentGoals functions only (the goal-setting design, 5.6).
+  classGoalCycles: generic(SERVER_ONLY),
   studentGoalCheckIns: generic(SERVER_ONLY),
   studentGoalWords: generic(SERVER_ONLY),
   studentGoals: generic(SERVER_ONLY),

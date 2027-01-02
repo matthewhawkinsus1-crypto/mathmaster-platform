@@ -181,6 +181,9 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   studentCcmrPlans: 'district',
   // A student's goal, its weekly look-backs and their own words on it: written only by the studentGoals functions,
   // stamped at the first write (the goal-setting design, 5.1; behind studentGoals, off).
+  // A class's goal cycle and its teacher's settings: written only by the goal cycle functions, stamped at the first
+  // write (functions/shared/goalCycles.mjs; behind studentGoals and the goal cycles switch, both off).
+  classGoalCycles: 'district',
   studentGoalCheckIns: 'district',
   studentGoalWords: 'district',
   studentGoals: 'district',
@@ -333,6 +336,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
+    getClassGoalCycle saveClassGoalCycle
     getGoalEvidenceReport getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans

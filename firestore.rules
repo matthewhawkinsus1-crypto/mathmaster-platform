@@ -1487,6 +1487,10 @@ service cloud.firestore {
     // A student's own words, kept apart so a time-to-live policy on
     // `expireAt` deletes them when the goal ends, even if nobody reads it again.
     match /studentGoalWords/{goalId} { allow read, write: if false; }
+    // A class's goal cycle and its teacher's settings (functions/shared/goalCycles.mjs):
+    // read and written only by the goal cycle functions, for the class's teacher
+    // of record. No browser of any role reads, lists or writes one.
+    match /classGoalCycles/{cycleId} { allow read, write: if false; }
 
     // Compact server-generated session summaries. Students never write or read
     // these directly. They contain only counts/durations already visible to the

@@ -36,6 +36,7 @@
     "/assignments/{assignmentId} list: checked",
     "/assignments/{assignmentId} update: checked",
     "/authThrottle/{docId} get,list,create,update,delete: nobody",
+    "/classGoalCycles/{cycleId} get,list,create,update,delete: nobody",
     "/classJoinCodes/{docId} get,list,create,update,delete: nobody",
     "/classPointAccounts/{accountId} create,update,delete: nobody",
     "/classPointAccounts/{accountId} get,list: checkedListByOwner",

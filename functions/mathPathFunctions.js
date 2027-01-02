@@ -1717,6 +1717,71 @@ exports.getGoalEvidenceReport = onCall(withCallerDistrict("getGoalEvidenceReport
   }
 }));
 
+/*
+ * A CLASS GOAL CYCLE (functions/shared/goalCycles.mjs; the records are functions/lib/goalCycleStore.js's). A teacher
+ * starts a cycle for a class, changes its settings and closes it. Behind the studentGoals switch AND the goal cycles
+ * switch (goalCyclesOn), both off. With studentGoals off a call is refused before any read; with only the goal cycles
+ * switch off, after the class's own record is read and before any goal or cycle record is read or written.
+ *
+ * For the class's teacher of record ONLY, exactly as getGoalEvidenceReport (goalEvidenceClass): no administrator,
+ * coordinator, co-teacher or former teacher reads or changes a class's cycle (the owner's Q125 and Q140; "it should
+ * not be dictated by administration"). In order, each refusal before the next read: a teacher; the studentGoals
+ * switch; the class and its teacher; the district known; the goal cycles switch.
+ */
+async function goalCycleClass(request) {
+  await requireTeacher(request);
+  await requireDistrictFeature("studentGoals", request.auth);
+  const classId = String(request.data?.classId || "").trim();
+  if (!classId || classId.length > 200 || classId.includes("/")) throw new HttpsError("invalid-argument", "Choose a class.");
+  const db = getFirestore();
+  const snapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
+  if (!snapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
+  const classRecord = snapshot.data() || {};
+  const teacherOfRecord = String(classRecord.teacherOfRecord || "").trim().toLowerCase();
+  // Verified and said so on the sign-in, or null: an empty email never matches a class with no teacher.
+  const email = request.auth.token.email_verified === true ? callerEmail(request) : null;
+  if (!teacherOfRecord || !email || teacherOfRecord !== email) {
+    throw new HttpsError("permission-denied", "Only the class's own teacher can see its students' goals.");
+  }
+  const tenancy = await import("./shared/districtTenancy.mjs");
+  const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
+  const known = tenancy.districtTenancy().stampNewWrites === true
+    && typeof claimed === "string" && claimed !== ""
+    && (classRecord[tenancy.DISTRICT_FIELD] === claimed || await unlabelledClassIsOf(classId, classRecord, claimed));
+  if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  const cycles = await import("./shared/goalCycles.mjs");
+  if (!cycles.goalCyclesOn()) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  return { db, classId, classRecord, teacherEmail: email };
+}
+
+/** The class's goal cycle as its teacher sees it: the running cycle, its settings and the past cycles. Reads only. */
+exports.getClassGoalCycle = onCall(withCallerDistrict("getClassGoalCycle", async (request) => {
+  const { db, classId } = await goalCycleClass(request);
+  const view = await require("./lib/goalCycleStore").cyclesForTeacher(db, { classId, now: Date.now() });
+  return { success: true, classId, ...view };
+}));
+
+/**
+ * Start a class's goal cycle (`action: "start"`, with optional setting changes), change the running cycle's settings
+ * (`"change"`, `changes: [{ key, value }]`) or close it (`"close"`). Writes one classGoalCycles record.
+ */
+exports.saveClassGoalCycle = onCall(withCallerDistrict("saveClassGoalCycle", async (request) => {
+  const { db, classId, teacherEmail } = await goalCycleClass(request);
+  const store = require("./lib/goalCycleStore");
+  const action = request.data?.action;
+  const now = Date.now();
+  try {
+    if (action === "start") await store.startCycle(db, { auth: request.auth, classId, teacherEmail, changes: request.data?.changes ?? null, now });
+    else if (action === "change") await store.changeCycle(db, { classId, changes: request.data?.changes, now });
+    else if (action === "close") await store.closeCycle(db, { classId, now });
+    else throw new HttpsError("invalid-argument", "Choose what to do with the cycle.");
+    const view = await store.cyclesForTeacher(db, { classId, now });
+    return { success: true, classId, ...view };
+  } catch (error) {
+    throw goalStoreError(error);
+  }
+}));
+
 /**
  * Teacher-only weekly Path progress for one real class.
  *

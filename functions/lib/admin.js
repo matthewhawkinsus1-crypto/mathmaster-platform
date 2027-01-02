@@ -163,6 +163,8 @@ const PREPRODUCTION_RESET_COLLECTIONS = Object.freeze([
   "studentGoals",
   "studentGoalCheckIns",
   "studentGoalWords",
+  // A class's goal cycles (functions/shared/goalCycles.mjs): test data like the goals they hold.
+  "classGoalCycles",
 ]);
 
 const PREPRODUCTION_PRESERVED_COLLECTIONS = Object.freeze([
