@@ -141,8 +141,35 @@ export const foldLookAlikeCharacters = (value) => {
     .replace(/[\u201C\u201D]/g, '"');
   return withoutFontGroups(text);
 };
-/** The text with its look-alikes read as the plain characters; as given while the switch is off. */
-export const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
+/*
+ * THREE MORE KINDS OF CHARACTER A RIGHT ANSWER ARRIVES WITH (grader mass
+ * test, causes GM-1, GM-2, GM-3). Each has its own switch, OFF AS SHIPPED:
+ * on, answers marked wrong today are marked right, which is the owner's yes,
+ * and the browser and the server must turn one on in the same release.
+ *
+ *   READ_HYPHENS_AS_MINUS   ‐ ‑ ‒ ﹣ (U+2010, U+2011, U+2012, U+FE63) are read as
+ *                           "-", as − – — and － already are.
+ *   DROP_UNSEEN_CHARACTERS  characters that take no room (soft hyphen,
+ *                           zero-width space and joiners, direction marks,
+ *                           word joiner, byte-order mark) are dropped.
+ *   READ_SLASH_LOOK_ALIKES  ⁄ ∕ (U+2044, U+2215) are read as "/", as ／ is.
+ *
+ * All three off, the text goes through untouched.
+ */
+export const READ_HYPHENS_AS_MINUS = false;
+export const DROP_UNSEEN_CHARACTERS = false;
+export const READ_SLASH_LOOK_ALIKES = false;
+const moreCharactersRead = (value) => {
+  if (!READ_HYPHENS_AS_MINUS && !DROP_UNSEEN_CHARACTERS && !READ_SLASH_LOOK_ALIKES) return value;
+  if (typeof value !== 'string') return value;
+  let text = value;
+  if (READ_HYPHENS_AS_MINUS) text = text.replace(/[\u2010-\u2012\uFE63]/g, '-');
+  if (DROP_UNSEEN_CHARACTERS) text = text.replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '');
+  if (READ_SLASH_LOOK_ALIKES) text = text.replace(/[\u2044\u2215]/g, '/');
+  return text;
+};
+/** The text with its look-alikes read as the plain characters; as given while the switches are off. */
+export const lookAlikesFolded = (value) => moreCharactersRead(FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
 
 /** What the attempt record keeps of one typed box, and what a comparison reads. */
 export const MAX_TYPED_ANSWER_LENGTH = 240;
