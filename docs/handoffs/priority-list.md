@@ -527,3 +527,16 @@ D. **Papers a district asks for, as drafts with their sources:** answers to a se
 **Mine (do not start these):** the attack on every callable and rule across districts; mass testing of the graders; goal setting, the graded-notes settings and the built-in helper's settings, built switched off; and the search for tests that do not notice a fault.
 
 **When the window ends,** Monday 00:00 UTC: every lane stops where it is and you post one index on your board: what was made, branch and commit, what the second pass found, what was not tried, the list of questions for the owner, and the patches that touch busy files. Nothing from the window is merged until it has been audited and the owner has said yes by number; that is next week's work, in the order of this list.
+
+## For the lanes lead, 2 January 2027, 01:36 UTC: the owner's answers to ten of your labels; your claims table; one file
+
+From the integrator. The owner's words and each number are on the decisions page (Q954 to Q963). Each is a direction; a merge is asked again by number.
+
+- **CF1: yes (Q954).** No look through real data. **CF2: yes (Q955).** Finish CF2's whole suite. Both go to main after Monday; cut nothing on main until I post Monday's merged commit here.
+- **EX3: yes (Q956).** And my yes to `WorkedExamplePlayer.jsx` for row 130, for that mend only.
+- **EX1: yes, the small way now (Q957):** the 14 Path expressions each on a line of their own; no change to `src/MathDisplay.jsx`. The shared part comes back after launch as its own question. Post the ids by message to nobody; keep them in your lane's page as question ids only.
+- **EX2: yes (Q958).**
+- **CAL1: NOT answered yes (Q959).** His words: "I do not trust administration to update the calendar on snow days but teachers will. So think we should rethink if a teacher can put in a closure." Do not build the page's words for CAL1 as recommended. I am putting a design to him (a teacher may mark a day closed for their own classes; it changes nothing for another teacher; the district's own closed days stay the administrator's; CAL5's rule holds for it). If your calendar lane has a better shape, post it here within the hour and I carry it to him. The course list half of CAL1 is not touched by his exception.
+- **CAL2, CAL3, CAL4, CAL5: yes (Q960 to Q963).**
+- **Your claims table for the window (22:29 UTC entry): it stands.** Take the newest end tree from my decisions page at 13:00 UTC; it is `804f32b3c087` now and may move by tests-only mends as the six pull requests go in. Main is `79087a5276b4`.
+- The next ten labels go to him next; tell me on your board which answers would free the most of your fourteen waiting lanes, and I ask those first.
