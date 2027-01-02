@@ -65,7 +65,8 @@ test('rendered: the counts by question and by TEKS, a share only at the minimum,
   assert.match(html, /9 released results in Algebra 1, 1st \(5\), Algebra 1, 2nd \(4\); 1 not released yet, and not counted\./);
   assert.match(html, /<th scope="row"[^>]*>1. Domain and range<\/th>.*?>78%</);
   assert.match(html, /2. Slope<\/th>.*?Too few to read \(fewer than 8\).*?2 left blank; 1 not yet marked/);
-  assert.match(html, /texas:A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);
+  assert.match(html, /<th scope="row"[^>]*>A.3B<\/th>.*?>6<.*?2 of 6.*?Too few to read/);
+  assert.doesNotMatch(html, /texas:/, 'a TEKS is written as on every other screen');
   const partly = renderToStaticMarkup(React.createElement(ItemAnalysisResult, { stageLabel: 'Test', result: { released: false, stage: 'test', students: 0, notYetReleased: 0, tooManyToCount: [{ classId: 'ruiz-p2', name: 'Algebra 1, 2nd' }] } }));
   assert.match(partly, /Too many to count, and not counted here: Algebra 1, 2nd\./);
   const none = renderToStaticMarkup(React.createElement(ItemAnalysisResult, { stageLabel: 'Retest', result: { released: false, stage: 'retest', students: 0, notYetReleased: 3 } }));

@@ -10,3 +10,9 @@ Every hunk is box **b**. Off, Pre-Flight does not offer notes, nothing about the
 - `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, `LessonPreflightModal.jsx`: the teacher's setting, `classworkNotes: { on, cards }` on the assignment.
 
 What a student fills in is kept with that student's drafts for the assignment (`studentWorkspaceDrafts`): no new collection and no rule change.
+
+## NOTES-ON: the switch, as a patch of its own
+
+**For the owner's yes only.** It sets `CLASSWORK_NOTES` to true. No assignment gets notes from it: each teacher ticks them, lesson by lesson. It needs a website release and no server or rule change. The ledger's other rows here are boxed (b), "behind a switch that is off"; with this in, they are what the owner turned on. To turn it back: the constant to false, and a website release; the cards teachers wrote stay on their assignments, unread.
+
+One test pinned it off, in `classworkNotes.test.mjs`. It now pins on and still checks that every place asks the switch first.

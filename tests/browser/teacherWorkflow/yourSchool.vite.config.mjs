@@ -2,7 +2,7 @@
  * The teacher-workflow harness (vite.config.mjs) with Administration's "Your
  * school" switched ON, for its browser check (yourSchoolJourneys.mjs). Test
  * only: the app's own vite.config.js defines the switch from
- * src/platform/admin/yourSchoolSwitch.js, which stays false
+ * src/platform/admin/yourSchoolSwitch.js, which ships true
  * (tests/platform/yourSchool.test.mjs).
  *
  *   npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --host 127.0.0.1 --port 5293 --strictPort

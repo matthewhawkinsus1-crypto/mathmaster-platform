@@ -1,7 +1,7 @@
 /*
  * AN UNTOUCHED TOOL ON A SECURE TEST IS "UNANSWERED", AND NO SCORE MOVES.
  *
- * functions/lib/testBlankAnswer.js: off as shipped. Every tool a secure Test
+ * functions/lib/testBlankAnswer.js: on as shipped. Every tool a secure Test
  * can carry is opened for real, left alone, and finalized the way a Test is,
  * with the switch off and on. Between the two only the `unanswered` label, the
  * answered count and the tool work kept with the response may differ.
@@ -15,7 +15,7 @@ import { BLANK_OPENING_SCENES } from './fixtures/blankOpeningScenes.mjs';
 import { openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
 
 const require = createRequire(import.meta.url);
-const { TEST_BLANK_ANSWER_SWITCHES, standInTestBlankAnswerSwitchesForTest } = require('../../functions/lib/testBlankAnswer.js');
+const { TEST_BLANK_ANSWER_SWITCHES, standInTestBlankAnswerSwitchesForTest, testsUseToolBlankRule } = require('../../functions/lib/testBlankAnswer.js');
 const secureItems = require('../../functions/lib/secureItems.js');
 const secureExamItems = require('../../functions/lib/secureExamItems.js');
 const secureExam = require('../../functions/lib/secureExam.js');
@@ -53,8 +53,9 @@ const finalize = async (question, work, useToolRule) => {
 };
 const gradingOf = ({ grading }) => ({ score: grading.score, isCorrect: grading.isCorrect });
 
-test('off as shipped', () => {
-  assert.deepEqual(TEST_BLANK_ANSWER_SWITCHES, { useToolRule: false });
+test('on as shipped', () => {
+  assert.deepEqual(TEST_BLANK_ANSWER_SWITCHES, { useToolRule: true });
+  assert.equal(testsUseToolBlankRule(), true);
 });
 
 test('GENERATED: every tool a Test can carry, left untouched: the score is the same off and on, and only the label and the count differ', async () => {

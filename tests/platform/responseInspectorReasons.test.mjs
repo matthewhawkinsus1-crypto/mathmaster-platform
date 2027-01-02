@@ -207,7 +207,7 @@ test('a dropped percent sign, a decimal comma, other digits and a fraction chara
     [{ id: 'r2', label: 'r²', answer: 0.49 }, '49%', '0.49', 'percent', 'r²: typed 49%, read by the grader as 49.', 'The grader dropped the percent sign. Read as 0.49, it matches the key.'],
     [{ id: 'r2', label: 'r²', answer: 0.49 }, '49\\%', '0.49', 'percent', 'r²: typed 49\\%, read by the grader as 49.', 'The grader dropped the percent sign. Read as 0.49, it matches the key.'],
     [{ id: 'r2', label: 'r²', answer: 0.49 }, '0,49', '0.49', 'decimal-comma', 'r²: typed 0,49.', 'The grader does not read a comma as a decimal point. Read as 0.49, it matches the key.'],
-    [{ id: 'n', label: 'n', answer: 49 }, '４９', '49', 'digits', 'n: typed ４９.', 'The grader does not read the digits ４ ９. Read as 49, it matches the key.'],
+    [{ id: 'n', label: 'n', answer: 49 }, '٤٩', '49', 'digits', 'n: typed ٤٩.', 'The grader does not read the digits ٤ ٩. Read as 49, it matches the key.'],
     [{ id: 'm', label: 'm', answer: 2.5 }, '2½', '2 1/2', 'fraction-character', 'm: typed 2½.', 'The grader does not read the fraction ½. Read as 2 1/2, it matches the key.'],
   ];
   for (const [field, typed, reading, rule, first, second] of cases) {
@@ -217,6 +217,13 @@ test('a dropped percent sign, a decimal comma, other digits and a fraction chara
     assert.equal(found.parts[0].reading, reading, typed);
     assert.equal(found.parts[0].rules[0].rule, rule, typed);
     assert.deepEqual(linesOf(found), [first, second], typed);
+  }
+  // Full-width and mathematical digits are read as plain ones (FOLD_LOOK_ALIKE_CHARACTERS): right, with nothing to explain.
+  for (const typed of ['４９', '𝟒𝟗']) {
+    const work = { question: multiAnswer([{ id: 'n', label: 'n', answer: 49 }]), response: fieldsResponse({ n: typed }) };
+    const model = inspect(work);
+    assert.equal(reason(model, 'parser-changed-input'), null, typed);
+    assert.equal(gradeServerResponse(work).isCorrect, true, typed);
   }
 });
 

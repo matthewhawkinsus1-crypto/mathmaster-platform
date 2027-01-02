@@ -39,6 +39,7 @@
 {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
 {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
 {"key":"8922503200bee59f","at":"+1427","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
+{"key":"8e6e2a0087cfca90","at":"+406","box":"a","what":"LESSON_LINK_CHECK on (Q915): a new lesson with a web address in it waits in Pre-Flight until the teacher keeps or removes each one (lessonLinksPreflight.test.mjs)"},
 {"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
 {"key":"90ddb0e691e2f908","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)"},
 {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},

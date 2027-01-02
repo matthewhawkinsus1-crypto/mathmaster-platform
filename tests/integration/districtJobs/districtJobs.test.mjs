@@ -122,6 +122,7 @@ const db = getFirestore(initializeApp({ projectId: PROJECT }, 'district-jobs-tes
 
 // Each run reads the district records afresh (the reader keeps its answer a minute per server instance).
 const districtRecords = functionsRequire('./lib/districtRecords.js');
+const scheduledRuns = functionsRequire('./lib/scheduledRunRecord.js');
 
 const standIn = new Module(requestPath);
 standIn.filename = requestPath;
@@ -402,7 +403,7 @@ const AS_SHIPPED = null;
 const SCOPED = { ...TWO_DISTRICTS, scopeJobWalks: true };
 
 /** One run of a job on a fresh world: the passes it made, and what the run itself answered. */
-const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare = null, oneDistrict = false } = {}) => {
+const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare = null, oneDistrict = false, recordRuns = false } = {}) => {
   await clearEmulator();
   const nowMs = Date.now();
   await seedEmulator(db, await worldFor(nowMs, { oneDistrict }), { project: PROJECT });
@@ -415,6 +416,9 @@ const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare =
   const listing = [];
   runQueries = listing;
   const restore = standInDistrictTenancyForTest(switches);
+  // Every measurement here is what the job itself asks and changes, so its run record (on as shipped) is stood in as
+  // off by name; the last test turns it on by leaving it as shipped (`recordRuns`), and holds what it adds.
+  const restoreRuns = recordRuns ? () => {} : scheduledRuns.standInScheduledRunSwitchesForTest({ recordScheduledRuns: false });
   // What the run logged as errors (the logger the request wrapper requires).
   const logged = [];
   const logger = functionsRequire('firebase-functions/logger');
@@ -429,6 +433,7 @@ const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare =
   } finally {
     logger.error = loggerError;
     restore();
+    restoreRuns();
     runQueries = null;
     failIn = null;
   }
@@ -1169,5 +1174,28 @@ test('as shipped (the second settings release), one active district, every recor
     assert.deepEqual(shipped.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: one pass, the current district's, with no error`);
     assert.deepEqual(settingsReadAlike(onlyA(shipped)), settingsReadAlike(onlyA(fromTheShared)), `${name}: the same queries and the same records changed as R7 shipped`);
     assert.deepEqual(shipped.network, fromTheShared.network, `${name}: the same calls outside the database`);
+  }
+});
+
+/*
+ * AS SHIPPED, WITH THE RUN RECORD ON (recordScheduledRuns). Each job's one pass asks and changes what it does with
+ * the record off, and leaves one record of the run beside it: the job, the district and how it ended.
+ */
+test('as shipped, every job leaves one record of its run, and asks and changes nothing else that it does not with the record off', async () => {
+  assert.equal(scheduledRuns.SCHEDULED_RUN_SWITCHES.recordScheduledRuns, true);
+  const prepare = async () => { await copySettings(); await stampEveryRecord(); };
+  const isRunRecord = (write) => write.includes(`${scheduledRuns.SCHEDULED_RUNS_COLLECTION}/`);
+  for (const name of Object.keys(JOBS)) {
+    // eslint-disable-next-line no-await-in-loop
+    const recorded = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare, recordRuns: true });
+    // eslint-disable-next-line no-await-in-loop
+    const runs = (await db.collection(scheduledRuns.SCHEDULED_RUNS_COLLECTION).get()).docs.map((entry) => entry.data());
+    // eslint-disable-next-line no-await-in-loop
+    const without = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare });
+    assert.equal(recorded.outcome, 'done', `${name}: done`);
+    assert.deepEqual(runs.map((run) => [run.job, run.district, run[DISTRICT_FIELD], ['ok', 'off', 'partial'].includes(run.outcome), run.errorCode]), [[name, A, A, true, null]], `${name}: one record, whole`);
+    const own = onlyA(recorded);
+    assert.deepEqual({ ...own, writes: own.writes.filter((write) => !isRunRecord(write)) }, onlyA(without), `${name}: nothing else moves`);
+    assert.deepEqual(recorded.network, without.network, `${name}: the same calls outside the database`);
   }
 });

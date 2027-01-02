@@ -4,7 +4,7 @@
  * HOW TO RUN:  npm run test:challenge-finish   (every tests/integration suite)
  *
  * Two students sit the same Test and leave every tool but one as it opened:
- * one with functions/lib/testBlankAnswer.js off (as shipped), one with it on.
+ * one with functions/lib/testBlankAnswer.js off, one with it on (as shipped).
  * The recorded score, the review's marks and the Corrections plan are the
  * same. The answered count, the "unanswered" label and the mastery evidence
  * written at release are what differ.
@@ -91,10 +91,10 @@ const sit = async (studentId) => {
 
 test('off and on: the same score, marks and Corrections; the label, the count and the evidence differ', async () => {
   await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
-  const off = await sit(OFF);
-  const putBack = standInTestBlankAnswerSwitchesForTest({ useToolRule: true });
-  let on;
-  try { on = await sit(ON); } finally { putBack(); }
+  const putBack = standInTestBlankAnswerSwitchesForTest({ useToolRule: false });
+  let off;
+  try { off = await sit(OFF); } finally { putBack(); }
+  const on = await sit(ON);
 
   assert.equal(off.record.test.rawScore, Math.round(100 / TOOLS.length));
   assert.equal(on.record.test.rawScore, off.record.test.rawScore, 'the recorded score');

@@ -489,7 +489,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   classTeachingSettings: {
-    holds: 'How one class\'s new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped).',
+    holds: 'How one class\'s new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (on as shipped).',
     keyedBy: 'class id',
     studentData: [],
     other: 'teacher email',
@@ -1193,7 +1193,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   scheduledJobRuns: {
-    holds: 'One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (off as shipped).',
+    holds: 'One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (on as shipped).',
     keyedBy: 'random id',
     studentData: [],
     other: '',

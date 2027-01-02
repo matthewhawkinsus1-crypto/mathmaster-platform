@@ -10,7 +10,7 @@
  *   NOT_FOR_AI   left out on purpose, with the reason.
  */
 
-/** Names the compiler takes that the sheet's list of actions leaves out. */
+/** Names the compiler takes that the sheet's list of actions leaves out. TO_SAY is without the cards (AUTHORING_CARDS off): the cards say them all. */
 export const ACTIONS_NOT_LISTED = Object.freeze({
   TO_SAY: ['findAsymptote', 'findAxisOfSymmetry', 'findZeros', 'matchFigures', 'readTable', 'stateDomain', 'stateRange'],
   NOT_FOR_AI: {
@@ -19,7 +19,7 @@ export const ACTIONS_NOT_LISTED = Object.freeze({
   },
 });
 
-/** Actions the sheet names in its list and nowhere else: no field, no example. */
+/** Actions the sheet names in its list and nowhere else, without the cards: no field, no example. With the cards there is none. */
 export const ACTIONS_ONLY_LISTED = Object.freeze([
   'addSubtractPolynomials', 'analyzeComplex', 'analyzeConstant', 'analyzeData', 'analyzeDecreasing', 'analyzeDomain',
   'analyzeIncreasing', 'analyzeNegative', 'analyzeParabolaGeometry', 'analyzePositive', 'analyzeRange', 'analyzeSequence',

@@ -27,6 +27,7 @@ import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mj
 import { checkpointSchedulerFirestore } from './helpers/checkpointSchedulerFirestore.mjs';
 import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
 import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+import { standInRunsNotRecorded } from './helpers/runsNotRecorded.mjs';
 
 // R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
 // their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
@@ -43,6 +44,9 @@ test.after(standInDistrictsFromTheList());
 // the scope: scopeJobWalks is stood in as off, by name, and every assertion is as it was
 // (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured).
 test.after(standInJobWalksNotScopedAndClaimNotRequired());
+// recordScheduledRuns (on as shipped): these cases count what the job itself reads and writes, so the record of its
+// run is stood in as off, by name (tests/platform/helpers/runsNotRecorded.mjs says where it is measured on).
+test.after(standInRunsNotRecorded());
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireFromFunctions = createRequire(path.join(root, 'functions/classroomSectionEntry.js'));

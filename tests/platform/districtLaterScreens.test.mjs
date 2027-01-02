@@ -29,7 +29,7 @@ test('a later-loaded screen follows its switch, for the current district it is t
   for (const [screen, feature] of Object.entries(LATER_DISTRICT_SCREENS)) {
     assert.ok(DISTRICT_FEATURES[feature], `${screen} names a real switch`);
     // Every screen the current district has today stays; a switch still off
-    // for it (recommendations, until the owner turns it on) keeps its screen away.
+    // for it (studentGoals, until the owner turns it on) keeps its screen away.
     const today = current.features[feature] === true;
     assert.equal(laterScreenOn(screen), today, today ? `${screen} exists for the current district: nothing it sees changes` : `${screen} is not offered while ${feature} is off`);
     assert.equal(laterScreenOn(screen, current), today);
@@ -38,7 +38,8 @@ test('a later-loaded screen follows its switch, for the current district it is t
     assert.equal(laterScreenOn(screen, only), true, `${screen} needs ${feature} and nothing else`);
   }
   assert.equal(laterScreenOn('teacher.authoring.aiBuild'), true, 'the AI screens the current district has stay');
-  assert.equal(laterScreenOn('teacher.testItemAnalysis'), false, 'the item analysis is off for the current district too');
+  assert.equal(laterScreenOn('teacher.testItemAnalysis'), true, 'the item analysis is on for the current district');
+  assert.equal(laterScreenOn('teacher.testItemAnalysis', plain), false, 'and for no other until its record turns it on');
   // Student goals (the owner's Q48): built switched off, so neither the student's card nor the teacher's view is
   // offered, fetched or asked of the server for any district until he turns it on.
   assert.equal(laterScreenOn('student.goals'), false, 'the goal card is off for the current district too');

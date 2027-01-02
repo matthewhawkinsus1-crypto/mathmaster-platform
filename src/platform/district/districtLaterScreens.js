@@ -26,8 +26,8 @@
 /** The current district's switches that only later-loaded screens ask about. */
 export const LATER_DISTRICT_SWITCHES = Object.freeze({
   aiAssist: true,
-  // Off, for every district (the recommendations design, 8.3).
-  recommendations: false,
+  // On (the recommendations design, 8.3).
+  recommendations: true,
   // Off, for every district (the goal-setting design; the owner's Q48).
   studentGoals: false,
 });

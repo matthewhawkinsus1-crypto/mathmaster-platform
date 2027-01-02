@@ -39,8 +39,8 @@ export const DISTRICT_FEATURES = Object.freeze({
   aiAssist: Object.freeze({ requires: null, label: 'AI-assisted lesson authoring and repair' }),
   // Recommendations from student data (docs/plans/2026-12-17-recommendations-
   // from-student-data.md, on the spine). Its first slice: the item analysis of
-  // a released secure Test, facts only. Off for every district, the current
-  // one too, until the owner turns it on, and only once stamping is on.
+  // a released secure Test, facts only. On for the current district; off for
+  // any other until its own record turns it on.
   recommendations: Object.freeze({ requires: null, label: 'Recommendations from student data: secure Test item analysis' }),
   // A student picks one skill to work on, a plan, and a weekly look-back; the
   // teacher sees the class's goals (docs/plans/2026-12-20-student-goal-setting-

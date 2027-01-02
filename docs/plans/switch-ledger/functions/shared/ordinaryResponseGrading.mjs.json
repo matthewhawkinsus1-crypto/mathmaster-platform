@@ -1,11 +1,16 @@
 [
 {"key":"09337386d97a189b","at":"+309,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+{"key":"1e6933ce4a0dcc68","at":"+82","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
 {"key":"32c4ca8d8d894078","at":"+58,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 {"key":"50701889a6a1de2f","at":"+177,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 {"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
 {"key":"770beb0a3f76141e","at":"+313,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+{"key":"93020ce6a9b244cf","at":"+45","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
 {"key":"998896106426ffe4","at":"+298","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 {"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"},
+{"key":"b4d1f1c44bb47458","at":"+295,2","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+{"key":"c793f68d5e058cbf","at":"+288","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
+{"key":"df2772b9e551e34c","at":"+76,5","box":"b","what":"the literal and table boxes, the grouped-number rule and the form comparison read a typed look-alike as the plain character; the record keeps what was typed; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
 {"key":"e19e74e00dadf972","at":"+60,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 {"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
 ]

@@ -6,6 +6,7 @@
 // server the driver needs:
 //
 //   plain   `npx vite --host 127.0.0.1 --port 5199` (AUDIT_ORIGIN)
+//   still   the same pages with the moving worked examples off (AUDIT_ORIGIN)
 //   teacher the teacher-workflow harness on 5188 (TEACHER_HARNESS_ORIGIN)
 //   a11yApp the accessibility App harness, which askMyTeacherJourneys needs
 //   stubbed the emulator Vite config's stubbed services (secureAccessParity)
@@ -17,7 +18,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -29,6 +30,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 const SERVERS = {
   plain: /npx vite --host 127\.0\.0\.1 --port 5199 --strictPort/,
+  still: /npx vite --config tests\/browser\/stepAlgebraReplayStill\.vite\.config\.mjs[^\n]*--port (\d+)/,
   teacher: /npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/,
   a11yApp: /TEACHER_HARNESS_PORT=(\d+) npx vite --config tests\/browser\/accessibilityAppHarness\.vite\.config\.mjs/,
   stubbed: /npx vite --config tests\/browser\/emulator\/vite\.config\.mjs[^\n]*--port (\d+)/,
@@ -72,7 +74,9 @@ const DRIVERS = [
   // In student-teaching since the student job was split (28 minutes of its 35).
   ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],
   // The worked-example replays, out of the student job and its 35 minutes (WE-E2).
-  ['student-teacher-journeys.yml', 'student-replays', 'plain', ['stepAlgebraReplay', 'radicalReplay', 'planeReplay', 'divisionReplay']],
+  ['student-teacher-journeys.yml', 'student-replays', 'plain', ['radicalReplay', 'divisionReplay']],
+  // The still example, which a student gets where MOVING_EXPLANATIONS is off.
+  ['student-teacher-journeys.yml', 'student-replays', 'still', ['stepAlgebraReplay', 'planeReplay']],
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'stubbed', ['secureAccessParity']],
   // The secure exam's reference sheet and graphing calculator stay in the
   // test's Tab round, in the real app (student-a11y-2).
@@ -326,6 +330,7 @@ for (const [workflow, job, server, drivers] of DRIVERS) {
       assert.ok(start, `${job} starts the ${server} server before ${driver}`);
       const port = start.match(pattern)[1];
       if (server === 'plain') assert.match(step, /AUDIT_ORIGIN: "http:\/\/127\.0\.0\.1:5199"/, `${driver} is pointed at 5199`);
+      if (server === 'still') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the still example's server`);
       if (server === 'stubbed') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the stubbed server`);
       if (server === 'a11yApp') assert.match(step, new RegExp(`TEACHER_HARNESS_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the accessibility App harness`);
     });
@@ -577,5 +582,16 @@ test('every-question-renders runs the self-test and the sample, and is its own s
   assert.match(step, /EVERY_QUESTION_MODE: ci$/m, 'CI runs the self-test first, then the sample');
   for (const file of ['tests/browser/everyQuestionRenders.mjs', 'tests/browser/everyQuestionRenders.html', 'tests/browser/everyQuestionRendersMain.jsx', 'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json']) {
     assert.ok(runsOnPullRequest('student-teacher-journeys.yml', file), file);
+  }
+});
+
+// The moving example is what a student gets as shipped, and the still one what they get if it is turned off:
+// each is checked in the same job, in a server that says which it is whatever the shipped constant says.
+test('the worked example is checked moving and still', () => {
+  const job = jobsOf(read('student-teacher-journeys.yml'))['student-replays'];
+  const moving = stepsOf(job).find((step) => /stepAlgebraReplayMoving\.mjs && node tests\/browser\/planeReplayMoving\.mjs/.test(step));
+  assert.match(moving || '', /--config tests\/browser\/stepAlgebraReplayMoving\.vite\.config\.mjs/);
+  for (const [name, value] of [['Moving', 'true'], ['Still', 'false']]) {
+    assert.match(readFileSync(path.join(repo, `tests/browser/stepAlgebraReplay${name}.vite.config.mjs`), 'utf8'), new RegExp(`'globalThis\\.__MOVING_EXPLANATIONS__': '${value}'`));
   }
 });

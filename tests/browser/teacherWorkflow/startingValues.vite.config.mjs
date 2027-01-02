@@ -2,7 +2,7 @@
  * The teacher-workflow harness (vite.config.mjs) with a teacher's starting
  * values for new lessons switched ON, for startingValuesJourneys.mjs. Test
  * only: the app's own vite.config.js defines the switch from
- * functions/shared/teachingSettingsSwitch.mjs, which stays false
+ * functions/shared/teachingSettingsSwitch.mjs, which ships true
  * (tests/platform/teachingSettings.test.mjs).
  *
  *   npx vite --config tests/browser/teacherWorkflow/startingValues.vite.config.mjs --host 127.0.0.1 --port 5294 --strictPort

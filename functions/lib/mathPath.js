@@ -923,7 +923,8 @@ async function valuesEquivalent(typedValue, field) {
     const left = String(actual ?? '').trim();
     const right = String(expected ?? '').trim();
     if (field.caseSensitive && !Number.isFinite(Number(actual)) && !Number.isFinite(Number(expected))) {
-      return left === right;
+      // A typed look-alike was read plain above, so the key is read plain too.
+      return left === right || left === equivalence.lookAlikesFolded(right);
     }
     const tolerance = Math.max(0, Number(field.numericTolerance) || 0);
     // Job P: a Digital SAT student-produced response also takes the decimal

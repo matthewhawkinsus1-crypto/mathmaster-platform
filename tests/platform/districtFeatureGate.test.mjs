@@ -139,7 +139,7 @@ const withSwitches = async (features, run) => {
   }
 };
 const allOnExcept = (feature) => ({ ...Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, true])), [feature]: false });
-// A switch the district's own profile leaves off (recommendations, until the
+// A switch the district's own profile leaves off (studentGoals, until the
 // owner turns it on): with the district's own switches its callables are
 // refused before the database; the checks that a callable gets past its switch
 // run with the district's own switches and that one turned on.

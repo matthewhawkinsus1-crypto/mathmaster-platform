@@ -2,8 +2,8 @@
 
 /**
  * THE SWITCH FOR READING AN UNTOUCHED TOOL ON A SECURE TEST AS UNANSWERED.
- * OFF AS SHIPPED: any number or yes/no value in a tool's saved work counts as
- * an answer, so a data modeling lab nobody touched is "answered and wrong".
+ * ON AS SHIPPED. Off, any number or yes/no value in a tool's saved work counts
+ * as an answer, so a data modeling lab nobody touched is "answered and wrong".
  * On, the tool's own rule (shared/serverGrading/blankWork.mjs), the one its
  * Submit button follows, says whether the student entered anything.
  *
@@ -12,11 +12,11 @@
  * an unanswered item writes no mastery evidence when the Test is released, as
  * any unanswered item today. Going forward only: nothing stored is rewritten.
  *
- * Turning it on is a change here, reviewed and deployed with a release, as
+ * Turning it off is a change here, reviewed and deployed with a release, as
  * PATH_ACTIVE_TIME_SWITCHES (functions/lib/pathActiveTime.js) is.
  */
 const TEST_BLANK_ANSWER_SWITCHES = Object.freeze({
-  useToolRule: false,
+  useToolRule: true,
 });
 
 let switches = TEST_BLANK_ANSWER_SWITCHES;

@@ -22,8 +22,8 @@
 const HIGH_SCHOOL = Object.freeze(['algebra1', 'algebra2']);
 const ALGEBRA_2 = Object.freeze(['algebra2']);
 
-/** The switch. Off: the AI gets the instructions it gets today, letter for letter. */
-export const AUTHORING_CARDS = false;
+/** The switch, on as shipped. Off: the AI gets the instructions without the cards, as they were, letter for letter. */
+export const AUTHORING_CARDS = true;
 
 export const ACTION_CARDS = Object.freeze([
   /* ------------------------------------------------------------ graphs */

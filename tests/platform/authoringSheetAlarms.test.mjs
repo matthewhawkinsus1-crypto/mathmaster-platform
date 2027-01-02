@@ -23,6 +23,11 @@ import {
 const COURSES = ['algebra1', 'algebra2', 'grade6', 'grade7', 'grade8'];
 const SHEETS = Object.fromEntries(COURSES.map((courseId) => [courseId, buildAuthoringContract({ courseId })]));
 const SHEET = Object.values(SHEETS).join('\n');
+/** The instructions as they are without the cards (AUTHORING_CARDS off). */
+const SHEET_WITHOUT_CARDS = COURSES.map((courseId) => buildAuthoringContract({ courseId, cards: false })).join('\n');
+/** Each course's own list of actions: the line under its heading. */
+const listsIn = (sheet) => sheet.split('\n## Common studentActions\n').slice(1).map((rest) => rest.split('\n')[0]);
+const namesIn = (sheet) => sorted(listsIn(sheet).flatMap((list) => list.split(', ')));
 
 const CONTRACT_DIR = 'src/platform/contract/';
 const code = (file) => executableSource(readFileSync(file, 'utf8'));
@@ -32,7 +37,7 @@ const filesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e
 });
 const COMPILER = `${code(`${CONTRACT_DIR}authoringIntentV5Core.js`)}\n${code(`${CONTRACT_DIR}authoringIntentV5.js`)}`;
 /** The product's code without its comments, and without the sentences being checked. */
-const PRODUCT = ['src', 'functions/shared'].flatMap(filesUnder).filter((file) => !file.endsWith('contract/authoringContract.js')).map(code).join('\n');
+const PRODUCT = ['src', 'functions/shared'].flatMap(filesUnder).filter((file) => !/contract\/authoring(?:Contract|Cards)\.js$/.test(file)).map(code).join('\n');
 const PRODUCT_WORDS = new Set(PRODUCT.match(/[A-Za-z_$][\w$]*/g));
 
 const quoted = (text) => [...text.matchAll(/'([A-Za-z]\w*)'/g)].map((match) => match[1]);
@@ -68,17 +73,22 @@ test('stale: every thing the instructions call by a capitalised name is called t
 test('missing: every action the compiler takes is in the list the AI is given, and every action in the list is one it takes', () => {
   const taken = quoted(between(COMPILER, 'const ACTION_ALIASES = Object.freeze({', '});').replace(/^\s*'?\w+'?:/gm, ''));
   assert.ok(taken.includes('solveEquation') && taken.length > 90, 'the compiler\'s names are found');
-  assertGaps(taken.filter((action) => !AUTHORING_INTENT_V5_ACTIONS.includes(action)), allOf(ACTIONS_NOT_LISTED), 'The compiler takes an action the AI is never told of');
+  assertGaps(taken.filter((action) => !namesIn(SHEET).includes(action)), Object.keys(ACTIONS_NOT_LISTED.NOT_FOR_AI), 'The compiler takes an action the AI is never told of');
+  assertGaps(taken.filter((action) => !AUTHORING_INTENT_V5_ACTIONS.includes(action)), allOf(ACTIONS_NOT_LISTED), 'Without the cards, the compiler takes an action the AI is never told of');
   const compiler = COMPILER.replace(between(COMPILER, 'export const AUTHORING_INTENT_V5_ACTIONS', ']);'), '');
-  assert.deepEqual(AUTHORING_INTENT_V5_ACTIONS.filter((action) => !named(action, compiler)), [], 'listed, and the compiler does not know it');
+  assert.deepEqual(sorted([...AUTHORING_INTENT_V5_ACTIONS, ...namesIn(SHEET)]).filter((action) => !named(action, compiler)), [], 'listed, and the compiler does not know it');
 });
 
 test('missing: every action the AI may name is shown with its fields or an example, not only listed', () => {
-  const lines = SHEET.split('\n');
-  const isTheList = (line) => AUTHORING_INTENT_V5_ACTIONS.filter((action) => named(action, line)).length > 50;
-  assert.equal(lines.filter(isTheList).length, COURSES.length, 'one list in each course\'s instructions');
-  const rest = lines.filter((line) => !isTheList(line)).join('\n');
-  assertGaps(AUTHORING_INTENT_V5_ACTIONS.filter((action) => !named(action, rest)), ACTIONS_ONLY_LISTED, 'The AI is told an action\'s name and nothing else, so it guesses the fields');
+  const onlyListed = (sheet) => {
+    const lists = listsIn(sheet);
+    assert.equal(lists.length, COURSES.length, 'one list in each course\'s instructions');
+    assert.ok(lists.every((list) => list.split(', ').length > 30), 'and it is the list');
+    const rest = sheet.split('\n').filter((line) => !lists.includes(line)).join('\n');
+    return sorted([...AUTHORING_INTENT_V5_ACTIONS, ...namesIn(sheet)]).filter((action) => !named(action, rest));
+  };
+  assert.deepEqual(onlyListed(SHEET), [], 'with the cards, as shipped, every action is explained');
+  assertGaps(onlyListed(SHEET_WITHOUT_CARDS), ACTIONS_ONLY_LISTED, 'The AI is told an action\'s name and nothing else, so it guesses the fields');
 });
 
 test('missing: every question field the compiler carries to a student is named', () => {

@@ -1,5 +1,5 @@
 // "Your school" in Administration (docs/plans/2026-12-23-school-page-design.md, the first slice):
-// off as shipped, facts and counts only, and "nobody has recorded it" told from "there are none".
+// on as shipped, facts and counts only, and "nobody has recorded it" told from "there are none".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,8 +27,19 @@ const access = {
   teachers: [{ email: 'rowan.teacher@example.test', active: true }, { email: 'gone.teacher@example.test', active: false }],
 };
 
-test('it ships off: no tab, no address, and the build folds it out', () => {
-  assert.equal(YOUR_SCHOOL, false, "turning it on is the owner's decision");
+test('it ships on: the first tab, at its own address', async () => {
+  assert.equal(YOUR_SCHOOL, true);
+  // The address table reads the build's constant as it loads: loaded again with what the build defines.
+  globalThis.__YOUR_SCHOOL__ = YOUR_SCHOOL;
+  try {
+    const built = await import('../../src/app/routes/appUrl.js?asBuilt');
+    assert.deepEqual([...built.TEACHER_ADMIN_TABS], ['school', 'classes', 'accounts', 'ai', 'coverage', 'reset']);
+    assert.equal(built.parseAppPath('/teacher/admin/school')?.route?.adminTab, 'school');
+    assert.equal(built.teacherPathFor({ surface: 'administration', adminTab: 'school' }), '/teacher/admin/school');
+  } finally { delete globalThis.__YOUR_SCHOOL__; }
+});
+
+test('with it off: no tab, no address, and the build folds it out', () => {
   assert.deepEqual([...TEACHER_ADMIN_TABS], ['classes', 'accounts', 'ai', 'coverage', 'reset']);
   assert.notEqual(parseAppPath('/teacher/admin/school')?.route?.adminTab, 'school');
   const config = read('vite.config.js');

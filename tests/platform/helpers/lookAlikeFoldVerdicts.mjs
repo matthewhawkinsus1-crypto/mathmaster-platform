@@ -2,34 +2,34 @@
  * Every field grader's verdict on a student's text against a key (CF4,
  * lookAlikeFold.test.mjs): the secure close, the Path and Live Challenge
  * grader, the assignment matcher, and an assignment question graded on the
- * device and on the server. Run as a script with `--switch-on`, it loads the
- * graders with FOLD_LOOK_ALIKE_CHARACTERS turned on (a load hook rewrites
- * that one line of answerEquivalence.mjs, nothing else) and prints the
- * verdicts of the rows given as JSON in argv: what shipping the switch on
- * would grade. A row list too long for argv is read from stdin ("-").
- * With `--fold-first` as well, the same hook also swaps the fold and
+ * device and on the server. Run as a script with `--switch-off`, it loads the
+ * graders with FOLD_LOOK_ALIKE_CHARACTERS turned off (a load hook rewrites
+ * that one line of typedEntryGuard.mjs, nothing else) and prints the
+ * verdicts of the rows given as JSON in argv: what was graded before the
+ * switch was turned on (the owner's Q916). A row list too long for argv is read from stdin ("-").
+ * With `--fold-first`, the same hook swaps the fold and
  * asEditorSpelling in normalizeStructuralMathLive, so the rows are graded
  * with the fold read first (CF5: the order changes no verdict).
  */
 import { createRequire, register } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-export const SWITCH_LINE = 'export const FOLD_LOOK_ALIKE_CHARACTERS = false;';
+export const SWITCH_LINE = 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;';
 
 export const ORDER_CALL = 'lookAlikesFolded(asEditorSpelling(value))';
 const FOLD_FIRST_CALL = 'asEditorSpelling(lookAlikesFolded(value))';
 
-const hook = ({ foldFirst = false } = {}) => `
+const hook = ({ foldFirst = false, switchOff = false } = {}) => `
 export async function load(url, context, nextLoad) {
   const result = await nextLoad(url, context);
-  if (!url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
   let source = String(result.source);
-  if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it on');
-  source = source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = true;');
-  if (${foldFirst}) {
-    if (source.split(${JSON.stringify(ORDER_CALL)}).length !== 2) throw new Error('the fold call moved: lookAlikeFoldVerdicts.mjs cannot swap its order');
-    source = source.replace(${JSON.stringify(ORDER_CALL)}, ${JSON.stringify(FOLD_FIRST_CALL)});
+  if (${switchOff} && url.endsWith('/functions/shared/typedEntryGuard.mjs')) {
+    if (!source.includes(${JSON.stringify(SWITCH_LINE)})) throw new Error('the switch line moved: lookAlikeFoldVerdicts.mjs cannot turn it off');
+    return { ...result, source: source.replace(${JSON.stringify(SWITCH_LINE)}, 'export const FOLD_LOOK_ALIKE_CHARACTERS = false;') };
   }
+  if (!${foldFirst} || !url.endsWith('/functions/shared/answerEquivalence.mjs')) return result;
+  if (source.split(${JSON.stringify(ORDER_CALL)}).length !== 2) throw new Error('the fold call moved: lookAlikeFoldVerdicts.mjs cannot swap its order');
+  source = source.replace(${JSON.stringify(ORDER_CALL)}, ${JSON.stringify(FOLD_FIRST_CALL)});
   return { ...result, source };
 }`;
 
@@ -73,6 +73,28 @@ export const assignmentVerdictsFor = async (cases) => {
   return { switchOn: g.FOLD_LOOK_ALIKE_CHARACTERS, foldFirst: g.foldFirst, verdicts: cases.map(({ response, field }) => g.matchesFieldAnswer(response, field) === true) };
 };
 
+/** The graders of a question with one kind of box: [kind, response, key], each marked true or false (a set, its credit; `notice`, the box's own sentence). */
+export const singleVerdictsFor = async (rows) => {
+  const g = await import('../../../functions/shared/ordinaryResponseGrading.mjs');
+  const { numericSetCredit } = await import('../../../functions/shared/numericSetCredit.mjs');
+  const { FOLD_LOOK_ALIKE_CHARACTERS, sameFormPreservingExpression, sameNumberWithThousandsSeparators } = await import('../../../functions/shared/answerEquivalence.mjs');
+  const { typedEntryNotice } = await import('../../../functions/shared/typedEntryGuard.mjs');
+  const kinds = {
+    literal: (response, key) => g.gradeLiteralResponse({ acceptedAnswers: [key] }, response).isCorrect,
+    fraction: (response, key) => g.gradeFractionResponse({ answer: key }, response).isCorrect,
+    pair: (response, key) => g.gradeOrderedPairResponse({ answer: key }, response).isCorrect,
+    system: (response, key) => g.gradeSystemResponse({ answer: key }, response).isCorrect,
+    table: (response, key) => g.gradeTableResponse({ table: { answers: { a: key }, blanks: ['a'] } }, { a: response }).parts[0].isCorrect,
+    setCredit: (response, key) => numericSetCredit(response, key),
+    // What the box says before it lets the answer go ('' when it may).
+    notice: (response) => typedEntryNotice(response),
+    // Two comparisons asked directly.
+    form: (response, key) => sameFormPreservingExpression(response, key),
+    grouped: (response, key) => sameNumberWithThousandsSeparators(response, key),
+  };
+  return { switchOn: FOLD_LOOK_ALIKE_CHARACTERS, verdicts: rows.map(([kind, response, key]) => kinds[kind](response, key)) };
+};
+
 const readStdin = async () => {
   let text = '';
   for await (const chunk of process.stdin) text += chunk;
@@ -80,9 +102,10 @@ const readStdin = async () => {
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.includes('--switch-on')) register(`data:text/javascript,${encodeURIComponent(hook({ foldFirst: process.argv.includes('--fold-first') }))}`);
+  const [foldFirst, switchOff] = ['--fold-first', '--switch-off'].map((flag) => process.argv.includes(flag));
+  if (foldFirst || switchOff) register(`data:text/javascript,${encodeURIComponent(hook({ foldFirst, switchOff }))}`);
   const last = process.argv[process.argv.length - 1];
   const rows = JSON.parse(last === '-' ? await readStdin() : last);
-  const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : verdictsFor;
+  const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : process.argv.includes('--single') ? singleVerdictsFor : verdictsFor;
   process.stdout.write(JSON.stringify(await run(rows)));
 }

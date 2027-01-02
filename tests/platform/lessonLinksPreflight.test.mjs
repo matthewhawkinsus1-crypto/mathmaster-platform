@@ -22,10 +22,11 @@ const lesson = (change = {}) => ({
 });
 const reviewed = (source) => buildAssignmentV5PreflightModel(parseAssignmentBlueprintText(JSON.stringify(source)).assignmentV5, { isNewAssignment: true }).assignmentV5;
 
-test('the switch is off as shipped, and with it off the review asks about nothing', () => {
-  assert.equal(LESSON_LINK_CHECK, false);
+test('the switch is on as shipped, and every place in the review asks it first, so with it off the review asks about nothing', () => {
+  assert.equal(LESSON_LINK_CHECK, true);
   const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
   assert.match(modal, /const openLinks = useMemo\(\s*\(\) => \(LESSON_LINK_CHECK \? linksToReview\(effectiveAssignmentV5, \{ known: knownLinks, kept: keptLinks, honorsQuestion: honorsEnrichmentQuestion \}\) : \[\]\)/);
+  assert.match(modal, /const knownLinks = useMemo\(\s*\(\) => \(LESSON_LINK_CHECK && !newAssignmentRules \? collectLessonLinks\(assignmentV5\)/);
   assert.equal(lessonLinksBlocker([]), '');
   assert.deepEqual(collectReviewBlockers({ draft: { title: 'Lines' }, lessonLinks: '' }), collectReviewBlockers({ draft: { title: 'Lines' } }));
 });
@@ -86,7 +87,7 @@ test('the Honors question an AI adds is kept beside the lesson, and its address 
   const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
   assert.match(modal, /onRemoveHonorsQuestion=\{\(\) => \{ setHonorsEnrichmentQuestion\(null\);/);
   const panel = executableSource(readFileSync('src/components/teacher/LessonLinksPanel.jsx', 'utf8'));
-  assert.match(panel, /link\.places\.includes\(ADDED_HONORS_QUESTION\) && <button[^>]*onClick=\{onRemoveHonorsQuestion\}/);
+  assert.match(panel, /link\.places\.includes\(ADDED_HONORS_QUESTION\) && <button[^>]*onClick=\{\(\) => answer\(onRemoveHonorsQuestion\)\}/);
 });
 
 test('an e-mail address is not a web link, and a very long text is read at once', () => {

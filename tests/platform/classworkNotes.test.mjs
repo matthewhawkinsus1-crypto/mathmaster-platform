@@ -118,8 +118,8 @@ test('the record is kept with the student\'s drafts, belongs to no question, and
   assert.equal(seen.status, DRAFT_RECOVERY_STATUS.NOT_A_RESPONSE_DRAFT);
 });
 
-test('the switch is off as shipped, and every place that offers, saves or draws notes asks it first', async () => {
-  assert.equal(CLASSWORK_NOTES, false);
+test('the switch is on, and every place that offers, saves or draws notes asks it first', async () => {
+  assert.equal(CLASSWORK_NOTES, true);
   const { default: config } = await import('../../vite.config.js');
   const built = await config({ command: 'build', mode: 'production' });
   assert.equal(built.define['globalThis.__CLASSWORK_NOTES__'], JSON.stringify(CLASSWORK_NOTES));

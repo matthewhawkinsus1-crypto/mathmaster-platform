@@ -26,14 +26,17 @@ const set = (record, rule) => {
   globalThis.__RECORD_RIGHT_BY_DOK__ = record;
   globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ = rule;
 };
-const off = () => { delete globalThis.__RECORD_RIGHT_BY_DOK__; delete globalThis.__MASTERED_NEEDS_HARDER_RIGHT__; };
-afterEach(off);
+const off = () => set(false, false); // after the readers have loaded
+// As shipped: the recording on, the rule off.
+const asShipped = () => { delete globalThis.__RECORD_RIGHT_BY_DOK__; delete globalThis.__MASTERED_NEEDS_HARDER_RIGHT__; };
+afterEach(asShipped);
 const say = (made, on) => { if (on) set(true, true); else off(); try { return readersSay(readers, made); } finally { off(); } };
 const CODE = 'A.5A';
 const item = (options = {}) => ({ code: CODE, dok: 2, tries: 1, ...options });
 const times = (count, options) => Array.from({ length: count }, () => item(options));
 
 test('OFF: every reader of the better of the two records says byte for byte what main says', () => {
+  off();
   assert.equal(twoRecordDigest(readers, STUDENTS), MAIN);
 });
 
@@ -44,6 +47,19 @@ test('the recording alone, or the rule without the recording, changes no reader'
     set(...switches);
     assert.deepEqual(some.map((made) => readersSay(readers, made)), before);
   }
+});
+
+test('as shipped, with the recording on, every reader says what it says with it off, for every student', () => {
+  let counted = 0;
+  STUDENTS.forEach((spec) => {
+    off();
+    const before = readersSay(readers, makeStudent(readers, spec));
+    asShipped();
+    const made = makeStudent(readers, spec);
+    assert.deepEqual(readersSay(readers, made), before, spec.id);
+    if (JSON.stringify(made.serverProfiles).includes('"rightByDok":{"')) counted += 1;
+  });
+  assert.ok(counted > 100, `control: right answers were counted (${counted})`);
 });
 
 test('ON, over the whole table: Mastered shows exactly when the evidence rule is met; the average alone shows Secure; no score moves', () => {

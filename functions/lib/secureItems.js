@@ -356,7 +356,7 @@ async function issuedItemBlankMessage(storedItem, responsePayload = {}, graded =
 /**
  * Whether work saved on a Test item (payloadHasWork) is the student's: false
  * for a tool left as it opened, once Tests use the tools' own rule
- * (testBlankAnswer.js, off as shipped). Work worth any credit is an answer,
+ * (testBlankAnswer.js, on as shipped). Work worth any credit is an answer,
  * so no score can move.
  */
 async function savedWorkIsAnswer(storedItem, responsePayload, { grade = gradeIssuedItem } = {}) {

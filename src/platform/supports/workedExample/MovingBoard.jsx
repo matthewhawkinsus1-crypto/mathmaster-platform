@@ -162,7 +162,7 @@ export function MovingBoard({ MathText, slide, moving, Figure }) {
               {stage.sides.map((part, index) => (
                 <span key={index} data-moving-side={index ? 'right' : 'left'} style={{ ...side, order: index ? 3 : 1 }}>
                   {part.terms.map((term, place) => (
-                    <span key={place} data-moving-term={term.gone ? 'cancels' : 'stays'} style={{ position: 'relative', opacity: term.gone && picture.struck ? 0.6 : 1, transition: eased(still, slow, ['opacity']) }}>
+                    <span key={place} data-moving-term={term.gone ? 'cancels' : 'stays'} style={{ position: 'relative', opacity: term.gone && picture.struck ? 0.75 : 1, transition: eased(still, slow, ['opacity']) }}>
                       <MathText>{mathsOf(term.latex)}</MathText>
                       {term.gone ? <Struck on={picture.struck} still={still} slow={slow} /> : null}
                     </span>

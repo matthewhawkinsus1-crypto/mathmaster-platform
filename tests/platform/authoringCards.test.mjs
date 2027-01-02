@@ -202,15 +202,22 @@ test('the example a reader sees is the one that was marked, with the action it n
   assert.ok(shown.some(({ studentActions }) => studentActions[0] === 'readGraph' && studentActions[1] === 'stateDomain'));
 });
 
-test('with the switch off, the instructions have no cards', () => {
-  assert.equal(AUTHORING_CARDS, false);
+test('the switch is on: the instructions a teacher copies, and the built-in AI reads, have the cards', () => {
+  assert.equal(AUTHORING_CARDS, true);
   for (const courseId of [null, ...COURSES]) {
-    const off = buildAuthoringContract({ courseId, generatedAt: DAY });
-    assert.equal(off, sheet(courseId, false));
+    const on = buildAuthoringContract({ courseId, generatedAt: DAY });
+    assert.equal(on, sheet(courseId, true));
+    assert.equal(on.split(`## ${ACTION_CARDS_SECTION}\n`).length, 2, 'one section of cards');
+  }
+  assert.ok(authoringContractSections().includes(ACTION_CARDS_SECTION));
+});
+
+test('with the switch off, the instructions have no cards', () => {
+  for (const courseId of [null, ...COURSES]) {
+    const off = sheet(courseId, false);
     assert.doesNotMatch(off, new RegExp(ACTION_CARDS_SECTION));
     assert.ok(off.includes(`## Common studentActions\n${AUTHORING_INTENT_V5_ACTIONS.join(', ')}\n\n## Supports`), 'the list is the compiler\'s own, whole');
   }
-  assert.ok(!authoringContractSections().includes(ACTION_CARDS_SECTION));
 });
 
 test('with the switch on, only the cards and the list of names are different', () => {

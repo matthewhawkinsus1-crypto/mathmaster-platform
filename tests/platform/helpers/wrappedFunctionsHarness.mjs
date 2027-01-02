@@ -27,6 +27,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 // No test reaches the outside world, in a run of this file alone as well as in the suite.
 import '../../../scripts/lib/testNetworkGuard.mjs';
+import { standInRunsNotRecorded } from './runsNotRecorded.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const functionsRoot = path.join(repoRoot, 'functions');
@@ -161,6 +162,9 @@ const loadedWith = new WeakMap();
 // lines (if it ever wrote one) are seen and compared too.
 for (const file of SHARED) delete Module._cache[file];
 const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
+// Each side is compared on what the function itself does, so the record of a scheduled job's run (on as shipped, and
+// written only by the wrapper) is stood in as off, by name: helpers/runsNotRecorded.mjs says where it is measured on.
+standInRunsNotRecorded(requireWithStandIns(path.join(functionsRoot, 'lib/scheduledRunRecord.js'), { wrapped: true }));
 // The same instance the wrapper above loaded: its reader of a named record's district.
 const administratorDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/administratorDistrict.js'), { wrapped: true });
 

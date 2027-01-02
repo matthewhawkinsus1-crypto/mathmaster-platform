@@ -1,5 +1,8 @@
 [
 {"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
 {"key":"8623d7a20edda8d7","at":"+20,12","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
-{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
+{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+{"key":"8cc9c9b74da469ca","at":"+17","box":"a","what":"TEACHING_SETTINGS on (Q918): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
+{"key":"9eae85088ae9d811","at":"+6,3","box":"a","what":"TEACHING_SETTINGS on (Q918): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"},
+{"key":"a9c5d43185f43ee1","at":"+19","box":"a","what":"TEACHING_SETTINGS on (Q918): a teacher chooses what a new lesson starts with; nothing chosen is today's values (teachingSettings.test.mjs, teachingSettingsStore.test.mjs, startingValues.test.mjs)"}
 ]

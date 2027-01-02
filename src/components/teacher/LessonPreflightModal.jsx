@@ -403,7 +403,7 @@ export const LessonPreflightModal = ({
     [reviewedAssignmentV5, preflightClassSize, newAssignmentRules],
   );
   const effectiveAssignmentV5 = preflightModel.assignmentV5;
-  // WEB LINKS NOBODY HAS LOOKED AT (lessonLinksPreflight.js; off as shipped). A new lesson is asked about every link; an
+  // WEB LINKS NOBODY HAS LOOKED AT (lessonLinksPreflight.js; on as shipped). A new lesson is asked about every link; an
   // existing one only about a link that was not in it when this review opened (an AI's notes can bring one).
   const [keptLinks, setKeptLinks] = useState([]);
   const knownLinks = useMemo(

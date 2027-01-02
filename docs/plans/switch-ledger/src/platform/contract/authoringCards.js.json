@@ -1,3 +1,4 @@
 [
-{"key":"36f6eb5752f46deb","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"}
+{"key":"36f6eb5752f46deb","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"},
+{"key":"9f93a15c5d00a3a8","at":"+25,2","box":"a","what":"AUTHORING_CARDS on (Q917): the text a teacher copies for an outside AI, and the built-in AI reads, says how to write each kind of question (authoringCards.test.mjs, authoringSheetAlarms.test.mjs)"}
 ]

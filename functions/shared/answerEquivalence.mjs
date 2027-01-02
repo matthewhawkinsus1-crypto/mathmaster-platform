@@ -27,7 +27,7 @@ import { sameLiteralFormula } from './literalFormulaEquivalence.mjs';
 import { LINE_FORMS, LINE_FORM_ANY, pointSlopeParts, sameLine, wholeMultipleOfLine, writtenLineForm } from './linearEquationForm.mjs';
 import { sameNonnegativeRadicalExpression as sameNonnegativeRadicalExpressionAsTyped } from './nonnegativeRadicalExpressionEquivalence.mjs';
 import { sameRationalExpression as sameRationalExpressionAsTyped } from './rationalExpressionEquivalence.mjs';
-import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+import { lookAlikesFolded, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 
 // The entry rule, for the graders that load this module on demand (functions/lib/mathPath.js).
 export { MAX_TYPED_ANSWER_LENGTH, hasDanglingOperator, isOverLongAnswer, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
@@ -72,89 +72,12 @@ const asEditorSpelling = (value) => String(value ?? '')
   .replace(/×/g, '\\times ');
 
 /*
- * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (classroom faults, CF4;
- * docs/plans/2026-12-18-five-classroom-faults.md, fault 4a, as audit three
- * confirmed it; the owner's yes, 2026-12-18). A pasted equation, the
- * character palette or a Japanese or Chinese input method can put 𝑥
- * (U+1D465, mathematical italic) or ｘ (U+FF58, full width) into the field
- * where a typed x would be. It looks right and was graded wrong. With
- * FOLD_LOOK_ALIKE_CHARACTERS on, before anything else reads the text (and
- * after asEditorSpelling, which keeps turning ² into ^{2}):
- *
- *   - U+1D400–1D7FF, the mathematical-alphanumeric block, each character on
- *     its own to its plain letter or digit (NFKC of that one character:
- *     𝑥 → x, 𝐱 → x, 𝟐 → 2); ℎ U+210E (the italic h the block leaves out) → h;
- *   - U+FF01–FF5E, the full-width block, each to the ASCII character 0xFEE0
- *     below it (ｘ → x, ＋ → +, １ → 1, ＾ → ^, ／ → /);
- *   - ÷ and \div → /; ′ U+2032 and ‘ ’ → '; “ ” → ";
- *   - \mathit{…}, \mathsf{…} and \mathcal{…} → their contents, as \mathrm{…}
- *     already is (WORD_GROUP), nested braces and all (\mathit{x^{2}} →
- *     x^{2}); a group whose closing brace is missing stays as typed (CF5).
- *
- * Its place, after asEditorSpelling, does not change a verdict: the two
- * read disjoint characters and neither writes one the other reads, and
- * lookAlikeFold.test.mjs grades every row and every key the fold touches in
- * both orders (CF5).
- *
- * Never a whole-string NFKC: that would read 5² as 52, 2ⁿ as 2n, eˣ as ex
- * and a₁ as a1. Superscripts and subscripts other than the digits
- * asEditorSpelling reads stay as they are, ± stays ± (answerUtils reads it
- * for "±" answer lists), and ½ is not folded.
- *
- * The same text is folded for the key and for the student, in the browser's
- * instant check and on the server alike (this module is both), so a key holds
- * its meaning: tests/platform/lookAlikeFold.test.mjs sweeps every authored key
- * and finds none the fold changes.
- *
- * OFF AS SHIPPED. It changes how every typed answer on the platform is read,
- * and the browser's instant check and the server's grade must turn it on in
- * the same release (hosting and functions together), or a student would be
- * told "right" by one and "wrong" by the other. Off, the build drops it: the
- * grader reads exactly what it read before.
+ * THE SAME CHARACTER IN ANOTHER FACE OR WIDTH (CF4): 𝑥 and ｘ are read as x.
+ * The fold and its switch are in typedEntryGuard.mjs, where a typed answer is
+ * folded before any rule reads it. normalizeStructuralMathLive folds as well,
+ * after asEditorSpelling, for the key and for text that comes another way.
  */
-export const FOLD_LOOK_ALIKE_CHARACTERS = false;
-
-// \mathit{…}, \mathsf{…}, \mathcal{…}: the command and its own braces go and
-// what they hold stays, braces inside it included (\mathit{x^{2}} → x^{2}).
-// The group ends at the brace that balances the opening one, counting \{ and
-// \} as characters, not braces; a group with no such brace is left as typed.
-const FONT_COMMAND = /\\(?:mathit|mathsf|mathcal)\{/g;
-const withoutFontGroups = (value) => {
-  let text = value;
-  let from = 0;
-  for (let guard = 0; guard < 64; guard += 1) {
-    FONT_COMMAND.lastIndex = from;
-    const command = FONT_COMMAND.exec(text);
-    if (!command) break;
-    const open = command.index + command[0].length;
-    let depth = 1;
-    let at = open;
-    for (; at < text.length && depth > 0; at += 1) {
-      if (text[at] === '\\') at += 1;
-      else if (text[at] === '{') depth += 1;
-      else if (text[at] === '}') depth -= 1;
-    }
-    if (depth > 0) {
-      from = open;
-      continue;
-    }
-    text = `${text.slice(0, command.index)}${text.slice(open, at - 1)}${text.slice(at)}`;
-    from = command.index;
-  }
-  FONT_COMMAND.lastIndex = 0;
-  return text;
-};
-export const foldLookAlikeCharacters = (value) => {
-  const text = String(value ?? '')
-    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (character) => character.normalize('NFKC'))
-    .replace(/\u210E/g, 'h')
-    .replace(/[\uFF01-\uFF5E]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
-    .replace(/÷|\\div(?![A-Za-z])/g, '/')
-    .replace(/[\u2032\u2018\u2019]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"');
-  return withoutFontGroups(text);
-};
-const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeCharacters(value) : value);
+export { FOLD_LOOK_ALIKE_CHARACTERS, foldLookAlikeCharacters, lookAlikesFolded } from './typedEntryGuard.mjs';
 
 /*
  * A TYPED ², ·, × IN A TYPED FIELD (grader spellings, 2026-11). The editor
@@ -592,8 +515,10 @@ const GROUPED_NUMBER = /^-?(?:\\?\$)?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?(?:\\?%)?$
 export const withoutThousandsSeparators = (value) => {
   // `1, 250` is a list of two numbers, whatever the normaliser does to the
   // space, so it is never 1250 in any field. The owner confirmed this (GR02):
-  // it is what live has done since #496, and a separator has no space.
-  if (/,\s/.test(String(value ?? ''))) return null;
+  // it is what live has done since #496, and a separator has no space. The
+  // literal and table graders bring the text here as typed, so a full-width
+  // comma is read as a comma first (typedEntryGuard.mjs).
+  if (/,\s/.test(lookAlikesFolded(String(value ?? '')))) return null;
   const text = normalizeAnswer(value);
   return GROUPED_NUMBER.test(text) ? text.replace(/,/g, '') : null;
 };
@@ -1025,7 +950,9 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
   // Settling signs here is equally important:
   //   x-(-5) -> x+5
   //   x+(-5) -> x-5
-  let radicalReady = String(value ?? '')
+  // The rules below read the text before normalizeStructuralMathLive does, so
+  // its look-alikes are read plain first, whoever calls (typedEntryGuard.mjs).
+  let radicalReady = lookAlikesFolded(String(value ?? ''))
     // The editor sizes every bracket a student types, \left( … \right) (TS05).
     // Read as plain brackets first, or `5\left(4\right)^{n-1}` misses both
     // rules below and ends as 54^{n-1}, while the typed 5(4)^(n-1) is right.

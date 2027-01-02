@@ -1473,16 +1473,23 @@ jobs:
           cat /tmp/student-harness.log; exit 1
       # WE-C: a Step Algebra example plays as the tool's own moves, faded on the
       # second question on the skill, on request on Practice, never on a DOL.
+      # The still example, in a server of its own with MOVING_EXPLANATIONS off:
+      # what a student gets again if the owner turns the switch back off.
+      - name: Start the still example's server (MOVING_EXPLANATIONS off here only)
+        run: |
+          npx vite --config tests/browser/stepAlgebraReplayStill.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort >/tmp/still-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5197/tests/browser/feedbackTeaches.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/still-harness.log; exit 1
       - name: Step Algebra replay (the worked example on the board's engine)
         if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+          AUDIT_ORIGIN: "http://127.0.0.1:5197"
         run: node tests/browser/stepAlgebraReplay.mjs
       # The same examples with MOVING_EXPLANATIONS on, in a server of their own:
       # nothing moves before Next, Play stops at the end and at Back, and with
-      # reduced motion every step is there at once. Off as shipped.
-      - name: Moving examples (Step Algebra and the plane, the switch on here only)
+      # reduced motion every step is there at once. On as shipped.
+      - name: Moving examples (Step Algebra and the plane, the switch on)
         if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
@@ -1507,7 +1514,8 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+          # The still example's server, as the Step Algebra replay above.
+          AUDIT_ORIGIN: "http://127.0.0.1:5197"
         run: node tests/browser/planeReplay.mjs
       # WE-I: synthetic and long division play as the Polynomial Workshop's
       # own work (the table one column at a time, faded before the quotient,

@@ -59,9 +59,17 @@ const on = () => records.standInScheduledRunSwitchesForTest({ recordScheduledRun
 const reset = () => { written.length = 0; started.length = 0; warnings.length = 0; touched = 0; behaviour = 'keep'; };
 const pass = (body) => records.recordedPass({ job: 'aJob', district: 'd1' }, body);
 
-test('shipped off: the handler\'s own promise comes back, no count is worked out and nothing is touched', async () => {
+test('shipped on: with no stand-in, a run leaves its record', async () => {
   reset();
-  assert.equal(records.SCHEDULED_RUN_SWITCHES.recordScheduledRuns, false);
+  assert.deepEqual(records.SCHEDULED_RUN_SWITCHES, { recordScheduledRuns: true });
+  assert.equal(await pass(async () => { records.countRun(() => ({ examined: 1 })); return 'its answer'; }), 'its answer');
+  assert.deepEqual([started.length, written.length, warnings.length], [1, 1, 0]);
+  assert.deepEqual([written[0].record.outcome, written[0].record.counts], ['ok', { examined: 1 }]);
+});
+
+test('off: the handler\'s own promise comes back, no count is worked out and nothing is touched', async (t) => {
+  reset();
+  t.after(records.standInScheduledRunSwitchesForTest({ recordScheduledRuns: false }));
   const answer = Promise.resolve('its answer');
   let asked = 0;
   assert.equal(pass(() => answer), answer, 'the very promise, not one of the recorder\'s');

@@ -24,6 +24,9 @@ const getTestItemAnalysis = ({ assignmentId, stage, classId }) => httpsCallable(
 const cell = { padding: '6px 8px', borderBottom: '1px solid var(--mm-border)', textAlign: 'left', verticalAlign: 'top' };
 const number = { ...cell, textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
 
+// "texas:A.2A" is how a TEKS is kept; "A.2A" is how every other screen writes it.
+const teksCode = (key) => String(key).replace(/^texas:/i, '');
+
 const shareText = (entry, minimum) => (entry.percentCorrect === null || entry.percentCorrect === undefined
   ? `Too few to read (fewer than ${minimum})`
   : `${entry.percentCorrect}%`);
@@ -74,7 +77,7 @@ export function ItemAnalysisResult({ result, stageLabel }) {
                 {result.items.map((entry) => (
                   <tr key={entry.item}>
                     <th scope="row" style={cell}>{entry.number ? `${entry.number}. ` : ''}{entry.label || entry.item}</th>
-                    <td style={cell}>{entry.teks.join(', ') || '—'}</td>
+                    <td style={cell}>{entry.teks.map(teksCode).join(', ') || '—'}</td>
                     <td style={number}>{entry.answered}</td>
                     <td style={number}>{entry.correct}</td>
                     <td style={number}>{shareText(entry, minimum)}</td>
@@ -100,7 +103,7 @@ export function ItemAnalysisResult({ result, stageLabel }) {
               <tbody>
                 {result.teks.map((entry) => (
                   <tr key={entry.teks}>
-                    <th scope="row" style={cell}>{entry.teks}</th>
+                    <th scope="row" style={cell}>{teksCode(entry.teks)}</th>
                     <td style={number}>{entry.items}</td>
                     <td style={number}>{entry.studentsAnswered}</td>
                     <td style={number}>{entry.correct} of {entry.answered}</td>

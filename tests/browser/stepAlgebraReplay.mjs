@@ -1,7 +1,9 @@
 // THE STEP ALGEBRA REPLAY (WE-C; docs/platform/WORKED_EXAMPLES.md).
 //
-//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
+//   npx vite --config tests/browser/stepAlgebraReplayStill.vite.config.mjs --host 127.0.0.1 --port 5199 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraReplay.mjs
+//
+// The example with MOVING_EXPLANATIONS off. The moving one: stepAlgebraReplayMoving.mjs.
 //
 // The guide's own lesson, stored as a published assignment is, in the real
 // QuestionEngine (the feedbackTeaches harness), through rendered controls
