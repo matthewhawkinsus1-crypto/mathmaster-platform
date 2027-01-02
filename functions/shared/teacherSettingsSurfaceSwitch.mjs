@@ -12,7 +12,10 @@
  *   the import of its code fold away, and the built files are byte for byte
  *   what they were before it existed.
  *
- *   It needs TEACHING_SETTINGS: with that off there is no page to open.
+ *   It needs TEACHING_SETTINGS: with that off there is no page to open, so
+ *   the build's define is both switches together. And it is the Classic
+ *   view's alone: the new view draws the same screen as its Schedule, and has
+ *   the page in Class settings, so the row is not drawn there.
  *
  * tests/platform/classicStartingValues.test.mjs holds both states.
  */

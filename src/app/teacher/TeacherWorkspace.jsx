@@ -1545,11 +1545,12 @@ export default function TeacherWorkspace({
 
           {teacherTab === 'classes' && !nv?.view && (
             <div>
-              {/* Switched off, this is the heading alone, exactly as it was built before (CLASSIC_STARTING_VALUES). */}
+              {/* Switched off, this is the heading alone, exactly as it was built before (CLASSIC_STARTING_VALUES).
+                  The row is the Classic view's only: the new view draws this screen as its Schedule and has the page one tab over. */}
               {globalThis.__CLASSIC_STARTING_VALUES__ ? (
                 <>
                   <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
-                  <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>
+                  {nv ? null : <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>}
                 </>
               ) : <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>}
               <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />

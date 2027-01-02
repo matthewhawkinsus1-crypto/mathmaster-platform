@@ -17,6 +17,7 @@
 //     offers only the teacher's own classes; a change is saved by the server's
 //     store for the one class picked, is in "What changed", and is undone there;
 //   - no lesson that exists is changed by any of it;
+//   - switched on in the new view, that view's Schedule (the same screen) has no such row;
 //   - switched off, the same screen has no such row, and nothing else is missing.
 //
 // Exit code 1 on any finding.
@@ -124,6 +125,18 @@ const walk = async (device) => {
     const after = await get(`classTeachingSettings/${classId}`);
     check(after && !Object.hasOwn(after.values || {}, 'dueDays') && after.revision === 2, say('the change is undone, as a second change on the record'), JSON.stringify(after));
     check(await lessons() === before, say('no lesson that exists was changed'));
+
+    // Switched on, in the new view: its Schedule is this same screen, and the row is not there (the page is in Class settings).
+    const fresh = await context.newPage();
+    fresh.setDefaultTimeout(60_000);
+    await fresh.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
+    await fresh.goto(`${pageOf(ON)}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await fresh.locator('html[data-teacher-view="new"]').waitFor({ timeout: 90_000 });
+    await fresh.locator('nav[aria-label="Teacher places"] button[data-place="setup"]').first().evaluate((button) => button.click());
+    await fresh.locator('.tn-tabs').getByRole('button', { name: 'Schedule', exact: true }).evaluate((button) => button.click());
+    await fresh.getByText('Course & rigor by class').waitFor();
+    check(await fresh.locator('[data-starting-values="classic"]').count() === 0, say('in the new view the Schedule screen has no such row'));
+    await fresh.close();
 
     // Switched off: the same screen without the row.
     await open(OFF);

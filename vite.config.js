@@ -94,7 +94,7 @@ export default defineConfig(() => {
       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
       // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), ON; off, folded out.
       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
-      'globalThis.__CLASSIC_STARTING_VALUES__': JSON.stringify(CLASSIC_STARTING_VALUES),
+      'globalThis.__CLASSIC_STARTING_VALUES__': JSON.stringify(CLASSIC_STARTING_VALUES && TEACHING_SETTINGS),
       // Classwork's fill-in-the-word notes (the same module), ON; off, folded out.
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
