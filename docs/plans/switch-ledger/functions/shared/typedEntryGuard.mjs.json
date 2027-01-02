@@ -1,4 +1,5 @@
 [
+{"key":"153b5c9bb80dda5f","at":"+144,29","box":"b","what":"three more kinds of character (a hyphen, a slash that is not the keyboard's, a character that takes no room) can be read as the plain one before grading; each behind its own switch, all three off, and off the text goes through untouched (graderMendCharacters.test.mjs)"},
 {"key":"507a4e44c6a03b04","at":"+282,2","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
 {"key":"5331a271bb40f215","at":"+278,3","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
 {"key":"b0abbe64acb7dbde","at":"+181","box":"b","what":"a typed answer's look-alike characters are read as the plain ones before any grading rule reads it, not after some of them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
