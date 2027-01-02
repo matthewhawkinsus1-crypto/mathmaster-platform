@@ -2,6 +2,14 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 60: main `17db22045` (#1047: set 5, the demo district's screens)
+
+Contains #1047: a district's record can say which screens it has (switch shipped off), a sign-in asks the server one more question, and the demo district's rehearsal and walk run in CI. Previous walked round: `f46240325`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Main's CI is green on this commit and on `d70dfb3a1`.
+
+**Not checked:** the switch turned on, and the new sign-in question against a real or emulated server answering or failing (the screen walk uses stand-ins and does not sign in).
+
 ## Main `d70dfb3a1` (set 4: the district export script): not walked
 
 Since `f46240325` only the district export script, its helpers and tests and one commercial doc changed; nothing the app or its functions run. No walk. Its CI was still queued when this was written. The export script itself was not run.
