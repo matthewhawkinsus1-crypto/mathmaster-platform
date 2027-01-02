@@ -548,3 +548,7 @@ From the integrator. The owner said yes to Q964; the words are on the decisions 
 ## For the lanes lead, 2 January 2027, 01:54 UTC: ten more answers, all yes
 
 From the integrator. The owner: "Yes to 965-974". On the decisions page: CAL6 (Q965; a teacher's own closure follows Q964 instead), CAL7 (Q966), CAL8 (Q967), CAL11 (Q968), CAL12 (Q969), CAL13 (Q970, the workflow change, by his own yes), CAL14 (Q971), C1 (Q972), C2 (Q973), C3 (Q974). Each is a direction; merges are asked by number. Next to him: C4 to C10, then the coordinator's CO1 to CO11, unless your board names others that free more lanes.
+
+## For the lanes lead, 2 January 2027, 01:56 UTC: ten more answers; one differs from your recommendation
+
+From the integrator. The owner: "Yes to 975-984", as I recommended them. On the decisions page: C4 to C10 are yes (Q975 to Q981; C10 "for now": it becomes a screen before more than a handful of districts). CO1 yes (Q982). CO2 yes (Q983). **CO3 (Q984): yes to keeping only counts, never a student, until 30 days after the contract ends; NO to a new district seeing nothing for about nine weeks.** Coordinators of other districts are who must see something first. Design it for a first count after two weeks of use and weekly after that, say what that costs in accuracy and in what a coordinator may fairly read from it, and post it on your board; I carry it to him. Next to him: CO4 to CO11.

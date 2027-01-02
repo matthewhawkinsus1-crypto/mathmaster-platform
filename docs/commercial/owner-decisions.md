@@ -474,6 +474,18 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**Q975 to Q984 answered: yes, as the integrator recommended them (2 January 2027, 01:56 UTC).** The owner's words: "Yes to 975-984", to the question "Do you say yes to Q975 to Q984 as I recommend them?". Directions; merges are asked by number.
+- **Q975 (the lanes lead's C4):** during a visit the company may see students' names and classes without a further reason; ID numbers and email addresses stay hidden.
+- **Q976 (C5):** even when one student's record is opened with a reason, support plans, discipline and family contacts stay hidden.
+- **Q977 (C6):** the record of a visit says who came, when, why, when it ended and which student's record was opened; the district's administrators read it, its teachers do not.
+- **Q978 (C7):** a district's administrator may end a visit at any moment with one button.
+- **Q979 (C8):** these records are kept while the district is with MathMaster and deleted with the rest 30 days after its contract ends.
+- **Q980 (C9):** a second person at the company would need their own sign-in and key, never shared, and only on the owner's yes by number.
+- **Q981 (C10):** opening a new district, and replacing its only administrator, stay steps at the owner's terminal for now; to become a screen before there are more than a handful of districts.
+- **Q982 (CO1):** a coordinator sees each class under a number, without the teacher's name or the class's typed name.
+- **Q983 (CO2):** a class with fewer than 10 students shows no numbers; every other count is rounded to the nearest 5.
+- **Q984 (CO3), NOT as the lanes lead recommended:** yes to the server keeping only counts, never a student, until 30 days after the contract ends; no to a new district seeing nothing for about nine weeks. The lanes lead is asked for a first count after two weeks of use and weekly after that, and to say what that costs in accuracy; that comes back to the owner.
+
 **Q965 to Q974 answered: yes (2 January 2027, 01:54 UTC).** The owner's words: "Yes to 965-974". Each was put to him by number with a recommendation; each is a direction, and the merge of a built piece is asked again by number.
 - **Q965 (the lanes lead's CAL6):** a district's closed day can be removed only while it is at least 14 days away. A teacher's own closure follows Q964.
 - **Q966 (CAL7):** a course a district leaves off its list goes from the menus for new classes and assignments; classes and work that use it stay.
