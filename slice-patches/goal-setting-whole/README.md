@@ -12,6 +12,7 @@ Base: `claude/monday-6-7-last`, commit `f70b8c2cfa22`, tree `261cd45ad920`. Appl
 | `04-CLASS-VIEW-AND-RECORD-SERVER.patch` | `56c57b2d62870acbb5b43ac121db36c5bc6e26239c9934d623a3852a49d88043` | `16595e865a43` | the teacher's class view and the record of a cycle; server and one pure rule, behind `GOAL_CYCLES` (off) |
 | `05-CYCLE-SCREENS.patch` | `2fa264ae19000726fe2b4888976d6326ff737c614de1655892be3fda2cf69a0b` | `81cc8e6a163b` | the student's cycle goal panel and the teacher's class cycle screen with its printed or saved record; in no built file while the switch is off |
 | `06-CYCLE-JOURNEY-IN-A-BROWSER.patch` | `f8793e13100bb90d6856176b9e893f16be7ad8cc718bbb664df94c4b460c8d1b` | `c9cc1b7c2c41` | one goal cycle through both screens and the real functions, in a real browser, with made-up people; test files, and one change to the teacher's screen (on/off choices are buttons a finger can hit) |
+| `07-CYCLE-SCREENS-IN-BOTH-VIEWS.patch` | `a5e150a9a809f4a954655bdf4198cc3c8a1ed5e72fb89a6a7132f659d1a170d0` | `2253078cb4ed` | the cycle screens inside the new and today's student view and the new and today's teacher view, in the real app with a made-up class; test files only |
 
 ## 00: what it is
 
@@ -213,3 +214,23 @@ Ledger clean.
 
 **Not covered here:** the new student view and the new teacher view (patch 07). A screen reader itself was not
 run: what it is told is checked by role, name, live region and focus.
+
+## 07: both student views and both teacher views (test files only)
+
+In the real app (the teacher-workflow harness: in-memory stand-ins, nothing can reach a Firebase project), with the
+switches forced on for these checks only:
+
+- `tests/browser/teacherWorkflow/goalCycleFunctions.js` and `goalCycles.vite.config.mjs`: the seven cycle calls
+  answered in the tab by the server's own pure rules over one made-up class with made-up figures. Who may ask is
+  not decided there; the emulator tests and the journey of patch 06 hold that.
+- `tests/browser/cycleGoalNewView.mjs` (student; phone and laptop, light and dark): the way in by the new view's
+  frame; the panel is the first card; a goal set through three steps, each heading focused and in sight, every
+  button clear of the frame's bars; the goal is there after leaving and after a reload; today's view shows the
+  same goal word for word; in a cycle's last days the look back is saved and is there after a reload; the
+  teacher's note is nowhere on the page; nothing cut off or scrolling sideways; no page error.
+- `tests/browser/classGoalCycleTeacherViews.mjs` (teacher; new view and today's view, laptop and phone): the way
+  in opens the cycle, not the earlier report; a conference is saved; settings are changed; paper with No has no
+  name and with Names has them, and nothing of the frame; the cycle is closed, a second started in one press, the
+  first still shown; Back leaves no copy; nothing scrolls sideways; no page error.
+
+**Ran:** both, all checks passed (student 4 ways, teacher 4 ways). Browser-guard test 12. Lint clean.
