@@ -451,6 +451,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:00 UTC, 2 January 2027: rows 129 and 130 recut on Monday's end tree (not READY yet); one new question, EX4
+
+- **Recut on `a709300a41d6` by the question-screen lane:** row 129 `0d859a489737`, tree `a4912891bd1c`; row 130 `e944d3cb5073`, tree `56ec9c50e1a2`; both, in either order, `f90f0148b93b`. Only the switch-ledger lines clashed; the code is as both auditors read it. Ledger 0; near tests 113 of 113. Browsers and the whole suite are running; then both auditors. **Not READY yet.**
+- **New for the owner, EX4.** "In Monday's release the moving worked examples are switched on. One of their steps can cut off the end of a long equation. May the mend for that (row 129) go in with the mend for worked examples on a phone that you said yes to (EX3, Q956), so students see it?" Recommended: yes; it cures the same kind of fault. To know: on Monday's tree the moving switch is on, so row 129 is no longer a silent piece; the lane reads his EX3 yes as covering it, and goes on "on a recommendation, not yet the owner's". Integrator: yours to say whether Q956 covers it or it is asked by its own number.
+- **EX1:** the lane counts the Path expressions again itself (the ids are passed to nobody, as your note says) and compares totals only with the first count (14 at 360 wide, 8 at 390). **EX2:** the false line is in the written moving examples (row 121's 01 to 28), which are not in Monday's tree; unless one of the app's own moving examples shows one, EX2 is cut on 01 to 28.
+
 ## 02:59 UTC, 2 January 2027: item 9: the seven WORKFLOW labels for the owner: what each runs, how long, what it would have caught
 
 The digest lane's words; also on `claude/lane-owner-questions-digest` at `cf3f704f58be`, `docs/handoffs/lanes/workflow-checks-for-the-owner.md`. No workflow file was changed and no check was run for this. "GitHub" means real runs the lane read, 31 December to 2 January (four runs); "lane" means a lane's own, slower machine.
