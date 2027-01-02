@@ -44,3 +44,12 @@ Three edits touch code that existed before, all reached only behind `studentGoal
 
 Held by `tests/integration/goalCycleStudent.test.mjs` (the switch-off refusal writes nothing; the earlier
 functions ignore cycle goals) and by the earlier goal tests, which run with the switch off and are unchanged.
+
+## Patch 03: conferring and the look back
+
+New: `functions/shared/goalConferring.mjs`, `functions/lib/goalConferStore.js`, two callables appended to
+`functions/mathPathFunctions.js` (`conferOnClassGoal`, `reflectOnMyGoal`); `getMyGoalCycle` (patch 02) also
+sends the student what was agreed at each conference and their own look back. All box b: every one of these
+callables is refused while `studentGoals` is off and again while the goal cycles switch is off. No function that
+existed on the base changes. The records go to `studentGoalCheckIns`, a collection the base already had rules,
+deletion and an inventory entry for, and that no function wrote.
