@@ -53,3 +53,10 @@ sends the student what was agreed at each conference and their own look back. Al
 callables is refused while `studentGoals` is off and again while the goal cycles switch is off. No function that
 existed on the base changes. The records go to `studentGoalCheckIns`, a collection the base already had rules,
 deletion and an inventory entry for, and that no function wrote.
+
+## Patch 04: the teacher's class view and the record
+
+New: `functions/lib/goalClassStore.js`, `functions/shared/goalCycleRecord.mjs`, one callable appended to
+`functions/mathPathFunctions.js` (`getClassGoalProgress`). Box b: the callable is refused while `studentGoals`
+is off and again while the goal cycles switch is off; the record rule is pure and is imported only by the
+goal cycle screens. No function that existed on the base changes.
