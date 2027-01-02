@@ -4092,3 +4092,22 @@ exports.reflectOnMyGoal = onCall(withCallerDistrict("reflectOnMyGoal", async (re
     throw goalStoreError(error);
   }
 }));
+
+/**
+ * The class's students with their goals in one cycle (`cycleId`, else the running or the last one): each goal's
+ * figure with its source, the conferences on it and the student's look back. For the class's teacher of record only.
+ * The teacher's printed or saved record is built from this in the teacher's own browser; nothing stores it.
+ */
+exports.getClassGoalProgress = onCall(withCallerDistrict("getClassGoalProgress", async (request) => {
+  const { db, classId } = await goalCycleClass(request);
+  const asked = request.data?.cycleId;
+  const cycleId = typeof asked === "string" && asked && asked.length <= 300 && !asked.includes("/") ? asked : null;
+  if (asked !== undefined && asked !== null && !cycleId) throw new HttpsError("invalid-argument", "Choose a goal cycle.");
+  try {
+    const progress = await require("./lib/goalClassStore").classProgress(db, goalFigureReaders(), { classId, cycleId, now: Date.now() });
+    return { success: true, classId, ...progress };
+  } catch (error) {
+    if (error?.code === "not-found") throw new HttpsError("not-found", error.message);
+    throw goalStoreError(error);
+  }
+}));
