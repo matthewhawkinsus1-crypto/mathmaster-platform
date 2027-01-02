@@ -1,27 +1,27 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index b711bb405d..4a79fe3c88 100644
+index b711bb405d..f7e451f70c 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -166,6 +166,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `LATE_PASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_PASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-5.md`) | off | `true`: a class chooses what a Late Pass does (reopen closed work, full credit on late work still open, or both), 24, 48 or 72 hours, and Classwork, Practice or both. Full credit also needs `LATE_POINTS`, and the two go on together, never `LATE_POINTS` alone. A class that chooses nothing keeps today's pass. **It changes grades**: a pass takes late points off the work it is used on. Not turned off again while a pass used under a choice is running. Never a Warm-Up, an exit ticket or a Test. |
  | `OWN_CLASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__OWN_CLASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/own-class-choices.md`) | off | `true`: a class's pacing, weekly Path goal and skill choices are saved through the server, and only that class's teacher can change them. Its rules part goes live after it, never before. |
  | `CLASS_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__CLASS_RULES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-3.md`) | off | `true`, with `LESSON_RULES`: a class chooses whether Recovery is offered and the most it can earn, unlimited tries on Classwork and Practice, the weekly Path mix (how well is at most half), and what a new Test's retest starts with. **It changes grades** on lessons given, weeks begun and Tests made after it. The 100 after an excused absence stays. Not turned off again while lessons given under a choice are open | `classRules.test.mjs` ("off, as shipped") |
-+| `CLASSIC_STARTING_VALUES` | `functions/shared/teacherSettingsSurfaceSwitch.mjs` (the build defines `globalThis.__CLASSIC_STARTING_VALUES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-notes-helper.md`) | off | `true`: the Classic teacher view's Class and Bell Schedule screen gains a row, "How new lessons start", which opens the page the new view's Class settings already opens. The page, what it saves and who may save it do not change; no lesson and no grade changes. It needs `TEACHING_SETTINGS` | `classicStartingValues.test.mjs` ("it ships off"; off, the screen draws the heading alone and the build holds no import of the row: the built site is byte for byte the base's) |
++| `CLASSIC_STARTING_VALUES` | `functions/shared/teacherSettingsSurfaceSwitch.mjs` (the build defines `globalThis.__CLASSIC_STARTING_VALUES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-notes-helper.md`) | off | `true`: the Classic teacher view's Class and Bell Schedule screen gains a row, "How new lessons start", which opens the page the new view's Class settings already opens. The page, what it saves and who may save it do not change; no lesson and no grade changes. The new view's Schedule, the same screen, does not gain the row. It needs `TEACHING_SETTINGS`: the build draws the row only with both on | `classicStartingValues.test.mjs` ("it ships off"; off, the screen draws the heading alone and the build holds no import of the row: the built site is byte for byte the base's) |
  | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | on (R4: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R3) | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is on as shipped (R4)", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 diff --git a/docs/plans/switch-ledger/functions/shared/teacherSettingsSurfaceSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teacherSettingsSurfaceSwitch.mjs.json
 new file mode 100644
-index 0000000000..5a25a187a7
+index 0000000000..bc4757bbb8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/teacherSettingsSurfaceSwitch.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d9ccde6a4b31c448","at":"+1,22 (added)","box":"b","what":"The Classic view's way into How new lessons start, behind CLASSIC_STARTING_VALUES, which is off; notes/teacher-settings-notes-helper.md"}
++{"key":"ee9077fef0ccde45","at":"+1,25 (added)","box":"b","what":"The Classic view's way into How new lessons start, behind CLASSIC_STARTING_VALUES, which is off; notes/teacher-settings-notes-helper.md"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/teacher-settings-notes-helper.md b/docs/plans/switch-ledger/notes/teacher-settings-notes-helper.md
 new file mode 100644
-index 0000000000..c3bb63452b
+index 0000000000..1ded6598f3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teacher-settings-notes-helper.md
 @@ -0,0 +1,17 @@
@@ -31,9 +31,9 @@ index 0000000000..c3bb63452b
 +
 +## Piece C: the Classic view reaches "How new lessons start"
 +
-+The switch: `CLASSIC_STARTING_VALUES` in `functions/shared/teacherSettingsSurfaceSwitch.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__CLASSIC_STARTING_VALUES__` from it. It needs `TEACHING_SETTINGS`.
++The switch: `CLASSIC_STARTING_VALUES` in `functions/shared/teacherSettingsSurfaceSwitch.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__CLASSIC_STARTING_VALUES__` from it and `TEACHING_SETTINGS` together: with either off, the built site has no row.
 +
-+Every hunk is box **b**. Off, the Classic view's Class and Bell Schedule screen is the heading and the settings it had, and the built site is byte for byte the base's (866 files compared with the build's stamp held fixed). On, a row under the heading opens the page the new view's Class settings already opens. The page, what it saves and who may save it do not change.
++Every hunk is box **b**. Off, the Classic view's Class and Bell Schedule screen is the heading and the settings it had, and the built site is byte for byte the base's (every built file compared, with the build's stamp held fixed). On, in the Classic view only, a row under the heading opens the page the new view's Class settings already opens; the new view's Schedule, which is the same screen, does not draw it. The page, what it saves and who may save it do not change.
 +
 +- `functions/shared/teacherSettingsSurfaceSwitch.mjs` (new): the switch.
 +- `src/components/teacher/startingValues/ClassicStartingValuesRow.jsx` and `classicStartingValuesWords.js` (new): the row and its words. Loaded by nothing while the switch is off.
@@ -41,19 +41,19 @@ index 0000000000..c3bb63452b
 +
 +`vite.config.js` gains the switch's import and its one define line. That file is outside `functions/` and `src/`, so it has no record here.
 +
-+Held by `tests/platform/classicStartingValues.test.mjs`; walked in a real browser by `tests/browser/teacherWorkflow/classicStartingValuesJourneys.mjs`.
++Held by `tests/platform/classicStartingValues.test.mjs`; walked in a real browser, by hand, with `tests/browser/teacherWorkflow/classicStartingValuesJourneys.mjs`. That journey is in no CI job: adding it is a workflow change and waits for the owner's yes.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 867b3e231f..9ac65e0e6d 100644
+index 867b3e231f..24d6c19469 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -10,6 +10,7 @@
+@@ -8,6 +8,7 @@
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"0b4d399d13903a0c","at":"+900","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
  {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"0e9f697c3132afe8","at":"+1548,8","box":"b","what":"The Classic view's way into How new lessons start, behind CLASSIC_STARTING_VALUES, which is off; notes/teacher-settings-notes-helper.md"},
  {"key":"13424512333c6886","at":"+555,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
  {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"1ab59b6fb7858be9","at":"+1548,7","box":"b","what":"The Classic view's way into How new lessons start, behind CLASSIC_STARTING_VALUES, which is off; notes/teacher-settings-notes-helper.md"},
  {"key":"1c42fa7dd2c28f07","at":"+1366","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
- {"key":"235798adeb81dab0","at":"+1275","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
- {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
 @@ -35,6 +36,7 @@
  {"key":"4dfe5d763095aceb","at":"+544","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
  {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
@@ -90,10 +90,10 @@ index 0000000000..5eeeab2ccb
 +]
 diff --git a/functions/shared/teacherSettingsSurfaceSwitch.mjs b/functions/shared/teacherSettingsSurfaceSwitch.mjs
 new file mode 100644
-index 0000000000..60ec8fb3c3
+index 0000000000..778b53881b
 --- /dev/null
 +++ b/functions/shared/teacherSettingsSurfaceSwitch.mjs
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,25 @@
 +/*
 + * ONE SETTINGS SURFACE IN BOTH TEACHER VIEWS
 + * (docs/handoffs/lanes/teacher-settings-notes-helper.md, piece C).
@@ -108,7 +108,10 @@ index 0000000000..60ec8fb3c3
 + *   the import of its code fold away, and the built files are byte for byte
 + *   what they were before it existed.
 + *
-+ *   It needs TEACHING_SETTINGS: with that off there is no page to open.
++ *   It needs TEACHING_SETTINGS: with that off there is no page to open, so
++ *   the build's define is both switches together. And it is the Classic
++ *   view's alone: the new view draws the same screen as its Schedule, and has
++ *   the page in Class settings, so the row is not drawn there.
 + *
 + * tests/platform/classicStartingValues.test.mjs holds both states.
 + */
@@ -117,7 +120,7 @@ index 0000000000..60ec8fb3c3
 +export const CLASSIC_STARTING_VALUES = false;
 +export const classicStartingValuesOn = () => (globalThis.__CLASSIC_STARTING_VALUES__ ?? CLASSIC_STARTING_VALUES) === true && teachingSettingsOn();
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 26a17eaa92..8728c0481b 100644
+index 26a17eaa92..3a002456f3 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -16,7 +16,7 @@
@@ -140,16 +143,17 @@ index 26a17eaa92..8728c0481b 100644
  
  
  // The actions ./workspaceAssignmentActions.js builds, by the names it returns
-@@ -1555,7 +1559,13 @@ export default function TeacherWorkspace({
+@@ -1555,7 +1559,14 @@ export default function TeacherWorkspace({
  
            {teacherTab === 'classes' && !nv?.view && (
              <div>
 -              <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
-+              {/* Switched off, this is the heading alone, exactly as it was built before (CLASSIC_STARTING_VALUES). */}
++              {/* Switched off, this is the heading alone, exactly as it was built before (CLASSIC_STARTING_VALUES).
++                  The row is the Classic view's only: the new view draws this screen as its Schedule and has the page one tab over. */}
 +              {globalThis.__CLASSIC_STARTING_VALUES__ ? (
 +                <>
 +                  <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
-+                  <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>
++                  {nv ? null : <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>}
 +                </>
 +              ) : <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>}
                <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
@@ -225,10 +229,10 @@ index 0000000000..b24b74a551
 +};
 diff --git a/tests/browser/teacherWorkflow/classicStartingValuesJourneys.mjs b/tests/browser/teacherWorkflow/classicStartingValuesJourneys.mjs
 new file mode 100644
-index 0000000000..8b3357177b
+index 0000000000..10f50ad40f
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/classicStartingValuesJourneys.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,157 @@
 +// "HOW NEW LESSONS START" IN THE CLASSIC VIEW'S CLASS SETTINGS (CLASSIC_STARTING_VALUES), SWITCHED ON AND OFF.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/classicStartingValues.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort &
@@ -248,6 +252,7 @@ index 0000000000..8b3357177b
 +//     offers only the teacher's own classes; a change is saved by the server's
 +//     store for the one class picked, is in "What changed", and is undone there;
 +//   - no lesson that exists is changed by any of it;
++//   - switched on in the new view, that view's Schedule (the same screen) has no such row;
 +//   - switched off, the same screen has no such row, and nothing else is missing.
 +//
 +// Exit code 1 on any finding.
@@ -356,6 +361,18 @@ index 0000000000..8b3357177b
 +    check(after && !Object.hasOwn(after.values || {}, 'dueDays') && after.revision === 2, say('the change is undone, as a second change on the record'), JSON.stringify(after));
 +    check(await lessons() === before, say('no lesson that exists was changed'));
 +
++    // Switched on, in the new view: its Schedule is this same screen, and the row is not there (the page is in Class settings).
++    const fresh = await context.newPage();
++    fresh.setDefaultTimeout(60_000);
++    await fresh.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++    await fresh.goto(`${pageOf(ON)}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
++    await fresh.locator('html[data-teacher-view="new"]').waitFor({ timeout: 90_000 });
++    await fresh.locator('nav[aria-label="Teacher places"] button[data-place="setup"]').first().evaluate((button) => button.click());
++    await fresh.locator('.tn-tabs').getByRole('button', { name: 'Schedule', exact: true }).evaluate((button) => button.click());
++    await fresh.getByText('Course & rigor by class').waitFor();
++    check(await fresh.locator('[data-starting-values="classic"]').count() === 0, say('in the new view the Schedule screen has no such row'));
++    await fresh.close();
++
 +    // Switched off: the same screen without the row.
 +    await open(OFF);
 +    check(await row.count() === 0, say('switched off, the Classic screen has no such row'));
@@ -375,10 +392,10 @@ index 0000000000..8b3357177b
 +console.log('\nThe Classic view reaches "How new lessons start", and switched off it is as it was.');
 diff --git a/tests/platform/classicStartingValues.test.mjs b/tests/platform/classicStartingValues.test.mjs
 new file mode 100644
-index 0000000000..6e9188d656
+index 0000000000..bcf2016f4a
 --- /dev/null
 +++ b/tests/platform/classicStartingValues.test.mjs
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,95 @@
 +// ONE SETTINGS SURFACE IN BOTH TEACHER VIEWS: the Classic view's way into
 +// "How new lessons start" (docs/handoffs/lanes/teacher-settings-notes-helper.md,
 +// piece C). Off as shipped: the Classic view is then what it was.
@@ -413,20 +430,22 @@ index 0000000000..6e9188d656
 +  }
 +  const config = read('vite.config.js');
 +  assert.match(config, /^import \{ CLASSIC_STARTING_VALUES \} from '\.\/functions\/shared\/teacherSettingsSurfaceSwitch\.mjs'$/m);
-+  assert.match(config, /^\s*'globalThis\.__CLASSIC_STARTING_VALUES__': JSON\.stringify\(CLASSIC_STARTING_VALUES\),$/m);
++  // The built site has the row only when both switches are on: the page behind it is the starting values' own.
++  assert.match(config, /^\s*'globalThis\.__CLASSIC_STARTING_VALUES__': JSON\.stringify\(CLASSIC_STARTING_VALUES && TEACHING_SETTINGS\),$/m);
 +});
 +
 +test('the Classic view shows it in Class settings, only behind the switch, and loads nothing until then', () => {
 +  const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
 +  const classesTab = between(workspace, "{teacherTab === 'classes' && !nv?.view && (", "{teacherTab === 'grades'");
 +  // On: the heading, then the row for the class in hand. Off: the heading alone, as it was.
++  // Only in the Classic view: the new view draws this same screen as its Schedule, and has the page one tab over.
 +  const shown = classesTab.match(/\{globalThis\.__CLASSIC_STARTING_VALUES__ \? \(([\s\S]*?)\) : ([^\n]*)\}\n/);
 +  assert.ok(shown, 'the row is drawn only behind the switch');
 +  const [, on, off] = shown;
 +  const heading = '<h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>';
 +  assert.equal(off, heading);
-+  assert.ok(on.includes(heading));
-+  assert.match(on, /<Suspense fallback=\{null\}><ClassicStartingValuesRow classes=\{classes\} classId=\{activeClass\?\.classId \|\| null\} assignments=\{assignments\} \/><\/Suspense>/);
++  assert.ok(on.replace(/^\s*<>\s*/, '').startsWith(heading), 'the heading stays first, so the row is read under it');
++  assert.match(on, /\{nv \? null : <Suspense fallback=\{null\}><ClassicStartingValuesRow classes=\{classes\} classId=\{activeClass\?\.classId \|\| null\} assignments=\{assignments\} \/><\/Suspense>\}/);
 +  // The row stands before the class and bell settings, so it is the first thing read.
 +  assert.ok(classesTab.indexOf('<ClassicStartingValuesRow') < classesTab.indexOf('<ClassCourseSettings'));
 +  // Nowhere else in the Classic workspace.
@@ -435,12 +454,26 @@ index 0000000000..6e9188d656
 +  // Its code, page and styles come only when the row is drawn; switched off, the build has no import of them.
 +  assert.match(workspace, /^const ClassicStartingValuesRow = globalThis\.__CLASSIC_STARTING_VALUES__ \? lazy\(\(\) => import\('\.\.\/\.\.\/components\/teacher\/startingValues\/ClassicStartingValuesRow\.jsx'\)\) : null;$/m);
 +  assert.doesNotMatch(workspace, /^import .*startingValues\//m);
++  // One mention of the file, inside the lazy: nothing fetches it before the row is drawn.
++  assert.equal(workspace.split('ClassicStartingValuesRow.jsx').length - 1, 1);
 +});
 +
 +test('the row opens the one page both views share, for the class in hand', () => {
 +  const row = read('src/components/teacher/startingValues/ClassicStartingValuesRow.jsx');
 +  assert.match(row, /^import OpenStartingValues from '\.\/OpenStartingValues\.jsx';$/m);
-+  assert.match(row, /<OpenStartingValues classes=\{classes\} classId=\{classId\} assignments=\{assignments\}>/);
++  assert.match(row, /<OpenStartingValues classes=\{classes\} classId=\{classId\} assignments=\{assignments\}>\{WORDS\.button\}<\/OpenStartingValues>/);
++  // The page itself still comes only when the button is pressed: the row imports the opener, its words and its styles.
++  assert.deepEqual([...row.matchAll(/^import .*$/gm)].map((line) => line[0]), [
++    "import OpenStartingValues from './OpenStartingValues.jsx';",
++    "import { CLASSIC_STARTING_VALUES_WORDS as WORDS } from './classicStartingValuesWords.js';",
++    "import './startingValues.css';",
++  ]);
++  assert.doesNotMatch(row, /import\(/);
++  // It draws the words file, in order, and nothing else a teacher reads.
++  assert.match(row, /<section aria-labelledby="classic-starting-values" [^>]*data-starting-values="classic"/);
++  assert.match(row, /<h3 id="classic-starting-values" [^>]*>\{WORDS\.title\}<\/h3>\s*<p className="nls-text">\{WORDS\.does\}<\/p>\s*<p className="nls-text">\{WORDS\.studentsNotice\}<\/p>/);
++  const drawn = row.slice(row.indexOf('return (') + 'return ('.length).replace(/\{WORDS\.\w+\}/g, '').replace(/<[^>]*>/g, '').replace(/[\s();}]/g, '');
++  assert.equal(drawn, '', 'every word on the row comes from the words file');
 +  // The new view's row opens the very same component.
 +  assert.match(read('src/components/teacher/next/ClassSettingsWithStartingValues.jsx'), /^import OpenStartingValues from '\.\.\/startingValues\/OpenStartingValues\.jsx';$/m);
 +});
@@ -450,14 +483,16 @@ index 0000000000..6e9188d656
 +  assert.equal(title, 'How new lessons start');
 +  assert.equal(button, 'Choose');
 +  for (const sentence of [does, studentsNotice]) assert.match(sentence, /^[A-Z][^.]*\.$/);
-+  assert.match(studentsNotice, /lesson you have already given/i, 'it says nothing given changes');
++  // The exact sentences: a reworded line is read again by a person before it ships.
++  assert.equal(does, 'Choose the due date, late work, sections, questions, and Warm-Up and exit ticket minutes a new lesson begins with, for one class or for all your classes.');
++  assert.equal(studentsNotice, 'Students notice nothing until you give a new lesson, and a lesson you have already given does not change.');
 +  // It names what the page holds: a group added to the page is named here too.
 +  assert.equal(TEACHING_SETTING_GROUPS.length, 4, 'a new group of settings is named in the Classic row as well');
 +  for (const word of ['due', 'late', 'sections', 'questions', 'Warm-Up', 'exit ticket']) assert.ok(does.includes(word), word);
 +  assert.doesNotMatch(JSON.stringify(CLASSIC_STARTING_VALUES_WORDS), /—|\bAI\b/);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 254c865cdd..74f7f7384e 100644
+index 254c865cdd..a20c996733 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -27,6 +27,7 @@ import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mj
@@ -472,7 +507,7 @@ index 254c865cdd..74f7f7384e 100644
        'globalThis.__LATE_PASS_CHOICES__': JSON.stringify(LATE_PASS_CHOICES),
        'globalThis.__CLASS_RULES__': JSON.stringify(CLASS_RULES),
        'globalThis.__OWN_CLASS_CHOICES__': JSON.stringify(OWN_CLASS_CHOICES),
-+      'globalThis.__CLASSIC_STARTING_VALUES__': JSON.stringify(CLASSIC_STARTING_VALUES),
++      'globalThis.__CLASSIC_STARTING_VALUES__': JSON.stringify(CLASSIC_STARTING_VALUES && TEACHING_SETTINGS),
        // Classwork's fill-in-the-word notes (the same module), ON; off, folded out.
        'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
        // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.

@@ -41,4 +41,4 @@ On the list as it stood that morning, every job ran and no fault in the product 
 
 # For the teacher-settings lane: the Classic row tried on the join
 
-`TRIAL-CLASSIC-ROW-ON-THE-JOIN.patch` is that lane's `01-CLASSIC-ROW.patch` (`ce3fbf3206fc`) cut on the joined tree: `b5224f3a75f4` becomes `a518654ba4ed`. Only a trial, on no list. Three files clash as first cut (`vite.config.js`, the every-switch-off page and one ledger record), each because two lanes add lines at one place; both sides stay. The ledger is clean and 518 near tests pass.
+`TRIAL-CLASSIC-ROW-ON-THE-JOIN.patch` is that lane's `01-CLASSIC-ROW.patch` (`ce3fbf3206fc`) and `02-CLASSIC-ROW-MEND.patch` (`049f47ead0b5`) as one, cut on the joined tree: `b5224f3a75f4` becomes `320e69f817c8`. Only a trial, on no list. Three files clash as first cut (`vite.config.js`, the every-switch-off page and one ledger record), each because two lanes add lines at one place; both sides stay. The ledger is clean and 555 near tests pass.
