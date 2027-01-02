@@ -21,6 +21,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## 19d, the web address job in two (polish fixes lane, 2 January)
+
+`19d-WEB-ADDRESS-JOB-IN-TWO.patch`, `f05fd3d690c5`, at `de35f525d3`. Sum as stated; on pull request 1044's head it gives `6469ad86b0be`. Ledger clean. **TAKE.** The workflow and one platform test.
+
+- The job was stopped by its 25-minute clock, in the scratchpad step. Every step before that had passed.
+- Nothing is lost: I compared the two files step by step. All 19 checks are there, 15 and 4, each once. No other job and no limit changed.
+- One step's setting differs, rightly: "Screen changes" now comes first after the harness starts, so it no longer runs when that start fails. The address check, first before, had the same.
+- By that run's own times, about 15 minutes stay and 10 move. The scratchpad step had not ended, so the second is a little more.
+- The scratchpad step, which had no result on 1044, passes here: 26 of 26.
+- CI's own planner calls the whole workflow for 1044, so the new job will run.
+- With the scratchpad step taken out of the new job, the platform test goes red. 562 platform tests in the files that read the workflows pass.
+- Not run: the new job on GitHub, which only a push to 1044 can do, and the other 18 checks here.
+
 ## 19c, the supports check waits for Translate (polish fixes lane, 2 January)
 
 `19c-SUPPORTS-CHECK-WAITS-FOR-TRANSLATE.patch`, `14e08cc67542`, at `8c1dc54693`. Sum as stated; pull request 1044 gives `73fcd920c234`, main gives `5bd1bf82dc73`. Ledger clean. **TAKE.** Tests only, one file.
