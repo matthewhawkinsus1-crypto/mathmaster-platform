@@ -1643,6 +1643,8 @@ exports.setMyGoal = onCall(withCallerDistrict("setMyGoal", async (request) => {
   // Not until merges and resets handle goal records (S1b): see GOAL_WRITES_UNLOCKED.
   const { GOAL_WRITES_UNLOCKED } = await import("./shared/studentGoals.mjs");
   if (!GOAL_WRITES_UNLOCKED) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  // With goal cycles on (off as shipped), a goal is set in the class's cycle, with its teacher: setMyCycleGoal.
+  if ((await import("./shared/goalCycles.mjs")).goalCyclesOn()) throw new HttpsError("failed-precondition", "Your class sets goals in its goal cycle. Your teacher starts it.");
   try {
     const goal = await goalStore().setGoal(db, {
       // The district of the caller's own sign-in stamps the goal (the audit's defect A).
@@ -4006,6 +4008,52 @@ exports.saveClassGoalCycle = onCall(withCallerDistrict("saveClassGoalCycle", asy
     else throw new HttpsError("invalid-argument", "Choose what to do with the cycle.");
     const view = await store.cyclesForTeacher(db, { classId, now });
     return { success: true, classId, ...view };
+  } catch (error) {
+    throw goalStoreError(error);
+  }
+}));
+
+/*
+ * A STUDENT'S GOAL IN THEIR CLASS'S CYCLE (functions/shared/goalKinds.mjs). For the signed-in student only, by
+ * goalContext: a student; the studentGoals switch; their own roster row, not turned off; their class; the district
+ * known. Then the goal cycles switch, before any goal or cycle record is read or written.
+ */
+async function goalCycleStudent(request) {
+  const context = await goalContext(request);
+  const cycles = await import("./shared/goalCycles.mjs");
+  if (!cycles.goalCyclesOn()) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  const classId = context.classRecord?.classId || null;
+  if (!classId) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  return { ...context, classId };
+}
+/** What the figures read through: each is the reader the student's or the teacher's own screens already use. */
+const goalFigureReaders = () => ({
+  weekStartsOn: (classId) => loadClassWeekStartsOn(getFirestore(), classId),
+  loadWeeklyPathHistory: require("./lib/weeklyPathHistory").loadWeeklyPathHistory,
+  hydrateGradeData: require("./lib/gradeDetailStore").hydrateGradeData,
+});
+
+/** The student's class cycle, their goal in it with its figure and the figure's source, and what they may choose. */
+exports.getMyGoalCycle = onCall(withCallerDistrict("getMyGoalCycle", async (request) => {
+  const { db, studentId, classId } = await goalCycleStudent(request);
+  try {
+    const view = await require("./lib/goalCycleStore").cycleForStudent(db, goalFigureReaders(), { studentId, classId, now: Date.now() });
+    return { success: true, ...view };
+  } catch (error) {
+    throw goalStoreError(error);
+  }
+}));
+
+/** Set the student's goal in their class's open cycle: one at a time, of a kind the class's teacher left on. */
+exports.setMyCycleGoal = onCall(withCallerDistrict("setMyCycleGoal", async (request) => {
+  const { db, studentId, student, classRecord, classId } = await goalCycleStudent(request);
+  try {
+    const goal = await require("./lib/goalCycleStore").setCycleGoal(db, goalFigureReaders(), {
+      auth: request.auth, studentId, classId,
+      teacherEmails: [classRecord?.teacherOfRecord, student.assignedTeacherEmail],
+      data: request.data || {}, now: Date.now(),
+    });
+    return { success: true, goal };
   } catch (error) {
     throw goalStoreError(error);
   }

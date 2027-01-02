@@ -127,4 +127,167 @@ async function cyclesForTeacher(db, { classId, now }) {
   };
 }
 
-module.exports = { cyclesOfClass, openCycle, startCycle, changeCycle, closeCycle, teacherCycle, cyclesForTeacher, CYCLES_LIMIT };
+/* ---------------------------------------------------------------- a student's goal in a cycle ---------------- */
+
+// A student sets one goal a cycle, or two where they changed it: this bounds the read of their goals.
+const STUDENT_GOALS_LIMIT = 80;
+
+let goalModules = null;
+const loadGoals = async () => {
+  if (!goalModules) {
+    const [kinds, goals] = await Promise.all([import("../shared/goalKinds.mjs"), import("../shared/studentGoals.mjs")]);
+    goalModules = { kinds, goals };
+  }
+  return goalModules;
+};
+
+/** The student's goals of one cycle, oldest first: [{ id, ref, goal }]. One equality on studentId. */
+async function goalsOfStudentInCycle(db, studentId, cycleId, transaction = null) {
+  const { goals } = await loadGoals();
+  const query = db.collection(goals.STUDENT_GOALS_COLLECTION).where("studentId", "==", studentId).limit(STUDENT_GOALS_LIMIT);
+  const snapshot = transaction ? await transaction.get(query) : await query.get();
+  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }))
+    .filter(({ goal }) => goal.cycleId === cycleId)
+    .sort((a, b) => Number(a.goal.startsAt) - Number(b.goal.startsAt));
+}
+
+/**
+ * How a goal stands when its cycle has stopped: its last figure (counted up to the stop) and its result. A figure
+ * cut short by a bound is never ended as reached: it is "nothing to count", and says it was incomplete.
+ */
+async function endOfGoal(db, deps, { entry, studentId, classId, stopsAt, now, shared }) {
+  const { kinds } = await loadGoals();
+  const figures = require("./goalFigureStore");
+  const figure = await figures.cycleGoalFigure(db, deps, { goal: entry.goal, studentId, classId, to: stopsAt, now, shared });
+  if (entry.goal.kind === kinds.CYCLE_GOAL_KIND.SKILL) {
+    const verdict = await figures.skillGoalVerdict(db, { goal: entry.goal, studentId, stopsAt });
+    return { status: verdict.status, verdictWeek: verdict.verdictWeek, finalFigure: { ...figure, now: verdict.endStatus } };
+  }
+  const result = figure.incomplete ? kinds.CYCLE_GOAL_RESULT.NOTHING_TO_COUNT : kinds.cycleGoalResult({ kind: entry.goal.kind, aim: entry.goal.aim, figure });
+  return { status: result, verdictWeek: null, finalFigure: figure };
+}
+
+/**
+ * One goal as it stands now: running, with its figure read now; or, its cycle stopped, ended once and kept (the
+ * result and the last figure are written the first time anyone looks after the stop, and never worked out again).
+ */
+async function goalAsItStands(db, deps, { entry, cycle, studentId, classId, now, shared = {} }) {
+  const { kinds, goals } = await loadGoals();
+  const cycles = await load();
+  const figures = require("./goalFigureStore");
+  if (entry.goal.status !== goals.GOAL_STATUS.ACTIVE) {
+    return kinds.publicCycleGoal({ id: entry.id, goal: entry.goal, figure: entry.goal.finalFigure || null });
+  }
+  if (cycles.cycleState(cycle, now) !== cycles.GOAL_CYCLE_STATE.ENDED) {
+    const figure = await figures.cycleGoalFigure(db, deps, { goal: entry.goal, studentId, classId, to: now, now, shared });
+    return kinds.publicCycleGoal({ id: entry.id, goal: entry.goal, figure });
+  }
+  const end = await endOfGoal(db, deps, { entry, studentId, classId, stopsAt: cycles.cycleStopsAt(cycle), now, shared });
+  const settled = await db.runTransaction(async (transaction) => {
+    const fresh = await transaction.get(entry.ref);
+    const stored = fresh.data() || {};
+    if (stored.status !== goals.GOAL_STATUS.ACTIVE) return stored;
+    const update = { ...end, updatedAt: now };
+    transaction.update(entry.ref, update);
+    return { ...stored, ...update };
+  });
+  return kinds.publicCycleGoal({ id: entry.id, goal: settled, figure: settled.finalFigure || null });
+}
+
+/** The skills a student may pick for a skill goal, by the earlier goals' own rule (studentGoals.mjs suggestGoals). */
+async function skillChoices(db, { studentId, now }) {
+  const { goals } = await loadGoals();
+  const { profiles, facts } = await require("./studentGoalStore").readGoalFacts(db, studentId, { now });
+  return { profiles, facts, suggestions: goals.suggestGoals({ profiles, facts }) };
+}
+
+/**
+ * A student's class cycle as they see it: the cycle (the running one, else the last), their goal in it with its
+ * figure, and, where they have none running and the cycle is open, what they may choose.
+ */
+async function cycleForStudent(db, deps, { studentId, classId, now }) {
+  const cycles = await load();
+  const { kinds, goals } = await loadGoals();
+  const { list, open } = await openCycle(db, classId, now);
+  const shown = open || list[0] || null;
+  if (!shown) return { cycle: null, goal: null, earlier: [], choices: null };
+  const mine = await goalsOfStudentInCycle(db, studentId, shown.id);
+  const shared = {};
+  const standing = [];
+  for (const entry of mine) {
+    // eslint-disable-next-line no-await-in-loop
+    standing.push(await goalAsItStands(db, deps, { entry, cycle: shown.cycle, studentId, classId, now, shared }));
+  }
+  const running = standing.filter((goal) => goal.status === goals.GOAL_STATUS.ACTIVE).pop() || null;
+  const latest = running || standing[standing.length - 1] || null;
+  const settings = cycles.normalizeCycleSettings(shown.cycle.settings);
+  let choices = null;
+  if (open && !running) {
+    choices = { kinds: [...settings.kinds], aims: Object.fromEntries(settings.kinds.filter((kind) => kinds.GOAL_AIMS[kind]).map((kind) => [kind, [...kinds.GOAL_AIMS[kind]]])) };
+    if (settings.kinds.includes(kinds.CYCLE_GOAL_KIND.SKILL)) {
+      const { suggestions } = await skillChoices(db, { studentId, now });
+      choices.skills = suggestions.skills;
+      choices.keepMissing = suggestions.keepMissing;
+    }
+  }
+  return {
+    cycle: cycles.publicCycle({ id: shown.id, cycle: shown.cycle, now }),
+    goal: latest,
+    earlier: standing.filter((goal) => goal !== latest),
+    choices,
+  };
+}
+
+/**
+ * Set a student's goal in their class's open cycle. One goal at a time: a second is refused while one runs, unless the
+ * cycle's teacher lets a student change a goal alone, and then once a cycle (the first is ended, with its figure kept
+ * as it stood). After a teacher has ended a goal with the student, a new one may be set. Stamped with the district of
+ * the student's own sign-in at its first write.
+ */
+async function setCycleGoal(db, deps, { auth, studentId, classId, teacherEmails, data, now }) {
+  const cycles = await load();
+  const { kinds, goals } = await loadGoals();
+  if (!auth?.token) throw refuse("failed-precondition", "A goal is stamped with its student's own district: the sign-in is needed.");
+  const stamp = await districtStampFor(auth);
+  const { open } = await openCycle(db, classId, now);
+  if (!open) throw refuse("failed-precondition", "Your class is not setting goals right now. Your teacher starts it.");
+  const settings = cycles.normalizeCycleSettings(open.cycle.settings);
+  const validated = kinds.validateCycleGoalChoice(data, { kinds: settings.kinds });
+  if (!validated.ok) throw refuse("invalid-argument", validated.message);
+  const { choice } = validated;
+  let start = null;
+  if (choice.kind === kinds.CYCLE_GOAL_KIND.SKILL) {
+    const { profiles, facts } = await skillChoices(db, { studentId, now });
+    // The earlier goals' own check: a skill worked on lately, with a level, not yet Mastered; Mastered only where reachable.
+    const problem = goals.goalChoiceProblem({ choice, profiles, facts });
+    if (problem) throw refuse("invalid-argument", problem);
+    start = { status: goals.skillStatus(profiles[choice.standard]), estimate: Math.round(Number(profiles[choice.standard]?.mastery?.estimate) || 0) };
+  }
+  // A goal being replaced keeps its figure as it stood: read before the transaction, written inside it.
+  const before = (await goalsOfStudentInCycle(db, studentId, open.id)).find(({ goal }) => goal.status === goals.GOAL_STATUS.ACTIVE) || null;
+  const lastFigure = before ? await require("./goalFigureStore").cycleGoalFigure(db, deps, { goal: before.goal, studentId, classId, to: now, now }) : null;
+
+  const ref = db.collection(goals.STUDENT_GOALS_COLLECTION).doc();
+  const record = kinds.buildCycleGoalRecord({ studentId, classId, cycleId: open.id, choice, start, now, endsAt: Number(open.cycle.endsAt), teacherEmails });
+  await db.runTransaction(async (transaction) => {
+    const cycleNow = (await transaction.get(open.ref)).data() || {};
+    if (cycles.cycleState(cycleNow, now) === cycles.GOAL_CYCLE_STATE.ENDED) throw refuse("failed-precondition", "Your class's goal cycle has ended.");
+    const mine = await goalsOfStudentInCycle(db, studentId, open.id, transaction);
+    const running = mine.find(({ goal }) => goal.status === goals.GOAL_STATUS.ACTIVE);
+    if (running) {
+      const changedAlone = mine.some(({ goal }) => goal.endedBy === "student");
+      if (!settings.studentMayChangeAlone || changedAlone) throw refuse("failed-precondition", "You already have a goal in this cycle. Talk with your teacher to change it.");
+      transaction.update(running.ref, {
+        status: kinds.CYCLE_GOAL_ENDED, endedBy: "student", updatedAt: now,
+        finalFigure: before && before.id === running.id ? lastFigure : null,
+      });
+    }
+    transaction.create(ref, stamp(ref, record));
+  });
+  return kinds.publicCycleGoal({ id: ref.id, goal: record });
+}
+
+module.exports = {
+  cyclesOfClass, openCycle, startCycle, changeCycle, closeCycle, teacherCycle, cyclesForTeacher, CYCLES_LIMIT,
+  goalsOfStudentInCycle, goalAsItStands, cycleForStudent, setCycleGoal, STUDENT_GOALS_LIMIT,
+};

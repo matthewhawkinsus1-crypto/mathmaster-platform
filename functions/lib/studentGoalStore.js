@@ -76,12 +76,16 @@ async function readGoalFacts(db, studentId, { now }) {
  * The student's RUNNING goals (status active), by equalities only: never lost behind other goals however many there
  * are (the audit's defect C). [{ id, ref, goal }]
  */
-async function runningGoals(db, studentId, transaction = null) {
+async function runningGoals(db, studentId, transaction = null, { cycleGoals = false } = {}) {
   const { goals } = await load();
   const query = db.collection(goals.STUDENT_GOALS_COLLECTION)
     .where("studentId", "==", studentId).where("status", "==", goals.GOAL_STATUS.ACTIVE).limit(RUNNING_GOALS_LIMIT);
   const snapshot = transaction ? await transaction.get(query) : await query.get();
-  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }));
+  // A goal set in a class goal cycle (it carries `cycleId`; goalCycleStore.js) is its cycle's to read and to end, by
+  // its own kind's rule: only a merge, which ends every running goal, asks for them. None exists while the goal
+  // cycles switch is off, so this leaves every answer as it was.
+  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }))
+    .filter(({ goal }) => cycleGoals || !goal.cycleId);
 }
 
 /** The student's newest goals, newest first, at most `limit` (firestore.indexes.json: studentId, startsAt desc). */
@@ -89,7 +93,8 @@ async function newestGoals(db, studentId, limit) {
   const { goals } = await load();
   const snapshot = await db.collection(goals.STUDENT_GOALS_COLLECTION)
     .where("studentId", "==", studentId).orderBy("startsAt", "desc").limit(limit).get();
-  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }));
+  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }))
+    .filter(({ goal }) => !goal.cycleId);
 }
 
 /**
@@ -209,7 +214,7 @@ const MERGE_WORDS_LIMIT = 50;
  */
 async function goalsAtMerge(db, transaction, { retireId, now }) {
   const { goals } = await load();
-  const running = await runningGoals(db, retireId, transaction);
+  const running = await runningGoals(db, retireId, transaction, { cycleGoals: true });
   const words = await transaction.get(db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION)
     .where("studentId", "==", retireId).limit(MERGE_WORDS_LIMIT));
   if (words.size >= MERGE_WORDS_LIMIT) {

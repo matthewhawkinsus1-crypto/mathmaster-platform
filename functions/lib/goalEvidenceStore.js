@@ -70,7 +70,9 @@ async function goalEvidenceFor(db, { classId, teacherEmail, dates, now }) {
 
   const classGoals = await readUpTo(db.collection(rule.STUDENT_GOALS_COLLECTION).where("classId", "==", classId), limits.goals);
   if (classGoals.more) return evidence.buildGoalEvidence({ now, dates, students, tooMany: { goals: true } });
-  const goals = evidence.evidenceGoals({ goals: classGoals.records, students, dates });
+  // A goal set in a class goal cycle (`cycleId`) is shown by its cycle's own page, by its own kind's rule. None
+  // exists while the goal cycles switch is off.
+  const goals = evidence.evidenceGoals({ goals: classGoals.records.filter((goal) => !goal.cycleId), students, dates });
   if (!goals.length) return evidence.buildGoalEvidence({ now, dates, students });
 
   const needed = evidence.evidenceRecordsNeeded({ goals, now });

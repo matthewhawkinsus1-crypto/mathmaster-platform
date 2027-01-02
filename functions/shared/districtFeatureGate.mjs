@@ -84,7 +84,7 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
   // And its teacher's evidence report on them (E1), which reads only.
   // And a class's goal cycle, for its teacher (functions/shared/goalCycles.mjs), also behind the goal cycles switch.
-  studentGoals: Object.freeze(['getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'saveClassGoalCycle', 'setMyGoal', 'suggestMyGoals']),
+  studentGoals: Object.freeze(['getClassGoalCycle', 'getGoalEvidenceReport', 'getMyGoal', 'getMyGoalCycle', 'saveClassGoalCycle', 'setMyCycleGoal', 'setMyGoal', 'suggestMyGoals']),
 });
 
 /**
