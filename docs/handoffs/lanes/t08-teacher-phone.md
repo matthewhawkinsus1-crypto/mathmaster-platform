@@ -7,7 +7,7 @@ Branch `claude/lane-t08-teacher-phone`. **Base: `ad2e1ba374aa` (tree `e0e6a53062
 
 ## 2 January 2027: what is in hand
 
-- **FS3, MathMaster from a phone's Home Screen,** switch `HOME_SCREEN_APP`, off: `slice-patches/t08-home-screen/`, `fec050a81be4`, tree `a709300a41d6` to `5e71d270c3f8`; its CI steps apart, `5028df83c750`. NOT READY: audit and whole suites owed.
+- **FS3, MathMaster from a phone's Home Screen,** switch `HOME_SCREEN_APP`, off: `slice-patches/t08-home-screen/`, `e1e5ea59d9fd`, tree `a709300a41d6` to `2778ed97ba39`; its CI steps apart, `5028df83c750`. NOT READY: audit and whole suites owed.
 - **The five on Monday's end tree:** `slice-patches/t08-teacher-phone/on-monday-a709300a41d6/`, end `a95d77f4fdf6`. NOT READY: a read of what differs, and the whole suites.
 - **Owner question FS3a:** "Opened from an iPhone's Home Screen, MathMaster has no reload button. May the account menu have 'Reload' there?" Recommended: yes, as a small piece after the trial on a real iPhone. Not built; on a recommendation, not yet the owner's.
 

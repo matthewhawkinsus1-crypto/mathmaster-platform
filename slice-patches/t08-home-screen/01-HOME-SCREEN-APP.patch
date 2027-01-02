@@ -19,11 +19,11 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
  src/assets/homeScreen/icon-iphone-180.png     | Bin 0 -> 2533 bytes
  src/assets/homeScreen/icon-maskable-512.png   | Bin 0 -> 8961 bytes
  src/platform/runtime/homeScreenSwitch.js      |  10 ++
- tests/browser/homeScreenApp.mjs               |  71 ++++++++++++
- tests/browser/homeScreenAppOn.vite.config.mjs |  17 +++
+ tests/browser/homeScreenApp.mjs               |  73 ++++++++++++
+ tests/browser/homeScreenAppOn.vite.config.mjs |  20 ++++
  tests/platform/homeScreenApp.test.mjs         | 109 ++++++++++++++++++
  vite.config.js                                |   5 +-
- 17 files changed, 304 insertions(+), 1 deletion(-)
+ 17 files changed, 309 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/home-screen-app.md
  create mode 100644 docs/plans/switch-ledger/src/assets/homeScreen/icon-192.png.json
  create mode 100644 docs/plans/switch-ledger/src/assets/homeScreen/icon-512.png.json
@@ -827,10 +827,10 @@ index 0000000000000000000000000000000000000000..fd05f59e5957cff418692c436915827d
 +export const HOME_SCREEN_APP = false;
 diff --git a/tests/browser/homeScreenApp.mjs b/tests/browser/homeScreenApp.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4be2ab0bc365a687978f31d29da653b02d9df929
+index 0000000000000000000000000000000000000000..2b7683e142822d38f94ed829b0ac857c3ecfd860
 --- /dev/null
 +++ b/tests/browser/homeScreenApp.mjs
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,73 @@
 +#!/usr/bin/env node
 +/*
 + * MATHMASTER FROM A PHONE'S HOME SCREEN (scripts/lib/homeScreenApp.mjs), ON, IN A PRODUCTION BUILD.
@@ -878,6 +878,8 @@ index 0000000000000000000000000000000000000000..4be2ab0bc365a687978f31d29da653b0
 +for (const [name, device] of Object.entries(DEVICES)) {
 +  const { context, page, asked, errors, told, words } = await open(device);
 +  const isPhone = name.includes('phone');
++  const times = await page.evaluate(() => ['script[data-home-screen-app]', 'link[rel="manifest"]', 'link[rel="apple-touch-icon"]'].map((what) => document.querySelectorAll(what).length));
++  check(times.join() === (isPhone ? '1,1,1' : '1,0,0'), `${name}: the page is told ${isPhone ? 'once' : 'nothing'}`, times.join());
 +  check(words === laptop.words && words.length > 20 && !errors.length, `${name}: the sign-in screen opens, the same words as on a laptop`, errors[0] || words.slice(0, 120));
 +  const ours = [...new Set(asked.filter((path) => path.includes('home-screen')))];
 +  if (!isPhone) {
@@ -904,10 +906,10 @@ index 0000000000000000000000000000000000000000..4be2ab0bc365a687978f31d29da653b0
 +process.exitCode = failures.length ? 1 : process.exitCode;
 diff --git a/tests/browser/homeScreenAppOn.vite.config.mjs b/tests/browser/homeScreenAppOn.vite.config.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..990bfbd7367c1d66d80837c86568eb7bf2b22c92
+index 0000000000000000000000000000000000000000..3c6019b5cdc6c4e83650d305618df451702751ad
 --- /dev/null
 +++ b/tests/browser/homeScreenAppOn.vite.config.mjs
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,20 @@
 +/*
 + * The app's own Vite config with ONE change: MathMaster on a phone's Home Screen ON, as a build would be after the
 + * owner flips src/platform/runtime/homeScreenSwitch.js. Used only by tests/browser/homeScreenApp.mjs and to measure
@@ -923,7 +925,10 @@ index 0000000000000000000000000000000000000000..990bfbd7367c1d66d80837c86568eb7b
 +
 +export default defineConfig(async (env) => {
 +  const base = await appConfig(env);
-+  return { ...base, root: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), plugins: [...base.plugins, homeScreenApp(true)] };
++  // The app's own step goes first, or the page would be told twice the day the switch is on.
++  const step = homeScreenApp(true);
++  const others = base.plugins.filter((plugin) => plugin?.name !== step.name);
++  return { ...base, root: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), plugins: [...others, step] };
 +});
 diff --git a/tests/platform/homeScreenApp.test.mjs b/tests/platform/homeScreenApp.test.mjs
 new file mode 100644

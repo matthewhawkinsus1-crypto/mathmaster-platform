@@ -15,4 +15,4 @@ Base `a709300a41d6`. Plain `git am` in number order. Everything about the pieces
 1. `vite.config.js` and the page of switches: the same lines beside other neighbours.
 2. `teacherPhoneLayout.test.mjs`, and the class grid's test: they build with the app's own options and read `rolldownOptions.treeshake`. This tree's build has no such options, so they stopped. Now `rolldownOptions?.treeshake`: the app's own, whatever they are. No assertion changed. Lane C found it.
 
-**Run:** off, the build is the base's byte for byte, 916 files; first load change 0 / 0 / 0; ledger 0 after each; 19 of 19 phone and ledger tests. FS3 (`slice-patches/t08-home-screen/`) goes on after them by `git am -3`. **Not run on this tree:** the whole suites and the browser checks.
+**Run:** off, the build is the base's byte for byte, 916 files; first load change 0 / 0 / 0; ledger 0 after each; 19 of 19 phone and ledger tests. FS3 (`slice-patches/t08-home-screen/`) goes on after them by `git am -3`. The auditor's walks on this tree: 37, 33, 23 and 36, all pass. **Not run on this tree by this lane:** the whole suites (the auditor has them running).
