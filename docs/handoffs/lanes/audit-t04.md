@@ -2,6 +2,14 @@
 
 Branch `claude/lane-audit-t04`. The lane: `claude/lane-t04-parent-view`. Newest first.
 
+## 2027-01-02, 02:56 UTC: READY FOR THE BUILD
+
+- **Base:** Monday's end tree, rebuilt by hand from the list on `claude/lane-support-records`: from `79087a5276b4` (tree `1916d77183a1`), 46 patches in order, each sha256 and each tree as written, ending at `a709300a41d6`. Main has since taken the first of its sets (`39d45ba78f23`, tree `6469ad86b0be`, a tree of that list), so the base holds.
+- **First load of the base,** for what comes: see the first verdict. 916 built files.
+- **Patch 01 needs a new cut:** its third cut does not apply on this tree (one document it adds a row to has moved).
+- **My own answer for each coming piece is written down,** kept off this page, before I see the builder's.
+- Nothing may depend on the 30 days of PV7.
+
 ## 2026-12-30, 16:52 UTC: PATCH 01, THIRD CUT: TAKE, nothing owed
 
 **Read:** `ba2643672` on `claude/lane-t04-parent-view`. Patch sha256 `b133e0f46c7991f84b2573147181ced897e6fca80f2795e8301e035393faf3f1`; on `ad2e1ba374aa` (tree `e0e6a530627c`) it gives tree `3e9fcff0f765`, the lane's. It also applies cleanly on the launch line's newer tip, `3c48a26ae`.
