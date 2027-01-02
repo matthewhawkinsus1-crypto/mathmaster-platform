@@ -1,6 +1,8 @@
 [
 {"key":"0094005bff3c440a","at":"+1212,5","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
 {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+{"key":"0f66afa1d7a72636","at":"+665","box":"b","what":"in interval notation a single sign that opens an endpoint may stand apart from its number; behind INTERVAL_SIGN_MAY_STAND_APART, which is off, and off the text is read as before (graderMendIntervalSign.test.mjs)"},
+{"key":"10bd2fd5dff7b588","at":"+653","box":"b","what":"in interval notation a single sign that opens an endpoint may stand apart from its number; behind INTERVAL_SIGN_MAY_STAND_APART, which is off, and off the text is read as before (graderMendIntervalSign.test.mjs)"},
 {"key":"14eb1b1c8d674da8","at":"+518,4","box":"b","what":"the grouped-number rule and the form comparison read a typed look-alike as the plain character themselves, whoever calls them; the switch is still off, so nothing changes (lookAlikeFold.test.mjs)"},
 {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
@@ -30,6 +32,7 @@
 {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 {"key":"d442a122caa5699f","at":"+979,31","box":"d","what":"brackets round a negative number, written with a plain or a long minus or a space, mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
 {"key":"d865f7b631f232a6","at":"+927,5","box":"d","what":"an equal inverse function is right however it is written"},
+{"key":"e0f3d431abe3b349","at":"+636,14","box":"b","what":"in interval notation a single sign that opens an endpoint may stand apart from its number; behind INTERVAL_SIGN_MAY_STAND_APART, which is off, and off the text is read as before (graderMendIntervalSign.test.mjs)"},
 {"key":"e44f9dd7cd4255b6","at":"+1227,2","box":"d","what":"a product with a minus inside it, x_1*-x, is minus the term, so its factors and terms can still change places once x(-1) is read as a product (GRADER-NEGATIVE-IN-BRACKETS): part of a wrong answer the grader marked right"},
 {"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 {"key":"e8b186a4ac1dcdc4","at":"+9","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
