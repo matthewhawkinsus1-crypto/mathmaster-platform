@@ -105,20 +105,31 @@ function Copy({ page }) {
   );
 }
 
+/** One thing that is on or off, as a button a finger can hit: pressed is said to a screen reader and shown by a tick, not by colour alone. */
+function OnOff({ on, onPress, children }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onPress} style={{ ...BUTTON, margin: '0 10px 8px 0', textAlign: 'left', fontWeight: on ? 850 : 500, border: on ? '2px solid var(--mm-primary-text)' : '1px solid var(--mm-border)', color: 'var(--mm-text)' }}>
+      <span aria-hidden="true" style={{ display: 'inline-block', width: '1.3em' }}>{on ? '✓' : ''}</span>{children}
+    </button>
+  );
+}
+
 function SettingsForm({ settingsList, draft, onChange, disabled }) {
   return settingsList.map((setting) => (
     <fieldset key={setting.key} style={FIELDSET} disabled={disabled} data-cycle-setting={setting.key}>
       <legend style={LEGEND}>{setting.label}</legend>
       <p style={MUTED}>{setting.help}</p>
       <div style={{ display: 'flex', flexWrap: 'wrap' }}>
-        {(setting.type === 'yesNo' ? [true, false] : setting.values).map((value) => (
-          <label key={String(value)} style={OPTION}>
-            {setting.type === 'set'
-              ? <input type="checkbox" checked={(draft[setting.key] || []).includes(value)} onChange={() => onChange(setting.key, toggledSet(setting, draft[setting.key], value))} style={BOX} />
-              : <input type="radio" name={`cycle-setting-${setting.key}`} checked={draft[setting.key] === value} onChange={() => onChange(setting.key, value)} style={BOX} />}
-            {settingValueWords(setting, value)}
-          </label>
-        ))}
+        {setting.type === 'set'
+          ? setting.values.map((value) => (
+            <OnOff key={String(value)} on={(draft[setting.key] || []).includes(value)} onPress={() => onChange(setting.key, toggledSet(setting, draft[setting.key], value))}>{settingValueWords(setting, value)}</OnOff>
+          ))
+          : (setting.type === 'yesNo' ? [true, false] : setting.values).map((value) => (
+            <label key={String(value)} style={OPTION}>
+              <input type="radio" name={`cycle-setting-${setting.key}`} checked={draft[setting.key] === value} onChange={() => onChange(setting.key, value)} style={BOX} />
+              {settingValueWords(setting, value)}
+            </label>
+          ))}
       </div>
     </fieldset>
   ));
@@ -389,7 +400,7 @@ export default function ClassGoalCycle({ classId, classLabel, cycles = liveCycle
             </div>
           </fieldset>
           {include !== 'no' && notesOn && (
-            <label style={OPTION}><input type="checkbox" checked={withNotes} onChange={(event) => setWithNotes(event.target.checked)} style={BOX} />Include my conference notes</label>
+            <OnOff on={withNotes} onPress={() => setWithNotes((current) => !current)}>Include my conference notes</OnOff>
           )}
           <div style={ROW}>
             <button type="button" onClick={() => window.print()} style={BUTTON}>Print or save as PDF</button>
