@@ -4,9 +4,11 @@ One patch, a pull request of its own, **after Monday's list**. The owner has sai
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `UNWORKED-DIVISION.patch` | `261cd45ad920` (Monday's end tree with `19e`) | `5f4560cc70c6cea1b3ba3c0b730019e628d86387` | `23bc5729f39321b6889ea12a9f8ebdfd987c956dab1a193d62a92f99379f261f` |
+| `UNWORKED-DIVISION.patch` | `261cd45ad920` (main since 2 January, `f53ee8e72f1d`) | `1c119c6473498d7dd6a3546e59ba54678c23a91f` | `cc8f2232d516d8a0605af4afabcef81a1fc0ffe7595e8d17a694005786a67ec0` |
 
-This is the second cut, after audit seven's hold on the first (`eba46c2091ae`): a question read back from where it is stored now still says how its key is written, and the teacher's Path preview says it too.
+This is the third cut. The second (`23bc5729f393`) was taken by audit seven; the third changes one test beside it, `misconceptionEvidence.test.mjs`, whose right slope was typed as an unworked division.
+
+The second came after audit seven's hold on the first (`eba46c2091ae`): a question read back from where it is stored now still says how its key is written, and the teacher's Path preview says it too.
 
 It also applies with `kept-after-sign-out/` before it.
 
@@ -19,6 +21,8 @@ It also applies with `kept-after-sign-out/` before it.
 **"Write 43/100 as a decimal"** asks for a decimal (`"answerForm": "decimal"`, a new setting any question may use). Its question family moves to version 2, and reaches students when the question bank is next loaded.
 
 **No stored work is regraded.**
+
+**A slope is a number box too:** a student who types rise over run, and whose slope is a whole number, is asked to work it out.
 
 ## For the owner
 

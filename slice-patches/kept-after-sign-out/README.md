@@ -4,7 +4,7 @@ One patch, a pull request of its own, **after Monday's list**. Nothing here is m
 
 | Patch | Goes on tree | Tree after it | sha256 |
 |---|---|---|---|
-| `KEPT-AFTER-A-SIGN-OUT.patch` | `261cd45ad920` (Monday's end tree with `19e`) | `c4910b4769e419c7893f317d6105cd5b3be6fd20` | `4610728d52853c9cdbab910b905b8e12e33cdd1f9b7617212757d5e51d2f57fb` |
+| `KEPT-AFTER-A-SIGN-OUT.patch` | `261cd45ad920` (main since 2 January, `f53ee8e72f1d`) | `c4910b4769e419c7893f317d6105cd5b3be6fd20` | `4610728d52853c9cdbab910b905b8e12e33cdd1f9b7617212757d5e51d2f57fb` |
 
 **What it does:** what a teacher's sign-out owes is now done on the sign-in page, or as the page next starts, whichever comes first, before the app is drawn for anybody. A sign-out waits no longer than before.
 

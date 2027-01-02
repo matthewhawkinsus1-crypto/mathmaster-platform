@@ -1058,6 +1058,20 @@ index e50c0a0187..aa45effc37 100644
          }
        }
      }
+diff --git a/tests/platform/misconceptionEvidence.test.mjs b/tests/platform/misconceptionEvidence.test.mjs
+index e1d1b6acf3..b4a9e3bac8 100644
+--- a/tests/platform/misconceptionEvidence.test.mjs
++++ b/tests/platform/misconceptionEvidence.test.mjs
+@@ -100,7 +100,8 @@ const ingest = ({ index, fields, record = null, studentId = STUDENT, claimed = n
+ const slopeValues = (index, studentId = STUDENT) => delivered(index, studentId).instance.values;
+ const slopeAnswers = (index, studentId = STUDENT) => {
+   const { rise, run } = slopeValues(index, studentId);
+-  return { correct: `${rise}/${run}`, runOverRise: `${run}/${rise}`, signReversed: `${-rise}/${run}`, unmodeled: '1000' };
++  // A slope that is a whole number is typed as one: a number box takes no unworked division (Q928).
++  return { correct: rise % run === 0 ? String(rise / run) : `${rise}/${run}`, runOverRise: `${run}/${rise}`, signReversed: `${-rise}/${run}`, unmodeled: '1000' };
+ };
+ 
+ // Firestore stores plain data: what is read back is what survived serialization.
 diff --git a/tests/platform/numberBoxArithmetic.test.mjs b/tests/platform/numberBoxArithmetic.test.mjs
 index 4fcf36752b..345e3cfe56 100644
 --- a/tests/platform/numberBoxArithmetic.test.mjs

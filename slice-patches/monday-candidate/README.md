@@ -1,4 +1,6 @@
-# The Monday list, closed
+# The Monday list, closed and merged
+
+**All 63 patches are on main** since 2 January 2027, 07:05 UTC: main `f53ee8e72f1da74497179b69b697ef8cd5b6b15a`, tree `261cd45ad920`, the end of `FINAL-LIST.tsv`. Nothing from this list is open.
 
 **Not a deliverable.** The list closed on Friday 1 January 2027, 18:00 UTC. Each set goes to main as its own pull request, in this order; each is made on main after the one before it is there. This page says which patches, which tree each gives, and what was run on it.
 
@@ -11,8 +13,8 @@ Base: main `39c9edb0c258`. 63 patches, no clash. **End tree: `261cd45ad920`.** E
 | 3. The switch-on set, with the look-alike set. **On main** since 2 January (`f46240325025`) | 17 | `ca35b80d3408` | clean |
 | 4. The export mend. **On main** since 2 January (`d70dfb3a1520`) | 1 | `e4135329d192` | clean |
 | 5. The demo's patches 1 and 2. **On main** since 2 January (`17db22045680`) | 2 | `c54a79ac1c45` | clean |
-| 6. The classic view is checked (tests only). Pull request 1048, its first commit | 1 | `a709300a41d6` | clean |
-| 7. Nothing on the graphing keys (19e). Pull request 1048, its second commit | 1 | `261cd45ad920` | clean |
+| 6. The classic view is checked (tests only). **On main** since 2 January (pull request 1048, `c1cfe49fbc1f`) | 1 | `a709300a41d6` | clean |
+| 7. Nothing on the graphing keys (19e). **On main** since 2 January (pull request 1048, `f53ee8e72f1d`) | 1 | `261cd45ad920` | clean |
 
 **The ledger is clean only in this order.** Measured against today's main, the demo's tree is red: its hunks belong to screens the sets before it bring. So its pull request is opened when they are on main.
 
