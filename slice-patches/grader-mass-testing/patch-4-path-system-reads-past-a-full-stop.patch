@@ -1,0 +1,178 @@
+diff --git a/docs/audits/2027-01-02-grader-mass-test.md b/docs/audits/2027-01-02-grader-mass-test.md
+index af262a802..f70ad61a0 100644
+--- a/docs/audits/2027-01-02-grader-mass-test.md
++++ b/docs/audits/2027-01-02-grader-mass-test.md
+@@ -41,7 +41,7 @@ Every row is a right answer. "Everywhere" means every grader that reads the box
+ | GM-4b | Interval endpoint with a leading plus | `(-3, +8)` → `(-3,8)` | lesson route right; Path wrong, secure wrong | 2 bank fields | right | not cut: two fields. Say if wanted. |
+ | GM-5 | Digits split by a space are read as one number | `2 5` → `25`; `20 100` | right everywhere | every number box tried (495 lesson, 314 bank, 386 secure) | a rule for the owner: see the questions | not cut |
+ | GM-6 | Tool boxes read with their own readers, not the shared one | systems check box: `236,000` → `236000`, `-1 1/5` → `-1.2`, full-width or bold digits, wrong on device and server. Solver Race relation: `x ≤ 3`, `x \le 3`, `x < -6.`, full-width, wrong in the round and in Path | wrong (both graders of each tool agree) | systems check boxes 87; Solver Race 147 questions; the Path Step Algebra row; the literal box (`(1250)` → `1,250`) | right, where a student can type it: the Solver Race and Step Algebra relation is written by the workspace, so only the systems check boxes and the literal box are reached by typing | not cut: a larger change, one per tool |
+-| GM-7 | `system` question family: a full stop after the pair | `(4, 7).` → `(4, 7)` | device right, server right, **Path wrong** | 2 | right | not cut |
++| GM-7 | `system` question family: a full stop after the pair | `(4, 7).` → `(4, 7)` | device right, server right, **Path wrong** | 2 | right | patch 4, switch `PATH_SYSTEM_READS_PAST_A_FULL_STOP` |
+ | GM-8 | Pair boxes differ by where the question sits | `0, 3` and `[0, 3]` → `(0, 3)` | lesson boxes: right (78). Bank and secure pair fields: wrong (80) | a rule for the owner | not cut |
+ 
+ GM-1, GM-2 and GM-3 do not reach the tool boxes of GM-6 even with their switches on: those boxes do not read through the shared reader.
+@@ -87,6 +87,7 @@ Each is its own patch under `slice-patches/grader-mass-testing/`, failing tests
+ | --- | --- | --- |
+ | 2 | `READ_HYPHENS_AS_MINUS`, `DROP_UNSEEN_CHARACTERS`, `READ_SLASH_LOOK_ALIKES` in `functions/shared/typedEntryGuard.mjs` | GM-1, GM-2, GM-3: right in the secure close, Path, the assignment matcher, the device and the server, and in the literal, fraction, pair, system and table boxes. Wrong answers stay wrong. No authored key or choice changes verdict (every key in the repository swept). |
+ | 3 | `INTERVAL_SIGN_MAY_STAND_APART` in `functions/shared/answerEquivalence.mjs` | GM-4: right in Path and in a secure test, as it is in a lesson today. |
++| 4 | `PATH_SYSTEM_READS_PAST_A_FULL_STOP` in `functions/shared/pathToolContracts.mjs` | GM-7: right in My Math Path, as it is in a lesson today. |
+ 
+ Each switch must be turned on for the browser and the server in the same release.
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+index 327f2c9d7..cb5d26517 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"447084e9b83bc17c","at":"+894,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"51c2be3e534d0da3","at":"+1441","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"a14f9784435dbde3","at":"+669","box":"b","what":"a My Math Path system question can read its typed pair past one trailing full stop, as a lesson does; behind PATH_SYSTEM_READS_PAST_A_FULL_STOP, which is off, and off the pair is read as before (graderMendPathSystemFullStop.test.mjs)"},
+ {"key":"a543cb9f7a6db087","at":"+898,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"ac3303fa1a516610","at":"+52,10","box":"b","what":"a My Math Path system question can read its typed pair past one trailing full stop, as a lesson does; behind PATH_SYSTEM_READS_PAST_A_FULL_STOP, which is off, and off the pair is read as before (graderMendPathSystemFullStop.test.mjs)"},
+ {"key":"acf73376ccaf5bd9","at":"+90,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"add03db5b1803f55","at":"+916,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"e40f794a36f54618","at":"+909,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
+diff --git a/docs/plans/switch-ledger/notes/grader-mass-testing.md b/docs/plans/switch-ledger/notes/grader-mass-testing.md
+index 276614edc..95aeedd3c 100644
+--- a/docs/plans/switch-ledger/notes/grader-mass-testing.md
++++ b/docs/plans/switch-ledger/notes/grader-mass-testing.md
+@@ -6,5 +6,6 @@ The grader mass test (`docs/audits/2027-01-02-grader-mass-test.md`) found right
+ 
+ - `functions/shared/typedEntryGuard.mjs`: `READ_HYPHENS_AS_MINUS`, `DROP_UNSEEN_CHARACTERS`, `READ_SLASH_LOOK_ALIKES` (GM-1, GM-2, GM-3). This file is in the first load; with the switches off the added code is one early return.
+ - `functions/shared/answerEquivalence.mjs`: `INTERVAL_SIGN_MAY_STAND_APART` (GM-4).
++- `functions/shared/pathToolContracts.mjs`: `PATH_SYSTEM_READS_PAST_A_FULL_STOP` (GM-7).
+ 
+-Held by `tests/platform/graderMendCharacters.test.mjs` and `tests/platform/graderMendIntervalSign.test.mjs`: off, today's verdicts are pinned; on (in a process of its own, `tests/platform/helpers/graderMendSwitches.mjs`), the answer is right in every grader and a wrong answer is still wrong. Each fails on the code before it.
++Held by `tests/platform/graderMendCharacters.test.mjs`, `tests/platform/graderMendIntervalSign.test.mjs` and `tests/platform/graderMendPathSystemFullStop.test.mjs`: off, today's verdicts are pinned; on (in a process of its own, `tests/platform/helpers/graderMendSwitches.mjs`), the answer is right in every grader and a wrong answer is still wrong. Each fails on the code before it.
+diff --git a/functions/shared/pathToolContracts.mjs b/functions/shared/pathToolContracts.mjs
+index 5b078020d..477743333 100644
+--- a/functions/shared/pathToolContracts.mjs
++++ b/functions/shared/pathToolContracts.mjs
+@@ -49,6 +49,16 @@ import {
+   parseCanonicalIntervalNotation,
+ } from './answerEquivalence.mjs';
+ 
++import { withoutTrailingFullStop } from './typedEntryGuard.mjs';
++/*
++ * A `system` question's typed pair is read past one trailing full stop
++ * (grader mass test, cause GM-7), as a lesson's system question already
++ * reads it (ordinaryResponseGrading.mjs gradeSystemResponse). OFF AS SHIPPED:
++ * on, a My Math Path answer marked wrong today is marked right, which is the
++ * owner's yes.
++ */
++export const PATH_SYSTEM_READS_PAST_A_FULL_STOP = false;
++
+ import {
+   buildSystemsInequalityPrivateDefinition,
+   gradeSystemsInequalityResponse,
+@@ -656,7 +666,7 @@ const CONTRACTS = {
+         const expected = parseOrderedPair(definition.solution);
+         const given = Number.isFinite(Number(raw.x)) && Number.isFinite(Number(raw.y))
+           ? [Number(raw.x), Number(raw.y)]
+-          : parseOrderedPair(raw.value);
++          : parseOrderedPair(PATH_SYSTEM_READS_PAST_A_FULL_STOP ? withoutTrailingFullStop(String(raw.value ?? '')) : raw.value);
+         const pointCorrect = Boolean(expected && given)
+           && Math.abs(expected[0] - given[0]) <= definition.tolerance
+           && Math.abs(expected[1] - given[1]) <= definition.tolerance;
+diff --git a/tests/platform/graderMendPathSystemFullStop.test.mjs b/tests/platform/graderMendPathSystemFullStop.test.mjs
+new file mode 100644
+index 000000000..b027600d8
+--- /dev/null
++++ b/tests/platform/graderMendPathSystemFullStop.test.mjs
+@@ -0,0 +1,58 @@
++/*
++ * A FULL STOP AFTER THE PAIR, IN A MY MATH PATH SYSTEM QUESTION (grader mass
++ * test, cause GM-7; docs/audits/2027-01-02-grader-mass-test.md).
++ *
++ * "(4, 7)." for the key "(4, 7)": a lesson's system question marks it right
++ * on the device and on the server, because one trailing full stop is not
++ * part of an answer (typedEntryGuard.mjs). The same question in My Math Path
++ * marks it wrong: its grader reads the typed pair without that rule.
++ *
++ * The mend is in the Path contract (pathToolContracts.mjs), behind
++ * PATH_SYSTEM_READS_PAST_A_FULL_STOP, OFF as shipped: on, a Path answer
++ * marked wrong today is right.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { gradeSystemResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { PATH_SYSTEM_READS_PAST_A_FULL_STOP, buildPrivateToolGrading, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
++import { withSwitchesOn } from './helpers/graderMendSwitches.mjs';
++
++const question = { type: 'system', pathToolId: 'system', prompt: 'Solve the system.', equations: ['x + y = 11', 'x - y = -3'], answer: '(4, 7)' };
++const rows = [
++  [question, { value: '(4, 7).' }],
++  [question, { value: '(4, 7)' }],
++  [question, { value: '(4, 7) .' }],
++  [question, { value: '(4, 8).' }],
++  [question, { value: '(7, 4).' }],
++  [question, { value: '(4, 7)..' }],
++  [question, { value: '(4, 7.)' }],
++  [question, { value: '.' }],
++  [question, { x: 4, y: 7 }],
++];
++const today = () => rows.map(([asked, raw]) => {
++  const result = gradePathResponse({ privateGrading: buildPrivateToolGrading(asked), raw });
++  return result.rejected ? result.reason : result.isCorrect === true;
++});
++
++test('off as shipped: Path marks the pair with a full stop wrong, a lesson marks it right', () => {
++  assert.equal(PATH_SYSTEM_READS_PAST_A_FULL_STOP, false);
++  assert.deepEqual(today().slice(0, 2), [false, true]);
++  assert.equal(gradeSystemResponse(question, '(4, 7).').isCorrect, true);
++  assert.equal(gradeSystemResponse(question, '(4, 8).').isCorrect, false);
++});
++
++test('GM-7 on: Path reads past one full stop, and nothing else moves', () => {
++  const { switches, verdicts } = withSwitchesOn(['PATH_SYSTEM_READS_PAST_A_FULL_STOP'], rows, ['--path-tool']);
++  assert.deepEqual(switches, { PATH_SYSTEM_READS_PAST_A_FULL_STOP: true });
++  const before = today();
++  assert.equal(verdicts[0], true, '"(4, 7)." is the key');
++  assert.equal(verdicts[3], false, 'a wrong pair with a full stop is wrong');
++  assert.equal(verdicts[4], false, 'the swapped pair is wrong');
++  // Every other row keeps today's verdict, and each agrees with the lesson's grader where it reads text.
++  rows.forEach(([asked, raw], index) => {
++    if (index !== 0 && index !== 2) assert.equal(verdicts[index], before[index], JSON.stringify(raw));
++    if (typeof raw.value === 'string' && typeof verdicts[index] === 'boolean') {
++      assert.equal(verdicts[index], gradeSystemResponse(asked, raw.value).isCorrect === true, `Path and the lesson agree on ${JSON.stringify(raw.value)}`);
++    }
++  });
++});
+diff --git a/tests/platform/helpers/graderMendSwitches.mjs b/tests/platform/helpers/graderMendSwitches.mjs
+index e0b20afb9..d61ec789b 100644
+--- a/tests/platform/helpers/graderMendSwitches.mjs
++++ b/tests/platform/helpers/graderMendSwitches.mjs
+@@ -11,7 +11,10 @@
+  *
+  * reads rows as JSON on stdin and prints what lookAlikeFoldVerdicts.mjs's
+  * verdictsFor (or singleVerdictsFor, or assignmentVerdictsFor) gives for
+- * them: { switches: { NAME: true }, verdicts }. A switch that no loaded
++ * them: { switches: { NAME: true }, verdicts }. With --path-tool the rows are
++ * [question, raw] and each verdict is what a My Math Path tool question's
++ * own grader gives (pathToolContracts.mjs): true, false, or the reason it was
++ * rejected. A switch that no loaded
+  * module declares is an error, so a renamed switch cannot pass silently.
+  *
+  * withSwitchesOn(names, rows, mode) runs it from a test.
+@@ -52,11 +55,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+   register(`data:text/javascript,${encodeURIComponent(hook(names))}`);
+   const { assignmentVerdictsFor, singleVerdictsFor, verdictsFor } = await import('./lookAlikeFoldVerdicts.mjs');
+   const rows = JSON.parse(await readStdin());
+-  const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : process.argv.includes('--single') ? singleVerdictsFor : verdictsFor;
++  const pathToolVerdictsFor = async (list) => {
++    const { buildPrivateToolGrading, gradePathResponse } = await import('../../../functions/shared/pathToolContracts.mjs');
++    return { verdicts: list.map(([question, raw]) => {
++      const result = gradePathResponse({ privateGrading: buildPrivateToolGrading(question), raw });
++      return result.rejected ? result.reason : result.isCorrect === true;
++    }) };
++  };
++  const run = process.argv.includes('--path-tool') ? pathToolVerdictsFor : process.argv.includes('--assignment') ? assignmentVerdictsFor : process.argv.includes('--single') ? singleVerdictsFor : verdictsFor;
+   const { verdicts } = await run(rows);
+   // Read back from the modules themselves: each named switch is on where it is declared.
+   const declared = {};
+-  for (const file of ['typedEntryGuard.mjs', 'answerEquivalence.mjs', 'answerUtils.mjs']) {
++  for (const file of ['typedEntryGuard.mjs', 'answerEquivalence.mjs', 'answerUtils.mjs', 'pathToolContracts.mjs']) {
+     const module = await import(`../../../functions/shared/${file}`);
+     for (const name of names) if (name in module) declared[name] = module[name];
+   }
