@@ -2,6 +2,10 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Main `d70dfb3a1` (set 4: the district export script): not walked
+
+Since `f46240325` only the district export script, its helpers and tests and one commercial doc changed; nothing the app or its functions run. No walk. Its CI was still queued when this was written. The export script itself was not run.
+
 ## Round 59: main `f46240325` (#1044 new student view for every student, #1045 set 3)
 
 Contains #1044 (the new student view is where every student starts; `?classic=1` is the way back) and #1045 (twelve finished pieces switched on, and look-alike characters read as their own before grading). Previous round: `79087a527`. The walk's overlay now keeps main's copy of `newStudentView.vite.config.mjs`.
