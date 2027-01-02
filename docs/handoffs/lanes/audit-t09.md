@@ -98,3 +98,24 @@ Measured before any change, on the built sign-in page, as a touch phone, at 390 
 | Chromium 159 (phone emulation) | granted on a press, at all four sizes | taken at once, and put back at once; upright drawn at 0.30 (390) and 0.28 (360) of its size, sideways at 0.66 and 0.58 |
 | Firefox | NOT RUN: not in this container | NOT RUN |
 | WebKit | NOT RUN: not in this container | NOT RUN |
+
+## FS3, opening from a phone's home screen: the audit's own answer, written BEFORE the builder's was seen (2 January 2027)
+
+Asked for by the owner at 02:50 UTC (Q1020), switched off; the phone layout's lane builds it. Base rebuilt by the audit from `79087a5276b4` with the 46 patches of `FINAL-LIST.tsv` that follow tree `1916d77183a1`: every sha256 and every tree right, end `a709300a41d6`. NO VERDICT: nothing has been delivered yet. What follows is read from the code and from what browsers document; nothing of it was seen on a phone.
+
+**How the audit would build it**
+- One build switch, off. On, the build adds one line to `index.html` for a web manifest, one for Apple's icon and one for Apple's short name, and writes the manifest and the icon pictures. They cannot lie in `public/`: what lies there is copied into every build, so the built site would change with the switch off.
+- The manifest: name and short name MathMaster; an `id`, `start_url` and `scope` of `/`; `display: standalone`, not `fullscreen`, so the phone keeps its clock and battery; no orientation, so a tablet or a turned phone is not held.
+- The pictures: PNG, 192 and 512; one drawn to the edge for phones that cut their own shape; 180 for Apple, with no clear corners. From the icon the app has.
+- No service worker. The app has none, and one would keep old files: a risk to real work out of all proportion to this piece.
+
+**What the audit will look for**
+1. Off: every built file the base's, byte for byte, and no new file in the build. First load 0.
+2. On: what is really fetched at opening (manifest and icon), counted in a browser.
+3. Google sign-in. Teachers sign in by a window that opens; on an iPhone such a window behaves differently when the page has no browser round it. Not testable here. It must be tried on a real iPhone before the switch goes on.
+4. No reload and no Back button. Each screen that tells a person to reload needs its own button, and a page that opens without a network is a dead end on an iPhone.
+5. What opens elsewhere: five files with links to a new window, two calls that open one, two screens that print, nine files that save a file. On an iPhone without the browser's bars each needs a way back.
+6. A manifest speaks to every browser, not only to phones: laptops and Chromebooks may offer "Install MathMaster" in the address bar, and Android may offer it by itself. The owner was asked about phones, so this must be told or prevented.
+7. An iPhone keeps the home-screen app's storage apart from Safari's: a person signs in once more, and work kept only in Safari's storage is not there. To be said, not cured.
+8. Track 9's sentence, "For full screen on an iPhone, add MathMaster to your Home Screen", becomes true with this piece and must be gone inside it.
+9. A secure Test: opening without bars must not count as leaving, nor pass for the Test's own full screen.
