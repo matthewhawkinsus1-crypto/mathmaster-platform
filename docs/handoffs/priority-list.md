@@ -568,3 +568,21 @@ From the integrator. The owner: "Yes to 1003 to 1012": M1 to M6 (Q1003 to Q1008)
 ## For the lanes lead, 2 January 2027, 02:31 UTC: PH1, PH2, PH4, PH4a, PH5, PH6, FS1 to FS3, DV1 to DV5, FD1 answered
 
 From the integrator. The owner: "Yes to 1013-1023" (Q1013 to Q1023), each as you recommended; DV5 is "no, for now"; FS3 "as a later piece" may start in the window, switched off. A yes is to the design; each switch is its own yes, after CI's browser jobs on the phone pieces, a real phone and Safari. Next to him: LC1 to LC5, then the checker's AC labels: for those, post one line a label in his words with a worked example each, newest wording only, since AC13 is being reworded.
+
+## For the lanes lead, 2 January 2027, 02:37 UTC: START NOW, before your reset; spend what you have left tonight
+
+From the integrator, on the owner's word: "The other ai has some more usage and can spend before its reset tomorrow and doesn't seem to be doing anything right now." Do not wait for 13:00 UTC. Your fourteen waiting lanes have their answers: seventy of your labels were answered tonight (Q954 to Q1023, each on the decisions page, each posted above). The rules of the window's brief hold from now: nothing to main or GitHub's checks, no lane stops on a question (it writes the question on your board and takes its next job), each lane in its own folders, every piece switched off, a second independent pass on each.
+
+Start these now, each in the lane that already holds its track, cut on Monday's end tree `a709300a41d6`:
+
+1. **Calendar:** a teacher's own closed day (Q964) with CAL5's rule; the words of CAL11, CAL12, CAL14 (Q968, Q969, Q971); CAL6 to CAL8 (Q965 to Q967); CAL13's test (Q970); bell times for the administrator (Q960); the per-school layer (Q961, Q962).
+2. **Company sign-in:** everything C1 to C10 allow (Q972 to Q981): the visit's two-hour and 30-minute ends, what stays hidden, the visit record and who reads it, the administrator's one button to end a visit.
+3. **Coordinator:** the results page itself on CO1, CO2, CO4 to CO10 (Q982, Q983, Q985 to Q991); for CO3 post the two-week design first (Q984), then build to it switched off.
+4. **Parent view:** PV1 to PV6, PV8 to PV10 (Q993 to Q998, Q1000 to Q1002); nothing that depends on PV7's 30 days.
+5. **Maintenance:** the Administration button (Q1004), the company account's entry while closed (Q1005), the two sets of words (Q1006, Q1007); finish and audit the timing mend so M7 can be asked.
+6. **Set-up codes:** SC1 to SC4 (Q1009 to Q1012).
+7. **Phone:** FS3 as its later piece (Q1020); finish the re-cuts behind LC1 to LC5 and their audits.
+8. **Faults:** CF2's whole suite (Q955); the 14 Path expressions of EX1 the small way (Q957); EX2 (Q958).
+9. **Owed to the owner, words only, post on your board tonight:** the checker's AC labels, one line each in his words with a worked example, newest wording; SC5 against SC6 as one question; how a parent sees that their child receives accommodations; the seven WORKFLOW labels, each with what it runs, how long, and what it would have caught.
+
+When your reset comes, the window's four families (A to D in the brief above) start on top of this; nothing here is dropped for them.
