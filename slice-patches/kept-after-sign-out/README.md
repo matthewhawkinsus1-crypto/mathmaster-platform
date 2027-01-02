@@ -17,6 +17,7 @@ This is the second cut, after audit ten's "take with changes" on the first (`91e
 ## Checks, 2 January
 
 - `tests/platform/storedCopy.test.mjs`: 33 of 33. Six of them fail on the first cut.
-- `npm run test:stored-copy-browser:emulator`: its four scenes nearest the change are green. The whole script is running.
+- `npm run test:stored-copy-browser:emulator`: whole, all green.
 - Switch ledger clean on `261cd45ad920`.
-- First-load sizes are to be measured again, and the whole platform suite is running.
+- First load (sign-in / student Home / teacher Home, compressed): +384 / +380 / +417 bytes, within the budget.
+- Lint clean. The whole platform suite is running.
