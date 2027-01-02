@@ -1,5 +1,9 @@
 # The five demo and calendar groups, on the Monday candidate
 
+**1 and 2 are on main since 2 January 2027, 05:54 UTC** (pull request 1047, main `17db22045680`, tree `c54a79ac1c45`). The switch is off. CI was green: the rehearsal took 2.4 minutes of its 10, the walk 8.5 of its 20. **3, 4 and 5 are NOT on main.** They apply on the closed list's end tree `261cd45ad920` in the order 3, 4, 5, same patches, ledger clean: `e9a9ff653190`, `fb2eab748795`, `11b3e1ce4fb6`. No run was made there. 5 waits for the owner's own yes.
+
+What follows was written before that.
+
 **31 December 2026. A trial. NOT APPLIED anywhere, and every run is clean on `ff3247690ee7`, with the older 2. With the 1 before this one and the new 2 they are clean on `6c4f70ce365e`. **With 1 and 2 as they are now they are clean on `9ad985cba5cf`** (1 January). With all five, the new 5 included, they are clean there too. **With 1 and 2 they are clean on the list as it stands now, `d2be595a9ad9`.** With all five they are not run there. Audit four (31 December): TAKE for all five, with the older 2, read on `67103424fd19`, if the whole run, the rehearsal and the walk come out clean. The new 2: TAKE too, read on `6c4f70ce365e`, if the whole suite is clean. The owner said yes to 1 and 2 riding Monday, if their runs on the last tree are clean in time (Q943). 5 waits for a yes of its own.** One patch for each pull request. Each merge and each turning on is the owner's.
 
 **The list is closed (1 January, 22:02 UTC).** `slice-patches/monday-candidate/FINAL-LIST.tsv` on `claude/lane-support-records`: 1 and 2 are pull request 5, on `6ecee9686ed9`, and give `6e79e55da89c`. **Every run is clean there.** What the list gained after `d2be595a9ad9` is in test files only. Pull request 1 must be on main first: without its `main-9` the walk fails at its first page with the Playwright version CI uses (1.55).
