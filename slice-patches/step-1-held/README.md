@@ -9,18 +9,17 @@
 - **If step 1 is late and the date is not moved, nobody meets anything on 10 January:** the rule is not in the live site. The release tool and the site's build then refuse to put step 1 up until the date is a later Sunday.
 - **What a week's delay costs:** students who answer many course-level questions wrong keep getting Challenge and college test sessions, and harder new work and review, for one more week. No grade, past week or number of sessions changes.
 
-# Step 1 with Monday's release: what the rehearsal found
+# Step 1 joined with Monday's end
 
-Rehearsed 1 January on the official list (`7f01064137d2`, `slice-patches/monday-candidate/PROVISIONAL-LIST.tsv` on `claude/lane-support-records`), built again patch by patch: every sum and every tree matches.
-Not a candidate to release, and not for an audit. The list closed later the same day at `d7572223fe2a`, with a mend of the browser guard still to come, so the real join is made on main when Monday's release is there.
+**Joined tree `b5224f3a75f4`**, on Monday's end tree `261cd45ad920`. Cut on 2 January, before the last two sets were on main. The platform suite, tools, audits and builds are clean on it and the ledger is clean; the browser jobs are running.
+**No audit has read it yet.** It moves once more if another set goes on main before step 1, or if an audit asks for something.
 
-**The whole run on the rehearsal: no fault in the product.** Platform 25,871 pass, 1 fail, 2 skipped; the one named a log file left in the test folder, and that test passes without it. Tools 2,165 pass.
-Audits, builds, ledger and every browser and emulator job pass, but for these: the two forced-colours jobs fail in their self-test only, on this machine's newer browser; the nightly advisories job cannot reach npm from here;
-one page of `pass3-student-screens-2` loaded too slowly beside other jobs, and that step passes alone. The jobs ran on Playwright 1.63.0, not GitHub's 1.55.0.
-The run was of the join before its last test mends; the jobs those mends change ran again with them.
+`JOIN-WITH-MONDAYS-END.patch`, sha256 `41dc8dc5e5cfa371d206bb7ceb895f66bf766bbf39d4083efdc9ba845aa48fda`, holds every clash settled and every mend. To build the tree:
 
-`REHEARSAL-JOIN-WITH-MONDAYS-LIST.patch`, sha256 `db6a38c2f57ffd6ca94cc2e6a2ab614d7c9d2ed47f50e14ed4803ab0ea84e002`, holds every clash settled and every mend: from git's own merge of `7c4226509691` with that list (`git merge-tree --write-tree`, tree `23964c69a1a2`)
-to the joined tree `05447ce8c30d`. **No audit has read it yet.** What is in it, beside 28 ledger records:
+1. `git merge-tree --write-tree 293a25167f <a commit whose tree is 261cd45ad920>` (pull request 1048's head, `f70b8c2cfa22`, is one). It reports clashes and gives the tree `d73e382149af`.
+2. `git read-tree -u --reset d73e382149af`, then `git apply --index` the patch. `git write-tree` must give `b5224f3a75f4`.
+
+The join holds step 1 only: nothing of steps 2, 3 or 4. What is in the patch, beside ledger records:
 
 - **The export beside a wrong guess:** Monday's rule stands (the integrator's ruling, 1 January). Step 1's own rule and its five tests go. Its list of the kinds of counter stays, with the test that fails when the server
   gains a new kind, and a new test for the count kept for a class code.
@@ -29,5 +28,9 @@ to the joined tree `05447ce8c30d`. **No audit has read it yet.** What is in it, 
 - **Three real-rules journeys met screens they did not know.** Step 1's two looked for the classic student view. They now read either view, and the shared-device journey has a fourth run that starts on the classic one.
   The demo's walk looked for "Class code"; step 1 calls that box "Code from your teacher".
 - **22 browser scripts of step 1 start the guarded browser** that Monday's release brings, and two tests of scheduled jobs ask for the run records to be off by name.
-- **The checks of the classic view:** the records lane's one mend for Monday, `CLASSIC-VIEW-IS-CHECKED.patch` (`1b9bb9c56bb2…`, `claude/lane-support-records`, `slice-patches/classic-view-checks/`), word for word. It is with
-  an audit, and its sum may still change. This lane's own draft is gone.
+- **Two clashes more, of 2 January:** the secure Test's driver and the Log Out check were mended by Monday's list and by step 1 for the same fault. Step 1's stay, as step 1's own tests hold them.
+- **`TEACHING_SETTINGS` is on with Monday's release.** One change of step 1 runs because of it: the creator's section defaults come from a file of their own, with the same values. Its three ledger records say so.
+
+# The rehearsal of 1 January
+
+On the list as it stood that morning, every job ran and no fault in the product was found. It is replaced by the join above.
