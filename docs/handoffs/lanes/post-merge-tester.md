@@ -2,6 +2,14 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 58: main `79087a527` (#1043: the keypad and guard set)
+
+Contains #1043: a phone's number keypad and focus (the question's heading after "Your turn", the task giving room to the keys, the inequality graph, fraction boxes keeping the keypad after a tablet is turned back), the support sheet, and CI's browser guard. Previous round: `39c9edb0c`. The walk's overlay now keeps main's copy of `submitWhatIsShown.mjs`, which the guard set changed.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Main's CI on this commit is green.
+
+**Not checked by hand: the keypad itself.** At 390 and 360 wide I did not reach an unanswered question with a MathMaster number-keypad box in the demo or harness lessons (the typed boxes met were maths fields, which use their own keyboard button, or answered questions). What covers it is the merge's own tests.
+
 ## Round 57: main `39c9edb0c` (#1041: the second settings release)
 
 Contains #1041: `OWN_SETTINGS` = `readOwn` and `readDistrictSettings` on, so the district reads its own copy of the seven settings. Previous round: `06614a7ee`.
