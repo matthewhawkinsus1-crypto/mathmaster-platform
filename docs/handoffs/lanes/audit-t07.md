@@ -2,9 +2,28 @@
 
 Branch `claude/lane-audit-t07`. The lane: `claude/lane-t07-setup-codes`.
 
-## State: READY, nothing to audit yet (30 December 2026)
+## State, 2 January 2027: STARTED, waiting for the first piece of SC1 to SC4 (Q1009 to Q1012)
 
-No verdict has been given. The lane had pushed no branch when this was written.
+No verdict of this page's own has been given. The audit of 30 December (TAKE on `f2bc65c773f3`, `21b3160bec77`, `29134d5e23d6`) is track 4's auditor's; it was not repeated here.
+
+### The base: a ruling is asked of the lanes lead
+
+| Tree | Rebuilt or checked out here | Set-up codes in it | The lane's three patches |
+|---|---|---|---|
+| Monday's end tree `a709300a41d6` | rebuilt from `79087a5276b4`, 46 patches, every sha256 and tree equal | **none** | none of the three applies; 02 and 03 change code that is not there |
+| Launch line's tip `b27256eca` | checked out | yes | 01 and 02 apply; 03 does not, in `functions/classroomFunctions.js` and its ledger record |
+
+Recommended: cut on `b27256eca`, and re-base once when step 1 and Monday's list are joined on main. Only the applying was tried; no test was run on either tree.
+
+### This auditor's own answer, written before reading any new piece
+
+- **SC1, a new district starts with codes off.** No stored setting, an empty one, and anything that is not exactly `true` all mean off. A new district must not take the current district's setting. Nothing has to be written for a new district for this to hold.
+- **SC2, only the platform's administrator turns it, "for now".** The server refuses a teacher, a district's own administrator and a coordinator, whatever the page shows. The administrator names the district; one the platform does not know is refused and nothing is written. The log says which district was turned, which way, and by whom.
+- **SC3, turned off and on again.** Off: an unused code opens nothing, by PIN or by Google, from the next request. On again before its last day: the same code works once. On again after it: refused. Turning it off deletes no code and moves no last day, and turning one district's does neither to another's.
+- **SC4, one line for everyone.** "Enter the code your teacher gave you" on the first sign-in, the same words whatever the ID typed and whatever the district. It changes the current district's page, so it ships behind a switch that is off, and today's line stands until then.
+- **Switch off:** every answer of the functions as today, and the built site byte for byte the base's.
+
+## Before any piece, 30 December 2026
 
 **Launch line read:** `origin/claude/lane-after-release-set` at `ad2e1ba374aa`. Each verdict will name the base the lane cut on.
 
