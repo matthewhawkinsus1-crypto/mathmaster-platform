@@ -1,5 +1,5 @@
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index cf1727318..ed7ac6ec3 100644
+index 44dbd1986..ff1415fda 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -70,7 +70,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -12,11 +12,11 @@ index cf1727318..ed7ac6ec3 100644
  | `examQuestionBank` (to confirm) | A teacher-authored exam question with its answer key. A legacy collection: no code in functions/ or src/ writes it; only the rules (which let a teacher write it directly) and the reset screen name it. Record id: question id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `examSessions` | One student's secure exam or practice test sitting: status, timing, responses, violation count and score summary. Record id: random id. | ID, work, grades | accommodations-confirmed flag and added time; class period | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index b711bb405..3bc29a09b 100644
+index 16d0365d2..e5f511ad8 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -213,6 +213,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (Q914) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+@@ -217,6 +217,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
  | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
  | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
 +| `SETUP_CODES_BY_DISTRICT` | `functions/shared/setupCodesSwitch.mjs` (`docs/plans/switch-ledger/notes/set-up-codes-by-district.md`) | off | make set-up codes each district's own setting: the current district keeps `platformFlags/studentSetupCodes`, any other has `districts/{id}/status/studentSetupCodes`, off with no record | `setupCodesByDistrict.test.mjs` ("as shipped it is off: the platform's one record answers for every district, and nothing else is read") |
@@ -184,7 +184,7 @@ index 000000000..442d7ebfb
 + */
 +export const SETUP_CODES_BY_DISTRICT = false;
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index e7d129739..8812302f9 100644
+index 92cc195c5..a0a297a72 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -385,11 +385,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({

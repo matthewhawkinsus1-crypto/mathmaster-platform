@@ -1,9 +1,9 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 3bc29a09b..1fccdb3a6 100644
+index e5f511ad8..02267b669 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -213,7 +213,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | on (Q914) | leave one small record of each scheduled job's run (its name, times, outcome and counts; no person), deleted after 14 days by the time-to-live rule in `firestore.indexes.json` | off, every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+@@ -217,7 +217,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
  | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
  | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
 -| `SETUP_CODES_BY_DISTRICT` | `functions/shared/setupCodesSwitch.mjs` (`docs/plans/switch-ledger/notes/set-up-codes-by-district.md`) | off | make set-up codes each district's own setting: the current district keeps `platformFlags/studentSetupCodes`, any other has `districts/{id}/status/studentSetupCodes`, off with no record | `setupCodesByDistrict.test.mjs` ("as shipped it is off: the platform's one record answers for every district, and nothing else is read") |
@@ -12,38 +12,38 @@ index 3bc29a09b..1fccdb3a6 100644
  ## Outside functions/ and src/
  
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 5a6fb7d61..467e7066d 100644
+index 3df1c3829..bb55fda81 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -22,7 +22,6 @@
+@@ -23,7 +23,6 @@
  {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
  {"key":"26481f03758abcf4","at":"+2788,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
--{"key":"299193a51ef3b16a","at":"+592,9","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
- {"key":"29bbe0610dc4af48","at":"+553","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/lib/setupCodes.js), off as shipped (notes/set-up-codes-by-district.md); lines shared with set-up codes themselves (Q670, notes/student-set-up-codes.md) and a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+-{"key":"299193a51ef3b16a","at":"+591,9","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+ {"key":"29bbe0610dc4af48","at":"+553","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
  {"key":"29c884113d9e55e5","at":"+2295","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"2a3ddcc31323148a","at":"+293,6","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence's return adds assignedTeacherEmail only with an R2 switch on; off, exactly the object as before"},
-@@ -122,6 +121,7 @@
+@@ -126,6 +125,7 @@
  {"key":"b98962ad41c2a88d","at":"+1108,6","box":"a","what":"assignStudentToTeacher, which no screen calls, refuses a student who is in a class: the class sets their teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"b9cb85ea355ad9df","at":"+2794,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
- {"key":"bd01e928ea87fe54","at":"+949","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
-+{"key":"bebb83f662a8d01a","at":"+574","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
+ {"key":"bd01e928ea87fe54","at":"+948","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
++{"key":"bebb83f662a8d01a","at":"+573","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
  {"key":"c3203bfacff58190","at":"+2232,3","box":"a","what":"a comment: what turning a teacher's access off does and when"},
  {"key":"c3c3fcef85402753","at":"+2060","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
- {"key":"c711fa63eac576fb","at":"+843","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
-@@ -137,6 +137,7 @@
+ {"key":"c711fa63eac576fb","at":"+842","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."},
+@@ -142,6 +142,7 @@
  {"key":"dc07c9c9b420d291","at":"+807,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"dc9da2d933b90c05","at":"+1132,9","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"e0137c0f7a71f39b","at":"+615,35","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"e147fe6caba7703b","at":"+579","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
++{"key":"e147fe6caba7703b","at":"+578","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
  {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"e3782470c0c7c28b","at":"+307","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"e37ed0a42f36aa90","at":"+2202","box":"d","what":"An empty district on a student's row is no district (the integrator's ruling of 2026-12-27): such a student's linked account is no longer taken for another district's; every other row as before"},
-@@ -156,6 +157,7 @@
+@@ -162,6 +163,7 @@
  {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
  {"key":"ec1db452faad14c4","at":"+28,7","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
-+{"key":"ec8d8971793f360b","at":"+593,9","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
++{"key":"ec8d8971793f360b","at":"+592,9","box":"b","what":"Once districts may differ on set-up codes: one first-time line, and the PIN box after a refused code (Q1012, Q881), behind SETUP_CODES_BY_DISTRICT (functions/shared/setupCodesSwitch.mjs), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs."},
  {"key":"ed8d6fda7edf8432","at":"+3112","box":"d","what":"Reads the standings rule the deletion is handed."},
  {"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
  {"key":"effc90fbdb207402","at":"+2505","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
@@ -150,10 +150,10 @@ index deadf1a0b..7e86cd331 100644
  {"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
  {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index d18d15651..23f2374d8 100644
+index 987ffade9..a7244ba63 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
-@@ -577,11 +577,12 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -576,11 +576,12 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
  
    if (needsSetup) {
      const rawCode = request.data?.classCode;
@@ -167,7 +167,7 @@ index d18d15651..23f2374d8 100644
          { reason: "needs-setup" },
        );
      }
-@@ -597,7 +598,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -596,7 +597,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
  
      // Null unless districts may have chosen differently: then what this code is decides the way (functions/lib/setupCodes.js).
      let way = null;
@@ -350,7 +350,7 @@ index 3598d7585..f51c8610f 100644
          )}
  
 diff --git a/tests/browser/realRules/studentFirstSignIn.mjs b/tests/browser/realRules/studentFirstSignIn.mjs
-index 6f6a39377..cd08f8638 100644
+index 2c0928d4e..9aaae3399 100644
 --- a/tests/browser/realRules/studentFirstSignIn.mjs
 +++ b/tests/browser/realRules/studentFirstSignIn.mjs
 @@ -5,12 +5,16 @@
@@ -368,9 +368,9 @@ index 6f6a39377..cd08f8638 100644
  import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
  import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 +import { districtRecordWrites } from '../../../scripts/lib/districtRecordWriter.mjs';
- import { PIN, STUDENT_HOME, logOutHere, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
+ import { PIN, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
  
- const { chromium } = await import('../guardedBrowser.mjs');
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 @@ -60,13 +64,13 @@ try {
      await page.locator('input[type="password"]').first().fill(PASSWORD);
      await page.locator('.mm-login__submit').first().click();
@@ -445,10 +445,10 @@ index 6f6a39377..cd08f8638 100644
    check(false, 'the journey ran to its end', String(error?.stack || error).slice(0, 700));
 diff --git a/tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs b/tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs
 new file mode 100644
-index 000000000..4f45e35ac
+index 000000000..77d9151fa
 --- /dev/null
 +++ b/tests/integration/studentFirstSignIn/pinBesideARefusedCode.test.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,148 @@
 +// ONCE DISTRICTS MAY DIFFER ON SET-UP CODES (SETUP_CODES_BY_DISTRICT stood in as on; off as shipped), IN THE EMULATORS:
 +// the first-time line is the same for everyone, and after a code is refused everyone is offered the PIN box, so a
 +// student who has a PIN connects Google with it. Run by npm run test:student-first-sign-in:emulator.
@@ -506,6 +506,10 @@ index 000000000..4f45e35ac
 +    for (const code of ['', 'ZZZZZZ']) assert.equal((await heard(world[HERE].students[0], code)).reason, undefined, code); // eslint-disable-line no-await-in-loop
 +    // A PIN beside a wrong code is not read, and not counted as one.
 +    assert.deepEqual((await heard(world[HERE].students[0], 'ZZZZZZ', WRONG)).counted, [1, 0]);
++    // Nor is the ID's own pause asked about, where the class code is right and no PIN is set.
++    const [, next] = world[HERE].students;
++    await db.doc(`authThrottle/student_${next}`).set({ failures: 0, windowStart: Date.now(), lockedUntil: Date.now() + 60_000 });
++    assert.equal((await connect(await newGoogle(), next, world[HERE].classCode, WRONG)).studentId, next);
 +  };
 +  await onlyTheCurrentDistrict();
 +  await asBefore();
@@ -657,10 +661,10 @@ index 907bf864c..873bfb833 100644
 +  assert.equal(new Set(costs).size, 1, costs.join());
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 254c865cd..92090bb6c 100644
+index b653ce7b7..f02f179f7 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -32,6 +32,7 @@ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/sh
+@@ -36,6 +36,7 @@ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/sh
  import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
  import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
  import { DISTRICT_ADMIN_SCREENS } from './src/platform/roles/districtAdminScreens.js'
@@ -668,7 +672,7 @@ index 254c865cd..92090bb6c 100644
  import { districtSetupConstant } from './src/platform/roles/districtSetupScreens.js'
  
  /*
-@@ -139,6 +140,8 @@ export default defineConfig(() => {
+@@ -151,6 +152,8 @@ export default defineConfig(() => {
        'globalThis.__GRAB_THE_GRAPH__': JSON.stringify(GRAB_THE_GRAPH),
        // The district administrators' screens (src/platform/roles/districtAdminScreens.js): off, every screen builds
        // to exactly today's code.

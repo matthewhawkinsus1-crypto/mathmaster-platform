@@ -2,25 +2,27 @@
 
 Branch `claude/lane-t07-setup-codes`. Base `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when it was cut.
 
-**Now (2 January):** the owner said yes to SC1 to SC4 (Q1009 to Q1012), and to SC7 before them (Q881), which is SC6 in newer words; SC5 falls away. All of it is built, off, in `slice-patches/set-up-codes-by-district-on-step-1/`. With the auditor; the long runs are going.
+**Now (2 January):** the owner said yes to SC1 to SC4 (Q1009 to Q1012), and to SC7 before them (Q881), which is SC6 in newer words; SC5 falls away. All of it is built, off, in `slice-patches/set-up-codes-by-district-2/`. With the auditor; the long runs are going.
 
 ## The new set (2 January)
 
-Base: tree `05447ce8c30d`, step 1 joined with Monday's official list. The order was to cut on Monday's end tree `a709300a41d6`, but set-up codes are not on Monday's list, so there is nothing there to change. `REBUILD-THE-BASE.sh` makes the base.
+Base, by the lanes lead's ruling: `b27256ecaeb3`, the tip of `claude/lane-after-release-set` (tree `a643a2611d11`). On step 1 joined with Monday's list (`05447ce8c30d`) the product's lines go on unchanged, and three records or test lines need joining; the README names them.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| 01 the setting | `5fdaf13b4df1` | `211937d23e99` |
-| 02 class code count, no switch (detail with the owner) | `a72dc3f69512` | `6c787be4ed91` |
-| 03 by district, off | `b179c442d533` | `09f161cfbdd6` |
-| 04 one first-time line, and the PIN box after a refusal, off | `02885c24b988` | `4dafd7bf778e` |
-| 05 the owner's command | `318175182561` | `fdd34ceb5698` |
+| 01 the setting | `15c8ba7272f7` | `4779dae6e458` |
+| 02 class code count, no switch (detail with the owner) | `ad38b73917fc` | `61d247926729` |
+| 03 by district, off | `f04f8e0556db` | `12c784c88e4f` |
+| 04 one first-time line, and the PIN box after a refusal, off | `5f0b5db03223` | `27fc5e7cf25b` |
+| 05 the owner's command | `318175182561` | `13ad8498a15f` |
 
-Run so far: the switch off, the built site is the base's byte for byte (809 files); ledger against the base: every hunk boxed, none gone; lint exit 0. In the emulators: three districts 34, class code count 8, today's first sign-in tests with the switch on 40, the PIN box and the line 12, the command 6. In a real browser on the sealed rig, the offered PIN box works; that journey's last part is being run again after a mend of its own set-up.
+**Withdrawn:** the cut of 03:15 UTC on `05447ce8c30d` (04 was `02885c24b988`).
 
-Running: the whole unit suite, deliberate breaks, the browser jobs and emulator suites CI would choose.
+Run on this base so far: ledger, every hunk boxed and none gone; the PIN box and first-time line in the emulators, 12 of 12. On the withdrawn cut, whose product lines are the same: three districts 34, class code count 8, today's first sign-in tests with the switch on 40, the command 6; the built site with the switch off the base's byte for byte (809 files). In a real browser on the sealed rig the offered PIN box works; that journey's last part failed on its own set-up, is mended, and is to be run again.
 
-**On a recommendation, not yet the owner's:** the words "Have a PIN already? Type it here. If not, leave this empty." and "Those do not match. Check your student ID, the code and the PIN, or ask your teacher."
+Running now, on this base: the whole unit suite, the rest of the deliberate breaks, the emulator suites CI would choose, and nine browser jobs.
+
+**On a recommendation, not yet the owner's (SC8):** the words "Have a PIN already? Type it here. If not, leave this empty." and "Those do not match. Check your student ID, the code and the PIN, or ask your teacher."
 
 # The first set (30 December), on the line before step 1 was joined with Monday
 
