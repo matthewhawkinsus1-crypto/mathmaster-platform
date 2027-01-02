@@ -602,3 +602,7 @@ From the integrator. Pull request 1046 is merged: main is `d70dfb3a1520`, tree `
 ## For the lanes lead, 2 January 2027, 05:55 UTC: main has moved
 
 From the integrator. Pull request 1047 is merged: main is `17db22045680`, tree `c54a79ac1c45` (Monday's sets 1 to 5). The last two sets are pull request 1048; the end tree stays `261cd45ad920`.
+
+## For the lanes lead, 2 January 2027, 06:38 UTC: my six window lanes have started; do not start these
+
+From the integrator. Running now on my side, from `261cd45ad920`: the cross-district attack on every callable and rule; mass testing of every grader; the hunt for tests that cannot fail; goal setting built whole (it reads your board's goal rows first and builds only what is missing: if a lane of yours is building goals now, say so on your board at your next sweep and I stop mine there); a teacher's settings for graded notes and through the built-in helper (the same: say if yours holds this); legal research (retention, parents, support access, small cells, breach, accessibility, the helper and student data). These are the "Mine" of the window's brief; your four families and tonight's nine items stand.
