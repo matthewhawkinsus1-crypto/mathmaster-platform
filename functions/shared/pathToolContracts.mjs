@@ -49,6 +49,16 @@ import {
   parseCanonicalIntervalNotation,
 } from './answerEquivalence.mjs';
 
+import { withoutTrailingFullStop } from './typedEntryGuard.mjs';
+/*
+ * A `system` question's typed pair is read past one trailing full stop
+ * (grader mass test, cause GM-7), as a lesson's system question already
+ * reads it (ordinaryResponseGrading.mjs gradeSystemResponse). OFF AS SHIPPED:
+ * on, a My Math Path answer marked wrong today is marked right, which is the
+ * owner's yes.
+ */
+export const PATH_SYSTEM_READS_PAST_A_FULL_STOP = false;
+
 import {
   buildSystemsInequalityPrivateDefinition,
   gradeSystemsInequalityResponse,
@@ -656,7 +666,7 @@ const CONTRACTS = {
         const expected = parseOrderedPair(definition.solution);
         const given = Number.isFinite(Number(raw.x)) && Number.isFinite(Number(raw.y))
           ? [Number(raw.x), Number(raw.y)]
-          : parseOrderedPair(raw.value);
+          : parseOrderedPair(PATH_SYSTEM_READS_PAST_A_FULL_STOP ? withoutTrailingFullStop(String(raw.value ?? '')) : raw.value);
         const pointCorrect = Boolean(expected && given)
           && Math.abs(expected[0] - given[0]) <= definition.tolerance
           && Math.abs(expected[1] - given[1]) <= definition.tolerance;

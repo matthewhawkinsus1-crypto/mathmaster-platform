@@ -11,7 +11,10 @@
  *
  * reads rows as JSON on stdin and prints what lookAlikeFoldVerdicts.mjs's
  * verdictsFor (or singleVerdictsFor, or assignmentVerdictsFor) gives for
- * them: { switches: { NAME: true }, verdicts }. A switch that no loaded
+ * them: { switches: { NAME: true }, verdicts }. With --path-tool the rows are
+ * [question, raw] and each verdict is what a My Math Path tool question's
+ * own grader gives (pathToolContracts.mjs): true, false, or the reason it was
+ * rejected. A switch that no loaded
  * module declares is an error, so a renamed switch cannot pass silently.
  *
  * withSwitchesOn(names, rows, mode) runs it from a test.
@@ -52,11 +55,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   register(`data:text/javascript,${encodeURIComponent(hook(names))}`);
   const { assignmentVerdictsFor, singleVerdictsFor, verdictsFor } = await import('./lookAlikeFoldVerdicts.mjs');
   const rows = JSON.parse(await readStdin());
-  const run = process.argv.includes('--assignment') ? assignmentVerdictsFor : process.argv.includes('--single') ? singleVerdictsFor : verdictsFor;
+  const pathToolVerdictsFor = async (list) => {
+    const { buildPrivateToolGrading, gradePathResponse } = await import('../../../functions/shared/pathToolContracts.mjs');
+    return { verdicts: list.map(([question, raw]) => {
+      const result = gradePathResponse({ privateGrading: buildPrivateToolGrading(question), raw });
+      return result.rejected ? result.reason : result.isCorrect === true;
+    }) };
+  };
+  const run = process.argv.includes('--path-tool') ? pathToolVerdictsFor : process.argv.includes('--assignment') ? assignmentVerdictsFor : process.argv.includes('--single') ? singleVerdictsFor : verdictsFor;
   const { verdicts } = await run(rows);
   // Read back from the modules themselves: each named switch is on where it is declared.
   const declared = {};
-  for (const file of ['typedEntryGuard.mjs', 'answerEquivalence.mjs', 'answerUtils.mjs']) {
+  for (const file of ['typedEntryGuard.mjs', 'answerEquivalence.mjs', 'answerUtils.mjs', 'pathToolContracts.mjs']) {
     const module = await import(`../../../functions/shared/${file}`);
     for (const name of names) if (name in module) declared[name] = module[name];
   }
