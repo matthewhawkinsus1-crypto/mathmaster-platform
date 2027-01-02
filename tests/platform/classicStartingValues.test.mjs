@@ -39,15 +39,14 @@ test('it ships off, and one word turns it on', () => {
 test('the Classic view shows it in Class settings, only behind the switch, and loads nothing until then', () => {
   const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
   const classesTab = between(workspace, "{teacherTab === 'classes' && !nv?.view && (", "{teacherTab === 'grades'");
-  // On: the heading, then the row for the class in hand. Off: the heading alone, as it was.
-  // Only in the Classic view: the new view draws this same screen as its Schedule, and has the page one tab over.
-  const shown = classesTab.match(/\{globalThis\.__CLASSIC_STARTING_VALUES__ \? \(([\s\S]*?)\) : ([^\n]*)\}\n/);
-  assert.ok(shown, 'the row is drawn only behind the switch');
+  // The heading is untouched. On: the row for the class in hand, then the class settings. Off: the class settings alone, as they were.
+  const shown = classesTab.match(/<h2 style=\{\{ marginTop: 0 \}\}>Class & Bell Schedule Settings<\/h2>\n(?:\s*\{\/\*[\s\S]*?\*\/\}\n)?\s*\{globalThis\.__CLASSIC_STARTING_VALUES__ \? \(([\s\S]*?)\) : ([^\n]*)\}\n/);
+  assert.ok(shown, 'the row is drawn only behind the switch, straight under the heading');
   const [, on, off] = shown;
-  const heading = '<h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>';
-  assert.equal(off, heading);
-  assert.ok(on.replace(/^\s*<>\s*/, '').startsWith(heading), 'the heading stays first, so the row is read under it');
-  assert.match(on, /\{nv \? null : <Suspense fallback=\{null\}><ClassicStartingValuesRow classes=\{classes\} classId=\{activeClass\?\.classId \|\| null\} assignments=\{assignments\} \/><\/Suspense>\}/);
+  const settings = '<ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />';
+  assert.equal(off, settings);
+  // Only in the Classic view: the new view draws this same screen as its Schedule, and has the page one tab over.
+  assert.equal(on.replace(/\s+/g, ' ').trim(), `<> {nv ? null : <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>} ${settings} </>`);
   // The row stands before the class and bell settings, so it is the first thing read.
   assert.ok(classesTab.indexOf('<ClassicStartingValuesRow') < classesTab.indexOf('<ClassCourseSettings'));
   // Nowhere else in the Classic workspace.

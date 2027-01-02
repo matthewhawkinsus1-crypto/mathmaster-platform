@@ -1545,15 +1545,15 @@ export default function TeacherWorkspace({
 
           {teacherTab === 'classes' && !nv?.view && (
             <div>
-              {/* Switched off, this is the heading alone, exactly as it was built before (CLASSIC_STARTING_VALUES).
-                  The row is the Classic view's only: the new view draws this screen as its Schedule and has the page one tab over. */}
+              <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
+              {/* Switched off, this is the class settings alone, exactly as built before (CLASSIC_STARTING_VALUES). The row is the
+                  Classic view's only: the new view draws this screen as its Schedule and has the page one tab over. */}
               {globalThis.__CLASSIC_STARTING_VALUES__ ? (
                 <>
-                  <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
                   {nv ? null : <Suspense fallback={null}><ClassicStartingValuesRow classes={classes} classId={activeClass?.classId || null} assignments={assignments} /></Suspense>}
+                  <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
                 </>
-              ) : <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>}
-              <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
+              ) : <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />}
               <ClassScheduleSettings
                 classPeriods={CLASS_PERIODS}
                 schedule={classSchedule}
