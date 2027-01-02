@@ -10,9 +10,9 @@ Base: main `39c9edb0c258`. 63 patches, no clash. **End tree: `261cd45ad920`.** E
 | 2. The new student view, with `main-11`, 19b, 57x, 19c and 19d. **On main** since 2 January (`39d45ba78f23`) | 25 | `6469ad86b0be` | clean |
 | 3. The switch-on set, with the look-alike set. **On main** since 2 January (`f46240325025`) | 17 | `ca35b80d3408` | clean |
 | 4. The export mend. **On main** since 2 January (`d70dfb3a1520`) | 1 | `e4135329d192` | clean |
-| 5. The demo's patches 1 and 2. Pull request 1047 | 2 | `c54a79ac1c45` | clean |
-| 6. The classic view is checked (tests only) | 1 | `a709300a41d6` | clean |
-| 7. Nothing on the graphing keys (19e) | 1 | `261cd45ad920` | clean |
+| 5. The demo's patches 1 and 2. **On main** since 2 January (`17db22045680`) | 2 | `c54a79ac1c45` | clean |
+| 6. The classic view is checked (tests only). Pull request 1048, its first commit | 1 | `a709300a41d6` | clean |
+| 7. Nothing on the graphing keys (19e). Pull request 1048, its second commit | 1 | `261cd45ad920` | clean |
 
 **The ledger is clean only in this order.** Measured against today's main, the demo's tree is red: its hunks belong to screens the sets before it bring. So its pull request is opened when they are on main.
 
