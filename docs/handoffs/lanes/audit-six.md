@@ -21,6 +21,15 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## Patch 22, cut again, after Monday (polish fixes lane, 2 January)
+
+`22-ADDRESSES-AND-LATE-WORK-ON-BOTH-VIEWS.patch`, `b9a6df3cd948`, at `1fdfb55103`. **TAKE**, after 19d, 20 and 21. It replaces `a88fa36ad930`.
+
+- Its four browser checks are byte for byte the ones I took. Only the job's division is gone, which is now 19d.
+- In order on pull request 1044's head, all four trees are as stated, ending at `404bb155389e`. 567 platform tests in the files that read these checks or the workflows pass.
+- To watch: on both views the new job's 10 minutes may become about 21, with its start about 22 of 25. Read its time on the first run there.
+- Not run again: the four checks in a browser on this base.
+
 ## 19d, the web address job in two (polish fixes lane, 2 January)
 
 `19d-WEB-ADDRESS-JOB-IN-TWO.patch`, `f05fd3d690c5`, at `de35f525d3`. Sum as stated; on pull request 1044's head it gives `6469ad86b0be`. Ledger clean. **TAKE.** The workflow and one platform test.
