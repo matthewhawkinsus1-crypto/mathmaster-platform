@@ -4038,7 +4038,7 @@ exports.getMyGoalCycle = onCall(withCallerDistrict("getMyGoalCycle", async (requ
   const { db, studentId, classId } = await goalCycleStudent(request);
   try {
     const view = await require("./lib/goalCycleStore").cycleForStudent(db, goalFigureReaders(), { studentId, classId, now: Date.now() });
-    return { success: true, ...view };
+    return { success: true, ...(await require("./lib/goalConferStore").withStudentCheckIns(db, view)) };
   } catch (error) {
     throw goalStoreError(error);
   }
@@ -4054,6 +4054,40 @@ exports.setMyCycleGoal = onCall(withCallerDistrict("setMyCycleGoal", async (requ
       data: request.data || {}, now: Date.now(),
     });
     return { success: true, goal };
+  } catch (error) {
+    throw goalStoreError(error);
+  }
+}));
+
+/*
+ * CONFERRING AND LOOKING BACK (functions/shared/goalConferring.mjs; the records are functions/lib/goalConferStore.js's).
+ * The same gates as the functions above: the class's teacher of record to confer, the student themself to look back.
+ */
+
+/**
+ * The class's teacher confers with one student on the student's running goal: `{ classId, studentId, agreed, plan?,
+ * note? }`. Writes one conference; "change the plan" changes the goal's plan; "set a new goal" ends the goal.
+ */
+exports.conferOnClassGoal = onCall(withCallerDistrict("conferOnClassGoal", async (request) => {
+  const { db, classId, teacherEmail } = await goalCycleClass(request);
+  const { agreed, plan, note } = request.data || {};
+  try {
+    const conference = await require("./lib/goalConferStore").conferOnGoal(db, goalFigureReaders(), {
+      auth: request.auth, classId, studentId: request.data?.studentId, teacherEmail, data: { agreed, plan, note }, now: Date.now(),
+    });
+    return { success: true, classId, conference };
+  } catch (error) {
+    if (error?.code === "not-found") throw new HttpsError("not-found", error.message);
+    throw goalStoreError(error);
+  }
+}));
+
+/** The student looks back on their goal: `{ helped, gotInTheWay, next, goalId? }`, each picked from the fixed lists. */
+exports.reflectOnMyGoal = onCall(withCallerDistrict("reflectOnMyGoal", async (request) => {
+  const { db, studentId, classId } = await goalCycleStudent(request);
+  try {
+    const result = await require("./lib/goalConferStore").reflectOnGoal(db, { auth: request.auth, studentId, classId, data: request.data || {}, now: Date.now() });
+    return { success: true, ...result };
   } catch (error) {
     throw goalStoreError(error);
   }

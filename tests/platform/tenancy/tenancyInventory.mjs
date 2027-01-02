@@ -336,7 +336,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
-    getClassGoalCycle saveClassGoalCycle getMyGoalCycle setMyCycleGoal
+    getClassGoalCycle saveClassGoalCycle getMyGoalCycle setMyCycleGoal conferOnClassGoal reflectOnMyGoal
     getGoalEvidenceReport getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans

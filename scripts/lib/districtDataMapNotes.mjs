@@ -1177,11 +1177,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   studentGoalCheckIns: {
-    holds: 'Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
-    keyedBy: 'derived from the goal id + the week',
+    holds: 'Two kinds of record on one student goal set in a class goal cycle. A conference: the day, what the teacher and the student agreed (keep going, change the plan, set a new goal, each from a fixed list), the goal\'s figure as it stood that day, and, only where the class\'s teacher keeps notes, the teacher\'s own short note (at most 200 characters), which is never sent to the student. A look back: the student\'s three answers (what helped, what got in the way, including "I want help from my teacher", and what next), each chosen from a fixed list; nothing typed. Written only by the server, only while the studentGoals switch and the goal cycles switch are on (both off as shipped).',
+    keyedBy: 'the goal id + the conference\'s number, or the goal id for the look back',
     studentData: ['ids', 'work', 'messages'],
-    other: 'teacher emails of who may see it; the acknowledging teacher',
-    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
+    other: 'teacher emails of who may see it; the conferring teacher',
+    readFrom: 'the goal cycle functions only (the class\'s teacher of record; the student for their own, without the teacher\'s note); nobody reads it from a browser (firestore.rules); never an administrator',
     confirmed: true,
   },
   studentGoalWords: {

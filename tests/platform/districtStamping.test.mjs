@@ -230,6 +230,8 @@ const WIRED = Object.freeze({
   'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
   // A class's goal cycle, stamped with its teacher's sign-in; a goal set in it, with its student's.
   'functions/lib/goalCycleStore.js': ['classGoalCycles', 'studentGoals'],
+  // A conference on a goal, stamped with its teacher's sign-in; a look back, with its student's.
+  'functions/lib/goalConferStore.js': ['studentGoalCheckIns'],
   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
