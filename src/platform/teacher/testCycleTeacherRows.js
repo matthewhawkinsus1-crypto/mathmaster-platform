@@ -14,6 +14,8 @@
  * Pure: no React, no Firestore.
  */
 
+import { lacksClassroom } from '../rewards/practicePassWords.js';
+
 export const TEACHER_BUCKET_LABEL = Object.freeze({
   notStarted: 'Not started',
   inReview: 'In Review',
@@ -260,7 +262,7 @@ export const teacherActionsForRow = (row = {}, { external = false } = {}) => {
       stage: releasingTest ? 'test' : 'retest',
       detail: releasingTest
         ? 'Shows this student their score and, for each question, their own answer and whether it was right. Below passing, their corrections open. The correct answers and worked solutions follow once every student assigned the Test has submitted it, or when you release them. A released score cannot be hidden again.'
-        : 'Shows this student their retest score and their own answers, and updates their recorded grade (and Google Classroom) under the retest policy. The correct answers and worked solutions follow once no student can still take the retest, or when you release them.',
+        : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Shows this student their retest score and their own answers, and updates their recorded grade under the retest policy. The correct answers and worked solutions follow once no student can still take the retest, or when you release them.' : 'Shows this student their retest score and their own answers, and updates their recorded grade (and Google Classroom) under the retest policy. The correct answers and worked solutions follow once no student can still take the retest, or when you release them.',
     });
   }
   if (!testReleased && !controls.reviewWaived && stage === 'review') {

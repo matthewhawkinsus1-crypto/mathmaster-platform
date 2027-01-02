@@ -1,0 +1,20 @@
+{
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8243
+    },
+    "auth": {
+      "port": 9243
+    },
+    "storage": {
+      "port": 9253
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

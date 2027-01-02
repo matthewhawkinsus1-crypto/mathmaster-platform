@@ -11,6 +11,7 @@ import {
   validateManualGrade,
 } from '../../platform/teacher/testCycleTeacherTools.js';
 import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 /*
  * THE SECURE TEST SCREEN'S MANAGEMENT PANELS.
@@ -496,7 +497,7 @@ export const TestCycleGradeForm = ({ row, name, busy, onSave, onClear, onCancel 
     >
       <strong style={{ color: 'var(--mm-text-strong)' }}>Set {name}'s recorded grade</strong>
       <p style={muted}>
-        The Test and Retest scores stay exactly as earned and stay on this row. This changes only the grade that is recorded, and says where it came from. Google Classroom follows the recorded grade and is never lowered automatically.
+        {globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'The Test and Retest scores stay exactly as earned and stay on this row. This changes only the grade that is recorded, and says where it came from.' : 'The Test and Retest scores stay exactly as earned and stay on this row. This changes only the grade that is recorded, and says where it came from. Google Classroom follows the recorded grade and is never lowered automatically.'}
       </p>
       {current && <p style={{ ...fact, fontWeight: 700 }}>{current}</p>}
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 8 }}>

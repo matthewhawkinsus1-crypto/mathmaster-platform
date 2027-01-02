@@ -13,5 +13,7 @@
 {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
 {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
 {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
-{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
+{"key":"eaf45d4405d90d86","at":"+646","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+{"key":"faa13ce0e9cdc055","at":"+55","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 ]

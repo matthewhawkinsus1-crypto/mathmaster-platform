@@ -23,6 +23,7 @@ import { noDistrictRecords } from './knownDistricts.mjs';
 import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
+const { screensOfAnotherDistrict } = require('../../../functions/lib/districtScreens.js');
 export const authLib = require('../../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
 const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
@@ -388,10 +389,11 @@ const HELPERS = [
  * (getUser / createUser / setCustomUserClaims / createCustomToken); claims it
  * is given are recorded on `auth.claims`.
  */
-export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth() }) => {
+export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth(), screens = screensOfAnotherDistrict }) => {
   const collaborators = {
     onCall: (handler) => handler,
     withCallerDistrict,
+    screensOfAnotherDistrict: screens, // a test's own, to make the question fail
     currentDistrictRequest,
     requestDistrictFromAccountOn,
     settleRequestDistrictFromRecord,

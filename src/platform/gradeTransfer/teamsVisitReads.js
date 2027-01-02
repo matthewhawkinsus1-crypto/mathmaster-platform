@@ -19,13 +19,15 @@ import { getTeamsSyncMirror, getTeamsSyncState, onTeamsSyncWrite } from './teams
 import { createVisitReads, makeupRulesFromServer } from './visitReads.js';
 
 const visitReads = createVisitReads();
+/** True for a teacher whose district has no gradebook sync: no class has sync state, and the server is not asked (SCREENS_FOLLOW_DISTRICT, off: folded away). */
+const noSync = () => globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false;
 export const forgetTeamsSyncReads = (classId) => visitReads.forget((key) => !classId || key.endsWith(`|${classId}`));
 onTeamsSyncWrite(forgetTeamsSyncReads);
 
 /** A class's sync state, kept for a minute and shared by every screen that asks (unless `fresh`). */
 export const TEAMS_SYNC_STATE_KEPT_MS = 60_000;
 export const getTeamsSyncStateForVisit = ({ classId, maxAgeMs = TEAMS_SYNC_STATE_KEPT_MS, fresh = false }) => (
-  visitReads.read(`state|${classId}`, () => getTeamsSyncState({ classId }), { maxAgeMs, fresh })
+  globalThis.__SCREENS_FOLLOW_DISTRICT__ && noSync() ? Promise.resolve(null) : visitReads.read(`state|${classId}`, () => getTeamsSyncState({ classId }), { maxAgeMs, fresh })
 );
 /** How old the kept answer is (ms), or null when none is kept. */
 export const teamsSyncStateAgeMs = (classId) => visitReads.ageMs(`state|${classId}`);
@@ -42,4 +44,4 @@ export const teamsSyncStateAgeMs = (classId) => visitReads.ageMs(`state|${classI
  * copy: that part is let go at once. `fresh: true` on the answer says it is
  * the server's, for this request.
  */
-export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(getTeamsSyncMirror, classId);
+export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(globalThis.__SCREENS_FOLLOW_DISTRICT__ && noSync() ? async () => null : getTeamsSyncMirror, classId);

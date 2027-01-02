@@ -35,6 +35,7 @@ import { useGradesHidden } from '../../../platform/student/nextView/studentGrade
 import { GRADES_TAB, RAISE_SHOWN, gradeCellFor, gradeIsHeld, missingEntries, raiseRowsFor, recoveriesFor, sectionCellsFor, statusChipFor } from '../../../platform/student/nextView/studentGradesView.js';
 import { applyTodayToGradeActions, describeGradeMath, missingGradeWarning } from '../../../platform/student/studentGradeCenterModel.js';
 import { CLOSED_WORK, EXIT_TICKET_SPELLED_OUT, SEE_RESULTS } from '../../../platform/student/studentWords.js';
+import { lacksGradebook } from '../../../platform/rewards/practicePassWords.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../../platform/student/teamsGradebookModel.js';
 import { TEAMS_LATE_PASS_KIND, TEAMS_PATH, buildTeamsNextSteps } from '../../../platform/student/teamsNextStepsModel.js';
 import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
@@ -447,7 +448,8 @@ export default function StudentGradesNext({
     { id: GRADES_TAB.ALL, label: 'All', count: entries.length },
     { id: GRADES_TAB.RAISE, label: 'Raise my grade', count: rows ? rows.length : undefined },
     ...(phone ? [] : [{ id: GRADES_TAB.MISSING, label: 'Missing', count: missing.length }]),
-    { id: GRADES_TAB.TEAMS, label: phone ? 'Report card' : 'Report card (TEAMS)' },
+    // A district with no gradebook sync has no report card to show here.
+    ...(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? [] : [{ id: GRADES_TAB.TEAMS, label: phone ? 'Report card' : 'Report card (TEAMS)' }]),
     ...(phone || !passes ? [] : [{ id: GRADES_TAB.PASSES, label: 'Late Passes', count: passes.held }]),
     ...(phone || !past.length ? [] : [{ id: GRADES_TAB.PAST, label: 'Past marking periods' }]),
   ];

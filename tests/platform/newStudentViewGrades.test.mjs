@@ -365,3 +365,24 @@ test('the stylesheet reaches only this screen, asks no width, and stays under ev
     if (size) assert.match(size, /var\(--mm-px\)/, `${rule.selectors}: ${size}`);
   }
 });
+
+test('a student whose district has no gradebook sync has no report card tab, and reads nothing of TEAMS', async () => {
+  const had = [globalThis.__SCREENS_FOLLOW_DISTRICT__, globalThis.mathmasterDistrict];
+  const lacking = { features: { gradebookSync: false, lmsSync: false } };
+  try {
+    for (const layout of ['wide', 'tablet', 'phone']) {
+      await withGrades(layout, async ({ container, show }) => {
+        for (const [on, district, there] of [[true, lacking, false], [true, undefined, true], [false, lacking, true]]) {
+          globalThis.__SCREENS_FOLLOW_DISTRICT__ = on;
+          globalThis.mathmasterDistrict = district;
+          await show({ teamsGrades: { status: 'none', grades: null, reason: null }, key: `${on}-${there}` });
+          assert.equal(Boolean(tab(container, 'teams')), there, `${layout}, switch ${on}`);
+          assert.ok(tab(container, 'raise'), layout);
+          if (!there) assert.doesNotMatch(container.textContent, /TEAMS|Report card/);
+        }
+      });
+    }
+  } finally {
+    [globalThis.__SCREENS_FOLLOW_DISTRICT__, globalThis.mathmasterDistrict] = had;
+  }
+});

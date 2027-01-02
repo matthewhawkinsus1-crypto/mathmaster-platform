@@ -66,6 +66,25 @@ export const BROWSER_CARRIES_DISTRICT = true;
  */
 export const QUERIES_ASK_BY_DISTRICT = true;
 
+/*
+ * THE SCREENS FOLLOW THE SIGNED-IN TEACHER'S DISTRICT (gap 5 of docs/plans/
+ * 2026-12-26-demo-district-rehearsal.md). The build holds the current
+ * district's list of tools. A teacher of another district is told their own
+ * list by the sign-in (functions/lib/districtScreens.js), and with this switch
+ * on AuthProvider keeps it as globalThis.mathmasterDistrict BEFORE the
+ * teacher's screens are fetched, so the modules that hold the list
+ * (districtProfile.js, districtLaterScreens.js, districtWords.js) read theirs
+ * as they start, and every gate on a screen follows with no change of its own.
+ * A student of another district asks for theirs as they sign in; their words
+ * are read when a screen is drawn (practicePassWords.js).
+ * A page those modules have already started on is loaded again when the next
+ * account's list is another one.
+ *
+ * Built into globalThis.__SCREENS_FOLLOW_DISTRICT__ (vite.config.js) like the
+ * two above. OFF as shipped: it folds away, not one byte in any file.
+ */
+export const SCREENS_FOLLOW_DISTRICT = false;
+
 /** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
 export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
 

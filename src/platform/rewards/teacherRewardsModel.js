@@ -5,6 +5,7 @@ import {
   effectiveGrantStatus,
 } from '../../../functions/shared/rewardGrants.mjs';
 import { formatRewardDate, grantDisplayName, toMillis } from './rewardWallet.js';
+import { inDistrictWords } from './practicePassWords.js';
 import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 
 /*
@@ -217,8 +218,8 @@ export const rewardGuide = () => Object.values(REWARD_DEFINITIONS).filter((defin
   rewardCode: definition.rewardCode,
   label: definition.label,
   icon: definition.icon,
-  description: definition.teacherDescription,
-  gradeEffect: definition.gradeEffect,
+  description: (globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(definition) : definition).teacherDescription,
+  gradeEffect: (globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(definition) : definition).gradeEffect,
   teacherAwardable: definition.teacherAwardable === true,
 }));
 

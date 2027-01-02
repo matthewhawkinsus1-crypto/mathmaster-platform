@@ -4,6 +4,7 @@ import {
   describeGrowthForTeacher,
   describeWeeklyHistoryForStudent,
 } from '../../platform/mastery/progressPresentation.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 // MY PROGRESS: how far a student has come, and the weeks they have hit.
 //
@@ -197,7 +198,7 @@ function WeeklyCard({ state, onRetry, unavailable, onOpenPath }) {
               Some of your sessions could not be counted here, so a past grade may read low. Your teacher&apos;s gradebook has the official number.
             </p>
           )}
-          {weekly.rows.some((row) => row.grade !== null) && (
+          {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && weekly.rows.some((row) => row.grade !== null) && (
             <p style={{ ...MUTED, marginTop: 10, fontSize: 'calc(12 * var(--mm-px))' }}>
               &ldquo;Sent to Google Classroom&rdquo; is the exact grade your teacher&apos;s gradebook received for that week. &ldquo;Not sent&rdquo; is your MathMaster weekly grade for a week that was not sent to Classroom.
             </p>

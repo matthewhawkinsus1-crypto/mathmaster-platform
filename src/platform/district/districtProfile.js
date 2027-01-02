@@ -15,12 +15,12 @@
 // current district's switches are copied into CURRENT_DISTRICT_SWITCHES
 // below, and tests/platform/districtProfile.test.mjs fails the moment the
 // copy and the district profile (functions/shared/districtProfileData.mjs)
-// differ. Change a switch there, then here. When a caller carries its
-// district (tenancy design, section 5.1), the switches come with it and this
-// copy goes.
+// differ. Change a switch there, then here. A teacher of another district
+// brings their own list from the sign-in, and it is read instead of the copy
+// (SCREENS_FOLLOW_DISTRICT, browserCarriesDistrict.js, off as shipped).
 
-/** The current district's feature switches: a copy the tests hold equal to its profile. */
-export const CURRENT_DISTRICT_SWITCHES = Object.freeze({
+/** The current district's feature switches: a copy the tests hold equal to its profile; or the signed-in teacher's own district's. */
+export const CURRENT_DISTRICT_SWITCHES = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features) || Object.freeze({
   gradebookSync: true,
   studentGradebookView: true,
   attendanceMirror: true,

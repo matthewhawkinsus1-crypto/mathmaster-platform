@@ -1,3 +1,5 @@
+import { lacksClassroom } from '../rewards/practicePassWords.js';
+
 const clean = (value) => String(value ?? '').trim();
 const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
 const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
@@ -131,7 +133,7 @@ export const normalizeLessonPublishingIntentV5 = (input = {}, assignment = {}, r
   const notesPdf = normalizeNotesPdfIntent(rawNotes, assignment);
   const classroom = normalizeClassroomIntent(input.classroom, assignment, notesPdf);
 
-  if (!isObject(input.classroom)) repairs.push('generated Google Classroom publishing metadata from the assignment title/folder');
+  if (!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && !isObject(input.classroom)) repairs.push('generated Google Classroom publishing metadata from the assignment title/folder');
   if (!isObject(rawNotes) || !Array.isArray(rawNotes.sections)) {
     repairs.push('no authored lesson-note sections were supplied, so MathMaster left the notes PDF disabled instead of publishing a blank handout');
   }

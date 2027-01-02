@@ -1,3 +1,5 @@
 [
-{"key":"067bc2dac4bf5eef","at":"+1,578 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+{"key":"024c18a0174a91b9","at":"+451,2","box":"b","what":"The new student view's Grades has no report card tab for a student whose district has no gradebook sync, behind SCREENS_FOLLOW_DISTRICT, off (the owner's yes is asked by number with 08). Off, and for the current district on, the tab is there as before. Test: tests/platform/newStudentViewGrades.test.mjs."},
+{"key":"067bc2dac4bf5eef","at":"+1,578 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+{"key":"fc28a6e065474d4d","at":"+38","box":"b","what":"The new student view's Grades has no report card tab for a student whose district has no gradebook sync, behind SCREENS_FOLLOW_DISTRICT, off (the owner's yes is asked by number with 08). Off, and for the current district on, the tab is there as before. Test: tests/platform/newStudentViewGrades.test.mjs."}
 ]

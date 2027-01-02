@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { reviewRetroactiveAccommodation } from '../../platform/teacher/retroactiveAccommodationService.js';
 import { WORKLOAD_VARIANCE_LABEL, formatPercentTenths } from '../../../functions/shared/reducedWorkload.mjs';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 const roles = ['warmup', 'classwork', 'practice', 'dol', 'quiz', 'test'];
 const grade = (value) => value === null || value === undefined ? 'No grade recorded' : `${value}%`;
@@ -50,7 +51,7 @@ export default function RetroactiveAccommodationReview({ student, assignments = 
     updateRow(row.assignmentId, { status: 'applied', correctionEventId: result.eventId, syncStatus: 'not-requested', reversing: false, appliedGrade: result.grade });
     setSelected((old) => ({ ...old, [row.assignmentId]: false }));
     await loadHistory(row.assignmentId);
-    setMessage('Correction saved with a new audit event. Google Classroom sync has not been requested.');
+    setMessage(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Correction saved with a new audit event.' : 'Correction saved with a new audit event. Google Classroom sync has not been requested.');
     onChanged?.();
   });
   const reverse = (row) => run(async () => {
@@ -92,14 +93,14 @@ export default function RetroactiveAccommodationReview({ student, assignments = 
               <button type="button" className="tw-btn" disabled={busy || !authority || !selected[row.assignmentId] || (row.requiresSecondConfirmation && !second[row.assignmentId])} onClick={() => apply(row)}>{row.reversing ? 'Approve reversal' : 'Approve correction'}</button>
             </>}
             {(row.correctionEventId || row.status === 'applied') && <>
-              <p>Classroom sync: {row.syncStatus || 'not-requested'}. A request is not confirmation of delivery.</p>
+              {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && <p>Classroom sync: {row.syncStatus || 'not-requested'}. A request is not confirmation of delivery.</p>}
               <button type="button" className="tw-btn" disabled={busy} onClick={() => reverse(row)}>Preview reversal</button>
-              <button type="button" className="tw-btn" disabled={busy || !row.correctionEventId} onClick={() => run(async () => { await request('requestSync', { assignmentId: row.assignmentId, eventId: row.correctionEventId, requestId: crypto.randomUUID() }); updateRow(row.assignmentId, { syncStatus: 'requested' }); await loadHistory(row.assignmentId); setMessage('Classroom sync requested. Check delivery status before retrying.'); })}>Request Google Classroom sync</button>
+              {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && <button type="button" className="tw-btn" disabled={busy || !row.correctionEventId} onClick={() => run(async () => { await request('requestSync', { assignmentId: row.assignmentId, eventId: row.correctionEventId, requestId: crypto.randomUUID() }); updateRow(row.assignmentId, { syncStatus: 'requested' }); await loadHistory(row.assignmentId); setMessage('Classroom sync requested. Check delivery status before retrying.'); })}>Request Google Classroom sync</button>}
             </>}
             <button type="button" className="tw-btn" disabled={busy} onClick={() => run(() => loadHistory(row.assignmentId))}>View correction audit history</button>
             {history[row.assignmentId] && <div role="group" aria-label="Correction audit history">
               {history[row.assignmentId].incomplete && <p role="note">This view reached its record limit. History and delivery results may be incomplete; an absent entry does not prove no event occurred.</p>}
-              <p>Classroom delivery: {history[row.assignmentId].deliveryStatus || 'No delivery status recorded'}</p>
+              {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && <p>Classroom delivery: {history[row.assignmentId].deliveryStatus || 'No delivery status recorded'}</p>}
               <ol>{history[row.assignmentId].events.map((event) => <li key={event.id}>{event.action} · {event.at} · {event.sourceDescriptor || 'Explicit export request'} · {grade(event.previousGrade)} → {grade(event.appliedGrade)} · Event {event.id}</li>)}</ol>
             </div>}
           </section>

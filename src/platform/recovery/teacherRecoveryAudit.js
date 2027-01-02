@@ -37,6 +37,7 @@ import { projectSectionRecoveryForAssignment } from '../grading/sectionRecoveryG
 import { splitGradesBySection } from '../teacher/gradeEvidence.js';
 import { SCHOOL_TIME_ZONE, assignmentFinalCloseAt } from '../../../functions/shared/sectionDeadline.mjs';
 import { buildWarmupChallengeGradeState } from '../../../functions/shared/warmupChallengeGrade.mjs';
+import { lacksClassroom } from '../rewards/practicePassWords.js';
 
 export const SECTION_RECOVERY_AUDIT_LABEL = Object.freeze({ warmup: 'Warm-Up', dol: 'DOL' });
 
@@ -322,9 +323,9 @@ export const buildTeacherRecoveryAudit = ({ student = null, assignment = null, n
       evidenceSummary: hasUngraded ? evidenceSummaryOf(record, items) : null,
       recommendedAction: legacyUncorrected
         ? (actions.length
-          ? 'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Classroom and Grade Transfer.'
+          ? (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Grade Export.' : 'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Classroom and Grade Transfer.')
           : 'MathMaster graded none of its other questions, so there is nothing to re-score from; the original score is what counts.')
-        : held ? recommendedActionFor({ record, items, actions, awaitingStudent, windowEnded }) : null,
+        : held ? (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? recommendedActionFor({ record, items, actions, awaitingStudent, windowEnded }).replace('Classroom and Grade Transfer wait', 'Grade Export waits') : recommendedActionFor({ record, items, actions, awaitingStudent, windowEnded })) : null,
       actions,
       // The words for an action on this row, where they differ from a hold's.
       actionLabels: legacyUncorrected ? { finalizeGraded: LEGACY_CORRECTION_LABEL } : {},

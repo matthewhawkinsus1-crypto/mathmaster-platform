@@ -1,0 +1,62 @@
+{
+  "kind": "mathmaster-demo-people-input",
+  "district": "mathmaster-demo",
+  "teachers": [
+    "one@demo.example.org",
+    "two@demo.example.org",
+    "three@demo.example.org",
+    "four@demo.example.org",
+    "five@demo.example.org",
+    "six@demo.example.org"
+  ],
+  "classes": [
+    {
+      "name": "Demo Algebra I A",
+      "course": "algebra1",
+      "courseLevel": "standard",
+      "period": "1",
+      "teacher": "one@demo.example.org",
+      "students": 10
+    },
+    {
+      "name": "Demo Algebra I B",
+      "course": "algebra1",
+      "courseLevel": "standard",
+      "period": "2",
+      "teacher": "two@demo.example.org",
+      "students": 10
+    },
+    {
+      "name": "Demo Algebra I Honors",
+      "course": "algebra1",
+      "courseLevel": "honors",
+      "period": "3",
+      "teacher": "three@demo.example.org",
+      "students": 10
+    },
+    {
+      "name": "Demo Algebra II A",
+      "course": "algebra2",
+      "courseLevel": "standard",
+      "period": "4",
+      "teacher": "four@demo.example.org",
+      "students": 10
+    },
+    {
+      "name": "Demo Algebra II B",
+      "course": "algebra2",
+      "courseLevel": "standard",
+      "period": "5",
+      "teacher": "five@demo.example.org",
+      "students": 10
+    },
+    {
+      "name": "Demo Algebra II Honors",
+      "course": "algebra2",
+      "courseLevel": "honors",
+      "period": "6",
+      "teacher": "six@demo.example.org",
+      "students": 10
+    }
+  ]
+}
