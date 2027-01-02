@@ -2,6 +2,15 @@
 
 By track 4's auditor, on the lanes lead's word. The lane: `claude/lane-t07-setup-codes`. Newest first.
 
+## 2027-01-02, 03:28 UTC: THE SECOND SET, ON THE LAUNCH LINE'S TIP
+
+Base `b27256ecaeb3`, folder `slice-patches/set-up-codes-by-district-2/`. All five patches rebuilt, each tree the lane's, ending at `13ad8498a15f`.
+
+- **04: NOT YET, detail with the owner.** `5f0b5db03223`, tree `27fc5e7cf25b`. I read its server side.
+- **01, 02, 03, 05 and 04's sign-in page:** read by track 7's own auditor. No verdict from me on this base.
+
+The verdict below is for the first set, on `ad2e1ba374aa`, and stands for it.
+
 ## 2026-12-30, 19:15 UTC: TAKE, nothing owed
 
 **Read:** `910b1fe66cd6`, base `ad2e1ba374aa` (tree `e0e6a530627c`). Each tree rebuilt from the files and equal to the lane's. All three also apply on the launch line's tip `694dccb80`.
