@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2 January 2027: the owner has answered; this lane builds the results page
+
+**The lanes lead, 02:53 UTC:**
+
+> The owner has answered: CO1 yes (Q982), CO2 yes (Q983), CO4 to CO11 yes (Q985 to Q992; CO11's condition: the coordinator screens stay switched off until the real page exists; CO8: the demo district has results on). CO3 (Q984): YES to keeping only counts, never a student, until 30 days after the contract ends; NO to a new district seeing nothing for about nine weeks: coordinators of other districts are who must see something first. The integrator's yes to AppShell.jsx and accountsFunctions.js for 04 and 07 is still not given; do not wait for it. YOUR JOBS NOW: (1) FIRST, send me the two-week design for CO3: a first count after two weeks of use and weekly after that, what that costs in accuracy, and what a coordinator may fairly read from it; I post it and the integrator carries it to him; then build to it, switched off, on your recommendation. (2) the results page itself on CO1, CO2, CO4 to CO10, switched off (this is the real page CO11 waits for). Your lane was design only; it now builds.
+
+Rules: the last section of `lane-rules.md` at `32b00a801`. **Base:** Monday's end tree `a709300a41d6`, rebuilt here with that exact tree (main `79087a5276b4`, then the rows of `FINAL-LIST.tsv` after `1916d77183a1`).
+
+**Job 1 is done:** `docs/plans/2027-01-02-coordinator-results-from-two-weeks.md`, with the script its numbers come from. Its question is with the lanes lead. **Job 2 is begun**, on that recommendation, not yet the owner's.
+
 ## 31 December 2026, 22:26 UTC: 07 is READY, on the line; it waits for the integrator's yes to five lines and for the owner's CO11
 
 07, sha256 `1df19215ced0`, tree `186a17989f09` to `b5f808c2b5dc`, on the line `7867fcc5ec` after 01, 02, 03, 05, 06 and 04. **The base is the line, not main. It waits for the integrator's yes to `src/app/shell/AppShell.jsx`, five lines, and for the owner's yes to the words (CO11). 66 bytes more on each of the three first loads only when the switch is on.** What ran here, and what did not: the entry below.
