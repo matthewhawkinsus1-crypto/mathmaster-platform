@@ -2,6 +2,16 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 61: main `f53ee8e72` (#1048: sets 6 and 7)
+
+Contains #1048: Classic-view browser checks (tests only), and three style rules so that the new view's graphing calculator keys are not covered. Previous round: `17db22045`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Main's CI is green on this commit.
+
+Also opened the calculator's keys at 1366 and 390 in both views, before and after moving it (STAAR review): every key is on screen. **Not checked:** the calculator the new rules are written for (the docked one beside an ordinary question); the lessons tried did not offer the graphing calculator.
+
+Lacks polish (same with the previous style rules, so not from this merge): on the STAAR review at 1366x768 the round resize button lies over the bottom right corner of the calculator's Enter key; the middle of the key is clear. Picture: `post-merge-tester/pictures/r61-staar-calculator-enter.png`.
+
 ## Round 60: main `17db22045` (#1047: set 5, the demo district's screens)
 
 Contains #1047: a district's record can say which screens it has (switch shipped off), a sign-in asks the server one more question, and the demo district's rehearsal and walk run in CI. Previous walked round: `f46240325`.
